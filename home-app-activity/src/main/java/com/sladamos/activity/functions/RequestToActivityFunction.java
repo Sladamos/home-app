@@ -7,7 +7,6 @@ import com.sladamos.pool.mapper.PoolSegmentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -32,7 +31,6 @@ public class RequestToActivityFunction implements BiFunction<UUID, PutActivityRe
                 .routePoints(request.getRoutePoints())
                 .team(request.getTeam())
                 .activityDate(request.getActivityDate())
-                .creationDate(LocalDateTime.now())
                 .activityType(Optional.ofNullable(request.getActivityType()).map(ActivityType::valueOf).orElse(ActivityType.MULTISPORT))
                 .poolSegments(poolSegmentMapper.toPutPoolSegments(request.getPools()))
                 .build();

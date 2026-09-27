@@ -67,4 +67,12 @@ public class ActivityEntity extends BaseEntity {
     @Convert(converter = ExerciseListConverter.class)
     @Column(columnDefinition = "TEXT")
     private List<Exercise> exercises;*/
+
+    public void addPoolSegment(PoolSegmentEntity segment) {
+        if (this.poolSegments == null) {
+            this.poolSegments = new ArrayList<>();
+        }
+        this.poolSegments.add(segment);
+        segment.setActivity(this);
+    }
 }

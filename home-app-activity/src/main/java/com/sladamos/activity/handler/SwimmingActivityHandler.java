@@ -29,7 +29,7 @@ public class SwimmingActivityHandler implements ActivityHandler {
         log.info("Attaching existing pools for activity: [id: {}, activityType: {}, activityDate: {}]", activity.getId(), activity.getActivityType(), activity.getActivityDate());
         ActivityEntity entity = fromObj(activity);
         List<PoolSegmentEntity> segments = poolService.createPoolSegments(activity.getPoolSegments());
-        entity.setPoolSegments(segments);
+        segments.forEach(entity::addPoolSegment);
         return entity;
     }
 

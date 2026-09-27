@@ -31,7 +31,6 @@ public class RequestToUpdateActivityFunction implements BiFunction<ActivityObj, 
                 .team(Optional.ofNullable(patchActivityRequest.getTeam()).orElse(obj.getTeam()))
                 .activityDate(Optional.ofNullable(patchActivityRequest.getActivityDate()).orElse(obj.getActivityDate()))
                 .activityType(Optional.ofNullable(patchActivityRequest.getActivityType()).map(ActivityType::valueOf).orElse(obj.getActivityType()))
-                .creationDate(obj.getCreationDate())
                 .poolSegments(poolSegmentMapper.toPatchPoolSegments(patchActivityRequest.getPools()))
                 .build();
     }

@@ -23,8 +23,10 @@ public abstract class BaseEntity {
     private UUID id;
 
     @CreationTimestamp
+    @Column(name = "creation_date", nullable = false, updatable = false)
     private LocalDateTime creationDate;
 
     @UpdateTimestamp
+    @Column(name = "modification_date", nullable = false)
     private LocalDateTime modificationDate;
 }

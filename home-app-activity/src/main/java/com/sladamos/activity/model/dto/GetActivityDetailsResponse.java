@@ -15,7 +15,6 @@ public class GetActivityDetailsResponse {
     @Data
     @Builder
     public static class PoolSegment {
-        private UUID id;
         private String poolName;
         private Integer numberOfPools;
         private Integer poolLength;
