@@ -24,6 +24,9 @@ public class PoolSegmentEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     private ActivityEntity activity;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    private PoolEntity pool;
+
     @Column(nullable = false)
     private String poolName;
 
@@ -35,7 +38,4 @@ public class PoolSegmentEntity {
 
     @Enumerated(EnumType.STRING)
     private SwimmingStyle swimmingStyle;
-
-    @Transient
-    private boolean savePool;
 }

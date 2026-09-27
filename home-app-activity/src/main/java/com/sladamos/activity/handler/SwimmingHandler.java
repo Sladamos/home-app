@@ -1,14 +1,15 @@
 package com.sladamos.activity.handler;
 
 import com.sladamos.activity.model.ActivityEntity;
-import com.sladamos.pool.model.PoolSegmentEntity;
 import com.sladamos.activity.model.ActivityType;
 import com.sladamos.pool.PoolService;
 import com.sladamos.pool.model.PoolEntity;
+import com.sladamos.pool.model.PoolSegmentEntity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 @Slf4j
@@ -29,21 +30,14 @@ public class SwimmingHandler implements ActivityHandler {
         if (activity.getPoolSegments() != null) {
             activity.getPoolSegments().forEach(this.attachActivityToPool(activity));
         }
-        calculateTotalDistance(activity);
+        calculateTotalDistance(activity).ifPresent(activity::setDistanceM);
     }
 
     private Consumer<PoolSegmentEntity> attachActivityToPool(ActivityEntity activity) {
         return segment -> {
             String poolName = segment.getPoolName();
-            if (segment.isSavePool()) {
-                PoolEntity managedPool = poolService.getPoolEntityByName(poolName).orElseGet(() -> this.createPoolFromSegment(segment));
-                if (segment.getPoolLength() != null && !segment.getPoolLength().equals(managedPool.getDefaultLength()) && segment.isSavePool()) {
-                    log.info("Modifying default distance from, to: [from: {}, to: {}]", managedPool.getDefaultLength(), segment.getPoolLength());
-                    managedPool.setDefaultLength(segment.getPoolLength());
-                }
-            } else {
-                log.info("Segment is not marked to save pool: [poolName: {}]", poolName);
-            }
+            PoolEntity pool = poolService.getPoolEntityByName(poolName).orElseGet(() -> this.createPoolFromSegment(segment));
+            segment.setPool(pool);
             segment.setActivity(activity);
         };
     }
@@ -60,13 +54,14 @@ public class SwimmingHandler implements ActivityHandler {
         return savedPool;
     }
 
-    private void calculateTotalDistance(ActivityEntity activity) {
+    private Optional<Integer> calculateTotalDistance(ActivityEntity activity) {
         if (activity.getPoolSegments() != null) {
             int totalDistance = activity.getPoolSegments().stream()
                     .mapToInt(segment -> segment.getPoolLength() != null ? segment.getPoolLength() * segment.getNumberOfPools() : 0)
                     .sum();
             log.info("Calculated total distance in meters for activity: [id: {}, totalDistance: {}]", activity.getId(), totalDistance);
-            activity.setDistanceM(totalDistance);
+            return Optional.of(totalDistance);
         }
+        return Optional.empty();
     }
 }

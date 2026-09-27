@@ -1,7 +1,6 @@
-package com.sladamos.activity;
+package com.sladamos.pool;
 
 import com.sladamos.activity.dto.GetPoolsResponse;
-import com.sladamos.pool.PoolService;
 import com.sladamos.pool.function.PoolsToResponseFunction;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

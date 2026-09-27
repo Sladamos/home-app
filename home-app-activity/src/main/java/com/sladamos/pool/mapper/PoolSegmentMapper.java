@@ -18,21 +18,22 @@ public class PoolSegmentMapper {
     public List<PoolSegmentEntity> toPatchPoolSegments(List<PatchActivityRequest.PoolSegmentDto> pools) {
         if (pools == null) return new ArrayList<>();
         return pools.stream().map(dto -> createPoolSegmentEntity(dto.getNumberOfPools(),
-                dto.getDefaultLength(), dto.getSwimmingStyle(), dto.isSavePool(), dto.getPoolName())).collect(Collectors.toList());
+                dto.getDefaultLength(), dto.getSwimmingStyle(), dto.getPoolName()))
+                .collect(Collectors.toList());
     }
 
     public List<PoolSegmentEntity> toPutPoolSegments(List<PutActivityRequest.PoolSegmentDto> pools) {
         if (pools == null) return new ArrayList<>();
         return pools.stream().map(dto -> createPoolSegmentEntity(dto.getNumberOfPools(),
-                dto.getDefaultLength(), dto.getSwimmingStyle(), dto.isSavePool(), dto.getPoolName())).collect(Collectors.toList());
+                dto.getDefaultLength(), dto.getSwimmingStyle(), dto.getPoolName()))
+                .collect(Collectors.toList());
     }
 
-    private static @NonNull PoolSegmentEntity createPoolSegmentEntity(Integer numberOfPools, Integer defaultLength, String swimmingStyle, boolean savePool, String poolName) {
+    private static @NonNull PoolSegmentEntity createPoolSegmentEntity(Integer numberOfPools, Integer defaultLength, String swimmingStyle, String poolName) {
         PoolSegmentEntity segment = new PoolSegmentEntity();
         segment.setNumberOfPools(numberOfPools);
         segment.setPoolLength(defaultLength);
         segment.setSwimmingStyle(Optional.ofNullable(swimmingStyle).map(SwimmingStyle::valueOf).orElse(SwimmingStyle.FREESTYLE));
-        segment.setSavePool(savePool);
         segment.setPoolName(poolName);
         return segment;
     }
