@@ -9,7 +9,6 @@ import com.sladamos.activity.functions.ActivityDetailsToResponseFunction;
 import com.sladamos.activity.functions.RequestToActivityFunction;
 import com.sladamos.activity.functions.RequestToUpdateActivityFunction;
 import com.sladamos.activity.model.ActivityEntity;
-import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.RuntimeValidationException;
 import com.sladamos.common.exception.ValidationException;
@@ -98,6 +97,7 @@ public class ActivityController {
     @PostMapping("/{id}/duplicate")
     public void duplicateActivity(@PathVariable("id") UUID id) {
         log.info("Request duplicating activity: [id: {}]", id);
+        throw new UnsupportedOperationException("Activity duplication is not supported yet. This endpoint is a placeholder for future implementation."); /*
         try {
             service.duplicateActivity(id);
             log.info("Activity duplicated: [id: {}]", id);
@@ -106,7 +106,7 @@ public class ActivityController {
         } catch (ValidationException | RuntimeValidationException | DuplicationException e) {
             log.info("Activity duplication failed: [id: {}, reason: {}]", id, e.getMessage());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        }
+        }*/
     }
 
     private static ResponseStatusException onNotFoundExceptionOccurred(UUID id) {

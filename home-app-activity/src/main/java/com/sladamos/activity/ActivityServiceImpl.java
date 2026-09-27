@@ -72,6 +72,7 @@ public class ActivityServiceImpl implements ActivityService {
     public ActivityEntity duplicateActivity(UUID id) throws NotFoundException, ValidationException {
         ActivityEntity sourceActivity = getActivityById(id);
         log.info("Duplicating activity: [id: {}, activityType: {}, activityDate: {}]", sourceActivity.getId(), sourceActivity.getActivityType(), sourceActivity.getActivityDate());
+        //TODO - deep copy or remove
         ActivityEntity duplicatedActivity = sourceActivity.toBuilder()
                 .id(UUID.randomUUID())
                 .build();
