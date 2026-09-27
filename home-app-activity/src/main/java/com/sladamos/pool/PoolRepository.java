@@ -1,6 +1,6 @@
 package com.sladamos.pool;
 
-import com.sladamos.pool.model.PoolEntity;
+import com.sladamos.pool.model.entity.PoolEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

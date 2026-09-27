@@ -1,4 +1,4 @@
-package com.sladamos.activity.dto;
+package com.sladamos.activity.model.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,18 +12,18 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PutActivityRequest {
+public class PatchActivityRequest {
     private String activityType;
-    private LocalDate activityDate;
-    private List<String> team;
     private String comment;
     private String location;
-    private Integer distanceM;
-    private Integer durationSeconds;
     private String routeName;
-    private Integer elevationGain;
     private String encodedPolyline;
+    private Integer durationSeconds;
+    private Integer distanceM;
+    private Integer elevationGain;
     private List<String> routePoints;
+    private List<String> team;
+    private LocalDate activityDate;
     private List<PoolSegmentDto> pools;
 
     @Data
@@ -32,6 +32,7 @@ public class PutActivityRequest {
         private Integer defaultLength;
         private Integer numberOfPools;
         private String swimmingStyle;
+        private String location;
         private boolean savePool;
     }
 }

@@ -1,4 +1,4 @@
-package com.sladamos.activity.model;
+package com.sladamos.activity.model.entity;
 
 public enum ActivityType {
     BIKING,

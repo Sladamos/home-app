@@ -1,15 +1,13 @@
 package com.sladamos.pool;
 
-import com.sladamos.common.exception.RuntimeValidationException;
-import com.sladamos.pool.model.PoolEntity;
+import com.sladamos.pool.model.PoolObj;
+import com.sladamos.pool.model.PoolSegmentObj;
+import com.sladamos.pool.model.entity.PoolSegmentEntity;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface PoolService {
-    List<PoolEntity> getAllPools();
+    List<PoolObj> getAllPools();
 
-    Optional<PoolEntity> getPoolEntityByName(String poolName);
-
-    PoolEntity createPool(PoolEntity pool) throws RuntimeValidationException;
+    List<PoolSegmentEntity> createPoolSegments(List<PoolSegmentObj> segments);
 }

@@ -1,7 +1,7 @@
 package com.sladamos.activity.functions;
 
-import com.sladamos.activity.dto.GetActivitiesResponse;
-import com.sladamos.activity.model.ActivityEntity;
+import com.sladamos.activity.model.ActivityObj;
+import com.sladamos.activity.model.dto.GetActivitiesResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -9,9 +9,9 @@ import java.util.Optional;
 import java.util.function.Function;
 
 @Component
-public class ActivitiesToResponseFunction implements Function<List<ActivityEntity>, GetActivitiesResponse> {
+public class ActivitiesToResponseFunction implements Function<List<ActivityObj>, GetActivitiesResponse> {
     @Override
-    public GetActivitiesResponse apply(List<ActivityEntity> activities) {
+    public GetActivitiesResponse apply(List<ActivityObj> activities) {
         return GetActivitiesResponse.builder()
                 .activities(
                         activities.stream()

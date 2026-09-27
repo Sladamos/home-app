@@ -1,4 +1,4 @@
-package com.sladamos.pool.model;
+package com.sladamos.pool.model.entity;
 
 public enum SwimmingStyle {
     FREESTYLE,

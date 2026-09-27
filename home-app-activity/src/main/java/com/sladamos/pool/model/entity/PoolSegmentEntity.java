@@ -1,6 +1,6 @@
-package com.sladamos.pool.model;
+package com.sladamos.pool.model.entity;
 
-import com.sladamos.activity.model.ActivityEntity;
+import com.sladamos.activity.model.entity.ActivityEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
@@ -26,9 +26,6 @@ public class PoolSegmentEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private PoolEntity pool;
-
-    @Column(nullable = false)
-    private String poolName;
 
     @PositiveOrZero(message = "activity.validation.numberOfPools")
     private Integer numberOfPools;

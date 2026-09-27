@@ -1,8 +1,8 @@
 package com.sladamos.activity.functions;
 
-import com.sladamos.activity.dto.PatchActivityRequest;
-import com.sladamos.activity.model.ActivityEntity;
-import com.sladamos.activity.model.ActivityType;
+import com.sladamos.activity.model.ActivityObj;
+import com.sladamos.activity.model.dto.PatchActivityRequest;
+import com.sladamos.activity.model.entity.ActivityType;
 import com.sladamos.pool.mapper.PoolSegmentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -12,26 +12,26 @@ import java.util.function.BiFunction;
 
 @Component
 @RequiredArgsConstructor
-public class RequestToUpdateActivityFunction implements BiFunction<ActivityEntity, PatchActivityRequest, ActivityEntity> {
+public class RequestToUpdateActivityFunction implements BiFunction<ActivityObj, PatchActivityRequest, ActivityObj> {
 
     private final PoolSegmentMapper poolSegmentMapper;
 
     @Override
-    public ActivityEntity apply(ActivityEntity entity, PatchActivityRequest patchActivityRequest) {
-        return ActivityEntity.builder()
-                .id(entity.getId())
-                .comment(Optional.ofNullable(patchActivityRequest.getComment()).orElse(entity.getComment()))
-                .location(Optional.ofNullable(patchActivityRequest.getLocation()).orElse(entity.getLocation()))
-                .routeName(Optional.ofNullable(patchActivityRequest.getRouteName()).orElse(entity.getRouteName()))
-                .encodedPolyline(Optional.ofNullable(patchActivityRequest.getEncodedPolyline()).orElse(entity.getEncodedPolyline()))
-                .durationSeconds(Optional.ofNullable(patchActivityRequest.getDurationSeconds()).orElse(entity.getDurationSeconds()))
-                .distanceM(Optional.ofNullable(patchActivityRequest.getDistanceM()).orElse(entity.getDistanceM()))
-                .elevationGain(Optional.ofNullable(patchActivityRequest.getElevationGain()).orElse(entity.getElevationGain()))
-                .routePoints(Optional.ofNullable(patchActivityRequest.getRoutePoints()).orElse(entity.getRoutePoints()))
-                .team(Optional.ofNullable(patchActivityRequest.getTeam()).orElse(entity.getTeam()))
-                .activityDate(Optional.ofNullable(patchActivityRequest.getActivityDate()).orElse(entity.getActivityDate()))
-                .activityType(Optional.ofNullable(patchActivityRequest.getActivityType()).map(ActivityType::valueOf).orElse(entity.getActivityType()))
-                .creationDate(entity.getCreationDate())
+    public ActivityObj apply(ActivityObj obj, PatchActivityRequest patchActivityRequest) {
+        return ActivityObj.builder()
+                .id(obj.getId())
+                .comment(Optional.ofNullable(patchActivityRequest.getComment()).orElse(obj.getComment()))
+                .location(Optional.ofNullable(patchActivityRequest.getLocation()).orElse(obj.getLocation()))
+                .routeName(Optional.ofNullable(patchActivityRequest.getRouteName()).orElse(obj.getRouteName()))
+                .encodedPolyline(Optional.ofNullable(patchActivityRequest.getEncodedPolyline()).orElse(obj.getEncodedPolyline()))
+                .durationSeconds(Optional.ofNullable(patchActivityRequest.getDurationSeconds()).orElse(obj.getDurationSeconds()))
+                .distanceM(Optional.ofNullable(patchActivityRequest.getDistanceM()).orElse(obj.getDistanceM()))
+                .elevationGain(Optional.ofNullable(patchActivityRequest.getElevationGain()).orElse(obj.getElevationGain()))
+                .routePoints(Optional.ofNullable(patchActivityRequest.getRoutePoints()).orElse(obj.getRoutePoints()))
+                .team(Optional.ofNullable(patchActivityRequest.getTeam()).orElse(obj.getTeam()))
+                .activityDate(Optional.ofNullable(patchActivityRequest.getActivityDate()).orElse(obj.getActivityDate()))
+                .activityType(Optional.ofNullable(patchActivityRequest.getActivityType()).map(ActivityType::valueOf).orElse(obj.getActivityType()))
+                .creationDate(obj.getCreationDate())
                 .poolSegments(poolSegmentMapper.toPatchPoolSegments(patchActivityRequest.getPools()))
                 .build();
     }

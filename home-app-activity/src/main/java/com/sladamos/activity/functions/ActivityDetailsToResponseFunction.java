@@ -1,16 +1,16 @@
 package com.sladamos.activity.functions;
 
-import com.sladamos.activity.dto.GetActivityDetailsResponse;
-import com.sladamos.activity.model.ActivityEntity;
+import com.sladamos.activity.model.ActivityObj;
+import com.sladamos.activity.model.dto.GetActivityDetailsResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 import java.util.function.Function;
 
 @Component
-public class ActivityDetailsToResponseFunction implements Function<ActivityEntity, GetActivityDetailsResponse> {
+public class ActivityDetailsToResponseFunction implements Function<ActivityObj, GetActivityDetailsResponse> {
     @Override
-    public GetActivityDetailsResponse apply(ActivityEntity activity) {
+    public GetActivityDetailsResponse apply(ActivityObj activity) {
         return GetActivityDetailsResponse.builder()
                 .id(activity.getId())
                 .activityType(Optional.ofNullable(activity.getActivityType()).map(Enum::name).orElse(null))
@@ -29,7 +29,6 @@ public class ActivityDetailsToResponseFunction implements Function<ActivityEntit
                 .pools(
                         activity.getPoolSegments().stream()
                                 .map(poolSegment -> GetActivityDetailsResponse.PoolSegment.builder()
-                                        .id(poolSegment.getId())
                                         .poolName(poolSegment.getPoolName())
                                         .numberOfPools(poolSegment.getNumberOfPools())
                                         .poolLength(poolSegment.getPoolLength())

@@ -1,4 +1,4 @@
-package com.sladamos.activity.dto;
+package com.sladamos.pool.model.dto;
 
 import lombok.*;
 

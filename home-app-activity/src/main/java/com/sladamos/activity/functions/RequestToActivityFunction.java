@@ -1,8 +1,8 @@
 package com.sladamos.activity.functions;
 
-import com.sladamos.activity.dto.PutActivityRequest;
-import com.sladamos.activity.model.ActivityEntity;
-import com.sladamos.activity.model.ActivityType;
+import com.sladamos.activity.model.ActivityObj;
+import com.sladamos.activity.model.dto.PutActivityRequest;
+import com.sladamos.activity.model.entity.ActivityType;
 import com.sladamos.pool.mapper.PoolSegmentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -14,13 +14,13 @@ import java.util.function.BiFunction;
 
 @Component
 @RequiredArgsConstructor
-public class RequestToActivityFunction implements BiFunction<UUID, PutActivityRequest, ActivityEntity> {
+public class RequestToActivityFunction implements BiFunction<UUID, PutActivityRequest, ActivityObj> {
 
     private final PoolSegmentMapper poolSegmentMapper;
 
     @Override
-    public ActivityEntity apply(UUID id, PutActivityRequest request) {
-        return ActivityEntity.builder()
+    public ActivityObj apply(UUID id, PutActivityRequest request) {
+        return ActivityObj.builder()
                 .id(id)
                 .comment(request.getComment())
                 .location(request.getLocation())

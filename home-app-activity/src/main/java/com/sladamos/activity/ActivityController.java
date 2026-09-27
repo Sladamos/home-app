@@ -1,14 +1,14 @@
 package com.sladamos.activity;
 
-import com.sladamos.activity.dto.GetActivitiesResponse;
-import com.sladamos.activity.dto.GetActivityDetailsResponse;
-import com.sladamos.activity.dto.PatchActivityRequest;
-import com.sladamos.activity.dto.PutActivityRequest;
 import com.sladamos.activity.functions.ActivitiesToResponseFunction;
 import com.sladamos.activity.functions.ActivityDetailsToResponseFunction;
 import com.sladamos.activity.functions.RequestToActivityFunction;
 import com.sladamos.activity.functions.RequestToUpdateActivityFunction;
-import com.sladamos.activity.model.ActivityEntity;
+import com.sladamos.activity.model.ActivityObj;
+import com.sladamos.activity.model.dto.GetActivitiesResponse;
+import com.sladamos.activity.model.dto.GetActivityDetailsResponse;
+import com.sladamos.activity.model.dto.PatchActivityRequest;
+import com.sladamos.activity.model.dto.PutActivityRequest;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.RuntimeValidationException;
 import com.sladamos.common.exception.ValidationException;
@@ -72,7 +72,7 @@ public class ActivityController {
     public void patchActivity(@PathVariable("id") UUID id, @RequestBody PatchActivityRequest request) {
         log.info("Request updating activity: [id: {}, activityType: {}, activityDate: {}]", id, request.getActivityType(), request.getActivityDate());
         try {
-            ActivityEntity activityEntity = service.getActivityById(id);
+            ActivityObj activityEntity = service.getActivityById(id);
             log.info("Activity found for update: [id: {}, activityType: {}, activityDate: {}]", activityEntity.getId(), activityEntity.getActivityType(), activityEntity.getActivityDate());
             service.updateActivity(requestToUpdateActivity.apply(activityEntity, request));
             log.info("Activity updated: [id: {}, activityType: {}, activityDate: {}]", activityEntity.getId(), request.getActivityType(), request.getActivityDate());

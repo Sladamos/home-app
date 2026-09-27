@@ -1,7 +1,7 @@
 package com.sladamos.activity;
 
-import com.sladamos.activity.model.ActivityEntity;
-import com.sladamos.activity.model.ActivityType;
+import com.sladamos.activity.model.entity.ActivityEntity;
+import com.sladamos.activity.model.entity.ActivityType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

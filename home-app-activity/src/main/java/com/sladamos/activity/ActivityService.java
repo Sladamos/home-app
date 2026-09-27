@@ -1,7 +1,7 @@
 package com.sladamos.activity;
 
-import com.sladamos.activity.model.ActivityEntity;
-import com.sladamos.activity.model.ActivityType;
+import com.sladamos.activity.model.ActivityObj;
+import com.sladamos.activity.model.entity.ActivityType;
 import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.ValidationException;
@@ -10,17 +10,17 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ActivityService {
-    List<ActivityEntity> getAllActivities();
+    List<ActivityObj> getAllActivities();
 
-    List<ActivityEntity> getActivitiesByActivityType(ActivityType activityType);
+    List<ActivityObj> getActivitiesByActivityType(ActivityType activityType);
 
-    ActivityEntity getActivityById(UUID id) throws NotFoundException;
+    ActivityObj getActivityById(UUID id) throws NotFoundException;
 
-    void createActivity(ActivityEntity book) throws ValidationException;
+    void createActivity(ActivityObj activity) throws ValidationException;
 
-    void updateActivity(ActivityEntity book) throws ValidationException;
+    void updateActivity(ActivityObj book) throws ValidationException;
 
-    ActivityEntity duplicateActivity(UUID id) throws NotFoundException, ValidationException, DuplicationException;
+    ActivityObj duplicateActivity(UUID id) throws NotFoundException, ValidationException, DuplicationException;
 
     void deleteActivity(UUID id) throws NotFoundException;
 }

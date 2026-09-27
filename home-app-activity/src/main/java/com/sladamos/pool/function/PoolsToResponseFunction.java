@@ -1,16 +1,16 @@
 package com.sladamos.pool.function;
 
-import com.sladamos.activity.dto.GetPoolsResponse;
-import com.sladamos.pool.model.PoolEntity;
+import com.sladamos.pool.model.dto.GetPoolsResponse;
+import com.sladamos.pool.model.PoolObj;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.function.Function;
 
 @Component
-public class PoolsToResponseFunction implements Function<List<PoolEntity>, GetPoolsResponse> {
+public class PoolsToResponseFunction implements Function<List<PoolObj>, GetPoolsResponse> {
     @Override
-    public GetPoolsResponse apply(List<PoolEntity> pools) {
+    public GetPoolsResponse apply(List<PoolObj> pools) {
         return GetPoolsResponse.builder()
                 .pools(
                         pools.stream()
