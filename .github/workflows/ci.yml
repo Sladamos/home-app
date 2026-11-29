@@ -18,7 +18,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          # Full history: Spotless ratchets against origin/main
           fetch-depth: 0
 
       - name: Set up JDK 21
@@ -28,7 +27,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      # Headless JavaFX flags are needed until the desktop modules are removed (ADR-0009)
       - name: Build and verify all modules
         run: >
           ./mvnw -B -ntp -Pall verify

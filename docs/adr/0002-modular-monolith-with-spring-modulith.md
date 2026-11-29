@@ -1,13 +1,13 @@
 # 0002. Modular monolith with Spring Modulith
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
 
 ## Context
 
 The application consists of independent functional areas (books, activity, more
 in the future), each of which may be enabled per user later. It is used by two
-people and runs on their own machines (see ADR-0010). Today the areas are separate
+people and runs locally on their own machines. Today the areas are separate
 Maven modules assembled by `home-app-backend`, but nothing prevents one module
 from depending on another module's internals.
 

@@ -1,6 +1,6 @@
 # 0003. Ports and adapters inside modules
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
 
 ## Context

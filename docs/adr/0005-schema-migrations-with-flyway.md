@@ -1,6 +1,6 @@
 # 0005. Schema migrations with Flyway on H2 and PostgreSQL
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
 
 ## Context
@@ -21,6 +21,19 @@ PostgreSQL database (Supabase Free, 500 MB). Both already contain real data.
 1. Keep `ddl-auto=update`.
 2. Liquibase.
 3. Flyway with plain SQL migrations.
+
+## Why not Liquibase
+
+Liquibase is a valid choice, but its strengths do not pay off here:
+
+- Database-agnostic changelogs (XML/YAML/JSON) add an abstraction layer over SQL.
+  We target only PostgreSQL-compatible SQL, so plain SQL migrations are simpler to
+  write, review and debug.
+- Automatic rollback and preconditions are not needed: we roll forward with a new
+  migration instead of rolling back.
+- Flyway has fewer concepts (versioned and repeatable migrations, baseline) and a
+  conventional file layout, which keeps the learning curve and the configuration small.
+- Both are auto-configured by Spring Boot, so integration effort is equal.
 
 ## Decision
 

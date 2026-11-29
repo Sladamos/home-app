@@ -193,7 +193,6 @@
 				<artifactId>spotless-maven-plugin</artifactId>
 				<version>${spotless.version}</version>
 				<configuration>
-					<!-- Only files changed since main are checked: no big-bang reformat of legacy code -->
 					<ratchetFrom>origin/main</ratchetFrom>
 					<java>
 						<palantirJavaFormat/>
