@@ -28,13 +28,7 @@ jobs:
           cache: maven
 
       - name: Build and verify all modules
-        run: >
-          ./mvnw -B -ntp -Pall verify
-          -Dtestfx.robot=glass
-          -Dtestfx.headless=true
-          -Dglass.platform=Monocle
-          -Dmonocle.platform=Headless
-          -Dprism.order=sw
+        run: ./mvnw -B -ntp -Pall verify
 
       - name: Upload coverage reports
         if: always()
