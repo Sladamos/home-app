@@ -36,6 +36,8 @@
 		<imageio.version>3.13.1</imageio.version>
 		<testfx.version>4.0.18</testfx.version>
 		<openjfx.monocle.version>21.0.2</openjfx.monocle.version>
+		<jacoco.version>0.8.13</jacoco.version>
+		<spotless.version>2.44.4</spotless.version>
 	</properties>
 
 	<dependencyManagement>
@@ -185,5 +187,49 @@
 				</plugin>
 			</plugins>
 		</pluginManagement>
+		<plugins>
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>${spotless.version}</version>
+				<configuration>
+					<!-- Only files changed since main are checked: no big-bang reformat of legacy code -->
+					<ratchetFrom>origin/main</ratchetFrom>
+					<java>
+						<palantirJavaFormat/>
+						<removeUnusedImports/>
+						<importOrder/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<phase>verify</phase>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
 	</build>
 </project>
