@@ -1,4 +1,4 @@
-package com.sladamos.pool.model.entity;
+package com.sladamos.activity.pool.model.entity;
 
 import com.sladamos.activity.model.entity.ActivityEntity;
 import jakarta.persistence.*;

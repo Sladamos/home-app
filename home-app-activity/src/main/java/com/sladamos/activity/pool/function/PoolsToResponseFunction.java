@@ -1,7 +1,7 @@
-package com.sladamos.pool.function;
+package com.sladamos.activity.pool.function;
 
-import com.sladamos.pool.model.dto.GetPoolsResponse;
-import com.sladamos.pool.model.PoolObj;
+import com.sladamos.activity.pool.model.dto.GetPoolsResponse;
+import com.sladamos.activity.pool.model.PoolObj;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

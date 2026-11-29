@@ -3,7 +3,7 @@ package com.sladamos.activity.functions;
 import com.sladamos.activity.model.ActivityObj;
 import com.sladamos.activity.model.dto.PutActivityRequest;
 import com.sladamos.activity.model.entity.ActivityType;
-import com.sladamos.pool.mapper.PoolSegmentMapper;
+import com.sladamos.activity.pool.mapper.PoolSegmentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

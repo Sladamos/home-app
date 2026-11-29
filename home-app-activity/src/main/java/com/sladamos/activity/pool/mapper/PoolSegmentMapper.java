@@ -1,9 +1,9 @@
-package com.sladamos.pool.mapper;
+package com.sladamos.activity.pool.mapper;
 
 import com.sladamos.activity.model.dto.PatchActivityRequest;
 import com.sladamos.activity.model.dto.PutActivityRequest;
-import com.sladamos.pool.model.PoolSegmentObj;
-import com.sladamos.pool.model.entity.SwimmingStyle;
+import com.sladamos.activity.pool.model.PoolSegmentObj;
+import com.sladamos.activity.pool.model.entity.SwimmingStyle;
 import lombok.NonNull;
 import org.springframework.stereotype.Component;
 

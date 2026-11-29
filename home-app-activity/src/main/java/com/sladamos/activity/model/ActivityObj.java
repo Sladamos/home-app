@@ -2,7 +2,7 @@ package com.sladamos.activity.model;
 
 import com.sladamos.activity.model.entity.ActivityEntity;
 import com.sladamos.activity.model.entity.ActivityType;
-import com.sladamos.pool.model.PoolSegmentObj;
+import com.sladamos.activity.pool.model.PoolSegmentObj;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

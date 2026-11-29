@@ -2,7 +2,7 @@ package com.sladamos.activity.model.entity;
 
 import com.sladamos.common.model.BaseEntity;
 import com.sladamos.common.string.StringListConverter;
-import com.sladamos.pool.model.entity.PoolSegmentEntity;
+import com.sladamos.activity.pool.model.entity.PoolSegmentEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;

@@ -1,7 +1,7 @@
-package com.sladamos.pool;
+package com.sladamos.activity.pool;
 
-import com.sladamos.pool.model.dto.GetPoolsResponse;
-import com.sladamos.pool.function.PoolsToResponseFunction;
+import com.sladamos.activity.pool.model.dto.GetPoolsResponse;
+import com.sladamos.activity.pool.function.PoolsToResponseFunction;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;

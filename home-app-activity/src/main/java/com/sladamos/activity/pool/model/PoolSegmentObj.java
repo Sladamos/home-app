@@ -1,7 +1,7 @@
-package com.sladamos.pool.model;
+package com.sladamos.activity.pool.model;
 
-import com.sladamos.pool.model.entity.PoolSegmentEntity;
-import com.sladamos.pool.model.entity.SwimmingStyle;
+import com.sladamos.activity.pool.model.entity.PoolSegmentEntity;
+import com.sladamos.activity.pool.model.entity.SwimmingStyle;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
