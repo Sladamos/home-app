@@ -1,4 +1,4 @@
-# 0005. Schema migrations with Flyway on H2 and PostgreSQL
+# 0004. Schema migrations with Flyway on H2 and PostgreSQL
 
 - Status: Accepted
 - Date: 2026-11-29

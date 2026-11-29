@@ -1,6 +1,6 @@
-# 0006. Angular web client with an API client generated from OpenAPI
+# 0005. Angular web client with an API client generated from OpenAPI
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-29
 
 ## Context

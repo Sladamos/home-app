@@ -5,48 +5,41 @@
 
 ## Context
 
-In the books module the JPA entity (`BookEntity`) is at the same time the domain
-model, the validation target, and the backup serialization format. Business rules
-are expressed as Bean Validation annotations, and services operate on a mutable,
-anemic object. Any change in persistence leaks into the domain and vice versa.
+In the books module the JPA entity is at the same time the domain model, the
+validation target and the backup format. Business rules are Bean Validation
+annotations on a mutable, anemic object, so every persistence change leaks into
+the business logic and vice versa.
 
 ## Decision drivers
 
-- Business rules expressed in code that is easy to read and test.
-- Domain independent of frameworks (Spring, JPA, Jackson).
-- Replaceable infrastructure (H2/PostgreSQL, local folder/object storage).
+- Business rules expressed in plain, unit-testable code.
+- Domain independent of frameworks.
+- Replaceable infrastructure (H2 or PostgreSQL, local folder or object storage).
 
 ## Considered options
 
 1. Layered architecture around JPA entities (current state, cleaned up).
-2. Ports and adapters (hexagonal) with a rich domain model.
+2. Ports and adapters with a rich domain model.
 
 ## Decision
 
-Each refactored module is split into packages:
+Refactored modules are split into four layers:
 
-- `domain` – aggregates, value objects, domain services, domain events, ports
-  (e.g. `BookRepository`, `CoverStorage`). Plain Java only.
-- `application` – use cases (command handlers) and queries. Owns transactions.
-- `infrastructure` – adapters: JPA entities and repositories, file/object storage.
-- `api` – REST controllers, request/response DTOs, error mapping.
+- `domain` – aggregates, value objects, domain services and ports. Plain Java.
+- `application` – use cases. Owns transactions.
+- `infrastructure` – adapters implementing the ports (persistence, storage).
+- `api` – REST controllers and DTOs.
 
-Dependencies point inwards: `api` and `infrastructure` depend on `application`
-and `domain`, never the other way round. The rule is verified with ArchUnit.
-Each boundary has exactly one mapper (e.g. `BookApiMapper`, `BookPersistenceMapper`).
-
-Validation is split into two levels:
-
-- input format (missing field, wrong type) – Bean Validation on request DTOs, HTTP 400,
-- business invariants – enforced by value objects and aggregates, HTTP 422.
+Dependencies point inwards only. The rule is verified by architecture tests.
+The activity module keeps its current structure until its own refactor.
 
 ## Consequences
 
 ### Positive
-- Invalid domain states are impossible to construct (e.g. `Borrowed` always has a borrower).
-- Domain logic is unit-tested without a Spring context.
-- Persistence can change without touching business rules.
+- Invalid domain states cannot be constructed.
+- Domain logic is tested without a Spring context.
+- Infrastructure can change without touching business rules.
 
 ### Negative / trade-offs
-- More classes and explicit mapping code.
-- Overkill for trivial CRUD; we accept it as the module is also a learning and showcase project.
+- More classes and explicit mapping between layers.
+- Heavier than needed for simple CRUD; accepted, as books has real rules and the project is also a showcase.

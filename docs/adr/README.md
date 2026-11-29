@@ -26,6 +26,6 @@ frameworks and the client technology. Conventions and implementation details
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-modular-monolith-with-spring-modulith.md) | Modular monolith with Spring Modulith | Accepted |
 | [0003](0003-ports-and-adapters-inside-modules.md) | Ports and adapters inside modules | Accepted |
-| [0004](0004-drop-lombok.md) | Drop Lombok | Accepted |
-| [0005](0005-schema-migrations-with-flyway.md) | Schema migrations with Flyway on H2 and PostgreSQL | Accepted |
-| [0006](0006-angular-web-client-with-generated-api-client.md) | Angular web client with an API client generated from OpenAPI | Proposed |
+| [0004](0004-schema-migrations-with-flyway.md) | Schema migrations with Flyway on H2 and PostgreSQL | Accepted |
+| [0005](0005-angular-web-client-with-generated-api-client.md) | Angular web client with an API client generated from OpenAPI | Accepted |
+| [0006](0006-per-module-migration-history.md) | Per-module migration history | Accepted |
