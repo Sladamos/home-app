@@ -1,8 +1,8 @@
 package com.sladamos.book;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.CollectionType;
-import com.fasterxml.jackson.databind.type.TypeFactory;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.type.CollectionType;
+import tools.jackson.databind.type.TypeFactory;
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;

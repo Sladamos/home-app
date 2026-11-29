@@ -1,8 +1,8 @@
 package com.sladamos.common.string;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,7 @@ public class StringListConverter implements AttributeConverter<List<String>, Str
         }
         try {
             return mapper.writeValueAsString(attribute);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Failed to convert list to string", e);
             return "[]";
         }
@@ -35,7 +35,7 @@ public class StringListConverter implements AttributeConverter<List<String>, Str
         }
         try {
             return mapper.readValue(dbData, new TypeReference<>() {});
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Failed to convert string to list", e);
             return Collections.emptyList();
         }
