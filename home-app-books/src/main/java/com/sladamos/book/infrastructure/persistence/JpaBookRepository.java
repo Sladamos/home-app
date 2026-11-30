@@ -47,6 +47,13 @@ public class JpaBookRepository implements BookRepository {
     }
 
     @Override
+    public List<Book> all() {
+        return bookJpaEntityRepository.findAllBy().stream()
+                .map(bookPersistenceMapper::toBook)
+                .toList();
+    }
+
+    @Override
     public List<Title> titles() {
         return bookJpaEntityRepository.findAllTitles().stream().map(Title::new).toList();
     }

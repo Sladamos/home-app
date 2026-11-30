@@ -13,6 +13,9 @@ public interface BookJpaEntityRepository extends JpaRepository<BookJpaEntity, UU
     Optional<BookJpaEntity> findWithAuthorsAndGenresById(UUID id);
 
     @EntityGraph(attributePaths = {"authors", "genres"})
+    List<BookJpaEntity> findAllBy();
+
+    @EntityGraph(attributePaths = {"authors", "genres"})
     List<BookJpaEntity> findAllByTrashedAtIsNull();
 
     @EntityGraph(attributePaths = {"authors", "genres"})

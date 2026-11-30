@@ -28,4 +28,23 @@ public record BookSnapshot(
         CoverId cover,
         Copy copy,
         Reading reading,
-        Instant trashedAt) {}
+        Instant trashedAt) {
+
+    public BookSnapshot withCover(CoverId newCover) {
+        return new BookSnapshot(
+                id,
+                title,
+                authors,
+                genres,
+                isbn,
+                description,
+                publisher,
+                pageCount,
+                rating,
+                favorite,
+                newCover,
+                copy,
+                reading,
+                trashedAt);
+    }
+}

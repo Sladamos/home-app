@@ -144,7 +144,7 @@ class JpaBookRepositoryTest {
     }
 
     @Test
-    void shouldListTitlesOfAllBooksAndOnlyTrashedBooks() {
+    void shouldListAllBooksTheirTitlesAndOnlyTrashedBooks() {
         Book kept = book("Diuna", "Frank Herbert");
         Book trashed = book("Diuna (1)", "Frank Herbert");
         trashed.moveToTrash(NOVEMBER_30.instant());
@@ -155,6 +155,7 @@ class JpaBookRepositoryTest {
 
         assertThat(jpaBookRepository.titles()).containsExactlyInAnyOrder(new Title("Diuna"), new Title("Diuna (1)"));
         assertThat(jpaBookRepository.trashed()).extracting(Book::id).containsExactly(trashed.id());
+        assertThat(jpaBookRepository.all()).extracting(Book::id).containsExactlyInAnyOrder(kept.id(), trashed.id());
     }
 
     @Test
