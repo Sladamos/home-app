@@ -3,11 +3,13 @@ package com.sladamos.book.infrastructure.backup;
 import com.sladamos.book.application.ArchivedBook;
 import com.sladamos.book.application.BookArchive;
 import com.sladamos.book.application.BookArchiveFormat;
+import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,20 +41,16 @@ public class ZipBookArchiveFormat implements BookArchiveFormat {
 
     @Override
     public void write(BookArchive archive, OutputStream output) {
+        List<ArchiveEntry> entries = new ArrayList<>();
+        entries.add(booksEntryOf(archive));
+        archive.books().stream()
+                .filter(book -> book.cover() != null)
+                .map(this::coverEntryOf)
+                .forEach(entries::add);
         ZipOutputStream zip = new ZipOutputStream(output);
-        List<ArchivedBookDocument> documents = archive.books().stream()
-                .map(book -> bookArchiveDocumentMapper.toDocument(book.book(), coverFileOf(book)))
-                .toList();
         try {
-            putEntry(
-                    zip,
-                    BOOKS_ENTRY,
-                    objectMapper.writeValueAsBytes(
-                            new BookArchiveDocument(FORMAT_VERSION, archive.createdAt(), documents)));
-            for (ArchivedBook book : archive.books()) {
-                if (book.cover() != null) {
-                    putEntry(zip, coverFileOf(book), book.cover());
-                }
+            for (ArchiveEntry entry : entries) {
+                putEntry(zip, entry);
             }
             zip.finish();
         } catch (IOException exception) {
@@ -63,19 +61,40 @@ public class ZipBookArchiveFormat implements BookArchiveFormat {
     @Override
     public BookArchive read(InputStream input) {
         Map<String, byte[]> entries = entriesOf(input);
-        BookArchiveDocument document = Optional.ofNullable(entries.get(BOOKS_ENTRY))
+        byte[] json = entries.get(BOOKS_ENTRY);
+        BookArchiveDocument document = Optional.ofNullable(json)
                 .map(this::parse)
                 .filter(parsed -> parsed.formatVersion() == FORMAT_VERSION)
                 .orElseThrow(() -> new InvalidValueException("book.backup.format"));
-        return new BookArchive(
-                document.createdAt(),
-                document.books().stream()
-                        .map(book -> new ArchivedBook(
-                                bookArchiveDocumentMapper.toSnapshot(book),
-                                Optional.ofNullable(book.coverFile())
-                                        .map(entries::get)
-                                        .orElse(null)))
-                        .toList());
+        List<ArchivedBook> books = document.books().stream()
+                .map(book -> archivedBookOf(book, entries))
+                .toList();
+        return new BookArchive(document.createdAt(), books);
+    }
+
+    private ArchiveEntry booksEntryOf(BookArchive archive) {
+        List<ArchivedBookDocument> documents =
+                archive.books().stream().map(this::documentOf).toList();
+        BookArchiveDocument document = new BookArchiveDocument(FORMAT_VERSION, archive.createdAt(), documents);
+        byte[] json = objectMapper.writeValueAsBytes(document);
+        return new ArchiveEntry(BOOKS_ENTRY, json);
+    }
+
+    private ArchivedBookDocument documentOf(ArchivedBook book) {
+        String coverFile = coverFileOf(book);
+        return bookArchiveDocumentMapper.toDocument(book.book(), coverFile);
+    }
+
+    private ArchiveEntry coverEntryOf(ArchivedBook book) {
+        String coverFile = coverFileOf(book);
+        return new ArchiveEntry(coverFile, book.cover());
+    }
+
+    private ArchivedBook archivedBookOf(ArchivedBookDocument document, Map<String, byte[]> entries) {
+        BookSnapshot snapshot = bookArchiveDocumentMapper.toSnapshot(document);
+        byte[] cover =
+                Optional.ofNullable(document.coverFile()).map(entries::get).orElse(null);
+        return new ArchivedBook(snapshot, cover);
     }
 
     private String coverFileOf(ArchivedBook book) {
@@ -105,9 +124,10 @@ public class ZipBookArchiveFormat implements BookArchiveFormat {
         return entries;
     }
 
-    private void putEntry(ZipOutputStream zip, String name, byte[] content) throws IOException {
-        zip.putNextEntry(new ZipEntry(name));
-        zip.write(content);
+    private void putEntry(ZipOutputStream zip, ArchiveEntry entry) throws IOException {
+        ZipEntry zipEntry = new ZipEntry(entry.name());
+        zip.putNextEntry(zipEntry);
+        zip.write(entry.content());
         zip.closeEntry();
     }
 }

@@ -19,21 +19,19 @@ import org.springframework.stereotype.Component;
 @Component
 public class CoverImageProcessor {
 
-    public static final int THUMBNAIL_WIDTH = 200;
+    public static final CoverSize THUMBNAIL_BOUNDS = new CoverSize(200, 300);
 
-    public static final int THUMBNAIL_HEIGHT = 300;
-
-    public static final int FULL_WIDTH = 800;
-
-    public static final int FULL_HEIGHT = 1200;
+    public static final CoverSize FULL_BOUNDS = new CoverSize(800, 1200);
 
     public Map<CoverVariant, byte[]> scale(byte[] image) {
         BufferedImage original = Optional.ofNullable(image)
                 .map(this::decode)
                 .orElseThrow(() -> new InvalidValueException("book.validation.cover"));
         Map<CoverVariant, byte[]> variants = new EnumMap<>(CoverVariant.class);
-        variants.put(CoverVariant.THUMBNAIL, encode(fitInto(original, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)));
-        variants.put(CoverVariant.FULL, encode(fitInto(original, FULL_WIDTH, FULL_HEIGHT)));
+        BufferedImage thumbnail = fitInto(original, THUMBNAIL_BOUNDS);
+        BufferedImage full = fitInto(original, FULL_BOUNDS);
+        variants.put(CoverVariant.THUMBNAIL, encode(thumbnail));
+        variants.put(CoverVariant.FULL, encode(full));
         return variants;
     }
 
@@ -45,17 +43,15 @@ public class CoverImageProcessor {
         }
     }
 
-    private BufferedImage fitInto(BufferedImage original, int maxWidth, int maxHeight) {
-        double scale = Math.min(
-                1.0, Math.min((double) maxWidth / original.getWidth(), (double) maxHeight / original.getHeight()));
-        int width = Math.max(1, (int) Math.round(original.getWidth() * scale));
-        int height = Math.max(1, (int) Math.round(original.getHeight() * scale));
-        BufferedImage scaled = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+    private BufferedImage fitInto(BufferedImage original, CoverSize bounds) {
+        CoverSize originalSize = new CoverSize(original.getWidth(), original.getHeight());
+        CoverSize size = bounds.fit(originalSize);
+        BufferedImage scaled = new BufferedImage(size.width(), size.height(), BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = scaled.createGraphics();
         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         graphics.setColor(Color.WHITE);
-        graphics.fillRect(0, 0, width, height);
-        graphics.drawImage(original, 0, 0, width, height, null);
+        graphics.fillRect(0, 0, size.width(), size.height());
+        graphics.drawImage(original, 0, 0, size.width(), size.height(), null);
         graphics.dispose();
         return scaled;
     }
