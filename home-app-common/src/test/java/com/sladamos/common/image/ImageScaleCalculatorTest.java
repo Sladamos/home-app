@@ -3,10 +3,12 @@ package com.sladamos.common.image;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.stream.Stream;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ImageScaleCalculatorTest {
 
     private final ImageScaleCalculator imageScaleCalculator = new ImageScaleCalculator();
@@ -23,7 +25,7 @@ class ImageScaleCalculatorTest {
         assertThat(scale).isEqualTo(expectedScale);
     }
 
-    public static Stream<Arguments> shouldCalculateScaleProperlyArgs() {
+    public Stream<Arguments> shouldCalculateScaleProperlyArgs() {
         return Stream.of(
                 Arguments.of(MAX_COVER_WIDTH, MAX_COVER_HEIGHT, 1.0),
                 Arguments.of(MAX_COVER_WIDTH, 2 * MAX_COVER_HEIGHT, 0.5),

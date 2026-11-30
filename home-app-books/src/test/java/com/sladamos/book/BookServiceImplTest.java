@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.repository.AuthorRepository;
 import com.sladamos.book.repository.BookRepository;
 import com.sladamos.book.repository.GenreRepository;
@@ -120,7 +121,7 @@ class BookServiceImplTest {
 
         @Test
         void shouldThrowValidationExceptionWhenCreatingNotValidBook() {
-            BookEntity book = BookEntity.builder().isbn("123").build();
+            BookEntity book = new BookEntityBuilder().isbn("123").build();
             Set<ConstraintViolation<BookEntity>> violations = Set.of(mock(ConstraintViolation.class));
             when(validator.validate(book)).thenReturn(violations);
 
@@ -142,7 +143,7 @@ class BookServiceImplTest {
 
         @Test
         void shouldThrowValidationExceptionWhenUpdatingNotValidBook() {
-            BookEntity book = BookEntity.builder().isbn("123").build();
+            BookEntity book = new BookEntityBuilder().isbn("123").build();
             Set<ConstraintViolation<BookEntity>> violations = Set.of(mock(ConstraintViolation.class));
             when(validator.validate(book)).thenReturn(violations);
 
@@ -156,7 +157,7 @@ class BookServiceImplTest {
         @Test
         void shouldDeleteExistingBook() throws NotFoundException {
             UUID id = UUID.randomUUID();
-            BookEntity book = BookEntity.builder().id(id).build();
+            BookEntity book = new BookEntityBuilder().id(id).build();
             doNothing().when(bookRepository).delete(book);
             when(bookRepository.findById(id)).thenReturn(Optional.of(book));
 
@@ -192,12 +193,12 @@ class BookServiceImplTest {
             String title = "Eragon";
             String title2 = "Eragon (1)";
             String expectedTitle = "Eragon (2)";
-            BookEntity source = BookEntity.builder().id(id).title(title).build();
+            BookEntity source = new BookEntityBuilder().id(id).title(title).build();
             when(bookRepository.findById(id)).thenReturn(Optional.of(source));
             when(bookRepository.findAll())
                     .thenReturn(List.of(
                             source,
-                            BookEntity.builder()
+                            new BookEntityBuilder()
                                     .id(UUID.randomUUID())
                                     .title(title2)
                                     .build()));

@@ -109,12 +109,12 @@ public class BookController {
         }
     }
 
-    private static ResponseStatusException responseStatusException(UUID id) throws ResponseStatusException {
+    private ResponseStatusException responseStatusException(UUID id) throws ResponseStatusException {
         log.info("Book not found: [id: {}]", id);
         return new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    private static void onValidationExceptionOccurred(UUID id, String title, Throwable e) {
+    private void onValidationExceptionOccurred(UUID id, String title, Throwable e) {
         log.info("Book validation failed: [id: {}, title: {}, reason: {}]", id, title, e.getMessage());
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }

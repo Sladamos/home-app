@@ -1,21 +1,33 @@
 package com.sladamos.book.domain;
 
 import java.util.Locale;
+import java.util.Objects;
 
-public record Isbn(String value) {
+public final class Isbn {
 
-    public Isbn {
+    private static final String ISBN_10_FORMAT = "\\d{9}[\\dX]";
+
+    private static final String ISBN_13_FORMAT = "\\d{13}";
+
+    private final String value;
+
+    public Isbn(String value) {
         if (value == null) {
             throw new InvalidValueException("book.validation.isbn");
         }
-        value = value.strip().toUpperCase(Locale.ROOT);
-        if (!isValidIsbn10(value) && !isValidIsbn13(value)) {
+        String candidate = value.strip().toUpperCase(Locale.ROOT);
+        if (!isValidIsbn10(candidate) && !isValidIsbn13(candidate)) {
             throw new InvalidValueException("book.validation.isbn");
         }
+        this.value = candidate;
     }
 
-    private static boolean isValidIsbn10(String candidate) {
-        if (!candidate.matches("\\d{9}[\\dX]")) {
+    public String value() {
+        return value;
+    }
+
+    private boolean isValidIsbn10(String candidate) {
+        if (!candidate.matches(ISBN_10_FORMAT)) {
             return false;
         }
         int sum = 0;
@@ -27,8 +39,8 @@ public record Isbn(String value) {
         return sum % 11 == 0;
     }
 
-    private static boolean isValidIsbn13(String candidate) {
-        if (!candidate.matches("\\d{13}")) {
+    private boolean isValidIsbn13(String candidate) {
+        if (!candidate.matches(ISBN_13_FORMAT)) {
             return false;
         }
         int sum = 0;
@@ -37,5 +49,20 @@ public record Isbn(String value) {
             sum += position % 2 == 0 ? digit : 3 * digit;
         }
         return sum % 10 == 0;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Isbn that && value.equals(that.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(value);
+    }
+
+    @Override
+    public String toString() {
+        return value;
     }
 }

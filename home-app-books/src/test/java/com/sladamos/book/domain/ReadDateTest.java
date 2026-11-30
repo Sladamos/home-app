@@ -20,24 +20,24 @@ class ReadDateTest {
     void shouldAcceptTodayAndPastDates(String date) {
         LocalDate value = LocalDate.parse(date);
 
-        assertThat(ReadDate.of(value, NOVEMBER_30).value()).isEqualTo(value);
+        assertThat(new ReadDate(value, NOVEMBER_30).value()).isEqualTo(value);
     }
 
     @Test
     void shouldRejectFutureDate() {
-        assertThatThrownBy(() -> ReadDate.of(LocalDate.parse("2026-12-01"), NOVEMBER_30))
+        assertThatThrownBy(() -> new ReadDate(LocalDate.parse("2026-12-01"), NOVEMBER_30))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.readDate");
     }
 
     @Test
     void shouldRejectMissingDate() {
-        assertThatThrownBy(() -> ReadDate.of(null, NOVEMBER_30)).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new ReadDate(null, NOVEMBER_30)).isInstanceOf(InvalidValueException.class);
     }
 
     @Test
     void shouldCompareByDate() {
-        assertThat(ReadDate.of(LocalDate.parse("2020-05-01"), NOVEMBER_30))
-                .isEqualTo(ReadDate.of(LocalDate.parse("2020-05-01"), NOVEMBER_30));
+        assertThat(new ReadDate(LocalDate.parse("2020-05-01"), NOVEMBER_30))
+                .isEqualTo(new ReadDate(LocalDate.parse("2020-05-01"), NOVEMBER_30));
     }
 }

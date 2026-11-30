@@ -8,15 +8,11 @@ public final class ReadDate {
 
     private final LocalDate value;
 
-    private ReadDate(LocalDate value) {
-        this.value = value;
-    }
-
-    public static ReadDate of(LocalDate value, Clock clock) {
+    public ReadDate(LocalDate value, Clock clock) {
         if (value == null || value.isAfter(LocalDate.now(clock))) {
             throw new InvalidValueException("book.validation.readDate");
         }
-        return new ReadDate(value);
+        this.value = value;
     }
 
     public LocalDate value() {

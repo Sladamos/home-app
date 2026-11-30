@@ -2,11 +2,11 @@ package com.sladamos.book.domain;
 
 import java.util.Locale;
 
-final class NameKey {
+record NameKey(String value) {
 
-    private NameKey() {}
+    private static final String WHITESPACE_RUN = "\\s+";
 
-    static String of(String name) {
-        return name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    NameKey {
+        value = value.strip().replaceAll(WHITESPACE_RUN, " ").toLowerCase(Locale.ROOT);
     }
 }

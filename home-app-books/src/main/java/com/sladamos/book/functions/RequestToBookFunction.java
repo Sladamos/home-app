@@ -3,6 +3,7 @@ package com.sladamos.book.functions;
 import com.sladamos.book.dto.PutBookRequest;
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
 import java.time.LocalDateTime;
@@ -18,7 +19,7 @@ import org.springframework.stereotype.Component;
 public class RequestToBookFunction implements BiFunction<UUID, PutBookRequest, BookEntity> {
     @Override
     public BookEntity apply(UUID id, PutBookRequest request) {
-        return BookEntity.builder()
+        return new BookEntityBuilder()
                 .id(id)
                 .title(request.title())
                 .isbn(request.isbn())

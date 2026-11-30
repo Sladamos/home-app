@@ -10,7 +10,7 @@ public record Genre(String value) {
     }
 
     public String key() {
-        return NameKey.of(value);
+        return new NameKey(value).value();
     }
 
     @Override

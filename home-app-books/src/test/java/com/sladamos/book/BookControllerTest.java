@@ -14,6 +14,7 @@ import com.sladamos.book.functions.BooksToResponseFunction;
 import com.sladamos.book.functions.RequestToBookFunction;
 import com.sladamos.book.functions.RequestToUpdateBookFunction;
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.ValidationException;
@@ -50,7 +51,8 @@ class BookControllerTest {
 
     @Test
     void shouldReturnBooksProperly() {
-        BookEntity book = BookEntity.builder().id(UUID.randomUUID()).title("A").build();
+        BookEntity book =
+                new BookEntityBuilder().id(UUID.randomUUID()).title("A").build();
         List<BookEntity> books = List.of(book);
         GetBooksResponse response = new GetBooksResponse(List.of());
         when(service.getAllBooks()).thenReturn(books);
@@ -65,7 +67,7 @@ class BookControllerTest {
     void shouldPutBookProperly() throws ValidationException {
         UUID id = UUID.randomUUID();
         PutBookRequest req = putRequest("T");
-        BookEntity book = BookEntity.builder().id(id).title("T").build();
+        BookEntity book = new BookEntityBuilder().id(id).title("T").build();
         when(requestToBook.apply(id, req)).thenReturn(book);
 
         controller.putBook(id, req);
@@ -77,8 +79,8 @@ class BookControllerTest {
     void shouldPatchExistingBook() throws NotFoundException, ValidationException {
         UUID id = UUID.randomUUID();
         PatchBookRequest req = patchRequest("T2");
-        BookEntity book = BookEntity.builder().id(id).title("T1").build();
-        BookEntity updated = BookEntity.builder().id(id).title("T2").build();
+        BookEntity book = new BookEntityBuilder().id(id).title("T1").build();
+        BookEntity updated = new BookEntityBuilder().id(id).title("T2").build();
 
         when(service.getBookById(id)).thenReturn(book);
         when(requestToUpdateBook.apply(book, req)).thenReturn(updated);
@@ -102,7 +104,7 @@ class BookControllerTest {
     @Test
     void shouldDuplicateExistingBook() throws NotFoundException, ValidationException, DuplicationException {
         UUID id = UUID.randomUUID();
-        BookEntity book = BookEntity.builder().id(id).title("A").build();
+        BookEntity book = new BookEntityBuilder().id(id).title("A").build();
         GetBookResponse response = bookResponse(id, "A");
 
         when(service.duplicateBook(id)).thenReturn(book);
@@ -129,8 +131,8 @@ class BookControllerTest {
     void shouldThrowResponseStatusExceptionWhenPatchNotValidBook() throws NotFoundException, ValidationException {
         UUID id = UUID.randomUUID();
         PatchBookRequest req = patchRequest("T2");
-        BookEntity book = BookEntity.builder().id(id).title("T1").build();
-        BookEntity updated = BookEntity.builder().id(id).title("T2").build();
+        BookEntity book = new BookEntityBuilder().id(id).title("T1").build();
+        BookEntity updated = new BookEntityBuilder().id(id).title("T2").build();
 
         when(service.getBookById(id)).thenReturn(book);
         when(requestToUpdateBook.apply(book, req)).thenReturn(updated);
@@ -173,15 +175,15 @@ class BookControllerTest {
                 .hasMessageContaining("400");
     }
 
-    private static PutBookRequest putRequest(String title) {
+    private PutBookRequest putRequest(String title) {
         return new PutBookRequest(title, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
-    private static PatchBookRequest patchRequest(String title) {
+    private PatchBookRequest patchRequest(String title) {
         return new PatchBookRequest(title, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
-    private static GetBookResponse bookResponse(UUID id, String title) {
+    private GetBookResponse bookResponse(UUID id, String title) {
         return new GetBookResponse(
                 id, title, null, null, null, null, null, null, null, false, null, null, null, null, null, null);
     }

@@ -3,6 +3,7 @@ package com.sladamos.book.functions;
 import com.sladamos.book.dto.PatchBookRequest;
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
 import java.util.List;
@@ -17,7 +18,7 @@ public class RequestToUpdateBookFunction implements BiFunction<BookEntity, Patch
 
     @Override
     public BookEntity apply(BookEntity entity, PatchBookRequest patchBookRequest) {
-        return BookEntity.builder()
+        return new BookEntityBuilder()
                 .id(entity.getId())
                 .title(Optional.ofNullable(patchBookRequest.title()).orElse(entity.getTitle()))
                 .isbn(Optional.ofNullable(patchBookRequest.isbn()).orElse(entity.getIsbn()))

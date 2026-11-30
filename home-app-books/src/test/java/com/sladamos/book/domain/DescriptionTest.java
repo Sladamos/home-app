@@ -9,14 +9,14 @@ class DescriptionTest {
 
     @Test
     void shouldAcceptDescriptionOfMaximumLength() {
-        String text = "a".repeat(Description.MAX_LENGTH);
+        String text = "a".repeat(300);
 
         assertThat(new Description(text).value()).isEqualTo(text);
     }
 
     @Test
     void shouldRejectDescriptionLongerThanMaximum() {
-        assertThatThrownBy(() -> new Description("a".repeat(Description.MAX_LENGTH + 1)))
+        assertThatThrownBy(() -> new Description("a".repeat(301)))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.description");
     }
