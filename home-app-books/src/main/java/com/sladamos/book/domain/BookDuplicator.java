@@ -1,8 +1,8 @@
 package com.sladamos.book.domain;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.List;
 
 public final class BookDuplicator {
 
@@ -12,21 +12,32 @@ public final class BookDuplicator {
     private static final int NO_COUNTER = 0;
 
     public Book duplicate(Book source, BookId newId, Collection<Title> existingTitles) {
-        Set<String> titles = existingTitles.stream().map(Title::value).collect(Collectors.toSet());
-        String base = baseOf(source.title().value(), titles);
-        int next =
-                titles.stream().mapToInt(title -> counterOf(base, title)).max().orElse(NO_COUNTER) + 1;
+        String sourceTitle = source.title().value();
+        List<String> otherTitles =
+                new ArrayList<>(existingTitles.stream().map(Title::value).toList());
+        otherTitles.remove(sourceTitle);
+        String base = baseOf(sourceTitle, otherTitles);
+        int highest = otherTitles.stream()
+                .mapToInt(title -> counterOf(base, title))
+                .max()
+                .orElse(NO_COUNTER);
+        int next = Math.max(highest, counterOf(base, sourceTitle)) + 1;
         return source.duplicateAs(newId, new Title(base + COUNTER_START + next + COUNTER_END));
     }
 
-    private String baseOf(String title, Set<String> titles) {
+    private String baseOf(String title, List<String> otherTitles) {
         int start = title.lastIndexOf(COUNTER_START);
         if (start < 0) {
             return title;
         }
         String candidate = title.substring(0, start);
-        boolean duplicateOfExistingBook = counterOf(candidate, title) > NO_COUNTER && titles.contains(candidate);
-        return duplicateOfExistingBook ? candidate : title;
+        boolean hasRelatives = counterOf(candidate, title) > NO_COUNTER
+                && otherTitles.stream().anyMatch(other -> isInFamily(candidate, other));
+        return hasRelatives ? candidate : title;
+    }
+
+    private boolean isInFamily(String base, String title) {
+        return title.equals(base) || counterOf(base, title) > NO_COUNTER;
     }
 
     private int counterOf(String base, String title) {
