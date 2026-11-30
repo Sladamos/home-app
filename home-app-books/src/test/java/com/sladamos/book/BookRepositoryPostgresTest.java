@@ -26,7 +26,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class BooksPostgresSchemaTest {
+class BookRepositoryPostgresTest {
 
     @Container
     @ServiceConnection

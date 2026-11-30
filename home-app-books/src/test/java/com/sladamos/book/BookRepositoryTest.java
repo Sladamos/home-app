@@ -16,15 +16,23 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @DataJpaTest
 class BookRepositoryTest {
 
     @Autowired
     private BookRepository bookRepository;
+
+    @Autowired
+    private Flyway flyway;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void shouldSaveAndFindBookById() {
@@ -167,5 +175,32 @@ class BookRepositoryTest {
 
         assertThat(found).isNotEmpty();
         assertThat(found.get(0).getGenres()).extracting(GenreEntity::getName).containsExactly("G3");
+    }
+
+    @Test
+    void shouldApplyAllMigrationsToEmptyDatabase() {
+        assertThat(flyway.info().pending()).isEmpty();
+        assertThat(flyway.info().applied()).hasSizeGreaterThanOrEqualTo(2);
+    }
+
+    @Test
+    void shouldKeepBooksHistoryInOwnTable() {
+        assertThat(flyway.getConfiguration().getTable()).isEqualTo("flyway_books_history");
+    }
+
+    @Test
+    void shouldUseReadableConstraintNames() {
+        List<String> names = jdbcTemplate.queryForList(
+                "SELECT LOWER(constraint_name) FROM information_schema.table_constraints"
+                        + " WHERE LOWER(constraint_schema) = 'public' AND constraint_type IN ('UNIQUE', 'FOREIGN KEY')",
+                String.class);
+        assertThat(names)
+                .containsExactlyInAnyOrder(
+                        "uk_author_name",
+                        "uk_genre_name",
+                        "fk_book_author_book",
+                        "fk_book_author_author",
+                        "fk_book_genre_book",
+                        "fk_book_genre_genre");
     }
 }
