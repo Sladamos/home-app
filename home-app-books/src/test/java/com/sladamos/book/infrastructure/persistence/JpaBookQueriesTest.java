@@ -1,0 +1,146 @@
+package com.sladamos.book.infrastructure.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.sladamos.book.application.BookSummary;
+import com.sladamos.book.application.BookView;
+import com.sladamos.book.application.TrashedBook;
+import com.sladamos.book.domain.Book;
+import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.copy.Person;
+import com.sladamos.book.domain.cover.CoverId;
+import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Genre;
+import com.sladamos.book.domain.details.Rating;
+import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.reading.ReadDate;
+import com.sladamos.book.domain.reading.ReadingStatus;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+
+@DataJpaTest
+@Import({
+    JpaBookQueries.class,
+    JpaBookRepository.class,
+    BookPersistenceMapper.class,
+    BookPersistenceConfiguration.class,
+    JpaBookQueriesTest.FixedClock.class
+})
+class JpaBookQueriesTest {
+
+    private static final Clock NOVEMBER_30 = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
+
+    @TestConfiguration
+    static class FixedClock {
+
+        @Bean
+        Clock clock() {
+            return NOVEMBER_30;
+        }
+    }
+
+    @Autowired
+    private JpaBookQueries jpaBookQueries;
+
+    @Autowired
+    private JpaBookRepository jpaBookRepository;
+
+    @Autowired
+    private TestEntityManager testEntityManager;
+
+    private Book stored(String title) {
+        Book book = new Book(
+                jpaBookRepository.nextId(),
+                new Title(title),
+                Set.of(new AuthorName("Terry Pratchett"), new AuthorName("Neil Gaiman")));
+        book.changeGenres(Set.of(new Genre("Humor"), new Genre("Fantasy")));
+        return book;
+    }
+
+    private void saveAll(Book... books) {
+        for (Book book : books) {
+            jpaBookRepository.save(book);
+        }
+        testEntityManager.flush();
+        testEntityManager.clear();
+    }
+
+    @Test
+    void shouldListShelfWithoutTrashedBooks() {
+        Book omens = stored("Dobry omen");
+        omens.rate(new Rating(5));
+        omens.markFavorite();
+        omens.changeCover(new CoverId(UUID.randomUUID()));
+        omens.lendTo(new Person("Jan"));
+        Book trashed = stored("Kolor magii");
+        trashed.moveToTrash(NOVEMBER_30.instant());
+        saveAll(omens, trashed);
+
+        List<BookSummary> shelf = jpaBookQueries.shelf();
+
+        assertThat(shelf)
+                .containsExactly(new BookSummary(
+                        omens.id().value(),
+                        "Dobry omen",
+                        List.of("Neil Gaiman", "Terry Pratchett"),
+                        List.of("Fantasy", "Humor"),
+                        CopyStatus.LENT_TO,
+                        ReadingStatus.NOT_READ,
+                        null,
+                        5,
+                        true,
+                        omens.cover().orElseThrow().value(),
+                        NOVEMBER_30.instant(),
+                        NOVEMBER_30.instant()));
+    }
+
+    @Test
+    void shouldShowBookDetails() {
+        Book omens = stored("Dobry omen");
+        ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30);
+        omens.finishReading(readOn);
+        omens.moveToTrash(NOVEMBER_30.instant());
+        saveAll(omens);
+
+        BookView view = jpaBookQueries.book(omens.id()).orElseThrow();
+
+        assertThat(view.title()).isEqualTo("Dobry omen");
+        assertThat(view.authors()).containsExactly("Neil Gaiman", "Terry Pratchett");
+        assertThat(view.readingStatus()).isEqualTo(ReadingStatus.FINISHED);
+        assertThat(view.readOn()).isEqualTo(LocalDate.parse("2026-11-10"));
+        assertThat(view.copyStatus()).isEqualTo(CopyStatus.ON_SHELF);
+        assertThat(view.trashedAt()).isEqualTo(NOVEMBER_30.instant());
+        assertThat(view.purgeDueAt()).isEqualTo(Instant.parse("2026-12-07T12:00:00Z"));
+        assertThat(view.createdAt()).isEqualTo(NOVEMBER_30.instant());
+        assertThat(jpaBookQueries.book(new BookId(UUID.randomUUID()))).isEmpty();
+    }
+
+    @Test
+    void shouldListTrashWithPurgeTime() {
+        Book kept = stored("Dobry omen");
+        Book trashed = stored("Kolor magii");
+        trashed.moveToTrash(Instant.parse("2026-11-28T09:00:00Z"));
+        saveAll(kept, trashed);
+
+        assertThat(jpaBookQueries.trash())
+                .containsExactly(new TrashedBook(
+                        trashed.id().value(),
+                        "Kolor magii",
+                        List.of("Neil Gaiman", "Terry Pratchett"),
+                        Instant.parse("2026-11-28T09:00:00Z"),
+                        Instant.parse("2026-12-05T09:00:00Z")));
+    }
+}

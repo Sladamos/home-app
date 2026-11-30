@@ -83,6 +83,7 @@ public class BookEntity {
     private boolean favorite;
 
     @PastOrPresent(message = "book.validation.readDate")
+    @Column(name = "read_date")
     private LocalDate readDate;
 
     @Enumerated(EnumType.STRING)
