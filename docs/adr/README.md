@@ -1,0 +1,32 @@
+# Architecture Decision Records
+
+We record every significant architectural decision as an ADR
+(format based on [MADR](https://adr.github.io/madr/)).
+
+## Process
+
+1. Copy `template.md` to `NNNN-short-title.md` (next free number).
+2. Open it with status **Proposed** in a pull request.
+3. Review: challenge the context, the options and the consequences. Changes are made in the same PR.
+4. On merge the status becomes **Accepted**.
+5. ADRs are immutable once accepted. A changed decision gets a new ADR that
+   **supersedes** the old one; the old one is marked `Superseded by ADR-XXXX`.
+
+## When to write an ADR
+
+Only for decisions that are hard to reverse or shape the whole system:
+module boundaries, architecture style, persistence and migration strategy,
+frameworks and the client technology. Conventions and implementation details
+(error format, file layout, configuration) live in the code and in `PLAN.md`.
+
+## Index
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-modular-monolith-with-spring-modulith.md) | Modular monolith with Spring Modulith | Accepted |
+| [0003](0003-ports-and-adapters-inside-modules.md) | Ports and adapters inside modules | Accepted |
+| [0004](0004-schema-migrations-with-flyway.md) | Schema migrations with Flyway on H2 and PostgreSQL | Accepted |
+| [0005](0005-angular-web-client-with-generated-api-client.md) | Angular web client with an API client generated from OpenAPI | Accepted |
+| [0006](0006-per-module-migration-history.md) | Per-module migration history | Accepted |
+| [0007](0007-squash-merge-pull-requests.md) | Squash merge of pull requests into main | Accepted |

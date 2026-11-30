@@ -1,15 +1,15 @@
 package com.sladamos.book.validators;
 
-import com.sladamos.book.model.Book;
-import com.sladamos.book.model.BookStatus;
-import jakarta.validation.ConstraintValidatorContext;
-import jakarta.validation.ConstraintValidatorContext.ConstraintViolationBuilder;
-import org.junit.jupiter.api.Test;
-
 import static jakarta.validation.ConstraintValidatorContext.ConstraintViolationBuilder.NodeBuilderCustomizableContext;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.Mockito.*;
+
+import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookStatus;
+import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidatorContext.ConstraintViolationBuilder;
+import org.junit.jupiter.api.Test;
 
 class BorrowedByRequiredValidatorTest {
 
@@ -17,7 +17,7 @@ class BorrowedByRequiredValidatorTest {
 
     @Test
     void shouldMarkBookAsInvalidWhenBookIsBorrowedAndBorrowedByIsEmpty() {
-        Book book = Book.builder().status(BookStatus.BORROWED).build();
+        BookEntity book = BookEntity.builder().status(BookStatus.BORROWED).build();
         String defaultMessage = "Field 'borrowedBy' must not be blank when status is BORROWED";
 
         ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
@@ -32,15 +32,15 @@ class BorrowedByRequiredValidatorTest {
         assertAll(
                 () -> assertThat(isValid).isFalse(),
                 () -> verify(context).disableDefaultConstraintViolation(),
-                () -> verify(context).buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()),
+                () -> verify(context)
+                        .buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()),
                 () -> verify(builder).addPropertyNode("borrowedBy"),
-                () -> verify(nodeBuilderCustomizableContext).addConstraintViolation()
-        );
+                () -> verify(nodeBuilderCustomizableContext).addConstraintViolation());
     }
 
     @Test
     void shouldMarkBookAsValidWhenBookIsBorrowedAndBorrowedByIsNotEmpty() {
-        Book book = Book.builder()
+        BookEntity book = BookEntity.builder()
                 .status(BookStatus.ON_SHELF)
                 .borrowedBy("RandomPerson")
                 .build();
@@ -53,7 +53,7 @@ class BorrowedByRequiredValidatorTest {
 
     @Test
     void shouldMarkBookAsValidWhenBookIsNotBorrowed() {
-        Book book = Book.builder().status(BookStatus.ON_SHELF).build();
+        BookEntity book = BookEntity.builder().status(BookStatus.ON_SHELF).build();
         ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
 
         boolean isValid = validator.isValid(book, context);
@@ -69,5 +69,4 @@ class BorrowedByRequiredValidatorTest {
 
         assertThat(isValid).isTrue();
     }
-
 }

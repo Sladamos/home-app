@@ -10,33 +10,20 @@
 	<packaging>pom</packaging>
 
 	<modules>
-		<module>home-app-books</module>
-		<module>home-app-books-desktop</module>
-		<module>home-app-desktop</module>
-        <module>home-app-common-desktop</module>
-    </modules>
+		<module>home-app-common</module>
+	</modules>
 
 	<properties>
 		<java.version>21</java.version>
-		<spring.boot.version>3.5.0</spring.boot.version>
-		<lombok.version>1.18.30</lombok.version>
-		<slf4j.version>2.0.17</slf4j.version>
-		<logback.version>1.5.18</logback.version>
-		<postgresql.version>42.7.7</postgresql.version>
-		<junit.jupiter.version>5.10.2</junit.jupiter.version>
-		<assertj.version>3.25.3</assertj.version>
-		<mockito.version>5.12.0</mockito.version>
-		<javafx.version>21</javafx.version>
-		<controlsfx.version>11.2.2</controlsfx.version>
-		<validatorfx.version>0.5.0</validatorfx.version>
-		<ikonli.version>12.3.1</ikonli.version>
-		<tilesfx.version>21.0.3</tilesfx.version>
-		<jna.version>5.13.0</jna.version>
+		<spring.boot.version>4.2.0</spring.boot.version>
 		<maven.compiler.source>${java.version}</maven.compiler.source>
 		<maven.compiler.target>${java.version}</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<imageio.version>3.13.1</imageio.version>
-		<testfx.version>4.0.18</testfx.version>
+		<jacoco.version>0.8.13</jacoco.version>
+		<spotless.version>2.44.4</spotless.version>
+		<spring-modulith.version>2.2.0</spring-modulith.version>
+		<archunit.version>1.5.1</archunit.version>
 	</properties>
 
 	<dependencyManagement>
@@ -48,54 +35,19 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
-			<dependency>
-				<groupId>org.projectlombok</groupId>
-				<artifactId>lombok</artifactId>
-				<version>${lombok.version}</version>
-				<scope>provided</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.slf4j</groupId>
-				<artifactId>slf4j-api</artifactId>
-				<version>${slf4j.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.qos.logback</groupId>
-				<artifactId>logback-classic</artifactId>
-				<version>${logback.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.postgresql</groupId>
-				<artifactId>postgresql</artifactId>
-				<version>${postgresql.version}</version>
-				<scope>runtime</scope>
-			</dependency>
 
 
 			<dependency>
-				<groupId>org.openjfx</groupId>
-				<artifactId>javafx-controls</artifactId>
-				<version>${javafx.version}</version>
+				<groupId>org.springframework.modulith</groupId>
+				<artifactId>spring-modulith-bom</artifactId>
+				<version>${spring-modulith.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 			<dependency>
-				<groupId>org.openjfx</groupId>
-				<artifactId>javafx-fxml</artifactId>
-				<version>${javafx.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.controlsfx</groupId>
-				<artifactId>controlsfx</artifactId>
-				<version>${controlsfx.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>net.java.dev.jna</groupId>
-				<artifactId>jna</artifactId>
-				<version>${jna.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>net.java.dev.jna</groupId>
-				<artifactId>jna-platform</artifactId>
-				<version>${jna.version}</version>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.twelvemonkeys.imageio</groupId>
@@ -103,44 +55,31 @@
 				<version>${imageio.version}</version>
 			</dependency>
 
-			<dependency>
-				<groupId>org.junit.jupiter</groupId>
-				<artifactId>junit-jupiter</artifactId>
-				<version>${junit.jupiter.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.assertj</groupId>
-				<artifactId>assertj-core</artifactId>
-				<version>${assertj.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.mockito</groupId>
-				<artifactId>mockito-core</artifactId>
-				<version>${mockito.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.mockito</groupId>
-				<artifactId>mockito-junit-jupiter</artifactId>
-				<version>${mockito.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-test</artifactId>
-				<version>${spring.boot.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<dependency>
-				<groupId>org.testfx</groupId>
-				<artifactId>testfx-junit5</artifactId>
-				<version>${testfx.version}</version>
-				<scope>test</scope>
-			</dependency>
 		</dependencies>
 	</dependencyManagement>
+
+	<profiles>
+		<profile>
+			<id>books</id>
+			<modules>
+				<module>home-app-books</module>
+			</modules>
+		</profile>
+		<profile>
+			<id>activity</id>
+			<modules>
+				<module>home-app-activity</module>
+			</modules>
+		</profile>
+		<profile>
+			<id>all</id>
+			<modules>
+				<module>home-app-books</module>
+				<module>home-app-activity</module>
+				<module>home-app-backend</module>
+			</modules>
+		</profile>
+	</profiles>
 
 	<build>
 		<pluginManagement>
@@ -155,5 +94,48 @@
 				</plugin>
 			</plugins>
 		</pluginManagement>
+		<plugins>
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>${spotless.version}</version>
+				<configuration>
+					<ratchetFrom>origin/main</ratchetFrom>
+					<java>
+						<palantirJavaFormat/>
+						<removeUnusedImports/>
+						<importOrder/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<phase>verify</phase>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
 	</build>
 </project>

@@ -1,39 +1,27 @@
 package com.sladamos.book.dto;
 
-import lombok.*;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class GetBooksResponse {
+public record GetBooksResponse(List<Book> books) {
 
-    @Data
-    @Builder
-    public static class Book {
-        private UUID id;
-        private String title;
-        private String isbn;
-        private String publisher;
-        private String description;
-        private String borrowedBy;
-        private String status;
-        private Integer pages;
-        private Integer rating;
-        private boolean favorite;
-        private LocalDateTime creationDate;
-        private LocalDateTime modificationDate;
-        private LocalDate readDate;
-        private List<String> authors;
-        private List<String> genres;
-        private byte[] coverImage;
-    }
-
-    @Singular
-    private List<Book> books;
+    public record Book(
+            UUID id,
+            String title,
+            String isbn,
+            String publisher,
+            String description,
+            String borrowedBy,
+            String status,
+            Integer pages,
+            Integer rating,
+            boolean favorite,
+            LocalDateTime creationDate,
+            LocalDateTime modificationDate,
+            LocalDate readDate,
+            List<String> authors,
+            List<String> genres,
+            byte[] coverImage) {}
 }

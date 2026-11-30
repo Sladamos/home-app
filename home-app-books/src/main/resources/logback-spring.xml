@@ -1,5 +1,5 @@
 <configuration>
-	<springProfile name="default">
+	<springProfile name="default, local">
 		<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
 			<encoder>
 				<pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
@@ -11,7 +11,7 @@
 		</root>
 	</springProfile>
 
-	<springProfile name="prod">
+	<springProfile name="prod, cloud-us, cloud-eu">
 		<appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
 			<file>logs/app.log</file>
 			<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">

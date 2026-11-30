@@ -1,68 +1,85 @@
 package com.sladamos.book;
 
+import com.sladamos.book.dto.GetBookResponse;
 import com.sladamos.book.dto.GetBooksResponse;
 import com.sladamos.book.dto.PatchBookRequest;
 import com.sladamos.book.dto.PutBookRequest;
-import com.sladamos.book.exception.BookDuplicationException;
-import com.sladamos.book.exception.BookNotFoundException;
-import com.sladamos.book.exception.BookValidationException;
+import com.sladamos.book.functions.BookToResponseFunction;
 import com.sladamos.book.functions.BooksToResponseFunction;
 import com.sladamos.book.functions.RequestToBookFunction;
 import com.sladamos.book.functions.RequestToUpdateBookFunction;
-import com.sladamos.book.model.Book;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import com.sladamos.book.model.BookEntity;
+import com.sladamos.common.exception.DuplicationException;
+import com.sladamos.common.exception.NotFoundException;
+import com.sladamos.common.exception.RuntimeValidationException;
+import com.sladamos.common.exception.ValidationException;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.UUID;
-
-@Slf4j
 @RestController
 @RequestMapping("/api/books")
-@RequiredArgsConstructor
 public class BookController {
+
+    private static final Logger log = LoggerFactory.getLogger(BookController.class);
 
     private final BookService service;
 
     private final BooksToResponseFunction booksToResponse;
 
+    private final BookToResponseFunction bookToResponse;
+
     private final RequestToBookFunction requestToBook;
 
     private final RequestToUpdateBookFunction requestToUpdateBook;
+
+    public BookController(
+            BookService service,
+            BooksToResponseFunction booksToResponse,
+            BookToResponseFunction bookToResponse,
+            RequestToBookFunction requestToBook,
+            RequestToUpdateBookFunction requestToUpdateBook) {
+        this.service = service;
+        this.booksToResponse = booksToResponse;
+        this.bookToResponse = bookToResponse;
+        this.requestToBook = requestToBook;
+        this.requestToUpdateBook = requestToUpdateBook;
+    }
 
     @GetMapping
     public GetBooksResponse getBooks() {
         log.info("Request fetching all books");
         GetBooksResponse response = booksToResponse.apply(service.getAllBooks());
-        log.info("Fetched all books: [count: {}]", response.getBooks().size());
+        log.info("Fetched all books: [count: {}]", response.books().size());
         return response;
     }
 
     @PutMapping("/{id}")
     public void putBook(@PathVariable("id") UUID id, @RequestBody PutBookRequest request) {
-        log.info("Request creating book: [id: {}, title: {}]", id, request.getTitle());
+        log.info("Request creating book: [id: {}, title: {}]", id, request.title());
         try {
             service.createBook(requestToBook.apply(id, request));
-            log.info("Book created: [id: {}, title: {}]", id, request.getTitle());
-        } catch (BookValidationException e) {
-            onValidationExceptionOccurred(id, request.getTitle(), e);
+            log.info("Book created: [id: {}, title: {}]", id, request.title());
+        } catch (ValidationException | RuntimeValidationException e) {
+            onValidationExceptionOccurred(id, request.title(), e);
         }
     }
 
     @PatchMapping("/{id}")
     public void patchBook(@PathVariable("id") UUID id, @RequestBody PatchBookRequest request) {
-        log.info("Request updating book: [id: {}, title: {}]", id, request.getTitle());
+        log.info("Request updating book: [id: {}, title: {}]", id, request.title());
         try {
-            Book book = service.getBookById(id);
+            BookEntity book = service.getBookById(id);
             log.info("Book found for update: [id: {}, title: {}]", book.getId(), book.getTitle());
             service.updateBook(requestToUpdateBook.apply(book, request));
-            log.info("Book updated: [id: {}, title: {}]", book.getId(), request.getTitle());
-        } catch (BookNotFoundException e) {
-            onNotFoundExceptionOccurred(id);
-        } catch (BookValidationException e) {
-            onValidationExceptionOccurred(id, request.getTitle(), e);
+            log.info("Book updated: [id: {}, title: {}]", book.getId(), request.title());
+        } catch (NotFoundException e) {
+            throw responseStatusException(id);
+        } catch (ValidationException | RuntimeValidationException e) {
+            onValidationExceptionOccurred(id, request.title(), e);
         }
     }
 
@@ -72,32 +89,33 @@ public class BookController {
         try {
             service.deleteBook(id);
             log.info("Book deleted: [id: {}]", id);
-        } catch (BookNotFoundException e) {
-            onNotFoundExceptionOccurred(id);
+        } catch (NotFoundException e) {
+            throw responseStatusException(id);
         }
     }
 
     @PostMapping("/{id}/duplicate")
-    public void duplicateBook(@PathVariable("id") UUID id) {
+    public GetBookResponse duplicateBook(@PathVariable("id") UUID id) {
         log.info("Request duplicating book: [id: {}]", id);
         try {
-            service.duplicateBook(id);
+            BookEntity book = service.duplicateBook(id);
             log.info("Book duplicated: [id: {}]", id);
-        } catch (BookNotFoundException e) {
-            onNotFoundExceptionOccurred(id);
-        } catch (BookValidationException | BookDuplicationException e) {
+            return bookToResponse.apply(book);
+        } catch (NotFoundException e) {
+            throw responseStatusException(id);
+        } catch (ValidationException | RuntimeValidationException | DuplicationException e) {
             log.info("Book duplication failed: [id: {}, reason: {}]", id, e.getMessage());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
     }
 
-    private static void onNotFoundExceptionOccurred(UUID id) {
+    private static ResponseStatusException responseStatusException(UUID id) throws ResponseStatusException {
         log.info("Book not found: [id: {}]", id);
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    private static void onValidationExceptionOccurred(UUID id, String request, BookValidationException e) {
-        log.info("Book validation failed: [id: {}, title: {}, reason: {}]", id, request, e.getMessage());
+    private static void onValidationExceptionOccurred(UUID id, String title, Throwable e) {
+        log.info("Book validation failed: [id: {}, title: {}, reason: {}]", id, title, e.getMessage());
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 }

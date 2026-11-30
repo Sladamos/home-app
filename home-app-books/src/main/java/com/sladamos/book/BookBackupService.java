@@ -1,26 +1,28 @@
 package com.sladamos.book;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sladamos.book.model.Author;
-import com.sladamos.book.model.Book;
-import com.sladamos.book.model.Genre;
+import com.sladamos.book.model.AuthorEntity;
+import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.AuthorRepository;
 import com.sladamos.book.repository.BookRepository;
 import com.sladamos.book.repository.GenreRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class BookBackupService {
+
+    private static final Logger log = LoggerFactory.getLogger(BookBackupService.class);
 
     private final BookRepository bookRepository;
 
@@ -30,15 +32,27 @@ public class BookBackupService {
 
     private final ObjectMapper objectMapper;
 
-    private final String defaultPath = System.getenv("LOCALAPPDATA")
-            + File.separator + "HomeAppBooks" + File.separator + "data" + File.separator + "backup" + File.separator + "book_backup.json";
+    public BookBackupService(
+            BookRepository bookRepository,
+            AuthorRepository authorRepository,
+            GenreRepository genreRepository,
+            ObjectMapper objectMapper) {
+        this.bookRepository = bookRepository;
+        this.authorRepository = authorRepository;
+        this.genreRepository = genreRepository;
+        this.objectMapper = objectMapper;
+    }
+
+    private final String defaultPath = System.getenv("LOCALAPPDATA") + File.separator + "HomeAppBooks" + File.separator
+            + "data" + File.separator + "backup" + File.separator + "book_backup.json";
 
     @Transactional
     public void createBackup(String filePath) throws IOException {
         String targetPath = resolvePath(filePath);
         log.info("Creating backup in: [path: {}]", targetPath);
 
-        List<Book> books = bookRepository.findAll();
+        List<BookEntity> books = bookRepository.findAll();
+        ensureParentDirsExist(targetPath);
         objectMapper.writeValue(new File(targetPath), books);
 
         log.info("Successfully created backup in: [path: {}]", targetPath);
@@ -49,13 +63,14 @@ public class BookBackupService {
         String targetPath = resolvePath(filePath);
         log.info("Restoring backup from: [path: {}]", targetPath);
 
-        List<Book> booksFromJson = objectMapper.readValue(new File(targetPath),
-                objectMapper.getTypeFactory().constructCollectionType(List.class, Book.class));
+        List<BookEntity> booksFromJson = objectMapper.readValue(
+                new File(targetPath),
+                objectMapper.getTypeFactory().constructCollectionType(List.class, BookEntity.class));
 
-        Map<String, Author> uniqueAuthorsCache = new HashMap<>();
-        Map<String, Genre> uniqueGenresCache = new HashMap<>();
+        Map<String, AuthorEntity> uniqueAuthorsCache = new HashMap<>();
+        Map<String, GenreEntity> uniqueGenresCache = new HashMap<>();
 
-        for (Book book : booksFromJson) {
+        for (BookEntity book : booksFromJson) {
             book.setAuthors(processAuthors(book.getAuthors(), uniqueAuthorsCache));
             book.setGenres(processGenres(book.getGenres(), uniqueGenresCache));
         }
@@ -68,27 +83,33 @@ public class BookBackupService {
         return (filePath != null && !filePath.isEmpty()) ? filePath : defaultPath;
     }
 
-    private Set<Author> processAuthors(Set<Author> rawAuthors, Map<String, Author> cache) {
+    private void ensureParentDirsExist(String targetPath) throws IOException {
+        Path parentDir = Paths.get(targetPath).getParent();
+        if (parentDir != null) {
+            log.info("Creating parent directory: [path: {}]", parentDir.toAbsolutePath());
+            Files.createDirectories(parentDir);
+        }
+    }
+
+    private Set<AuthorEntity> processAuthors(Set<AuthorEntity> rawAuthors, Map<String, AuthorEntity> cache) {
         return Optional.ofNullable(rawAuthors).orElse(Collections.emptySet()).stream()
                 .map(rawAuthor -> cache.computeIfAbsent(
                         rawAuthor.getName().trim(),
                         name -> authorRepository.findByName(name).orElseGet(() -> {
                             rawAuthor.setId(null);
                             return authorRepository.save(rawAuthor);
-                        })
-                ))
+                        })))
                 .collect(Collectors.toSet());
     }
 
-    private Set<Genre> processGenres(Set<Genre> rawGenres, Map<String, Genre> cache) {
+    private Set<GenreEntity> processGenres(Set<GenreEntity> rawGenres, Map<String, GenreEntity> cache) {
         return Optional.ofNullable(rawGenres).orElse(Collections.emptySet()).stream()
                 .map(rawGenre -> cache.computeIfAbsent(
                         rawGenre.getName().trim(),
                         name -> genreRepository.findByName(name).orElseGet(() -> {
                             rawGenre.setId(null);
                             return genreRepository.save(rawGenre);
-                        })
-                ))
+                        })))
                 .collect(Collectors.toSet());
     }
 }
