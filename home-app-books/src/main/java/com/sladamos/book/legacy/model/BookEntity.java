@@ -60,7 +60,7 @@ public class BookEntity {
     @NotBlank(message = "book.validation.title")
     private String title;
 
-    @Pattern(regexp = "(\\d{10}|\\d{13})?", message = "book.validation.isbn")
+    @Pattern(regexp = "((\\d[ -]?){9}\\d|(\\d[ -]?){12}\\d)?", message = "book.validation.isbn")
     private String isbn;
 
     @Size(max = MAX_DESCRIPTION_SIZE, message = "book.validation.description")

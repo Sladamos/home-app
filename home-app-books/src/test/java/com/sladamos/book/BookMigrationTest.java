@@ -54,9 +54,14 @@ class BookMigrationTest {
     }
 
     private String legacyBook(String title, String status, String borrowedBy, int rating, String description) {
+        return legacyBook(title, status, borrowedBy, rating, description, "' '");
+    }
+
+    private String legacyBook(
+            String title, String status, String borrowedBy, int rating, String description, String isbn) {
         return "INSERT INTO book (id, title, status, borrowed_by, rating, description, favorite, isbn, publisher)"
                 + " VALUES (RANDOM_UUID(), '" + title + "', '" + status + "', " + borrowedBy + ", " + rating + ", "
-                + description + ", FALSE, ' ', '')";
+                + description + ", FALSE, " + isbn + ", '')";
     }
 
     @BeforeEach
@@ -65,8 +70,8 @@ class BookMigrationTest {
         execute(
                 legacyBook("Shelf", "ON_SHELF", "NULL", 0, "' '"),
                 legacyBook("Wished", "WANT_TO_READ", "NULL", 5, "'Opis'"),
-                legacyBook("Reading", "CURRENTLY_READING", "NULL", 3, "NULL"),
-                legacyBook("Finished", "FINISHED_READING", "NULL", 4, "NULL"),
+                legacyBook("Reading", "CURRENTLY_READING", "NULL", 3, "NULL", "'9878375780598'"),
+                legacyBook("Finished", "FINISHED_READING", "NULL", 4, "NULL", "'9788308060161'"),
                 legacyBook("Lent", "BORROWED", "' Jan '", 0, "NULL"),
                 "INSERT INTO author (id, name) VALUES (RANDOM_UUID(), '  J.K.   Rowling ')",
                 "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Science Fiction')");
@@ -86,13 +91,20 @@ class BookMigrationTest {
 
     @Test
     void shouldTurnZeroRatingAndBlankTextsIntoMissingValues() throws SQLException {
-        assertThat(query("SELECT title, rating, description, isbn, publisher FROM book ORDER BY title"))
+        assertThat(query("SELECT title, rating, description, publisher FROM book ORDER BY title"))
                 .containsExactly(
-                        "Finished|4|null|null|null",
-                        "Lent|null|null|null|null",
-                        "Reading|3|null|null|null",
-                        "Shelf|null|null|null|null",
-                        "Wished|5|Opis|null|null");
+                        "Finished|4|null|null",
+                        "Lent|null|null|null",
+                        "Reading|3|null|null",
+                        "Shelf|null|null|null",
+                        "Wished|5|Opis|null");
+        assertThat(query("SELECT COUNT(*) FROM book WHERE isbn IS NULL")).containsExactly("3");
+    }
+
+    @Test
+    void shouldFixMistypedIsbnsKeepingTheWrittenFormat() throws SQLException {
+        assertThat(query("SELECT title, isbn FROM book WHERE isbn IS NOT NULL ORDER BY title"))
+                .containsExactly("Finished|978-83-08-06016-2", "Reading|978-83-7578-059-8");
     }
 
     @Test
