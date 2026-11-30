@@ -2,7 +2,8 @@ package com.sladamos.book.domain.copy;
 
 import java.util.Optional;
 
-public interface CopyState {
+public sealed interface CopyState
+        permits CopyOnShelf, CopyLentTo, CopyBorrowedFrom, CopyReturnedToOwner, CopyOnWishlist {
 
     CopyStatus status();
 

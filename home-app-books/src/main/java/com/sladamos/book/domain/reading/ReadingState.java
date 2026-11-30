@@ -2,7 +2,7 @@ package com.sladamos.book.domain.reading;
 
 import java.util.Optional;
 
-public interface ReadingState {
+public sealed interface ReadingState permits NotRead, ReadingInProgress, ReadingFinished {
 
     ReadingStatus status();
 
