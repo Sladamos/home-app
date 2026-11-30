@@ -29,3 +29,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0004](0004-schema-migrations-with-flyway.md) | Schema migrations with Flyway on H2 and PostgreSQL | Accepted |
 | [0005](0005-angular-web-client-with-generated-api-client.md) | Angular web client with an API client generated from OpenAPI | Accepted |
 | [0006](0006-per-module-migration-history.md) | Per-module migration history | Accepted |
+| [0007](0007-squash-merge-pull-requests.md) | Squash merge of pull requests into main | Accepted |
