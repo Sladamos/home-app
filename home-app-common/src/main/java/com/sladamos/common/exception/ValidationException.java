@@ -3,16 +3,18 @@ package com.sladamos.common.exception;
 import jakarta.validation.ConstraintViolation;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.Getter;
 
-@Getter
 public class ValidationException extends Throwable {
 
-    public Set<? extends ConstraintViolation<?>> violations;
+    private final transient Set<? extends ConstraintViolation<?>> violations;
 
     public ValidationException(Set<? extends ConstraintViolation<?>> violations) {
         super(getReason(violations));
         this.violations = violations;
+    }
+
+    public Set<? extends ConstraintViolation<?>> getViolations() {
+        return violations;
     }
 
     private static String getReason(Set<? extends ConstraintViolation<?>> violations) {

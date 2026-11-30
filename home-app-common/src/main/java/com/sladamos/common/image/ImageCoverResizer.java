@@ -6,16 +6,20 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import javax.imageio.ImageIO;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
-@Slf4j
-@RequiredArgsConstructor
 public class ImageCoverResizer {
 
+    private static final Logger log = LoggerFactory.getLogger(ImageCoverResizer.class);
+
     private final ImageScaleCalculator imageScaleCalculator;
+
+    public ImageCoverResizer(ImageScaleCalculator imageScaleCalculator) {
+        this.imageScaleCalculator = imageScaleCalculator;
+    }
 
     public byte[] resizeImage(ImageParameters imageParameters) throws IOException {
         BufferedImage originalImage = ImageIO.read(new ByteArrayInputStream(imageParameters.originalBytes()));

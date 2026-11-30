@@ -1,4 +1,4 @@
-package com.sladamos.common.model;
+package com.sladamos.activity.model.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

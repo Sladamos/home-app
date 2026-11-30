@@ -4,29 +4,21 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import lombok.*;
 
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-@EqualsAndHashCode
-public class GetBookResponse {
-    private UUID id;
-    private String title;
-    private String isbn;
-    private String publisher;
-    private String description;
-    private String borrowedBy;
-    private String status;
-    private Integer pages;
-    private Integer rating;
-    private boolean favorite;
-    private LocalDateTime creationDate;
-    private LocalDateTime modificationDate;
-    private LocalDate readDate;
-    private List<String> authors;
-    private List<String> genres;
-    private byte[] coverImage;
-}
+public record GetBookResponse(
+        UUID id,
+        String title,
+        String isbn,
+        String publisher,
+        String description,
+        String borrowedBy,
+        String status,
+        Integer pages,
+        Integer rating,
+        boolean favorite,
+        LocalDateTime creationDate,
+        LocalDateTime modificationDate,
+        LocalDate readDate,
+        List<String> authors,
+        List<String> genres,
+        byte[] coverImage) {}

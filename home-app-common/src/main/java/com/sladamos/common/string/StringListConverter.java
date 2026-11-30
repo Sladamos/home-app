@@ -4,14 +4,16 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import java.util.Collections;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-@Slf4j
 @Converter
 public class StringListConverter implements AttributeConverter<List<String>, String> {
+
+    private static final Logger log = LoggerFactory.getLogger(StringListConverter.class);
     private static final ObjectMapper mapper = new ObjectMapper();
 
     @Override

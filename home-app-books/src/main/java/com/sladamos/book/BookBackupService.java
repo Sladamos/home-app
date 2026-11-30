@@ -13,16 +13,16 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class BookBackupService {
+
+    private static final Logger log = LoggerFactory.getLogger(BookBackupService.class);
 
     private final BookRepository bookRepository;
 
@@ -31,6 +31,17 @@ public class BookBackupService {
     private final GenreRepository genreRepository;
 
     private final ObjectMapper objectMapper;
+
+    public BookBackupService(
+            BookRepository bookRepository,
+            AuthorRepository authorRepository,
+            GenreRepository genreRepository,
+            ObjectMapper objectMapper) {
+        this.bookRepository = bookRepository;
+        this.authorRepository = authorRepository;
+        this.genreRepository = genreRepository;
+        this.objectMapper = objectMapper;
+    }
 
     private final String defaultPath = System.getenv("LOCALAPPDATA") + File.separator + "HomeAppBooks" + File.separator
             + "data" + File.separator + "backup" + File.separator + "book_backup.json";

@@ -9,8 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.sladamos.book.dto.PatchBookRequest;
-import com.sladamos.book.dto.PutBookRequest;
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookStatus;
@@ -103,7 +101,7 @@ class BookIntegrationTest {
     void shouldUpdateExistingBook() throws Exception {
         givenExistingBook();
         String updatedTitle = "Updated title";
-        PatchBookRequest patch = PatchBookRequest.builder().title(updatedTitle).build();
+        Map<String, Object> patch = Map.ofEntries(Map.entry("title", updatedTitle));
         mockMvc.perform(patch("/api/books/" + existingId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(patch)))
@@ -119,7 +117,7 @@ class BookIntegrationTest {
 
     @Test
     void shouldReturnNotFoundWhenUpdatingNotExistingBook() throws Exception {
-        PatchBookRequest patch = PatchBookRequest.builder().title("New title").build();
+        Map<String, Object> patch = Map.ofEntries(Map.entry("title", "New title"));
         mockMvc.perform(patch("/api/books/" + UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(patch)))
@@ -129,21 +127,20 @@ class BookIntegrationTest {
     @Test
     void shouldProperlyCreateNewBook() throws Exception {
         UUID id = UUID.randomUUID();
-        PutBookRequest request = PutBookRequest.builder()
-                .title("New Book")
-                .isbn("0987654321")
-                .publisher("New Publisher")
-                .description("New description")
-                .pages(200)
-                .authors(List.of("New Author"))
-                .genres(List.of("New Genre"))
-                .borrowedBy("Adam Nowak")
-                .status("BORROWED")
-                .rating(4)
-                .favorite(true)
-                .readDate(LocalDate.of(2024, 3, 3))
-                .coverImage("newImage".getBytes())
-                .build();
+        Map<String, Object> request = Map.ofEntries(
+                Map.entry("title", "New Book"),
+                Map.entry("isbn", "0987654321"),
+                Map.entry("publisher", "New Publisher"),
+                Map.entry("description", "New description"),
+                Map.entry("pages", 200),
+                Map.entry("authors", List.of("New Author")),
+                Map.entry("genres", List.of("New Genre")),
+                Map.entry("borrowedBy", "Adam Nowak"),
+                Map.entry("status", "BORROWED"),
+                Map.entry("rating", 4),
+                Map.entry("favorite", true),
+                Map.entry("readDate", LocalDate.of(2024, 3, 3)),
+                Map.entry("coverImage", "newImage".getBytes()));
         mockMvc.perform(put("/api/books/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -196,21 +193,20 @@ class BookIntegrationTest {
     @Test
     void shouldProperlyReplaceExistingBook() throws Exception {
         givenExistingBook();
-        PutBookRequest request = PutBookRequest.builder()
-                .title("New Book")
-                .isbn("0987654321")
-                .publisher("New Publisher")
-                .description("New description")
-                .pages(200)
-                .authors(List.of("New Author"))
-                .genres(List.of("New Genre"))
-                .borrowedBy("Adam Nowak")
-                .status("BORROWED")
-                .rating(4)
-                .favorite(false)
-                .readDate(LocalDate.of(2024, 4, 4))
-                .coverImage("replaceImage".getBytes())
-                .build();
+        Map<String, Object> request = Map.ofEntries(
+                Map.entry("title", "New Book"),
+                Map.entry("isbn", "0987654321"),
+                Map.entry("publisher", "New Publisher"),
+                Map.entry("description", "New description"),
+                Map.entry("pages", 200),
+                Map.entry("authors", List.of("New Author")),
+                Map.entry("genres", List.of("New Genre")),
+                Map.entry("borrowedBy", "Adam Nowak"),
+                Map.entry("status", "BORROWED"),
+                Map.entry("rating", 4),
+                Map.entry("favorite", false),
+                Map.entry("readDate", LocalDate.of(2024, 4, 4)),
+                Map.entry("coverImage", "replaceImage".getBytes()));
         mockMvc.perform(put("/api/books/" + existingId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -244,15 +240,14 @@ class BookIntegrationTest {
     @Test
     void shouldReturnBadRequestWhenReplacingNotValidBook() throws Exception {
         givenExistingBook();
-        PutBookRequest request = PutBookRequest.builder()
-                .title("New Book")
-                .isbn("123")
-                .publisher("New Publisher")
-                .description("New description")
-                .pages(200)
-                .authors(List.of("New Author"))
-                .genres(List.of("New Genre"))
-                .build();
+        Map<String, Object> request = Map.ofEntries(
+                Map.entry("title", "New Book"),
+                Map.entry("isbn", "123"),
+                Map.entry("publisher", "New Publisher"),
+                Map.entry("description", "New description"),
+                Map.entry("pages", 200),
+                Map.entry("authors", List.of("New Author")),
+                Map.entry("genres", List.of("New Genre")));
         mockMvc.perform(put("/api/books/" + existingId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))

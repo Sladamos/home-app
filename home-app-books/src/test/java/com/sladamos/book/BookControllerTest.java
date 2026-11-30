@@ -52,12 +52,7 @@ class BookControllerTest {
     void shouldReturnBooksProperly() {
         BookEntity book = BookEntity.builder().id(UUID.randomUUID()).title("A").build();
         List<BookEntity> books = List.of(book);
-        GetBooksResponse response = GetBooksResponse.builder()
-                .books(List.of(GetBooksResponse.Book.builder()
-                        .id(book.getId())
-                        .title(book.getTitle())
-                        .build()))
-                .build();
+        GetBooksResponse response = new GetBooksResponse(List.of());
         when(service.getAllBooks()).thenReturn(books);
         when(booksToResponse.apply(books)).thenReturn(response);
 
@@ -69,7 +64,7 @@ class BookControllerTest {
     @Test
     void shouldPutBookProperly() throws ValidationException {
         UUID id = UUID.randomUUID();
-        PutBookRequest req = PutBookRequest.builder().title("T").build();
+        PutBookRequest req = putRequest("T");
         BookEntity book = BookEntity.builder().id(id).title("T").build();
         when(requestToBook.apply(id, req)).thenReturn(book);
 
@@ -81,7 +76,7 @@ class BookControllerTest {
     @Test
     void shouldPatchExistingBook() throws NotFoundException, ValidationException {
         UUID id = UUID.randomUUID();
-        PatchBookRequest req = PatchBookRequest.builder().title("T2").build();
+        PatchBookRequest req = patchRequest("T2");
         BookEntity book = BookEntity.builder().id(id).title("T1").build();
         BookEntity updated = BookEntity.builder().id(id).title("T2").build();
 
@@ -108,7 +103,7 @@ class BookControllerTest {
     void shouldDuplicateExistingBook() throws NotFoundException, ValidationException, DuplicationException {
         UUID id = UUID.randomUUID();
         BookEntity book = BookEntity.builder().id(id).title("A").build();
-        GetBookResponse response = GetBookResponse.builder().id(id).title("A").build();
+        GetBookResponse response = bookResponse(id, "A");
 
         when(service.duplicateBook(id)).thenReturn(book);
         when(bookToResponse.apply(book)).thenReturn(response);
@@ -122,7 +117,7 @@ class BookControllerTest {
     @Test
     void shouldThrowResponseStatusExceptionWhenPatchBookNotFound() throws NotFoundException {
         UUID id = UUID.randomUUID();
-        PatchBookRequest req = PatchBookRequest.builder().title("T2").build();
+        PatchBookRequest req = patchRequest("T2");
         when(service.getBookById(id)).thenThrow(new NotFoundException("not found"));
 
         assertThatThrownBy(() -> controller.patchBook(id, req))
@@ -133,7 +128,7 @@ class BookControllerTest {
     @Test
     void shouldThrowResponseStatusExceptionWhenPatchNotValidBook() throws NotFoundException, ValidationException {
         UUID id = UUID.randomUUID();
-        PatchBookRequest req = PatchBookRequest.builder().title("T2").build();
+        PatchBookRequest req = patchRequest("T2");
         BookEntity book = BookEntity.builder().id(id).title("T1").build();
         BookEntity updated = BookEntity.builder().id(id).title("T2").build();
 
@@ -176,5 +171,18 @@ class BookControllerTest {
         assertThatThrownBy(() -> controller.duplicateBook(id))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("400");
+    }
+
+    private static PutBookRequest putRequest(String title) {
+        return new PutBookRequest(title, null, null, null, null, null, null, null, null, null, null, null, null);
+    }
+
+    private static PatchBookRequest patchRequest(String title) {
+        return new PatchBookRequest(title, null, null, null, null, null, null, null, null, null, null, null, null);
+    }
+
+    private static GetBookResponse bookResponse(UUID id, String title) {
+        return new GetBookResponse(
+                id, title, null, null, null, null, null, null, null, false, null, null, null, null, null, null);
     }
 }

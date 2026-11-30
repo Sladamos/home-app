@@ -12,35 +12,34 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class BooksToResponseFunction implements Function<List<BookEntity>, GetBooksResponse> {
+
     @Override
     public GetBooksResponse apply(List<BookEntity> books) {
-        return GetBooksResponse.builder()
-                .books(books.stream()
-                        .map(book -> GetBooksResponse.Book.builder()
-                                .id(book.getId())
-                                .title(book.getTitle())
-                                .isbn(book.getIsbn())
-                                .publisher(book.getPublisher())
-                                .authors(Optional.ofNullable(book.getAuthors()).orElse(Set.of()).stream()
-                                        .map(AuthorEntity::getName)
-                                        .toList())
-                                .pages(book.getPages())
-                                .coverImage(book.getCoverImage())
-                                .description(book.getDescription())
-                                .genres(Optional.ofNullable(book.getGenres()).orElse(Set.of()).stream()
-                                        .map(GenreEntity::getName)
-                                        .toList())
-                                .borrowedBy(book.getBorrowedBy())
-                                .rating(book.getRating())
-                                .favorite(book.isFavorite())
-                                .creationDate(book.getCreationDate())
-                                .modificationDate(book.getModificationDate())
-                                .readDate(book.getReadDate())
-                                .status(Optional.ofNullable(book.getStatus())
-                                        .map(Enum::name)
-                                        .orElse(null))
-                                .build())
-                        .toList())
-                .build();
+        return new GetBooksResponse(
+                books.stream().map(BooksToResponseFunction::toBook).toList());
+    }
+
+    private static GetBooksResponse.Book toBook(BookEntity book) {
+        return new GetBooksResponse.Book(
+                book.getId(),
+                book.getTitle(),
+                book.getIsbn(),
+                book.getPublisher(),
+                book.getDescription(),
+                book.getBorrowedBy(),
+                Optional.ofNullable(book.getStatus()).map(Enum::name).orElse(null),
+                book.getPages(),
+                book.getRating(),
+                book.isFavorite(),
+                book.getCreationDate(),
+                book.getModificationDate(),
+                book.getReadDate(),
+                names(book.getAuthors(), AuthorEntity::getName),
+                names(book.getGenres(), GenreEntity::getName),
+                book.getCoverImage());
+    }
+
+    private static <T> List<String> names(Set<T> items, Function<T, String> name) {
+        return Optional.ofNullable(items).orElse(Set.of()).stream().map(name).toList();
     }
 }

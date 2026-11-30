@@ -19,15 +19,15 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import java.util.*;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class BookServiceImpl implements BookService {
+
+    private static final Logger log = LoggerFactory.getLogger(BookServiceImpl.class);
 
     private final BookRepository bookRepository;
 
@@ -40,6 +40,21 @@ public class BookServiceImpl implements BookService {
     private final ImageCoverResizer imageCoverResizer;
 
     private final StringDuplicator stringDuplicator;
+
+    public BookServiceImpl(
+            BookRepository bookRepository,
+            AuthorRepository authorRepository,
+            GenreRepository genreRepository,
+            Validator validator,
+            ImageCoverResizer imageCoverResizer,
+            StringDuplicator stringDuplicator) {
+        this.bookRepository = bookRepository;
+        this.authorRepository = authorRepository;
+        this.genreRepository = genreRepository;
+        this.validator = validator;
+        this.imageCoverResizer = imageCoverResizer;
+        this.stringDuplicator = stringDuplicator;
+    }
 
     @Override
     public List<BookEntity> getAllBooks() {

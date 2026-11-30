@@ -1,7 +1,6 @@
 package com.sladamos.activity.model.entity;
 
 import com.sladamos.activity.pool.model.entity.PoolSegmentEntity;
-import com.sladamos.common.model.BaseEntity;
 import com.sladamos.common.string.StringListConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;

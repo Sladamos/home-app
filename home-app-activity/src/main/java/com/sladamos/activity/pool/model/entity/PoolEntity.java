@@ -1,6 +1,6 @@
 package com.sladamos.activity.pool.model.entity;
 
-import com.sladamos.common.model.BaseEntity;
+import com.sladamos.activity.model.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
