@@ -1,5 +1,6 @@
 package com.sladamos.book;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
@@ -8,6 +9,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -17,9 +19,37 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.Set;
 
-@AnalyzeClasses(packages = "com.sladamos", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(
+        packages = {"com.sladamos", "db.migration"},
+        importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
+
+    private static final Set<String> LANGUAGE_BASE_CLASSES =
+            Set.of("java.lang.Object", "java.lang.Enum", "java.lang.Record");
+
+    @ArchTest
+    private static final ArchRule noAbstractClasses =
+            classes().that().areNotInterfaces().should().notHaveModifier(JavaModifier.ABSTRACT);
+
+    @ArchTest
+    private static final ArchRule compositionOverInheritance = classes()
+            .that()
+            .areNotInterfaces()
+            .and()
+            .areNotAssignableTo(Throwable.class)
+            .should(new ArchCondition<JavaClass>("extend nothing but Object, Enum or Record") {
+                @Override
+                public void check(JavaClass javaClass, ConditionEvents events) {
+                    javaClass
+                            .getRawSuperclass()
+                            .map(JavaClass::getName)
+                            .filter(superclass -> !LANGUAGE_BASE_CLASSES.contains(superclass))
+                            .ifPresent(superclass -> events.add(SimpleConditionEvent.violated(
+                                    javaClass, javaClass.getName() + " extends " + superclass)));
+                }
+            });
 
     @ArchTest
     private static final ArchRule domainShouldNotDependOnFrameworks = noClasses()

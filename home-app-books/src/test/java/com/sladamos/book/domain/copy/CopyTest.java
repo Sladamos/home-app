@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 class CopyTest {
@@ -173,7 +174,38 @@ class CopyTest {
                 .isNotEqualTo(new Copy.BorrowedFrom(jan, november25))
                 .isNotEqualTo("LENT_TO");
         assertThat(new Copy.OnShelf()).isEqualTo(new Copy.OnShelf()).isNotEqualTo(new Copy.Wishlist());
-        assertThat(new Copy.LentTo(jan, november25)).hasToString("LENT_TO Jan since 2026-11-25");
-        assertThat(new Copy.OnShelf()).hasToString("ON_SHELF");
+    }
+
+    @Test
+    void shouldRejectEveryTransitionTheStateDoesNotAllow() {
+        Copy onShelf = new Copy.OnShelf();
+        Copy lent = new Copy.LentTo(jan, november25);
+        Copy borrowed = new Copy.BorrowedFrom(jan, november25);
+        Copy givenBack = new Copy.ReturnedToOwner(jan, november25);
+        Copy wished = new Copy.Wishlist();
+
+        assertRejected(onShelf::returnFromBorrower, "book.copy.return.notLent");
+        assertRejected(() -> onShelf.borrowFrom(ola, november25), "book.copy.borrow.alreadyHeld");
+        assertRejected(() -> onShelf.giveBackToOwner(november25), "book.copy.giveBack.notBorrowed");
+        assertRejected(onShelf::acquire, "book.copy.acquire.alreadyOwned");
+        assertRejected(() -> lent.lendTo(ola, november25), "book.copy.lend.notOnShelf");
+        assertRejected(() -> lent.borrowFrom(ola, november25), "book.copy.borrow.alreadyHeld");
+        assertRejected(() -> lent.giveBackToOwner(november25), "book.copy.giveBack.notBorrowed");
+        assertRejected(lent::acquire, "book.copy.acquire.alreadyOwned");
+        assertRejected(() -> borrowed.lendTo(ola, november25), "book.copy.lend.notOnShelf");
+        assertRejected(borrowed::returnFromBorrower, "book.copy.return.notLent");
+        assertRejected(() -> borrowed.borrowFrom(ola, november25), "book.copy.borrow.alreadyHeld");
+        assertRejected(() -> givenBack.lendTo(ola, november25), "book.copy.lend.notOnShelf");
+        assertRejected(givenBack::returnFromBorrower, "book.copy.return.notLent");
+        assertRejected(() -> givenBack.giveBackToOwner(november25), "book.copy.giveBack.notBorrowed");
+        assertRejected(() -> wished.lendTo(ola, november25), "book.copy.lend.notOnShelf");
+        assertRejected(wished::returnFromBorrower, "book.copy.return.notLent");
+        assertRejected(() -> wished.giveBackToOwner(november25), "book.copy.giveBack.notBorrowed");
+    }
+
+    private void assertRejected(ThrowingCallable transition, String messageKey) {
+        assertThatThrownBy(transition).isInstanceOfSatisfying(BookRuleViolationException.class, exception -> assertThat(
+                        exception.messageKey())
+                .isEqualTo(messageKey));
     }
 }

@@ -1,24 +1,15 @@
 package com.sladamos.book.domain.reading;
 
 public enum ReadingStatus {
-    NOT_READ {
-        @Override
-        public Reading restore(ReadDate readOn) {
-            return new Reading.NotRead();
-        }
-    },
-    READING {
-        @Override
-        public Reading restore(ReadDate readOn) {
-            return new Reading.InProgress();
-        }
-    },
-    FINISHED {
-        @Override
-        public Reading restore(ReadDate readOn) {
-            return new Reading.Finished(readOn);
-        }
-    };
+    NOT_READ,
+    READING,
+    FINISHED;
 
-    public abstract Reading restore(ReadDate readOn);
+    public Reading restore(ReadDate readOn) {
+        return switch (this) {
+            case NOT_READ -> new Reading.NotRead();
+            case READING -> new Reading.InProgress();
+            case FINISHED -> new Reading.Finished(readOn);
+        };
+    }
 }

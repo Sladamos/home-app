@@ -57,7 +57,13 @@ class ReadingTest {
                 .isNotEqualTo(new Reading.InProgress())
                 .isNotEqualTo("FINISHED");
         assertThat(new Reading.NotRead()).isEqualTo(new Reading.NotRead());
-        assertThat(new Reading.Finished(march)).hasToString("FINISHED on " + march);
-        assertThat(new Reading.InProgress()).hasToString("READING");
+    }
+
+    @Test
+    void shouldFinishOrResetBookThatWasNotRead() {
+        Reading notRead = new Reading.NotRead();
+
+        assertThat(notRead.finish(march)).isEqualTo(new Reading.Finished(march));
+        assertThat(notRead.reset()).isEqualTo(new Reading.NotRead());
     }
 }
