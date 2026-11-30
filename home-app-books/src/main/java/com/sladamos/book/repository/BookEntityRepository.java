@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface BookRepository extends JpaRepository<BookEntity, UUID> {
+public interface BookEntityRepository extends JpaRepository<BookEntity, UUID> {
 
     @Override
     @EntityGraph(attributePaths = {"authors", "genres"})

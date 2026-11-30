@@ -10,7 +10,7 @@ import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.AuthorRepository;
-import com.sladamos.book.repository.BookRepository;
+import com.sladamos.book.repository.BookEntityRepository;
 import com.sladamos.book.repository.GenreRepository;
 import java.io.File;
 import java.util.List;
@@ -29,7 +29,7 @@ import tools.jackson.databind.type.TypeFactory;
 class BookBackupServiceTest {
 
     @Mock
-    private BookRepository bookRepository;
+    private BookEntityRepository bookEntityRepository;
 
     @Mock
     private AuthorRepository authorRepository;
@@ -49,22 +49,22 @@ class BookBackupServiceTest {
     @Test
     void shouldProperlyCreateBackupWithProvidedPath() throws Exception {
         List<BookEntity> books = List.of(new BookEntity());
-        when(bookRepository.findAll()).thenReturn(books);
+        when(bookEntityRepository.findAll()).thenReturn(books);
 
         backupService.createBackup("custom.json");
 
-        verify(bookRepository).findAll();
+        verify(bookEntityRepository).findAll();
         verify(objectMapper).writeValue(any(File.class), eq(books));
     }
 
     @Test
     void shouldProperlyCreateBackupWithDefaultPathWhenPathIsNull() throws Exception {
         List<BookEntity> books = List.of(new BookEntity());
-        when(bookRepository.findAll()).thenReturn(books);
+        when(bookEntityRepository.findAll()).thenReturn(books);
 
         backupService.createBackup(null);
 
-        verify(bookRepository).findAll();
+        verify(bookEntityRepository).findAll();
         verify(objectMapper).writeValue(any(File.class), eq(books));
     }
 
@@ -81,7 +81,7 @@ class BookBackupServiceTest {
 
         backupService.restoreBackup("test.json");
 
-        verify(bookRepository).saveAll(mockedBooksFromJson);
+        verify(bookEntityRepository).saveAll(mockedBooksFromJson);
         verifyNoInteractions(authorRepository);
         verifyNoInteractions(genreRepository);
     }
@@ -116,7 +116,7 @@ class BookBackupServiceTest {
 
         backupService.restoreBackup("test.json");
 
-        verify(bookRepository).saveAll(mockedBooksFromJson);
+        verify(bookEntityRepository).saveAll(mockedBooksFromJson);
 
         verify(authorRepository, times(1)).findByName("Stephen King");
         verify(authorRepository, times(1)).save(any(AuthorEntity.class));

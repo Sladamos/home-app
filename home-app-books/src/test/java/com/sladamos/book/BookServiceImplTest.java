@@ -9,7 +9,7 @@ import static org.mockito.Mockito.*;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.repository.AuthorRepository;
-import com.sladamos.book.repository.BookRepository;
+import com.sladamos.book.repository.BookEntityRepository;
 import com.sladamos.book.repository.GenreRepository;
 import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
@@ -35,7 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class BookServiceImplTest {
 
     @Mock
-    private BookRepository bookRepository;
+    private BookEntityRepository bookEntityRepository;
 
     @Mock
     private Validator validator;
@@ -64,7 +64,7 @@ class BookServiceImplTest {
                 .<ImageParameters>getArgument(0)
                 .originalBytes());
         lenient()
-                .when(bookRepository.saveAndFlush(any(BookEntity.class)))
+                .when(bookEntityRepository.saveAndFlush(any(BookEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
     }
 
@@ -74,7 +74,7 @@ class BookServiceImplTest {
         @Test
         void shouldReturnAllBooks() {
             List<BookEntity> books = List.of(new BookEntity(), new BookEntity());
-            when(bookRepository.findAll()).thenReturn(books);
+            when(bookEntityRepository.findAll()).thenReturn(books);
 
             List<BookEntity> result = bookService.getAllBooks();
 
@@ -89,7 +89,7 @@ class BookServiceImplTest {
         void shouldReturnBookById() throws NotFoundException {
             UUID id = UUID.randomUUID();
             BookEntity book = new BookEntity();
-            when(bookRepository.findById(id)).thenReturn(Optional.of(book));
+            when(bookEntityRepository.findById(id)).thenReturn(Optional.of(book));
 
             BookEntity result = bookService.getBookById(id);
 
@@ -99,7 +99,7 @@ class BookServiceImplTest {
         @Test
         void shouldThrowBookNotFoundExceptionWhenBookNotFound() {
             UUID id = UUID.randomUUID();
-            when(bookRepository.findById(id)).thenReturn(Optional.empty());
+            when(bookEntityRepository.findById(id)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> bookService.getBookById(id))
                     .isInstanceOf(NotFoundException.class)
@@ -116,7 +116,7 @@ class BookServiceImplTest {
 
             bookService.createBook(book);
 
-            verify(bookRepository).saveAndFlush(book);
+            verify(bookEntityRepository).saveAndFlush(book);
         }
 
         @Test
@@ -138,7 +138,7 @@ class BookServiceImplTest {
 
             bookService.updateBook(book);
 
-            verify(bookRepository).saveAndFlush(book);
+            verify(bookEntityRepository).saveAndFlush(book);
         }
 
         @Test
@@ -158,18 +158,18 @@ class BookServiceImplTest {
         void shouldDeleteExistingBook() throws NotFoundException {
             UUID id = UUID.randomUUID();
             BookEntity book = new BookEntityBuilder().id(id).build();
-            doNothing().when(bookRepository).delete(book);
-            when(bookRepository.findById(id)).thenReturn(Optional.of(book));
+            doNothing().when(bookEntityRepository).delete(book);
+            when(bookEntityRepository.findById(id)).thenReturn(Optional.of(book));
 
             bookService.deleteBook(id);
 
-            verify(bookRepository).delete(book);
+            verify(bookEntityRepository).delete(book);
         }
 
         @Test
         void shouldThrowBookNotFoundExceptionWhenDeletingNotExistingBook() {
             UUID id = UUID.randomUUID();
-            when(bookRepository.findById(id)).thenReturn(Optional.empty());
+            when(bookEntityRepository.findById(id)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> bookService.deleteBook(id))
                     .isInstanceOf(NotFoundException.class)
@@ -194,8 +194,8 @@ class BookServiceImplTest {
             String title2 = "Eragon (1)";
             String expectedTitle = "Eragon (2)";
             BookEntity source = new BookEntityBuilder().id(id).title(title).build();
-            when(bookRepository.findById(id)).thenReturn(Optional.of(source));
-            when(bookRepository.findAll())
+            when(bookEntityRepository.findById(id)).thenReturn(Optional.of(source));
+            when(bookEntityRepository.findAll())
                     .thenReturn(List.of(
                             source,
                             new BookEntityBuilder()
@@ -209,7 +209,7 @@ class BookServiceImplTest {
 
             assertThat(result.getTitle()).isEqualTo(expectedTitle);
             assertThat(result.getId()).isNotEqualTo(id);
-            verify(bookRepository).saveAndFlush(result);
+            verify(bookEntityRepository).saveAndFlush(result);
         }
     }
 }

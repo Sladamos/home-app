@@ -4,7 +4,7 @@ import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.AuthorRepository;
-import com.sladamos.book.repository.BookRepository;
+import com.sladamos.book.repository.BookEntityRepository;
 import com.sladamos.book.repository.GenreRepository;
 import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
@@ -30,7 +30,7 @@ public class BookServiceImpl implements BookService {
 
     private static final Logger log = LoggerFactory.getLogger(BookServiceImpl.class);
 
-    private final BookRepository bookRepository;
+    private final BookEntityRepository bookEntityRepository;
 
     private final AuthorRepository authorRepository;
 
@@ -43,13 +43,13 @@ public class BookServiceImpl implements BookService {
     private final StringDuplicator stringDuplicator;
 
     public BookServiceImpl(
-            BookRepository bookRepository,
+            BookEntityRepository bookEntityRepository,
             AuthorRepository authorRepository,
             GenreRepository genreRepository,
             Validator validator,
             ImageCoverResizer imageCoverResizer,
             StringDuplicator stringDuplicator) {
-        this.bookRepository = bookRepository;
+        this.bookEntityRepository = bookEntityRepository;
         this.authorRepository = authorRepository;
         this.genreRepository = genreRepository;
         this.validator = validator;
@@ -60,13 +60,15 @@ public class BookServiceImpl implements BookService {
     @Override
     public List<BookEntity> getAllBooks() {
         log.info("Fetching all books from the repository");
-        return bookRepository.findAll();
+        return bookEntityRepository.findAll();
     }
 
     @Override
     public BookEntity getBookById(UUID id) throws NotFoundException {
         log.info("Fetching book: [id: {}]", id);
-        return bookRepository.findById(id).orElseThrow(() -> new NotFoundException("Book not found with id: " + id));
+        return bookEntityRepository
+                .findById(id)
+                .orElseThrow(() -> new NotFoundException("Book not found with id: " + id));
     }
 
     @Override
@@ -89,7 +91,7 @@ public class BookServiceImpl implements BookService {
         BookEntity sourceBook = getBookById(id);
         log.info("Duplicating book: [id: {}, title: {}]", sourceBook.getId(), sourceBook.getTitle());
 
-        List<String> existingTitles = bookRepository.findAll().stream()
+        List<String> existingTitles = bookEntityRepository.findAll().stream()
                 .map(BookEntity::getTitle)
                 .distinct()
                 .toList();
@@ -119,7 +121,7 @@ public class BookServiceImpl implements BookService {
     public void deleteBook(UUID id) throws NotFoundException {
         log.info("Deleting book with id: {}", id);
         BookEntity book = getBookById(id);
-        bookRepository.delete(book);
+        bookEntityRepository.delete(book);
         log.info("Book successfully deleted: [id: {}]", id);
     }
 
@@ -127,7 +129,7 @@ public class BookServiceImpl implements BookService {
         validateBook(book);
         resizeBookCover(book);
         attachExistingAuthorsAndGenres(book);
-        return bookRepository.saveAndFlush(book);
+        return bookEntityRepository.saveAndFlush(book);
     }
 
     private void validateBook(BookEntity book) throws ValidationException {

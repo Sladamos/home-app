@@ -14,7 +14,7 @@ import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
-import com.sladamos.book.repository.BookRepository;
+import com.sladamos.book.repository.BookEntityRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -51,7 +51,7 @@ class BookIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private BookRepository bookRepository;
+    private BookEntityRepository bookEntityRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -80,7 +80,7 @@ class BookIntegrationTest {
                 .creationDate(LocalDateTime.parse("2023-01-01T10:00:00"))
                 .modificationDate(LocalDateTime.parse("2023-01-02T10:00:00"))
                 .build();
-        bookRepository.save(existingBook);
+        bookEntityRepository.save(existingBook);
     }
 
     @AfterEach
@@ -92,7 +92,7 @@ class BookIntegrationTest {
     void shouldDeleteExistingBookProperly() throws Exception {
         givenExistingBook();
         mockMvc.perform(delete("/api/books/" + existingId)).andExpect(status().isOk());
-        assertThat(bookRepository.findById(existingId)).isEmpty();
+        assertThat(bookEntityRepository.findById(existingId)).isEmpty();
     }
 
     @Test
@@ -109,7 +109,7 @@ class BookIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(patch)))
                 .andExpect(status().isOk());
-        BookEntity updated = bookRepository.findById(existingId).orElseThrow();
+        BookEntity updated = bookEntityRepository.findById(existingId).orElseThrow();
 
         assertAll(
                 () -> assertThat(updated.getTitle()).isEqualTo(updatedTitle),
@@ -148,7 +148,7 @@ class BookIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
-        BookEntity created = bookRepository.findById(id).orElseThrow();
+        BookEntity created = bookEntityRepository.findById(id).orElseThrow();
         assertAll(
                 () -> assertThat(created.getId()).isEqualTo(id),
                 () -> assertThat(created.getTitle()).isEqualTo("New Book"),
@@ -214,7 +214,7 @@ class BookIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
-        BookEntity updated = bookRepository.findById(existingId).orElseThrow();
+        BookEntity updated = bookEntityRepository.findById(existingId).orElseThrow();
         assertAll(
                 () -> assertThat(updated.getId()).isEqualTo(existingId),
                 () -> assertThat(updated.getTitle()).isEqualTo("New Book"),

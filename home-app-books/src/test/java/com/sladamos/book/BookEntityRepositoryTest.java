@@ -9,7 +9,7 @@ import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
-import com.sladamos.book.repository.BookRepository;
+import com.sladamos.book.repository.BookEntityRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -24,10 +24,10 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @DataJpaTest
-class BookRepositoryTest {
+class BookEntityRepositoryTest {
 
     @Autowired
-    private BookRepository bookRepository;
+    private BookEntityRepository bookEntityRepository;
 
     @Autowired
     private Flyway flyway;
@@ -51,9 +51,9 @@ class BookRepositoryTest {
                 .readDate(LocalDate.of(2000, 1, 1))
                 .build();
 
-        bookRepository.saveAndFlush(book);
+        bookEntityRepository.saveAndFlush(book);
 
-        Optional<BookEntity> foundBook = bookRepository.findById(book.getId());
+        Optional<BookEntity> foundBook = bookEntityRepository.findById(book.getId());
         assertAll(
                 "Saves and finds book by ID",
                 () -> assertThat(foundBook).isPresent(),
@@ -90,13 +90,13 @@ class BookRepositoryTest {
                 .genres(Set.of(new GenreEntity("Genre")))
                 .build();
 
-        bookRepository.save(book);
+        bookEntityRepository.save(book);
 
         book.setTitle("Updated Title");
         book.setPages(200);
-        bookRepository.save(book);
+        bookEntityRepository.save(book);
 
-        Optional<BookEntity> updatedBook = bookRepository.findById(book.getId());
+        Optional<BookEntity> updatedBook = bookEntityRepository.findById(book.getId());
         assertAll(
                 "Updates book",
                 () -> assertThat(updatedBook).isPresent(),
@@ -118,12 +118,12 @@ class BookRepositoryTest {
                 .genres(Set.of(new GenreEntity("Genre")))
                 .build();
 
-        bookRepository.save(book);
+        bookEntityRepository.save(book);
         UUID id = book.getId();
 
-        bookRepository.deleteById(id);
+        bookEntityRepository.deleteById(id);
 
-        Optional<BookEntity> deleted = bookRepository.findById(id);
+        Optional<BookEntity> deleted = bookEntityRepository.findById(id);
         assertThat(deleted).isNotPresent();
     }
 
@@ -137,9 +137,9 @@ class BookRepositoryTest {
                 .genres(Set.of(new GenreEntity("G1")))
                 .build();
 
-        bookRepository.save(book);
+        bookEntityRepository.save(book);
 
-        BookEntity loaded = bookRepository.findById(id).orElseThrow();
+        BookEntity loaded = bookEntityRepository.findById(id).orElseThrow();
         assertThat(loaded.getAuthors()).extracting(AuthorEntity::getName).containsExactly("A1");
         assertThat(loaded.getGenres()).extracting(GenreEntity::getName).containsExactly("G1");
     }
@@ -152,9 +152,9 @@ class BookRepositoryTest {
                 .title("Title 2")
                 .authors(Set.of(new AuthorEntity("A2")))
                 .build();
-        bookRepository.save(book);
+        bookEntityRepository.save(book);
 
-        List<BookEntity> found = bookRepository.findByAuthorsName("A2");
+        List<BookEntity> found = bookEntityRepository.findByAuthorsName("A2");
 
         assertThat(found).isNotEmpty();
         assertThat(found.get(0).getAuthors()).extracting(AuthorEntity::getName).containsExactly("A2");
@@ -170,9 +170,9 @@ class BookRepositoryTest {
                 .genres(Set.of(new GenreEntity("G3")))
                 .build();
 
-        bookRepository.save(book);
+        bookEntityRepository.save(book);
 
-        List<BookEntity> found = bookRepository.findByGenresName("G3");
+        List<BookEntity> found = bookEntityRepository.findByGenresName("G3");
 
         assertThat(found).isNotEmpty();
         assertThat(found.get(0).getGenres()).extracting(GenreEntity::getName).containsExactly("G3");

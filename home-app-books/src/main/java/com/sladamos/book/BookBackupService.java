@@ -4,7 +4,7 @@ import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.AuthorRepository;
-import com.sladamos.book.repository.BookRepository;
+import com.sladamos.book.repository.BookEntityRepository;
 import com.sladamos.book.repository.GenreRepository;
 import java.io.File;
 import java.io.IOException;
@@ -24,7 +24,7 @@ public class BookBackupService {
 
     private static final Logger log = LoggerFactory.getLogger(BookBackupService.class);
 
-    private final BookRepository bookRepository;
+    private final BookEntityRepository bookEntityRepository;
 
     private final AuthorRepository authorRepository;
 
@@ -33,11 +33,11 @@ public class BookBackupService {
     private final ObjectMapper objectMapper;
 
     public BookBackupService(
-            BookRepository bookRepository,
+            BookEntityRepository bookEntityRepository,
             AuthorRepository authorRepository,
             GenreRepository genreRepository,
             ObjectMapper objectMapper) {
-        this.bookRepository = bookRepository;
+        this.bookEntityRepository = bookEntityRepository;
         this.authorRepository = authorRepository;
         this.genreRepository = genreRepository;
         this.objectMapper = objectMapper;
@@ -51,7 +51,7 @@ public class BookBackupService {
         String targetPath = resolvePath(filePath);
         log.info("Creating backup in: [path: {}]", targetPath);
 
-        List<BookEntity> books = bookRepository.findAll();
+        List<BookEntity> books = bookEntityRepository.findAll();
         ensureParentDirsExist(targetPath);
         objectMapper.writeValue(new File(targetPath), books);
 
@@ -75,7 +75,7 @@ public class BookBackupService {
             book.setGenres(processGenres(book.getGenres(), uniqueGenresCache));
         }
 
-        bookRepository.saveAll(booksFromJson);
+        bookEntityRepository.saveAll(booksFromJson);
         log.info("Successfully restored backup from: [path: {}]", targetPath);
     }
 

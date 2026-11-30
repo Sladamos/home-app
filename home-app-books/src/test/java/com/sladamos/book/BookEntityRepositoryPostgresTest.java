@@ -7,7 +7,7 @@ import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
-import com.sladamos.book.repository.BookRepository;
+import com.sladamos.book.repository.BookEntityRepository;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.List;
@@ -27,7 +27,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class BookRepositoryPostgresTest {
+class BookEntityRepositoryPostgresTest {
 
     @Container
     @ServiceConnection
@@ -40,7 +40,7 @@ class BookRepositoryPostgresTest {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
-    private BookRepository bookRepository;
+    private BookEntityRepository bookEntityRepository;
 
     @Autowired
     private EntityManager entityManager;
@@ -64,10 +64,10 @@ class BookRepositoryPostgresTest {
                 .genres(Set.of(new GenreEntity("Sci-Fi")))
                 .build();
 
-        bookRepository.saveAndFlush(book);
+        bookEntityRepository.saveAndFlush(book);
         entityManager.clear();
 
-        BookEntity found = bookRepository.findById(book.getId()).orElseThrow();
+        BookEntity found = bookEntityRepository.findById(book.getId()).orElseThrow();
         assertThat(found.getCoverImage()).isEqualTo(new byte[] {1, 2, 3});
         assertThat(found.getStatus()).isEqualTo(BookStatus.FINISHED_READING);
         assertThat(found.getAuthors()).extracting(AuthorEntity::getName).containsExactly("Frank Herbert");
