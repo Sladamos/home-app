@@ -19,7 +19,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BookDuplicatorTest {
 
-    private final BookDuplicator duplicator = new BookDuplicator();
+    private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
+    private final BookDuplicator duplicator = new BookDuplicator(coverStorage);
     private final BookId newId = new BookId(UUID.randomUUID());
 
     private Book book(String title) {
@@ -87,8 +88,24 @@ class BookDuplicatorTest {
         assertThat(duplicate.title()).isEqualTo(new Title("Diuna (1)"));
         assertThat(duplicate)
                 .usingRecursiveComparison()
-                .ignoringFields("id", "title", "events")
+                .ignoringFields("id", "title", "cover", "events")
                 .isEqualTo(source);
         assertThat(duplicate.pullEvents()).isEmpty();
+        assertThat(duplicate.cover()).isEmpty();
+    }
+
+    @Test
+    void shouldCopyCoverToNewFile() {
+        Book source = book("Diuna");
+        CoverId sourceCover = coverStorage.store(new byte[] {1, 2, 3});
+        source.changeCover(sourceCover);
+
+        Book duplicate = duplicator.duplicate(source, newId, titles("Diuna"));
+        coverStorage.remove(sourceCover);
+
+        CoverId duplicateCover = duplicate.cover().orElseThrow();
+        assertThat(duplicateCover).isNotEqualTo(sourceCover);
+        assertThat(coverStorage.load(duplicateCover, CoverVariant.FULL))
+                .hasValueSatisfying(image -> assertThat(image).containsExactly(1, 2, 3));
     }
 }

@@ -11,6 +11,12 @@ public final class BookDuplicator {
     private static final String COUNTER_END = ")";
     private static final int NO_COUNTER = 0;
 
+    private final CoverStorage coverStorage;
+
+    public BookDuplicator(CoverStorage coverStorage) {
+        this.coverStorage = coverStorage;
+    }
+
     public Book duplicate(Book source, BookId newId, Collection<Title> existingTitles) {
         String sourceTitle = source.title().value();
         List<String> otherTitles =
@@ -22,7 +28,7 @@ public final class BookDuplicator {
                 .max()
                 .orElse(NO_COUNTER);
         int next = Math.max(highest, counterOf(base, sourceTitle)) + 1;
-        return source.duplicateAs(newId, new Title(base + COUNTER_START + next + COUNTER_END));
+        return source.duplicateAs(newId, new Title(base + COUNTER_START + next + COUNTER_END), coverStorage);
     }
 
     private String baseOf(String title, List<String> otherTitles) {

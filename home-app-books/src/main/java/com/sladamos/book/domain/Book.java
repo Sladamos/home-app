@@ -18,6 +18,7 @@ public final class Book {
     private PageCount pageCount;
     private Rating rating;
     private boolean favorite;
+    private CoverId cover;
     private Copy copy;
     private Reading reading = new Reading.NotRead();
 
@@ -47,11 +48,14 @@ public final class Book {
         this.pageCount = source.pageCount;
         this.rating = source.rating;
         this.favorite = source.favorite;
+        this.cover = source.cover;
         this.reading = source.reading;
     }
 
-    Book duplicateAs(BookId newId, Title newTitle) {
-        return new Book(this, newId, newTitle);
+    Book duplicateAs(BookId newId, Title newTitle, CoverStorage coverStorage) {
+        Book duplicate = new Book(this, newId, newTitle);
+        duplicate.cover = cover().map(coverStorage::copy).orElse(null);
+        return duplicate;
     }
 
     public void retitle(Title newTitle) {
@@ -98,6 +102,17 @@ public final class Book {
 
     public void unmarkFavorite() {
         this.favorite = false;
+    }
+
+    public void changeCover(CoverId newCover) {
+        if (newCover == null) {
+            throw new InvalidValueException("book.validation.cover");
+        }
+        this.cover = newCover;
+    }
+
+    public void removeCover() {
+        this.cover = null;
     }
 
     public void lendTo(Person borrower) {
@@ -183,6 +198,10 @@ public final class Book {
 
     public boolean isFavorite() {
         return favorite;
+    }
+
+    public Optional<CoverId> cover() {
+        return Optional.ofNullable(cover);
     }
 
     public Copy copy() {

@@ -215,4 +215,24 @@ class BookTest {
         assertThat(book.title()).isEqualTo(new Title("Dune"));
         assertThat(book.reading().status()).isEqualTo(ReadingStatus.NOT_READ);
     }
+
+    @Test
+    void shouldChangeAndRemoveCover() {
+        Book book = dune();
+        CoverId cover = new CoverId(UUID.randomUUID());
+
+        book.changeCover(cover);
+        assertThat(book.cover()).contains(cover);
+
+        book.removeCover();
+        assertThat(book.cover()).isEmpty();
+    }
+
+    @Test
+    void shouldRequireCoverWhenChangingIt() {
+        assertThatThrownBy(() -> dune().changeCover(null))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.cover");
+        assertThatThrownBy(() -> new CoverId(null)).isInstanceOf(InvalidValueException.class);
+    }
 }
