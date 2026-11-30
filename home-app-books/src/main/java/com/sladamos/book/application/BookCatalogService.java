@@ -6,8 +6,6 @@ import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
-import java.time.Clock;
-import java.time.Instant;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,17 +17,12 @@ public class BookCatalogService {
     private final BookRepository bookRepository;
     private final CoverStorage coverStorage;
     private final BookDuplicationService bookDuplicationService;
-    private final Clock clock;
 
     public BookCatalogService(
-            BookRepository bookRepository,
-            CoverStorage coverStorage,
-            BookDuplicationService bookDuplicationService,
-            Clock clock) {
+            BookRepository bookRepository, CoverStorage coverStorage, BookDuplicationService bookDuplicationService) {
         this.bookRepository = bookRepository;
         this.coverStorage = coverStorage;
         this.bookDuplicationService = bookDuplicationService;
-        this.clock = clock;
     }
 
     public BookId add(AddBook command) {
@@ -71,34 +64,5 @@ public class BookCatalogService {
         Book duplicate = bookDuplicationService.duplicate(source);
         bookRepository.save(duplicate);
         return duplicate.id();
-    }
-
-    public void moveToTrash(BookId id) {
-        Book book = bookRepository.get(id);
-        Instant now = clock.instant();
-        book.moveToTrash(now);
-        bookRepository.save(book);
-    }
-
-    public void restore(BookId id) {
-        Book book = bookRepository.get(id);
-        book.restore();
-        bookRepository.save(book);
-    }
-
-    public void emptyTrash() {
-        bookRepository.trashed().forEach(this::deletePermanently);
-    }
-
-    public void purgeExpiredTrash() {
-        Instant now = clock.instant();
-        bookRepository.trashed().stream()
-                .filter(book -> book.isDueForPurge(now))
-                .forEach(this::deletePermanently);
-    }
-
-    private void deletePermanently(Book book) {
-        bookRepository.remove(book);
-        book.cover().ifPresent(coverStorage::remove);
     }
 }
