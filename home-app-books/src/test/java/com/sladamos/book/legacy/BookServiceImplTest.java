@@ -6,6 +6,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+import com.sladamos.book.domain.cover.CoverId;
+import com.sladamos.book.domain.cover.CoverStorage;
+import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.legacy.model.BookEntity;
 import com.sladamos.book.legacy.model.BookEntityBuilder;
 import com.sladamos.book.legacy.repository.AuthorRepository;
@@ -51,6 +54,9 @@ class BookServiceImplTest {
 
     @Mock
     private StringDuplicator stringDuplicator;
+
+    @Mock
+    private CoverStorage coverStorage;
 
     @InjectMocks
     private BookServiceImpl bookService;
@@ -174,6 +180,67 @@ class BookServiceImplTest {
             assertThatThrownBy(() -> bookService.deleteBook(id))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessage("Book not found with id: " + id);
+        }
+    }
+
+    @Nested
+    class CoverFiles {
+
+        private final byte[] cover = {1, 2, 3};
+
+        @Test
+        void shouldStoreCoverFileAndRemoveThePreviousOne() throws ValidationException {
+            UUID id = UUID.randomUUID();
+            UUID previousCover = UUID.randomUUID();
+            CoverId newCover = new CoverId(UUID.randomUUID());
+            BookEntity stored = new BookEntityBuilder().id(id).build();
+            stored.setCoverId(previousCover);
+            when(bookEntityRepository.findById(id)).thenReturn(Optional.of(stored));
+            when(coverStorage.store(cover)).thenReturn(newCover);
+            BookEntity book = new BookEntityBuilder().id(id).coverImage(cover).build();
+
+            BookEntity saved = bookService.updateBook(book);
+
+            assertThat(saved.getCoverId()).isEqualTo(newCover.value());
+            verify(coverStorage).remove(new CoverId(previousCover));
+        }
+
+        @Test
+        void shouldClearCoverIdWhenCoverIsRemoved() throws ValidationException {
+            BookEntity book = new BookEntityBuilder()
+                    .id(UUID.randomUUID())
+                    .coverImage(new byte[0])
+                    .build();
+            book.setCoverId(UUID.randomUUID());
+
+            BookEntity saved = bookService.updateBook(book);
+
+            assertThat(saved.getCoverId()).isNull();
+            verify(coverStorage, never()).store(any());
+        }
+
+        @Test
+        void shouldKeepSavingWhenCoverIsNotAnImage() throws ValidationException {
+            when(coverStorage.store(cover)).thenThrow(new InvalidValueException("book.validation.cover"));
+            BookEntity book = new BookEntityBuilder().coverImage(cover).build();
+
+            BookEntity saved = bookService.createBook(book);
+
+            assertThat(saved.getCoverId()).isNull();
+            verify(bookEntityRepository).saveAndFlush(book);
+        }
+
+        @Test
+        void shouldRemoveCoverFileOfDeletedBook() throws NotFoundException {
+            UUID id = UUID.randomUUID();
+            UUID coverId = UUID.randomUUID();
+            BookEntity book = new BookEntityBuilder().id(id).build();
+            book.setCoverId(coverId);
+            when(bookEntityRepository.findById(id)).thenReturn(Optional.of(book));
+
+            bookService.deleteBook(id);
+
+            verify(coverStorage).remove(new CoverId(coverId));
         }
     }
 

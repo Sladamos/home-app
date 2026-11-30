@@ -80,6 +80,9 @@ public class BookEntity {
     @Lob
     private byte[] coverImage;
 
+    @Column(name = "cover_id")
+    private UUID coverId;
+
     private boolean favorite;
 
     @PastOrPresent(message = "book.validation.readDate")
@@ -237,6 +240,14 @@ public class BookEntity {
 
     public void setCoverImage(byte[] coverImage) {
         this.coverImage = coverImage;
+    }
+
+    public UUID getCoverId() {
+        return coverId;
+    }
+
+    public void setCoverId(UUID coverId) {
+        this.coverId = coverId;
     }
 
     public boolean isFavorite() {
