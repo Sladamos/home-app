@@ -40,13 +40,7 @@ public class BookEntity {
 
     public static final int MIN_NUMBER_OF_AUTHORS = 1;
 
-    public static final int MIN_NUMBER_OF_GENRES = 0;
-
     public static final int MAX_DESCRIPTION_SIZE = 300;
-
-    public static final int MAX_COVER_WIDTH = 200;
-
-    public static final int MAX_COVER_HEIGHT = 300;
 
     @Id
     private UUID id;
