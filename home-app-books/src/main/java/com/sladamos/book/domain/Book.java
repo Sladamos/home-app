@@ -1,8 +1,8 @@
 package com.sladamos.book.domain;
 
 import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
@@ -171,10 +171,10 @@ public final class Book {
         this.cover = null;
     }
 
-    public void lendTo(Person borrower) {
+    public void lendTo(Person borrower, CopyDate lentOn) {
         ensureNotInTrash();
-        copy = copy.lendTo(borrower);
-        events.add(new BookEvent.BookLent(id, borrower));
+        copy = copy.lendTo(borrower, lentOn);
+        events.add(new BookEvent.BookLent(id, borrower, lentOn));
     }
 
     public void returnFromBorrower() {
@@ -184,13 +184,13 @@ public final class Book {
         events.add(new BookEvent.BookReturnedByBorrower(id, lent.person().orElseThrow()));
     }
 
-    public void borrowFrom(Person owner) {
+    public void borrowFrom(Person owner, CopyDate borrowedOn) {
         ensureNotInTrash();
-        copy = copy.borrowFrom(owner);
-        events.add(new BookEvent.BookBorrowed(id, owner));
+        copy = copy.borrowFrom(owner, borrowedOn);
+        events.add(new BookEvent.BookBorrowed(id, owner, borrowedOn));
     }
 
-    public void giveBackToOwner(ReturnDate date) {
+    public void giveBackToOwner(CopyDate date) {
         ensureNotInTrash();
         copy = copy.giveBackToOwner(date);
         events.add(new BookEvent.BookGivenBackToOwner(id, copy.person().orElseThrow(), date));

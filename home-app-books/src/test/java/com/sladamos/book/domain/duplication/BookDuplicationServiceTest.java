@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
@@ -34,6 +35,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BookDuplicationServiceTest {
+
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
     private final BookDuplicationService bookDuplicationService = new BookDuplicationService(coverStorage);
@@ -87,7 +91,7 @@ class BookDuplicationServiceTest {
                 new BookId(UUID.randomUUID()),
                 new Title("Diuna"),
                 Set.of(new AuthorName("Frank Herbert")),
-                new Copy.BorrowedFrom(new Person("Jan")));
+                new Copy.BorrowedFrom(new Person("Jan"), november25));
         source.changeGenres(Set.of(new Genre("Science Fiction")));
         source.changeIsbn(new Isbn("9780441172719"));
         source.describe(new Description("Pustynna planeta"));

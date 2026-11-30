@@ -9,6 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.sladamos.book.application.BookQueries;
+import com.sladamos.book.application.BookView;
+import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.legacy.model.AuthorEntity;
 import com.sladamos.book.legacy.model.BookEntity;
 import com.sladamos.book.legacy.model.BookEntityBuilder;
@@ -58,6 +62,9 @@ class BookIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private BookQueries bookQueries;
 
     private final UUID existingId = UUID.randomUUID();
 
@@ -464,6 +471,45 @@ class BookIntegrationTest {
 
         assertThat(JdbcTestUtils.countRowsInTable(jdbcTemplate, "book")).isZero();
         assertThat(JdbcTestUtils.countRowsInTable(jdbcTemplate, "author")).isEqualTo(1);
+    }
+
+    @Test
+    void shouldShowBooksLentThroughTheOldApiWithBorrowerAndLoanDate() throws Exception {
+        UUID id = UUID.randomUUID();
+        Map<String, Object> book = minimalBook("Dune");
+        book.put("status", "BORROWED");
+        book.put("borrowedBy", "Adam");
+        putBook(id, book).andExpect(status().isOk());
+        jdbcTemplate.update("UPDATE book SET copy_since = DATE '2026-01-15' WHERE id = ?", id);
+
+        book.put("title", "Dune, again");
+        putBook(id, book).andExpect(status().isOk());
+
+        BookView lent = bookQueries.book(new BookId(id)).orElseThrow();
+        assertThat(lent.copyStatus()).isEqualTo(CopyStatus.LENT_TO);
+        assertThat(lent.copyPerson()).isEqualTo("Adam");
+        assertThat(lent.copySince()).isEqualTo(LocalDate.of(2026, 1, 15));
+
+        book.put("status", "ON_SHELF");
+        book.remove("borrowedBy");
+        putBook(id, book).andExpect(status().isOk());
+
+        BookView onShelf = bookQueries.book(new BookId(id)).orElseThrow();
+        assertThat(onShelf.copyStatus()).isEqualTo(CopyStatus.ON_SHELF);
+        assertThat(onShelf.copyPerson()).isNull();
+        assertThat(onShelf.copySince()).isNull();
+    }
+
+    @Test
+    void shouldDateNewLoansMadeThroughTheOldApiWithToday() throws Exception {
+        UUID id = UUID.randomUUID();
+        Map<String, Object> book = minimalBook("Dune");
+        book.put("status", "BORROWED");
+        book.put("borrowedBy", "Adam");
+
+        putBook(id, book).andExpect(status().isOk());
+
+        assertThat(bookQueries.book(new BookId(id)).orElseThrow().copySince()).isEqualTo(LocalDate.now());
     }
 
     private Map<String, Object> minimalBook(String title) {

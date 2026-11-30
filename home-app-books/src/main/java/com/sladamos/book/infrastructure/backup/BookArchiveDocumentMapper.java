@@ -2,8 +2,8 @@ package com.sladamos.book.infrastructure.backup;
 
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
@@ -41,7 +41,7 @@ public class BookArchiveDocumentMapper {
                 book.favorite(),
                 book.copy().status(),
                 book.copy().person().map(Person::name).orElse(null),
-                book.copy().returnedOn().map(ReturnDate::value).orElse(null),
+                book.copy().since().map(CopyDate::value).orElse(null),
                 book.reading().status(),
                 book.reading().finishedOn().map(ReadDate::value).orElse(null),
                 book.trashedAt(),
@@ -68,8 +68,8 @@ public class BookArchiveDocumentMapper {
                                 Optional.ofNullable(document.copyPerson())
                                         .map(Person::new)
                                         .orElse(null),
-                                Optional.ofNullable(document.returnedOn())
-                                        .map(date -> new ReturnDate(date, clock))
+                                Optional.ofNullable(document.copySince())
+                                        .map(date -> new CopyDate(date, clock))
                                         .orElse(null)),
                 document.readingStatus()
                         .restore(Optional.ofNullable(document.readOn())

@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
@@ -83,7 +83,7 @@ class JpaBookRepositoryPostgresTest {
                 new Rating(5),
                 true,
                 new CoverId(UUID.randomUUID()),
-                new Copy.ReturnedToOwner(new Person("Jan"), new ReturnDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
+                new Copy.ReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
                 new Reading.Finished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),
                 Instant.parse("2026-11-29T08:00:00.123456Z"));
 

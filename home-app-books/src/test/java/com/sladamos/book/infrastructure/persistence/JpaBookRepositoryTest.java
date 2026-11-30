@@ -6,8 +6,8 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
@@ -44,6 +44,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
     JpaBookRepositoryTest.FixedClock.class
 })
 class JpaBookRepositoryTest {
+
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private static final Clock NOVEMBER_30 = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
@@ -92,7 +95,7 @@ class JpaBookRepositoryTest {
                 new Rating(5),
                 true,
                 new CoverId(UUID.randomUUID()),
-                new Copy.ReturnedToOwner(new Person("Jan"), new ReturnDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
+                new Copy.ReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
                 new Reading.Finished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),
                 Instant.parse("2026-11-29T08:00:00Z"));
 
@@ -117,13 +120,13 @@ class JpaBookRepositoryTest {
 
         book.retitle(new Title("Diuna Mesjasz"));
         book.changeAuthors(Set.of(new AuthorName("Brian Herbert")));
-        book.lendTo(new Person("Ola"));
+        book.lendTo(new Person("Ola"), november25);
         jpaBookRepository.save(book);
 
         Book stored = reloaded(book.id());
         assertThat(stored.title()).isEqualTo(new Title("Diuna Mesjasz"));
         assertThat(stored.authors()).containsExactly(new AuthorName("Brian Herbert"));
-        assertThat(stored.copy()).isEqualTo(new Copy.LentTo(new Person("Ola")));
+        assertThat(stored.copy()).isEqualTo(new Copy.LentTo(new Person("Ola"), november25));
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
@@ -34,6 +35,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class BookCatalogServiceTest {
+
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
@@ -71,7 +75,7 @@ class BookCatalogServiceTest {
                 new Title("Diuna"),
                 herbert,
                 details,
-                new Copy.BorrowedFrom(new Person("Jan")),
+                new Copy.BorrowedFrom(new Person("Jan"), november25),
                 new Reading.Finished(readOn),
                 new byte[] {1, 2}));
 

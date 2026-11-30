@@ -7,8 +7,8 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
@@ -21,6 +21,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class BookLendingServiceTest {
+
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
     private final BookLendingService bookLendingService = new BookLendingService(bookRepository);
@@ -41,8 +44,8 @@ class BookLendingServiceTest {
     void shouldLendAndTakeBackBook() {
         BookId id = store(new Copy.OnShelf());
 
-        bookLendingService.lend(id, jan);
-        assertThat(copyOf(id)).isEqualTo(new Copy.LentTo(jan));
+        bookLendingService.lend(id, jan, november25);
+        assertThat(copyOf(id)).isEqualTo(new Copy.LentTo(jan, november25));
 
         bookLendingService.takeBack(id);
         assertThat(copyOf(id)).isEqualTo(new Copy.OnShelf());
@@ -51,11 +54,11 @@ class BookLendingServiceTest {
     @Test
     void shouldBorrowAndGiveBackBook() {
         BookId id = store(new Copy.Wishlist());
-        ReturnDate date = new ReturnDate(
+        CopyDate date = new CopyDate(
                 LocalDate.parse("2026-11-20"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
-        bookLendingService.borrow(id, jan);
-        assertThat(copyOf(id)).isEqualTo(new Copy.BorrowedFrom(jan));
+        bookLendingService.borrow(id, jan, november25);
+        assertThat(copyOf(id)).isEqualTo(new Copy.BorrowedFrom(jan, november25));
 
         bookLendingService.giveBack(id, date);
         assertThat(copyOf(id)).isEqualTo(new Copy.ReturnedToOwner(jan, date));
@@ -74,7 +77,8 @@ class BookLendingServiceTest {
     void shouldRejectForbiddenTransitionAndMissingBook() {
         BookId id = store(new Copy.Wishlist());
 
-        assertThatThrownBy(() -> bookLendingService.lend(id, jan)).isInstanceOf(BookRuleViolationException.class);
+        assertThatThrownBy(() -> bookLendingService.lend(id, jan, november25))
+                .isInstanceOf(BookRuleViolationException.class);
         assertThatThrownBy(() -> bookLendingService.acquire(new BookId(UUID.randomUUID())))
                 .isInstanceOf(BookNotFoundException.class);
     }

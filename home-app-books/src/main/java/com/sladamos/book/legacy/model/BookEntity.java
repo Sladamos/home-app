@@ -101,6 +101,9 @@ public class BookEntity {
     @Column(name = "copy_person")
     private String copyPerson;
 
+    @Column(name = "copy_since")
+    private LocalDate copySince;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "reading_status", nullable = false)
     private ReadingStatus readingStatus = ReadingStatus.NOT_READ;
@@ -132,6 +135,19 @@ public class BookEntity {
             readingStatus = status.readingStatus();
         }
         copyPerson = copyStatus == CopyStatus.LENT_TO ? borrowedBy : null;
+        if (copyStatus != CopyStatus.LENT_TO) {
+            copySince = null;
+        } else if (copySince == null) {
+            copySince = LocalDate.now();
+        }
+    }
+
+    public LocalDate getCopySince() {
+        return copySince;
+    }
+
+    public void setCopySince(LocalDate copySince) {
+        this.copySince = copySince;
     }
 
     public BookEntityBuilder toBuilder() {

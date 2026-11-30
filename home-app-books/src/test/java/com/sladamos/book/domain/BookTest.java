@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
@@ -37,6 +37,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BookTest {
+
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
     private final Person jan = new Person("Jan");
@@ -89,7 +92,7 @@ class BookTest {
         ReadDate date = new ReadDate(LocalDate.parse("2026-01-10"), clock);
         book.finishReading(date);
 
-        book.lendTo(jan);
+        book.lendTo(jan, november25);
 
         assertThat(book.reading().finishedOn()).contains(date);
         assertThat(book.copy().person()).contains(jan);
@@ -99,42 +102,43 @@ class BookTest {
     void shouldRecordEventsForLendingAndReturning() {
         Book book = dune();
 
-        book.lendTo(jan);
+        book.lendTo(jan, november25);
         book.returnFromBorrower();
 
         assertThat(book.pullEvents())
-                .containsExactly(new BookEvent.BookLent(id, jan), new BookEvent.BookReturnedByBorrower(id, jan));
+                .containsExactly(
+                        new BookEvent.BookLent(id, jan, november25), new BookEvent.BookReturnedByBorrower(id, jan));
         assertThat(book.pullEvents()).isEmpty();
     }
 
     @Test
     void shouldKeepReadingAndRatingOfBorrowedBookGivenBackToOwner() {
-        Book book =
-                new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.BorrowedFrom(jan));
+        Book book = new Book(
+                id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.BorrowedFrom(jan, november25));
         ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);
-        ReturnDate returnedOn = new ReturnDate(LocalDate.parse("2026-11-20"), clock);
+        CopyDate copySince = new CopyDate(LocalDate.parse("2026-11-20"), clock);
 
         book.finishReading(readOn);
         book.rate(new Rating(5));
-        book.giveBackToOwner(returnedOn);
+        book.giveBackToOwner(copySince);
 
-        assertThat(book.copy()).isEqualTo(new Copy.ReturnedToOwner(jan, returnedOn));
+        assertThat(book.copy()).isEqualTo(new Copy.ReturnedToOwner(jan, copySince));
         assertThat(book.reading().finishedOn()).contains(readOn);
         assertThat(book.rating()).contains(new Rating(5));
         assertThat(book.pullEvents())
                 .containsExactly(
                         new BookEvent.ReadingFinished(id, readOn),
-                        new BookEvent.BookGivenBackToOwner(id, jan, returnedOn));
+                        new BookEvent.BookGivenBackToOwner(id, jan, copySince));
     }
 
     @Test
     void shouldBorrowWishedBook() {
         Book book = new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.Wishlist());
 
-        book.borrowFrom(jan);
+        book.borrowFrom(jan, november25);
 
-        assertThat(book.copy()).isEqualTo(new Copy.BorrowedFrom(jan));
-        assertThat(book.pullEvents()).containsExactly(new BookEvent.BookBorrowed(id, jan));
+        assertThat(book.copy()).isEqualTo(new Copy.BorrowedFrom(jan, november25));
+        assertThat(book.pullEvents()).containsExactly(new BookEvent.BookBorrowed(id, jan, november25));
     }
 
     @Test
@@ -315,10 +319,10 @@ class BookTest {
                 Book::unmarkFavorite,
                 book -> book.changeCover(new CoverId(UUID.randomUUID())),
                 Book::removeCover,
-                book -> book.lendTo(ola),
+                book -> book.lendTo(ola, november25),
                 Book::returnFromBorrower,
-                book -> book.borrowFrom(ola),
-                book -> book.giveBackToOwner(new ReturnDate(LocalDate.parse("2026-11-20"), clock)),
+                book -> book.borrowFrom(ola, november25),
+                book -> book.giveBackToOwner(new CopyDate(LocalDate.parse("2026-11-20"), clock)),
                 Book::acquire,
                 Book::startReading,
                 book -> book.finishReading(new ReadDate(LocalDate.parse("2026-11-20"), clock)),
@@ -364,7 +368,7 @@ class BookTest {
 
     @Test
     void shouldRestoreFromSnapshotWithoutEvents() {
-        ReturnDate returnedOn = new ReturnDate(LocalDate.parse("2026-11-20"), clock);
+        CopyDate copySince = new CopyDate(LocalDate.parse("2026-11-20"), clock);
         BookSnapshot snapshot = new BookSnapshot(
                 id,
                 new Title("Dune"),
@@ -377,7 +381,7 @@ class BookTest {
                 new Rating(5),
                 true,
                 new CoverId(UUID.randomUUID()),
-                new Copy.ReturnedToOwner(jan, returnedOn),
+                new Copy.ReturnedToOwner(jan, copySince),
                 new Reading.Finished(),
                 clock.instant());
 

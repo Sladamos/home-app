@@ -109,10 +109,15 @@ class BookMigrationTest {
 
     @Test
     void shouldStartWithoutTrashAndCoverReference() throws SQLException {
-        assertThat(
-                        query(
-                                "SELECT COUNT(*) FROM book WHERE trashed_at IS NULL AND cover_id IS NULL AND returned_on IS NULL"))
+        assertThat(query("SELECT COUNT(*) FROM book WHERE trashed_at IS NULL AND cover_id IS NULL"))
                 .containsExactly("5");
+    }
+
+    @Test
+    void shouldDateOngoingLoansFromTheMigrationDay() throws SQLException {
+        assertThat(query("SELECT title FROM book WHERE copy_since = CURRENT_DATE"))
+                .containsExactly("Lent");
+        assertThat(query("SELECT COUNT(*) FROM book WHERE copy_since IS NULL")).containsExactly("4");
     }
 
     @Test

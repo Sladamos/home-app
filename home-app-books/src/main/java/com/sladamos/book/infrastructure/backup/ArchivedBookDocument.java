@@ -20,7 +20,7 @@ public record ArchivedBookDocument(
         boolean favorite,
         CopyStatus copyStatus,
         String copyPerson,
-        LocalDate returnedOn,
+        LocalDate copySince,
         ReadingStatus readingStatus,
         LocalDate readOn,
         Instant trashedAt,

@@ -137,10 +137,9 @@ public class BookServiceImpl implements BookService {
         validateBook(book);
         resizeBookCover(book);
         attachExistingAuthorsAndGenres(book);
-        Optional<CoverId> previousCover = Optional.ofNullable(book.getId())
-                .flatMap(bookEntityRepository::findById)
-                .map(BookEntity::getCoverId)
-                .map(CoverId::new);
+        Optional<BookEntity> previous = Optional.ofNullable(book.getId()).flatMap(bookEntityRepository::findById);
+        Optional<CoverId> previousCover = previous.map(BookEntity::getCoverId).map(CoverId::new);
+        previous.map(BookEntity::getCopySince).ifPresent(book::setCopySince);
         book.setCoverId(storeCoverFile(book));
         BookEntity saved = bookEntityRepository.saveAndFlush(book);
         previousCover.ifPresent(coverStorage::remove);

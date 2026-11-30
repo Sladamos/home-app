@@ -3,8 +3,8 @@ package com.sladamos.book.infrastructure.persistence;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
@@ -54,8 +54,8 @@ public class BookPersistenceMapper {
                                 Optional.ofNullable(entity.getCopyPerson())
                                         .map(Person::new)
                                         .orElse(null),
-                                Optional.ofNullable(entity.getReturnedOn())
-                                        .map(date -> new ReturnDate(date, clock))
+                                Optional.ofNullable(entity.getCopySince())
+                                        .map(date -> new CopyDate(date, clock))
                                         .orElse(null)),
                 entity.getReadingStatus()
                         .restore(Optional.ofNullable(entity.getReadOn())
@@ -84,7 +84,7 @@ public class BookPersistenceMapper {
                 Optional.ofNullable(snapshot.cover()).map(CoverId::value).orElse(null));
         entity.setCopyStatus(snapshot.copy().status());
         entity.setCopyPerson(snapshot.copy().person().map(Person::name).orElse(null));
-        entity.setReturnedOn(snapshot.copy().returnedOn().map(ReturnDate::value).orElse(null));
+        entity.setCopySince(snapshot.copy().since().map(CopyDate::value).orElse(null));
         entity.setReadingStatus(snapshot.reading().status());
         entity.setReadOn(snapshot.reading().finishedOn().map(ReadDate::value).orElse(null));
         entity.setTrashedAt(snapshot.trashedAt());

@@ -3,8 +3,8 @@ package com.sladamos.book.application;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
@@ -16,9 +16,9 @@ public class BookLendingService {
         this.bookRepository = bookRepository;
     }
 
-    public void lend(BookId id, Person borrower) {
+    public void lend(BookId id, Person borrower, CopyDate lentOn) {
         Book book = bookRepository.get(id);
-        book.lendTo(borrower);
+        book.lendTo(borrower, lentOn);
         bookRepository.save(book);
     }
 
@@ -28,13 +28,13 @@ public class BookLendingService {
         bookRepository.save(book);
     }
 
-    public void borrow(BookId id, Person owner) {
+    public void borrow(BookId id, Person owner, CopyDate borrowedOn) {
         Book book = bookRepository.get(id);
-        book.borrowFrom(owner);
+        book.borrowFrom(owner, borrowedOn);
         bookRepository.save(book);
     }
 
-    public void giveBack(BookId id, ReturnDate date) {
+    public void giveBack(BookId id, CopyDate date) {
         Book book = bookRepository.get(id);
         book.giveBackToOwner(date);
         bookRepository.save(book);

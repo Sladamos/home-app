@@ -12,11 +12,11 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         return Optional.empty();
     }
 
-    default Optional<ReturnDate> returnedOn() {
+    default Optional<CopyDate> since() {
         return Optional.empty();
     }
 
-    default Copy lendTo(Person borrower) {
+    default Copy lendTo(Person borrower, CopyDate lentOn) {
         throw new BookRuleViolationException("book.copy.lend.notOnShelf");
     }
 
@@ -24,11 +24,11 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         throw new BookRuleViolationException("book.copy.return.notLent");
     }
 
-    default Copy borrowFrom(Person owner) {
+    default Copy borrowFrom(Person owner, CopyDate borrowedOn) {
         throw new BookRuleViolationException("book.copy.borrow.alreadyHeld");
     }
 
-    default Copy giveBackToOwner(ReturnDate date) {
+    default Copy giveBackToOwner(CopyDate givenBackOn) {
         throw new BookRuleViolationException("book.copy.giveBack.notBorrowed");
     }
 
@@ -44,16 +44,19 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
 
         @Override
-        public Copy lendTo(Person borrower) {
-            return new LentTo(borrower);
+        public Copy lendTo(Person borrower, CopyDate lentOn) {
+            return new LentTo(borrower, lentOn);
         }
     }
 
-    record LentTo(Person borrower) implements Copy {
+    record LentTo(Person borrower, CopyDate lentOn) implements Copy {
 
         public LentTo {
             if (borrower == null) {
                 throw new InvalidValueException("book.validation.person");
+            }
+            if (lentOn == null) {
+                throw new InvalidValueException("book.validation.copyDate");
             }
         }
 
@@ -68,16 +71,24 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
 
         @Override
+        public Optional<CopyDate> since() {
+            return Optional.of(lentOn);
+        }
+
+        @Override
         public Copy returnFromBorrower() {
             return new OnShelf();
         }
     }
 
-    record BorrowedFrom(Person owner) implements Copy {
+    record BorrowedFrom(Person owner, CopyDate borrowedOn) implements Copy {
 
         public BorrowedFrom {
             if (owner == null) {
                 throw new InvalidValueException("book.validation.person");
+            }
+            if (borrowedOn == null) {
+                throw new InvalidValueException("book.validation.copyDate");
             }
         }
 
@@ -92,8 +103,13 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
 
         @Override
-        public Copy giveBackToOwner(ReturnDate date) {
-            return new ReturnedToOwner(owner, date);
+        public Optional<CopyDate> since() {
+            return Optional.of(borrowedOn);
+        }
+
+        @Override
+        public Copy giveBackToOwner(CopyDate givenBackOn) {
+            return new ReturnedToOwner(owner, givenBackOn);
         }
 
         @Override
@@ -102,14 +118,14 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
     }
 
-    record ReturnedToOwner(Person owner, ReturnDate date) implements Copy {
+    record ReturnedToOwner(Person owner, CopyDate givenBackOn) implements Copy {
 
         public ReturnedToOwner {
             if (owner == null) {
                 throw new InvalidValueException("book.validation.person");
             }
-            if (date == null) {
-                throw new InvalidValueException("book.validation.returnDate");
+            if (givenBackOn == null) {
+                throw new InvalidValueException("book.validation.copyDate");
             }
         }
 
@@ -124,13 +140,13 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
 
         @Override
-        public Optional<ReturnDate> returnedOn() {
-            return Optional.of(date);
+        public Optional<CopyDate> since() {
+            return Optional.of(givenBackOn);
         }
 
         @Override
-        public Copy borrowFrom(Person lender) {
-            return new BorrowedFrom(lender);
+        public Copy borrowFrom(Person lender, CopyDate borrowedOn) {
+            return new BorrowedFrom(lender, borrowedOn);
         }
 
         @Override
@@ -147,8 +163,8 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
 
         @Override
-        public Copy borrowFrom(Person owner) {
-            return new BorrowedFrom(owner);
+        public Copy borrowFrom(Person owner, CopyDate borrowedOn) {
+            return new BorrowedFrom(owner, borrowedOn);
         }
 
         @Override

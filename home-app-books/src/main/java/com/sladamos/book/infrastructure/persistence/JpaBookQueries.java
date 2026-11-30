@@ -82,7 +82,7 @@ public class JpaBookQueries implements BookQueries {
                 book.isFavorite(),
                 book.getCopyStatus(),
                 book.getCopyPerson(),
-                book.getReturnedOn(),
+                book.getCopySince(),
                 book.getReadingStatus(),
                 book.getReadOn(),
                 book.getCoverId(),

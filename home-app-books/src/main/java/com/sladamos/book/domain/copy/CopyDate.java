@@ -5,13 +5,13 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Objects;
 
-public final class ReturnDate {
+public final class CopyDate {
 
     private final LocalDate value;
 
-    public ReturnDate(LocalDate value, Clock clock) {
+    public CopyDate(LocalDate value, Clock clock) {
         if (value == null || value.isAfter(LocalDate.now(clock))) {
-            throw new InvalidValueException("book.validation.returnDate");
+            throw new InvalidValueException("book.validation.copyDate");
         }
         this.value = value;
     }
@@ -22,7 +22,7 @@ public final class ReturnDate {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof ReturnDate that && value.equals(that.value);
+        return other instanceof CopyDate that && value.equals(that.value);
     }
 
     @Override
