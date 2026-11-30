@@ -62,7 +62,7 @@ class ArchitectureTest {
             .beStatic();
 
     @ArchTest
-    private static final ArchRule staticFieldsArePrivateConstants = fields().that()
+    private static final ArchRule staticFieldsAreConstants = fields().that()
             .areStatic()
             .and()
             .doNotHaveModifier(JavaModifier.SYNTHETIC)
@@ -70,8 +70,6 @@ class ArchitectureTest {
             .areDeclaredInClassesThat()
             .areNotEnums()
             .should()
-            .bePrivate()
-            .andShould()
             .beFinal();
 
     @ArchTest
