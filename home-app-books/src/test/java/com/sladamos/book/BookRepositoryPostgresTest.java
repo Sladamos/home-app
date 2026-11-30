@@ -31,7 +31,7 @@ class BookRepositoryPostgresTest {
 
     @Container
     @ServiceConnection
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
 
     @Autowired
     private Flyway flyway;

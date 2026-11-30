@@ -19,7 +19,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 class ArchitectureTest {
 
     @ArchTest
-    private static final ArchRule domainShouldNotDependOnFrameworks = noClasses()
+    static final ArchRule domainShouldNotDependOnFrameworks = noClasses()
             .that()
             .resideInAPackage("..domain..")
             .should()
@@ -33,7 +33,7 @@ class ArchitectureTest {
                     "lombok..");
 
     @ArchTest
-    private static final ArchRule domainShouldNotDependOnOuterLayers = noClasses()
+    static final ArchRule domainShouldNotDependOnOuterLayers = noClasses()
             .that()
             .resideInAPackage("..domain..")
             .should()
@@ -41,7 +41,7 @@ class ArchitectureTest {
             .resideInAnyPackage("..application..", "..infrastructure..", "..api..");
 
     @ArchTest
-    private static final ArchRule applicationShouldNotDependOnAdapters = noClasses()
+    static final ArchRule applicationShouldNotDependOnAdapters = noClasses()
             .that()
             .resideInAPackage("..application..")
             .should()
@@ -50,7 +50,7 @@ class ArchitectureTest {
             .allowEmptyShould(true);
 
     @ArchTest
-    private static final ArchRule noStaticMethods = noMethods()
+    static final ArchRule noStaticMethods = noMethods()
             .that()
             .doNotHaveModifier(JavaModifier.SYNTHETIC)
             .and()
@@ -62,7 +62,7 @@ class ArchitectureTest {
             .beStatic();
 
     @ArchTest
-    private static final ArchRule staticFieldsAreConstants = fields().that()
+    static final ArchRule staticFieldsAreConstants = fields().that()
             .areStatic()
             .and()
             .doNotHaveModifier(JavaModifier.SYNTHETIC)
@@ -73,7 +73,7 @@ class ArchitectureTest {
             .beFinal();
 
     @ArchTest
-    private static final ArchRule instanceofOnlyInEquals = codeUnits()
+    static final ArchRule instanceofOnlyInEquals = codeUnits()
             .that()
             .doNotHaveName("equals")
             .should(new ArchCondition<JavaCodeUnit>("not use instanceof") {

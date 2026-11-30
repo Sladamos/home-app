@@ -25,9 +25,9 @@ class ImageCoverResizerTest {
     @InjectMocks
     private ImageCoverResizer imageCoverResizer;
 
-    private static final int MAX_COVER_WIDTH = 200;
+    public static final int MAX_COVER_WIDTH = 200;
 
-    private static final int MAX_COVER_HEIGHT = 300;
+    public static final int MAX_COVER_HEIGHT = 300;
 
     @Test
     void shouldReturnOriginalImageWhenUnableToReadImage() throws IOException {
