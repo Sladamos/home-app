@@ -1,0 +1,111 @@
+package com.sladamos.book;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class BookMigrationTest {
+
+    private final String url = "jdbc:h2:mem:migration-" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1";
+
+    private Flyway flywayUpTo(String version) {
+        return Flyway.configure()
+                .dataSource(url, "sa", "")
+                .locations("classpath:db/migration/books/common", "classpath:db/migration/books/h2")
+                .table("flyway_books_history")
+                .target(version)
+                .load();
+    }
+
+    private void execute(String... statements) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(url, "sa", "");
+                Statement statement = connection.createStatement()) {
+            for (String sql : statements) {
+                statement.execute(sql);
+            }
+        }
+    }
+
+    private List<String> query(String sql) throws SQLException {
+        List<String> rows = new ArrayList<>();
+        try (Connection connection = DriverManager.getConnection(url, "sa", "");
+                Statement statement = connection.createStatement();
+                ResultSet result = statement.executeQuery(sql)) {
+            int columns = result.getMetaData().getColumnCount();
+            while (result.next()) {
+                List<String> values = new ArrayList<>();
+                for (int column = 1; column <= columns; column++) {
+                    values.add(String.valueOf(result.getObject(column)));
+                }
+                rows.add(String.join("|", values));
+            }
+        }
+        return rows;
+    }
+
+    private String legacyBook(String title, String status, String borrowedBy, int rating, String description) {
+        return "INSERT INTO book (id, title, status, borrowed_by, rating, description, favorite, isbn, publisher)"
+                + " VALUES (RANDOM_UUID(), '" + title + "', '" + status + "', " + borrowedBy + ", " + rating + ", "
+                + description + ", FALSE, ' ', '')";
+    }
+
+    @BeforeEach
+    void createLegacyData() throws SQLException {
+        flywayUpTo("2").migrate();
+        execute(
+                legacyBook("Shelf", "ON_SHELF", "NULL", 0, "' '"),
+                legacyBook("Wished", "WANT_TO_READ", "NULL", 5, "'Opis'"),
+                legacyBook("Reading", "CURRENTLY_READING", "NULL", 3, "NULL"),
+                legacyBook("Finished", "FINISHED_READING", "NULL", 4, "NULL"),
+                legacyBook("Lent", "BORROWED", "' Jan '", 0, "NULL"),
+                "INSERT INTO author (id, name) VALUES (RANDOM_UUID(), '  J.K.   Rowling ')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Science Fiction')");
+        flywayUpTo("latest").migrate();
+    }
+
+    @Test
+    void shouldSplitLegacyStatusIntoCopyAndReadingState() throws SQLException {
+        assertThat(query("SELECT title, copy_status, copy_person, reading_status FROM book ORDER BY title"))
+                .containsExactly(
+                        "Finished|ON_SHELF|null|FINISHED",
+                        "Lent|LENT_TO|Jan|NOT_READ",
+                        "Reading|ON_SHELF|null|READING",
+                        "Shelf|ON_SHELF|null|NOT_READ",
+                        "Wished|WISHLIST|null|NOT_READ");
+    }
+
+    @Test
+    void shouldTurnZeroRatingAndBlankTextsIntoMissingValues() throws SQLException {
+        assertThat(query("SELECT title, rating, description, isbn, publisher FROM book ORDER BY title"))
+                .containsExactly(
+                        "Finished|4|null|null|null",
+                        "Lent|null|null|null|null",
+                        "Reading|3|null|null|null",
+                        "Shelf|null|null|null|null",
+                        "Wished|5|Opis|null|null");
+    }
+
+    @Test
+    void shouldStartWithoutTrashAndCoverReference() throws SQLException {
+        assertThat(
+                        query(
+                                "SELECT COUNT(*) FROM book WHERE trashed_at IS NULL AND cover_id IS NULL AND returned_on IS NULL"))
+                .containsExactly("5");
+    }
+
+    @Test
+    void shouldComputeNameKeysOfAuthorsAndGenres() throws SQLException {
+        assertThat(query("SELECT name_key FROM author")).containsExactly("j.k. rowling");
+        assertThat(query("SELECT name_key FROM genre")).containsExactly("science fiction");
+    }
+}

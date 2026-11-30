@@ -1,11 +1,14 @@
 package com.sladamos.book.legacy.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.sladamos.book.domain.details.NameKey;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import java.util.Objects;
@@ -22,7 +25,16 @@ public class AuthorEntity {
     @Column(unique = true)
     private String name;
 
+    @Column(name = "name_key", nullable = false)
+    private String nameKey;
+
     public AuthorEntity() {}
+
+    @PrePersist
+    @PreUpdate
+    private void computeNameKey() {
+        nameKey = new NameKey(name).value();
+    }
 
     @JsonCreator
     public AuthorEntity(String name) {
