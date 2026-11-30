@@ -40,4 +40,9 @@ class AuthorNameTest {
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("author.validation.name");
     }
+
+    @Test
+    void shouldNotEqualOtherTypes() {
+        assertThat(new AuthorName("J.K. Rowling")).isNotEqualTo("J.K. Rowling");
+    }
 }

@@ -23,4 +23,11 @@ class TitleTest {
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.title");
     }
+
+    @Test
+    void shouldExposeTranslationKey() {
+        assertThatThrownBy(() -> new Title(" "))
+                .isInstanceOfSatisfying(InvalidValueException.class, exception -> assertThat(exception.messageKey())
+                        .isEqualTo("book.validation.title"));
+    }
 }

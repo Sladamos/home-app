@@ -40,4 +40,14 @@ class ReadDateTest {
         assertThat(new ReadDate(LocalDate.parse("2020-05-01"), NOVEMBER_30))
                 .isEqualTo(new ReadDate(LocalDate.parse("2020-05-01"), NOVEMBER_30));
     }
+
+    @Test
+    void shouldDifferForOtherDatesAndPrintIsoDate() {
+        ReadDate date = new ReadDate(LocalDate.parse("2020-05-01"), NOVEMBER_30);
+
+        assertThat(date).isNotEqualTo(new ReadDate(LocalDate.parse("2020-05-02"), NOVEMBER_30));
+        assertThat(date).isNotEqualTo(LocalDate.parse("2020-05-01"));
+        assertThat(date).hasSameHashCodeAs(new ReadDate(LocalDate.parse("2020-05-01"), NOVEMBER_30));
+        assertThat(date).hasToString("2020-05-01");
+    }
 }

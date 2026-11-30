@@ -38,4 +38,13 @@ class IsbnTest {
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.isbn");
     }
+
+    @Test
+    void shouldCompareByValueAndPrintIt() {
+        Isbn isbn = new Isbn("9780441172719");
+
+        assertThat(isbn).isEqualTo(new Isbn(" 9780441172719")).hasSameHashCodeAs(new Isbn("9780441172719"));
+        assertThat(isbn).isNotEqualTo(new Isbn("0441172717")).isNotEqualTo("9780441172719");
+        assertThat(isbn).hasToString("9780441172719");
+    }
 }

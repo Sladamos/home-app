@@ -40,4 +40,9 @@ class GenreTest {
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("genre.validation.name");
     }
+
+    @Test
+    void shouldNotEqualOtherTypes() {
+        assertThat(new Genre("Science Fiction")).isNotEqualTo("Science Fiction");
+    }
 }
