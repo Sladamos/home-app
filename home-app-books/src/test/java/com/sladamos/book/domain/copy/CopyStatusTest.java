@@ -24,17 +24,17 @@ class CopyStatusTest {
 
     Stream<Arguments> copies() {
         return Stream.of(
-                Arguments.of(CopyStatus.ON_SHELF, new Copy.OnShelf()),
-                Arguments.of(CopyStatus.LENT_TO, new Copy.LentTo(jan, november25)),
-                Arguments.of(CopyStatus.BORROWED_FROM, new Copy.BorrowedFrom(jan, november25)),
-                Arguments.of(CopyStatus.RETURNED_TO_OWNER, new Copy.ReturnedToOwner(jan, copySince)),
-                Arguments.of(CopyStatus.WISHLIST, new Copy.Wishlist()));
+                Arguments.of(CopyStatus.ON_SHELF, new CopyOnShelf()),
+                Arguments.of(CopyStatus.LENT_TO, new CopyLentTo(jan, november25)),
+                Arguments.of(CopyStatus.BORROWED_FROM, new CopyBorrowedFrom(jan, november25)),
+                Arguments.of(CopyStatus.RETURNED_TO_OWNER, new CopyReturnedToOwner(jan, copySince)),
+                Arguments.of(CopyStatus.WISHLIST, new CopyOnWishlist()));
     }
 
     @ParameterizedTest
     @MethodSource("copies")
-    void shouldRestoreCopyFromItsStoredParts(CopyStatus status, Copy expected) {
-        Copy restored =
+    void shouldRestoreCopyFromItsStoredParts(CopyStatus status, CopyState expected) {
+        CopyState restored =
                 status.restore(expected.person().orElse(null), expected.since().orElse(null));
 
         assertThat(restored).isEqualTo(expected);

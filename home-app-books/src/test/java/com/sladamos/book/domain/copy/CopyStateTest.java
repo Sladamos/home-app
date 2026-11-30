@@ -12,7 +12,7 @@ import java.time.ZoneOffset;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
-class CopyTest {
+class CopyStateTest {
 
     private final CopyDate november25 = new CopyDate(
             LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
@@ -24,7 +24,7 @@ class CopyTest {
 
     @Test
     void shouldLendCopyFromShelf() {
-        Copy lent = new Copy.OnShelf().lendTo(jan, november25);
+        CopyState lent = new CopyOnShelf().lendTo(jan, november25);
 
         assertThat(lent.status()).isEqualTo(CopyStatus.LENT_TO);
         assertThat(lent.person()).contains(jan);
@@ -33,7 +33,7 @@ class CopyTest {
 
     @Test
     void shouldPutLentCopyBackOnShelfWhenReturned() {
-        Copy returned = new Copy.LentTo(jan, november25).returnFromBorrower();
+        CopyState returned = new CopyLentTo(jan, november25).returnFromBorrower();
 
         assertThat(returned.status()).isEqualTo(CopyStatus.ON_SHELF);
         assertThat(returned.person()).isEmpty();
@@ -42,20 +42,20 @@ class CopyTest {
 
     @Test
     void shouldRequireDateOfEveryLoanAndReturn() {
-        assertThatThrownBy(() -> new Copy.LentTo(jan, null))
+        assertThatThrownBy(() -> new CopyLentTo(jan, null))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.copyDate");
-        assertThatThrownBy(() -> new Copy.BorrowedFrom(jan, null))
+        assertThatThrownBy(() -> new CopyBorrowedFrom(jan, null))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.copyDate");
-        assertThatThrownBy(() -> new Copy.ReturnedToOwner(jan, null))
+        assertThatThrownBy(() -> new CopyReturnedToOwner(jan, null))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.copyDate");
     }
 
     @Test
     void shouldKeepWishedCopyWithoutPerson() {
-        Copy wished = new Copy.Wishlist();
+        CopyState wished = new CopyOnWishlist();
 
         assertThat(wished.status()).isEqualTo(CopyStatus.WISHLIST);
         assertThat(wished.person()).isEmpty();
@@ -64,7 +64,7 @@ class CopyTest {
 
     @Test
     void shouldBorrowCopyFromWishlist() {
-        Copy borrowed = new Copy.Wishlist().borrowFrom(jan, november25);
+        CopyState borrowed = new CopyOnWishlist().borrowFrom(jan, november25);
 
         assertThat(borrowed.status()).isEqualTo(CopyStatus.BORROWED_FROM);
         assertThat(borrowed.person()).contains(jan);
@@ -72,7 +72,7 @@ class CopyTest {
 
     @Test
     void shouldRememberOwnerAndDateWhenBorrowedCopyIsGivenBack() {
-        Copy givenBack = new Copy.BorrowedFrom(jan, november25).giveBackToOwner(copySince);
+        CopyState givenBack = new CopyBorrowedFrom(jan, november25).giveBackToOwner(copySince);
 
         assertThat(givenBack.status()).isEqualTo(CopyStatus.RETURNED_TO_OWNER);
         assertThat(givenBack.person()).contains(jan);
@@ -81,7 +81,7 @@ class CopyTest {
 
     @Test
     void shouldBorrowGivenBackCopyAgain() {
-        Copy borrowedAgain = new Copy.ReturnedToOwner(jan, copySince).borrowFrom(ola, november25);
+        CopyState borrowedAgain = new CopyReturnedToOwner(jan, copySince).borrowFrom(ola, november25);
 
         assertThat(borrowedAgain.status()).isEqualTo(CopyStatus.BORROWED_FROM);
         assertThat(borrowedAgain.person()).contains(ola);
@@ -90,75 +90,75 @@ class CopyTest {
 
     @Test
     void shouldPutCopyOnShelfWhenAcquiredWithoutOwningIt() {
-        assertThat(new Copy.Wishlist().acquire().status()).isEqualTo(CopyStatus.ON_SHELF);
-        assertThat(new Copy.BorrowedFrom(jan, november25).acquire().status()).isEqualTo(CopyStatus.ON_SHELF);
-        assertThat(new Copy.ReturnedToOwner(jan, copySince).acquire().status()).isEqualTo(CopyStatus.ON_SHELF);
+        assertThat(new CopyOnWishlist().acquire().status()).isEqualTo(CopyStatus.ON_SHELF);
+        assertThat(new CopyBorrowedFrom(jan, november25).acquire().status()).isEqualTo(CopyStatus.ON_SHELF);
+        assertThat(new CopyReturnedToOwner(jan, copySince).acquire().status()).isEqualTo(CopyStatus.ON_SHELF);
     }
 
     @Test
     void shouldNotLendCopyThatIsNotOnShelf() {
-        assertThatThrownBy(() -> new Copy.LentTo(jan, november25).lendTo(jan, november25))
+        assertThatThrownBy(() -> new CopyLentTo(jan, november25).lendTo(jan, november25))
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.copy.lend.notOnShelf");
-        assertThatThrownBy(() -> new Copy.Wishlist().lendTo(jan, november25))
+        assertThatThrownBy(() -> new CopyOnWishlist().lendTo(jan, november25))
                 .isInstanceOf(BookRuleViolationException.class);
-        assertThatThrownBy(() -> new Copy.BorrowedFrom(jan, november25).lendTo(jan, november25))
+        assertThatThrownBy(() -> new CopyBorrowedFrom(jan, november25).lendTo(jan, november25))
                 .isInstanceOf(BookRuleViolationException.class);
     }
 
     @Test
     void shouldNotReturnCopyThatIsNotLent() {
-        assertThatThrownBy(() -> new Copy.OnShelf().returnFromBorrower())
+        assertThatThrownBy(() -> new CopyOnShelf().returnFromBorrower())
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.copy.return.notLent");
     }
 
     @Test
     void shouldNotBorrowCopyThatIsAlreadyHeld() {
-        assertThatThrownBy(() -> new Copy.OnShelf().borrowFrom(jan, november25))
+        assertThatThrownBy(() -> new CopyOnShelf().borrowFrom(jan, november25))
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.copy.borrow.alreadyHeld");
-        assertThatThrownBy(() -> new Copy.LentTo(jan, november25).borrowFrom(ola, november25))
+        assertThatThrownBy(() -> new CopyLentTo(jan, november25).borrowFrom(ola, november25))
                 .isInstanceOf(BookRuleViolationException.class);
-        assertThatThrownBy(() -> new Copy.BorrowedFrom(jan, november25).borrowFrom(ola, november25))
+        assertThatThrownBy(() -> new CopyBorrowedFrom(jan, november25).borrowFrom(ola, november25))
                 .isInstanceOf(BookRuleViolationException.class);
     }
 
     @Test
     void shouldGiveBackOnlyBorrowedCopy() {
-        assertThatThrownBy(() -> new Copy.OnShelf().giveBackToOwner(copySince))
+        assertThatThrownBy(() -> new CopyOnShelf().giveBackToOwner(copySince))
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.copy.giveBack.notBorrowed");
-        assertThatThrownBy(() -> new Copy.ReturnedToOwner(jan, copySince).giveBackToOwner(copySince))
+        assertThatThrownBy(() -> new CopyReturnedToOwner(jan, copySince).giveBackToOwner(copySince))
                 .isInstanceOf(BookRuleViolationException.class);
     }
 
     @Test
     void shouldNotAcquireOwnedCopy() {
-        assertThatThrownBy(() -> new Copy.OnShelf().acquire())
+        assertThatThrownBy(() -> new CopyOnShelf().acquire())
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.copy.acquire.alreadyOwned");
-        assertThatThrownBy(() -> new Copy.LentTo(jan, november25).acquire())
+        assertThatThrownBy(() -> new CopyLentTo(jan, november25).acquire())
                 .isInstanceOf(BookRuleViolationException.class);
     }
 
     @Test
     void shouldRequirePersonForLentAndBorrowedCopies() {
-        assertThatThrownBy(() -> new Copy.LentTo(null, november25)).isInstanceOf(InvalidValueException.class);
-        assertThatThrownBy(() -> new Copy.BorrowedFrom(null, november25)).isInstanceOf(InvalidValueException.class);
-        assertThatThrownBy(() -> new Copy.ReturnedToOwner(null, copySince)).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new CopyLentTo(null, november25)).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new CopyBorrowedFrom(null, november25)).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new CopyReturnedToOwner(null, copySince)).isInstanceOf(InvalidValueException.class);
     }
 
     @Test
     void shouldRequireDateForCopyGivenBackToOwner() {
-        assertThatThrownBy(() -> new Copy.ReturnedToOwner(jan, null))
+        assertThatThrownBy(() -> new CopyReturnedToOwner(jan, null))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.copyDate");
     }
 
     @Test
     void shouldExposeTranslationKeyOfRejectedTransition() {
-        assertThatThrownBy(() -> new Copy.OnShelf().acquire())
+        assertThatThrownBy(() -> new CopyOnShelf().acquire())
                 .isInstanceOfSatisfying(
                         BookRuleViolationException.class,
                         exception -> assertThat(exception.messageKey()).isEqualTo("book.copy.acquire.alreadyOwned"));
@@ -166,23 +166,23 @@ class CopyTest {
 
     @Test
     void shouldCompareCopiesByStatusPersonAndDate() {
-        assertThat(new Copy.LentTo(jan, november25))
-                .isEqualTo(new Copy.LentTo(jan, november25))
-                .hasSameHashCodeAs(new Copy.LentTo(jan, november25))
-                .isNotEqualTo(new Copy.LentTo(ola, november25))
-                .isNotEqualTo(new Copy.LentTo(jan, copySince))
-                .isNotEqualTo(new Copy.BorrowedFrom(jan, november25))
+        assertThat(new CopyLentTo(jan, november25))
+                .isEqualTo(new CopyLentTo(jan, november25))
+                .hasSameHashCodeAs(new CopyLentTo(jan, november25))
+                .isNotEqualTo(new CopyLentTo(ola, november25))
+                .isNotEqualTo(new CopyLentTo(jan, copySince))
+                .isNotEqualTo(new CopyBorrowedFrom(jan, november25))
                 .isNotEqualTo("LENT_TO");
-        assertThat(new Copy.OnShelf()).isEqualTo(new Copy.OnShelf()).isNotEqualTo(new Copy.Wishlist());
+        assertThat(new CopyOnShelf()).isEqualTo(new CopyOnShelf()).isNotEqualTo(new CopyOnWishlist());
     }
 
     @Test
     void shouldRejectEveryTransitionTheStateDoesNotAllow() {
-        Copy onShelf = new Copy.OnShelf();
-        Copy lent = new Copy.LentTo(jan, november25);
-        Copy borrowed = new Copy.BorrowedFrom(jan, november25);
-        Copy givenBack = new Copy.ReturnedToOwner(jan, november25);
-        Copy wished = new Copy.Wishlist();
+        CopyState onShelf = new CopyOnShelf();
+        CopyState lent = new CopyLentTo(jan, november25);
+        CopyState borrowed = new CopyBorrowedFrom(jan, november25);
+        CopyState givenBack = new CopyReturnedToOwner(jan, november25);
+        CopyState wished = new CopyOnWishlist();
 
         assertRejected(onShelf::returnFromBorrower, "book.copy.return.notLent");
         assertRejected(() -> onShelf.borrowFrom(ola, november25), "book.copy.borrow.alreadyHeld");
@@ -207,5 +207,21 @@ class CopyTest {
         assertThatThrownBy(transition).isInstanceOfSatisfying(BookRuleViolationException.class, exception -> assertThat(
                         exception.messageKey())
                 .isEqualTo(messageKey));
+    }
+
+    @Test
+    void shouldCompareBorrowedAndGivenBackCopiesByOwnerAndDate() {
+        assertThat(new CopyBorrowedFrom(jan, november25))
+                .isEqualTo(new CopyBorrowedFrom(jan, november25))
+                .hasSameHashCodeAs(new CopyBorrowedFrom(jan, november25))
+                .isNotEqualTo(new CopyBorrowedFrom(ola, november25))
+                .isNotEqualTo(new CopyBorrowedFrom(jan, copySince))
+                .isNotEqualTo(new CopyReturnedToOwner(jan, november25));
+        assertThat(new CopyReturnedToOwner(jan, november25))
+                .isEqualTo(new CopyReturnedToOwner(jan, november25))
+                .hasSameHashCodeAs(new CopyReturnedToOwner(jan, november25))
+                .isNotEqualTo(new CopyReturnedToOwner(ola, november25))
+                .isNotEqualTo(new CopyReturnedToOwner(jan, copySince))
+                .isNotEqualTo(new CopyBorrowedFrom(jan, november25));
     }
 }

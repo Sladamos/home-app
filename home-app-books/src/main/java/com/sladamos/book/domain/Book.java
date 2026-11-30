@@ -1,7 +1,8 @@
 package com.sladamos.book.domain;
 
-import com.sladamos.book.domain.copy.Copy;
 import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyOnShelf;
+import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
@@ -14,8 +15,9 @@ import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
-import com.sladamos.book.domain.reading.Reading;
+import com.sladamos.book.domain.reading.ReadingState;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -39,19 +41,19 @@ public final class Book {
     private Rating rating;
     private boolean favorite;
     private CoverId cover;
-    private Copy copy;
-    private Reading reading;
+    private CopyState copy;
+    private ReadingState reading;
     private Instant trashedAt;
 
     public Book(BookId id, Title title, Set<AuthorName> authors) {
-        this(id, title, authors, new Copy.OnShelf());
+        this(id, title, authors, new CopyOnShelf());
     }
 
-    public Book(BookId id, Title title, Set<AuthorName> authors, Copy initialCopy) {
-        this(id, title, authors, initialCopy, new Reading.NotRead());
+    public Book(BookId id, Title title, Set<AuthorName> authors, CopyState initialCopy) {
+        this(id, title, authors, initialCopy, new NotRead());
     }
 
-    public Book(BookId id, Title title, Set<AuthorName> authors, Copy initialCopy, Reading initialReading) {
+    public Book(BookId id, Title title, Set<AuthorName> authors, CopyState initialCopy, ReadingState initialReading) {
         if (id == null) {
             throw new InvalidValueException("book.validation.id");
         }
@@ -163,7 +165,7 @@ public final class Book {
 
     public void returnFromBorrower() {
         ensureNotInTrash();
-        Copy lent = copy;
+        CopyState lent = copy;
         copy = copy.returnFromBorrower();
         events.add(new BookEvent.BookReturnedByBorrower(id, lent.person().orElseThrow()));
     }
@@ -301,11 +303,11 @@ public final class Book {
         return Optional.ofNullable(cover);
     }
 
-    public Copy copy() {
+    public CopyState copy() {
         return copy;
     }
 
-    public Reading reading() {
+    public ReadingState reading() {
         return reading;
     }
 

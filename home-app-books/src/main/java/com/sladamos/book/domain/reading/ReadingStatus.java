@@ -5,11 +5,11 @@ public enum ReadingStatus {
     READING,
     FINISHED;
 
-    public Reading restore(ReadDate readOn) {
+    public ReadingState restore(ReadDate readOn) {
         return switch (this) {
-            case NOT_READ -> new Reading.NotRead();
-            case READING -> new Reading.InProgress();
-            case FINISHED -> new Reading.Finished(readOn);
+            case NOT_READ -> new NotRead();
+            case READING -> new ReadingInProgress();
+            case FINISHED -> new ReadingFinished(readOn);
         };
     }
 }

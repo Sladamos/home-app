@@ -7,13 +7,13 @@ public enum CopyStatus {
     RETURNED_TO_OWNER,
     WISHLIST;
 
-    public Copy restore(Person person, CopyDate copySince) {
+    public CopyState restore(Person person, CopyDate copySince) {
         return switch (this) {
-            case ON_SHELF -> new Copy.OnShelf();
-            case LENT_TO -> new Copy.LentTo(person, copySince);
-            case BORROWED_FROM -> new Copy.BorrowedFrom(person, copySince);
-            case RETURNED_TO_OWNER -> new Copy.ReturnedToOwner(person, copySince);
-            case WISHLIST -> new Copy.Wishlist();
+            case ON_SHELF -> new CopyOnShelf();
+            case LENT_TO -> new CopyLentTo(person, copySince);
+            case BORROWED_FROM -> new CopyBorrowedFrom(person, copySince);
+            case RETURNED_TO_OWNER -> new CopyReturnedToOwner(person, copySince);
+            case WISHLIST -> new CopyOnWishlist();
         };
     }
 }

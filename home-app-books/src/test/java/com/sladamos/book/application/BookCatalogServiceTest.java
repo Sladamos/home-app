@@ -5,8 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.InMemoryBookRepository;
-import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyBorrowedFrom;
 import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyOnShelf;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
@@ -21,8 +22,9 @@ import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
-import com.sladamos.book.domain.reading.Reading;
+import com.sladamos.book.domain.reading.ReadingFinished;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Clock;
 import java.time.Instant;
@@ -53,7 +55,7 @@ class BookCatalogServiceTest {
 
     private BookId addDune() {
         return bookCatalogService.add(
-                new AddBook(new Title("Diuna"), herbert, noDetails, new Copy.OnShelf(), new Reading.NotRead(), null));
+                new AddBook(new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
     }
 
     private Book stored(BookId id) {
@@ -69,8 +71,8 @@ class BookCatalogServiceTest {
                 new Title("Diuna"),
                 herbert,
                 details,
-                new Copy.BorrowedFrom(new Person("Jan"), november25),
-                new Reading.Finished(readOn),
+                new CopyBorrowedFrom(new Person("Jan"), november25),
+                new ReadingFinished(readOn),
                 new byte[] {1, 2}));
 
         Book book = stored(id);

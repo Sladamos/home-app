@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.InMemoryBookRepository;
-import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyBorrowedFrom;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
@@ -95,7 +95,7 @@ class BookDuplicationServiceTest {
                 new BookId(UUID.randomUUID()),
                 new Title("Diuna"),
                 Set.of(new AuthorName("Frank Herbert")),
-                new Copy.BorrowedFrom(new Person("Jan"), november25));
+                new CopyBorrowedFrom(new Person("Jan"), november25));
         source.changeGenres(Set.of(new Genre("Science Fiction")));
         source.changeIsbn(new Isbn("9780441172719"));
         source.describe(new Description("Pustynna planeta"));

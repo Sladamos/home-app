@@ -1,10 +1,15 @@
 package com.sladamos.book.application;
 
-import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
-import com.sladamos.book.domain.reading.Reading;
+import com.sladamos.book.domain.reading.ReadingState;
 import java.util.Set;
 
 public record AddBook(
-        Title title, Set<AuthorName> authors, BookDetails details, Copy copy, Reading reading, byte[] cover) {}
+        Title title,
+        Set<AuthorName> authors,
+        BookDetails details,
+        CopyState copy,
+        ReadingState reading,
+        byte[] cover) {}

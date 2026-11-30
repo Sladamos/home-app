@@ -7,8 +7,9 @@ import com.sladamos.book.application.ArchivedBook;
 import com.sladamos.book.application.BookArchive;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
-import com.sladamos.book.domain.copy.Copy;
 import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyOnShelf;
+import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
@@ -19,8 +20,9 @@ import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.InvalidValueException;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
-import com.sladamos.book.domain.reading.Reading;
+import com.sladamos.book.domain.reading.ReadingFinished;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -64,8 +66,8 @@ class ZipBookArchiveFormatTest {
                 new Rating(5),
                 true,
                 null,
-                new Copy.ReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), clock)),
-                new Reading.Finished(new ReadDate(LocalDate.parse("2026-11-10"), clock)),
+                new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), clock)),
+                new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), clock)),
                 Instant.parse("2026-11-29T08:00:00Z"));
     }
 
@@ -82,8 +84,8 @@ class ZipBookArchiveFormatTest {
                 null,
                 false,
                 null,
-                new Copy.OnShelf(),
-                new Reading.NotRead(),
+                new CopyOnShelf(),
+                new NotRead(),
                 null);
     }
 
