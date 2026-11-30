@@ -12,7 +12,7 @@ import java.util.UUID;
 
 public class InMemoryBookRepository implements BookRepository {
 
-    private final Map<BookId, Book> books = new LinkedHashMap<>();
+    private final Map<BookId, Book> booksById = new LinkedHashMap<>();
 
     @Override
     public BookId nextId() {
@@ -21,30 +21,30 @@ public class InMemoryBookRepository implements BookRepository {
 
     @Override
     public Optional<Book> findById(BookId id) {
-        return Optional.ofNullable(books.get(id));
+        return Optional.ofNullable(booksById.get(id));
     }
 
     @Override
     public List<Title> titles() {
-        return books.values().stream().map(Book::title).toList();
+        return booksById.values().stream().map(Book::title).toList();
     }
 
     @Override
     public List<Book> trashed() {
-        return books.values().stream().filter(Book::isInTrash).toList();
+        return booksById.values().stream().filter(Book::isInTrash).toList();
     }
 
     @Override
     public void save(Book book) {
-        books.put(book.id(), book);
+        booksById.put(book.id(), book);
     }
 
     @Override
     public void remove(Book book) {
-        books.remove(book.id());
+        booksById.remove(book.id());
     }
 
     public int size() {
-        return books.size();
+        return booksById.size();
     }
 }

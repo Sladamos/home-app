@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public final class BookDuplicator {
+public final class BookDuplicationService {
 
     private static final String COUNTER = "\\d{1,9}";
     private static final String COUNTER_START = " (";
@@ -13,7 +13,7 @@ public final class BookDuplicator {
 
     private final CoverStorage coverStorage;
 
-    public BookDuplicator(CoverStorage coverStorage) {
+    public BookDuplicationService(CoverStorage coverStorage) {
         this.coverStorage = coverStorage;
     }
 

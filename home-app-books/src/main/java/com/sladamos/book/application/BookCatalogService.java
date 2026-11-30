@@ -1,7 +1,7 @@
 package com.sladamos.book.application;
 
 import com.sladamos.book.domain.Book;
-import com.sladamos.book.domain.BookDuplicator;
+import com.sladamos.book.domain.BookDuplicationService;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.CoverId;
@@ -14,80 +14,87 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class BookCatalogService {
 
-    private final BookRepository books;
-    private final CoverStorage covers;
-    private final BookDuplicator duplicator;
+    private final BookRepository bookRepository;
+    private final CoverStorage coverStorage;
+    private final BookDuplicationService bookDuplicationService;
     private final Clock clock;
 
-    public BookCatalogService(BookRepository books, CoverStorage covers, BookDuplicator duplicator, Clock clock) {
-        this.books = books;
-        this.covers = covers;
-        this.duplicator = duplicator;
+    public BookCatalogService(
+            BookRepository bookRepository,
+            CoverStorage coverStorage,
+            BookDuplicationService bookDuplicationService,
+            Clock clock) {
+        this.bookRepository = bookRepository;
+        this.coverStorage = coverStorage;
+        this.bookDuplicationService = bookDuplicationService;
         this.clock = clock;
     }
 
     public BookId add(AddBook command) {
-        Book book = new Book(books.nextId(), command.title(), command.authors(), command.copy());
+        Book book = new Book(bookRepository.nextId(), command.title(), command.authors(), command.copy());
         command.details().applyTo(book);
         command.readOn().ifPresent(book::finishReading);
-        command.cover().map(covers::store).ifPresent(book::changeCover);
-        books.save(book);
+        command.cover().map(coverStorage::store).ifPresent(book::changeCover);
+        bookRepository.save(book);
         return book.id();
     }
 
     public void edit(EditBook command) {
-        Book book = books.get(command.id());
+        Book book = bookRepository.get(command.id());
         book.retitle(command.title());
         book.changeAuthors(command.authors());
         command.details().applyTo(book);
-        books.save(book);
+        bookRepository.save(book);
     }
 
     public void changeCover(BookId id, byte[] image) {
-        Book book = books.get(id);
+        Book book = bookRepository.get(id);
         Optional<CoverId> previous = book.cover();
-        book.changeCover(covers.store(image));
-        books.save(book);
-        previous.ifPresent(covers::remove);
+        book.changeCover(coverStorage.store(image));
+        bookRepository.save(book);
+        previous.ifPresent(coverStorage::remove);
     }
 
     public void removeCover(BookId id) {
-        Book book = books.get(id);
+        Book book = bookRepository.get(id);
         Optional<CoverId> previous = book.cover();
         book.removeCover();
-        books.save(book);
-        previous.ifPresent(covers::remove);
+        bookRepository.save(book);
+        previous.ifPresent(coverStorage::remove);
     }
 
     public BookId duplicate(BookId id) {
-        Book duplicate = duplicator.duplicate(books.get(id), books.nextId(), books.titles());
-        books.save(duplicate);
+        Book duplicate = bookDuplicationService.duplicate(
+                bookRepository.get(id), bookRepository.nextId(), bookRepository.titles());
+        bookRepository.save(duplicate);
         return duplicate.id();
     }
 
     public void moveToTrash(BookId id) {
-        Book book = books.get(id);
+        Book book = bookRepository.get(id);
         book.moveToTrash(clock.instant());
-        books.save(book);
+        bookRepository.save(book);
     }
 
     public void restore(BookId id) {
-        Book book = books.get(id);
+        Book book = bookRepository.get(id);
         book.restore();
-        books.save(book);
+        bookRepository.save(book);
     }
 
     public void emptyTrash() {
-        books.trashed().forEach(this::deletePermanently);
+        bookRepository.trashed().forEach(this::deletePermanently);
     }
 
     public void purgeExpiredTrash() {
         Instant now = clock.instant();
-        books.trashed().stream().filter(book -> book.isDueForPurge(now)).forEach(this::deletePermanently);
+        bookRepository.trashed().stream()
+                .filter(book -> book.isDueForPurge(now))
+                .forEach(this::deletePermanently);
     }
 
     private void deletePermanently(Book book) {
-        books.remove(book);
-        book.cover().ifPresent(covers::remove);
+        bookRepository.remove(book);
+        book.cover().ifPresent(coverStorage::remove);
     }
 }

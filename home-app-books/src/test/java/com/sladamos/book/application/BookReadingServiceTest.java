@@ -18,27 +18,27 @@ import org.junit.jupiter.api.Test;
 
 class BookReadingServiceTest {
 
-    private final InMemoryBookRepository books = new InMemoryBookRepository();
-    private final BookReadingService reading = new BookReadingService(books);
+    private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
+    private final BookReadingService bookReadingService = new BookReadingService(bookRepository);
     private final BookId id = new BookId(UUID.randomUUID());
 
     private Book stored() {
-        return books.findById(id).orElseThrow();
+        return bookRepository.findById(id).orElseThrow();
     }
 
     @Test
     void shouldStartFinishAndResetReading() {
-        books.save(new Book(id, new Title("Diuna"), Set.of(new AuthorName("Frank Herbert"))));
+        bookRepository.save(new Book(id, new Title("Diuna"), Set.of(new AuthorName("Frank Herbert"))));
         ReadDate date = new ReadDate(
                 LocalDate.parse("2026-11-20"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
-        reading.start(id);
+        bookReadingService.start(id);
         assertThat(stored().reading().status()).isEqualTo(ReadingStatus.READING);
 
-        reading.finish(id, date);
+        bookReadingService.finish(id, date);
         assertThat(stored().reading().finishedOn()).contains(date);
 
-        reading.reset(id);
+        bookReadingService.reset(id);
         assertThat(stored().reading().status()).isEqualTo(ReadingStatus.NOT_READ);
     }
 }

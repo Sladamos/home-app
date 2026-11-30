@@ -17,10 +17,10 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class BookDuplicatorTest {
+class BookDuplicationServiceTest {
 
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
-    private final BookDuplicator duplicator = new BookDuplicator(coverStorage);
+    private final BookDuplicationService bookDuplicationService = new BookDuplicationService(coverStorage);
     private final BookId newId = new BookId(UUID.randomUUID());
 
     private Book book(String title) {
@@ -59,7 +59,7 @@ class BookDuplicatorTest {
     @ParameterizedTest
     @MethodSource("numbering")
     void shouldNumberDuplicateAfterHighestCounterOfSameTitle(String source, List<String> existing, String expected) {
-        Book duplicate = duplicator.duplicate(book(source), newId, titles(existing.toArray(String[]::new)));
+        Book duplicate = bookDuplicationService.duplicate(book(source), newId, titles(existing.toArray(String[]::new)));
 
         assertThat(duplicate.title()).isEqualTo(new Title(expected));
     }
@@ -81,7 +81,7 @@ class BookDuplicatorTest {
         source.markFavorite();
         source.finishReading(new ReadDate(LocalDate.parse("2026-11-10"), clock));
 
-        Book duplicate = duplicator.duplicate(source, newId, titles("Diuna"));
+        Book duplicate = bookDuplicationService.duplicate(source, newId, titles("Diuna"));
 
         assertThat(duplicate.id()).isEqualTo(newId);
         assertThat(duplicate).isNotEqualTo(source);
@@ -100,7 +100,7 @@ class BookDuplicatorTest {
         CoverId sourceCover = coverStorage.store(new byte[] {1, 2, 3});
         source.changeCover(sourceCover);
 
-        Book duplicate = duplicator.duplicate(source, newId, titles("Diuna"));
+        Book duplicate = bookDuplicationService.duplicate(source, newId, titles("Diuna"));
         coverStorage.remove(sourceCover);
 
         CoverId duplicateCover = duplicate.cover().orElseThrow();
