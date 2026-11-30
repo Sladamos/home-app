@@ -7,11 +7,11 @@ import com.sladamos.book.domain.ReadDate;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
-public class BookReading {
+public class BookReadingService {
 
     private final BookRepository books;
 
-    public BookReading(BookRepository books) {
+    public BookReadingService(BookRepository books) {
         this.books = books;
     }
 

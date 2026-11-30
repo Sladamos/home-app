@@ -32,11 +32,11 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class BookCatalogTest {
+class BookCatalogServiceTest {
 
     private final InMemoryBookRepository books = new InMemoryBookRepository();
     private final InMemoryCoverStorage covers = new InMemoryCoverStorage();
-    private final BookCatalog catalog = new BookCatalog(books, covers, new BookDuplicator(covers));
+    private final BookCatalogService catalog = new BookCatalogService(books, covers, new BookDuplicator(covers));
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
     private final Set<AuthorName> herbert = Set.of(new AuthorName("Frank Herbert"));
     private final BookDetails details = new BookDetails(

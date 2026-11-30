@@ -10,13 +10,13 @@ import java.util.Optional;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
-public class BookCatalog {
+public class BookCatalogService {
 
     private final BookRepository books;
     private final CoverStorage covers;
     private final BookDuplicator duplicator;
 
-    public BookCatalog(BookRepository books, CoverStorage covers, BookDuplicator duplicator) {
+    public BookCatalogService(BookRepository books, CoverStorage covers, BookDuplicator duplicator) {
         this.books = books;
         this.covers = covers;
         this.duplicator = duplicator;

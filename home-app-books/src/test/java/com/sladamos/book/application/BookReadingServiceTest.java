@@ -16,10 +16,10 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class BookReadingTest {
+class BookReadingServiceTest {
 
     private final InMemoryBookRepository books = new InMemoryBookRepository();
-    private final BookReading reading = new BookReading(books);
+    private final BookReadingService reading = new BookReadingService(books);
     private final BookId id = new BookId(UUID.randomUUID());
 
     private Book stored() {

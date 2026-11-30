@@ -20,10 +20,10 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class BookLendingTest {
+class BookLendingServiceTest {
 
     private final InMemoryBookRepository books = new InMemoryBookRepository();
-    private final BookLending lending = new BookLending(books);
+    private final BookLendingService lending = new BookLendingService(books);
     private final Person jan = new Person("Jan");
 
     private BookId store(Copy copy) {

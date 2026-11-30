@@ -8,11 +8,11 @@ import com.sladamos.book.domain.ReturnDate;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
-public class BookLending {
+public class BookLendingService {
 
     private final BookRepository books;
 
-    public BookLending(BookRepository books) {
+    public BookLendingService(BookRepository books) {
         this.books = books;
     }
 
