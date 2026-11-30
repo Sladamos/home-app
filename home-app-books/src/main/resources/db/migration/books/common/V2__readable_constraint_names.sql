@@ -1,0 +1,6 @@
+ALTER TABLE author RENAME CONSTRAINT ukor6k6jmywerxbme223c988bmg TO uk_author_name;
+ALTER TABLE genre RENAME CONSTRAINT ukctffrbu4484ft8dlsa5vmqdka TO uk_genre_name;
+ALTER TABLE book_author RENAME CONSTRAINT fkhwgu59n9o80xv75plf9ggj7xn TO fk_book_author_book;
+ALTER TABLE book_author RENAME CONSTRAINT fkbjqhp85wjv8vpr0beygh6jsgo TO fk_book_author_author;
+ALTER TABLE book_genre RENAME CONSTRAINT fk52evq6pdc5ypanf41bij5u218 TO fk_book_genre_book;
+ALTER TABLE book_genre RENAME CONSTRAINT fk8l6ops8exmjrlr89hmfow4mmo TO fk_book_genre_genre;
