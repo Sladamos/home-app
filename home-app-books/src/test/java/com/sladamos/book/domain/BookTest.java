@@ -3,14 +3,38 @@ package com.sladamos.book.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.copy.Person;
+import com.sladamos.book.domain.copy.ReturnDate;
+import com.sladamos.book.domain.cover.CoverId;
+import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Genre;
+import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.Publisher;
+import com.sladamos.book.domain.details.Rating;
+import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.exception.BookRuleViolationException;
+import com.sladamos.book.domain.exception.InvalidValueException;
+import com.sladamos.book.domain.reading.ReadDate;
+import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BookTest {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
@@ -234,5 +258,81 @@ class BookTest {
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.cover");
         assertThatThrownBy(() -> new CoverId(null)).isInstanceOf(InvalidValueException.class);
+    }
+
+    @Test
+    void shouldMoveToTrashAndRestore() {
+        Book book = dune();
+        Instant now = clock.instant();
+
+        book.moveToTrash(now);
+
+        assertThat(book.isInTrash()).isTrue();
+        assertThat(book.trashedAt()).contains(now);
+        assertThat(book.purgeDueAt()).contains(now.plus(Duration.ofDays(7)));
+        assertThat(book.isDueForPurge(now.plus(Duration.ofDays(7)).minusSeconds(1)))
+                .isFalse();
+        assertThat(book.isDueForPurge(now.plus(Duration.ofDays(7)))).isTrue();
+
+        book.restore();
+
+        assertThat(book.isInTrash()).isFalse();
+        assertThat(book.trashedAt()).isEmpty();
+        assertThat(book.purgeDueAt()).isEmpty();
+        assertThat(book.isDueForPurge(now.plus(Duration.ofDays(30)))).isFalse();
+    }
+
+    @Test
+    void shouldRejectInvalidTrashOperations() {
+        Book book = dune();
+
+        assertThatThrownBy(book::restore)
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.trash.notInTrash");
+        assertThatThrownBy(() -> book.moveToTrash(null))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.trashedAt");
+        book.moveToTrash(clock.instant());
+        assertThatThrownBy(() -> book.moveToTrash(clock.instant()))
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.trash.locked");
+    }
+
+    Stream<Consumer<Book>> changes() {
+        Person ola = new Person("Ola");
+        Set<AuthorName> authors = Set.of(new AuthorName("Brian Herbert"));
+        return Stream.of(
+                book -> book.retitle(new Title("Diuna")),
+                book -> book.changeAuthors(authors),
+                book -> book.changeGenres(Set.of()),
+                book -> book.changeIsbn(null),
+                book -> book.describe(null),
+                book -> book.changePublisher(null),
+                book -> book.changePageCount(null),
+                book -> book.rate(null),
+                Book::markFavorite,
+                Book::unmarkFavorite,
+                book -> book.changeCover(new CoverId(UUID.randomUUID())),
+                Book::removeCover,
+                book -> book.lendTo(ola),
+                Book::returnFromBorrower,
+                book -> book.borrowFrom(ola),
+                book -> book.giveBackToOwner(new ReturnDate(LocalDate.parse("2026-11-20"), clock)),
+                Book::acquire,
+                Book::startReading,
+                book -> book.finishReading(new ReadDate(LocalDate.parse("2026-11-20"), clock)),
+                Book::resetReading,
+                book -> book.duplicateAs(new BookId(UUID.randomUUID()), new Title("Dune (1)"), null));
+    }
+
+    @ParameterizedTest
+    @MethodSource("changes")
+    void shouldNotChangeBookInTrash(Consumer<Book> change) {
+        Book book = dune();
+        book.moveToTrash(clock.instant());
+
+        assertThatThrownBy(() -> change.accept(book))
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.trash.locked");
     }
 }

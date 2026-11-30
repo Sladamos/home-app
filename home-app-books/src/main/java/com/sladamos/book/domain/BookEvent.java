@@ -1,5 +1,9 @@
 package com.sladamos.book.domain;
 
+import com.sladamos.book.domain.copy.Person;
+import com.sladamos.book.domain.copy.ReturnDate;
+import com.sladamos.book.domain.reading.ReadDate;
+
 public sealed interface BookEvent
         permits BookEvent.BookLent,
                 BookEvent.BookReturnedByBorrower,
