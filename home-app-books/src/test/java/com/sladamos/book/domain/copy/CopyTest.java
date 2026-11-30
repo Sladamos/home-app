@@ -162,4 +162,18 @@ class CopyTest {
                         BookRuleViolationException.class,
                         exception -> assertThat(exception.messageKey()).isEqualTo("book.copy.acquire.alreadyOwned"));
     }
+
+    @Test
+    void shouldCompareCopiesByStatusPersonAndDate() {
+        assertThat(new Copy.LentTo(jan, november25))
+                .isEqualTo(new Copy.LentTo(jan, november25))
+                .hasSameHashCodeAs(new Copy.LentTo(jan, november25))
+                .isNotEqualTo(new Copy.LentTo(ola, november25))
+                .isNotEqualTo(new Copy.LentTo(jan, copySince))
+                .isNotEqualTo(new Copy.BorrowedFrom(jan, november25))
+                .isNotEqualTo("LENT_TO");
+        assertThat(new Copy.OnShelf()).isEqualTo(new Copy.OnShelf()).isNotEqualTo(new Copy.Wishlist());
+        assertThat(new Copy.LentTo(jan, november25)).hasToString("LENT_TO Jan since 2026-11-25");
+        assertThat(new Copy.OnShelf()).hasToString("ON_SHELF");
+    }
 }

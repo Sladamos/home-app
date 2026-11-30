@@ -47,4 +47,17 @@ class ReadingTest {
         assertThat(new Reading.Finished().finishedOn()).isEmpty();
         assertThat(new Reading.Finished().status()).isEqualTo(ReadingStatus.FINISHED);
     }
+
+    @Test
+    void shouldCompareReadingByStatusAndDate() {
+        assertThat(new Reading.Finished(march))
+                .isEqualTo(new Reading.Finished(march))
+                .hasSameHashCodeAs(new Reading.Finished(march))
+                .isNotEqualTo(new Reading.Finished())
+                .isNotEqualTo(new Reading.InProgress())
+                .isNotEqualTo("FINISHED");
+        assertThat(new Reading.NotRead()).isEqualTo(new Reading.NotRead());
+        assertThat(new Reading.Finished(march)).hasToString("FINISHED on " + march);
+        assertThat(new Reading.InProgress()).hasToString("READING");
+    }
 }

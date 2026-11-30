@@ -1,9 +1,11 @@
 package com.sladamos.book.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.Copy;
 import com.sladamos.book.domain.copy.CopyDate;
@@ -117,6 +119,7 @@ class JpaBookRepositoryTest {
     void shouldUpdateExistingBook() {
         Book book = book("Diuna", "Frank Herbert");
         jpaBookRepository.save(book);
+        assertThat(jpaBookRepository.get(book.id()).title()).isEqualTo(new Title("Diuna"));
 
         book.retitle(new Title("Diuna Mesjasz"));
         book.changeAuthors(Set.of(new AuthorName("Brian Herbert")));
@@ -181,5 +184,7 @@ class JpaBookRepositoryTest {
     void shouldGiveNewIdsAndFindNothingForUnknownId() {
         assertThat(jpaBookRepository.nextId()).isNotEqualTo(jpaBookRepository.nextId());
         assertThat(jpaBookRepository.findById(new BookId(UUID.randomUUID()))).isEmpty();
+        BookId unknown = new BookId(UUID.randomUUID());
+        assertThatThrownBy(() -> jpaBookRepository.get(unknown)).isInstanceOf(BookNotFoundException.class);
     }
 }

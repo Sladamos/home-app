@@ -22,6 +22,11 @@ public class InMemoryBookRepository implements BookRepository {
     }
 
     @Override
+    public Book get(BookId id) {
+        return findById(id).orElseThrow(() -> new BookNotFoundException(id));
+    }
+
+    @Override
     public List<Book> all() {
         return List.copyOf(booksById.values());
     }

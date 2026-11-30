@@ -2,41 +2,63 @@ package com.sladamos.book.domain.copy;
 
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
+import java.util.Objects;
 import java.util.Optional;
 
-public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFrom, Copy.ReturnedToOwner, Copy.Wishlist {
+public abstract sealed class Copy
+        permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFrom, Copy.ReturnedToOwner, Copy.Wishlist {
 
-    CopyStatus status();
+    public abstract CopyStatus status();
 
-    default Optional<Person> person() {
+    public Optional<Person> person() {
         return Optional.empty();
     }
 
-    default Optional<CopyDate> since() {
+    public Optional<CopyDate> since() {
         return Optional.empty();
     }
 
-    default Copy lendTo(Person borrower, CopyDate lentOn) {
+    public Copy lendTo(Person borrower, CopyDate lentOn) {
         throw new BookRuleViolationException("book.copy.lend.notOnShelf");
     }
 
-    default Copy returnFromBorrower() {
+    public Copy returnFromBorrower() {
         throw new BookRuleViolationException("book.copy.return.notLent");
     }
 
-    default Copy borrowFrom(Person owner, CopyDate borrowedOn) {
+    public Copy borrowFrom(Person owner, CopyDate borrowedOn) {
         throw new BookRuleViolationException("book.copy.borrow.alreadyHeld");
     }
 
-    default Copy giveBackToOwner(CopyDate givenBackOn) {
+    public Copy giveBackToOwner(CopyDate givenBackOn) {
         throw new BookRuleViolationException("book.copy.giveBack.notBorrowed");
     }
 
-    default Copy acquire() {
+    public Copy acquire() {
         throw new BookRuleViolationException("book.copy.acquire.alreadyOwned");
     }
 
-    record OnShelf() implements Copy {
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Copy that
+                && status() == that.status()
+                && person().equals(that.person())
+                && since().equals(that.since());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(status(), person(), since());
+    }
+
+    @Override
+    public String toString() {
+        return status()
+                + person().map(person -> " " + person.name()).orElse("")
+                + since().map(date -> " since " + date).orElse("");
+    }
+
+    public static final class OnShelf extends Copy {
 
         @Override
         public CopyStatus status() {
@@ -49,15 +71,20 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
     }
 
-    record LentTo(Person borrower, CopyDate lentOn) implements Copy {
+    public static final class LentTo extends Copy {
 
-        public LentTo {
+        private final Person borrower;
+        private final CopyDate lentOn;
+
+        public LentTo(Person borrower, CopyDate lentOn) {
             if (borrower == null) {
                 throw new InvalidValueException("book.validation.person");
             }
             if (lentOn == null) {
                 throw new InvalidValueException("book.validation.copyDate");
             }
+            this.borrower = borrower;
+            this.lentOn = lentOn;
         }
 
         @Override
@@ -81,15 +108,20 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
     }
 
-    record BorrowedFrom(Person owner, CopyDate borrowedOn) implements Copy {
+    public static final class BorrowedFrom extends Copy {
 
-        public BorrowedFrom {
+        private final Person owner;
+        private final CopyDate borrowedOn;
+
+        public BorrowedFrom(Person owner, CopyDate borrowedOn) {
             if (owner == null) {
                 throw new InvalidValueException("book.validation.person");
             }
             if (borrowedOn == null) {
                 throw new InvalidValueException("book.validation.copyDate");
             }
+            this.owner = owner;
+            this.borrowedOn = borrowedOn;
         }
 
         @Override
@@ -118,15 +150,20 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
     }
 
-    record ReturnedToOwner(Person owner, CopyDate givenBackOn) implements Copy {
+    public static final class ReturnedToOwner extends Copy {
 
-        public ReturnedToOwner {
+        private final Person owner;
+        private final CopyDate givenBackOn;
+
+        public ReturnedToOwner(Person owner, CopyDate givenBackOn) {
             if (owner == null) {
                 throw new InvalidValueException("book.validation.person");
             }
             if (givenBackOn == null) {
                 throw new InvalidValueException("book.validation.copyDate");
             }
+            this.owner = owner;
+            this.givenBackOn = givenBackOn;
         }
 
         @Override
@@ -155,7 +192,7 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
     }
 
-    record Wishlist() implements Copy {
+    public static final class Wishlist extends Copy {
 
         @Override
         public CopyStatus status() {

@@ -2,6 +2,7 @@ package com.sladamos.book.infrastructure.persistence;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.details.AuthorName;
@@ -44,6 +45,11 @@ public class JpaBookRepository implements BookRepository {
     @Override
     public Optional<Book> findById(BookId id) {
         return bookJpaEntityRepository.findWithAuthorsAndGenresById(id.value()).map(bookPersistenceMapper::toBook);
+    }
+
+    @Override
+    public Book get(BookId id) {
+        return findById(id).orElseThrow(() -> new BookNotFoundException(id));
     }
 
     @Override
