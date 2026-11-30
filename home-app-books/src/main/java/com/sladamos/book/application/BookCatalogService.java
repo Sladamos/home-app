@@ -9,8 +9,10 @@ import com.sladamos.book.domain.duplication.BookDuplicationService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Service
 @Transactional
 public class BookCatalogService {
 

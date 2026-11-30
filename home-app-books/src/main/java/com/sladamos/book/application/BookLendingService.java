@@ -5,8 +5,10 @@ import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Service
 @Transactional
 public class BookLendingService {
 

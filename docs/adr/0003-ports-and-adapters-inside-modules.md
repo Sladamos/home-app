@@ -31,6 +31,15 @@ Refactored modules are split into four layers:
 - `api` – REST controllers and DTOs.
 
 Dependencies point inwards only. The rule is verified by architecture tests.
+
+Wiring with Spring:
+
+- `domain` has no Spring annotations (verified by architecture tests). Domain
+  services are registered with `@Bean` methods in an `infrastructure`
+  configuration class.
+- `application` services follow the Spring convention: `@Service` with
+  constructor injection, `@Transactional` on the class.
+- `infrastructure` adapters are `@Component` (or `@Repository`).
 The activity module keeps its current structure until its own refactor.
 
 ## Consequences
