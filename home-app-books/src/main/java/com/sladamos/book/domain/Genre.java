@@ -1,0 +1,25 @@
+package com.sladamos.book.domain;
+
+public record Genre(String value) {
+
+    public Genre {
+        if (value == null || value.isBlank()) {
+            throw new InvalidValueException("genre.validation.name");
+        }
+        value = value.strip();
+    }
+
+    public String key() {
+        return NameKey.of(value);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Genre that && key().equals(that.key());
+    }
+
+    @Override
+    public int hashCode() {
+        return key().hashCode();
+    }
+}
