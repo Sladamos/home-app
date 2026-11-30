@@ -33,8 +33,8 @@ public class BookCatalogService {
     }
 
     public BookId add(AddBook command) {
-        Book book = new Book(
-                bookRepository.nextId(), command.title(), command.authors(), command.copy(), command.reading());
+        BookId id = bookRepository.nextId();
+        Book book = new Book(id, command.title(), command.authors(), command.copy(), command.reading());
         command.details().applyTo(book);
         Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
         bookRepository.save(book);
@@ -52,7 +52,8 @@ public class BookCatalogService {
     public void changeCover(BookId id, byte[] image) {
         Book book = bookRepository.get(id);
         Optional<CoverId> previous = book.cover();
-        book.changeCover(coverStorage.store(image));
+        CoverId newCover = coverStorage.store(image);
+        book.changeCover(newCover);
         bookRepository.save(book);
         previous.ifPresent(coverStorage::remove);
     }
@@ -66,14 +67,16 @@ public class BookCatalogService {
     }
 
     public BookId duplicate(BookId id) {
-        Book duplicate = bookDuplicationService.duplicate(bookRepository.get(id));
+        Book source = bookRepository.get(id);
+        Book duplicate = bookDuplicationService.duplicate(source);
         bookRepository.save(duplicate);
         return duplicate.id();
     }
 
     public void moveToTrash(BookId id) {
         Book book = bookRepository.get(id);
-        book.moveToTrash(clock.instant());
+        Instant now = clock.instant();
+        book.moveToTrash(now);
         bookRepository.save(book);
     }
 

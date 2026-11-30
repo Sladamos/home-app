@@ -1,6 +1,7 @@
 package com.sladamos.book.domain.duplication;
 
 import com.sladamos.book.domain.Book;
+import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.details.Title;
@@ -23,7 +24,9 @@ public final class BookDuplicationService {
     }
 
     public Book duplicate(Book source) {
-        Book duplicate = source.duplicateAs(bookRepository.nextId(), nextTitleOf(source.title()));
+        BookId newId = bookRepository.nextId();
+        Title newTitle = nextTitleOf(source.title());
+        Book duplicate = source.duplicateAs(newId, newTitle);
         source.cover().map(coverStorage::copy).ifPresent(duplicate::changeCover);
         return duplicate;
     }
