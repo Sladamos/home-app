@@ -1,7 +1,7 @@
-package com.sladamos.book.application;
+package com.sladamos.book.application.lending;
 
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
 
-public record BorrowBook(BookId bookId, Person owner, CopyDate borrowedOn) {}
+public record LendBook(BookId bookId, Person borrower, CopyDate lentOn) {}

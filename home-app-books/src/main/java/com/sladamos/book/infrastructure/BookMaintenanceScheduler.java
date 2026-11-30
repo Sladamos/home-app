@@ -1,6 +1,6 @@
 package com.sladamos.book.infrastructure;
 
-import com.sladamos.book.application.BookTrashService;
+import com.sladamos.book.application.trash.BookTrashService;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;

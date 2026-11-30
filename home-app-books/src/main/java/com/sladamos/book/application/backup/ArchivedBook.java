@@ -1,4 +1,4 @@
-package com.sladamos.book.application;
+package com.sladamos.book.application.backup;
 
 import com.sladamos.book.domain.BookSnapshot;
 

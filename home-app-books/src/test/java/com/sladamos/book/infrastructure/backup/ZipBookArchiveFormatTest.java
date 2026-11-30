@@ -3,8 +3,8 @@ package com.sladamos.book.infrastructure.backup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.application.ArchivedBook;
-import com.sladamos.book.application.BookArchive;
+import com.sladamos.book.application.backup.ArchivedBook;
+import com.sladamos.book.application.backup.BookArchive;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.CopyDate;

@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.sladamos.book.application.BookQueries;
-import com.sladamos.book.application.BookView;
+import com.sladamos.book.application.query.BookQueries;
+import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.legacy.model.AuthorEntity;

@@ -1,8 +1,8 @@
 package com.sladamos.book.infrastructure.backup;
 
-import com.sladamos.book.application.ArchivedBook;
-import com.sladamos.book.application.BookArchive;
-import com.sladamos.book.application.BookArchiveFormat;
+import com.sladamos.book.application.backup.ArchivedBook;
+import com.sladamos.book.application.backup.BookArchive;
+import com.sladamos.book.application.backup.BookArchiveFormat;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import java.io.IOException;

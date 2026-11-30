@@ -2,9 +2,9 @@ package com.sladamos.book.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.sladamos.book.application.BookSummary;
-import com.sladamos.book.application.BookView;
-import com.sladamos.book.application.TrashedBook;
+import com.sladamos.book.application.query.BookSummary;
+import com.sladamos.book.application.query.BookView;
+import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.copy.CopyDate;

@@ -1,4 +1,4 @@
-package com.sladamos.book.application;
+package com.sladamos.book.application.query;
 
 import java.time.Instant;
 import java.util.List;

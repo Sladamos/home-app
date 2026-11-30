@@ -1,4 +1,4 @@
-package com.sladamos.book.application;
+package com.sladamos.book.application.query;
 
 import com.sladamos.book.domain.BookId;
 import java.util.List;

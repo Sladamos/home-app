@@ -1,4 +1,4 @@
-package com.sladamos.book.application;
+package com.sladamos.book.application.catalog;
 
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.details.AuthorName;
