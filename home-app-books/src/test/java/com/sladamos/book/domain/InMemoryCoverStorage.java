@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-class InMemoryCoverStorage implements CoverStorage {
+public class InMemoryCoverStorage implements CoverStorage {
 
     private final Map<CoverId, byte[]> images = new HashMap<>();
 
@@ -29,5 +29,9 @@ class InMemoryCoverStorage implements CoverStorage {
     @Override
     public void remove(CoverId id) {
         images.remove(id);
+    }
+
+    public int size() {
+        return images.size();
     }
 }

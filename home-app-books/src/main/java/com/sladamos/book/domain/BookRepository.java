@@ -9,6 +9,10 @@ public interface BookRepository {
 
     Optional<Book> findById(BookId id);
 
+    default Book get(BookId id) {
+        return findById(id).orElseThrow(() -> new BookNotFoundException(id));
+    }
+
     List<Title> titles();
 
     void save(Book book);
