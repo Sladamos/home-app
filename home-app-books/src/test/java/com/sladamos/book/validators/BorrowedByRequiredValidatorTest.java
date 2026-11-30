@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.Mockito.*;
 
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ConstraintValidatorContext.ConstraintViolationBuilder;
@@ -17,7 +18,7 @@ class BorrowedByRequiredValidatorTest {
 
     @Test
     void shouldMarkBookAsInvalidWhenBookIsBorrowedAndBorrowedByIsEmpty() {
-        BookEntity book = BookEntity.builder().status(BookStatus.BORROWED).build();
+        BookEntity book = new BookEntityBuilder().status(BookStatus.BORROWED).build();
         String defaultMessage = "Field 'borrowedBy' must not be blank when status is BORROWED";
 
         ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
@@ -40,7 +41,7 @@ class BorrowedByRequiredValidatorTest {
 
     @Test
     void shouldMarkBookAsValidWhenBookIsBorrowedAndBorrowedByIsNotEmpty() {
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .status(BookStatus.ON_SHELF)
                 .borrowedBy("RandomPerson")
                 .build();
@@ -53,7 +54,7 @@ class BorrowedByRequiredValidatorTest {
 
     @Test
     void shouldMarkBookAsValidWhenBookIsNotBorrowed() {
-        BookEntity book = BookEntity.builder().status(BookStatus.ON_SHELF).build();
+        BookEntity book = new BookEntityBuilder().status(BookStatus.ON_SHELF).build();
         ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
 
         boolean isValid = validator.isValid(book, context);

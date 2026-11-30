@@ -1,0 +1,17 @@
+package com.sladamos.book.domain;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface BookRepository {
+
+    BookId nextId();
+
+    Optional<Book> findById(BookId id);
+
+    List<Title> titles();
+
+    void save(Book book);
+
+    void remove(Book book);
+}

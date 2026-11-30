@@ -1,8 +1,5 @@
 package com.sladamos.book;
 
-import static com.sladamos.book.model.BookEntity.MAX_COVER_HEIGHT;
-import static com.sladamos.book.model.BookEntity.MAX_COVER_WIDTH;
-
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;
@@ -26,6 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookServiceImpl implements BookService {
+
+    private static final int MAX_COVER_WIDTH = 200;
+
+    private static final int MAX_COVER_HEIGHT = 300;
 
     private static final Logger log = LoggerFactory.getLogger(BookServiceImpl.class);
 

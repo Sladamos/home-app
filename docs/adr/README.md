@@ -30,3 +30,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0005](0005-angular-web-client-with-generated-api-client.md) | Angular web client with an API client generated from OpenAPI | Accepted |
 | [0006](0006-per-module-migration-history.md) | Per-module migration history | Accepted |
 | [0007](0007-squash-merge-pull-requests.md) | Squash merge of pull requests into main | Accepted |
+| [0008](0008-no-static-methods-and-no-instanceof.md) | No static methods and no instanceof | Accepted |

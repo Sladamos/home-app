@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.AuthorRepository;
 import com.sladamos.book.repository.BookRepository;
@@ -70,7 +71,7 @@ class BookBackupServiceTest {
     @Test
     void shouldRestoreBackupAndHandleNullCollectionsGracefully() throws Exception {
         BookEntity bookWithNulls =
-                BookEntity.builder().authors(null).genres(null).build();
+                new BookEntityBuilder().authors(null).genres(null).build();
         List<BookEntity> mockedBooksFromJson = List.of(bookWithNulls);
 
         CollectionType collectionType = mock(CollectionType.class);
@@ -92,11 +93,11 @@ class BookBackupServiceTest {
         GenreEntity genre1 = new GenreEntity("Horror");
         GenreEntity genre2 = new GenreEntity("Horror");
 
-        BookEntity book1 = BookEntity.builder()
+        BookEntity book1 = new BookEntityBuilder()
                 .authors(Set.of(author1))
                 .genres(Set.of(genre1))
                 .build();
-        BookEntity book2 = BookEntity.builder()
+        BookEntity book2 = new BookEntityBuilder()
                 .authors(Set.of(author2))
                 .genres(Set.of(genre2))
                 .build();

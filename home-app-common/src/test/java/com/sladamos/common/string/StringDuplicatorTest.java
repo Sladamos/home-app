@@ -7,10 +7,12 @@ import com.sladamos.common.exception.DuplicationException;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class StringDuplicatorTest {
 
     private final StringDuplicator stringDuplicator = new StringDuplicator();
@@ -34,7 +36,7 @@ class StringDuplicatorTest {
                 .hasMessageContaining("Eragon");
     }
 
-    private static Stream<Arguments> duplicateStringWithCounterScenarios() {
+    private Stream<Arguments> duplicateStringWithCounterScenarios() {
         return Stream.of(
                 Arguments.of("Eragon", List.of("Eragon"), "Eragon (1)"),
                 Arguments.of("Eragon", List.of("Eragon", "Eragon (1)"), "Eragon (2)"),

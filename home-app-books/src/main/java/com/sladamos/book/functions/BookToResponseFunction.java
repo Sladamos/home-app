@@ -34,7 +34,7 @@ public class BookToResponseFunction implements Function<BookEntity, GetBookRespo
                 book.getCoverImage());
     }
 
-    private static <T> List<String> names(Set<T> items, Function<T, String> name) {
+    private <T> List<String> names(Set<T> items, Function<T, String> name) {
         return Optional.ofNullable(items).orElse(Set.of()).stream().map(name).toList();
     }
 }

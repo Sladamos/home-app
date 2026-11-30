@@ -40,13 +40,7 @@ public class BookEntity {
 
     public static final int MIN_NUMBER_OF_AUTHORS = 1;
 
-    public static final int MIN_NUMBER_OF_GENRES = 0;
-
     public static final int MAX_DESCRIPTION_SIZE = 300;
-
-    public static final int MAX_COVER_WIDTH = 200;
-
-    public static final int MAX_COVER_HEIGHT = 300;
 
     @Id
     private UUID id;
@@ -111,31 +105,8 @@ public class BookEntity {
 
     public BookEntity() {}
 
-    private BookEntity(Builder builder) {
-        this.id = builder.id;
-        this.creationDate = builder.creationDate;
-        this.modificationDate = builder.modificationDate;
-        this.title = builder.title;
-        this.isbn = builder.isbn;
-        this.description = builder.description;
-        this.publisher = builder.publisher;
-        this.borrowedBy = builder.borrowedBy;
-        this.pages = builder.pages;
-        this.rating = builder.rating;
-        this.coverImage = builder.coverImage;
-        this.favorite = builder.favorite;
-        this.readDate = builder.readDate;
-        this.status = builder.status;
-        this.authors = builder.authors;
-        this.genres = builder.genres;
-    }
-
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    public Builder toBuilder() {
-        return new Builder()
+    public BookEntityBuilder toBuilder() {
+        return new BookEntityBuilder()
                 .id(id)
                 .creationDate(creationDate)
                 .modificationDate(modificationDate)
@@ -322,110 +293,5 @@ public class BookEntity {
     @Override
     public String toString() {
         return "BookEntity[id=" + id + ", title=" + title + ", status=" + status + "]";
-    }
-
-    public static final class Builder {
-        private UUID id;
-        private LocalDateTime creationDate;
-        private LocalDateTime modificationDate;
-        private String title;
-        private String isbn;
-        private String description;
-        private String publisher;
-        private String borrowedBy;
-        private Integer pages;
-        private Integer rating;
-        private byte[] coverImage;
-        private boolean favorite;
-        private LocalDate readDate;
-        private BookStatus status;
-        private Set<AuthorEntity> authors;
-        private Set<GenreEntity> genres;
-
-        private Builder() {}
-
-        public Builder id(UUID id) {
-            this.id = id;
-            return this;
-        }
-
-        public Builder creationDate(LocalDateTime creationDate) {
-            this.creationDate = creationDate;
-            return this;
-        }
-
-        public Builder modificationDate(LocalDateTime modificationDate) {
-            this.modificationDate = modificationDate;
-            return this;
-        }
-
-        public Builder title(String title) {
-            this.title = title;
-            return this;
-        }
-
-        public Builder isbn(String isbn) {
-            this.isbn = isbn;
-            return this;
-        }
-
-        public Builder description(String description) {
-            this.description = description;
-            return this;
-        }
-
-        public Builder publisher(String publisher) {
-            this.publisher = publisher;
-            return this;
-        }
-
-        public Builder borrowedBy(String borrowedBy) {
-            this.borrowedBy = borrowedBy;
-            return this;
-        }
-
-        public Builder pages(Integer pages) {
-            this.pages = pages;
-            return this;
-        }
-
-        public Builder rating(Integer rating) {
-            this.rating = rating;
-            return this;
-        }
-
-        public Builder coverImage(byte[] coverImage) {
-            this.coverImage = coverImage;
-            return this;
-        }
-
-        public Builder favorite(boolean favorite) {
-            this.favorite = favorite;
-            return this;
-        }
-
-        public Builder readDate(LocalDate readDate) {
-            this.readDate = readDate;
-            return this;
-        }
-
-        public Builder status(BookStatus status) {
-            this.status = status;
-            return this;
-        }
-
-        public Builder authors(Set<AuthorEntity> authors) {
-            this.authors = authors;
-            return this;
-        }
-
-        public Builder genres(Set<GenreEntity> genres) {
-            this.genres = genres;
-            return this;
-        }
-
-        public BookEntity build() {
-            return new BookEntity(this);
-        }
     }
 }

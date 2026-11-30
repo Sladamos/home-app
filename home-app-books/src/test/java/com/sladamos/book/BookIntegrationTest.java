@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.BookRepository;
@@ -26,6 +27,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -42,6 +44,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BookIntegrationTest {
 
     @Autowired
@@ -59,7 +62,7 @@ class BookIntegrationTest {
     private final UUID existingId = UUID.randomUUID();
 
     private void givenExistingBook() {
-        BookEntity existingBook = BookEntity.builder()
+        BookEntity existingBook = new BookEntityBuilder()
                 .id(existingId)
                 .title("Test Book")
                 .isbn("1234567890")
@@ -340,7 +343,7 @@ class BookIntegrationTest {
         assertThat(JdbcTestUtils.countRowsInTable(jdbcTemplate, "book")).isZero();
     }
 
-    static Stream<Arguments> invalidBooks() {
+    Stream<Arguments> invalidBooks() {
         return Stream.of(
                 Arguments.of("blank title", "title", "  "),
                 Arguments.of("missing title", "title", null),

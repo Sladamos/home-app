@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.BookRepository;
@@ -52,7 +53,7 @@ class BookRepositoryPostgresTest {
 
     @Test
     void shouldStoreAndReadBookWithCoverOnPostgres() {
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .id(UUID.randomUUID())
                 .title("Dune")
                 .coverImage(new byte[] {1, 2, 3})

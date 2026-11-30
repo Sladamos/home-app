@@ -15,11 +15,10 @@ public class BooksToResponseFunction implements Function<List<BookEntity>, GetBo
 
     @Override
     public GetBooksResponse apply(List<BookEntity> books) {
-        return new GetBooksResponse(
-                books.stream().map(BooksToResponseFunction::toBook).toList());
+        return new GetBooksResponse(books.stream().map(this::toBook).toList());
     }
 
-    private static GetBooksResponse.Book toBook(BookEntity book) {
+    private GetBooksResponse.Book toBook(BookEntity book) {
         return new GetBooksResponse.Book(
                 book.getId(),
                 book.getTitle(),
@@ -39,7 +38,7 @@ public class BooksToResponseFunction implements Function<List<BookEntity>, GetBo
                 book.getCoverImage());
     }
 
-    private static <T> List<String> names(Set<T> items, Function<T, String> name) {
+    private <T> List<String> names(Set<T> items, Function<T, String> name) {
         return Optional.ofNullable(items).orElse(Set.of()).stream().map(name).toList();
     }
 }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookEntityBuilder;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.BookRepository;
@@ -37,7 +38,7 @@ class BookRepositoryTest {
     @Test
     void shouldSaveAndFindBookById() {
         LocalDateTime currentDate = LocalDateTime.now();
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .id(UUID.randomUUID())
                 .title("Test Book")
                 .isbn("1234567890")
@@ -77,7 +78,7 @@ class BookRepositoryTest {
 
     @Test
     void shouldUpdateExistingBook() {
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .id(UUID.randomUUID())
                 .title("Original Title")
                 .isbn("1234567890")
@@ -105,7 +106,7 @@ class BookRepositoryTest {
 
     @Test
     void shouldDeleteExistingBook() {
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .id(UUID.randomUUID())
                 .title("To Delete")
                 .isbn("1234567890")
@@ -129,7 +130,7 @@ class BookRepositoryTest {
     @Test
     void shouldSaveAndLoadBookWithAuthorsAndGenres() {
         UUID id = UUID.randomUUID();
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .id(id)
                 .title("Title")
                 .authors(Set.of(new AuthorEntity("A1")))
@@ -145,7 +146,7 @@ class BookRepositoryTest {
 
     @Test
     void shouldFindBookByAuthorName() {
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .id(UUID.randomUUID())
                 .status(BookStatus.ON_SHELF)
                 .title("Title 2")
@@ -161,7 +162,7 @@ class BookRepositoryTest {
 
     @Test
     void shouldFindBookByGenreName() {
-        BookEntity book = BookEntity.builder()
+        BookEntity book = new BookEntityBuilder()
                 .id(UUID.randomUUID())
                 .status(BookStatus.ON_SHELF)
                 .title("Title 3")

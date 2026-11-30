@@ -200,7 +200,7 @@ class BookValidationTest {
 
     private BookEntity createValidBook() {
         LocalDateTime currentTime = LocalDateTime.now();
-        return BookEntity.builder()
+        return new BookEntityBuilder()
                 .id(UUID.randomUUID())
                 .title("Valid Title")
                 .isbn("")
