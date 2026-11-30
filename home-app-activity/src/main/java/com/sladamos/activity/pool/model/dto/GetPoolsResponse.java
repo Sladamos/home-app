@@ -1,9 +1,8 @@
 package com.sladamos.activity.pool.model.dto;
 
-import lombok.*;
-
 import java.util.List;
 import java.util.UUID;
+import lombok.*;
 
 @Data
 @Builder

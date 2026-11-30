@@ -12,14 +12,13 @@ import com.sladamos.activity.model.dto.PutActivityRequest;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.RuntimeValidationException;
 import com.sladamos.common.exception.ValidationException;
+import java.time.LocalDate;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
-import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -59,10 +58,18 @@ public class ActivityController {
 
     @PutMapping("/{id}")
     public void putActivity(@PathVariable("id") UUID id, @RequestBody PutActivityRequest request) {
-        log.info("Request creating activity: [id: {}, activityType: {}, activityDate: {}]", id, request.getActivityType(), request.getActivityDate());
+        log.info(
+                "Request creating activity: [id: {}, activityType: {}, activityDate: {}]",
+                id,
+                request.getActivityType(),
+                request.getActivityDate());
         try {
             service.createActivity(requestToActivity.apply(id, request));
-            log.info("Activity created: [id: {}, activityType: {}, activityDate: {}]", id, request.getActivityType(), request.getActivityDate());
+            log.info(
+                    "Activity created: [id: {}, activityType: {}, activityDate: {}]",
+                    id,
+                    request.getActivityType(),
+                    request.getActivityDate());
         } catch (ValidationException | RuntimeValidationException e) {
             onValidationExceptionOccurred(id, request.getActivityType(), request.getActivityDate(), e);
         }
@@ -70,12 +77,24 @@ public class ActivityController {
 
     @PatchMapping("/{id}")
     public void patchActivity(@PathVariable("id") UUID id, @RequestBody PatchActivityRequest request) {
-        log.info("Request updating activity: [id: {}, activityType: {}, activityDate: {}]", id, request.getActivityType(), request.getActivityDate());
+        log.info(
+                "Request updating activity: [id: {}, activityType: {}, activityDate: {}]",
+                id,
+                request.getActivityType(),
+                request.getActivityDate());
         try {
             ActivityObj activityEntity = service.getActivityById(id);
-            log.info("Activity found for update: [id: {}, activityType: {}, activityDate: {}]", activityEntity.getId(), activityEntity.getActivityType(), activityEntity.getActivityDate());
+            log.info(
+                    "Activity found for update: [id: {}, activityType: {}, activityDate: {}]",
+                    activityEntity.getId(),
+                    activityEntity.getActivityType(),
+                    activityEntity.getActivityDate());
             service.updateActivity(requestToUpdateActivity.apply(activityEntity, request));
-            log.info("Activity updated: [id: {}, activityType: {}, activityDate: {}]", activityEntity.getId(), request.getActivityType(), request.getActivityDate());
+            log.info(
+                    "Activity updated: [id: {}, activityType: {}, activityDate: {}]",
+                    activityEntity.getId(),
+                    request.getActivityType(),
+                    request.getActivityDate());
         } catch (NotFoundException e) {
             throw onNotFoundExceptionOccurred(id);
         } catch (ValidationException | RuntimeValidationException e) {
@@ -97,16 +116,17 @@ public class ActivityController {
     @PostMapping("/{id}/duplicate")
     public void duplicateActivity(@PathVariable("id") UUID id) {
         log.info("Request duplicating activity: [id: {}]", id);
-        throw new UnsupportedOperationException("Activity duplication is not supported yet. This endpoint is a placeholder for future implementation."); /*
-        try {
-            service.duplicateActivity(id);
-            log.info("Activity duplicated: [id: {}]", id);
-        } catch (NotFoundException e) {
-            throw onNotFoundExceptionOccurred(id);
-        } catch (ValidationException | RuntimeValidationException | DuplicationException e) {
-            log.info("Activity duplication failed: [id: {}, reason: {}]", id, e.getMessage());
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        }*/
+        throw new UnsupportedOperationException(
+                "Activity duplication is not supported yet. This endpoint is a placeholder for future implementation."); /*
+                                                                                                                         try {
+                                                                                                                             service.duplicateActivity(id);
+                                                                                                                             log.info("Activity duplicated: [id: {}]", id);
+                                                                                                                         } catch (NotFoundException e) {
+                                                                                                                             throw onNotFoundExceptionOccurred(id);
+                                                                                                                         } catch (ValidationException | RuntimeValidationException | DuplicationException e) {
+                                                                                                                             log.info("Activity duplication failed: [id: {}, reason: {}]", id, e.getMessage());
+                                                                                                                             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                                                                                                                         }*/
     }
 
     private static ResponseStatusException onNotFoundExceptionOccurred(UUID id) {
@@ -114,8 +134,14 @@ public class ActivityController {
         return new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    private static void onValidationExceptionOccurred(UUID id, String activityType, LocalDate activityDate, Throwable e) {
-        log.info("Activity validation failed: [id: {}, activityType: {}, activityDate: {}, reason: {}]", id, activityType, activityDate, e.getMessage());
+    private static void onValidationExceptionOccurred(
+            UUID id, String activityType, LocalDate activityDate, Throwable e) {
+        log.info(
+                "Activity validation failed: [id: {}, activityType: {}, activityDate: {}, reason: {}]",
+                id,
+                activityType,
+                activityDate,
+                e.getMessage());
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 }

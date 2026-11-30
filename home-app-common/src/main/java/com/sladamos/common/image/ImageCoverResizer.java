@@ -1,15 +1,14 @@
 package com.sladamos.common.image;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import javax.imageio.ImageIO;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
@@ -28,7 +27,8 @@ public class ImageCoverResizer {
         int originalWidth = originalImage.getWidth();
         int originalHeight = originalImage.getHeight();
 
-        double scale = imageScaleCalculator.calculateScale(originalWidth, originalHeight, imageParameters.maxCoverWidth(), imageParameters.maxCoverHeight());
+        double scale = imageScaleCalculator.calculateScale(
+                originalWidth, originalHeight, imageParameters.maxCoverWidth(), imageParameters.maxCoverHeight());
 
         log.info("Scaling image with: [scale: {}]", scale);
 

@@ -4,12 +4,11 @@ import com.sladamos.activity.model.ActivityObj;
 import com.sladamos.activity.model.dto.PutActivityRequest;
 import com.sladamos.activity.model.entity.ActivityType;
 import com.sladamos.activity.pool.mapper.PoolSegmentMapper;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
@@ -31,7 +30,9 @@ public class RequestToActivityFunction implements BiFunction<UUID, PutActivityRe
                 .routePoints(request.getRoutePoints())
                 .team(request.getTeam())
                 .activityDate(request.getActivityDate())
-                .activityType(Optional.ofNullable(request.getActivityType()).map(ActivityType::valueOf).orElse(ActivityType.MULTISPORT))
+                .activityType(Optional.ofNullable(request.getActivityType())
+                        .map(ActivityType::valueOf)
+                        .orElse(ActivityType.MULTISPORT))
                 .poolSegments(poolSegmentMapper.toPutPoolSegments(request.getPools()))
                 .build();
     }

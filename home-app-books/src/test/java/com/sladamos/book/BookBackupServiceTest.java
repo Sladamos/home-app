@@ -1,29 +1,28 @@
 package com.sladamos.book;
 
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.type.CollectionType;
-import tools.jackson.databind.type.TypeFactory;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.AuthorRepository;
 import com.sladamos.book.repository.BookRepository;
 import com.sladamos.book.repository.GenreRepository;
+import java.io.File;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.io.File;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.type.CollectionType;
+import tools.jackson.databind.type.TypeFactory;
 
 @ExtendWith(MockitoExtension.class)
 class BookBackupServiceTest {
@@ -70,7 +69,8 @@ class BookBackupServiceTest {
 
     @Test
     void shouldRestoreBackupAndHandleNullCollectionsGracefully() throws Exception {
-        BookEntity bookWithNulls = BookEntity.builder().authors(null).genres(null).build();
+        BookEntity bookWithNulls =
+                BookEntity.builder().authors(null).genres(null).build();
         List<BookEntity> mockedBooksFromJson = List.of(bookWithNulls);
 
         CollectionType collectionType = mock(CollectionType.class);
@@ -92,8 +92,14 @@ class BookBackupServiceTest {
         GenreEntity genre1 = new GenreEntity("Horror");
         GenreEntity genre2 = new GenreEntity("Horror");
 
-        BookEntity book1 = BookEntity.builder().authors(Set.of(author1)).genres(Set.of(genre1)).build();
-        BookEntity book2 = BookEntity.builder().authors(Set.of(author2)).genres(Set.of(genre2)).build();
+        BookEntity book1 = BookEntity.builder()
+                .authors(Set.of(author1))
+                .genres(Set.of(genre1))
+                .build();
+        BookEntity book2 = BookEntity.builder()
+                .authors(Set.of(author2))
+                .genres(Set.of(genre2))
+                .build();
         List<BookEntity> mockedBooksFromJson = List.of(book1, book2);
 
         CollectionType collectionType = mock(CollectionType.class);

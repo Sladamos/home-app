@@ -1,5 +1,10 @@
 package com.sladamos.book;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.mockito.Mockito.*;
+
 import com.sladamos.book.dto.GetBookResponse;
 import com.sladamos.book.dto.GetBooksResponse;
 import com.sladamos.book.dto.PatchBookRequest;
@@ -12,21 +17,15 @@ import com.sladamos.book.model.BookEntity;
 import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.ValidationException;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class BookControllerTest {
@@ -54,7 +53,10 @@ class BookControllerTest {
         BookEntity book = BookEntity.builder().id(UUID.randomUUID()).title("A").build();
         List<BookEntity> books = List.of(book);
         GetBooksResponse response = GetBooksResponse.builder()
-                .books(List.of(GetBooksResponse.Book.builder().id(book.getId()).title(book.getTitle()).build()))
+                .books(List.of(GetBooksResponse.Book.builder()
+                        .id(book.getId())
+                        .title(book.getTitle())
+                        .build()))
                 .build();
         when(service.getAllBooks()).thenReturn(books);
         when(booksToResponse.apply(books)).thenReturn(response);
@@ -106,20 +108,15 @@ class BookControllerTest {
     void shouldDuplicateExistingBook() throws NotFoundException, ValidationException, DuplicationException {
         UUID id = UUID.randomUUID();
         BookEntity book = BookEntity.builder().id(id).title("A").build();
-        GetBookResponse response = GetBookResponse.builder()
-                .id(id)
-                .title("A")
-                .build();
+        GetBookResponse response = GetBookResponse.builder().id(id).title("A").build();
 
         when(service.duplicateBook(id)).thenReturn(book);
         when(bookToResponse.apply(book)).thenReturn(response);
 
         GetBookResponse duplicatedBook = controller.duplicateBook(id);
 
-        assertAll(
-                () -> assertThat(duplicatedBook).isSameAs(response),
-                () -> verify(service).duplicateBook(id)
-        );
+        assertAll(() -> assertThat(duplicatedBook).isSameAs(response), () -> verify(service)
+                .duplicateBook(id));
     }
 
     @Test
@@ -160,7 +157,8 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldThrowResponseStatusExceptionWhenDuplicateBookNotFound() throws NotFoundException, ValidationException, DuplicationException {
+    void shouldThrowResponseStatusExceptionWhenDuplicateBookNotFound()
+            throws NotFoundException, ValidationException, DuplicationException {
         UUID id = UUID.randomUUID();
         doThrow(new NotFoundException("not found")).when(service).duplicateBook(id);
 
@@ -170,7 +168,8 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldThrowResponseStatusExceptionWhenDuplicateFailsValidation() throws NotFoundException, ValidationException, DuplicationException {
+    void shouldThrowResponseStatusExceptionWhenDuplicateFailsValidation()
+            throws NotFoundException, ValidationException, DuplicationException {
         UUID id = UUID.randomUUID();
         doThrow(new ValidationException(Set.of())).when(service).duplicateBook(id);
 

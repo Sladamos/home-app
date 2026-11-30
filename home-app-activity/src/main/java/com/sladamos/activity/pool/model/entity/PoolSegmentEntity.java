@@ -3,9 +3,8 @@ package com.sladamos.activity.pool.model.entity;
 import com.sladamos.activity.model.entity.ActivityEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
-import lombok.*;
-
 import java.util.UUID;
+import lombok.*;
 
 @Entity
 @Getter

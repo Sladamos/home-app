@@ -1,17 +1,27 @@
 package com.sladamos.book;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.repository.AuthorRepository;
 import com.sladamos.book.repository.BookRepository;
 import com.sladamos.book.repository.GenreRepository;
-import com.sladamos.common.string.StringDuplicator;
 import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.ValidationException;
 import com.sladamos.common.image.ImageCoverResizer;
 import com.sladamos.common.image.ImageParameters;
+import com.sladamos.common.string.StringDuplicator;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,17 +29,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class BookServiceImplTest {
@@ -60,8 +59,12 @@ class BookServiceImplTest {
         lenient().when(validator.validate(any(BookEntity.class))).thenReturn(Set.of());
         lenient().when(authorRepository.findByName(anyString())).thenReturn(Optional.empty());
         lenient().when(genreRepository.findByName(anyString())).thenReturn(Optional.empty());
-        lenient().when(imageCoverResizer.resizeImage(any())).thenAnswer(invocation -> invocation.<ImageParameters>getArgument(0).originalBytes());
-        lenient().when(bookRepository.saveAndFlush(any(BookEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        lenient().when(imageCoverResizer.resizeImage(any())).thenAnswer(invocation -> invocation
+                .<ImageParameters>getArgument(0)
+                .originalBytes());
+        lenient()
+                .when(bookRepository.saveAndFlush(any(BookEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Nested
@@ -121,8 +124,7 @@ class BookServiceImplTest {
             Set<ConstraintViolation<BookEntity>> violations = Set.of(mock(ConstraintViolation.class));
             when(validator.validate(book)).thenReturn(violations);
 
-            assertThatThrownBy(() -> bookService.createBook(book))
-                    .isInstanceOf(ValidationException.class);
+            assertThatThrownBy(() -> bookService.createBook(book)).isInstanceOf(ValidationException.class);
         }
     }
 
@@ -144,8 +146,7 @@ class BookServiceImplTest {
             Set<ConstraintViolation<BookEntity>> violations = Set.of(mock(ConstraintViolation.class));
             when(validator.validate(book)).thenReturn(violations);
 
-            assertThatThrownBy(() -> bookService.updateBook(book))
-                    .isInstanceOf(ValidationException.class);
+            assertThatThrownBy(() -> bookService.updateBook(book)).isInstanceOf(ValidationException.class);
         }
     }
 
@@ -193,11 +194,15 @@ class BookServiceImplTest {
             String expectedTitle = "Eragon (2)";
             BookEntity source = BookEntity.builder().id(id).title(title).build();
             when(bookRepository.findById(id)).thenReturn(Optional.of(source));
-            when(bookRepository.findAll()).thenReturn(List.of(
-                    source,
-                    BookEntity.builder().id(UUID.randomUUID()).title(title2).build()
-            ));
-            when(stringDuplicator.duplicateStringWithCounter(title, List.of(title, title2))).thenReturn(expectedTitle);
+            when(bookRepository.findAll())
+                    .thenReturn(List.of(
+                            source,
+                            BookEntity.builder()
+                                    .id(UUID.randomUUID())
+                                    .title(title2)
+                                    .build()));
+            when(stringDuplicator.duplicateStringWithCounter(title, List.of(title, title2)))
+                    .thenReturn(expectedTitle);
 
             BookEntity result = bookService.duplicateBook(id);
 

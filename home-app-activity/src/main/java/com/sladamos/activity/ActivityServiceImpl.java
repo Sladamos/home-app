@@ -8,15 +8,14 @@ import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.ValidationException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -28,11 +27,11 @@ public class ActivityServiceImpl implements ActivityService {
 
     private final Map<ActivityType, ActivityHandler> handlers;
 
-    public ActivityServiceImpl(ActivityRepository activityRepository, Validator validator, List<ActivityHandler> handlerList) {
+    public ActivityServiceImpl(
+            ActivityRepository activityRepository, Validator validator, List<ActivityHandler> handlerList) {
         this.activityRepository = activityRepository;
         this.validator = validator;
-        this.handlers = handlerList.stream()
-                .collect(Collectors.toMap(ActivityHandler::supportedActivity, h -> h));
+        this.handlers = handlerList.stream().collect(Collectors.toMap(ActivityHandler::supportedActivity, h -> h));
     }
 
     @Override
@@ -44,7 +43,9 @@ public class ActivityServiceImpl implements ActivityService {
     @Override
     public List<ActivityObj> getActivitiesByActivityType(ActivityType activityType) {
         log.info("Fetching activities from the repository: [activityType: {}]", activityType);
-        return activityRepository.findAllByActivityType(activityType).stream().map(ActivityObj::new).toList();
+        return activityRepository.findAllByActivityType(activityType).stream()
+                .map(ActivityObj::new)
+                .toList();
     }
 
     @Override
@@ -64,7 +65,11 @@ public class ActivityServiceImpl implements ActivityService {
     @Override
     @Transactional
     public void updateActivity(ActivityObj activity) throws ValidationException {
-        log.info("Updating activity: [id: {}, activityType: {}, activityDate: {}]", activity.getId(), activity.getActivityType(), activity.getActivityDate());
+        log.info(
+                "Updating activity: [id: {}, activityType: {}, activityDate: {}]",
+                activity.getId(),
+                activity.getActivityType(),
+                activity.getActivityDate());
         processAndSaveActivity(activity);
     }
 
@@ -72,7 +77,11 @@ public class ActivityServiceImpl implements ActivityService {
     @Transactional
     public ActivityObj duplicateActivity(UUID id) throws NotFoundException, ValidationException {
         ActivityEntity sourceActivity = findById(id);
-        log.info("Duplicating activity: [id: {}, activityType: {}, activityDate: {}]", sourceActivity.getId(), sourceActivity.getActivityType(), sourceActivity.getActivityDate());
+        log.info(
+                "Duplicating activity: [id: {}, activityType: {}, activityDate: {}]",
+                sourceActivity.getId(),
+                sourceActivity.getActivityType(),
+                sourceActivity.getActivityDate());
         throw new UnsupportedOperationException("Not supported yet.");
         /*
         //TODO - deep copy or remove
@@ -92,20 +101,32 @@ public class ActivityServiceImpl implements ActivityService {
     }
 
     private void processAndSaveActivity(ActivityObj activity) throws ValidationException {
-        log.info("Executing handler for activity: [id: {}, activityType: {}, activityDate: {}]", activity.getId(), activity.getActivityType(), activity.getActivityDate());
+        log.info(
+                "Executing handler for activity: [id: {}, activityType: {}, activityDate: {}]",
+                activity.getId(),
+                activity.getActivityType(),
+                activity.getActivityDate());
         ActivityEntity entity = handlers.get(activity.getActivityType()).handle(activity);
-        log.info("Validating activity: [id: {}, activityType: {}, activityDate: {}]", activity.getId(), activity.getActivityType(), activity.getActivityDate());
+        log.info(
+                "Validating activity: [id: {}, activityType: {}, activityDate: {}]",
+                activity.getId(),
+                activity.getActivityType(),
+                activity.getActivityDate());
         Set<ConstraintViolation<ActivityEntity>> violations = validator.validate(entity);
         if (!violations.isEmpty()) {
-            log.error("Validation errors occurred for activity: [id: {}, activityType: {}, activityDate: {}]", activity.getId(), activity.getActivityType(), activity.getActivityDate());
+            log.error(
+                    "Validation errors occurred for activity: [id: {}, activityType: {}, activityDate: {}]",
+                    activity.getId(),
+                    activity.getActivityType(),
+                    activity.getActivityDate());
             throw new ValidationException(violations);
         }
         activityRepository.save(entity);
     }
 
     private ActivityEntity findById(UUID id) throws NotFoundException {
-        return activityRepository.findById(id)
+        return activityRepository
+                .findById(id)
                 .orElseThrow(() -> new NotFoundException("Activity not found with id: " + id));
     }
-
 }

@@ -1,19 +1,18 @@
 package com.sladamos.book.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class BookValidationTest {
 
@@ -63,8 +62,8 @@ class BookValidationTest {
         Set<ConstraintViolation<BookEntity>> violations = validator.validate(book);
 
         assertThat(violations)
-                .anyMatch(v -> v.getPropertyPath().toString().equals("isbn")
-                        && "book.validation.isbn".equals(v.getMessage()));
+                .anyMatch(v ->
+                        v.getPropertyPath().toString().equals("isbn") && "book.validation.isbn".equals(v.getMessage()));
     }
 
     @Test
@@ -169,8 +168,9 @@ class BookValidationTest {
 
         Set<ConstraintViolation<BookEntity>> violations = validator.validate(book);
 
-        assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().contains("borrowedBy")
-                && "book.validation.borrowedBy".equals(v.getMessage()));
+        assertThat(violations)
+                .anyMatch(v -> v.getPropertyPath().toString().contains("borrowedBy")
+                        && "book.validation.borrowedBy".equals(v.getMessage()));
     }
 
     @Test
@@ -207,7 +207,7 @@ class BookValidationTest {
                 .publisher("Valid Publisher")
                 .description("This is a valid description.")
                 .pages(100)
-                .coverImage(new byte[]{})
+                .coverImage(new byte[] {})
                 .rating(3)
                 .creationDate(currentTime)
                 .modificationDate(currentTime)

@@ -3,15 +3,14 @@ package com.sladamos.activity.model;
 import com.sladamos.activity.model.entity.ActivityEntity;
 import com.sladamos.activity.model.entity.ActivityType;
 import com.sladamos.activity.pool.model.PoolSegmentObj;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 
 @Data
 @Builder
@@ -48,8 +47,7 @@ public class ActivityObj {
         this.encodedPolyline = entity.getEncodedPolyline();
         this.creationDate = entity.getCreationDate();
         this.modificationDate = entity.getModificationDate();
-        this.poolSegments = entity.getPoolSegments().stream()
-                .map(PoolSegmentObj::new)
-                .toList();
+        this.poolSegments =
+                entity.getPoolSegments().stream().map(PoolSegmentObj::new).toList();
     }
 }

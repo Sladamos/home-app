@@ -1,15 +1,15 @@
 package com.sladamos.book.validators;
 
+import static jakarta.validation.ConstraintValidatorContext.ConstraintViolationBuilder.NodeBuilderCustomizableContext;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.mockito.Mockito.*;
+
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookStatus;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ConstraintValidatorContext.ConstraintViolationBuilder;
 import org.junit.jupiter.api.Test;
-
-import static jakarta.validation.ConstraintValidatorContext.ConstraintViolationBuilder.NodeBuilderCustomizableContext;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.mockito.Mockito.*;
 
 class BorrowedByRequiredValidatorTest {
 
@@ -32,10 +32,10 @@ class BorrowedByRequiredValidatorTest {
         assertAll(
                 () -> assertThat(isValid).isFalse(),
                 () -> verify(context).disableDefaultConstraintViolation(),
-                () -> verify(context).buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()),
+                () -> verify(context)
+                        .buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()),
                 () -> verify(builder).addPropertyNode("borrowedBy"),
-                () -> verify(nodeBuilderCustomizableContext).addConstraintViolation()
-        );
+                () -> verify(nodeBuilderCustomizableContext).addConstraintViolation());
     }
 
     @Test
@@ -69,5 +69,4 @@ class BorrowedByRequiredValidatorTest {
 
         assertThat(isValid).isTrue();
     }
-
 }

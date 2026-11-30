@@ -5,12 +5,11 @@ import com.sladamos.activity.model.entity.ActivityEntity;
 import com.sladamos.activity.model.entity.ActivityType;
 import com.sladamos.activity.pool.PoolService;
 import com.sladamos.activity.pool.model.entity.PoolSegmentEntity;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Component
@@ -26,7 +25,11 @@ public class SwimmingActivityHandler implements ActivityHandler {
 
     @Override
     public ActivityEntity handle(ActivityObj activity) {
-        log.info("Attaching existing pools for activity: [id: {}, activityType: {}, activityDate: {}]", activity.getId(), activity.getActivityType(), activity.getActivityDate());
+        log.info(
+                "Attaching existing pools for activity: [id: {}, activityType: {}, activityDate: {}]",
+                activity.getId(),
+                activity.getActivityType(),
+                activity.getActivityDate());
         ActivityEntity entity = fromObj(activity);
         List<PoolSegmentEntity> segments = poolService.createPoolSegments(activity.getPoolSegments());
         segments.forEach(entity::addPoolSegment);
@@ -54,7 +57,10 @@ public class SwimmingActivityHandler implements ActivityHandler {
                         .map(length -> length * segment.getNumberOfPools())
                         .orElse(0))
                 .sum();
-        log.info("Calculated total distance in meters for activity: [id: {}, totalDistance: {}]", activity.getId(), totalDistance);
+        log.info(
+                "Calculated total distance in meters for activity: [id: {}, totalDistance: {}]",
+                activity.getId(),
+                totalDistance);
         return totalDistance;
     }
 }

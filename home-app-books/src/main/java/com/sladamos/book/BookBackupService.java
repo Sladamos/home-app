@@ -1,17 +1,11 @@
 package com.sladamos.book;
 
-import tools.jackson.databind.ObjectMapper;
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.AuthorRepository;
 import com.sladamos.book.repository.BookRepository;
 import com.sladamos.book.repository.GenreRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,6 +13,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Service
@@ -33,8 +32,8 @@ public class BookBackupService {
 
     private final ObjectMapper objectMapper;
 
-    private final String defaultPath = System.getenv("LOCALAPPDATA")
-            + File.separator + "HomeAppBooks" + File.separator + "data" + File.separator + "backup" + File.separator + "book_backup.json";
+    private final String defaultPath = System.getenv("LOCALAPPDATA") + File.separator + "HomeAppBooks" + File.separator
+            + "data" + File.separator + "backup" + File.separator + "book_backup.json";
 
     @Transactional
     public void createBackup(String filePath) throws IOException {
@@ -53,7 +52,8 @@ public class BookBackupService {
         String targetPath = resolvePath(filePath);
         log.info("Restoring backup from: [path: {}]", targetPath);
 
-        List<BookEntity> booksFromJson = objectMapper.readValue(new File(targetPath),
+        List<BookEntity> booksFromJson = objectMapper.readValue(
+                new File(targetPath),
                 objectMapper.getTypeFactory().constructCollectionType(List.class, BookEntity.class));
 
         Map<String, AuthorEntity> uniqueAuthorsCache = new HashMap<>();
@@ -87,8 +87,7 @@ public class BookBackupService {
                         name -> authorRepository.findByName(name).orElseGet(() -> {
                             rawAuthor.setId(null);
                             return authorRepository.save(rawAuthor);
-                        })
-                ))
+                        })))
                 .collect(Collectors.toSet());
     }
 
@@ -99,8 +98,7 @@ public class BookBackupService {
                         name -> genreRepository.findByName(name).orElseGet(() -> {
                             rawGenre.setId(null);
                             return genreRepository.save(rawGenre);
-                        })
-                ))
+                        })))
                 .collect(Collectors.toSet());
     }
 }

@@ -1,32 +1,5 @@
 package com.sladamos.book;
 
-import tools.jackson.databind.ObjectMapper;
-import com.jayway.jsonpath.JsonPath;
-import com.sladamos.book.dto.PatchBookRequest;
-import com.sladamos.book.dto.PutBookRequest;
-import com.sladamos.book.model.AuthorEntity;
-import com.sladamos.book.model.BookEntity;
-import com.sladamos.book.model.BookStatus;
-import com.sladamos.book.model.GenreEntity;
-import com.sladamos.book.repository.BookRepository;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.jdbc.JdbcTestUtils;
-import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.hamcrest.Matchers.hasSize;
@@ -35,6 +8,32 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
+import com.sladamos.book.dto.PatchBookRequest;
+import com.sladamos.book.dto.PutBookRequest;
+import com.sladamos.book.model.AuthorEntity;
+import com.sladamos.book.model.BookEntity;
+import com.sladamos.book.model.BookStatus;
+import com.sladamos.book.model.GenreEntity;
+import com.sladamos.book.repository.BookRepository;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.jdbc.JdbcTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -79,11 +78,7 @@ class BookIntegrationTest {
 
     @AfterEach
     void tearDown() {
-        JdbcTestUtils.deleteFromTables(
-                jdbcTemplate,
-                "book_author", "book_genre",
-                "book", "author", "genre"
-        );
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "book_author", "book_genre", "book", "author", "genre");
     }
 
     @Test
@@ -94,18 +89,15 @@ class BookIntegrationTest {
                 .andExpect(jsonPath("$.books[0].id").value(existingId.toString()));
     }
 
-
     @Test
     void shouldDeleteExistingBookProperly() throws Exception {
-        mockMvc.perform(delete("/api/books/" + existingId))
-                .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/books/" + existingId)).andExpect(status().isOk());
         assertThat(bookRepository.findById(existingId)).isEmpty();
     }
 
     @Test
     void shouldReturnNotFoundWhenDeletingNotExistingBook() throws Exception {
-        mockMvc.perform(delete("/api/books/" + UUID.randomUUID()))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/books/" + UUID.randomUUID())).andExpect(status().isNotFound());
     }
 
     @Test
@@ -118,12 +110,11 @@ class BookIntegrationTest {
                 .andExpect(status().isOk());
         BookEntity updated = bookRepository.findById(existingId).orElseThrow();
 
-
         assertAll(
                 () -> assertThat(updated.getTitle()).isEqualTo(updatedTitle),
                 () -> assertThat(updated.getCreationDate()).isNotNull(),
-                () -> assertThat(updated.getModificationDate()).isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES))
-        );
+                () -> assertThat(updated.getModificationDate())
+                        .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)));
     }
 
     @Test
@@ -165,23 +156,27 @@ class BookIntegrationTest {
                 () -> assertThat(created.getPublisher()).isEqualTo("New Publisher"),
                 () -> assertThat(created.getDescription()).isEqualTo("New description"),
                 () -> assertThat(created.getPages()).isEqualTo(200),
-                () -> assertThat(created.getAuthors()).extracting(AuthorEntity::getName).containsExactly("New Author"),
-                () -> assertThat(created.getGenres()).extracting(GenreEntity::getName).containsExactly("New Genre"),
+                () -> assertThat(created.getAuthors())
+                        .extracting(AuthorEntity::getName)
+                        .containsExactly("New Author"),
+                () -> assertThat(created.getGenres())
+                        .extracting(GenreEntity::getName)
+                        .containsExactly("New Genre"),
                 () -> assertThat(created.getBorrowedBy()).isEqualTo("Adam Nowak"),
                 () -> assertThat(created.getStatus()).isEqualTo(BookStatus.BORROWED),
                 () -> assertThat(created.getRating()).isEqualTo(4),
                 () -> assertThat(created.isFavorite()).isTrue(),
                 () -> assertThat(created.getReadDate()).isEqualTo(LocalDate.of(2024, 3, 3)),
                 () -> assertThat(created.getCoverImage()).isEqualTo("newImage".getBytes()),
-                () -> assertThat(created.getCreationDate()).isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)),
-                () -> assertThat(created.getModificationDate()).isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES))
-        );
+                () -> assertThat(created.getCreationDate())
+                        .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)),
+                () -> assertThat(created.getModificationDate())
+                        .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)));
     }
 
     @Test
     void shouldProperlyDuplicateBook() throws Exception {
-        mockMvc.perform(post("/api/books/" + existingId + "/duplicate")
-                        .contentType(MediaType.APPLICATION_JSON))
+        mockMvc.perform(post("/api/books/" + existingId + "/duplicate").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", not(existingId.toString())))
                 .andExpect(jsonPath("$.title").value("Test Book (1)"))
@@ -193,8 +188,7 @@ class BookIntegrationTest {
                             () -> assertThat(creationDate)
                                     .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)),
                             () -> assertThat(modificationDate)
-                                    .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES))
-                    );
+                                    .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)));
                 });
     }
 
@@ -227,17 +221,22 @@ class BookIntegrationTest {
                 () -> assertThat(updated.getPublisher()).isEqualTo("New Publisher"),
                 () -> assertThat(updated.getDescription()).isEqualTo("New description"),
                 () -> assertThat(updated.getPages()).isEqualTo(200),
-                () -> assertThat(updated.getAuthors()).extracting(AuthorEntity::getName).containsExactly("New Author"),
-                () -> assertThat(updated.getGenres()).extracting(GenreEntity::getName).containsExactly("New Genre"),
+                () -> assertThat(updated.getAuthors())
+                        .extracting(AuthorEntity::getName)
+                        .containsExactly("New Author"),
+                () -> assertThat(updated.getGenres())
+                        .extracting(GenreEntity::getName)
+                        .containsExactly("New Genre"),
                 () -> assertThat(updated.getBorrowedBy()).isEqualTo("Adam Nowak"),
                 () -> assertThat(updated.getStatus()).isEqualTo(BookStatus.BORROWED),
                 () -> assertThat(updated.getRating()).isEqualTo(4),
                 () -> assertThat(updated.isFavorite()).isFalse(),
                 () -> assertThat(updated.getReadDate()).isEqualTo(LocalDate.of(2024, 4, 4)),
                 () -> assertThat(updated.getCoverImage()).isEqualTo("replaceImage".getBytes()),
-                () -> assertThat(updated.getCreationDate()).isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)),
-                () -> assertThat(updated.getModificationDate()).isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES))
-        );
+                () -> assertThat(updated.getCreationDate())
+                        .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)),
+                () -> assertThat(updated.getModificationDate())
+                        .isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES)));
     }
 
     @Test

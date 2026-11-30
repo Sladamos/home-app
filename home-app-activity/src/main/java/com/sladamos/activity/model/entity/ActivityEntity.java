@@ -1,18 +1,17 @@
 package com.sladamos.activity.model.entity;
 
+import com.sladamos.activity.pool.model.entity.PoolSegmentEntity;
 import com.sladamos.common.model.BaseEntity;
 import com.sladamos.common.string.StringListConverter;
-import com.sladamos.activity.pool.model.entity.PoolSegmentEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.PositiveOrZero;
-import lombok.*;
-import lombok.experimental.SuperBuilder;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Getter
@@ -56,13 +55,14 @@ public class ActivityEntity extends BaseEntity {
     // HIKING / BIKING
     private String routeName;
     private Integer elevationGain;
+
     @Column(columnDefinition = "TEXT")
     private String encodedPolyline;
 
     @Convert(converter = StringListConverter.class)
     @Column(columnDefinition = "TEXT")
     private List<String> routePoints;
-/*
+    /*
     // GYM
     @Convert(converter = ExerciseListConverter.class)
     @Column(columnDefinition = "TEXT")

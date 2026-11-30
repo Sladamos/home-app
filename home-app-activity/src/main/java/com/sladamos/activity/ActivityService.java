@@ -5,7 +5,6 @@ import com.sladamos.activity.model.entity.ActivityType;
 import com.sladamos.common.exception.DuplicationException;
 import com.sladamos.common.exception.NotFoundException;
 import com.sladamos.common.exception.ValidationException;
-
 import java.util.List;
 import java.util.UUID;
 

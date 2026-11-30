@@ -1,14 +1,14 @@
 package com.sladamos.book;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+import static org.junit.jupiter.api.Assertions.assertAll;
+
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
 import com.sladamos.book.repository.BookRepository;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -16,10 +16,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
-import static org.junit.jupiter.api.Assertions.assertAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 @DataJpaTest
 class BookRepositoryTest {
@@ -36,7 +35,7 @@ class BookRepositoryTest {
                 .isbn("1234567890")
                 .description("Test description")
                 .pages(100)
-                .coverImage(new byte[]{1, 2, 3})
+                .coverImage(new byte[] {1, 2, 3})
                 .authors(Set.of(new AuthorEntity("Author")))
                 .genres(Set.of(new GenreEntity("Genre")))
                 .status(BookStatus.ON_SHELF)
@@ -46,20 +45,26 @@ class BookRepositoryTest {
         bookRepository.saveAndFlush(book);
 
         Optional<BookEntity> foundBook = bookRepository.findById(book.getId());
-        assertAll("Saves and finds book by ID",
+        assertAll(
+                "Saves and finds book by ID",
                 () -> assertThat(foundBook).isPresent(),
                 () -> assertThat(foundBook.get().getTitle()).isEqualTo("Test Book"),
                 () -> assertThat(foundBook.get().getIsbn()).isEqualTo("1234567890"),
                 () -> assertThat(foundBook.get().getDescription()).isEqualTo("Test description"),
-                () -> assertThat(foundBook.get().getCoverImage()).isEqualTo(new byte[]{1, 2, 3}),
+                () -> assertThat(foundBook.get().getCoverImage()).isEqualTo(new byte[] {1, 2, 3}),
                 () -> assertThat(foundBook.get().getStatus()).isEqualTo(BookStatus.ON_SHELF),
                 () -> assertThat(foundBook.get().getReadDate()).isEqualTo(LocalDate.of(2000, 1, 1)),
-                () -> assertThat(foundBook.get().getCreationDate()).isCloseTo(currentDate, within(1, ChronoUnit.MINUTES)),
-                () -> assertThat(foundBook.get().getModificationDate()).isCloseTo(currentDate, within(1, ChronoUnit.MINUTES)),
+                () -> assertThat(foundBook.get().getCreationDate())
+                        .isCloseTo(currentDate, within(1, ChronoUnit.MINUTES)),
+                () -> assertThat(foundBook.get().getModificationDate())
+                        .isCloseTo(currentDate, within(1, ChronoUnit.MINUTES)),
                 () -> assertThat(foundBook.get().getPages()).isEqualTo(100),
-                () -> assertThat(foundBook.get().getAuthors()).extracting(AuthorEntity::getName).containsExactly("Author"),
-                () -> assertThat(foundBook.get().getGenres()).extracting(GenreEntity::getName).containsExactly("Genre")
-        );
+                () -> assertThat(foundBook.get().getAuthors())
+                        .extracting(AuthorEntity::getName)
+                        .containsExactly("Author"),
+                () -> assertThat(foundBook.get().getGenres())
+                        .extracting(GenreEntity::getName)
+                        .containsExactly("Genre"));
     }
 
     @Test
@@ -71,7 +76,7 @@ class BookRepositoryTest {
                 .publisher("Publisher")
                 .description("Desc")
                 .pages(100)
-                .coverImage(new byte[]{})
+                .coverImage(new byte[] {})
                 .authors(Set.of(new AuthorEntity("Author")))
                 .genres(Set.of(new GenreEntity("Genre")))
                 .build();
@@ -83,11 +88,11 @@ class BookRepositoryTest {
         bookRepository.save(book);
 
         Optional<BookEntity> updatedBook = bookRepository.findById(book.getId());
-        assertAll("Updates book",
+        assertAll(
+                "Updates book",
                 () -> assertThat(updatedBook).isPresent(),
                 () -> assertThat(updatedBook.get().getTitle()).isEqualTo("Updated Title"),
-                () -> assertThat(updatedBook.get().getPages()).isEqualTo(200)
-        );
+                () -> assertThat(updatedBook.get().getPages()).isEqualTo(200));
     }
 
     @Test
@@ -99,7 +104,7 @@ class BookRepositoryTest {
                 .publisher("Publisher")
                 .description("Desc")
                 .pages(100)
-                .coverImage(new byte[]{})
+                .coverImage(new byte[] {})
                 .authors(Set.of(new AuthorEntity("Author")))
                 .genres(Set.of(new GenreEntity("Genre")))
                 .build();

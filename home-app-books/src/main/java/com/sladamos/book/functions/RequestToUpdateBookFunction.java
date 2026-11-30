@@ -5,13 +5,12 @@ import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 @Component
 public class RequestToUpdateBookFunction implements BiFunction<BookEntity, PatchBookRequest, BookEntity> {
@@ -23,12 +22,19 @@ public class RequestToUpdateBookFunction implements BiFunction<BookEntity, Patch
                 .title(Optional.ofNullable(patchBookRequest.getTitle()).orElse(entity.getTitle()))
                 .isbn(Optional.ofNullable(patchBookRequest.getIsbn()).orElse(entity.getIsbn()))
                 .publisher(Optional.ofNullable(patchBookRequest.getPublisher()).orElse(entity.getPublisher()))
-                .description(Optional.ofNullable(patchBookRequest.getDescription()).orElse(entity.getDescription()))
+                .description(
+                        Optional.ofNullable(patchBookRequest.getDescription()).orElse(entity.getDescription()))
                 .pages(Optional.ofNullable(patchBookRequest.getPages()).orElse(entity.getPages()))
-                .coverImage(Optional.ofNullable(patchBookRequest.getCoverImage()).orElse(entity.getCoverImage()))
-                .authors(Optional.ofNullable(patchBookRequest.getAuthors()).map(this::toAuthors).orElse(entity.getAuthors()))
-                .genres(Optional.ofNullable(patchBookRequest.getGenres()).map(this::toGenres).orElse(entity.getGenres()))
-                .borrowedBy(Optional.ofNullable(patchBookRequest.getBorrowedBy()).orElse(entity.getBorrowedBy()))
+                .coverImage(
+                        Optional.ofNullable(patchBookRequest.getCoverImage()).orElse(entity.getCoverImage()))
+                .authors(Optional.ofNullable(patchBookRequest.getAuthors())
+                        .map(this::toAuthors)
+                        .orElse(entity.getAuthors()))
+                .genres(Optional.ofNullable(patchBookRequest.getGenres())
+                        .map(this::toGenres)
+                        .orElse(entity.getGenres()))
+                .borrowedBy(
+                        Optional.ofNullable(patchBookRequest.getBorrowedBy()).orElse(entity.getBorrowedBy()))
                 .rating(Optional.ofNullable(patchBookRequest.getRating()).orElse(entity.getRating()))
                 .favorite(Optional.ofNullable(patchBookRequest.getFavorite()).orElse(entity.isFavorite()))
                 .creationDate(entity.getCreationDate())

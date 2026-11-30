@@ -1,11 +1,10 @@
 package com.sladamos.activity.pool.model;
 
 import com.sladamos.activity.pool.model.entity.PoolEntity;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-
-import java.util.UUID;
 
 @Data
 @Builder

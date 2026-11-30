@@ -1,12 +1,11 @@
 package com.sladamos.common.image;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class ImageScaleCalculatorTest {
 
@@ -30,8 +29,6 @@ class ImageScaleCalculatorTest {
                 Arguments.of(MAX_COVER_WIDTH, 2 * MAX_COVER_HEIGHT, 0.5),
                 Arguments.of(2 * MAX_COVER_WIDTH, MAX_COVER_HEIGHT, 0.5),
                 Arguments.of(MAX_COVER_WIDTH / 4, MAX_COVER_HEIGHT / 2, 2.0),
-                Arguments.of(MAX_COVER_WIDTH * 2, MAX_COVER_HEIGHT * 4, 0.25)
-        );
+                Arguments.of(MAX_COVER_WIDTH * 2, MAX_COVER_HEIGHT * 4, 0.25));
     }
-
 }

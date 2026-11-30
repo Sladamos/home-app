@@ -2,37 +2,36 @@ package com.sladamos.activity.functions;
 
 import com.sladamos.activity.model.ActivityObj;
 import com.sladamos.activity.model.dto.GetActivitiesResponse;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import org.springframework.stereotype.Component;
 
 @Component
 public class ActivitiesToResponseFunction implements Function<List<ActivityObj>, GetActivitiesResponse> {
     @Override
     public GetActivitiesResponse apply(List<ActivityObj> activities) {
         return GetActivitiesResponse.builder()
-                .activities(
-                        activities.stream()
-                                .map(activity -> GetActivitiesResponse.Activity.builder()
-                                        .id(activity.getId())
-                                        .activityType(Optional.ofNullable(activity.getActivityType()).map(Enum::name).orElse(null))
-                                        .comment(activity.getComment())
-                                        .location(activity.getLocation())
-                                        .routeName(activity.getRouteName())
-                                        .encodedPolyline(activity.getEncodedPolyline())
-                                        .durationSeconds(activity.getDurationSeconds())
-                                        .distanceM(activity.getDistanceM())
-                                        .elevationGain(activity.getElevationGain())
-                                        .routePoints(activity.getRoutePoints())
-                                        .team(activity.getTeam())
-                                        .activityDate(activity.getActivityDate())
-                                        .creationDate(activity.getCreationDate())
-                                        .modificationDate(activity.getModificationDate())
-                                        .build())
-                                .toList()
-                )
+                .activities(activities.stream()
+                        .map(activity -> GetActivitiesResponse.Activity.builder()
+                                .id(activity.getId())
+                                .activityType(Optional.ofNullable(activity.getActivityType())
+                                        .map(Enum::name)
+                                        .orElse(null))
+                                .comment(activity.getComment())
+                                .location(activity.getLocation())
+                                .routeName(activity.getRouteName())
+                                .encodedPolyline(activity.getEncodedPolyline())
+                                .durationSeconds(activity.getDurationSeconds())
+                                .distanceM(activity.getDistanceM())
+                                .elevationGain(activity.getElevationGain())
+                                .routePoints(activity.getRoutePoints())
+                                .team(activity.getTeam())
+                                .activityDate(activity.getActivityDate())
+                                .creationDate(activity.getCreationDate())
+                                .modificationDate(activity.getModificationDate())
+                                .build())
+                        .toList())
                 .build();
     }
 }

@@ -1,20 +1,19 @@
 package com.sladamos.activity.pool;
 
-import com.sladamos.common.exception.RuntimeValidationException;
-import com.sladamos.common.exception.ValidationException;
 import com.sladamos.activity.pool.model.PoolObj;
 import com.sladamos.activity.pool.model.PoolSegmentObj;
 import com.sladamos.activity.pool.model.entity.PoolEntity;
 import com.sladamos.activity.pool.model.entity.PoolSegmentEntity;
+import com.sladamos.common.exception.RuntimeValidationException;
+import com.sladamos.common.exception.ValidationException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
@@ -36,7 +35,8 @@ public class PoolServiceImpl implements PoolService {
         return segments.stream()
                 .map(segment -> {
                     String poolName = segment.getPoolName();
-                    PoolEntity pool = poolRepository.findByName(poolName).orElseGet(() -> this.createPoolFromSegment(segment));
+                    PoolEntity pool =
+                            poolRepository.findByName(poolName).orElseGet(() -> this.createPoolFromSegment(segment));
                     PoolSegmentEntity poolSegment = fromPoolSegmentObj(segment);
                     poolSegment.setPool(pool);
                     return poolSegment;

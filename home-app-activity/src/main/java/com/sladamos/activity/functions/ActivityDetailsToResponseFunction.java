@@ -2,10 +2,9 @@ package com.sladamos.activity.functions;
 
 import com.sladamos.activity.model.ActivityObj;
 import com.sladamos.activity.model.dto.GetActivityDetailsResponse;
-import org.springframework.stereotype.Component;
-
 import java.util.Optional;
 import java.util.function.Function;
+import org.springframework.stereotype.Component;
 
 @Component
 public class ActivityDetailsToResponseFunction implements Function<ActivityObj, GetActivityDetailsResponse> {
@@ -13,7 +12,9 @@ public class ActivityDetailsToResponseFunction implements Function<ActivityObj, 
     public GetActivityDetailsResponse apply(ActivityObj activity) {
         return GetActivityDetailsResponse.builder()
                 .id(activity.getId())
-                .activityType(Optional.ofNullable(activity.getActivityType()).map(Enum::name).orElse(null))
+                .activityType(Optional.ofNullable(activity.getActivityType())
+                        .map(Enum::name)
+                        .orElse(null))
                 .comment(activity.getComment())
                 .location(activity.getLocation())
                 .routeName(activity.getRouteName())
@@ -26,16 +27,16 @@ public class ActivityDetailsToResponseFunction implements Function<ActivityObj, 
                 .activityDate(activity.getActivityDate())
                 .creationDate(activity.getCreationDate())
                 .modificationDate(activity.getModificationDate())
-                .pools(
-                        activity.getPoolSegments().stream()
-                                .map(poolSegment -> GetActivityDetailsResponse.PoolSegment.builder()
-                                        .poolName(poolSegment.getPoolName())
-                                        .numberOfPools(poolSegment.getNumberOfPools())
-                                        .poolLength(poolSegment.getPoolLength())
-                                        .swimmingStyle(Optional.ofNullable(poolSegment.getSwimmingStyle()).map(Enum::name).orElse(null))
-                                        .build())
-                                .toList()
-                )
+                .pools(activity.getPoolSegments().stream()
+                        .map(poolSegment -> GetActivityDetailsResponse.PoolSegment.builder()
+                                .poolName(poolSegment.getPoolName())
+                                .numberOfPools(poolSegment.getNumberOfPools())
+                                .poolLength(poolSegment.getPoolLength())
+                                .swimmingStyle(Optional.ofNullable(poolSegment.getSwimmingStyle())
+                                        .map(Enum::name)
+                                        .orElse(null))
+                                .build())
+                        .toList())
                 .build();
     }
 }

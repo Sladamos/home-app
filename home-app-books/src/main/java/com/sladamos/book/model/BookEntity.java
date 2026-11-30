@@ -5,11 +5,10 @@ import com.sladamos.common.model.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import lombok.*;
-import lombok.experimental.SuperBuilder;
-
 import java.time.LocalDate;
 import java.util.Set;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @SuperBuilder(toBuilder = true)
@@ -75,8 +74,7 @@ public class BookEntity extends BaseEntity {
     @JoinTable(
             name = "book_author",
             joinColumns = @JoinColumn(name = "book_id"),
-            inverseJoinColumns = @JoinColumn(name = "author_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "author_id"))
     @Size(min = MIN_NUMBER_OF_AUTHORS, message = "book.validation.authors.min")
     private Set<AuthorEntity> authors;
 
@@ -85,8 +83,7 @@ public class BookEntity extends BaseEntity {
     @JoinTable(
             name = "book_genre",
             joinColumns = @JoinColumn(name = "book_id"),
-            inverseJoinColumns = @JoinColumn(name = "genre_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "genre_id"))
     private Set<GenreEntity> genres;
 
     public void replace(BookEntity book) {

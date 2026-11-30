@@ -1,5 +1,8 @@
 package com.sladamos.book;
 
+import static com.sladamos.book.model.BookEntity.MAX_COVER_HEIGHT;
+import static com.sladamos.book.model.BookEntity.MAX_COVER_WIDTH;
+
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;
@@ -14,16 +17,12 @@ import com.sladamos.common.image.ImageParameters;
 import com.sladamos.common.string.StringDuplicator;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import java.util.*;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static com.sladamos.book.model.BookEntity.MAX_COVER_HEIGHT;
-import static com.sladamos.book.model.BookEntity.MAX_COVER_WIDTH;
 
 @Slf4j
 @Service
@@ -51,8 +50,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public BookEntity getBookById(UUID id) throws NotFoundException {
         log.info("Fetching book: [id: {}]", id);
-        return bookRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Book not found with id: " + id));
+        return bookRepository.findById(id).orElseThrow(() -> new NotFoundException("Book not found with id: " + id));
     }
 
     @Override
@@ -85,7 +83,8 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional
-    public BookEntity duplicateBook(BookEntity sourceBook, List<String> existingTitles) throws ValidationException, DuplicationException {
+    public BookEntity duplicateBook(BookEntity sourceBook, List<String> existingTitles)
+            throws ValidationException, DuplicationException {
         if (sourceBook == null) {
             throw new DuplicationException("Source book cannot be null");
         }
@@ -127,11 +126,16 @@ public class BookServiceImpl implements BookService {
         if (book.getCoverImage() != null && book.getCoverImage().length > 0) {
             log.info("Resizing cover image for book: [id: {}, title: {}]", book.getId(), book.getTitle());
             try {
-                ImageParameters imageParameters = new ImageParameters(book.getCoverImage(), MAX_COVER_WIDTH, MAX_COVER_HEIGHT);
+                ImageParameters imageParameters =
+                        new ImageParameters(book.getCoverImage(), MAX_COVER_WIDTH, MAX_COVER_HEIGHT);
                 byte[] resizedImage = imageCoverResizer.resizeImage(imageParameters);
                 book.setCoverImage(resizedImage);
             } catch (Exception e) {
-                log.error("Error occurred while resizing cover image for book: [id: {}, title: {}]", book.getId(), book.getTitle(), e);
+                log.error(
+                        "Error occurred while resizing cover image for book: [id: {}, title: {}]",
+                        book.getId(),
+                        book.getTitle(),
+                        e);
             }
         }
     }
@@ -139,17 +143,15 @@ public class BookServiceImpl implements BookService {
     private void attachExistingAuthorsAndGenres(BookEntity book) {
         Set<AuthorEntity> authors = Optional.ofNullable(book.getAuthors()).orElse(new HashSet<>());
         Set<AuthorEntity> managedAuthors = authors.stream()
-                .map(author -> authorRepository.findByName(author.getName().trim())
-                        .orElse(author))
+                .map(author ->
+                        authorRepository.findByName(author.getName().trim()).orElse(author))
                 .collect(Collectors.toSet());
         book.setAuthors(managedAuthors);
 
         Set<GenreEntity> genres = Optional.ofNullable(book.getGenres()).orElse(new HashSet<>());
         Set<GenreEntity> managedGenres = genres.stream()
-                .map(genre -> genreRepository.findByName(genre.getName().trim())
-                        .orElse(genre))
+                .map(genre -> genreRepository.findByName(genre.getName().trim()).orElse(genre))
                 .collect(Collectors.toSet());
         book.setGenres(managedGenres);
     }
-
 }

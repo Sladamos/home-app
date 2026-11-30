@@ -5,8 +5,6 @@ import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.BookStatus;
 import com.sladamos.book.model.GenreEntity;
-import org.springframework.stereotype.Component;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 @Component
 public class RequestToBookFunction implements BiFunction<UUID, PutBookRequest, BookEntity> {
@@ -34,7 +33,9 @@ public class RequestToBookFunction implements BiFunction<UUID, PutBookRequest, B
                 .favorite(request.isFavorite())
                 .creationDate(LocalDateTime.now())
                 .readDate(request.getReadDate())
-                .status(Optional.ofNullable(request.getStatus()).map(BookStatus::valueOf).orElse(BookStatus.ON_SHELF))
+                .status(Optional.ofNullable(request.getStatus())
+                        .map(BookStatus::valueOf)
+                        .orElse(BookStatus.ON_SHELF))
                 .build();
     }
 

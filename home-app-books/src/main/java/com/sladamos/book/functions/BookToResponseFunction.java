@@ -4,11 +4,10 @@ import com.sladamos.book.dto.GetBookResponse;
 import com.sladamos.book.model.AuthorEntity;
 import com.sladamos.book.model.BookEntity;
 import com.sladamos.book.model.GenreEntity;
-import org.springframework.stereotype.Component;
-
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import org.springframework.stereotype.Component;
 
 @Component
 public class BookToResponseFunction implements Function<BookEntity, GetBookResponse> {
@@ -29,8 +28,12 @@ public class BookToResponseFunction implements Function<BookEntity, GetBookRespo
                 .creationDate(book.getCreationDate())
                 .modificationDate(book.getModificationDate())
                 .readDate(book.getReadDate())
-                .genres(Optional.ofNullable(book.getGenres()).orElse(Set.of()).stream().map(GenreEntity::getName).toList())
-                .authors(Optional.ofNullable(book.getAuthors()).orElse(Set.of()).stream().map(AuthorEntity::getName).toList())
+                .genres(Optional.ofNullable(book.getGenres()).orElse(Set.of()).stream()
+                        .map(GenreEntity::getName)
+                        .toList())
+                .authors(Optional.ofNullable(book.getAuthors()).orElse(Set.of()).stream()
+                        .map(AuthorEntity::getName)
+                        .toList())
                 .status(Optional.ofNullable(book.getStatus()).map(Enum::name).orElse(null))
                 .build();
     }

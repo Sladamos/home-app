@@ -1,10 +1,9 @@
 package com.sladamos.common.exception;
 
 import jakarta.validation.ConstraintViolation;
-import lombok.Getter;
-
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.Getter;
 
 @Getter
 public class ValidationException extends Throwable {
@@ -17,8 +16,6 @@ public class ValidationException extends Throwable {
     }
 
     private static String getReason(Set<? extends ConstraintViolation<?>> violations) {
-        return violations.stream()
-                .map(ConstraintViolation::getMessage)
-                .collect(Collectors.joining(", "));
+        return violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
     }
 }
