@@ -9,12 +9,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.sladamos.book.model.AuthorEntity;
-import com.sladamos.book.model.BookEntity;
-import com.sladamos.book.model.BookEntityBuilder;
-import com.sladamos.book.model.BookStatus;
-import com.sladamos.book.model.GenreEntity;
-import com.sladamos.book.repository.BookEntityRepository;
+import com.sladamos.book.legacy.model.AuthorEntity;
+import com.sladamos.book.legacy.model.BookEntity;
+import com.sladamos.book.legacy.model.BookEntityBuilder;
+import com.sladamos.book.legacy.model.BookStatus;
+import com.sladamos.book.legacy.model.GenreEntity;
+import com.sladamos.book.legacy.repository.BookEntityRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
