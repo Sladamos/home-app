@@ -4,7 +4,6 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.copy.CopyDate;
-import com.sladamos.book.domain.copy.Person;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,9 +17,9 @@ public class BookLendingService {
         this.bookRepository = bookRepository;
     }
 
-    public void lend(BookId id, Person borrower, CopyDate lentOn) {
-        Book book = bookRepository.get(id);
-        book.lendTo(borrower, lentOn);
+    public void lend(LendBook command) {
+        Book book = bookRepository.get(command.bookId());
+        book.lendTo(command.borrower(), command.lentOn());
         bookRepository.save(book);
     }
 
@@ -30,9 +29,9 @@ public class BookLendingService {
         bookRepository.save(book);
     }
 
-    public void borrow(BookId id, Person owner, CopyDate borrowedOn) {
-        Book book = bookRepository.get(id);
-        book.borrowFrom(owner, borrowedOn);
+    public void borrow(BorrowBook command) {
+        Book book = bookRepository.get(command.bookId());
+        book.borrowFrom(command.owner(), command.borrowedOn());
         bookRepository.save(book);
     }
 

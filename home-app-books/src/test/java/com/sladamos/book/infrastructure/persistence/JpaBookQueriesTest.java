@@ -36,6 +36,7 @@ import org.springframework.context.annotation.Import;
 @Import({
     JpaBookQueries.class,
     JpaBookRepository.class,
+    AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
     BookPersistenceConfiguration.class,
     JpaBookQueriesTest.FixedClock.class

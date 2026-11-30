@@ -45,7 +45,7 @@ class BookLendingServiceTest {
     void shouldLendAndTakeBackBook() {
         BookId id = store(new Copy.OnShelf());
 
-        bookLendingService.lend(id, jan, november25);
+        bookLendingService.lend(new LendBook(id, jan, november25));
         assertThat(copyOf(id)).isEqualTo(new Copy.LentTo(jan, november25));
 
         bookLendingService.takeBack(id);
@@ -58,7 +58,7 @@ class BookLendingServiceTest {
         CopyDate date = new CopyDate(
                 LocalDate.parse("2026-11-20"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
-        bookLendingService.borrow(id, jan, november25);
+        bookLendingService.borrow(new BorrowBook(id, jan, november25));
         assertThat(copyOf(id)).isEqualTo(new Copy.BorrowedFrom(jan, november25));
 
         bookLendingService.giveBack(id, date);
@@ -78,7 +78,7 @@ class BookLendingServiceTest {
     void shouldRejectForbiddenTransitionAndMissingBook() {
         BookId id = store(new Copy.Wishlist());
 
-        assertThatThrownBy(() -> bookLendingService.lend(id, jan, november25))
+        assertThatThrownBy(() -> bookLendingService.lend(new LendBook(id, jan, november25)))
                 .isInstanceOf(BookRuleViolationException.class);
         assertThatThrownBy(() -> bookLendingService.acquire(new BookId(UUID.randomUUID())))
                 .isInstanceOf(BookNotFoundException.class);

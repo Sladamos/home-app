@@ -42,6 +42,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({
     JpaBookRepository.class,
+    AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
     BookPersistenceConfiguration.class,
     JpaBookRepositoryPostgresTest.FixedClock.class

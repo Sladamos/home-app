@@ -41,6 +41,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @DataJpaTest
 @Import({
     JpaBookRepository.class,
+    AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
     BookPersistenceConfiguration.class,
     JpaBookRepositoryTest.FixedClock.class

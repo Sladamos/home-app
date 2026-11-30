@@ -17,7 +17,6 @@ import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadDate;
 import java.time.Clock;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
@@ -64,11 +63,8 @@ public class BookPersistenceMapper {
                 entity.getTrashedAt()));
     }
 
-    public void copyInto(
-            BookSnapshot snapshot, BookJpaEntity entity, Set<AuthorJpaEntity> authors, Set<GenreJpaEntity> genres) {
+    public void copyInto(BookSnapshot snapshot, BookJpaEntity entity) {
         entity.setTitle(snapshot.title().value());
-        entity.setAuthors(authors);
-        entity.setGenres(genres);
         entity.setIsbn(Optional.ofNullable(snapshot.isbn()).map(Isbn::value).orElse(null));
         entity.setDescription(Optional.ofNullable(snapshot.description())
                 .map(Description::value)
