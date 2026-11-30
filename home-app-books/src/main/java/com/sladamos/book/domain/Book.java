@@ -100,10 +100,9 @@ public final class Book {
         events.add(new BookEvent.BookBorrowed(id, owner));
     }
 
-    public void giveBackToOwner() {
-        Copy borrowed = copy;
-        copy = copy.giveBackToOwner();
-        events.add(new BookEvent.BookGivenBackToOwner(id, borrowed.person().orElseThrow()));
+    public void giveBackToOwner(ReturnDate date) {
+        copy = copy.giveBackToOwner(date);
+        events.add(new BookEvent.BookGivenBackToOwner(id, copy.person().orElseThrow(), date));
     }
 
     public void acquire() {

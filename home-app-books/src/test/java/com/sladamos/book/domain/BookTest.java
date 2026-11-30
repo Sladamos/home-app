@@ -83,15 +83,33 @@ class BookTest {
     }
 
     @Test
-    void shouldBorrowWishedBookAndGiveItBack() {
+    void shouldKeepReadingAndRatingOfBorrowedBookGivenBackToOwner() {
+        Book book =
+                new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.BorrowedFrom(jan));
+        ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);
+        ReturnDate returnedOn = new ReturnDate(LocalDate.parse("2026-11-20"), clock);
+
+        book.finishReading(readOn);
+        book.rate(new Rating(5));
+        book.giveBackToOwner(returnedOn);
+
+        assertThat(book.copy()).isEqualTo(new Copy.ReturnedToOwner(jan, returnedOn));
+        assertThat(book.reading().finishedOn()).contains(readOn);
+        assertThat(book.rating()).contains(new Rating(5));
+        assertThat(book.pullEvents())
+                .containsExactly(
+                        new BookEvent.ReadingFinished(id, readOn),
+                        new BookEvent.BookGivenBackToOwner(id, jan, returnedOn));
+    }
+
+    @Test
+    void shouldBorrowWishedBook() {
         Book book = new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.Wishlist());
 
         book.borrowFrom(jan);
-        book.giveBackToOwner();
 
-        assertThat(book.copy().status()).isEqualTo(CopyStatus.WISHLIST);
-        assertThat(book.pullEvents())
-                .containsExactly(new BookEvent.BookBorrowed(id, jan), new BookEvent.BookGivenBackToOwner(id, jan));
+        assertThat(book.copy()).isEqualTo(new Copy.BorrowedFrom(jan));
+        assertThat(book.pullEvents()).containsExactly(new BookEvent.BookBorrowed(id, jan));
     }
 
     @Test

@@ -2,11 +2,15 @@ package com.sladamos.book.domain;
 
 import java.util.Optional;
 
-public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFrom, Copy.Wishlist {
+public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFrom, Copy.ReturnedToOwner, Copy.Wishlist {
 
     CopyStatus status();
 
     default Optional<Person> person() {
+        return Optional.empty();
+    }
+
+    default Optional<ReturnDate> returnedOn() {
         return Optional.empty();
     }
 
@@ -19,10 +23,10 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
     }
 
     default Copy borrowFrom(Person owner) {
-        throw new BookRuleViolationException("book.copy.borrow.notOnWishlist");
+        throw new BookRuleViolationException("book.copy.borrow.alreadyHeld");
     }
 
-    default Copy giveBackToOwner() {
+    default Copy giveBackToOwner(ReturnDate date) {
         throw new BookRuleViolationException("book.copy.giveBack.notBorrowed");
     }
 
@@ -86,8 +90,45 @@ public sealed interface Copy permits Copy.OnShelf, Copy.LentTo, Copy.BorrowedFro
         }
 
         @Override
-        public Copy giveBackToOwner() {
-            return new Wishlist();
+        public Copy giveBackToOwner(ReturnDate date) {
+            return new ReturnedToOwner(owner, date);
+        }
+
+        @Override
+        public Copy acquire() {
+            return new OnShelf();
+        }
+    }
+
+    record ReturnedToOwner(Person owner, ReturnDate date) implements Copy {
+
+        public ReturnedToOwner {
+            if (owner == null) {
+                throw new InvalidValueException("book.validation.person");
+            }
+            if (date == null) {
+                throw new InvalidValueException("book.validation.returnDate");
+            }
+        }
+
+        @Override
+        public CopyStatus status() {
+            return CopyStatus.RETURNED_TO_OWNER;
+        }
+
+        @Override
+        public Optional<Person> person() {
+            return Optional.of(owner);
+        }
+
+        @Override
+        public Optional<ReturnDate> returnedOn() {
+            return Optional.of(date);
+        }
+
+        @Override
+        public Copy borrowFrom(Person lender) {
+            return new BorrowedFrom(lender);
         }
 
         @Override

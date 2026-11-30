@@ -16,7 +16,7 @@ public sealed interface BookEvent
 
     record BookBorrowed(BookId bookId, Person owner) implements BookEvent {}
 
-    record BookGivenBackToOwner(BookId bookId, Person owner) implements BookEvent {}
+    record BookGivenBackToOwner(BookId bookId, Person owner, ReturnDate date) implements BookEvent {}
 
     record BookAcquired(BookId bookId) implements BookEvent {}
 
