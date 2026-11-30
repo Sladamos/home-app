@@ -24,6 +24,7 @@ import com.sladamos.book.domain.ReadDate;
 import com.sladamos.book.domain.ReadingStatus;
 import com.sladamos.book.domain.Title;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -36,8 +37,8 @@ class BookCatalogServiceTest {
 
     private final InMemoryBookRepository books = new InMemoryBookRepository();
     private final InMemoryCoverStorage covers = new InMemoryCoverStorage();
-    private final BookCatalogService catalog = new BookCatalogService(books, covers, new BookDuplicator(covers));
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
+    private final BookCatalogService catalog = catalogAt(clock);
     private final Set<AuthorName> herbert = Set.of(new AuthorName("Frank Herbert"));
     private final BookDetails details = new BookDetails(
             Set.of(new Genre("Science Fiction")),
@@ -48,6 +49,10 @@ class BookCatalogServiceTest {
             new Rating(5),
             true);
     private final BookDetails noDetails = new BookDetails(Set.of(), null, null, null, null, null, false);
+
+    private BookCatalogService catalogAt(Clock time) {
+        return new BookCatalogService(books, covers, new BookDuplicator(covers), time);
+    }
 
     private BookId addDune() {
         return catalog.add(new AddBook(
@@ -147,23 +152,51 @@ class BookCatalogServiceTest {
     }
 
     @Test
-    void shouldRemoveBookWithItsCover() {
+    void shouldMoveBookToTrashAndRestoreIt() {
+        BookId id = addDune();
+
+        catalog.moveToTrash(id);
+        assertThat(stored(id).trashedAt()).contains(clock.instant());
+        assertThat(stored(id).purgeDueAt()).contains(Instant.parse("2026-12-07T12:00:00Z"));
+
+        catalog.restore(id);
+        assertThat(stored(id).isInTrash()).isFalse();
+    }
+
+    @Test
+    void shouldEmptyTrashWithCoversAndKeepOtherBooks() {
         BookId withCover = addDune();
         catalog.changeCover(withCover, new byte[] {1});
         BookId withoutCover = addDune();
+        BookId kept = addDune();
+        catalog.moveToTrash(withCover);
+        catalog.moveToTrash(withoutCover);
 
-        catalog.remove(withCover);
-        catalog.remove(withoutCover);
+        catalog.emptyTrash();
 
-        assertThat(books.size()).isZero();
+        assertThat(books.size()).isOne();
+        assertThat(books.findById(kept)).isPresent();
         assertThat(covers.size()).isZero();
+    }
+
+    @Test
+    void shouldPurgeOnlyBooksTrashedAtLeastSevenDaysAgo() {
+        BookId old = addDune();
+        catalog.moveToTrash(old);
+        BookId recent = addDune();
+        catalogAt(Clock.offset(clock, Duration.ofDays(3))).moveToTrash(recent);
+
+        catalogAt(Clock.offset(clock, Duration.ofDays(7))).purgeExpiredTrash();
+
+        assertThat(books.findById(old)).isEmpty();
+        assertThat(books.findById(recent)).isPresent();
     }
 
     @Test
     void shouldReportMissingBook() {
         BookId missing = new BookId(UUID.randomUUID());
 
-        assertThatThrownBy(() -> catalog.remove(missing))
+        assertThatThrownBy(() -> catalog.moveToTrash(missing))
                 .isInstanceOfSatisfying(BookNotFoundException.class, exception -> {
                     assertThat(exception.id()).isEqualTo(missing);
                     assertThat(exception.messageKey()).isEqualTo("book.notFound");

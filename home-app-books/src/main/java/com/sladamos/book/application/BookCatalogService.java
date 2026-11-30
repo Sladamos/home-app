@@ -6,6 +6,8 @@ import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.CoverId;
 import com.sladamos.book.domain.CoverStorage;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Optional;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,11 +17,13 @@ public class BookCatalogService {
     private final BookRepository books;
     private final CoverStorage covers;
     private final BookDuplicator duplicator;
+    private final Clock clock;
 
-    public BookCatalogService(BookRepository books, CoverStorage covers, BookDuplicator duplicator) {
+    public BookCatalogService(BookRepository books, CoverStorage covers, BookDuplicator duplicator, Clock clock) {
         this.books = books;
         this.covers = covers;
         this.duplicator = duplicator;
+        this.clock = clock;
     }
 
     public BookId add(AddBook command) {
@@ -61,8 +65,28 @@ public class BookCatalogService {
         return duplicate.id();
     }
 
-    public void remove(BookId id) {
+    public void moveToTrash(BookId id) {
         Book book = books.get(id);
+        book.moveToTrash(clock.instant());
+        books.save(book);
+    }
+
+    public void restore(BookId id) {
+        Book book = books.get(id);
+        book.restore();
+        books.save(book);
+    }
+
+    public void emptyTrash() {
+        books.trashed().forEach(this::deletePermanently);
+    }
+
+    public void purgeExpiredTrash() {
+        Instant now = clock.instant();
+        books.trashed().stream().filter(book -> book.isDueForPurge(now)).forEach(this::deletePermanently);
+    }
+
+    private void deletePermanently(Book book) {
         books.remove(book);
         book.cover().ifPresent(covers::remove);
     }

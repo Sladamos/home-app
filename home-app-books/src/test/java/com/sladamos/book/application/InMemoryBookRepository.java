@@ -30,6 +30,11 @@ public class InMemoryBookRepository implements BookRepository {
     }
 
     @Override
+    public List<Book> trashed() {
+        return books.values().stream().filter(Book::isInTrash).toList();
+    }
+
+    @Override
     public void save(Book book) {
         books.put(book.id(), book);
     }

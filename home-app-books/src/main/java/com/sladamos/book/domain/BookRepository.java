@@ -15,6 +15,8 @@ public interface BookRepository {
 
     List<Title> titles();
 
+    List<Book> trashed();
+
     void save(Book book);
 
     void remove(Book book);
