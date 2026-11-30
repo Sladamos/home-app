@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.exception.BookRuleViolationException;
-import com.sladamos.book.domain.exception.InvalidValueException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -44,7 +43,8 @@ class ReadingTest {
     }
 
     @Test
-    void shouldRequireDateForFinishedReading() {
-        assertThatThrownBy(() -> new Reading.Finished(null)).isInstanceOf(InvalidValueException.class);
+    void shouldAllowFinishedReadingWithoutDate() {
+        assertThat(new Reading.Finished().finishedOn()).isEmpty();
+        assertThat(new Reading.Finished().status()).isEqualTo(ReadingStatus.FINISHED);
     }
 }

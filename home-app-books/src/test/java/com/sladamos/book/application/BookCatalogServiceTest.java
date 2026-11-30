@@ -22,13 +22,13 @@ import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
 import com.sladamos.book.domain.reading.ReadDate;
+import com.sladamos.book.domain.reading.Reading;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -55,8 +55,8 @@ class BookCatalogServiceTest {
     }
 
     private BookId addDune() {
-        return bookCatalogService.add(new AddBook(
-                new Title("Diuna"), herbert, noDetails, new Copy.OnShelf(), Optional.empty(), Optional.empty()));
+        return bookCatalogService.add(
+                new AddBook(new Title("Diuna"), herbert, noDetails, new Copy.OnShelf(), new Reading.NotRead(), null));
     }
 
     private Book stored(BookId id) {
@@ -72,8 +72,8 @@ class BookCatalogServiceTest {
                 herbert,
                 details,
                 new Copy.BorrowedFrom(new Person("Jan")),
-                Optional.of(readOn),
-                Optional.of(new byte[] {1, 2})));
+                new Reading.Finished(readOn),
+                new byte[] {1, 2}));
 
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna"));

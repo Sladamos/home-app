@@ -41,7 +41,7 @@ public final class Book {
     private boolean favorite;
     private CoverId cover;
     private Copy copy;
-    private Reading reading = new Reading.NotRead();
+    private Reading reading;
     private Instant trashedAt;
 
     public Book(BookId id, Title title, Set<AuthorName> authors) {
@@ -49,12 +49,20 @@ public final class Book {
     }
 
     public Book(BookId id, Title title, Set<AuthorName> authors, Copy initialCopy) {
+        this(id, title, authors, initialCopy, new Reading.NotRead());
+    }
+
+    public Book(BookId id, Title title, Set<AuthorName> authors, Copy initialCopy, Reading initialReading) {
         if (id == null) {
             throw new InvalidValueException("book.validation.id");
         }
         if (initialCopy == null) {
             throw new InvalidValueException("book.validation.copy");
         }
+        if (initialReading == null) {
+            throw new InvalidValueException("book.validation.reading");
+        }
+        this.reading = initialReading;
         this.id = id;
         this.copy = initialCopy;
         retitle(title);
@@ -62,7 +70,7 @@ public final class Book {
     }
 
     private Book(Book source, BookId newId, Title newTitle) {
-        this(newId, newTitle, source.authors, source.copy);
+        this(newId, newTitle, source.authors, source.copy, source.reading);
         this.genres = source.genres;
         this.isbn = source.isbn;
         this.description = source.description;

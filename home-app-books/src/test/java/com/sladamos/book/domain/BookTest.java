@@ -19,6 +19,7 @@ import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.reading.ReadDate;
+import com.sladamos.book.domain.reading.Reading;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Clock;
 import java.time.Duration;
@@ -334,5 +335,30 @@ class BookTest {
         assertThatThrownBy(() -> change.accept(book))
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.trash.locked");
+    }
+
+    @Test
+    void shouldFinishReadingWithoutDateAndAddDateLater() {
+        Book book = dune();
+        ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);
+
+        book.finishReading(null);
+        assertThat(book.reading().status()).isEqualTo(ReadingStatus.FINISHED);
+        assertThat(book.reading().finishedOn()).isEmpty();
+
+        book.finishReading(readOn);
+        assertThat(book.reading().finishedOn()).contains(readOn);
+    }
+
+    @Test
+    void shouldStartWithGivenReadingState() {
+        Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
+        Book book = new Book(id, new Title("Dune"), authors, new Copy.OnShelf(), new Reading.Finished());
+
+        assertThat(book.reading()).isEqualTo(new Reading.Finished());
+        assertThat(book.pullEvents()).isEmpty();
+        assertThatThrownBy(() -> new Book(id, new Title("Dune"), authors, new Copy.OnShelf(), null))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.reading");
     }
 }
