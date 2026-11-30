@@ -1,12 +1,12 @@
 package com.sladamos.book.application;
 
 import com.sladamos.book.domain.Book;
-import com.sladamos.book.domain.Description;
-import com.sladamos.book.domain.Genre;
-import com.sladamos.book.domain.Isbn;
-import com.sladamos.book.domain.PageCount;
-import com.sladamos.book.domain.Publisher;
-import com.sladamos.book.domain.Rating;
+import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Genre;
+import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.Publisher;
+import com.sladamos.book.domain.details.Rating;
 import java.util.Set;
 
 public record BookDetails(

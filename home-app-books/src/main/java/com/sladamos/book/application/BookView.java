@@ -1,7 +1,7 @@
 package com.sladamos.book.application;
 
-import com.sladamos.book.domain.CopyStatus;
-import com.sladamos.book.domain.ReadingStatus;
+import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

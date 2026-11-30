@@ -3,7 +3,7 @@ package com.sladamos.book.application;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
-import com.sladamos.book.domain.Title;
+import com.sladamos.book.domain.details.Title;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

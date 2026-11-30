@@ -1,5 +1,6 @@
 package com.sladamos.book.dto;
 
+import com.sladamos.book.domain.Book;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;

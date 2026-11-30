@@ -3,8 +3,8 @@ package com.sladamos.book.application;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
-import com.sladamos.book.domain.Person;
-import com.sladamos.book.domain.ReturnDate;
+import com.sladamos.book.domain.copy.Person;
+import com.sladamos.book.domain.copy.ReturnDate;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional

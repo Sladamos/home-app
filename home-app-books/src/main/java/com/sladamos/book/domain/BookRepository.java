@@ -1,5 +1,6 @@
 package com.sladamos.book.domain;
 
+import com.sladamos.book.domain.details.Title;
 import java.util.List;
 import java.util.Optional;
 

@@ -3,7 +3,7 @@ package com.sladamos.book.application;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
-import com.sladamos.book.domain.ReadDate;
+import com.sladamos.book.domain.reading.ReadDate;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional

@@ -1,11 +1,11 @@
 package com.sladamos.book.application;
 
 import com.sladamos.book.domain.Book;
-import com.sladamos.book.domain.BookDuplicationService;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
-import com.sladamos.book.domain.CoverId;
-import com.sladamos.book.domain.CoverStorage;
+import com.sladamos.book.domain.cover.CoverId;
+import com.sladamos.book.domain.cover.CoverStorage;
+import com.sladamos.book.domain.duplication.BookDuplicationService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
