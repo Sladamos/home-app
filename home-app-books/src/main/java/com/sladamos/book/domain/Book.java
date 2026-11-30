@@ -69,6 +69,19 @@ public final class Book {
         changeAuthors(authors);
     }
 
+    public Book(BookSnapshot snapshot) {
+        this(snapshot.id(), snapshot.title(), snapshot.authors(), snapshot.copy(), snapshot.reading());
+        changeGenres(snapshot.genres());
+        this.isbn = snapshot.isbn();
+        this.description = snapshot.description();
+        this.publisher = snapshot.publisher();
+        this.pageCount = snapshot.pageCount();
+        this.rating = snapshot.rating();
+        this.favorite = snapshot.favorite();
+        this.cover = snapshot.cover();
+        this.trashedAt = snapshot.trashedAt();
+    }
+
     private Book(Book source, BookId newId, Title newTitle) {
         this(newId, newTitle, source.authors, source.copy, source.reading);
         this.genres = source.genres;
@@ -240,6 +253,24 @@ public final class Book {
         List<BookEvent> pulled = List.copyOf(events);
         events.clear();
         return pulled;
+    }
+
+    public BookSnapshot snapshot() {
+        return new BookSnapshot(
+                id,
+                title,
+                authors,
+                genres,
+                isbn,
+                description,
+                publisher,
+                pageCount,
+                rating,
+                favorite,
+                cover,
+                copy,
+                reading,
+                trashedAt);
     }
 
     public BookId id() {

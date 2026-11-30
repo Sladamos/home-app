@@ -361,4 +361,30 @@ class BookTest {
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.reading");
     }
+
+    @Test
+    void shouldRestoreFromSnapshotWithoutEvents() {
+        ReturnDate returnedOn = new ReturnDate(LocalDate.parse("2026-11-20"), clock);
+        BookSnapshot snapshot = new BookSnapshot(
+                id,
+                new Title("Dune"),
+                Set.of(new AuthorName("Frank Herbert")),
+                Set.of(new Genre("Science Fiction")),
+                new Isbn("9780441172719"),
+                new Description("Pustynna planeta"),
+                new Publisher("Rebis"),
+                new PageCount(600),
+                new Rating(5),
+                true,
+                new CoverId(UUID.randomUUID()),
+                new Copy.ReturnedToOwner(jan, returnedOn),
+                new Reading.Finished(),
+                clock.instant());
+
+        Book book = new Book(snapshot);
+
+        assertThat(book.snapshot()).isEqualTo(snapshot);
+        assertThat(book.isInTrash()).isTrue();
+        assertThat(book.pullEvents()).isEmpty();
+    }
 }
