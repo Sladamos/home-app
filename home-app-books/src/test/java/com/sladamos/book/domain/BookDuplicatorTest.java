@@ -1,0 +1,84 @@
+package com.sladamos.book.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class BookDuplicatorTest {
+
+    private final BookDuplicator duplicator = new BookDuplicator();
+    private final BookId newId = new BookId(UUID.randomUUID());
+
+    private Book book(String title) {
+        return new Book(new BookId(UUID.randomUUID()), new Title(title), Set.of(new AuthorName("Frank Herbert")));
+    }
+
+    private List<Title> titles(String... values) {
+        return Stream.of(values).map(Title::new).toList();
+    }
+
+    Stream<Arguments> numbering() {
+        return Stream.of(
+                Arguments.of("Diuna", List.of("Diuna"), "Diuna (1)"),
+                Arguments.of("Diuna", List.of("Diuna", "Diuna (1)"), "Diuna (2)"),
+                Arguments.of("Diuna", List.of("Diuna", "Diuna (1)", "Diuna (2)"), "Diuna (3)"),
+                Arguments.of("Diuna", List.of("Diuna", "Diuna (2)"), "Diuna (3)"),
+                Arguments.of("Diuna (1)", List.of("Diuna", "Diuna (1)", "Diuna (2)"), "Diuna (1) (1)"),
+                Arguments.of("Diuna (1)", List.of("Diuna (1)", "Diuna (1) (1)"), "Diuna (1) (2)"),
+                Arguments.of(
+                        "Diuna",
+                        List.of("Diuna", "Diuna (x)", "Diuna (", "Diuna 2)", "Diuna (1234567890)"),
+                        "Diuna (1)"),
+                Arguments.of("Diuna", List.of("Diuna Mesjasz (4)", "diuna (7)"), "Diuna (1)"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("numbering")
+    void shouldNumberDuplicateAfterHighestCounterOfSameTitle(String source, List<String> existing, String expected) {
+        Book duplicate = duplicator.duplicate(book(source), newId, titles(existing.toArray(String[]::new)));
+
+        assertThat(duplicate.title()).isEqualTo(new Title(expected));
+    }
+
+    @Test
+    void shouldCopyEverythingExceptIdAndTitleWithoutEvents() {
+        Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
+        Book source = new Book(
+                new BookId(UUID.randomUUID()),
+                new Title("Diuna"),
+                Set.of(new AuthorName("Frank Herbert")),
+                new Copy.BorrowedFrom(new Person("Jan")));
+        source.changeGenres(Set.of(new Genre("Science Fiction")));
+        source.changeIsbn(new Isbn("9780441172719"));
+        source.describe(new Description("Pustynna planeta"));
+        source.changePublisher(new Publisher("Rebis"));
+        source.changePageCount(new PageCount(600));
+        source.rate(new Rating(5));
+        source.markFavorite();
+        source.finishReading(new ReadDate(LocalDate.parse("2026-11-10"), clock));
+
+        Book duplicate = duplicator.duplicate(source, newId, titles("Diuna"));
+
+        assertThat(duplicate.id()).isEqualTo(newId);
+        assertThat(duplicate).isNotEqualTo(source);
+        assertThat(duplicate.title()).isEqualTo(new Title("Diuna (1)"));
+        assertThat(duplicate)
+                .usingRecursiveComparison()
+                .ignoringFields("id", "title", "events")
+                .isEqualTo(source);
+        assertThat(duplicate.pullEvents()).isEmpty();
+    }
+}

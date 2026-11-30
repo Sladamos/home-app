@@ -38,6 +38,22 @@ public final class Book {
         changeAuthors(authors);
     }
 
+    private Book(Book source, BookId newId, Title newTitle) {
+        this(newId, newTitle, source.authors, source.copy);
+        this.genres = source.genres;
+        this.isbn = source.isbn;
+        this.description = source.description;
+        this.publisher = source.publisher;
+        this.pageCount = source.pageCount;
+        this.rating = source.rating;
+        this.favorite = source.favorite;
+        this.reading = source.reading;
+    }
+
+    Book duplicateAs(BookId newId, Title newTitle) {
+        return new Book(this, newId, newTitle);
+    }
+
     public void retitle(Title newTitle) {
         if (newTitle == null) {
             throw new InvalidValueException("book.validation.title");
