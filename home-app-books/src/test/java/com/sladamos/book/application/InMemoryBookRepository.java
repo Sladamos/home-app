@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-class InMemoryBookRepository implements BookRepository {
+public class InMemoryBookRepository implements BookRepository {
 
     private final Map<BookId, Book> books = new LinkedHashMap<>();
 
@@ -39,7 +39,7 @@ class InMemoryBookRepository implements BookRepository {
         books.remove(book.id());
     }
 
-    int size() {
+    public int size() {
         return books.size();
     }
 }

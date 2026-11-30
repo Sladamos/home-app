@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Disabled;
 class TestHonestyTest {
 
     @ArchTest
-    static final ArchRule noDisabledTestClasses = noClasses().should().beAnnotatedWith(Disabled.class);
+    private static final ArchRule noDisabledTestClasses = noClasses().should().beAnnotatedWith(Disabled.class);
 
     @ArchTest
-    static final ArchRule noDisabledTestMethods = noMethods().should().beAnnotatedWith(Disabled.class);
+    private static final ArchRule noDisabledTestMethods = noMethods().should().beAnnotatedWith(Disabled.class);
 }

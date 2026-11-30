@@ -52,7 +52,7 @@ public final class Book {
         this.reading = source.reading;
     }
 
-    Book duplicateAs(BookId newId, Title newTitle, CoverStorage coverStorage) {
+    public Book duplicateAs(BookId newId, Title newTitle, CoverStorage coverStorage) {
         Book duplicate = new Book(this, newId, newTitle);
         duplicate.cover = cover().map(coverStorage::copy).orElse(null);
         return duplicate;

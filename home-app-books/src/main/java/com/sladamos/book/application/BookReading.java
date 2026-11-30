@@ -9,21 +9,27 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class BookReading {
 
-    private final BookUpdate update;
+    private final BookRepository books;
 
     public BookReading(BookRepository books) {
-        this.update = new BookUpdate(books);
+        this.books = books;
     }
 
     public void start(BookId id) {
-        update.apply(id, Book::startReading);
+        Book book = books.get(id);
+        book.startReading();
+        books.save(book);
     }
 
     public void finish(BookId id, ReadDate date) {
-        update.apply(id, book -> book.finishReading(date));
+        Book book = books.get(id);
+        book.finishReading(date);
+        books.save(book);
     }
 
     public void reset(BookId id) {
-        update.apply(id, Book::resetReading);
+        Book book = books.get(id);
+        book.resetReading();
+        books.save(book);
     }
 }

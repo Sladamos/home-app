@@ -18,7 +18,7 @@ public record BookDetails(
         Rating rating,
         boolean favorite) {
 
-    void applyTo(Book book) {
+    public void applyTo(Book book) {
         book.changeGenres(genres);
         book.changeIsbn(isbn);
         book.describe(description);

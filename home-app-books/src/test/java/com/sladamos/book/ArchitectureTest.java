@@ -1,8 +1,10 @@
 package com.sladamos.book;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
@@ -19,7 +21,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 class ArchitectureTest {
 
     @ArchTest
-    static final ArchRule domainShouldNotDependOnFrameworks = noClasses()
+    private static final ArchRule domainShouldNotDependOnFrameworks = noClasses()
             .that()
             .resideInAPackage("..domain..")
             .should()
@@ -33,7 +35,7 @@ class ArchitectureTest {
                     "lombok..");
 
     @ArchTest
-    static final ArchRule domainShouldNotDependOnOuterLayers = noClasses()
+    private static final ArchRule domainShouldNotDependOnOuterLayers = noClasses()
             .that()
             .resideInAPackage("..domain..")
             .should()
@@ -41,7 +43,7 @@ class ArchitectureTest {
             .resideInAnyPackage("..application..", "..infrastructure..", "..api..");
 
     @ArchTest
-    static final ArchRule applicationShouldNotDependOnAdapters = noClasses()
+    private static final ArchRule applicationShouldNotDependOnAdapters = noClasses()
             .that()
             .resideInAPackage("..application..")
             .should()
@@ -50,7 +52,7 @@ class ArchitectureTest {
             .allowEmptyShould(true);
 
     @ArchTest
-    static final ArchRule noStaticMethods = noMethods()
+    private static final ArchRule noStaticMethods = noMethods()
             .that()
             .doNotHaveModifier(JavaModifier.SYNTHETIC)
             .and()
@@ -62,7 +64,7 @@ class ArchitectureTest {
             .beStatic();
 
     @ArchTest
-    static final ArchRule staticFieldsAreConstants = fields().that()
+    private static final ArchRule staticFieldsAreConstants = fields().that()
             .areStatic()
             .and()
             .doNotHaveModifier(JavaModifier.SYNTHETIC)
@@ -73,7 +75,7 @@ class ArchitectureTest {
             .beFinal();
 
     @ArchTest
-    static final ArchRule instanceofOnlyInEquals = codeUnits()
+    private static final ArchRule instanceofOnlyInEquals = codeUnits()
             .that()
             .doNotHaveName("equals")
             .should(new ArchCondition<JavaCodeUnit>("not use instanceof") {
@@ -84,4 +86,35 @@ class ArchitectureTest {
                                     check, codeUnit.getDescription() + " uses instanceof")));
                 }
             });
+
+    @ArchTest
+    private static final ArchRule noPackagePrivateClasses = noClasses()
+            .that()
+            .areNotAnonymousClasses()
+            .and()
+            .doNotHaveSimpleName("package-info")
+            .should()
+            .bePackagePrivate();
+
+    @ArchTest
+    private static final ArchRule noPackagePrivateMethods = noMethods()
+            .that()
+            .doNotHaveModifier(JavaModifier.SYNTHETIC)
+            .should()
+            .bePackagePrivate();
+
+    @ArchTest
+    private static final ArchRule noPackagePrivateConstructors = constructors()
+            .that()
+            .areDeclaredInClassesThat()
+            .areNotAnonymousClasses()
+            .and()
+            .areDeclaredInClassesThat()
+            .areNotEnums()
+            .should()
+            .notBePackagePrivate();
+
+    @ArchTest
+    private static final ArchRule noPackagePrivateFields =
+            noFields().that().doNotHaveModifier(JavaModifier.SYNTHETIC).should().bePackagePrivate();
 }

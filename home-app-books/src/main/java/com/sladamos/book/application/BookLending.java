@@ -10,29 +10,39 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class BookLending {
 
-    private final BookUpdate update;
+    private final BookRepository books;
 
     public BookLending(BookRepository books) {
-        this.update = new BookUpdate(books);
+        this.books = books;
     }
 
     public void lend(BookId id, Person borrower) {
-        update.apply(id, book -> book.lendTo(borrower));
+        Book book = books.get(id);
+        book.lendTo(borrower);
+        books.save(book);
     }
 
     public void takeBack(BookId id) {
-        update.apply(id, Book::returnFromBorrower);
+        Book book = books.get(id);
+        book.returnFromBorrower();
+        books.save(book);
     }
 
     public void borrow(BookId id, Person owner) {
-        update.apply(id, book -> book.borrowFrom(owner));
+        Book book = books.get(id);
+        book.borrowFrom(owner);
+        books.save(book);
     }
 
     public void giveBack(BookId id, ReturnDate date) {
-        update.apply(id, book -> book.giveBackToOwner(date));
+        Book book = books.get(id);
+        book.giveBackToOwner(date);
+        books.save(book);
     }
 
     public void acquire(BookId id) {
-        update.apply(id, Book::acquire);
+        Book book = books.get(id);
+        book.acquire();
+        books.save(book);
     }
 }
