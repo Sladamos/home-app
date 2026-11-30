@@ -327,7 +327,7 @@ class BookTest {
                 Book::startReading,
                 book -> book.finishReading(new ReadDate(LocalDate.parse("2026-11-20"), clock)),
                 Book::resetReading,
-                book -> book.duplicateAs(new BookId(UUID.randomUUID()), new Title("Dune (1)"), null));
+                book -> book.duplicateAs(new BookId(UUID.randomUUID()), new Title("Dune (1)")));
     }
 
     @ParameterizedTest

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
+import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.copy.Copy;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;

@@ -1,5 +1,6 @@
 package com.sladamos.book.infrastructure;
 
+import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
 import java.time.Clock;
@@ -17,7 +18,7 @@ public class BookApplicationConfiguration {
     }
 
     @Bean
-    public BookDuplicationService bookDuplicationService(CoverStorage coverStorage) {
-        return new BookDuplicationService(coverStorage);
+    public BookDuplicationService bookDuplicationService(BookRepository bookRepository, CoverStorage coverStorage) {
+        return new BookDuplicationService(bookRepository, coverStorage);
     }
 }

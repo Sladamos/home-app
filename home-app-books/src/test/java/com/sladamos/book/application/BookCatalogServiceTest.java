@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
+import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.copy.Copy;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyStatus;
@@ -55,7 +56,8 @@ class BookCatalogServiceTest {
     private final BookDetails noDetails = new BookDetails(Set.of(), null, null, null, null, null, false);
 
     private BookCatalogService bookCatalogServiceAt(Clock time) {
-        return new BookCatalogService(bookRepository, coverStorage, new BookDuplicationService(coverStorage), time);
+        return new BookCatalogService(
+                bookRepository, coverStorage, new BookDuplicationService(bookRepository, coverStorage), time);
     }
 
     private BookId addDune() {

@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.application.BookArchiveService;
-import com.sladamos.book.application.InMemoryBookRepository;
 import com.sladamos.book.domain.Book;
+import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;

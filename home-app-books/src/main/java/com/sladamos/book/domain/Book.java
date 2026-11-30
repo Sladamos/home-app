@@ -4,7 +4,6 @@ import com.sladamos.book.domain.copy.Copy;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
-import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
@@ -82,24 +81,9 @@ public final class Book {
         this.trashedAt = snapshot.trashedAt();
     }
 
-    private Book(Book source, BookId newId, Title newTitle) {
-        this(newId, newTitle, source.authors, source.copy, source.reading);
-        this.genres = source.genres;
-        this.isbn = source.isbn;
-        this.description = source.description;
-        this.publisher = source.publisher;
-        this.pageCount = source.pageCount;
-        this.rating = source.rating;
-        this.favorite = source.favorite;
-        this.cover = source.cover;
-        this.reading = source.reading;
-    }
-
-    public Book duplicateAs(BookId newId, Title newTitle, CoverStorage coverStorage) {
+    public Book duplicateAs(BookId newId, Title newTitle) {
         ensureNotInTrash();
-        Book duplicate = new Book(this, newId, newTitle);
-        duplicate.cover = cover().map(coverStorage::copy).orElse(null);
-        return duplicate;
+        return new Book(snapshot().duplicatedAs(newId, newTitle));
     }
 
     public void retitle(Title newTitle) {

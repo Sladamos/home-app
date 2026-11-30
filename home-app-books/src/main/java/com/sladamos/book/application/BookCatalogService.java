@@ -66,8 +66,7 @@ public class BookCatalogService {
     }
 
     public BookId duplicate(BookId id) {
-        Book duplicate = bookDuplicationService.duplicate(
-                bookRepository.get(id), bookRepository.nextId(), bookRepository.titles());
+        Book duplicate = bookDuplicationService.duplicate(bookRepository.get(id));
         bookRepository.save(duplicate);
         return duplicate.id();
     }

@@ -30,6 +30,24 @@ public record BookSnapshot(
         Reading reading,
         Instant trashedAt) {
 
+    public BookSnapshot duplicatedAs(BookId newId, Title newTitle) {
+        return new BookSnapshot(
+                newId,
+                newTitle,
+                authors,
+                genres,
+                isbn,
+                description,
+                publisher,
+                pageCount,
+                rating,
+                favorite,
+                null,
+                copy,
+                reading,
+                null);
+    }
+
     public BookSnapshot withCover(CoverId newCover) {
         return new BookSnapshot(
                 id,

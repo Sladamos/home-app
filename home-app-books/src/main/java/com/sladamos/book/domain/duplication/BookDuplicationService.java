@@ -1,11 +1,10 @@
 package com.sladamos.book.domain.duplication;
 
 import com.sladamos.book.domain.Book;
-import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.details.Title;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 public final class BookDuplicationService {
@@ -15,16 +14,24 @@ public final class BookDuplicationService {
     private static final String COUNTER_END = ")";
     private static final int NO_COUNTER = 0;
 
+    private final BookRepository bookRepository;
     private final CoverStorage coverStorage;
 
-    public BookDuplicationService(CoverStorage coverStorage) {
+    public BookDuplicationService(BookRepository bookRepository, CoverStorage coverStorage) {
+        this.bookRepository = bookRepository;
         this.coverStorage = coverStorage;
     }
 
-    public Book duplicate(Book source, BookId newId, Collection<Title> existingTitles) {
-        String sourceTitle = source.title().value();
-        List<String> otherTitles =
-                new ArrayList<>(existingTitles.stream().map(Title::value).toList());
+    public Book duplicate(Book source) {
+        Book duplicate = source.duplicateAs(bookRepository.nextId(), nextTitleOf(source.title()));
+        source.cover().map(coverStorage::copy).ifPresent(duplicate::changeCover);
+        return duplicate;
+    }
+
+    private Title nextTitleOf(Title source) {
+        String sourceTitle = source.value();
+        List<String> otherTitles = new ArrayList<>(
+                bookRepository.titles().stream().map(Title::value).toList());
         otherTitles.remove(sourceTitle);
         String base = baseOf(sourceTitle, otherTitles);
         int highest = otherTitles.stream()
@@ -32,7 +39,7 @@ public final class BookDuplicationService {
                 .max()
                 .orElse(NO_COUNTER);
         int next = Math.max(highest, counterOf(base, sourceTitle)) + 1;
-        return source.duplicateAs(newId, new Title(base + COUNTER_START + next + COUNTER_END), coverStorage);
+        return new Title(base + COUNTER_START + next + COUNTER_END);
     }
 
     private String baseOf(String title, List<String> otherTitles) {
