@@ -26,6 +26,9 @@ public class BookTrashService {
 
     public void moveToTrash(BookId id) {
         Book book = bookRepository.get(id);
+        if (book.isInTrash()) {
+            return;
+        }
         Instant now = clock.instant();
         book.moveToTrash(now);
         bookRepository.save(book);
@@ -33,6 +36,9 @@ public class BookTrashService {
 
     public void restore(BookId id) {
         Book book = bookRepository.get(id);
+        if (!book.isInTrash()) {
+            return;
+        }
         book.restore();
         bookRepository.save(book);
     }

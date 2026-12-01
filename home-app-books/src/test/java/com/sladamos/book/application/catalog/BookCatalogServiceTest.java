@@ -55,8 +55,10 @@ class BookCatalogServiceTest {
     private final BookDetails noDetails = new BookDetails(Set.of(), null, null, null, null, null, false);
 
     private BookId addDune() {
-        return bookCatalogService.add(
-                new AddBook(new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
+        BookId id = bookRepository.nextId();
+        bookCatalogService.put(
+                new PutBookCommand(id, new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
+        return id;
     }
 
     private Book stored(BookId id) {
@@ -68,7 +70,9 @@ class BookCatalogServiceTest {
         ReadDate readOn = new ReadDate(
                 LocalDate.parse("2026-11-10"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
-        BookId id = bookCatalogService.add(new AddBook(
+        BookId id = bookRepository.nextId();
+        PutOutcome outcome = bookCatalogService.put(new PutBookCommand(
+                id,
                 new Title("Diuna"),
                 herbert,
                 details,
@@ -76,6 +80,7 @@ class BookCatalogServiceTest {
                 new ReadingFinished(readOn),
                 new byte[] {1, 2}));
 
+        assertThat(outcome).isEqualTo(PutOutcome.CREATED);
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna"));
         assertThat(book.authors()).isEqualTo(herbert);
@@ -99,18 +104,42 @@ class BookCatalogServiceTest {
     }
 
     @Test
-    void shouldEditTitleAuthorsAndDetails() {
+    void shouldReplaceCatalogDataButKeepCopyAndReadingWhenPuttingExistingBook() {
+        BookId id = addDune();
+
+        PutOutcome outcome = bookCatalogService.put(new PutBookCommand(
+                id,
+                new Title("Diuna Mesjasz"),
+                herbert,
+                details,
+                new CopyBorrowedFrom(new Person("Jan"), november25),
+                new NotRead(),
+                null));
+
+        assertThat(outcome).isEqualTo(PutOutcome.ALREADY_EXISTED);
+        Book book = stored(id);
+        assertThat(book.title()).isEqualTo(new Title("Diuna Mesjasz"));
+        assertThat(book.rating()).contains(new Rating(5));
+        assertThat(book.copy().status()).isEqualTo(CopyStatus.ON_SHELF);
+    }
+
+    @Test
+    void shouldPatchOnlyGivenParts() {
         BookId id = addDune();
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert"));
 
-        bookCatalogService.edit(new EditBook(id, new Title("Diuna Mesjasz"), authors, details));
-        bookCatalogService.edit(new EditBook(id, new Title("Diuna Mesjasz"), authors, noDetails));
+        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna Mesjasz"), authors, details));
+        bookCatalogService.patch(new PatchBookCommand(id, null, null, noDetails));
 
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna Mesjasz"));
         assertThat(book.authors()).isEqualTo(authors);
         assertThat(book.isFavorite()).isFalse();
         assertThat(book.rating()).isEmpty();
+
+        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna"), null, null));
+        assertThat(stored(id).title()).isEqualTo(new Title("Diuna"));
+        assertThat(stored(id).authors()).isEqualTo(authors);
     }
 
     @Test
@@ -144,8 +173,15 @@ class BookCatalogServiceTest {
         BookId id = addDune();
         bookCatalogService.changeCover(id, new byte[] {1});
 
-        BookId firstCopy = bookCatalogService.duplicate(id);
-        BookId secondCopy = bookCatalogService.duplicate(firstCopy);
+        BookId firstCopy = bookRepository.nextId();
+        BookId secondCopy = bookRepository.nextId();
+
+        PutOutcome first = bookCatalogService.duplicate(new DuplicateBookCommand(id, firstCopy));
+        PutOutcome repeated = bookCatalogService.duplicate(new DuplicateBookCommand(id, firstCopy));
+        bookCatalogService.duplicate(new DuplicateBookCommand(firstCopy, secondCopy));
+
+        assertThat(first).isEqualTo(PutOutcome.CREATED);
+        assertThat(repeated).isEqualTo(PutOutcome.ALREADY_EXISTED);
 
         assertThat(stored(firstCopy).title()).isEqualTo(new Title("Diuna (1)"));
         assertThat(stored(secondCopy).title()).isEqualTo(new Title("Diuna (2)"));

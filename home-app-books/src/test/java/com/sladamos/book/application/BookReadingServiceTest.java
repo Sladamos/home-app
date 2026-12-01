@@ -8,7 +8,11 @@ import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
+import com.sladamos.book.domain.reading.ReadingFinished;
+import com.sladamos.book.domain.reading.ReadingInProgress;
+import com.sladamos.book.domain.reading.ReadingState;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Clock;
 import java.time.Instant;
@@ -28,6 +32,10 @@ class BookReadingServiceTest {
         return bookRepository.findById(id).orElseThrow();
     }
 
+    private void changeReading(ReadingState target) {
+        bookReadingService.changeReading(new ChangeBookReadingCommand(id, target));
+    }
+
     @Test
     void shouldStartFinishAndResetReading() {
         bookRepository.save(
@@ -35,13 +43,18 @@ class BookReadingServiceTest {
         ReadDate date = new ReadDate(
                 LocalDate.parse("2026-11-20"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
-        bookReadingService.start(id);
+        changeReading(new ReadingInProgress());
         assertThat(stored().reading().status()).isEqualTo(ReadingStatus.READING);
 
-        bookReadingService.finish(id, date);
+        changeReading(new ReadingFinished(date));
+        changeReading(new ReadingFinished(date));
         assertThat(stored().reading().finishedOn()).contains(date);
 
-        bookReadingService.reset(id);
+        changeReading(new NotRead());
         assertThat(stored().reading().status()).isEqualTo(ReadingStatus.NOT_READ);
+
+        changeReading(new ReadingFinished());
+        assertThat(stored().reading().status()).isEqualTo(ReadingStatus.FINISHED);
+        assertThat(stored().reading().finishedOn()).isEmpty();
     }
 }

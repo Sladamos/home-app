@@ -2,6 +2,7 @@ package com.sladamos.book.domain;
 
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyState;
+import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
@@ -181,6 +182,75 @@ public final class Book {
         ensureNotInTrash();
         copy = copy.acquire();
         events.add(new BookEvent.BookAcquired(id));
+    }
+
+    public void changeCopy(CopyState target) {
+        if (copy.equals(target)) {
+            return;
+        }
+        Runnable transition =
+                switch (target.status()) {
+                    case ON_SHELF -> this::putCopyOnShelf;
+                    case LENT_TO -> () -> lendAccordingTo(target);
+                    case BORROWED_FROM -> () -> borrowAccordingTo(target);
+                    case RETURNED_TO_OWNER -> () -> giveBackAccordingTo(target);
+                    case WISHLIST ->
+                        () -> {
+                            throw new BookRuleViolationException("book.copy.wishlist.notReachable");
+                        };
+                };
+        transition.run();
+    }
+
+    public void changeReading(ReadingState target) {
+        if (reading.equals(target)) {
+            return;
+        }
+        Runnable transition =
+                switch (target.status()) {
+                    case NOT_READ -> this::resetReading;
+                    case READING -> this::startReading;
+                    case FINISHED -> () -> finishReadingAccordingTo(target);
+                };
+        transition.run();
+    }
+
+    private void lendAccordingTo(CopyState target) {
+        Person borrower = personOf(target);
+        CopyDate lentOn = sinceOf(target);
+        lendTo(borrower, lentOn);
+    }
+
+    private void borrowAccordingTo(CopyState target) {
+        Person owner = personOf(target);
+        CopyDate borrowedOn = sinceOf(target);
+        borrowFrom(owner, borrowedOn);
+    }
+
+    private void giveBackAccordingTo(CopyState target) {
+        CopyDate givenBackOn = sinceOf(target);
+        giveBackToOwner(givenBackOn);
+    }
+
+    private void finishReadingAccordingTo(ReadingState target) {
+        ReadDate finishedOn = target.finishedOn().orElse(null);
+        finishReading(finishedOn);
+    }
+
+    private void putCopyOnShelf() {
+        if (copy.status() == CopyStatus.LENT_TO) {
+            returnFromBorrower();
+        } else {
+            acquire();
+        }
+    }
+
+    private Person personOf(CopyState state) {
+        return state.person().orElseThrow();
+    }
+
+    private CopyDate sinceOf(CopyState state) {
+        return state.since().orElseThrow();
     }
 
     public void startReading() {

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.copy.CopyBorrowedFrom;
 import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyLentTo;
 import com.sladamos.book.domain.copy.CopyOnShelf;
 import com.sladamos.book.domain.copy.CopyOnWishlist;
 import com.sladamos.book.domain.copy.CopyReturnedToOwner;
@@ -103,6 +104,35 @@ class BookTest {
 
         assertThat(book.reading().finishedOn()).contains(date);
         assertThat(book.copy().person()).contains(jan);
+    }
+
+    @Test
+    void shouldReachTargetCopyStateOnceAndIgnoreRepeats() {
+        Book book = dune();
+
+        book.changeCopy(new CopyLentTo(jan, november25));
+        book.changeCopy(new CopyLentTo(jan, november25));
+        book.changeCopy(new CopyOnShelf());
+        book.changeCopy(new CopyOnShelf());
+
+        assertThat(book.pullEvents())
+                .containsExactly(
+                        new BookEvent.BookLent(id, jan, november25), new BookEvent.BookReturnedByBorrower(id, jan));
+        assertThatThrownBy(() -> book.changeCopy(new CopyOnWishlist()))
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.copy.wishlist.notReachable");
+    }
+
+    @Test
+    void shouldReachTargetReadingStateOnceAndIgnoreRepeats() {
+        Book book = dune();
+        ReadDate finishedOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);
+
+        book.changeReading(new ReadingFinished(finishedOn));
+        book.changeReading(new ReadingFinished(finishedOn));
+
+        assertThat(book.reading().finishedOn()).contains(finishedOn);
+        assertThat(book.pullEvents()).containsExactly(new BookEvent.ReadingFinished(id, finishedOn));
     }
 
     @Test

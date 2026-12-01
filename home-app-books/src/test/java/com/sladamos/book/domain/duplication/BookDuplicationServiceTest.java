@@ -87,7 +87,7 @@ class BookDuplicationServiceTest {
         BookDuplicationService bookDuplicationService =
                 serviceForLibraryWith(existing.stream().map(this::book).toList());
 
-        Book duplicate = bookDuplicationService.duplicate(book(source));
+        Book duplicate = bookDuplicationService.duplicate(book(source), new BookId(UUID.randomUUID()));
 
         assertThat(duplicate.title()).isEqualTo(new Title(expected));
     }
@@ -111,9 +111,10 @@ class BookDuplicationServiceTest {
         source.markFavorite();
         source.finishReading(new ReadDate(LocalDate.parse("2026-11-10"), clock));
 
-        Book duplicate = serviceForLibraryWith(List.of(source)).duplicate(source);
+        BookId duplicateId = new BookId(UUID.randomUUID());
+        Book duplicate = serviceForLibraryWith(List.of(source)).duplicate(source, duplicateId);
 
-        assertThat(duplicate.id()).isNotEqualTo(source.id());
+        assertThat(duplicate.id()).isEqualTo(duplicateId);
         assertThat(duplicate).isNotEqualTo(source);
         assertThat(duplicate.title()).isEqualTo(new Title("Diuna (1)"));
         assertThat(duplicate)
@@ -130,7 +131,7 @@ class BookDuplicationServiceTest {
         CoverId sourceCover = coverStorage.store(new byte[] {1, 2, 3});
         source.changeCover(sourceCover);
 
-        Book duplicate = serviceForLibraryWith(List.of(source)).duplicate(source);
+        Book duplicate = serviceForLibraryWith(List.of(source)).duplicate(source, new BookId(UUID.randomUUID()));
         coverStorage.remove(sourceCover);
 
         CoverId duplicateCover = duplicate.cover().orElseThrow();

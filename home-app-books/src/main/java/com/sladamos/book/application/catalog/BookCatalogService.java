@@ -26,22 +26,28 @@ public class BookCatalogService {
         this.bookDuplicationService = bookDuplicationService;
     }
 
-    public BookId add(AddBook command) {
-        BookId id = bookRepository.nextId();
-        InitialBookState initialState =
-                new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
-        Book book = new Book(id, initialState);
-        book.changeDetails(command.details());
-        Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
-        bookRepository.save(book);
-        return book.id();
+    public PutOutcome put(PutBookCommand command) {
+        Optional<Book> existing = bookRepository.findById(command.id());
+        if (existing.isPresent()) {
+            Book book = existing.get();
+            replaceCatalogData(book, command);
+            return PutOutcome.ALREADY_EXISTED;
+        }
+        create(command);
+        return PutOutcome.CREATED;
     }
 
-    public void edit(EditBook command) {
+    public void patch(PatchBookCommand command) {
         Book book = bookRepository.get(command.id());
-        book.retitle(command.title());
-        book.changeAuthors(command.authors());
-        book.changeDetails(command.details());
+        if (command.title() != null) {
+            book.retitle(command.title());
+        }
+        if (command.authors() != null) {
+            book.changeAuthors(command.authors());
+        }
+        if (command.details() != null) {
+            book.changeDetails(command.details());
+        }
         bookRepository.save(book);
     }
 
@@ -62,10 +68,30 @@ public class BookCatalogService {
         previous.ifPresent(coverStorage::remove);
     }
 
-    public BookId duplicate(BookId id) {
-        Book source = bookRepository.get(id);
-        Book duplicate = bookDuplicationService.duplicate(source);
+    public PutOutcome duplicate(DuplicateBookCommand command) {
+        Optional<Book> existing = bookRepository.findById(command.duplicateId());
+        if (existing.isPresent()) {
+            return PutOutcome.ALREADY_EXISTED;
+        }
+        Book source = bookRepository.get(command.sourceId());
+        Book duplicate = bookDuplicationService.duplicate(source, command.duplicateId());
         bookRepository.save(duplicate);
-        return duplicate.id();
+        return PutOutcome.CREATED;
+    }
+
+    private void create(PutBookCommand command) {
+        InitialBookState initialState =
+                new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
+        Book book = new Book(command.id(), initialState);
+        book.changeDetails(command.details());
+        Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
+        bookRepository.save(book);
+    }
+
+    private void replaceCatalogData(Book book, PutBookCommand command) {
+        book.retitle(command.title());
+        book.changeAuthors(command.authors());
+        book.changeDetails(command.details());
+        bookRepository.save(book);
     }
 }

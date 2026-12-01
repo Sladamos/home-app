@@ -48,6 +48,8 @@ class BookTrashServiceTest {
         assertThat(trashed.trashedAt()).contains(clock.instant());
         assertThat(trashed.purgeDueAt()).contains(Instant.parse("2026-12-07T12:00:00Z"));
 
+        bookTrashService.moveToTrash(id);
+        bookTrashService.restore(id);
         bookTrashService.restore(id);
         Book restored = bookRepository.get(id);
         assertThat(restored.isInTrash()).isFalse();
