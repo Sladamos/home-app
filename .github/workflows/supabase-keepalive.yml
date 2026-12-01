@@ -1,0 +1,25 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Query the cloud database
+        env:
+          SUPABASE_KEEPALIVE_URL: ${{ secrets.SUPABASE_KEEPALIVE_URL }}
+        run: |
+          if [ -z "$SUPABASE_KEEPALIVE_URL" ]; then
+            echo "SUPABASE_KEEPALIVE_URL is not set, nothing to ping."
+            exit 0
+          fi
+          psql "$SUPABASE_KEEPALIVE_URL" --no-psqlrc --quiet --tuples-only --command "SELECT 1"
