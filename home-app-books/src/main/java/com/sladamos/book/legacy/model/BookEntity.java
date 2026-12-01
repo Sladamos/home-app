@@ -1,5 +1,7 @@
 package com.sladamos.book.legacy.model;
 
+import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.reading.ReadingStatus;
 import com.sladamos.book.legacy.validators.BorrowedByRequired;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -11,6 +13,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -56,7 +60,7 @@ public class BookEntity {
     @NotBlank(message = "book.validation.title")
     private String title;
 
-    @Pattern(regexp = "(\\d{10}|\\d{13})?", message = "book.validation.isbn")
+    @Pattern(regexp = "((\\d[ -]?){9}\\d|(\\d[ -]?){12}\\d)?", message = "book.validation.isbn")
     private String isbn;
 
     @Size(max = MAX_DESCRIPTION_SIZE, message = "book.validation.description")
@@ -76,15 +80,30 @@ public class BookEntity {
     @Lob
     private byte[] coverImage;
 
+    @Column(name = "cover_id")
+    private UUID coverId;
+
     private boolean favorite;
 
     @PastOrPresent(message = "book.validation.readDate")
+    @Column(name = "read_date")
     private LocalDate readDate;
 
     @Enumerated(EnumType.STRING)
     @NotNull(message = "book.validation.status")
     @Column(nullable = false)
     private BookStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "copy_status", nullable = false)
+    private CopyStatus copyStatus = CopyStatus.ON_SHELF;
+
+    @Column(name = "copy_person")
+    private String copyPerson;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reading_status", nullable = false)
+    private ReadingStatus readingStatus = ReadingStatus.NOT_READ;
 
     @Valid
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
@@ -104,6 +123,16 @@ public class BookEntity {
     private Set<GenreEntity> genres;
 
     public BookEntity() {}
+
+    @PrePersist
+    @PreUpdate
+    private void syncCopyAndReadingState() {
+        if (status != null) {
+            copyStatus = status.copyStatus();
+            readingStatus = status.readingStatus();
+        }
+        copyPerson = copyStatus == CopyStatus.LENT_TO ? borrowedBy : null;
+    }
 
     public BookEntityBuilder toBuilder() {
         return new BookEntityBuilder()
@@ -211,6 +240,14 @@ public class BookEntity {
 
     public void setCoverImage(byte[] coverImage) {
         this.coverImage = coverImage;
+    }
+
+    public UUID getCoverId() {
+        return coverId;
+    }
+
+    public void setCoverId(UUID coverId) {
+        this.coverId = coverId;
     }
 
     public boolean isFavorite() {

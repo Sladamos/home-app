@@ -83,6 +83,8 @@ class BookEntityRepositoryPostgresTest {
                 .containsExactlyInAnyOrder(
                         "uk_author_name",
                         "uk_genre_name",
+                        "uk_author_name_key",
+                        "uk_genre_name_key",
                         "fk_book_author_book",
                         "fk_book_author_author",
                         "fk_book_genre_book",

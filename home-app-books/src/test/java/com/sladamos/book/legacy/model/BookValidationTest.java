@@ -67,6 +67,15 @@ class BookValidationTest {
     }
 
     @Test
+    void shouldAcceptIsbnWrittenWithSeparators() {
+        BookEntity book = createValidBook();
+        book.setIsbn("978-83-7578-059-8");
+
+        assertThat(validator.validate(book))
+                .noneMatch(v -> v.getPropertyPath().toString().equals("isbn"));
+    }
+
+    @Test
     void shouldReturnValidationErrorWhenDescriptionIsTooLong() {
         BookEntity book = createValidBook();
         book.setDescription("a".repeat(301));

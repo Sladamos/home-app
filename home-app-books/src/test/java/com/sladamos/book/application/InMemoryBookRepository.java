@@ -25,6 +25,11 @@ public class InMemoryBookRepository implements BookRepository {
     }
 
     @Override
+    public List<Book> all() {
+        return List.copyOf(booksById.values());
+    }
+
+    @Override
     public List<Title> titles() {
         return booksById.values().stream().map(Book::title).toList();
     }

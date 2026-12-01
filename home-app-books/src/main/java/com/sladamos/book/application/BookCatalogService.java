@@ -31,10 +31,10 @@ public class BookCatalogService {
     }
 
     public BookId add(AddBook command) {
-        Book book = new Book(bookRepository.nextId(), command.title(), command.authors(), command.copy());
+        Book book = new Book(
+                bookRepository.nextId(), command.title(), command.authors(), command.copy(), command.reading());
         command.details().applyTo(book);
-        command.readOn().ifPresent(book::finishReading);
-        command.cover().map(coverStorage::store).ifPresent(book::changeCover);
+        Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
         bookRepository.save(book);
         return book.id();
     }

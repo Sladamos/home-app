@@ -6,29 +6,41 @@ import java.util.Objects;
 
 public final class Isbn {
 
-    private static final String ISBN_10_FORMAT = "\\d{9}[\\dX]";
+    private static final String WRITTEN_FORMAT = "[\\dX]+([ -][\\dX]+)*";
 
-    private static final String ISBN_13_FORMAT = "\\d{13}";
+    private static final String SEPARATORS = "[ -]";
+
+    private static final String ISBN_10_DIGITS = "\\d{9}[\\dX]";
+
+    private static final String ISBN_13_DIGITS = "\\d{13}";
 
     private final String value;
+
+    private final String digits;
 
     public Isbn(String value) {
         if (value == null) {
             throw new InvalidValueException("book.validation.isbn");
         }
-        String candidate = value.strip().toUpperCase(Locale.ROOT);
-        if (!isValidIsbn10(candidate) && !isValidIsbn13(candidate)) {
+        String written = value.strip().toUpperCase(Locale.ROOT);
+        String candidateDigits = written.replaceAll(SEPARATORS, "");
+        if (!written.matches(WRITTEN_FORMAT) || !isValidIsbn10(candidateDigits) && !isValidIsbn13(candidateDigits)) {
             throw new InvalidValueException("book.validation.isbn");
         }
-        this.value = candidate;
+        this.value = written;
+        this.digits = candidateDigits;
     }
 
     public String value() {
         return value;
     }
 
+    public String digits() {
+        return digits;
+    }
+
     private boolean isValidIsbn10(String candidate) {
-        if (!candidate.matches(ISBN_10_FORMAT)) {
+        if (!candidate.matches(ISBN_10_DIGITS)) {
             return false;
         }
         int sum = 0;
@@ -41,7 +53,7 @@ public final class Isbn {
     }
 
     private boolean isValidIsbn13(String candidate) {
-        if (!candidate.matches(ISBN_13_FORMAT)) {
+        if (!candidate.matches(ISBN_13_DIGITS)) {
             return false;
         }
         int sum = 0;

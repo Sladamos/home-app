@@ -14,6 +14,8 @@ public interface BookRepository {
         return findById(id).orElseThrow(() -> new BookNotFoundException(id));
     }
 
+    List<Book> all();
+
     List<Title> titles();
 
     List<Book> trashed();

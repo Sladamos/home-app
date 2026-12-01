@@ -17,6 +17,15 @@ class IsbnTest {
         assertThat(new Isbn(value).value()).isEqualTo(value);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"978-83-7578-059-8", "978 83 7578 059 8", "978-0441172719", "0-8044-2957-x"})
+    void shouldKeepTheWrittenFormatAndExposeDigits(String value) {
+        Isbn isbn = new Isbn(value);
+
+        assertThat(isbn.value()).isEqualTo(value.toUpperCase());
+        assertThat(isbn.digits()).isEqualTo(value.toUpperCase().replaceAll("[ -]", ""));
+    }
+
     @Test
     void shouldStripWhitespaceAndUpperCaseCheckDigit() {
         assertThat(new Isbn(" 080442957x ").value()).isEqualTo("080442957X");
@@ -31,7 +40,11 @@ class IsbnTest {
                 "X441172717",
                 "978044117271",
                 "04411727171",
-                "978-0441172719",
+                "978--83-7578-059-8",
+                "-978-83-7578-059-8",
+                "978-83-7578-059-8-",
+                "978_83_7578_059_8",
+                "978-83-7578-059-9",
                 "978044117271X"
             })
     void shouldRejectInvalidIsbn(String value) {
@@ -47,5 +60,6 @@ class IsbnTest {
         assertThat(isbn).isEqualTo(new Isbn(" 9780441172719")).hasSameHashCodeAs(new Isbn("9780441172719"));
         assertThat(isbn).isNotEqualTo(new Isbn("0441172717")).isNotEqualTo("9780441172719");
         assertThat(isbn).hasToString("9780441172719");
+        assertThat(new Isbn("978-0441172719")).isNotEqualTo(isbn);
     }
 }

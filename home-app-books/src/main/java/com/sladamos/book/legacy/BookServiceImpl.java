@@ -1,5 +1,8 @@
 package com.sladamos.book.legacy;
 
+import com.sladamos.book.domain.cover.CoverId;
+import com.sladamos.book.domain.cover.CoverStorage;
+import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.legacy.model.AuthorEntity;
 import com.sladamos.book.legacy.model.BookEntity;
 import com.sladamos.book.legacy.model.GenreEntity;
@@ -42,19 +45,23 @@ public class BookServiceImpl implements BookService {
 
     private final StringDuplicator stringDuplicator;
 
+    private final CoverStorage coverStorage;
+
     public BookServiceImpl(
             BookEntityRepository bookEntityRepository,
             AuthorRepository authorRepository,
             GenreRepository genreRepository,
             Validator validator,
             ImageCoverResizer imageCoverResizer,
-            StringDuplicator stringDuplicator) {
+            StringDuplicator stringDuplicator,
+            CoverStorage coverStorage) {
         this.bookEntityRepository = bookEntityRepository;
         this.authorRepository = authorRepository;
         this.genreRepository = genreRepository;
         this.validator = validator;
         this.imageCoverResizer = imageCoverResizer;
         this.stringDuplicator = stringDuplicator;
+        this.coverStorage = coverStorage;
     }
 
     @Override
@@ -122,6 +129,7 @@ public class BookServiceImpl implements BookService {
         log.info("Deleting book with id: {}", id);
         BookEntity book = getBookById(id);
         bookEntityRepository.delete(book);
+        Optional.ofNullable(book.getCoverId()).map(CoverId::new).ifPresent(coverStorage::remove);
         log.info("Book successfully deleted: [id: {}]", id);
     }
 
@@ -129,7 +137,26 @@ public class BookServiceImpl implements BookService {
         validateBook(book);
         resizeBookCover(book);
         attachExistingAuthorsAndGenres(book);
-        return bookEntityRepository.saveAndFlush(book);
+        Optional<CoverId> previousCover = Optional.ofNullable(book.getId())
+                .flatMap(bookEntityRepository::findById)
+                .map(BookEntity::getCoverId)
+                .map(CoverId::new);
+        book.setCoverId(storeCoverFile(book));
+        BookEntity saved = bookEntityRepository.saveAndFlush(book);
+        previousCover.ifPresent(coverStorage::remove);
+        return saved;
+    }
+
+    private UUID storeCoverFile(BookEntity book) {
+        if (book.getCoverImage() == null || book.getCoverImage().length == 0) {
+            return null;
+        }
+        try {
+            return coverStorage.store(book.getCoverImage()).value();
+        } catch (InvalidValueException exception) {
+            log.error("Cover of book [id: {}] is not a readable image, no cover file stored", book.getId());
+            return null;
+        }
     }
 
     private void validateBook(BookEntity book) throws ValidationException {

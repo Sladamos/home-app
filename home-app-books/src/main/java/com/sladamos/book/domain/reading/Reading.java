@@ -1,7 +1,6 @@
 package com.sladamos.book.domain.reading;
 
 import com.sladamos.book.domain.exception.BookRuleViolationException;
-import com.sladamos.book.domain.exception.InvalidValueException;
 import java.util.Optional;
 
 public sealed interface Reading permits Reading.NotRead, Reading.InProgress, Reading.Finished {
@@ -47,10 +46,8 @@ public sealed interface Reading permits Reading.NotRead, Reading.InProgress, Rea
 
     record Finished(ReadDate date) implements Reading {
 
-        public Finished {
-            if (date == null) {
-                throw new InvalidValueException("book.validation.readDate");
-            }
+        public Finished() {
+            this(null);
         }
 
         @Override
@@ -60,7 +57,7 @@ public sealed interface Reading permits Reading.NotRead, Reading.InProgress, Rea
 
         @Override
         public Optional<ReadDate> finishedOn() {
-            return Optional.of(date);
+            return Optional.ofNullable(date);
         }
     }
 }
