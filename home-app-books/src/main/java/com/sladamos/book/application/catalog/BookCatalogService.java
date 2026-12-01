@@ -31,7 +31,7 @@ public class BookCatalogService {
         InitialBookState initialState =
                 new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
         Book book = new Book(id, initialState);
-        command.details().applyTo(book);
+        book.changeDetails(command.details());
         Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
         bookRepository.save(book);
         return book.id();
@@ -41,7 +41,7 @@ public class BookCatalogService {
         Book book = bookRepository.get(command.id());
         book.retitle(command.title());
         book.changeAuthors(command.authors());
-        command.details().applyTo(book);
+        book.changeDetails(command.details());
         bookRepository.save(book);
     }
 

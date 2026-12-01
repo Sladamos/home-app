@@ -11,6 +11,7 @@ import com.sladamos.book.domain.copy.CopyOnShelf;
 import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -57,13 +58,14 @@ class ZipBackupFormatTest {
                 new BookId(UUID.randomUUID()),
                 new Title("Diuna"),
                 Set.of(new AuthorName("Frank Herbert")),
-                Set.of(new Genre("Science Fiction"), new Genre("Klasyka")),
-                new Isbn("978-0-441-17271-9"),
-                new Description("Pustynna planeta"),
-                new Publisher("Rebis"),
-                new PageCount(600),
-                new Rating(5),
-                true,
+                new BookDetails(
+                        Set.of(new Genre("Science Fiction"), new Genre("Klasyka")),
+                        new Isbn("978-0-441-17271-9"),
+                        new Description("Pustynna planeta"),
+                        new Publisher("Rebis"),
+                        new PageCount(600),
+                        new Rating(5),
+                        true),
                 null,
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), clock)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), clock)),
@@ -75,13 +77,7 @@ class ZipBackupFormatTest {
                 new BookId(UUID.randomUUID()),
                 new Title("Mesjasz Diuny"),
                 Set.of(new AuthorName("Frank Herbert")),
-                Set.of(),
-                null,
-                null,
-                null,
-                null,
-                null,
-                false,
+                new BookDetails(Set.of(), null, null, null, null, null, false),
                 null,
                 new CopyOnShelf(),
                 new NotRead(),
