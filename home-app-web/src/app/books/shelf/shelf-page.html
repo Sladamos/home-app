@@ -63,7 +63,7 @@
       }
     </p>
 
-    @if (shelfService.loading()) {
+    @if (shelfService.loading() && shelfService.books().length === 0) {
       <div class="grid" aria-hidden="true">
         @for (skeleton of skeletons; track $index) {
           <div class="skeleton">
@@ -82,7 +82,11 @@
         </button>
       </div>
     } @else {
-      <div class="grid fade-in">
+      <div
+        class="grid fade-in"
+        [class.refreshing]="shelfService.loading()"
+        [attr.aria-busy]="shelfService.loading()"
+      >
         @for (book of shelfService.books(); track book.id) {
           <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
         }

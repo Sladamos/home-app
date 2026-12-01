@@ -67,7 +67,6 @@
     },
     "hero": {
       "greeting": {
-        "night": "Good night!",
         "day": "Hello!",
         "evening": "Good evening!"
       },
@@ -344,7 +343,7 @@
       "unexpected": "Something went wrong. Please try again.",
       "offline": "Cannot reach the library server."
     },
-    "starting": "Taking the books off the shelves…"
+    "starting": "Opening the library…"
   },
   "book": {
     "notFound": "This book is gone.",

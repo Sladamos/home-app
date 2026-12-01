@@ -67,7 +67,6 @@
     },
     "hero": {
       "greeting": {
-        "night": "Dobranoc!",
         "day": "Dzień dobry!",
         "evening": "Dobry wieczór!"
       },
@@ -344,7 +343,7 @@
       "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
       "offline": "Brak połączenia z serwerem biblioteki."
     },
-    "starting": "Zdejmuję książki z półek…"
+    "starting": "Wczytuję bibliotekę…"
   },
   "book": {
     "notFound": "Tej książki już nie ma.",

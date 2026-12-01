@@ -14,7 +14,7 @@ const HERO_SHELVES: readonly BookShelf[] = [
   'BORROWED_FROM',
   'WISHLIST',
 ];
-const NIGHT_ENDS = 5;
+const MORNING_STARTS = 5;
 const DAY_ENDS = 18;
 
 @Component({
@@ -85,10 +85,7 @@ export class ShelfHero {
 
   protected readonly greeting = computed(() => {
     const hour = this.clockService.now().getHours();
-    if (hour < NIGHT_ENDS) {
-      return 'night';
-    }
-    return hour < DAY_ENDS ? 'day' : 'evening';
+    return hour >= MORNING_STARTS && hour < DAY_ENDS ? 'day' : 'evening';
   });
 
   protected readonly readingTitles = computed(() =>

@@ -38,6 +38,28 @@ test.describe('adding a book', () => {
     await expect(library.card(title)).toContainText('Lista życzeń');
   });
 
+  test('adds a book that is already lent to someone', async ({ page }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Pan Tadeusz');
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill(title);
+    await dialog.getByTestId('field-authors').fill('Adam Mickiewicz');
+    await dialog.getByTestId('field-copy').selectOption('LENT_TO');
+    await dialog.getByTestId('add-book').click();
+    await expect(dialog).toContainText('Podaj, komu.');
+
+    await dialog.getByTestId('field-copy-person').fill('Kasia');
+    await dialog.getByTestId('add-book').click();
+
+    await library.search(title);
+    await expect(library.card(title)).toContainText('Pożyczona: Kasia');
+    await library.card(title).click();
+    await expect(page.getByTestId('book-dialog')).toContainText('Kasia');
+  });
+
   test('explains what is missing before sending anything', async ({ page }) => {
     const library = new LibraryPage(page);
     await library.open();

@@ -1,8 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ClockService } from '../../core/clock.service';
 import { AppIcon } from '../../shared/app-icon';
+import { CopyStatus } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
+import { hasPerson } from '../shared/book-labels';
 import { BookDraft, DraftErrors, DraftField, DraftPart, splitList } from './book-draft';
+import { DateField } from './date-field';
 
 export type BookFormMode = 'new' | 'edit';
 export type DraftTextField =
@@ -22,10 +34,16 @@ export const COVER_PALETTE: readonly string[] = [
 ];
 
 const RATINGS = [1, 2, 3, 4, 5];
+const NEW_COPY_STATUSES: readonly CopyStatus[] = [
+  'ON_SHELF',
+  'LENT_TO',
+  'BORROWED_FROM',
+  'WISHLIST',
+];
 
 @Component({
   selector: 'app-book-form',
-  imports: [AppIcon, BookCover, TranslocoDirective],
+  imports: [AppIcon, BookCover, DateField, TranslocoDirective],
   templateUrl: './book-form.html',
   styles: `
     :host {
@@ -44,7 +62,11 @@ export class BookForm {
   readonly submitted = output();
   readonly cancelled = output();
 
+  private readonly clockService = inject(ClockService);
+
   protected readonly palette = COVER_PALETTE;
+  protected readonly newCopyStatuses = NEW_COPY_STATUSES;
+  protected readonly copyWithPerson = computed(() => hasPerson(this.draft().copy.status));
   protected readonly ratings = RATINGS;
   protected readonly firstAuthor = computed(() => splitList(this.draft().authors)[0] ?? '');
   protected readonly customColor = computed(() => !COVER_PALETTE.includes(this.draft().color));
@@ -77,9 +99,22 @@ export class BookForm {
   }
 
   protected changeCopy(event: Event): void {
-    const status =
-      (event.target as HTMLSelectElement).value === 'WISHLIST' ? 'WISHLIST' : 'ON_SHELF';
-    this.draft.update((draft) => ({ ...draft, copy: { status, person: '', since: '' } }));
+    const chosen = (event.target as HTMLSelectElement).value;
+    const status = NEW_COPY_STATUSES.find((candidate) => candidate === chosen) ?? 'ON_SHELF';
+    const since = hasPerson(status) ? this.clockService.today() : '';
+    this.draft.update((draft) => ({
+      ...draft,
+      copy: { status, person: draft.copy.person, since },
+    }));
+  }
+
+  protected changeCopyPerson(event: Event): void {
+    const person = (event.target as HTMLInputElement).value;
+    this.draft.update((draft) => ({ ...draft, copy: { ...draft.copy, person } }));
+  }
+
+  protected changeCopySince(since: string): void {
+    this.draft.update((draft) => ({ ...draft, copy: { ...draft.copy, since } }));
   }
 
   protected choosePhoto(event: Event): void {

@@ -155,7 +155,7 @@
   background: var(--side-bar);
 }
 .side button[aria-pressed='true'] b {
-  background: var(--accent-strong);
+  background: #6d28d9;
   color: #fff;
 }
 .main {
@@ -177,7 +177,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(190px, 9vw, 280px), 1fr));
   gap: 34px 26px;
 }
 .card {
@@ -1249,6 +1249,7 @@
 
 /* loading */
 .splash {
+  animation: splash-appears 0.25s ease-out 0.6s both;
   flex: 1;
   display: grid;
   place-items: center;
@@ -1838,6 +1839,9 @@ a.chip {
   text-decoration: none;
 }
 .shelf-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   flex-wrap: nowrap;
 }
 .shelf-tools .search {
@@ -1864,4 +1868,25 @@ a.chip {
 }
 .cdk-overlay-pane .calendar {
   position: static;
+}
+@keyframes splash-appears {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (min-width: 2200px) {
+  .card .title {
+    font-size: 1.12rem;
+  }
+  .card .authors,
+  .card .status {
+    font-size: 0.98rem;
+  }
+}
+.grid.refreshing {
+  opacity: 0.6;
+  transition: opacity 0.15s 0.15s;
 }

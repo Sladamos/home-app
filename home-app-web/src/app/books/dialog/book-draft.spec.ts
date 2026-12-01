@@ -7,6 +7,7 @@ import {
   draftOf,
   emptyDraft,
   isbnValid,
+  newBookErrors,
   patchRequestOf,
   putRequestOf,
   splitList,
@@ -58,12 +59,12 @@ describe('book draft', () => {
     });
   });
 
-  it('starts a new book on the shelf in the default colour', () => {
-    const draft = emptyDraft();
+  it('starts a new book on the shelf in the given colour', () => {
+    const draft = emptyDraft('#1f5f4a');
 
     expect(draft.copy.status).toBe('ON_SHELF');
     expect(draft.reading.status).toBe('NOT_READ');
-    expect(draft.color).toBe('#6d28d9');
+    expect(draft.color).toBe('#1f5f4a');
     expect(draft.photo).toEqual({ kind: 'none' });
   });
 
@@ -187,7 +188,12 @@ describe('book draft', () => {
   });
 
   it('builds a PUT for a new book that is not read yet', () => {
-    const draft = { ...emptyDraft(), title: ' Dune ', authors: 'Frank Herbert', pages: '412' };
+    const draft = {
+      ...emptyDraft('#1f5f4a'),
+      title: ' Dune ',
+      authors: 'Frank Herbert',
+      pages: '412',
+    };
 
     const request = putRequestOf({ ...draft, copy: { status: 'WISHLIST', person: '', since: '' } });
 
@@ -196,5 +202,28 @@ describe('book draft', () => {
     expect(request.details?.pageCount).toBe(412);
     expect(request.copy).toEqual({ status: 'WISHLIST' });
     expect(request.reading).toEqual({ status: 'NOT_READ' });
+  });
+
+  it('sends who has a new book that was lent or borrowed', () => {
+    const draft = { ...emptyDraft('#1f5f4a'), title: 'Lalka', authors: 'Bolesław Prus' };
+
+    const request = putRequestOf({
+      ...draft,
+      copy: { status: 'BORROWED_FROM', person: ' Ola ', since: '2026-11-20' },
+    });
+
+    expect(request.copy).toEqual({ status: 'BORROWED_FROM', person: 'Ola', since: '2026-11-20' });
+  });
+
+  it('asks a new lent book for the person and the date', () => {
+    const draft = { ...emptyDraft('#1f5f4a'), title: 'Lalka', authors: 'Bolesław Prus' };
+
+    expect(newBookErrors({ ...draft, copy: { status: 'LENT_TO', person: '', since: '' } })).toEqual(
+      { copyPerson: 'books.copy.problem.person' },
+    );
+    expect(
+      newBookErrors({ ...draft, copy: { status: 'LENT_TO', person: 'Ola', since: '' } }),
+    ).toEqual({ copySince: 'books.copy.problem.date' });
+    expect(newBookErrors(draft)).toEqual({});
   });
 });

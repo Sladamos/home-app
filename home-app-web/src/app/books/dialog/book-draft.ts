@@ -41,7 +41,8 @@ export interface BookDraft {
 }
 
 export type DraftPart = keyof BookDraft;
-export type DraftField = 'title' | 'authors' | 'isbn' | 'pages' | 'description';
+export type DraftField =
+  'title' | 'authors' | 'isbn' | 'pages' | 'description' | 'copyPerson' | 'copySince';
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
 export const DRAFT_PARTS: readonly DraftPart[] = [
@@ -74,7 +75,7 @@ const DETAIL_PARTS: readonly DraftPart[] = [
 const POSITIVE_NUMBER = /^\d+$/;
 const MAX_DESCRIPTION = 300;
 
-export function emptyDraft(): BookDraft {
+export function emptyDraft(color: string): BookDraft {
   return {
     copy: { status: 'ON_SHELF', person: '', since: '' },
     reading: { status: 'NOT_READ', finishedOn: '' },
@@ -87,7 +88,7 @@ export function emptyDraft(): BookDraft {
     isbn: '',
     pages: '',
     description: '',
-    color: DEFAULT_COVER_COLOR,
+    color,
     photo: { kind: 'none' },
   };
 }
@@ -152,6 +153,17 @@ export function draftErrors(draft: BookDraft): DraftErrors {
   return errors;
 }
 
+export function newBookErrors(draft: BookDraft): DraftErrors {
+  const errors = draftErrors(draft);
+  const problem = copyProblem(draft.copy);
+  if (problem === 'books.copy.problem.date') {
+    errors.copySince = problem;
+  } else if (problem) {
+    errors.copyPerson = problem;
+  }
+  return errors;
+}
+
 export function copyProblem(copy: CopyDraft): string | null {
   if (!hasPerson(copy.status)) {
     return null;
@@ -209,7 +221,7 @@ export function putRequestOf(draft: BookDraft): PutBookRequest {
     title: draft.title.trim(),
     authors: splitList(draft.authors),
     details: detailsRequestOf(draft),
-    copy: { status: draft.copy.status },
+    copy: copyRequestOf(draft.copy),
     reading: { status: 'NOT_READ' },
   };
 }

@@ -7,8 +7,8 @@ import { BookApiService } from '../data/book-api.service';
 import { messageKeyOf } from '../data/problem-message';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
-import { BookDraft, draftErrors, emptyDraft, putRequestOf } from './book-draft';
-import { BookForm } from './book-form';
+import { BookDraft, emptyDraft, newBookErrors, putRequestOf } from './book-draft';
+import { BookForm, COVER_PALETTE } from './book-form';
 
 @Component({
   selector: 'app-new-book-dialog',
@@ -47,11 +47,13 @@ export class NewBookDialog {
   private readonly toastService = inject(ToastService);
   private readonly bookId = crypto.randomUUID();
 
-  protected readonly draft = signal<BookDraft>(emptyDraft());
+  protected readonly draft = signal<BookDraft>(
+    emptyDraft(COVER_PALETTE[Math.floor(Math.random() * COVER_PALETTE.length)]),
+  );
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
-  protected readonly errors = computed(() => draftErrors(this.draft()));
+  protected readonly errors = computed(() => newBookErrors(this.draft()));
 
   protected add(): void {
     this.submitted.set(true);

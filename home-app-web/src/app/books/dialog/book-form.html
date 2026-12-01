@@ -167,14 +167,43 @@
       <div class="f">
         <label for="book-copy">{{ t('books.form.copy') }}</label>
         <select id="book-copy" data-testid="field-copy" (change)="changeCopy($event)">
-          <option value="ON_SHELF" [selected]="draft().copy.status === 'ON_SHELF'">
-            {{ t('books.form.copyOnShelf') }}
-          </option>
-          <option value="WISHLIST" [selected]="draft().copy.status === 'WISHLIST'">
-            {{ t('books.form.copyWishlist') }}
-          </option>
+          @for (status of newCopyStatuses; track status) {
+            <option [value]="status" [selected]="draft().copy.status === status">
+              {{ t('books.copy.option.' + status) }}
+            </option>
+          }
         </select>
       </div>
+      @if (copyWithPerson()) {
+        <div class="f" [class.err]="errorOf('copyPerson')">
+          <label for="book-copy-person">{{ t('books.copy.person.' + draft().copy.status) }}</label>
+          <input
+            id="book-copy-person"
+            autocomplete="off"
+            data-testid="field-copy-person"
+            [value]="draft().copy.person"
+            [attr.placeholder]="t('books.copy.personPlaceholder')"
+            (input)="changeCopyPerson($event)"
+          />
+          @if (errorOf('copyPerson'); as error) {
+            <span class="msg">{{ t(error) }}</span>
+          }
+        </div>
+        <div class="f" [class.err]="errorOf('copySince')">
+          <span class="f-label" id="book-copy-since-label">
+            {{ t('books.copy.since.' + draft().copy.status) }}
+          </span>
+          <app-date-field
+            labelledBy="book-copy-since-label"
+            testId="field-copy-since"
+            [value]="draft().copy.since"
+            (valueChange)="changeCopySince($event)"
+          />
+          @if (errorOf('copySince'); as error) {
+            <span class="msg">{{ t(error) }}</span>
+          }
+        </div>
+      }
     }
     <div class="f full" [class.err]="errorOf('description')">
       <label for="book-description">{{ t('books.form.description') }}</label>

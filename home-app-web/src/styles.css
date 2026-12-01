@@ -43,7 +43,7 @@
   --chip: #ffffff0d;
   --shadow: 0 14px 36px #00000073;
   --cover-shadow: 0 10px 26px #0000008c;
-  --hero-bg: radial-gradient(120% 160% at 0% 0%, #8b5cf6 0%, #5b21b6 45%, #261150 100%);
+  --hero-bg: radial-gradient(120% 160% at 0% 0%, #7c3aed 0%, #5b21b6 45%, #261150 100%);
   --skeleton: #241e31;
   --skeleton-hi: #322a44;
   color-scheme: dark;
