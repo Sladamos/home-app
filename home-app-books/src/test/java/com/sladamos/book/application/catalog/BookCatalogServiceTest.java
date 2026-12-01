@@ -55,8 +55,10 @@ class BookCatalogServiceTest {
     private final BookDetails noDetails = new BookDetails(Set.of(), null, null, null, null, null, false);
 
     private BookId addDune() {
-        return bookCatalogService.add(
-                new AddBook(new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
+        BookId id = bookRepository.nextId();
+        bookCatalogService.put(
+                new PutBook(id, new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
+        return id;
     }
 
     private Book stored(BookId id) {
@@ -68,7 +70,9 @@ class BookCatalogServiceTest {
         ReadDate readOn = new ReadDate(
                 LocalDate.parse("2026-11-10"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
-        BookId id = bookCatalogService.add(new AddBook(
+        BookId id = bookRepository.nextId();
+        PutOutcome outcome = bookCatalogService.put(new PutBook(
+                id,
                 new Title("Diuna"),
                 herbert,
                 details,
@@ -76,6 +80,7 @@ class BookCatalogServiceTest {
                 new ReadingFinished(readOn),
                 new byte[] {1, 2}));
 
+        assertThat(outcome).isEqualTo(PutOutcome.CREATED);
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna"));
         assertThat(book.authors()).isEqualTo(herbert);
@@ -96,6 +101,26 @@ class BookCatalogServiceTest {
         assertThat(book.cover()).isEmpty();
         assertThat(book.isbn()).isEmpty();
         assertThat(book.isFavorite()).isFalse();
+    }
+
+    @Test
+    void shouldReplaceCatalogDataButKeepCopyAndReadingWhenPuttingExistingBook() {
+        BookId id = addDune();
+
+        PutOutcome outcome = bookCatalogService.put(new PutBook(
+                id,
+                new Title("Diuna Mesjasz"),
+                herbert,
+                details,
+                new CopyBorrowedFrom(new Person("Jan"), november25),
+                new NotRead(),
+                null));
+
+        assertThat(outcome).isEqualTo(PutOutcome.REPLACED);
+        Book book = stored(id);
+        assertThat(book.title()).isEqualTo(new Title("Diuna Mesjasz"));
+        assertThat(book.rating()).contains(new Rating(5));
+        assertThat(book.copy().status()).isEqualTo(CopyStatus.ON_SHELF);
     }
 
     @Test

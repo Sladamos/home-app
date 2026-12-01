@@ -1,15 +1,15 @@
 package com.sladamos.book.api;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
-import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -61,12 +61,14 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldAddBookWithAllDetailsAndReturnItsView() throws Exception {
-        mockMvc.perform(post("/api/books")
+    void shouldCreateBookUnderClientIdWithAllDetailsAndReturnItsView() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        mockMvc.perform(put("/api/books/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(FULL_BOOK))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", startsWith("/api/books/")))
+                .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.authors[0]").value("Frank Herbert"))
                 .andExpect(jsonPath("$.details.genres[0]").value("Science fiction"))
@@ -144,7 +146,7 @@ class BookControllerTest {
             """)
     void shouldRejectInvalidBookWithProblemNamingTheMessageKey(String json, int status, String messageKey)
             throws Exception {
-        mockMvc.perform(post("/api/books")
+        mockMvc.perform(put("/api/books/" + UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().is(status))
@@ -157,7 +159,7 @@ class BookControllerTest {
         String json = "{\"title\":\"T\",\"authors\":[\"A\"],\"copy\":{\"status\":\"LENT_TO\",\"person\":\"Ola\","
                 + "\"since\":\"" + tomorrow + "\"}}";
 
-        mockMvc.perform(post("/api/books")
+        mockMvc.perform(put("/api/books/" + UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -165,44 +167,89 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldEditTitleAuthorsAndDetails() throws Exception {
+    void shouldGiveSameResultWhenSamePutIsRepeated() throws Exception {
+        UUID id = bookApiClient.addBook(FULL_BOOK);
+
+        mockMvc.perform(put("/api/books/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(FULL_BOOK))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Diuna"))
+                .andExpect(jsonPath("$.copy.status").value("LENT_TO"));
+        mockMvc.perform(get("/api/books")).andExpect(jsonPath("$[?(@.id == '" + id + "')]", hasSize(1)));
+    }
+
+    @Test
+    void shouldReplaceCatalogDataButKeepCopyAndReadingOnPutOfExistingBook() throws Exception {
         UUID id = bookApiClient.addBook(FULL_BOOK);
 
         mockMvc.perform(put("/api/books/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Diuna. Mesjasz\",\"authors\":[\"F. Herbert\"],"
-                                + "\"details\":{\"rating\":4}}"))
-                .andExpect(status().isNoContent());
-
-        bookApiClient
-                .book(id)
+                                + "\"copy\":{\"status\":\"WISHLIST\"}}"))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna. Mesjasz"))
-                .andExpect(jsonPath("$.authors[0]").value("F. Herbert"))
+                .andExpect(jsonPath("$.details.publisher").value(nullValue()))
+                .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
+                .andExpect(jsonPath("$.reading.status").value("FINISHED"));
+    }
+
+    @Test
+    void shouldChangeOnlyFieldsPresentInMergePatch() throws Exception {
+        UUID id = bookApiClient.addBook(FULL_BOOK);
+
+        mockMvc.perform(patch("/api/books/" + id)
+                        .contentType("application/merge-patch+json")
+                        .content("{\"title\":\"Diuna. Mesjasz\",\"details\":{\"rating\":4,\"publisher\":null}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Diuna. Mesjasz"))
+                .andExpect(jsonPath("$.authors[0]").value("Frank Herbert"))
                 .andExpect(jsonPath("$.details.rating").value(4))
                 .andExpect(jsonPath("$.details.publisher").value(nullValue()))
+                .andExpect(jsonPath("$.details.isbn").value("978-83-8188-016-9"))
+                .andExpect(jsonPath("$.details.favorite").value(true))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"));
     }
 
     @Test
-    void shouldClearDetailsWhenEditSendsNone() throws Exception {
+    void shouldGiveSameResultWhenSamePatchIsRepeated() throws Exception {
+        UUID id = bookApiClient.addBook(FULL_BOOK);
+        String patch = "{\"authors\":[\"Frank Herbert\",\"Brian Herbert\"],\"details\":{\"genres\":null}}";
+
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mockMvc.perform(patch("/api/books/" + id)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(patch))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.authors", hasSize(2)))
+                    .andExpect(jsonPath("$.details.genres").isEmpty());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            delimiter = '|',
+            textBlock =
+                    """
+            ["not", "an", "object"]           | book.validation.patch
+            {"details":{"rating":"five"}}     | book.validation.patch
+            {"title":null}                    | book.validation.title
+            """)
+    void shouldRejectInvalidMergePatch(String patch, String messageKey) throws Exception {
         UUID id = bookApiClient.addBook(FULL_BOOK);
 
-        mockMvc.perform(put("/api/books/" + id)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Diuna\",\"authors\":[\"Frank Herbert\"]}"))
-                .andExpect(status().isNoContent());
-
-        bookApiClient
-                .book(id)
-                .andExpect(jsonPath("$.details.genres").isEmpty())
-                .andExpect(jsonPath("$.details.favorite").value(false));
+        mockMvc.perform(patch("/api/books/" + id)
+                        .contentType("application/merge-patch+json")
+                        .content(patch))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value(messageKey));
     }
 
     @Test
-    void shouldAnswerEditOfMissingBookWithNotFound() throws Exception {
-        mockMvc.perform(put("/api/books/" + UUID.randomUUID())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"T\",\"authors\":[\"A\"]}"))
+    void shouldAnswerPatchOfMissingBookWithNotFound() throws Exception {
+        mockMvc.perform(patch("/api/books/" + UUID.randomUUID())
+                        .contentType("application/merge-patch+json")
+                        .content("{\"title\":\"T\"}"))
                 .andExpect(status().isNotFound());
     }
 

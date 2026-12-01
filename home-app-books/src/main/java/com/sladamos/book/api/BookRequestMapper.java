@@ -1,14 +1,14 @@
 package com.sladamos.book.api;
 
-import com.sladamos.book.api.request.AddBookRequest;
 import com.sladamos.book.api.request.CopyRequest;
 import com.sladamos.book.api.request.DateRequest;
 import com.sladamos.book.api.request.DetailsRequest;
 import com.sladamos.book.api.request.EditBookRequest;
 import com.sladamos.book.api.request.PersonOnDateRequest;
+import com.sladamos.book.api.request.PutBookRequest;
 import com.sladamos.book.api.request.ReadingRequest;
-import com.sladamos.book.application.catalog.AddBook;
 import com.sladamos.book.application.catalog.EditBook;
+import com.sladamos.book.application.catalog.PutBook;
 import com.sladamos.book.application.lending.BorrowBook;
 import com.sladamos.book.application.lending.LendBook;
 import com.sladamos.book.domain.BookId;
@@ -51,13 +51,13 @@ public class BookRequestMapper {
         this.clock = clock;
     }
 
-    public AddBook addBook(AddBookRequest request) {
+    public PutBook putBook(BookId id, PutBookRequest request) {
         Title title = new Title(request.title());
         Set<AuthorName> authors = authorsOf(request.authors());
         BookDetails details = detailsOf(request.details());
         CopyState copy = copyOf(request.copy());
         ReadingState reading = readingOf(request.reading());
-        return new AddBook(title, authors, details, copy, reading, null);
+        return new PutBook(id, title, authors, details, copy, reading, null);
     }
 
     public EditBook editBook(BookId id, EditBookRequest request) {

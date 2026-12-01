@@ -26,15 +26,24 @@ public class BookCatalogService {
         this.bookDuplicationService = bookDuplicationService;
     }
 
-    public BookId add(AddBook command) {
-        BookId id = bookRepository.nextId();
+    public PutOutcome put(PutBook command) {
+        Optional<Book> existing = bookRepository.findById(command.id());
+        if (existing.isPresent()) {
+            EditBook replacement = new EditBook(command.id(), command.title(), command.authors(), command.details());
+            edit(replacement);
+            return PutOutcome.REPLACED;
+        }
+        create(command);
+        return PutOutcome.CREATED;
+    }
+
+    private void create(PutBook command) {
         InitialBookState initialState =
                 new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
-        Book book = new Book(id, initialState);
+        Book book = new Book(command.id(), initialState);
         book.changeDetails(command.details());
         Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
         bookRepository.save(book);
-        return book.id();
     }
 
     public void edit(EditBook command) {

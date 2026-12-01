@@ -25,15 +25,12 @@ public class BookApiClient {
     }
 
     public UUID addBook(String json) throws Exception {
-        String body = mockMvc.perform(post("/api/books")
+        UUID id = UUID.randomUUID();
+        mockMvc.perform(put("/api/books/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        String id = JsonPath.read(body, "$.id");
-        return UUID.fromString(id);
+                .andExpect(status().isCreated());
+        return id;
     }
 
     public UUID addBook(String title, String copyJson) throws Exception {
