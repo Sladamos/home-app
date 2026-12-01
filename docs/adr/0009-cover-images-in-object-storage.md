@@ -49,12 +49,26 @@ port `CoverStorage`: it scales every cover to a 200×300 thumbnail and an
 `covers/{id}.jpg`.
 
 - Local profile: `LocalCoverFiles` writes to `%LOCALAPPDATA%/HomeAppBooks/images`.
-- Cloud profile: `SupabaseCoverFiles` writes to the private Supabase Storage
-  bucket `books` through its REST API with the project's secret (service role)
-  key. `books.covers.storage=supabase` selects it.
+- Cloud profile: `S3CoverFiles` speaks the **S3 protocol**, the de facto
+  standard API of object storage, with the AWS SDK. The current provider is
+  the private Supabase Storage bucket `books`, reached through its
+  S3-compatible endpoint with S3 access keys. `books.covers.storage=s3`
+  selects it; `books.covers.s3.*` holds the endpoint, region, bucket and keys.
 
-Option 4 stays possible: R2, B2 and S3 would be one more `CoverFiles`
-adapter. Supabase Storage wins today because it lives in the project we
+We chose the S3 protocol over Supabase's own REST API, because:
+
+- Supabase, Cloudflare R2, Backblaze B2, AWS S3 and self-hosted servers all
+  speak it, so changing the provider (option 4) is a configuration change,
+  not new code;
+- S3 access keys reach only Storage, while the Supabase secret key needed by
+  the REST API opens the whole project, database included;
+- the adapter is tested against a real S3 server (S3Mock in Testcontainers)
+  instead of mocked HTTP answers.
+
+The cost is the AWS SDK dependency (a few MB, with the JDK HTTP client instead
+of Netty and Apache).
+
+Supabase Storage is today's provider because it lives in the project we
 already have (one account, one dashboard, one key) and its Free plan
 (1 GB of files) holds tens of thousands of covers at 15–30 KB each.
 Option 1 is what we leave behind; the `V6` migration moves existing images out.
@@ -70,8 +84,8 @@ Option 5 depends on third-party URLs that break or change.
 ### Negative / trade-offs
 - Two systems must stay consistent: a cover file can outlive its book if a
   transaction fails after the upload (orphaned files).
-- The secret key can read and write everything in the project; it must never
-  be committed or packaged into the distributed application (see stage 8.0).
+- The S3 keys can read and write every file in Storage; they must never be
+  committed or packaged into the distributed application (see stage 8.0).
 - In the cloud profile covers need network access; the app must survive the
   storage being unavailable (maintenance logs the failure instead of stopping).
 - Backups now have to copy files as well as rows (the backup archive already
@@ -81,5 +95,3 @@ Option 5 depends on third-party URLs that break or change.
 - A periodic clean-up of cover files no book refers to.
 - Serving covers to the web client through the API with HTTP caching (ETag),
   or with short-lived signed URLs from Supabase.
-- Run the application with a key limited to Storage instead of the service
-  role key once Supabase offers one for the REST API.

@@ -24,6 +24,7 @@
 		<spotless.version>2.44.4</spotless.version>
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 		<archunit.version>1.5.1</archunit.version>
+		<aws-sdk.version>2.59.14</aws-sdk.version>
 	</properties>
 
 	<dependencyManagement>
@@ -37,6 +38,13 @@
 			</dependency>
 
 
+			<dependency>
+				<groupId>software.amazon.awssdk</groupId>
+				<artifactId>bom</artifactId>
+				<version>${aws-sdk.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 			<dependency>
 				<groupId>org.springframework.modulith</groupId>
 				<artifactId>spring-modulith-bom</artifactId>

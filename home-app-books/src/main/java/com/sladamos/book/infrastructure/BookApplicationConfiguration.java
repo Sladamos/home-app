@@ -3,7 +3,7 @@ package com.sladamos.book.infrastructure;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
-import com.sladamos.book.infrastructure.cover.SupabaseStorageProperties;
+import com.sladamos.book.infrastructure.cover.S3StorageProperties;
 import java.time.Clock;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties(SupabaseStorageProperties.class)
+@EnableConfigurationProperties(S3StorageProperties.class)
 public class BookApplicationConfiguration {
 
     @Bean
