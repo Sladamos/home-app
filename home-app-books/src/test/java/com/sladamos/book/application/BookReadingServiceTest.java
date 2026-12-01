@@ -1,4 +1,4 @@
-package com.sladamos.book.application.reading;
+package com.sladamos.book.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

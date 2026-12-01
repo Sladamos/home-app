@@ -1,4 +1,4 @@
-package com.sladamos.book.application.trash;
+package com.sladamos.book.application;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;

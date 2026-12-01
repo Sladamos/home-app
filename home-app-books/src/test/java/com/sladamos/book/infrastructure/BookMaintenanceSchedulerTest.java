@@ -2,8 +2,8 @@ package com.sladamos.book.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.book.application.BookTrashService;
 import com.sladamos.book.application.backup.BookArchiveService;
-import com.sladamos.book.application.trash.BookTrashService;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;

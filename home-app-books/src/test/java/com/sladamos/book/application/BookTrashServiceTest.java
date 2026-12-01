@@ -1,4 +1,4 @@
-package com.sladamos.book.application.trash;
+package com.sladamos.book.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
