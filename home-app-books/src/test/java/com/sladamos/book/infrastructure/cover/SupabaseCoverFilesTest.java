@@ -24,7 +24,7 @@ class SupabaseCoverFilesTest {
     private static final String OBJECTS = "https://project.supabase.co/storage/v1/object/";
 
     private final SupabaseStorageProperties properties =
-            new SupabaseStorageProperties("https://project.supabase.co", "covers", "service-key");
+            new SupabaseStorageProperties("https://project.supabase.co", "books", "service-key");
 
     private final RestClient.Builder restClientBuilder = RestClient.builder();
 
@@ -35,7 +35,7 @@ class SupabaseCoverFilesTest {
 
     @Test
     void shouldUploadFileWithServiceKey() {
-        supabase.expect(requestTo(OBJECTS + "covers/a-full.jpg"))
+        supabase.expect(requestTo(OBJECTS + "books/covers/a.jpg"))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer service-key"))
                 .andExpect(header("apikey", "service-key"))
@@ -44,84 +44,84 @@ class SupabaseCoverFilesTest {
                 .andExpect(content().bytes(new byte[] {1, 2}))
                 .andRespond(withSuccess());
 
-        supabaseCoverFiles.write("a-full.jpg", new byte[] {1, 2});
+        supabaseCoverFiles.write("covers/a.jpg", new byte[] {1, 2});
 
         supabase.verify();
     }
 
     @Test
     void shouldReportFailedUpload() {
-        supabase.expect(requestTo(OBJECTS + "covers/a-full.jpg")).andRespond(withStatus(HttpStatus.FORBIDDEN));
+        supabase.expect(requestTo(OBJECTS + "books/covers/a.jpg")).andRespond(withStatus(HttpStatus.FORBIDDEN));
 
-        assertThatThrownBy(() -> supabaseCoverFiles.write("a-full.jpg", new byte[] {1}))
+        assertThatThrownBy(() -> supabaseCoverFiles.write("covers/a.jpg", new byte[] {1}))
                 .isInstanceOf(RestClientResponseException.class);
     }
 
     @Test
     void shouldDownloadExistingFile() {
-        supabase.expect(requestTo(OBJECTS + "authenticated/covers/a-full.jpg"))
+        supabase.expect(requestTo(OBJECTS + "authenticated/books/covers/a.jpg"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer service-key"))
                 .andRespond(withSuccess(new byte[] {7, 8}, MediaType.IMAGE_JPEG));
 
-        assertThat(supabaseCoverFiles.read("a-full.jpg"))
+        assertThat(supabaseCoverFiles.read("covers/a.jpg"))
                 .hasValueSatisfying(bytes -> assertThat(bytes).containsExactly(7, 8));
     }
 
     @Test
     void shouldTreatMissingFileAsEmpty() {
-        supabase.expect(requestTo(OBJECTS + "authenticated/covers/gone-full.jpg"))
+        supabase.expect(requestTo(OBJECTS + "authenticated/books/covers/gone.jpg"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
-        supabase.expect(requestTo(OBJECTS + "authenticated/covers/gone-thumbnail.jpg"))
+        supabase.expect(requestTo(OBJECTS + "authenticated/books/thumbnails/gone.jpg"))
                 .andRespond(withRawStatus(400)
                         .contentType(MediaType.APPLICATION_JSON)
                         .body("{\"statusCode\":\"404\",\"error\":\"not_found\",\"message\":\"Object not found\"}"));
 
-        assertThat(supabaseCoverFiles.read("gone-full.jpg")).isEmpty();
-        assertThat(supabaseCoverFiles.read("gone-thumbnail.jpg")).isEmpty();
+        assertThat(supabaseCoverFiles.read("covers/gone.jpg")).isEmpty();
+        assertThat(supabaseCoverFiles.read("thumbnails/gone.jpg")).isEmpty();
     }
 
     @Test
     void shouldReportFailedDownload() {
-        supabase.expect(requestTo(OBJECTS + "authenticated/covers/a-full.jpg"))
+        supabase.expect(requestTo(OBJECTS + "authenticated/books/covers/a.jpg"))
                 .andRespond(withStatus(HttpStatus.UNAUTHORIZED).body("invalid key"));
 
-        assertThatThrownBy(() -> supabaseCoverFiles.read("a-full.jpg"))
+        assertThatThrownBy(() -> supabaseCoverFiles.read("covers/a.jpg"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Supabase Storage answered 401: invalid key");
     }
 
     @Test
     void shouldDeleteFileAndIgnoreMissingOne() {
-        supabase.expect(requestTo(OBJECTS + "covers/a-full.jpg"))
+        supabase.expect(requestTo(OBJECTS + "books/covers/a.jpg"))
                 .andExpect(method(HttpMethod.DELETE))
                 .andRespond(withSuccess());
-        supabase.expect(requestTo(OBJECTS + "covers/a-full.jpg")).andRespond(withStatus(HttpStatus.NOT_FOUND));
+        supabase.expect(requestTo(OBJECTS + "books/covers/a.jpg")).andRespond(withStatus(HttpStatus.NOT_FOUND));
 
-        supabaseCoverFiles.delete("a-full.jpg");
-        supabaseCoverFiles.delete("a-full.jpg");
+        supabaseCoverFiles.delete("covers/a.jpg");
+        supabaseCoverFiles.delete("covers/a.jpg");
 
         supabase.verify();
     }
 
     @Test
     void shouldReportFailedDelete() {
-        supabase.expect(requestTo(OBJECTS + "covers/a-full.jpg"))
+        supabase.expect(requestTo(OBJECTS + "books/covers/a.jpg"))
                 .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR).body("down"));
 
-        assertThatThrownBy(() -> supabaseCoverFiles.delete("a-full.jpg"))
+        assertThatThrownBy(() -> supabaseCoverFiles.delete("covers/a.jpg"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Supabase Storage answered 500: down");
     }
 
     @Test
     void shouldRequireUrlAndServiceKey() {
-        SupabaseStorageProperties withoutUrl = new SupabaseStorageProperties(" ", "covers", "service-key");
+        SupabaseStorageProperties withoutUrl = new SupabaseStorageProperties(" ", "books", "service-key");
         SupabaseStorageProperties withoutKey =
-                new SupabaseStorageProperties("https://project.supabase.co", "covers", null);
-        SupabaseStorageProperties nothing = new SupabaseStorageProperties(null, "covers", "");
+                new SupabaseStorageProperties("https://project.supabase.co", "books", null);
+        SupabaseStorageProperties nothing = new SupabaseStorageProperties(null, "books", "");
         SupabaseStorageProperties blankKey =
-                new SupabaseStorageProperties("https://project.supabase.co", "covers", "  ");
+                new SupabaseStorageProperties("https://project.supabase.co", "books", "  ");
         RestClient.Builder builder = RestClient.builder();
 
         assertThatThrownBy(() -> new SupabaseCoverFiles(builder, withoutUrl))

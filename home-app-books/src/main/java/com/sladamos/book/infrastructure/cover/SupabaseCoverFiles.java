@@ -15,8 +15,6 @@ import org.springframework.web.client.RestClient;
 @ConditionalOnProperty(name = "books.covers.storage", havingValue = "supabase")
 public class SupabaseCoverFiles implements CoverFiles {
 
-    private static final String OBJECT_PATH = "/object/{bucket}/{name}";
-
     private final RestClient restClient;
 
     private final String bucket;
@@ -41,7 +39,8 @@ public class SupabaseCoverFiles implements CoverFiles {
     public void write(String name, byte[] content) {
         restClient
                 .post()
-                .uri(OBJECT_PATH, bucket, name)
+                .uri(uriBuilder ->
+                        uriBuilder.path("/object/" + bucket + "/" + name).build())
                 .contentType(MediaType.IMAGE_JPEG)
                 .header("x-upsert", "true")
                 .body(content)
@@ -53,20 +52,26 @@ public class SupabaseCoverFiles implements CoverFiles {
     public Optional<byte[]> read(String name) {
         return restClient
                 .get()
-                .uri("/object/authenticated/{bucket}/{name}", bucket, name)
+                .uri(uriBuilder -> uriBuilder
+                        .path("/object/authenticated/" + bucket + "/" + name)
+                        .build())
                 .exchange((request, response) -> downloaded(response));
     }
 
     @Override
     public void delete(String name) {
-        restClient.delete().uri(OBJECT_PATH, bucket, name).exchange((request, response) -> {
-            byte[] body = response.getBody().readAllBytes();
-            HttpStatusCode status = response.getStatusCode();
-            if (!status.is2xxSuccessful() && !isMissing(status, body)) {
-                throw failure(status, body);
-            }
-            return name;
-        });
+        restClient
+                .delete()
+                .uri(uriBuilder ->
+                        uriBuilder.path("/object/" + bucket + "/" + name).build())
+                .exchange((request, response) -> {
+                    byte[] body = response.getBody().readAllBytes();
+                    HttpStatusCode status = response.getStatusCode();
+                    if (!status.is2xxSuccessful() && !isMissing(status, body)) {
+                        throw failure(status, body);
+                    }
+                    return name;
+                });
     }
 
     private Optional<byte[]> downloaded(ClientHttpResponse response) throws IOException {

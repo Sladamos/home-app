@@ -3,7 +3,6 @@ package com.sladamos.book.infrastructure.cover;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.cover.CoverVariant;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,6 +10,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ScaledCoverStorage implements CoverStorage {
+
+    public static final String THUMBNAILS_FOLDER = "thumbnails";
+
+    public static final String FULL_COVERS_FOLDER = "covers";
 
     private final CoverImageProcessor coverImageProcessor;
 
@@ -52,6 +55,11 @@ public class ScaledCoverStorage implements CoverStorage {
     }
 
     private String nameOf(CoverId id, CoverVariant variant) {
-        return id.value() + "-" + variant.name().toLowerCase(Locale.ROOT) + ".jpg";
+        String folder =
+                switch (variant) {
+                    case THUMBNAIL -> THUMBNAILS_FOLDER;
+                    case FULL -> FULL_COVERS_FOLDER;
+                };
+        return folder + "/" + id.value() + ".jpg";
     }
 }

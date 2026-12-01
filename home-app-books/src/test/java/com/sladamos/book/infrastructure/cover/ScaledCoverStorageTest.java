@@ -45,8 +45,10 @@ class ScaledCoverStorageTest {
                 .isEqualTo(200);
         assertThat(widthOf(scaledCoverStorage.load(id, CoverVariant.FULL).orElseThrow()))
                 .isEqualTo(800);
-        assertThat(coverDirectory.resolve(id.value() + "-thumbnail.jpg")).exists();
-        assertThat(coverDirectory.resolve(id.value() + "-full.jpg")).exists();
+        assertThat(coverDirectory.resolve("thumbnails").resolve(id.value() + ".jpg"))
+                .exists();
+        assertThat(coverDirectory.resolve("covers").resolve(id.value() + ".jpg"))
+                .exists();
     }
 
     @Test
@@ -72,7 +74,8 @@ class ScaledCoverStorageTest {
 
         assertThat(scaledCoverStorage.load(id, CoverVariant.THUMBNAIL)).isEmpty();
         assertThat(scaledCoverStorage.load(id, CoverVariant.FULL)).isEmpty();
-        assertThat(temporaryDirectory).isEmptyDirectory();
+        assertThat(temporaryDirectory.resolve("thumbnails")).isEmptyDirectory();
+        assertThat(temporaryDirectory.resolve("covers")).isEmptyDirectory();
     }
 
     @Test

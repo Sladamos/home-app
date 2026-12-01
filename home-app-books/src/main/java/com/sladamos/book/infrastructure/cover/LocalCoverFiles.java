@@ -22,8 +22,9 @@ public class LocalCoverFiles implements CoverFiles {
     @Override
     public void write(String name, byte[] content) {
         try {
-            Files.createDirectories(coverDirectory);
-            Files.write(coverDirectory.resolve(name), content);
+            Path file = coverDirectory.resolve(name);
+            Files.createDirectories(file.getParent());
+            Files.write(file, content);
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
