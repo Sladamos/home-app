@@ -19,9 +19,12 @@ import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,7 +37,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/books")
+@RequestMapping(path = "/api/books", produces = MediaType.APPLICATION_JSON_VALUE)
+@Tag(name = "Books")
 public class BookController {
 
     private final BookCatalogService bookCatalogService;
@@ -76,7 +80,9 @@ public class BookController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BookView> put(@PathVariable UUID id, @RequestBody PutBookRequest request) {
+    @ApiResponse(responseCode = "201", description = "Book created")
+    @ApiResponse(responseCode = "200", description = "Title, authors and details replaced")
+    public ResponseEntity<BookView> putBook(@PathVariable UUID id, @RequestBody PutBookRequest request) {
         BookId bookId = new BookId(id);
         PutBookCommand command = bookRequestMapper.putBookCommand(bookId, request);
         PutOutcome outcome = bookCatalogService.put(command);
@@ -84,7 +90,7 @@ public class BookController {
     }
 
     @PatchMapping("/{id}")
-    public BookView patch(@PathVariable UUID id, @RequestBody PatchBookRequest request) {
+    public BookView patchBook(@PathVariable UUID id, @RequestBody PatchBookRequest request) {
         BookId bookId = new BookId(id);
         PatchBookCommand command = bookRequestMapper.patchBookCommand(bookId, request);
         bookCatalogService.patch(command);
@@ -92,7 +98,9 @@ public class BookController {
     }
 
     @PutMapping("/{id}/duplicate-of/{sourceId}")
-    public ResponseEntity<BookView> duplicate(@PathVariable UUID id, @PathVariable UUID sourceId) {
+    @ApiResponse(responseCode = "201", description = "Duplicate created")
+    @ApiResponse(responseCode = "200", description = "Duplicate already existed")
+    public ResponseEntity<BookView> duplicateBook(@PathVariable UUID id, @PathVariable UUID sourceId) {
         BookId duplicateId = new BookId(id);
         BookId bookSourceId = new BookId(sourceId);
         DuplicateBookCommand command = new DuplicateBookCommand(bookSourceId, duplicateId);

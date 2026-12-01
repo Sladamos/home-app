@@ -3,14 +3,19 @@ package com.sladamos.book.api;
 import com.sladamos.book.application.BookTrashService;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.TrashedBook;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping(path = "/api/trash", produces = MediaType.APPLICATION_JSON_VALUE)
+@Tag(name = "Trash")
 public class TrashController {
 
     private final BookTrashService bookTrashService;
@@ -22,12 +27,12 @@ public class TrashController {
         this.bookQueries = bookQueries;
     }
 
-    @GetMapping("/api/trash")
+    @GetMapping
     public List<TrashedBook> trash() {
         return bookQueries.trash();
     }
 
-    @DeleteMapping("/api/trash")
+    @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void emptyTrash() {
         bookTrashService.emptyTrash();

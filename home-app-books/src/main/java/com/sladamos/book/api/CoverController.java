@@ -3,6 +3,7 @@ package com.sladamos.book.api;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.cover.CoverVariant;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 
 @RestController
+@Tag(name = "Covers")
 @RequestMapping("/api/covers/{id}")
 public class CoverController {
 
@@ -27,13 +29,13 @@ public class CoverController {
         this.coverStorage = coverStorage;
     }
 
-    @GetMapping("/thumbnail")
-    public ResponseEntity<byte[]> thumbnail(@PathVariable UUID id, WebRequest request) {
+    @GetMapping(path = "/thumbnail", produces = MediaType.IMAGE_JPEG_VALUE)
+    public ResponseEntity<byte[]> coverThumbnail(@PathVariable UUID id, WebRequest request) {
         return cover(id, CoverVariant.THUMBNAIL, request);
     }
 
-    @GetMapping("/full")
-    public ResponseEntity<byte[]> full(@PathVariable UUID id, WebRequest request) {
+    @GetMapping(path = "/full", produces = MediaType.IMAGE_JPEG_VALUE)
+    public ResponseEntity<byte[]> fullCover(@PathVariable UUID id, WebRequest request) {
         return cover(id, CoverVariant.FULL, request);
     }
 
