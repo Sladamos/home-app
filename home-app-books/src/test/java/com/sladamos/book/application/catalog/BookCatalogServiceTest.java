@@ -14,6 +14,7 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;

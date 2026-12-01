@@ -65,8 +65,9 @@ class CoverFilesMigrationTest {
 
     @Test
     void shouldMoveReadableCoversToFilesAndKeepTheRestUntouched() throws Exception {
-        LocalCoverStorage localCoverStorage = new LocalCoverStorage(coverDirectory, new CoverImageProcessor());
-        CoverFilesMigration coverFilesMigration = new CoverFilesMigration(localCoverStorage);
+        LocalCoverFiles localCoverFiles = new LocalCoverFiles(coverDirectory);
+        ScaledCoverStorage scaledCoverStorage = new ScaledCoverStorage(new CoverImageProcessor(), localCoverFiles);
+        CoverFilesMigration coverFilesMigration = new CoverFilesMigration(scaledCoverStorage);
         flyway("5", coverFilesMigration).migrate();
         UUID withCover = UUID.randomUUID();
         UUID withBrokenCover = UUID.randomUUID();
@@ -78,8 +79,8 @@ class CoverFilesMigrationTest {
         flyway("latest", coverFilesMigration).migrate();
 
         CoverId movedCover = new CoverId(coverIdOf(withCover));
-        assertThat(localCoverStorage.load(movedCover, CoverVariant.THUMBNAIL)).isPresent();
-        assertThat(localCoverStorage.load(movedCover, CoverVariant.FULL)).isPresent();
+        assertThat(scaledCoverStorage.load(movedCover, CoverVariant.THUMBNAIL)).isPresent();
+        assertThat(scaledCoverStorage.load(movedCover, CoverVariant.FULL)).isPresent();
         assertThat(coverIdOf(withBrokenCover)).isNull();
         assertThat(coverIdOf(withoutCover)).isNull();
         assertThat(coverFilesMigration.getDescription()).isEqualTo("move covers to files");

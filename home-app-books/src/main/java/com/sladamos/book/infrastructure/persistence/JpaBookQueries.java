@@ -3,6 +3,11 @@ package com.sladamos.book.infrastructure.persistence;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
+import com.sladamos.book.application.query.CopyView;
+import com.sladamos.book.application.query.DetailsView;
+import com.sladamos.book.application.query.ReadingView;
+import com.sladamos.book.application.query.RecordTimes;
+import com.sladamos.book.application.query.TrashView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
@@ -43,53 +48,67 @@ public class JpaBookQueries implements BookQueries {
     @Override
     public List<TrashedBook> trash() {
         return bookJpaEntityRepository.findAllByTrashedAtIsNotNull().stream()
-                .map(book -> new TrashedBook(
-                        book.getId(),
-                        book.getTitle(),
-                        authorsOf(book),
-                        book.getTrashedAt(),
-                        purgeDueAt(book.getTrashedAt())))
+                .map(this::toTrashedBook)
                 .toList();
     }
 
+    private TrashedBook toTrashedBook(BookJpaEntity book) {
+        List<String> authors = authorsOf(book);
+        TrashView trash = trashOf(book);
+        return new TrashedBook(book.getId(), book.getTitle(), authors, trash);
+    }
+
     private BookSummary toSummary(BookJpaEntity book) {
+        List<String> authors = authorsOf(book);
+        DetailsView details = detailsOf(book);
+        CopyView copy = copyOf(book);
+        ReadingView reading = readingOf(book);
+        RecordTimes times = timesOf(book);
         return new BookSummary(
-                book.getId(),
-                book.getTitle(),
-                authorsOf(book),
-                sortedNames(book.getGenres(), GenreJpaEntity::getName),
-                book.getCopyStatus(),
-                book.getReadingStatus(),
-                book.getPageCount(),
-                book.getRating(),
-                book.isFavorite(),
-                book.getCoverId(),
-                instantOf(book.getCreatedAt()),
-                instantOf(book.getModifiedAt()));
+                book.getId(), book.getTitle(), authors, details, copy, reading, book.getCoverId(), times);
     }
 
     private BookView toView(BookJpaEntity book) {
+        List<String> authors = authorsOf(book);
+        DetailsView details = detailsOf(book);
+        CopyView copy = copyOf(book);
+        ReadingView reading = readingOf(book);
+        TrashView trash = trashOf(book);
+        RecordTimes times = timesOf(book);
         return new BookView(
-                book.getId(),
-                book.getTitle(),
-                authorsOf(book),
-                sortedNames(book.getGenres(), GenreJpaEntity::getName),
+                book.getId(), book.getTitle(), authors, details, copy, reading, book.getCoverId(), trash, times);
+    }
+
+    private DetailsView detailsOf(BookJpaEntity book) {
+        List<String> genres = sortedNames(book.getGenres(), GenreJpaEntity::getName);
+        return new DetailsView(
+                genres,
                 book.getIsbn(),
                 book.getDescription(),
                 book.getPublisher(),
                 book.getPageCount(),
                 book.getRating(),
-                book.isFavorite(),
-                book.getCopyStatus(),
-                book.getCopyPerson(),
-                book.getCopySince(),
-                book.getReadingStatus(),
-                book.getReadOn(),
-                book.getCoverId(),
-                book.getTrashedAt(),
-                purgeDueAt(book.getTrashedAt()),
-                instantOf(book.getCreatedAt()),
-                instantOf(book.getModifiedAt()));
+                book.isFavorite());
+    }
+
+    private CopyView copyOf(BookJpaEntity book) {
+        return new CopyView(book.getCopyStatus(), book.getCopyPerson(), book.getCopySince());
+    }
+
+    private ReadingView readingOf(BookJpaEntity book) {
+        return new ReadingView(book.getReadingStatus(), book.getReadOn());
+    }
+
+    private TrashView trashOf(BookJpaEntity book) {
+        return Optional.ofNullable(book.getTrashedAt())
+                .map(trashedAt -> new TrashView(trashedAt, trashedAt.plus(Book.TRASH_RETENTION)))
+                .orElse(null);
+    }
+
+    private RecordTimes timesOf(BookJpaEntity book) {
+        Instant createdAt = instantOf(book.getCreatedAt());
+        Instant modifiedAt = instantOf(book.getModifiedAt());
+        return new RecordTimes(createdAt, modifiedAt);
     }
 
     private List<String> authorsOf(BookJpaEntity book) {
@@ -98,12 +117,6 @@ public class JpaBookQueries implements BookQueries {
 
     private <T> List<String> sortedNames(Collection<T> items, Function<T, String> name) {
         return items.stream().map(name).sorted(String.CASE_INSENSITIVE_ORDER).toList();
-    }
-
-    private Instant purgeDueAt(Instant trashedAt) {
-        return Optional.ofNullable(trashedAt)
-                .map(trashed -> trashed.plus(Book.TRASH_RETENTION))
-                .orElse(null);
     }
 
     private Instant instantOf(LocalDateTime dateTime) {

@@ -4,6 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
+import com.sladamos.book.application.query.CopyView;
+import com.sladamos.book.application.query.DetailsView;
+import com.sladamos.book.application.query.ReadingView;
+import com.sladamos.book.application.query.RecordTimes;
+import com.sladamos.book.application.query.TrashView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
@@ -102,15 +107,11 @@ class JpaBookQueriesTest {
                         omens.id().value(),
                         "Dobry omen",
                         List.of("Neil Gaiman", "Terry Pratchett"),
-                        List.of("Fantasy", "Humor"),
-                        CopyStatus.LENT_TO,
-                        ReadingStatus.NOT_READ,
-                        null,
-                        5,
-                        true,
+                        new DetailsView(List.of("Fantasy", "Humor"), null, null, null, null, 5, true),
+                        new CopyView(CopyStatus.LENT_TO, "Jan", november25.value()),
+                        new ReadingView(ReadingStatus.NOT_READ, null),
                         omens.cover().orElseThrow().value(),
-                        NOVEMBER_30.instant(),
-                        NOVEMBER_30.instant()));
+                        new RecordTimes(NOVEMBER_30.instant(), NOVEMBER_30.instant())));
     }
 
     @Test
@@ -125,12 +126,10 @@ class JpaBookQueriesTest {
 
         assertThat(view.title()).isEqualTo("Dobry omen");
         assertThat(view.authors()).containsExactly("Neil Gaiman", "Terry Pratchett");
-        assertThat(view.readingStatus()).isEqualTo(ReadingStatus.FINISHED);
-        assertThat(view.readOn()).isEqualTo(LocalDate.parse("2026-11-10"));
-        assertThat(view.copyStatus()).isEqualTo(CopyStatus.ON_SHELF);
-        assertThat(view.trashedAt()).isEqualTo(NOVEMBER_30.instant());
-        assertThat(view.purgeDueAt()).isEqualTo(Instant.parse("2026-12-07T12:00:00Z"));
-        assertThat(view.createdAt()).isEqualTo(NOVEMBER_30.instant());
+        assertThat(view.reading()).isEqualTo(new ReadingView(ReadingStatus.FINISHED, LocalDate.parse("2026-11-10")));
+        assertThat(view.copy()).isEqualTo(new CopyView(CopyStatus.ON_SHELF, null, null));
+        assertThat(view.trash()).isEqualTo(new TrashView(NOVEMBER_30.instant(), Instant.parse("2026-12-07T12:00:00Z")));
+        assertThat(view.times().createdAt()).isEqualTo(NOVEMBER_30.instant());
         assertThat(jpaBookQueries.book(new BookId(UUID.randomUUID()))).isEmpty();
     }
 
@@ -146,7 +145,6 @@ class JpaBookQueriesTest {
                         trashed.id().value(),
                         "Kolor magii",
                         List.of("Neil Gaiman", "Terry Pratchett"),
-                        Instant.parse("2026-11-28T09:00:00Z"),
-                        Instant.parse("2026-12-05T09:00:00Z")));
+                        new TrashView(Instant.parse("2026-11-28T09:00:00Z"), Instant.parse("2026-12-05T09:00:00Z"))));
     }
 }

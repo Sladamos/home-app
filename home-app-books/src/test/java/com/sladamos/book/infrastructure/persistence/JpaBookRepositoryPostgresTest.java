@@ -9,6 +9,7 @@ import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -76,13 +77,14 @@ class JpaBookRepositoryPostgresTest {
                 jpaBookRepository.nextId(),
                 new Title("Diuna"),
                 Set.of(new AuthorName("Frank Herbert")),
-                Set.of(new Genre("Science Fiction")),
-                new Isbn("9780441172719"),
-                new Description("Pustynna planeta"),
-                new Publisher("Rebis"),
-                new PageCount(600),
-                new Rating(5),
-                true,
+                new BookDetails(
+                        Set.of(new Genre("Science Fiction")),
+                        new Isbn("9780441172719"),
+                        new Description("Pustynna planeta"),
+                        new Publisher("Rebis"),
+                        new PageCount(600),
+                        new Rating(5),
+                        true),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),

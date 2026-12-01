@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookView;
+import com.sladamos.book.application.query.CopyView;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.legacy.model.AuthorEntity;
@@ -486,18 +487,15 @@ class BookIntegrationTest {
         putBook(id, book).andExpect(status().isOk());
 
         BookView lent = bookQueries.book(new BookId(id)).orElseThrow();
-        assertThat(lent.copyStatus()).isEqualTo(CopyStatus.LENT_TO);
-        assertThat(lent.copyPerson()).isEqualTo("Adam");
-        assertThat(lent.copySince()).isEqualTo(LocalDate.of(2026, 1, 15));
+        assertThat(lent.copy()).isEqualTo(new CopyView(CopyStatus.LENT_TO, "Adam", LocalDate.of(2026, 1, 15)));
 
         book.put("status", "ON_SHELF");
         book.remove("borrowedBy");
         putBook(id, book).andExpect(status().isOk());
 
         BookView onShelf = bookQueries.book(new BookId(id)).orElseThrow();
-        assertThat(onShelf.copyStatus()).isEqualTo(CopyStatus.ON_SHELF);
-        assertThat(onShelf.copyPerson()).isNull();
-        assertThat(onShelf.copySince()).isNull();
+        assertThat(onShelf.copy()).isEqualTo(new CopyView(CopyStatus.ON_SHELF, null, null));
+        assertThat(onShelf.trash()).isNull();
     }
 
     @Test
@@ -509,7 +507,8 @@ class BookIntegrationTest {
 
         putBook(id, book).andExpect(status().isOk());
 
-        assertThat(bookQueries.book(new BookId(id)).orElseThrow().copySince()).isEqualTo(LocalDate.now());
+        BookView borrowed = bookQueries.book(new BookId(id)).orElseThrow();
+        assertThat(borrowed.copy().since()).isEqualTo(LocalDate.now());
     }
 
     private Map<String, Object> minimalBook(String title) {

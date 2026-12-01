@@ -5,6 +5,7 @@ import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -58,13 +59,7 @@ public final class Book {
         this(
                 snapshot.id(),
                 new InitialBookState(snapshot.title(), snapshot.authors(), snapshot.copy(), snapshot.reading()));
-        changeGenres(snapshot.genres());
-        this.isbn = snapshot.isbn();
-        this.description = snapshot.description();
-        this.publisher = snapshot.publisher();
-        this.pageCount = snapshot.pageCount();
-        this.rating = snapshot.rating();
-        this.favorite = snapshot.favorite();
+        changeDetails(snapshot.details());
         this.cover = snapshot.cover();
         this.trashedAt = snapshot.trashedAt();
     }
@@ -88,6 +83,20 @@ public final class Book {
             throw new BookRuleViolationException("book.authors.required");
         }
         this.authors = Set.copyOf(newAuthors);
+    }
+
+    public void changeDetails(BookDetails details) {
+        changeGenres(details.genres());
+        changeIsbn(details.isbn());
+        describe(details.description());
+        changePublisher(details.publisher());
+        changePageCount(details.pageCount());
+        rate(details.rating());
+        if (details.favorite()) {
+            markFavorite();
+        } else {
+            unmarkFavorite();
+        }
     }
 
     public void changeGenres(Set<Genre> newGenres) {
@@ -228,21 +237,8 @@ public final class Book {
     }
 
     public BookSnapshot snapshot() {
-        return new BookSnapshot(
-                id,
-                title,
-                authors,
-                genres,
-                isbn,
-                description,
-                publisher,
-                pageCount,
-                rating,
-                favorite,
-                cover,
-                copy,
-                reading,
-                trashedAt);
+        BookDetails details = new BookDetails(genres, isbn, description, publisher, pageCount, rating, favorite);
+        return new BookSnapshot(id, title, authors, details, cover, copy, reading, trashedAt);
     }
 
     public BookId id() {

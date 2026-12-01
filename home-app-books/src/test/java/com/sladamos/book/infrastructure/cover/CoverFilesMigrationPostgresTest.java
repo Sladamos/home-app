@@ -45,8 +45,9 @@ class CoverFilesMigrationPostgresTest {
 
     @Test
     void shouldMoveLargeObjectCoversToFilesOnPostgres() throws Exception {
-        LocalCoverStorage localCoverStorage = new LocalCoverStorage(coverDirectory, new CoverImageProcessor());
-        CoverFilesMigration coverFilesMigration = new CoverFilesMigration(localCoverStorage);
+        LocalCoverFiles localCoverFiles = new LocalCoverFiles(coverDirectory);
+        ScaledCoverStorage scaledCoverStorage = new ScaledCoverStorage(new CoverImageProcessor(), localCoverFiles);
+        CoverFilesMigration coverFilesMigration = new CoverFilesMigration(scaledCoverStorage);
         flyway("5", coverFilesMigration).migrate();
         ByteArrayOutputStream png = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(120, 180, BufferedImage.TYPE_INT_RGB), "png", png);
@@ -67,7 +68,7 @@ class CoverFilesMigrationPostgresTest {
             try (ResultSet row = select.executeQuery()) {
                 row.next();
                 CoverId coverId = new CoverId(row.getObject(1, UUID.class));
-                assertThat(localCoverStorage.load(coverId, CoverVariant.FULL)).isPresent();
+                assertThat(scaledCoverStorage.load(coverId, CoverVariant.FULL)).isPresent();
             }
         }
     }
