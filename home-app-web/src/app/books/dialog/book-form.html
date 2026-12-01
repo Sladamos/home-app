@@ -1,0 +1,220 @@
+<ng-container *transloco="let t">
+  <div class="d-head">
+    <h2 id="book-dialog-title">
+      {{ mode() === 'edit' ? t('books.form.editTitle') : t('books.form.newTitle') }}
+    </h2>
+    @if (mode() === 'edit') {
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="t('books.form.backToBook')"
+        [attr.title]="t('books.form.backToBook')"
+        (click)="cancelled.emit()"
+      >
+        <app-icon name="back" />
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="t('app.close')"
+        [attr.title]="t('app.close')"
+        (click)="cancelled.emit()"
+      >
+        <app-icon name="close" />
+      </button>
+    }
+  </div>
+
+  <form class="form" novalidate data-testid="book-form" (submit)="submit($event)">
+    <div class="f full" [class.err]="errorOf('title')">
+      <label for="book-title">{{ t('books.form.title') }}</label>
+      <input
+        id="book-title"
+        cdkFocusInitial
+        data-testid="field-title"
+        [value]="draft().title"
+        (input)="changeText('title', $event)"
+      />
+      @if (errorOf('title'); as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
+    <div class="f full" [class.err]="errorOf('authors')">
+      <label for="book-authors">{{ t('books.form.authors') }}</label>
+      <input
+        id="book-authors"
+        data-testid="field-authors"
+        [value]="draft().authors"
+        (input)="changeText('authors', $event)"
+      />
+      @if (errorOf('authors'); as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
+
+    <div class="f cover-field">
+      <span class="f-label">{{ t('books.form.cover') }}</span>
+      <div class="cover-pick">
+        <app-book-cover
+          [title]="draft().title || t('books.form.coverTitle')"
+          [author]="firstAuthor() || t('books.form.coverAuthor')"
+          [color]="draft().color"
+          [photoUrl]="photoUrl()"
+        />
+        <div class="pick-col">
+          <div class="swatches" role="group" [attr.aria-label]="t('books.form.coverColor')">
+            @for (color of palette; track color; let index = $index) {
+              <button
+                type="button"
+                class="swatch"
+                [style.--c]="color"
+                [attr.aria-pressed]="draft().color === color"
+                [attr.aria-label]="t('books.form.palette.' + index)"
+                [attr.title]="t('books.form.palette.' + index)"
+                (click)="changeColor(color)"
+              ></button>
+            }
+          </div>
+          <label class="custom-color">
+            <input type="color" [value]="draft().color" (input)="changeColorFrom($event)" />
+            {{ customColor() ? t('books.form.customColorChosen') : t('books.form.customColor') }}
+          </label>
+          <div class="row photo-row">
+            <label class="btn photo-btn" for="book-photo">
+              <app-icon name="image" />
+              {{ photoUrl() ? t('books.form.changePhoto') : t('books.form.uploadPhoto') }}
+            </label>
+            <input
+              id="book-photo"
+              type="file"
+              accept="image/*"
+              hidden
+              data-testid="field-photo"
+              (change)="choosePhoto($event)"
+            />
+            @if (photoUrl()) {
+              <button type="button" class="btn text" (click)="removePhoto()">
+                {{ t('books.form.removePhoto') }}
+              </button>
+            }
+          </div>
+          <p class="hint">
+            {{ photoUrl() ? t('books.form.photoHint') : t('books.form.colorHint') }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="f">
+      <label for="book-genres">{{ t('books.form.genres') }}</label>
+      <input id="book-genres" [value]="draft().genres" (input)="changeText('genres', $event)" />
+    </div>
+    <div class="f">
+      <label for="book-publisher">{{ t('books.field.publisher') }}</label>
+      <input
+        id="book-publisher"
+        [value]="draft().publisher"
+        (input)="changeText('publisher', $event)"
+      />
+    </div>
+    <div class="f" [class.err]="errorOf('isbn')">
+      <label for="book-isbn">{{ t('books.field.isbn') }}</label>
+      <input
+        id="book-isbn"
+        inputmode="numeric"
+        data-testid="field-isbn"
+        [attr.placeholder]="t('books.form.isbnPlaceholder')"
+        [value]="draft().isbn"
+        (input)="changeText('isbn', $event)"
+      />
+      @if (errorOf('isbn'); as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
+    <div class="f" [class.err]="errorOf('pages')">
+      <label for="book-pages">{{ t('books.form.pages') }}</label>
+      <input
+        id="book-pages"
+        inputmode="numeric"
+        data-testid="field-pages"
+        [value]="draft().pages"
+        (input)="changeText('pages', $event)"
+      />
+      @if (errorOf('pages'); as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
+    <div class="f">
+      <label for="book-rating">{{ t('books.field.rating') }}</label>
+      <select id="book-rating" data-testid="field-rating" (change)="changeRating($event)">
+        <option value="" [selected]="!draft().rating">{{ t('books.rating.none') }}</option>
+        @for (rating of ratings; track rating) {
+          <option [value]="rating" [selected]="draft().rating === rating">
+            {{ t('books.rating.of', { rating }) }}
+          </option>
+        }
+      </select>
+    </div>
+    @if (mode() === 'edit') {
+      <div class="f check-field">
+        <label class="check">
+          <input type="checkbox" [checked]="draft().favorite" (change)="changeFavorite($event)" />
+          {{ t('books.details.favorite') }}
+        </label>
+      </div>
+    } @else {
+      <div class="f">
+        <label for="book-copy">{{ t('books.form.copy') }}</label>
+        <select id="book-copy" data-testid="field-copy" (change)="changeCopy($event)">
+          <option value="ON_SHELF" [selected]="draft().copy.status === 'ON_SHELF'">
+            {{ t('books.form.copyOnShelf') }}
+          </option>
+          <option value="WISHLIST" [selected]="draft().copy.status === 'WISHLIST'">
+            {{ t('books.form.copyWishlist') }}
+          </option>
+        </select>
+      </div>
+    }
+    <div class="f full" [class.err]="errorOf('description')">
+      <label for="book-description">{{ t('books.form.description') }}</label>
+      <textarea
+        id="book-description"
+        [value]="draft().description"
+        (input)="changeText('description', $event)"
+      ></textarea>
+      @if (errorOf('description'); as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
+
+    @if (mode() === 'edit') {
+      <div class="d-footer full" [class.dirty]="changed().length">
+        <span class="note">
+          @if (changed().length) {
+            {{ t('books.footer.unsaved') }}
+            @for (part of changed(); track part; let lastPart = $last) {
+              {{ t('books.change.' + part) }}{{ lastPart ? '' : ',' }}
+            }
+            {{ t('books.form.saveInDetails') }}
+          } @else {
+            {{ t('books.form.noChanges') }}
+          }
+        </span>
+        <button type="submit" class="btn primary" data-testid="back-to-book">
+          <app-icon name="back" />{{ t('books.form.backToBook') }}
+        </button>
+      </div>
+    } @else {
+      <div class="d-actions full">
+        @if (problem(); as error) {
+          <span class="note save-err form-problem" role="alert">{{ t(error) }}</span>
+        }
+        <button type="button" class="btn" (click)="cancelled.emit()">{{ t('app.cancel') }}</button>
+        <button type="submit" class="btn primary" data-testid="add-book" [disabled]="saving()">
+          {{ t('books.form.add') }}
+        </button>
+      </div>
+    }
+  </form>
+</ng-container>

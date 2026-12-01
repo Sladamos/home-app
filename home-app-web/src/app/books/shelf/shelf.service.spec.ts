@@ -1,0 +1,113 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { BookShelfPage, BookSummary } from '../data/book-models';
+import { ShelfService } from './shelf.service';
+
+function booksNamed(...titles: string[]): BookSummary[] {
+  return titles.map((title) => ({ id: title, title }));
+}
+
+function page(books: BookSummary[], pageNumber: number, totalPages: number): BookShelfPage {
+  return { books, page: pageNumber, size: 12, totalBooks: 14, totalPages };
+}
+
+describe('ShelfService', () => {
+  let shelfService: ShelfService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    shelfService = TestBed.inject(ShelfService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  function answerShelves(): void {
+    http.expectOne('/api/books/shelves').flush({
+      shelves: [
+        { shelf: 'ALL', books: 14 },
+        { shelf: 'WISHLIST', books: 2 },
+      ],
+      currentlyReading: booksNamed('Solaris'),
+      trashedBooks: 3,
+    });
+  }
+
+  it('loads the first page and the shelf counts', () => {
+    shelfService.refresh();
+    answerShelves();
+    const request = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(request.request.params.toString()).toBe('shelf=ALL&search=&sort=TITLE&page=0&size=12');
+    request.flush(page(booksNamed('A', 'B'), 0, 2));
+
+    expect(shelfService.books().map((book) => book.title)).toEqual(['A', 'B']);
+    expect(shelfService.loading()).toBe(false);
+    expect(shelfService.hasMore()).toBe(true);
+    expect(shelfService.countOf('WISHLIST')).toBe(2);
+    expect(shelfService.countOf('FAVORITE')).toBe(0);
+    expect(shelfService.trashedBooks()).toBe(3);
+    expect(shelfService.currentlyReading().map((book) => book.title)).toEqual(['Solaris']);
+  });
+
+  it('appends the next page', () => {
+    shelfService.refresh();
+    answerShelves();
+    http
+      .expectOne((candidate) => candidate.url === '/api/books')
+      .flush(page(booksNamed('A'), 0, 2));
+
+    shelfService.loadMore();
+    const next = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(next.request.params.get('page')).toBe('1');
+    next.flush(page(booksNamed('B'), 1, 2));
+
+    expect(shelfService.books().map((book) => book.title)).toEqual(['A', 'B']);
+    expect(shelfService.hasMore()).toBe(false);
+    shelfService.loadMore();
+  });
+
+  it('starts again from the first page when the shelf, search or sort changes', () => {
+    shelfService.choose('WISHLIST');
+    http
+      .expectOne((candidate) => candidate.url === '/api/books')
+      .flush(page(booksNamed('A'), 0, 1));
+
+    shelfService.changeSearch('lem');
+    shelfService.changeSort('RATING');
+
+    const requests = http.match((candidate) => candidate.url === '/api/books');
+    expect(requests[0].cancelled).toBe(true);
+    expect(requests[1].request.params.toString()).toBe(
+      'shelf=WISHLIST&search=lem&sort=RATING&page=0&size=12',
+    );
+    requests[1].flush(page(booksNamed('Z'), 0, 1));
+    expect(shelfService.books().map((book) => book.title)).toEqual(['Z']);
+  });
+
+  it('shows everything after a search that found nothing', () => {
+    shelfService.choose('FAVORITE');
+    shelfService.changeSearch('nic');
+    http.match((candidate) => candidate.url === '/api/books');
+
+    shelfService.showEverything();
+
+    const request = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(request.request.params.get('shelf')).toBe('ALL');
+    expect(request.request.params.get('search')).toBe('');
+    request.flush(page([], 0, 0));
+  });
+
+  it('remembers the problem when the shelf cannot be read', () => {
+    shelfService.choose('ALL');
+    http
+      .expectOne((candidate) => candidate.url === '/api/books')
+      .flush({ messageKey: 'book.validation.query' }, { status: 400, statusText: 'Bad Request' });
+
+    expect(shelfService.problem()).toBe('book.validation.query');
+    expect(shelfService.loading()).toBe(false);
+  });
+});

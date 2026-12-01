@@ -19,6 +19,9 @@
     </span>
   </a>
   <span class="spacer"></span>
+  @if (headerToolsService.tools(); as tools) {
+    <ng-container [ngTemplateOutlet]="tools" />
+  }
   <div class="tools">
     <div class="language" role="group" [attr.aria-label]="t('language.label')">
       @for (language of languages; track language) {

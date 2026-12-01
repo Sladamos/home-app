@@ -1,0 +1,90 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { EventType, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs/operators';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AppIcon } from '../shared/app-icon';
+import { BookBackupService } from './backup/book-backup.service';
+import { BookShelf, COPY_SHELVES, READING_SHELVES } from './data/book-models';
+import { BookDialog } from './dialog/book-dialog';
+import { BookDialogService } from './dialog/book-dialog.service';
+import { NewBookDialog } from './dialog/new-book-dialog';
+import { ShelfService } from './shelf/shelf.service';
+
+const SPINE_COLORS = [
+  '#6d28d9',
+  '#b4532a',
+  '#1f5f4a',
+  '#8b1e2d',
+  '#1d5e78',
+  '#b8891a',
+  '#7e2a5a',
+  '#253a7a',
+];
+
+@Component({
+  selector: 'app-books-layout',
+  imports: [
+    AppIcon,
+    BookDialog,
+    NewBookDialog,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    TranslocoDirective,
+  ],
+  templateUrl: './books-layout.html',
+  styles: `
+    :host {
+      display: contents;
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BooksLayout implements OnInit {
+  protected readonly shelfService = inject(ShelfService);
+  protected readonly bookDialogService = inject(BookDialogService);
+  protected readonly bookBackupService = inject(BookBackupService);
+  private readonly router = inject(Router);
+
+  protected readonly copyShelves = COPY_SHELVES;
+  protected readonly readingShelves = READING_SHELVES;
+  protected readonly allShelves = [...COPY_SHELVES, ...READING_SHELVES];
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event.type === EventType.NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly spines = SPINE_COLORS.map((color, index) => ({
+    color,
+    height: `${58 + ((index * 23) % 38)}px`,
+  }));
+  protected readonly starting = computed(
+    () => !this.shelfService.overview() && !this.shelfService.problem(),
+  );
+  protected readonly onShelfPage = computed(() => !this.url().startsWith('/books/trash'));
+
+  ngOnInit(): void {
+    this.shelfService.refresh();
+  }
+
+  protected choose(shelf: BookShelf): void {
+    this.shelfService.choose(shelf);
+    void this.router.navigateByUrl('/books');
+  }
+
+  protected openTrash(): void {
+    void this.router.navigateByUrl('/books/trash');
+  }
+
+  protected restoreBackup(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archive = input.files?.[0];
+    input.value = '';
+    if (archive) {
+      this.bookBackupService.restore(archive);
+    }
+  }
+}

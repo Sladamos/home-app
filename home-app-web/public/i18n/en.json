@@ -2,12 +2,15 @@
   "app": {
     "title": "Library",
     "subtitle": "Your books on the shelf",
-    "documentTitle": "Library"
+    "documentTitle": "Library",
+    "undo": "Undo",
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "language": {
     "label": "Language",
     "name": {
-      "pl": "Polski",
+      "pl": "Polish",
       "en": "English"
     },
     "code": {
@@ -19,8 +22,388 @@
     "toDark": "Switch to dark mode",
     "toLight": "Switch to light mode"
   },
-  "welcome": {
-    "heading": "Your shelf will stand here",
-    "text": "The app skeleton works. The bookshelf arrives in the next step."
+  "books": {
+    "loading": "Taking the book off the shelf…",
+    "retry": "Try again",
+    "search": "Search by title or author",
+    "searchFor": "“{{search}}”",
+    "add": "Add book",
+    "toTop": "Back to top",
+    "count": "{{shown}} of {{all}}",
+    "sort": {
+      "label": "Sorting",
+      "TITLE": "Title A–Z",
+      "AUTHOR": "Author A–Z",
+      "RATING": "Highest rated",
+      "RECENTLY_ADDED": "Recently added"
+    },
+    "shelf": {
+      "ALL": "All",
+      "ON_SHELF": "On the shelf",
+      "LENT_TO": "Lent out",
+      "BORROWED_FROM": "Borrowed",
+      "RETURNED_TO_OWNER": "Returned",
+      "WISHLIST": "Wishlist",
+      "READING": "Reading",
+      "FINISHED": "Finished",
+      "FAVORITE": "Favourites"
+    },
+    "side": {
+      "shelves": "Shelves",
+      "reading": "Reading",
+      "tidy": "Tidying up",
+      "trash": "Trash"
+    },
+    "backup": {
+      "download": "Download backup",
+      "restore": "Load backup",
+      "downloaded": "The backup is in your downloads.",
+      "restored": "Books loaded from the backup: {{count}}.",
+      "confirm": {
+        "title": "Load the backup?",
+        "text": "Books from the file replace their current versions. Other books stay as they are.",
+        "ok": "Load backup"
+      }
+    },
+    "hero": {
+      "greeting": {
+        "night": "Good night!",
+        "day": "Hello!",
+        "evening": "Good evening!"
+      },
+      "reading": "You are reading: {{titles}}.",
+      "notReading": "You are not reading anything right now. Something from the shelf?",
+      "stat": {
+        "ALL": {
+          "one": "book",
+          "few": "books",
+          "many": "books",
+          "other": "books"
+        },
+        "READING": {
+          "one": "reading",
+          "few": "reading",
+          "many": "reading",
+          "other": "reading"
+        },
+        "LENT_TO": {
+          "one": "lent out",
+          "few": "lent out",
+          "many": "lent out",
+          "other": "lent out"
+        },
+        "BORROWED_FROM": {
+          "one": "borrowed",
+          "few": "borrowed",
+          "many": "borrowed",
+          "other": "borrowed"
+        },
+        "WISHLIST": {
+          "one": "on the wishlist",
+          "few": "on the wishlist",
+          "many": "on the wishlist",
+          "other": "on the wishlist"
+        }
+      }
+    },
+    "empty": {
+      "title": "Nothing matches.",
+      "text": "Change the search or the shelf.",
+      "showAll": "Show all"
+    },
+    "more": {
+      "shown": "Showing {{shown}} of {{all}}",
+      "button": "Show more",
+      "all": "That is all the books ({{all}})."
+    },
+    "card": {
+      "LENT_TO": "Lent to: {{person}}",
+      "BORROWED_FROM": "Borrowed from: {{person}}",
+      "RETURNED_TO_OWNER": "Returned: {{person}}"
+    },
+    "copy": {
+      "heading": "Copy",
+      "status": {
+        "ON_SHELF": "On the shelf",
+        "LENT_TO": "Lent out",
+        "BORROWED_FROM": "Borrowed",
+        "RETURNED_TO_OWNER": "Returned to owner",
+        "WISHLIST": "Wishlist"
+      },
+      "option": {
+        "ON_SHELF": "On my shelf",
+        "LENT_TO": "Lent to someone",
+        "BORROWED_FROM": "Borrowed from someone",
+        "RETURNED_TO_OWNER": "Returned to owner",
+        "WISHLIST": "On the wishlist"
+      },
+      "person": {
+        "LENT_TO": "To whom",
+        "BORROWED_FROM": "From whom",
+        "RETURNED_TO_OWNER": "To whom"
+      },
+      "since": {
+        "LENT_TO": "Since",
+        "BORROWED_FROM": "Since",
+        "RETURNED_TO_OWNER": "When"
+      },
+      "personPlaceholder": "Name",
+      "correct": "Correct the person or date",
+      "summary": {
+        "ON_SHELF": {
+          "title": "On your shelf.",
+          "text": "Click “Lent to someone” when you lend it."
+        },
+        "WISHLIST": {
+          "title": "On the wishlist.",
+          "text": "When you buy it, click “On my shelf”."
+        }
+      },
+      "problem": {
+        "person": "Say to whom.",
+        "owner": "Say who lent it to you.",
+        "date": "Pick a date."
+      }
+    },
+    "reading": {
+      "heading": "Reading",
+      "option": {
+        "NOT_READ": "Not read",
+        "READING": "Reading now",
+        "FINISHED": "Finished"
+      },
+      "status": {
+        "READING": "Reading"
+      },
+      "finishedOn": "When",
+      "noDate": "no date",
+      "summary": {
+        "NOT_READ": {
+          "title": "Not read yet.",
+          "text": "Click “Reading now” when you start."
+        },
+        "READING": {
+          "title": "Reading now.",
+          "text": "It shows in “You are reading” above the shelf."
+        }
+      }
+    },
+    "rating": {
+      "of": "Rated {{rating}} of 5",
+      "none": "Not rated",
+      "rateAs": "Rate {{rating}}"
+    },
+    "field": {
+      "authors": "Authors",
+      "genres": "Genres",
+      "publisher": "Publisher",
+      "pages": "Pages",
+      "isbn": "ISBN",
+      "rating": "Rating"
+    },
+    "details": {
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "toTrash": "To trash",
+      "moreDescription": "Show the whole description",
+      "lessDescription": "Collapse description",
+      "favorite": "Favourite",
+      "addFavorite": "Add to favourites",
+      "removeRating": "Remove rating"
+    },
+    "date": {
+      "pick": "Pick a date",
+      "change": "Change date",
+      "add": "Add date",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "today": "Today",
+      "none": "No date"
+    },
+    "footer": {
+      "unsaved": "Unsaved:",
+      "reset": "Discard changes",
+      "save": "Save",
+      "allSaved": "Everything saved",
+      "fixInForm": "Not saved. Fix in edit:",
+      "fix": "Fix details"
+    },
+    "change": {
+      "copy": "copy",
+      "reading": "reading status",
+      "rating": "rating",
+      "favorite": "favourite",
+      "title": "title",
+      "authors": "authors",
+      "genres": "genres",
+      "publisher": "publisher",
+      "isbn": "ISBN",
+      "pages": "pages",
+      "description": "description",
+      "color": "cover colour",
+      "photo": "cover photo"
+    },
+    "form": {
+      "editTitle": "Edit book",
+      "newTitle": "New book",
+      "backToBook": "Back to the book",
+      "title": "Title *",
+      "authors": "Authors * (separate with commas)",
+      "cover": "Cover",
+      "coverTitle": "Book title",
+      "coverAuthor": "Author",
+      "coverColor": "Cover colour",
+      "palette": {
+        "0": "Violet",
+        "1": "Plum",
+        "2": "Burgundy",
+        "3": "Rust",
+        "4": "Mustard",
+        "5": "Bottle green",
+        "6": "Teal",
+        "7": "Navy",
+        "8": "Graphite",
+        "9": "Linen"
+      },
+      "customColor": "Custom colour",
+      "customColorChosen": "Custom colour (chosen)",
+      "uploadPhoto": "Upload a cover photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "colorHint": "The cover is made of the colour, title and author. A photo is optional.",
+      "photoHint": "The photo replaces the colour. Remove it to get the coloured cover back.",
+      "genres": "Genres (separate with commas)",
+      "isbnPlaceholder": "978-0-…",
+      "pages": "Number of pages",
+      "copy": "Copy",
+      "copyOnShelf": "I have it on my shelf",
+      "copyWishlist": "Wishlist",
+      "description": "Description",
+      "saveInDetails": "– save them in the book window",
+      "noChanges": "No changes",
+      "add": "Add book"
+    },
+    "toast": {
+      "saved": "Saved changes to “{{title}}”.",
+      "added": "Added “{{title}}”.",
+      "duplicated": "Added a duplicate “{{title}}”.",
+      "trashed": "“{{title}}” is in the trash.",
+      "restored": "“{{title}}” is back on the shelf.",
+      "purged": {
+        "one": "Deleted {{count}} book for good.",
+        "few": "Deleted {{count}} books for good.",
+        "many": "Deleted {{count}} books for good.",
+        "other": "Deleted {{count}} books for good."
+      }
+    },
+    "trash": {
+      "back": "Back to the shelf",
+      "hint": "Books in the trash disappear after 7 days.",
+      "restore": "Restore",
+      "sinceToday": "In the trash since today",
+      "since": {
+        "one": "In the trash for {{days}} day",
+        "few": "In the trash for {{days}} days",
+        "many": "In the trash for {{days}} days",
+        "other": "In the trash for {{days}} days"
+      },
+      "left": {
+        "one": "gone in {{days}} day",
+        "few": "gone in {{days}} days",
+        "many": "gone in {{days}} days",
+        "other": "gone in {{days}} days"
+      },
+      "emptyState": {
+        "title": "The trash is empty.",
+        "text": "Books moved to the trash wait here for 7 days, then disappear."
+      },
+      "confirm": {
+        "title": "Move to the trash?",
+        "text": "“{{title}}” leaves the shelf. You can restore it from the trash for 7 days.",
+        "ok": "Move to trash"
+      },
+      "empty": {
+        "button": "Empty trash",
+        "title": "Empty the trash?",
+        "text": {
+          "one": "Delete {{count}} book for good? This cannot be undone.",
+          "few": "Delete {{count}} books for good? This cannot be undone.",
+          "many": "Delete {{count}} books for good? This cannot be undone.",
+          "other": "Delete {{count}} books for good? This cannot be undone."
+        },
+        "ok": "Delete for good"
+      }
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "Not saved in “{{title}}”: {{parts}}. If you leave now, these changes are lost.",
+      "back": "Back to the book",
+      "ok": "Discard changes"
+    },
+    "error": {
+      "unexpected": "Something went wrong. Please try again.",
+      "offline": "Cannot reach the library server."
+    },
+    "starting": "Taking the books off the shelves…"
+  },
+  "book": {
+    "notFound": "This book is gone.",
+    "authors": {
+      "required": "Add at least one author."
+    },
+    "backup": {
+      "format": "This file is not a library backup."
+    },
+    "copy": {
+      "acquire": {
+        "alreadyOwned": "This book is already on your shelf."
+      },
+      "borrow": {
+        "alreadyHeld": "You cannot borrow a book you already have."
+      },
+      "giveBack": {
+        "notBorrowed": "Only a borrowed book can be returned to its owner."
+      },
+      "lend": {
+        "notOnShelf": "Only a book from your shelf can be lent."
+      },
+      "return": {
+        "notLent": "This book is not lent to anyone."
+      },
+      "wishlist": {
+        "notReachable": "A book cannot go back to the wishlist."
+      }
+    },
+    "reading": {
+      "start": {
+        "alreadyReading": "You are already reading this book."
+      }
+    },
+    "trash": {
+      "locked": "This book is in the trash. Restore it first.",
+      "notInTrash": "This book is not in the trash."
+    },
+    "validation": {
+      "copy": "Invalid copy state.",
+      "copyDate": "The date cannot be in the future.",
+      "cover": "The cover photo could not be read. Choose a JPG or PNG file.",
+      "coverColor": "Invalid cover colour.",
+      "description": "The description can have at most 300 characters.",
+      "id": "Invalid book id.",
+      "isbn": "This ISBN has a wrong check digit. Check the digits.",
+      "page": "Invalid page number.",
+      "pages": "Pages must be a positive number.",
+      "pageSize": "Invalid page size.",
+      "person": "Enter the person's name.",
+      "publisher": "Invalid publisher.",
+      "query": "Invalid query.",
+      "rating": "The rating must be from 1 to 5.",
+      "readDate": "The read date cannot be in the future.",
+      "reading": "Invalid reading status.",
+      "shelf": "Unknown shelf.",
+      "sort": "Unknown sorting.",
+      "title": "Enter a title.",
+      "trashedAt": "Invalid trash date."
+    }
   }
 }

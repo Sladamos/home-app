@@ -36,7 +36,7 @@ function problemsIn(template) {
   const text = withoutComments
     .replace(/<svg[\s\S]*?<\/svg>/g, '')
     .replace(/\{\{[\s\S]*?\}\}/g, '')
-    .replace(/<[^>]*>/g, '\n')
+    .replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, '\n')
     .replace(/@(if|else|for|switch|case|default|empty|defer)\b[^{]*\{/g, '')
     .replace(/[{}]/g, '');
   for (const line of text.split('\n')) {

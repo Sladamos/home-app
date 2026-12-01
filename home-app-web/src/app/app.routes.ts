@@ -1,7 +1,20 @@
 import { Routes } from '@angular/router';
-import { WelcomePage } from './shell/welcome-page';
 
 export const routes: Routes = [
-  { path: '', component: WelcomePage },
-  { path: '**', redirectTo: '' },
+  { path: '', pathMatch: 'full', redirectTo: 'books' },
+  {
+    path: 'books',
+    loadComponent: () => import('./books/books-layout').then((module) => module.BooksLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./books/shelf/shelf-page').then((module) => module.ShelfPage),
+      },
+      {
+        path: 'trash',
+        loadComponent: () => import('./books/trash/trash-page').then((module) => module.TrashPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'books' },
 ];

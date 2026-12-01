@@ -2,13 +2,16 @@
   "app": {
     "title": "Biblioteka",
     "subtitle": "Twoje książki na półce",
-    "documentTitle": "Biblioteka"
+    "documentTitle": "Biblioteka",
+    "undo": "Cofnij",
+    "cancel": "Anuluj",
+    "close": "Zamknij"
   },
   "language": {
     "label": "Język",
     "name": {
       "pl": "Polski",
-      "en": "English"
+      "en": "Angielski"
     },
     "code": {
       "pl": "PL",
@@ -19,8 +22,388 @@
     "toDark": "Włącz tryb ciemny",
     "toLight": "Włącz tryb jasny"
   },
-  "welcome": {
-    "heading": "Tu stanie Twoja półka",
-    "text": "Szkielet aplikacji działa. Półka z książkami pojawi się w kolejnym kroku."
+  "books": {
+    "loading": "Zdejmuję książkę z półki…",
+    "retry": "Spróbuj ponownie",
+    "search": "Szukaj po tytule lub autorze",
+    "searchFor": "„{{search}}”",
+    "add": "Dodaj książkę",
+    "toTop": "Wróć na górę",
+    "count": "{{shown}} z {{all}}",
+    "sort": {
+      "label": "Sortowanie",
+      "TITLE": "Tytuł A–Z",
+      "AUTHOR": "Autor A–Z",
+      "RATING": "Najwyżej ocenione",
+      "RECENTLY_ADDED": "Ostatnio dodane"
+    },
+    "shelf": {
+      "ALL": "Wszystkie",
+      "ON_SHELF": "Na półce",
+      "LENT_TO": "Pożyczone komuś",
+      "BORROWED_FROM": "Pożyczone od kogoś",
+      "RETURNED_TO_OWNER": "Oddane",
+      "WISHLIST": "Lista życzeń",
+      "READING": "Czytam",
+      "FINISHED": "Przeczytane",
+      "FAVORITE": "Ulubione"
+    },
+    "side": {
+      "shelves": "Półki",
+      "reading": "Czytanie",
+      "tidy": "Porządki",
+      "trash": "Kosz"
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano książki z kopii: {{count}}.",
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Książki z pliku zastąpią swoje obecne wersje. Pozostałe książki zostaną bez zmian.",
+        "ok": "Wczytaj kopię"
+      }
+    },
+    "hero": {
+      "greeting": {
+        "night": "Dobranoc!",
+        "day": "Dzień dobry!",
+        "evening": "Dobry wieczór!"
+      },
+      "reading": "Czytasz teraz: {{titles}}.",
+      "notReading": "Nic teraz nie czytasz. Może coś z półki?",
+      "stat": {
+        "ALL": {
+          "one": "książka",
+          "few": "książki",
+          "many": "książek",
+          "other": "książki"
+        },
+        "READING": {
+          "one": "czytasz",
+          "few": "czytasz",
+          "many": "czytasz",
+          "other": "czytasz"
+        },
+        "LENT_TO": {
+          "one": "pożyczona komuś",
+          "few": "pożyczone komuś",
+          "many": "pożyczonych komuś",
+          "other": "pożyczone komuś"
+        },
+        "BORROWED_FROM": {
+          "one": "od innych",
+          "few": "od innych",
+          "many": "od innych",
+          "other": "od innych"
+        },
+        "WISHLIST": {
+          "one": "na liście życzeń",
+          "few": "na liście życzeń",
+          "many": "na liście życzeń",
+          "other": "na liście życzeń"
+        }
+      }
+    },
+    "empty": {
+      "title": "Nic tu nie pasuje.",
+      "text": "Zmień wyszukiwanie albo półkę.",
+      "showAll": "Pokaż wszystkie"
+    },
+    "more": {
+      "shown": "Pokazano {{shown}} z {{all}}",
+      "button": "Pokaż kolejne",
+      "all": "To już wszystkie książki ({{all}})."
+    },
+    "card": {
+      "LENT_TO": "Pożyczona: {{person}}",
+      "BORROWED_FROM": "Pożyczona od: {{person}}",
+      "RETURNED_TO_OWNER": "Oddana: {{person}}"
+    },
+    "copy": {
+      "heading": "Stan książki",
+      "status": {
+        "ON_SHELF": "Na półce",
+        "LENT_TO": "Pożyczona komuś",
+        "BORROWED_FROM": "Pożyczona od kogoś",
+        "RETURNED_TO_OWNER": "Oddana właścicielowi",
+        "WISHLIST": "Lista życzeń"
+      },
+      "option": {
+        "ON_SHELF": "Na mojej półce",
+        "LENT_TO": "Pożyczona komuś",
+        "BORROWED_FROM": "Pożyczona od kogoś",
+        "RETURNED_TO_OWNER": "Oddana właścicielowi",
+        "WISHLIST": "Na liście życzeń"
+      },
+      "person": {
+        "LENT_TO": "Komu",
+        "BORROWED_FROM": "Od kogo",
+        "RETURNED_TO_OWNER": "Komu"
+      },
+      "since": {
+        "LENT_TO": "Od kiedy",
+        "BORROWED_FROM": "Od kiedy",
+        "RETURNED_TO_OWNER": "Kiedy"
+      },
+      "personPlaceholder": "Imię",
+      "correct": "Popraw osobę lub datę",
+      "summary": {
+        "ON_SHELF": {
+          "title": "Stoi na Twojej półce.",
+          "text": "Kliknij „Pożyczona komuś”, gdy ją komuś dasz."
+        },
+        "WISHLIST": {
+          "title": "Na liście życzeń.",
+          "text": "Gdy ją kupisz, kliknij „Na mojej półce”."
+        }
+      },
+      "problem": {
+        "person": "Podaj, komu.",
+        "owner": "Podaj, od kogo pożyczona.",
+        "date": "Wybierz datę."
+      }
+    },
+    "reading": {
+      "heading": "Status przeczytania",
+      "option": {
+        "NOT_READ": "Nieprzeczytana",
+        "READING": "W trakcie czytania",
+        "FINISHED": "Przeczytana"
+      },
+      "status": {
+        "READING": "Czytam"
+      },
+      "finishedOn": "Kiedy",
+      "noDate": "bez daty",
+      "summary": {
+        "NOT_READ": {
+          "title": "Nieprzeczytana.",
+          "text": "Kliknij „W trakcie czytania”, gdy zaczniesz."
+        },
+        "READING": {
+          "title": "W trakcie czytania.",
+          "text": "Jest w „Czytasz teraz” na górze półki."
+        }
+      }
+    },
+    "rating": {
+      "of": "Ocena {{rating}} z 5",
+      "none": "Bez oceny",
+      "rateAs": "Oceń na {{rating}}"
+    },
+    "field": {
+      "authors": "Autorzy",
+      "genres": "Gatunki",
+      "publisher": "Wydawnictwo",
+      "pages": "Strony",
+      "isbn": "ISBN",
+      "rating": "Ocena"
+    },
+    "details": {
+      "edit": "Edytuj",
+      "duplicate": "Duplikuj",
+      "toTrash": "Do kosza",
+      "moreDescription": "Pokaż cały opis",
+      "lessDescription": "Zwiń opis",
+      "favorite": "Ulubiona",
+      "addFavorite": "Dodaj do ulubionych",
+      "removeRating": "Usuń ocenę"
+    },
+    "date": {
+      "pick": "Wybierz datę",
+      "change": "Zmień datę",
+      "add": "Dodaj datę",
+      "previousMonth": "Poprzedni miesiąc",
+      "nextMonth": "Następny miesiąc",
+      "today": "Dzisiaj",
+      "none": "Bez daty"
+    },
+    "footer": {
+      "unsaved": "Niezapisane:",
+      "reset": "Anuluj zmiany",
+      "save": "Zapisz",
+      "allSaved": "Wszystko zapisane",
+      "fixInForm": "Nie zapisano. Popraw w edycji:",
+      "fix": "Popraw dane"
+    },
+    "change": {
+      "copy": "stan książki",
+      "reading": "status przeczytania",
+      "rating": "ocena",
+      "favorite": "ulubiona",
+      "title": "tytuł",
+      "authors": "autorzy",
+      "genres": "gatunki",
+      "publisher": "wydawnictwo",
+      "isbn": "ISBN",
+      "pages": "liczba stron",
+      "description": "opis",
+      "color": "kolor okładki",
+      "photo": "zdjęcie okładki"
+    },
+    "form": {
+      "editTitle": "Edytuj książkę",
+      "newTitle": "Nowa książka",
+      "backToBook": "Wróć do książki",
+      "title": "Tytuł *",
+      "authors": "Autorzy * (oddziel przecinkami)",
+      "cover": "Okładka",
+      "coverTitle": "Tytuł książki",
+      "coverAuthor": "Autor",
+      "coverColor": "Kolor okładki",
+      "palette": {
+        "0": "Fiolet",
+        "1": "Śliwka",
+        "2": "Burgund",
+        "3": "Rdza",
+        "4": "Musztarda",
+        "5": "Butelkowa zieleń",
+        "6": "Morski",
+        "7": "Granat",
+        "8": "Grafit",
+        "9": "Len"
+      },
+      "customColor": "Własny kolor",
+      "customColorChosen": "Własny kolor (wybrany)",
+      "uploadPhoto": "Wgraj zdjęcie okładki",
+      "changePhoto": "Zmień zdjęcie",
+      "removePhoto": "Usuń zdjęcie",
+      "colorHint": "Okładka powstaje z koloru, tytułu i autora. Zdjęcie jest opcjonalne.",
+      "photoHint": "Zdjęcie zastępuje kolor. Po usunięciu zdjęcia wróci okładka w wybranym kolorze.",
+      "genres": "Gatunki (oddziel przecinkami)",
+      "isbnPlaceholder": "978-83-…",
+      "pages": "Liczba stron",
+      "copy": "Egzemplarz",
+      "copyOnShelf": "Mam ją na półce",
+      "copyWishlist": "Lista życzeń",
+      "description": "Opis",
+      "saveInDetails": "– zapiszesz je w oknie książki",
+      "noChanges": "Bez zmian",
+      "add": "Dodaj książkę"
+    },
+    "toast": {
+      "saved": "Zapisano zmiany w „{{title}}”.",
+      "added": "Dodano „{{title}}”.",
+      "duplicated": "Dodano duplikat „{{title}}”.",
+      "trashed": "„{{title}}” jest w koszu.",
+      "restored": "Przywrócono „{{title}}” na półkę.",
+      "purged": {
+        "one": "Usunięto na zawsze {{count}} książkę.",
+        "few": "Usunięto na zawsze {{count}} książki.",
+        "many": "Usunięto na zawsze {{count}} książek.",
+        "other": "Usunięto na zawsze {{count}} książki."
+      }
+    },
+    "trash": {
+      "back": "Wróć na półkę",
+      "hint": "Książki w koszu znikają same po 7 dniach.",
+      "restore": "Przywróć",
+      "sinceToday": "W koszu od dziś",
+      "since": {
+        "one": "W koszu od {{days}} dnia",
+        "few": "W koszu od {{days}} dni",
+        "many": "W koszu od {{days}} dni",
+        "other": "W koszu od {{days}} dnia"
+      },
+      "left": {
+        "one": "zniknie za {{days}} dzień",
+        "few": "zniknie za {{days}} dni",
+        "many": "zniknie za {{days}} dni",
+        "other": "zniknie za {{days}} dnia"
+      },
+      "emptyState": {
+        "title": "Kosz jest pusty.",
+        "text": "Książki wyrzucone do kosza czekają tu 7 dni, potem znikają same."
+      },
+      "confirm": {
+        "title": "Przenieść do kosza?",
+        "text": "„{{title}}” zniknie z półki. Przez 7 dni możesz ją przywrócić z kosza.",
+        "ok": "Przenieś do kosza"
+      },
+      "empty": {
+        "button": "Opróżnij kosz",
+        "title": "Opróżnić kosz?",
+        "text": {
+          "one": "Usunąć na zawsze {{count}} książkę? Tego nie da się cofnąć.",
+          "few": "Usunąć na zawsze {{count}} książki? Tego nie da się cofnąć.",
+          "many": "Usunąć na zawsze {{count}} książek? Tego nie da się cofnąć.",
+          "other": "Usunąć na zawsze {{count}} książki? Tego nie da się cofnąć."
+        },
+        "ok": "Usuń na zawsze"
+      }
+    },
+    "discard": {
+      "title": "Porzucić zmiany?",
+      "text": "W „{{title}}” nie zapisano: {{parts}}. Jeśli teraz wyjdziesz, te zmiany przepadną.",
+      "back": "Wróć do książki",
+      "ok": "Porzuć zmiany"
+    },
+    "error": {
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "offline": "Brak połączenia z serwerem biblioteki."
+    },
+    "starting": "Zdejmuję książki z półek…"
+  },
+  "book": {
+    "notFound": "Tej książki już nie ma.",
+    "authors": {
+      "required": "Dodaj co najmniej jednego autora."
+    },
+    "backup": {
+      "format": "Ten plik nie jest kopią zapasową biblioteki."
+    },
+    "copy": {
+      "acquire": {
+        "alreadyOwned": "Ta książka już stoi na Twojej półce."
+      },
+      "borrow": {
+        "alreadyHeld": "Nie można pożyczyć książki, którą już masz."
+      },
+      "giveBack": {
+        "notBorrowed": "Oddać można tylko książkę pożyczoną od kogoś."
+      },
+      "lend": {
+        "notOnShelf": "Pożyczyć komuś można tylko książkę z Twojej półki."
+      },
+      "return": {
+        "notLent": "Ta książka nie jest nikomu pożyczona."
+      },
+      "wishlist": {
+        "notReachable": "Książki nie da się z powrotem przenieść na listę życzeń."
+      }
+    },
+    "reading": {
+      "start": {
+        "alreadyReading": "Już czytasz tę książkę."
+      }
+    },
+    "trash": {
+      "locked": "Ta książka jest w koszu. Najpierw ją przywróć.",
+      "notInTrash": "Tej książki nie ma w koszu."
+    },
+    "validation": {
+      "copy": "Nieprawidłowy stan książki.",
+      "copyDate": "Data nie może być z przyszłości.",
+      "cover": "Nie udało się wczytać zdjęcia okładki. Wybierz plik JPG lub PNG.",
+      "coverColor": "Nieprawidłowy kolor okładki.",
+      "description": "Opis może mieć najwyżej 300 znaków.",
+      "id": "Nieprawidłowy identyfikator książki.",
+      "isbn": "Ten ISBN ma złą sumę kontrolną. Sprawdź cyfry.",
+      "page": "Nieprawidłowy numer strony.",
+      "pages": "Liczba stron musi być dodatnią liczbą.",
+      "pageSize": "Nieprawidłowy rozmiar strony.",
+      "person": "Podaj imię osoby.",
+      "publisher": "Nieprawidłowe wydawnictwo.",
+      "query": "Nieprawidłowe zapytanie.",
+      "rating": "Ocena musi być od 1 do 5.",
+      "readDate": "Data przeczytania nie może być z przyszłości.",
+      "reading": "Nieprawidłowy status przeczytania.",
+      "shelf": "Nieznana półka.",
+      "sort": "Nieznane sortowanie.",
+      "title": "Podaj tytuł.",
+      "trashedAt": "Nieprawidłowa data przeniesienia do kosza."
+    }
   }
 }
