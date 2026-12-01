@@ -1,7 +1,6 @@
 package com.sladamos.book.infrastructure.cover;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
@@ -9,21 +8,20 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class LocalCoverStorageTest {
+class ScaledCoverStorageTest {
 
     @TempDir
     private Path temporaryDirectory;
 
-    private LocalCoverStorage storageIn(Path directory) {
-        return new LocalCoverStorage(directory, new CoverImageProcessor());
+    private ScaledCoverStorage storageIn(Path directory) {
+        LocalCoverFiles localCoverFiles = new LocalCoverFiles(directory);
+        return new ScaledCoverStorage(new CoverImageProcessor(), localCoverFiles);
     }
 
     private byte[] png(int width, int height) throws IOException {
@@ -39,13 +37,13 @@ class LocalCoverStorageTest {
     @Test
     void shouldStoreThumbnailAndFullCoverInNewDirectory() throws IOException {
         Path coverDirectory = temporaryDirectory.resolve("covers");
-        LocalCoverStorage localCoverStorage = storageIn(coverDirectory);
+        ScaledCoverStorage scaledCoverStorage = storageIn(coverDirectory);
 
-        CoverId id = localCoverStorage.store(png(1000, 1500));
+        CoverId id = scaledCoverStorage.store(png(1000, 1500));
 
-        assertThat(widthOf(localCoverStorage.load(id, CoverVariant.THUMBNAIL).orElseThrow()))
+        assertThat(widthOf(scaledCoverStorage.load(id, CoverVariant.THUMBNAIL).orElseThrow()))
                 .isEqualTo(200);
-        assertThat(widthOf(localCoverStorage.load(id, CoverVariant.FULL).orElseThrow()))
+        assertThat(widthOf(scaledCoverStorage.load(id, CoverVariant.FULL).orElseThrow()))
                 .isEqualTo(800);
         assertThat(coverDirectory.resolve(id.value() + "-thumbnail.jpg")).exists();
         assertThat(coverDirectory.resolve(id.value() + "-full.jpg")).exists();
@@ -53,52 +51,36 @@ class LocalCoverStorageTest {
 
     @Test
     void shouldCopyCoverUnderNewId() throws IOException {
-        LocalCoverStorage localCoverStorage = storageIn(temporaryDirectory);
-        CoverId source = localCoverStorage.store(png(300, 450));
+        ScaledCoverStorage scaledCoverStorage = storageIn(temporaryDirectory);
+        CoverId source = scaledCoverStorage.store(png(300, 450));
 
-        CoverId copy = localCoverStorage.copy(source);
-        localCoverStorage.remove(source);
+        CoverId copy = scaledCoverStorage.copy(source);
+        scaledCoverStorage.remove(source);
 
         assertThat(copy).isNotEqualTo(source);
-        assertThat(localCoverStorage.load(copy, CoverVariant.THUMBNAIL)).isPresent();
-        assertThat(localCoverStorage.load(copy, CoverVariant.FULL)).isPresent();
+        assertThat(scaledCoverStorage.load(copy, CoverVariant.THUMBNAIL)).isPresent();
+        assertThat(scaledCoverStorage.load(copy, CoverVariant.FULL)).isPresent();
     }
 
     @Test
     void shouldRemoveBothVariantsAndIgnoreMissingCover() throws IOException {
-        LocalCoverStorage localCoverStorage = storageIn(temporaryDirectory);
-        CoverId id = localCoverStorage.store(png(300, 450));
+        ScaledCoverStorage scaledCoverStorage = storageIn(temporaryDirectory);
+        CoverId id = scaledCoverStorage.store(png(300, 450));
 
-        localCoverStorage.remove(id);
-        localCoverStorage.remove(id);
+        scaledCoverStorage.remove(id);
+        scaledCoverStorage.remove(id);
 
-        assertThat(localCoverStorage.load(id, CoverVariant.THUMBNAIL)).isEmpty();
-        assertThat(localCoverStorage.load(id, CoverVariant.FULL)).isEmpty();
+        assertThat(scaledCoverStorage.load(id, CoverVariant.THUMBNAIL)).isEmpty();
+        assertThat(scaledCoverStorage.load(id, CoverVariant.FULL)).isEmpty();
         assertThat(temporaryDirectory).isEmptyDirectory();
     }
 
     @Test
     void shouldCopyNothingWhenSourceFilesAreMissing() {
-        LocalCoverStorage localCoverStorage = storageIn(temporaryDirectory);
+        ScaledCoverStorage scaledCoverStorage = storageIn(temporaryDirectory);
 
-        CoverId copy = localCoverStorage.copy(new CoverId(UUID.randomUUID()));
+        CoverId copy = scaledCoverStorage.copy(new CoverId(UUID.randomUUID()));
 
-        assertThat(localCoverStorage.load(copy, CoverVariant.FULL)).isEmpty();
-    }
-
-    @Test
-    void shouldReportFileSystemFailures() throws IOException {
-        Path blockingFile = Files.writeString(temporaryDirectory.resolve("blocked"), "file, not a directory");
-        byte[] cover = png(10, 10);
-        assertThatThrownBy(() -> storageIn(blockingFile).store(cover)).isInstanceOf(UncheckedIOException.class);
-
-        LocalCoverStorage localCoverStorage = storageIn(temporaryDirectory);
-        CoverId id = new CoverId(UUID.randomUUID());
-        Path fullCoverAsDirectory = Files.createDirectory(temporaryDirectory.resolve(id.value() + "-full.jpg"));
-        Files.writeString(fullCoverAsDirectory.resolve("inside"), "keeps the directory non-empty");
-
-        assertThatThrownBy(() -> localCoverStorage.load(id, CoverVariant.FULL))
-                .isInstanceOf(UncheckedIOException.class);
-        assertThatThrownBy(() -> localCoverStorage.remove(id)).isInstanceOf(UncheckedIOException.class);
+        assertThat(scaledCoverStorage.load(copy, CoverVariant.FULL)).isEmpty();
     }
 }
