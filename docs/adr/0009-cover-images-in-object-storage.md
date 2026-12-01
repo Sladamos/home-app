@@ -85,7 +85,7 @@ Option 5 depends on third-party URLs that break or change.
 - Two systems must stay consistent: a cover file can outlive its book if a
   transaction fails after the upload (orphaned files).
 - The S3 keys can read and write every file in Storage; they must never be
-  committed or packaged into the distributed application (see stage 8.0).
+  committed or packaged into the distributed application (see stage 9.0 of the plan).
 - In the cloud profile covers need network access; the app must survive the
   storage being unavailable (maintenance logs the failure instead of stopping).
 - Backups now have to copy files as well as rows (the backup archive already
