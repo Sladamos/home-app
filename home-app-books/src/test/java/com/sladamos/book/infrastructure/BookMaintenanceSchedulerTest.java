@@ -3,15 +3,15 @@ package com.sladamos.book.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.book.application.BookTrashService;
-import com.sladamos.book.application.backup.BookArchiveService;
+import com.sladamos.book.application.backup.LibraryBackupService;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
-import com.sladamos.book.infrastructure.backup.BookArchiveDocumentMapper;
-import com.sladamos.book.infrastructure.backup.ZipBookArchiveFormat;
+import com.sladamos.book.infrastructure.backup.BackedUpBookDocumentMapper;
+import com.sladamos.book.infrastructure.backup.ZipBackupFormat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,13 +39,12 @@ class BookMaintenanceSchedulerTest {
         Book expired = new Book(bookRepository.nextId(), new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")));
         expired.moveToTrash(clock.instant().minus(Duration.ofDays(8)));
         bookRepository.save(expired);
-        BookArchiveService bookArchiveService = new BookArchiveService(
+        LibraryBackupService libraryBackupService = new LibraryBackupService(
                 bookRepository,
                 coverStorage,
-                new ZipBookArchiveFormat(JsonMapper.builder().build(), new BookArchiveDocumentMapper(clock)),
-                clock);
+                new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock));
         BookMaintenanceScheduler bookMaintenanceScheduler = new BookMaintenanceScheduler(
-                new AutomaticBackupService(bookArchiveService, backupDirectory, clock),
+                new AutomaticBackupService(libraryBackupService, backupDirectory, clock),
                 new BookTrashService(bookRepository, coverStorage, clock));
 
         bookMaintenanceScheduler.runMaintenance();

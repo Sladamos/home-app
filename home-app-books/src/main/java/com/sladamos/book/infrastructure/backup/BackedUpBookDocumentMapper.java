@@ -19,16 +19,16 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 @Component
-public class BookArchiveDocumentMapper {
+public class BackedUpBookDocumentMapper {
 
     private final Clock clock;
 
-    public BookArchiveDocumentMapper(Clock clock) {
+    public BackedUpBookDocumentMapper(Clock clock) {
         this.clock = clock;
     }
 
-    public ArchivedBookDocument toDocument(BookSnapshot book, String coverFile) {
-        return new ArchivedBookDocument(
+    public BackedUpBookDocument toDocument(BookSnapshot book, String coverFile) {
+        return new BackedUpBookDocument(
                 book.id().value(),
                 book.title().value(),
                 book.authors().stream().map(AuthorName::value).sorted().toList(),
@@ -48,7 +48,7 @@ public class BookArchiveDocumentMapper {
                 coverFile);
     }
 
-    public BookSnapshot toSnapshot(ArchivedBookDocument document) {
+    public BookSnapshot toSnapshot(BackedUpBookDocument document) {
         return new BookSnapshot(
                 new BookId(document.id()),
                 new Title(document.title()),

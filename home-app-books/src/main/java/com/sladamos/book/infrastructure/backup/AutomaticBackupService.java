@@ -1,6 +1,6 @@
 package com.sladamos.book.infrastructure.backup;
 
-import com.sladamos.book.application.backup.BookArchiveService;
+import com.sladamos.book.application.backup.LibraryBackupService;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -26,17 +26,17 @@ public class AutomaticBackupService {
 
     private static final String FILE_SUFFIX = ".zip";
 
-    private final BookArchiveService bookArchiveService;
+    private final LibraryBackupService libraryBackupService;
 
     private final Path backupDirectory;
 
     private final Clock clock;
 
     public AutomaticBackupService(
-            BookArchiveService bookArchiveService,
+            LibraryBackupService libraryBackupService,
             @Value("${books.backup.directory}") Path backupDirectory,
             Clock clock) {
-        this.bookArchiveService = bookArchiveService;
+        this.libraryBackupService = libraryBackupService;
         this.backupDirectory = backupDirectory;
         this.clock = clock;
     }
@@ -46,7 +46,7 @@ public class AutomaticBackupService {
         try {
             Files.createDirectories(backupDirectory);
             try (OutputStream output = Files.newOutputStream(backup)) {
-                bookArchiveService.export(output);
+                libraryBackupService.export(output);
             }
             removeOldBackups();
         } catch (IOException exception) {

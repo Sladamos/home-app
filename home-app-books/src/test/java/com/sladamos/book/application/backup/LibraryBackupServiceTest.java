@@ -14,37 +14,33 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-class BookArchiveServiceTest {
-
-    private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
+class LibraryBackupServiceTest {
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
 
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
 
-    private final RememberingArchiveFormat archiveFormat = new RememberingArchiveFormat();
+    private final RememberingBackupFormat backupFormat = new RememberingBackupFormat();
 
-    private final BookArchiveService bookArchiveService =
-            new BookArchiveService(bookRepository, coverStorage, archiveFormat, clock);
+    private final LibraryBackupService libraryBackupService =
+            new LibraryBackupService(bookRepository, coverStorage, backupFormat);
 
-    private static class RememberingArchiveFormat implements BookArchiveFormat {
+    private static class RememberingBackupFormat implements BackupFormat {
 
-        private BookArchive archive;
+        private List<BackedUpBook> books;
 
         @Override
-        public void write(BookArchive archive, OutputStream output) {
-            this.archive = archive;
+        public void write(List<BackedUpBook> books, OutputStream output) {
+            this.books = books;
         }
 
         @Override
-        public BookArchive read(InputStream input) {
-            return archive;
+        public List<BackedUpBook> read(InputStream input) {
+            return books;
         }
     }
 
@@ -60,14 +56,13 @@ class BookArchiveServiceTest {
         withCover.changeCover(coverStorage.store(new byte[] {1, 2, 3}));
         Book withoutCover = storedBook("Mesjasz Diuny");
 
-        bookArchiveService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(new ByteArrayOutputStream());
 
-        assertThat(archiveFormat.archive.createdAt()).isEqualTo(clock.instant());
-        assertThat(archiveFormat.archive.books())
-                .extracting(ArchivedBook::book)
+        assertThat(backupFormat.books)
+                .extracting(BackedUpBook::book)
                 .containsExactly(withCover.snapshot(), withoutCover.snapshot());
-        assertThat(archiveFormat.archive.books().get(0).cover()).containsExactly(1, 2, 3);
-        assertThat(archiveFormat.archive.books().get(1).cover()).isNull();
+        assertThat(backupFormat.books.get(0).cover()).containsExactly(1, 2, 3);
+        assertThat(backupFormat.books.get(1).cover()).isNull();
     }
 
     @Test
@@ -75,12 +70,12 @@ class BookArchiveServiceTest {
         Book book = storedBook("Diuna");
         book.changeCover(coverStorage.store(new byte[] {1}));
         book.rate(new Rating(5));
-        bookArchiveService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(new ByteArrayOutputStream());
         CoverId currentCover = coverStorage.store(new byte[] {9});
         book.changeCover(currentCover);
         book.retitle(new Title("Zmieniony tytuł"));
 
-        int restored = bookArchiveService.restore(new ByteArrayInputStream(new byte[0]));
+        int restored = libraryBackupService.restore(new ByteArrayInputStream(new byte[0]));
 
         Book restoredBook = bookRepository.get(book.id());
         assertThat(restored).isOne();
@@ -94,10 +89,10 @@ class BookArchiveServiceTest {
     @Test
     void shouldRestoreBooksMissingFromTheLibrary() {
         Book book = storedBook("Diuna");
-        bookArchiveService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(new ByteArrayOutputStream());
         bookRepository.remove(book);
 
-        bookArchiveService.restore(new ByteArrayInputStream(new byte[0]));
+        libraryBackupService.restore(new ByteArrayInputStream(new byte[0]));
 
         assertThat(bookRepository.findById(book.id())).isPresent();
         assertThat(bookRepository.get(book.id()).cover()).isEmpty();

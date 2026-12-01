@@ -3,8 +3,7 @@ package com.sladamos.book.infrastructure.backup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.application.backup.ArchivedBook;
-import com.sladamos.book.application.backup.BookArchive;
+import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.CopyDate;
@@ -46,12 +45,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
 
-class ZipBookArchiveFormatTest {
+class ZipBackupFormatTest {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
-    private final ZipBookArchiveFormat zipBookArchiveFormat =
-            new ZipBookArchiveFormat(JsonMapper.builder().build(), new BookArchiveDocumentMapper(clock));
+    private final ZipBackupFormat zipBackupFormat =
+            new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
 
     private BookSnapshot fullBook() {
         return new BookSnapshot(
@@ -89,9 +88,9 @@ class ZipBookArchiveFormatTest {
                 null);
     }
 
-    private byte[] written(BookArchive archive) {
+    private byte[] written(List<BackedUpBook> books) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        zipBookArchiveFormat.write(archive, output);
+        zipBackupFormat.write(books, output);
         return output.toByteArray();
     }
 
@@ -109,21 +108,19 @@ class ZipBookArchiveFormatTest {
     void shouldRestoreWhatWasWritten() {
         BookSnapshot full = fullBook();
         BookSnapshot minimal = minimalBook();
-        BookArchive archive = new BookArchive(
-                clock.instant(), List.of(new ArchivedBook(full, new byte[] {1, 2}), new ArchivedBook(minimal, null)));
+        List<BackedUpBook> books = List.of(new BackedUpBook(full, new byte[] {1, 2}), new BackedUpBook(minimal, null));
 
-        BookArchive restored = zipBookArchiveFormat.read(new ByteArrayInputStream(written(archive)));
+        List<BackedUpBook> restored = zipBackupFormat.read(new ByteArrayInputStream(written(books)));
 
-        assertThat(restored.createdAt()).isEqualTo(clock.instant());
-        assertThat(restored.books()).extracting(ArchivedBook::book).containsExactly(full, minimal);
-        assertThat(restored.books().get(0).cover()).containsExactly(1, 2);
-        assertThat(restored.books().get(1).cover()).isNull();
+        assertThat(restored).extracting(BackedUpBook::book).containsExactly(full, minimal);
+        assertThat(restored.get(0).cover()).containsExactly(1, 2);
+        assertThat(restored.get(1).cover()).isNull();
     }
 
     @Test
     void shouldWriteVersionedJsonAndCoverFiles() throws IOException {
         BookSnapshot book = fullBook();
-        byte[] zip = written(new BookArchive(clock.instant(), List.of(new ArchivedBook(book, new byte[] {7}))));
+        byte[] zip = written(List.of(new BackedUpBook(book, new byte[] {7})));
 
         List<String> names = new ArrayList<>();
         String json = null;
@@ -139,6 +136,7 @@ class ZipBookArchiveFormatTest {
         assertThat(names).containsExactly("books.json", "covers/" + book.id().value() + ".jpg");
         assertThat(json)
                 .contains("\"formatVersion\":1")
+                .contains("\"createdAt\":\"2026-11-30T12:00:00Z\"")
                 .contains("\"isbn\":\"978-0-441-17271-9\"")
                 .contains("\"copyStatus\":\"RETURNED_TO_OWNER\"")
                 .contains("\"readOn\":\"2026-11-10\"");
@@ -153,7 +151,7 @@ class ZipBookArchiveFormatTest {
     void shouldRejectUnknownFormat(String json) throws IOException {
         byte[] zip = zipWith("books.json", json);
 
-        assertThatThrownBy(() -> zipBookArchiveFormat.read(new ByteArrayInputStream(zip)))
+        assertThatThrownBy(() -> zipBackupFormat.read(new ByteArrayInputStream(zip)))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
     }
@@ -162,10 +160,10 @@ class ZipBookArchiveFormatTest {
     void shouldRejectArchiveWithoutBooks() throws IOException {
         byte[] zip = zipWith("other.txt", "hello");
 
-        assertThatThrownBy(() -> zipBookArchiveFormat.read(new ByteArrayInputStream(zip)))
+        assertThatThrownBy(() -> zipBackupFormat.read(new ByteArrayInputStream(zip)))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
-        assertThatThrownBy(() -> zipBookArchiveFormat.read(new ByteArrayInputStream("not a zip".getBytes())))
+        assertThatThrownBy(() -> zipBackupFormat.read(new ByteArrayInputStream("not a zip".getBytes())))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
     }
@@ -184,12 +182,11 @@ class ZipBookArchiveFormatTest {
                 throw new IOException("disk full");
             }
         };
-        BookArchive emptyArchive = new BookArchive(clock.instant(), List.of());
+        List<BackedUpBook> noBooks = List.of();
 
-        assertThatThrownBy(() -> zipBookArchiveFormat.read(brokenInput))
+        assertThatThrownBy(() -> zipBackupFormat.read(brokenInput))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
-        assertThatThrownBy(() -> zipBookArchiveFormat.write(emptyArchive, brokenOutput))
-                .isInstanceOf(UncheckedIOException.class);
+        assertThatThrownBy(() -> zipBackupFormat.write(noBooks, brokenOutput)).isInstanceOf(UncheckedIOException.class);
     }
 }

@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-public record ArchivedBookDocument(
+public record BackedUpBookDocument(
         UUID id,
         String title,
         List<String> authors,
