@@ -1,6 +1,7 @@
 package com.sladamos.book.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.sladamos.book.application.BookTrashService;
 import com.sladamos.book.application.backup.LibraryBackupService;
@@ -33,29 +34,50 @@ class BookMaintenanceSchedulerTest {
     @TempDir
     private Path backupDirectory;
 
-    @Test
-    void shouldBackUpTheLibraryBeforePurgingExpiredTrash() throws IOException {
-        InMemoryBookRepository bookRepository = new InMemoryBookRepository();
-        InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
-        Book expired = new Book(
-                bookRepository.nextId(),
-                new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert"))));
+    private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
+
+    private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
+
+    private Book storedExpiredBook() {
+        InitialBookState dune = new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")));
+        Book expired = new Book(bookRepository.nextId(), dune);
         expired.moveToTrash(clock.instant().minus(Duration.ofDays(8)));
         bookRepository.save(expired);
-        LibraryBackupService libraryBackupService = new LibraryBackupService(
-                bookRepository,
-                coverStorage,
-                new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock));
-        BookMaintenanceScheduler bookMaintenanceScheduler = new BookMaintenanceScheduler(
-                new AutomaticBackupService(libraryBackupService, backupDirectory, clock),
-                new BookTrashService(bookRepository, coverStorage, clock));
+        return expired;
+    }
 
-        bookMaintenanceScheduler.runMaintenance();
+    private BookMaintenanceScheduler schedulerBackingUpTo(Path directory) {
+        ZipBackupFormat zipBackupFormat =
+                new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
+        LibraryBackupService libraryBackupService =
+                new LibraryBackupService(bookRepository, coverStorage, zipBackupFormat);
+        AutomaticBackupService automaticBackupService =
+                new AutomaticBackupService(libraryBackupService, directory, clock);
+        BookTrashService bookTrashService = new BookTrashService(bookRepository, coverStorage, clock);
+        return new BookMaintenanceScheduler(automaticBackupService, bookTrashService);
+    }
+
+    @Test
+    void shouldBackUpTheLibraryBeforePurgingExpiredTrash() throws IOException {
+        Book expired = storedExpiredBook();
+
+        schedulerBackingUpTo(backupDirectory).runMaintenance();
 
         assertThat(bookRepository.findById(expired.id())).isEmpty();
         try (Stream<Path> backups = Files.list(backupDirectory)) {
             Path backup = backups.findFirst().orElseThrow();
             assertThat(Files.readAllBytes(backup)).isNotEmpty();
         }
+    }
+
+    @Test
+    void shouldKeepRunningAndKeepTrashWhenBackupFails() throws IOException {
+        Book expired = storedExpiredBook();
+        Path notADirectory = Files.writeString(backupDirectory.resolve("taken"), "a file, not a directory");
+        BookMaintenanceScheduler bookMaintenanceScheduler = schedulerBackingUpTo(notADirectory);
+
+        assertThatCode(bookMaintenanceScheduler::runMaintenance).doesNotThrowAnyException();
+
+        assertThat(bookRepository.findById(expired.id())).isPresent();
     }
 }
