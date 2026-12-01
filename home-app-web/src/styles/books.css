@@ -1890,3 +1890,26 @@ a.chip {
   opacity: 0.6;
   transition: opacity 0.15s 0.15s;
 }
+.form .f {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: baseline;
+}
+.form .f > *,
+.form .f .date-wrap {
+  grid-column: 1 / -1;
+}
+.form .f > label,
+.form .f > .f-label {
+  grid-column: 1;
+  grid-row: 1;
+}
+.form .f > .msg {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  line-height: 1.2;
+}
+.form .f.reserved {
+  visibility: hidden;
+}

@@ -43,6 +43,24 @@ test.describe('layout and accessibility', () => {
     });
   }
 
+  test('new book window keeps its size when lending is chosen and errors appear', async ({
+    page,
+  }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.locator('.dialog');
+    const before = await dialog.boundingBox();
+    await page.getByTestId('field-copy').selectOption('LENT_TO');
+    await page.getByTestId('add-book').click();
+    await expect(page.getByTestId('new-book-dialog')).toContainText('Podaj tytuł.');
+    const after = await dialog.boundingBox();
+
+    expect(after?.height).toBe(before?.height);
+    expect(after?.y).toBe(before?.y);
+  });
+
   test('returns from the edit form with Enter and closes with Escape', async ({
     page,
     request,
