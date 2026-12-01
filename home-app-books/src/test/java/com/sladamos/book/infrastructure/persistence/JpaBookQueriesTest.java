@@ -107,7 +107,7 @@ class JpaBookQueriesTest {
                         omens.id().value(),
                         "Dobry omen",
                         List.of("Neil Gaiman", "Terry Pratchett"),
-                        new DetailsView(List.of("Fantasy", "Humor"), null, null, null, null, 5, true),
+                        new DetailsView(List.of("Fantasy", "Humor"), null, null, null, null, 5, true, "#6d28d9"),
                         new CopyView(CopyStatus.LENT_TO, "Jan", november25.value()),
                         new ReadingView(ReadingStatus.NOT_READ, null),
                         omens.cover().orElseThrow().value(),

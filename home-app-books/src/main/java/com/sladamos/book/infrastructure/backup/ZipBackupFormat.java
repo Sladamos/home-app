@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -25,7 +26,9 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class ZipBackupFormat implements BackupFormat {
 
-    public static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 2;
+
+    private static final Set<Integer> READABLE_VERSIONS = Set.of(1, FORMAT_VERSION);
 
     public static final String BOOKS_ENTRY = "books.json";
 
@@ -69,7 +72,7 @@ public class ZipBackupFormat implements BackupFormat {
         byte[] json = entries.get(BOOKS_ENTRY);
         BackupDocument document = Optional.ofNullable(json)
                 .map(this::parse)
-                .filter(parsed -> parsed.formatVersion() == FORMAT_VERSION)
+                .filter(parsed -> READABLE_VERSIONS.contains(parsed.formatVersion()))
                 .orElseThrow(() -> new InvalidValueException("book.backup.format"));
         return document.books().stream()
                 .map(book -> backedUpBookOf(book, entries))

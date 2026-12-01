@@ -9,4 +9,5 @@ public record DetailsView(
         String publisher,
         Integer pageCount,
         Integer rating,
-        boolean favorite) {}
+        boolean favorite,
+        String coverColor) {}

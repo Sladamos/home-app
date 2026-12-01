@@ -5,6 +5,7 @@ import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -30,6 +31,12 @@ public class BookApiExceptionHandler {
     @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
     public ProblemDetail ruleViolation(BookRuleViolationException exception) {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ProblemDetail unreadableQuery(BindException exception) {
+        return problem(HttpStatus.BAD_REQUEST, "book.validation.query");
     }
 
     private ProblemDetail problem(HttpStatus status, String messageKey) {

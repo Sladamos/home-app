@@ -88,7 +88,8 @@ public class JpaBookQueries implements BookQueries {
                 book.getPublisher(),
                 book.getPageCount(),
                 book.getRating(),
-                book.isFavorite());
+                book.isFavorite(),
+                book.getCoverColor());
     }
 
     private CopyView copyOf(BookJpaEntity book) {

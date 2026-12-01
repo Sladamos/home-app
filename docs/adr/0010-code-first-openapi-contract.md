@@ -39,7 +39,7 @@ We use option 2.
   `OpenApiContractTest` fails when the served document differs from it; after
   reviewing the change it is refreshed with `-Dopenapi.update=true`.
 - Controller method names are the operation ids of the generated client, so
-  they name the action and the module's thing (`putBook`, `changeBookCopy`,
+  they name the action and the module's thing (`putBook`, `patchBook`,
   `bookCoverThumbnail`, `downloadBookBackup`).
 - Every endpoint of a module lives under `/api/<module>`, and its controllers
   and tags carry the module's name (`BookCoverController`, tag `Book covers`),

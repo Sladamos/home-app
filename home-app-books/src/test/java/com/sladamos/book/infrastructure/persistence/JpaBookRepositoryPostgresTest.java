@@ -10,6 +10,7 @@ import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -84,7 +85,8 @@ class JpaBookRepositoryPostgresTest {
                         new Publisher("Rebis"),
                         new PageCount(600),
                         new Rating(5),
-                        true),
+                        true,
+                        new CoverColor("#1f5f4a")),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),

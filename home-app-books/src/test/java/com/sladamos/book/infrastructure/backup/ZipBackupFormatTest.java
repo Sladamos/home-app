@@ -12,6 +12,7 @@ import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -65,7 +66,8 @@ class ZipBackupFormatTest {
                         new Publisher("Rebis"),
                         new PageCount(600),
                         new Rating(5),
-                        true),
+                        true,
+                        new CoverColor("#1f5f4a")),
                 null,
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), clock)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), clock)),
@@ -77,7 +79,7 @@ class ZipBackupFormatTest {
                 new BookId(UUID.randomUUID()),
                 new Title("Mesjasz Diuny"),
                 Set.of(new AuthorName("Frank Herbert")),
-                new BookDetails(Set.of(), null, null, null, null, null, false),
+                new BookDetails(Set.of(), null, null, null, null, null, false, CoverColor.DEFAULT),
                 null,
                 new CopyOnShelf(),
                 new NotRead(),
@@ -131,7 +133,8 @@ class ZipBackupFormatTest {
 
         assertThat(names).containsExactly("books.json", "covers/" + book.id().value() + ".jpg");
         assertThat(json)
-                .contains("\"formatVersion\":1")
+                .contains("\"formatVersion\":2")
+                .contains("\"coverColor\":\"#1f5f4a\"")
                 .contains("\"createdAt\":\"2026-11-30T12:00:00Z\"")
                 .contains("\"isbn\":\"978-0-441-17271-9\"")
                 .contains("\"copyStatus\":\"RETURNED_TO_OWNER\"")
@@ -141,7 +144,7 @@ class ZipBackupFormatTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{\"formatVersion\":2,\"books\":[]}",
+                "{\"formatVersion\":3,\"books\":[]}",
                 "not json",
             })
     void shouldRejectUnknownFormat(String json) throws IOException {
@@ -150,6 +153,23 @@ class ZipBackupFormatTest {
         assertThatThrownBy(() -> zipBackupFormat.read(new ByteArrayInputStream(zip)))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
+    }
+
+    @Test
+    void shouldReadFirstFormatVersionWithDefaultCoverColor() throws IOException {
+        String json =
+                """
+                {"formatVersion":1,"createdAt":"2026-11-30T12:00:00Z","books":[{
+                  "id":"0b6f3c2e-8a52-4a5e-9a51-3f1f6f7f1a01","title":"Lalka","authors":["Bolesław Prus"],
+                  "genres":[],"favorite":false,"copyStatus":"ON_SHELF","readingStatus":"NOT_READ"}]}
+                """;
+        byte[] zip = zipWith("books.json", json);
+
+        List<BackedUpBook> books = zipBackupFormat.read(new ByteArrayInputStream(zip));
+
+        assertThat(books).singleElement().satisfies(book -> assertThat(
+                        book.book().details().coverColor())
+                .isEqualTo(CoverColor.DEFAULT));
     }
 
     @Test

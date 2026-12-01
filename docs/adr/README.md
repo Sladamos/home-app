@@ -33,3 +33,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0008](0008-no-static-methods-and-no-instanceof.md) | No static methods and no instanceof | Accepted |
 | [0009](0009-cover-images-in-object-storage.md) | Cover images in object storage | Accepted |
 | [0010](0010-code-first-openapi-contract.md) | Code-first OpenAPI contract kept in the repository | Accepted |
+| [0011](0011-shelf-paging-in-application-layer.md) | Shelf paging, search and sorting in the application layer | Accepted |

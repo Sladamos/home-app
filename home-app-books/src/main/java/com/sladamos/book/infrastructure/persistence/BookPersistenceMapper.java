@@ -9,6 +9,7 @@ import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -61,6 +62,7 @@ public class BookPersistenceMapper {
         entity.setRating(
                 Optional.ofNullable(details.rating()).map(Rating::value).orElse(null));
         entity.setFavorite(details.favorite());
+        entity.setCoverColor(details.coverColor().value());
         entity.setCoverId(
                 Optional.ofNullable(snapshot.cover()).map(CoverId::value).orElse(null));
         entity.setCopyStatus(snapshot.copy().status());
@@ -90,7 +92,9 @@ public class BookPersistenceMapper {
         PageCount pageCount =
                 Optional.ofNullable(entity.getPageCount()).map(PageCount::new).orElse(null);
         Rating rating = Optional.ofNullable(entity.getRating()).map(Rating::new).orElse(null);
-        return new BookDetails(genres, isbn, description, publisher, pageCount, rating, entity.isFavorite());
+        CoverColor coverColor = new CoverColor(entity.getCoverColor());
+        return new BookDetails(
+                genres, isbn, description, publisher, pageCount, rating, entity.isFavorite(), coverColor);
     }
 
     private CopyState copyOf(BookJpaEntity entity) {

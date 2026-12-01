@@ -18,6 +18,7 @@ public record BackedUpBookDocument(
         Integer pageCount,
         Integer rating,
         boolean favorite,
+        String coverColor,
         CopyStatus copyStatus,
         String copyPerson,
         LocalDate copySince,

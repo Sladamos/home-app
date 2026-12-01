@@ -9,4 +9,5 @@ public record BookDetails(
         Publisher publisher,
         PageCount pageCount,
         Rating rating,
-        boolean favorite) {}
+        boolean favorite,
+        CoverColor coverColor) {}
