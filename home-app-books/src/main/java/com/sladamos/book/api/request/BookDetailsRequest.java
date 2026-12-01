@@ -9,4 +9,5 @@ public record BookDetailsRequest(
         String publisher,
         Integer pageCount,
         Integer rating,
-        Boolean favorite) {}
+        Boolean favorite,
+        String coverColor) {}

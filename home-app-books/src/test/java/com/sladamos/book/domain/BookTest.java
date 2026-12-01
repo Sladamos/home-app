@@ -14,6 +14,7 @@ import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -314,6 +315,26 @@ class BookTest {
     }
 
     @Test
+    void shouldStartWithDefaultCoverColorAndRecolorIt() {
+        Book book = dune();
+        CoverColor green = new CoverColor("#1f5f4a");
+
+        assertThat(book.coverColor()).isEqualTo(CoverColor.DEFAULT);
+
+        book.recolorCover(green);
+
+        assertThat(book.coverColor()).isEqualTo(green);
+        assertThat(book.snapshot().details().coverColor()).isEqualTo(green);
+    }
+
+    @Test
+    void shouldRequireCoverColorWhenRecoloring() {
+        assertThatThrownBy(() -> dune().recolorCover(null))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.coverColor");
+    }
+
+    @Test
     void shouldRequireCoverWhenChangingIt() {
         assertThatThrownBy(() -> dune().changeCover(null))
                 .isInstanceOf(InvalidValueException.class)
@@ -375,6 +396,7 @@ class BookTest {
                 Book::unmarkFavorite,
                 book -> book.changeCover(new CoverId(UUID.randomUUID())),
                 Book::removeCover,
+                book -> book.recolorCover(CoverColor.DEFAULT),
                 book -> book.lendTo(ola, november25),
                 Book::returnFromBorrower,
                 book -> book.borrowFrom(ola, november25),
@@ -438,7 +460,8 @@ class BookTest {
                         new Publisher("Rebis"),
                         new PageCount(600),
                         new Rating(5),
-                        true),
+                        true,
+                        new CoverColor("#1f5f4a")),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(jan, copySince),
                 new ReadingFinished(),

@@ -1,5 +1,7 @@
 package com.sladamos.book.api;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -50,6 +52,8 @@ class BookControllerTest {
             }
             """;
 
+    private static final String SHELF_OF_ALL = "/api/books?size=100";
+
     private static final String ON_SHELF = "{\"status\":\"ON_SHELF\"}";
 
     private static final String WISHLIST = "{\"status\":\"WISHLIST\"}";
@@ -74,12 +78,12 @@ class BookControllerTest {
                 .content(json));
     }
 
-    private String copyPath(UUID id) {
-        return "/api/books/" + id + "/copy";
+    private ResultActions patchCopy(UUID id, String copyJson) throws Exception {
+        return patchBook(id, "{\"copy\":" + copyJson + "}");
     }
 
-    private String readingPath(UUID id) {
-        return "/api/books/" + id + "/reading";
+    private ResultActions patchReading(UUID id, String readingJson) throws Exception {
+        return patchBook(id, "{\"reading\":" + readingJson + "}");
     }
 
     private String trashPath(UUID id) {
@@ -142,9 +146,57 @@ class BookControllerTest {
     void shouldListBooksOnShelf() throws Exception {
         bookApiClient.addBook("Shelf book", "null");
 
-        mockMvc.perform(get("/api/books"))
+        mockMvc.perform(get(SHELF_OF_ALL))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].title", hasItem("Shelf book")));
+                .andExpect(jsonPath("$.books[*].title", hasItem("Shelf book")));
+    }
+
+    @Test
+    void shouldServeShelfInPagesFilteredSearchedAndSorted() throws Exception {
+        bookApiClient.addBook("Zzz Prus Lent", LENT_TO_ANIA);
+        bookApiClient.addBook("Zzz Prus Shelf", ON_SHELF);
+        bookApiClient.addBook("Zzz Other Lent", LENT_TO_ANIA);
+
+        mockMvc.perform(get("/api/books?shelf=LENT_TO&search=zzz&sort=TITLE&page=0&size=1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.books", hasSize(1)))
+                .andExpect(jsonPath("$.books[0].title").value("Zzz Other Lent"))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.totalBooks").value(2))
+                .andExpect(jsonPath("$.totalPages").value(2));
+        mockMvc.perform(get("/api/books").param("shelf", "LENT_TO").param("search", "zzz prus"))
+                .andExpect(jsonPath("$.books[*].title", contains("Zzz Prus Lent")))
+                .andExpect(jsonPath("$.size").value(12));
+    }
+
+    @Test
+    void shouldCountShelvesForHero() throws Exception {
+        UUID reading =
+                bookApiClient.addBook("{\"title\":\"Hero\",\"authors\":[\"A\"],\"reading\":{\"status\":\"READING\"}}");
+
+        mockMvc.perform(get("/api/books/shelves"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shelves[0].shelf").value("ALL"))
+                .andExpect(jsonPath("$.shelves[?(@.shelf == 'READING')].books", hasItem(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath("$.currentlyReading[*].id", hasItem(reading.toString())))
+                .andExpect(jsonPath("$.trashedBooks").isNumber());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            delimiter = '|',
+            textBlock =
+                    """
+            shelf=UNKNOWN | book.validation.query
+            sort=NEWEST   | book.validation.query
+            page=-1       | book.validation.page
+            size=500      | book.validation.pageSize
+            """)
+    void shouldRejectWrongShelfQuery(String query, String messageKey) throws Exception {
+        mockMvc.perform(get("/api/books?" + query))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value(messageKey));
     }
 
     @Test
@@ -202,7 +254,7 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"));
-        mockMvc.perform(get("/api/books")).andExpect(jsonPath("$[?(@.id == '" + id + "')]", hasSize(1)));
+        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.books[?(@.id == '" + id + "')]", hasSize(1)));
     }
 
     @Test
@@ -280,16 +332,16 @@ class BookControllerTest {
     void shouldLendBookAndTakeItBackWithRepeatableRequests() throws Exception {
         UUID id = bookApiClient.addBook("Lent", ON_SHELF);
 
-        bookApiClient.putJson(copyPath(id), LENT_TO_ANIA).andExpect(status().isNoContent());
-        bookApiClient.putJson(copyPath(id), LENT_TO_ANIA).andExpect(status().isNoContent());
+        patchCopy(id, LENT_TO_ANIA).andExpect(status().isOk());
+        patchCopy(id, LENT_TO_ANIA).andExpect(status().isOk());
         bookApiClient
                 .book(id)
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
                 .andExpect(jsonPath("$.copy.person").value("Ania"))
                 .andExpect(jsonPath("$.copy.since").value("2026-03-01"));
 
-        bookApiClient.putJson(copyPath(id), ON_SHELF).andExpect(status().isNoContent());
-        bookApiClient.putJson(copyPath(id), ON_SHELF).andExpect(status().isNoContent());
+        patchCopy(id, ON_SHELF).andExpect(status().isOk());
+        patchCopy(id, ON_SHELF).andExpect(status().isOk());
         bookApiClient.book(id).andExpect(jsonPath("$.copy.status").value("ON_SHELF"));
     }
 
@@ -297,22 +349,18 @@ class BookControllerTest {
     void shouldBorrowBookGiveItBackAndAcquireIt() throws Exception {
         UUID id = bookApiClient.addBook("Borrowed", WISHLIST);
 
-        bookApiClient
-                .putJson(copyPath(id), "{\"status\":\"BORROWED_FROM\",\"person\":\"Tomek\",\"since\":\"2026-02-01\"}")
-                .andExpect(status().isNoContent());
+        patchCopy(id, "{\"status\":\"BORROWED_FROM\",\"person\":\"Tomek\",\"since\":\"2026-02-01\"}")
+                .andExpect(status().isOk());
         bookApiClient.book(id).andExpect(jsonPath("$.copy.status").value("BORROWED_FROM"));
 
-        bookApiClient
-                .putJson(
-                        copyPath(id),
-                        "{\"status\":\"RETURNED_TO_OWNER\",\"person\":\"Tomek\",\"since\":\"2026-02-20\"}")
-                .andExpect(status().isNoContent());
+        patchCopy(id, "{\"status\":\"RETURNED_TO_OWNER\",\"person\":\"Tomek\",\"since\":\"2026-02-20\"}")
+                .andExpect(status().isOk());
         bookApiClient
                 .book(id)
                 .andExpect(jsonPath("$.copy.status").value("RETURNED_TO_OWNER"))
                 .andExpect(jsonPath("$.copy.since").value("2026-02-20"));
 
-        bookApiClient.putJson(copyPath(id), ON_SHELF).andExpect(status().isNoContent());
+        patchCopy(id, ON_SHELF).andExpect(status().isOk());
         bookApiClient.book(id).andExpect(jsonPath("$.copy.status").value("ON_SHELF"));
     }
 
@@ -320,8 +368,7 @@ class BookControllerTest {
     void shouldRefuseUnreachableCopyStateWithUnprocessableProblem() throws Exception {
         UUID id = bookApiClient.addBook("On shelf", ON_SHELF);
 
-        bookApiClient
-                .putJson(copyPath(id), WISHLIST)
+        patchCopy(id, WISHLIST)
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("book.copy.wishlist.notReachable"));
     }
@@ -331,16 +378,13 @@ class BookControllerTest {
         UUID id = bookApiClient.addBook("On shelf", ON_SHELF);
         LocalDate tomorrow = LocalDate.now().plusDays(1);
 
-        bookApiClient
-                .putJson(copyPath(id), "{\"status\":\"LENT_TO\",\"since\":\"2026-03-01\"}")
+        patchCopy(id, "{\"status\":\"LENT_TO\",\"since\":\"2026-03-01\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.person"));
-        bookApiClient
-                .putJson(copyPath(id), "{\"status\":\"LENT_TO\",\"person\":\"Ania\",\"since\":\"" + tomorrow + "\"}")
+        patchCopy(id, "{\"status\":\"LENT_TO\",\"person\":\"Ania\",\"since\":\"" + tomorrow + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.copyDate"));
-        bookApiClient
-                .putJson(copyPath(id), "{}")
+        patchCopy(id, "{}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.copy"));
     }
@@ -349,17 +393,17 @@ class BookControllerTest {
     void shouldStartFinishOnDateAndResetReadingWithRepeatableRequests() throws Exception {
         UUID id = bookApiClient.addBook("Read", "null");
 
-        bookApiClient.putJson(readingPath(id), "{\"status\":\"READING\"}").andExpect(status().isNoContent());
+        patchReading(id, "{\"status\":\"READING\"}").andExpect(status().isOk());
         bookApiClient.book(id).andExpect(jsonPath("$.reading.status").value("READING"));
 
-        bookApiClient.putJson(readingPath(id), FINISHED_ON_APRIL_2).andExpect(status().isNoContent());
-        bookApiClient.putJson(readingPath(id), FINISHED_ON_APRIL_2).andExpect(status().isNoContent());
+        patchReading(id, FINISHED_ON_APRIL_2).andExpect(status().isOk());
+        patchReading(id, FINISHED_ON_APRIL_2).andExpect(status().isOk());
         bookApiClient
                 .book(id)
                 .andExpect(jsonPath("$.reading.status").value("FINISHED"))
                 .andExpect(jsonPath("$.reading.finishedOn").value("2026-04-02"));
 
-        bookApiClient.putJson(readingPath(id), "{\"status\":\"NOT_READ\"}").andExpect(status().isNoContent());
+        patchReading(id, "{\"status\":\"NOT_READ\"}").andExpect(status().isOk());
         bookApiClient.book(id).andExpect(jsonPath("$.reading.status").value("NOT_READ"));
     }
 
@@ -367,7 +411,7 @@ class BookControllerTest {
     void shouldFinishReadingWithoutDateWhenNoneIsGiven() throws Exception {
         UUID id = bookApiClient.addBook("Read", "null");
 
-        bookApiClient.putJson(readingPath(id), "{\"status\":\"FINISHED\"}").andExpect(status().isNoContent());
+        patchReading(id, "{\"status\":\"FINISHED\"}").andExpect(status().isOk());
 
         bookApiClient
                 .book(id)
@@ -380,12 +424,10 @@ class BookControllerTest {
         UUID id = bookApiClient.addBook("Read", "null");
         LocalDate tomorrow = LocalDate.now().plusDays(1);
 
-        bookApiClient
-                .putJson(readingPath(id), "{\"status\":\"FINISHED\",\"finishedOn\":\"" + tomorrow + "\"}")
+        patchReading(id, "{\"status\":\"FINISHED\",\"finishedOn\":\"" + tomorrow + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.readDate"));
-        bookApiClient
-                .putJson(readingPath(id), "{\"finishedOn\":null}")
+        patchReading(id, "{\"finishedOn\":null}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.reading"));
     }
@@ -396,19 +438,78 @@ class BookControllerTest {
 
         mockMvc.perform(put(trashPath(id))).andExpect(status().isNoContent());
         mockMvc.perform(put(trashPath(id))).andExpect(status().isNoContent());
-        mockMvc.perform(get("/api/books")).andExpect(jsonPath("$[*].id", not(hasItem(id.toString()))));
+        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.books[*].id", not(hasItem(id.toString()))));
 
         mockMvc.perform(delete(trashPath(id))).andExpect(status().isNoContent());
         mockMvc.perform(delete(trashPath(id))).andExpect(status().isNoContent());
-        mockMvc.perform(get("/api/books")).andExpect(jsonPath("$[*].id", hasItem(id.toString())));
+        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.books[*].id", hasItem(id.toString())));
+    }
+
+    @Test
+    void shouldSaveDataCopyAndReadingWithOnePatch() throws Exception {
+        UUID id = bookApiClient.addBook("Draft", ON_SHELF);
+        String json =
+                """
+                {
+                  "title": "Diuna",
+                  "details": {"rating": 4, "favorite": true, "coverColor": "#1F5F4A"},
+                  "copy": {"status": "LENT_TO", "person": "Ania", "since": "2026-03-01"},
+                  "reading": {"status": "FINISHED", "finishedOn": "2026-04-02"}
+                }
+                """;
+
+        patchBook(id, json).andExpect(status().isOk());
+        patchBook(id, json)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Diuna"))
+                .andExpect(jsonPath("$.details.rating").value(4))
+                .andExpect(jsonPath("$.details.coverColor").value("#1f5f4a"))
+                .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
+                .andExpect(jsonPath("$.copy.person").value("Ania"))
+                .andExpect(jsonPath("$.reading.status").value("FINISHED"))
+                .andExpect(jsonPath("$.reading.finishedOn").value("2026-04-02"));
+    }
+
+    @Test
+    void shouldChangeNothingWhenAnyPartOfPatchIsRefused() throws Exception {
+        UUID id = bookApiClient.addBook("Draft", ON_SHELF);
+
+        patchBook(id, "{\"title\":\"Diuna\",\"copy\":" + WISHLIST + ",\"reading\":{\"status\":\"READING\"}}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("book.copy.wishlist.notReachable"));
+
+        bookApiClient
+                .book(id)
+                .andExpect(jsonPath("$.title").value("Draft"))
+                .andExpect(jsonPath("$.copy.status").value("ON_SHELF"))
+                .andExpect(jsonPath("$.reading.status").value("NOT_READ"));
+    }
+
+    @Test
+    void shouldGiveNewBookPurpleCoverColorUnlessAnotherIsChosen() throws Exception {
+        UUID purple = bookApiClient.addBook("Purple", ON_SHELF);
+        UUID green = bookApiClient.addBook(
+                "{\"title\":\"Green\",\"authors\":[\"A\"],\"details\":{\"coverColor\":\"#1f5f4a\"}}");
+
+        bookApiClient.book(purple).andExpect(jsonPath("$.details.coverColor").value("#6d28d9"));
+        bookApiClient.book(green).andExpect(jsonPath("$.details.coverColor").value("#1f5f4a"));
+    }
+
+    @Test
+    void shouldRejectCoverColorThatIsNotHex() throws Exception {
+        UUID id = bookApiClient.addBook("Draft", ON_SHELF);
+
+        patchBook(id, "{\"details\":{\"coverColor\":\"purple\"}}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("book.validation.coverColor"));
     }
 
     @Test
     void shouldAnswerOperationsOnMissingBookWithNotFound() throws Exception {
         UUID missing = UUID.randomUUID();
 
-        bookApiClient.putJson(copyPath(missing), ON_SHELF).andExpect(status().isNotFound());
-        bookApiClient.putJson(readingPath(missing), "{\"status\":\"READING\"}").andExpect(status().isNotFound());
+        patchCopy(missing, ON_SHELF).andExpect(status().isNotFound());
+        patchReading(missing, "{\"status\":\"READING\"}").andExpect(status().isNotFound());
         mockMvc.perform(put(trashPath(missing))).andExpect(status().isNotFound());
     }
 
@@ -425,8 +526,8 @@ class BookControllerTest {
         mockMvc.perform(put("/api/books/" + duplicateId + "/duplicate-of/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna (1)"));
-        mockMvc.perform(get("/api/books"))
-                .andExpect(jsonPath("$[?(@.title == 'Diuna (2)')]").isEmpty());
+        mockMvc.perform(get(SHELF_OF_ALL))
+                .andExpect(jsonPath("$.books[?(@.title == 'Diuna (2)')]").isEmpty());
     }
 
     @Test

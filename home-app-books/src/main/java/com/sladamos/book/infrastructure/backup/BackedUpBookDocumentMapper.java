@@ -7,6 +7,7 @@ import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -51,6 +52,7 @@ public class BackedUpBookDocumentMapper {
                 Optional.ofNullable(details.pageCount()).map(PageCount::value).orElse(null),
                 Optional.ofNullable(details.rating()).map(Rating::value).orElse(null),
                 details.favorite(),
+                details.coverColor().value(),
                 book.copy().status(),
                 book.copy().person().map(Person::name).orElse(null),
                 book.copy().since().map(CopyDate::value).orElse(null),
@@ -82,7 +84,10 @@ public class BackedUpBookDocumentMapper {
         PageCount pageCount =
                 Optional.ofNullable(document.pageCount()).map(PageCount::new).orElse(null);
         Rating rating = Optional.ofNullable(document.rating()).map(Rating::new).orElse(null);
-        return new BookDetails(genres, isbn, description, publisher, pageCount, rating, document.favorite());
+        CoverColor coverColor =
+                Optional.ofNullable(document.coverColor()).map(CoverColor::new).orElse(CoverColor.DEFAULT);
+        return new BookDetails(
+                genres, isbn, description, publisher, pageCount, rating, document.favorite(), coverColor);
     }
 
     private CopyState copyOf(BackedUpBookDocument document) {

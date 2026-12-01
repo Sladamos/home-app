@@ -48,6 +48,12 @@ public class BookCatalogService {
         if (command.details() != null) {
             book.changeDetails(command.details());
         }
+        if (command.copy() != null) {
+            book.changeCopy(command.copy());
+        }
+        if (command.reading() != null) {
+            book.changeReading(command.reading());
+        }
         bookRepository.save(book);
     }
 

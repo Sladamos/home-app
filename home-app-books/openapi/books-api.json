@@ -22,8 +22,8 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -32,8 +32,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -87,8 +87,8 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -97,8 +97,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -162,8 +162,8 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -172,8 +172,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -193,7 +193,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Sent parts replaced in one transaction, missing parts kept",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -219,8 +219,8 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -229,8 +229,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -267,16 +267,6 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "422" : {
             "description" : "Unprocessable Content",
             "content" : {
@@ -287,58 +277,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "204" : {
-            "description" : "No Content"
-          }
-        }
-      }
-    },
-    "/api/books/{id}/reading" : {
-      "put" : {
-        "tags" : [ "Books" ],
-        "operationId" : "changeBookReading",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/BookReadingRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
           "400" : {
             "description" : "Bad Request",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "422" : {
-            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -385,8 +325,8 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -395,8 +335,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -463,8 +403,8 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -473,8 +413,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -511,16 +451,6 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "422" : {
             "description" : "Unprocessable Content",
             "content" : {
@@ -531,58 +461,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "204" : {
-            "description" : "No Content"
-          }
-        }
-      }
-    },
-    "/api/books/{id}/copy" : {
-      "put" : {
-        "tags" : [ "Books" ],
-        "operationId" : "changeBookCopy",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/BookCopyRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
           "400" : {
             "description" : "Bad Request",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "422" : {
-            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -612,8 +492,8 @@
         "tags" : [ "Book backup" ],
         "operationId" : "downloadBookBackup",
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -622,8 +502,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -670,8 +550,8 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -680,8 +560,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -717,9 +597,49 @@
       "get" : {
         "tags" : [ "Books" ],
         "operationId" : "bookShelf",
+        "parameters" : [ {
+          "name" : "shelf",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST", "READING", "FINISHED", "FAVORITE" ]
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "TITLE", "AUTHOR", "RATING", "RECENTLY_ADDED" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -728,8 +648,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -753,10 +673,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/BookSummary"
-                  }
+                  "$ref" : "#/components/schemas/BookShelfPage"
                 }
               }
             }
@@ -769,8 +686,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "bookTrash",
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -779,8 +696,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -818,8 +735,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "emptyBookTrash",
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -828,8 +745,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -854,6 +771,54 @@
         }
       }
     },
+    "/api/books/shelves" : {
+      "get" : {
+        "tags" : [ "Books" ],
+        "operationId" : "bookShelves",
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookShelvesView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/books/covers/{coverId}/thumbnail" : {
       "get" : {
         "tags" : [ "Book covers" ],
@@ -868,8 +833,8 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -878,8 +843,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -926,8 +891,8 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -936,8 +901,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1044,6 +1009,9 @@
           },
           "favorite" : {
             "type" : "boolean"
+          },
+          "coverColor" : {
+            "type" : "string"
           }
         }
       },
@@ -1164,6 +1132,9 @@
           },
           "favorite" : {
             "type" : "boolean"
+          },
+          "coverColor" : {
+            "type" : "string"
           }
         }
       },
@@ -1229,6 +1200,39 @@
           },
           "details" : {
             "$ref" : "#/components/schemas/BookDetailsRequest"
+          },
+          "copy" : {
+            "$ref" : "#/components/schemas/BookCopyRequest"
+          },
+          "reading" : {
+            "$ref" : "#/components/schemas/BookReadingRequest"
+          }
+        }
+      },
+      "BookShelfPage" : {
+        "type" : "object",
+        "properties" : {
+          "books" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalBooks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -1284,6 +1288,40 @@
           },
           "trash" : {
             "$ref" : "#/components/schemas/TrashView"
+          }
+        }
+      },
+      "BookShelvesView" : {
+        "type" : "object",
+        "properties" : {
+          "shelves" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ShelfCount"
+            }
+          },
+          "currentlyReading" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookSummary"
+            }
+          },
+          "trashedBooks" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ShelfCount" : {
+        "type" : "object",
+        "properties" : {
+          "shelf" : {
+            "type" : "string",
+            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST", "READING", "FINISHED", "FAVORITE" ]
+          },
+          "books" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       }

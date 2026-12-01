@@ -1,28 +1,26 @@
 package com.sladamos.book.api;
 
-import com.sladamos.book.api.request.BookCopyRequest;
-import com.sladamos.book.api.request.BookReadingRequest;
+import com.sladamos.book.api.request.BookShelfPageRequest;
 import com.sladamos.book.api.request.PatchBookRequest;
 import com.sladamos.book.api.request.PutBookRequest;
-import com.sladamos.book.application.BookReadingService;
 import com.sladamos.book.application.BookTrashService;
-import com.sladamos.book.application.ChangeBookReadingCommand;
 import com.sladamos.book.application.catalog.BookCatalogService;
 import com.sladamos.book.application.catalog.DuplicateBookCommand;
 import com.sladamos.book.application.catalog.PatchBookCommand;
 import com.sladamos.book.application.catalog.PutBookCommand;
 import com.sladamos.book.application.catalog.PutOutcome;
-import com.sladamos.book.application.copy.BookCopyService;
-import com.sladamos.book.application.copy.ChangeBookCopyCommand;
 import com.sladamos.book.application.query.BookQueries;
-import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
+import com.sladamos.book.application.shelf.BookShelfPage;
+import com.sladamos.book.application.shelf.BookShelfPageQuery;
+import com.sladamos.book.application.shelf.BookShelfService;
+import com.sladamos.book.application.shelf.BookShelvesView;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.List;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -43,34 +41,36 @@ public class BookController {
 
     private final BookCatalogService bookCatalogService;
 
-    private final BookCopyService bookCopyService;
-
-    private final BookReadingService bookReadingService;
-
     private final BookTrashService bookTrashService;
 
     private final BookQueries bookQueries;
+
+    private final BookShelfService bookShelfService;
 
     private final BookRequestMapper bookRequestMapper;
 
     public BookController(
             BookCatalogService bookCatalogService,
-            BookCopyService bookCopyService,
-            BookReadingService bookReadingService,
             BookTrashService bookTrashService,
             BookQueries bookQueries,
+            BookShelfService bookShelfService,
             BookRequestMapper bookRequestMapper) {
         this.bookCatalogService = bookCatalogService;
-        this.bookCopyService = bookCopyService;
-        this.bookReadingService = bookReadingService;
         this.bookTrashService = bookTrashService;
         this.bookQueries = bookQueries;
+        this.bookShelfService = bookShelfService;
         this.bookRequestMapper = bookRequestMapper;
     }
 
     @GetMapping
-    public List<BookSummary> bookShelf() {
-        return bookQueries.shelf();
+    public BookShelfPage bookShelf(@ParameterObject BookShelfPageRequest request) {
+        BookShelfPageQuery query = bookRequestMapper.bookShelfPageQuery(request);
+        return bookShelfService.page(query);
+    }
+
+    @GetMapping("/shelves")
+    public BookShelvesView bookShelves() {
+        return bookShelfService.shelves();
     }
 
     @GetMapping("/{id}")
@@ -90,6 +90,7 @@ public class BookController {
     }
 
     @PatchMapping("/{id}")
+    @ApiResponse(responseCode = "200", description = "Sent parts replaced in one transaction, missing parts kept")
     public BookView patchBook(@PathVariable UUID id, @RequestBody PatchBookRequest request) {
         BookId bookId = new BookId(id);
         PatchBookCommand command = bookRequestMapper.patchBookCommand(bookId, request);
@@ -106,22 +107,6 @@ public class BookController {
         DuplicateBookCommand command = new DuplicateBookCommand(bookSourceId, duplicateId);
         PutOutcome outcome = bookCatalogService.duplicate(command);
         return viewAfter(duplicateId, outcome);
-    }
-
-    @PutMapping("/{id}/copy")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeBookCopy(@PathVariable UUID id, @RequestBody BookCopyRequest request) {
-        BookId bookId = new BookId(id);
-        ChangeBookCopyCommand command = bookRequestMapper.changeBookCopyCommand(bookId, request);
-        bookCopyService.changeCopy(command);
-    }
-
-    @PutMapping("/{id}/reading")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeBookReading(@PathVariable UUID id, @RequestBody BookReadingRequest request) {
-        BookId bookId = new BookId(id);
-        ChangeBookReadingCommand command = bookRequestMapper.changeBookReadingCommand(bookId, request);
-        bookReadingService.changeReading(command);
     }
 
     @PutMapping("/{id}/trash")

@@ -1,13 +1,17 @@
 package com.sladamos.book.application.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.copy.CopyBorrowedFrom;
 import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyLentTo;
 import com.sladamos.book.domain.copy.CopyOnShelf;
+import com.sladamos.book.domain.copy.CopyOnWishlist;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
@@ -15,6 +19,7 @@ import com.sladamos.book.domain.cover.CoverVariant;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -23,6 +28,7 @@ import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
+import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingFinished;
@@ -32,12 +38,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class BookCatalogServiceTest {
 
-    private final CopyDate november25 = new CopyDate(
-            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
+    private final Clock november25Clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
+
+    private final CopyDate november25 = new CopyDate(LocalDate.parse("2026-11-25"), november25Clock);
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
@@ -51,8 +59,10 @@ class BookCatalogServiceTest {
             new Publisher("Rebis"),
             new PageCount(600),
             new Rating(5),
-            true);
-    private final BookDetails noDetails = new BookDetails(Set.of(), null, null, null, null, null, false);
+            true,
+            new CoverColor("#1f5f4a"));
+    private final BookDetails noDetails =
+            new BookDetails(Set.of(), null, null, null, null, null, false, CoverColor.DEFAULT);
 
     private BookId addDune() {
         BookId id = bookRepository.nextId();
@@ -128,8 +138,8 @@ class BookCatalogServiceTest {
         BookId id = addDune();
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert"));
 
-        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna Mesjasz"), authors, details));
-        bookCatalogService.patch(new PatchBookCommand(id, null, null, noDetails));
+        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna Mesjasz"), authors, details, null, null));
+        bookCatalogService.patch(new PatchBookCommand(id, null, null, noDetails, null, null));
 
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna Mesjasz"));
@@ -137,9 +147,49 @@ class BookCatalogServiceTest {
         assertThat(book.isFavorite()).isFalse();
         assertThat(book.rating()).isEmpty();
 
-        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna"), null, null));
+        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna"), null, null, null, null));
         assertThat(stored(id).title()).isEqualTo(new Title("Diuna"));
         assertThat(stored(id).authors()).isEqualTo(authors);
+    }
+
+    @Test
+    void shouldPatchDataCopyAndReadingTogether() {
+        BookId id = addDune();
+        Person jan = new Person("Jan");
+        ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-20"), november25Clock);
+
+        bookCatalogService.patch(new PatchBookCommand(
+                id, null, null, details, new CopyLentTo(jan, november25), new ReadingFinished(readOn)));
+
+        Book book = stored(id);
+        assertThat(book.coverColor()).isEqualTo(new CoverColor("#1f5f4a"));
+        assertThat(book.copy()).isEqualTo(new CopyLentTo(jan, november25));
+        assertThat(book.reading()).isEqualTo(new ReadingFinished(readOn));
+        assertThat(book.title()).isEqualTo(new Title("Diuna"));
+    }
+
+    @Test
+    void shouldKeepCopyAndReadingWhenPatchLeavesThemOut() {
+        BookId id = addDune();
+
+        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna Mesjasz"), null, null, null, null));
+
+        Book book = stored(id);
+        assertThat(book.copy()).isEqualTo(new CopyOnShelf());
+        assertThat(book.reading()).isEqualTo(new NotRead());
+    }
+
+    @Test
+    void shouldRejectUnreachableCopyAndMissingBookInPatch() {
+        BookId id = addDune();
+        PatchBookCommand toWishlist = new PatchBookCommand(id, null, null, null, new CopyOnWishlist(), null);
+        PatchBookCommand missing =
+                new PatchBookCommand(new BookId(UUID.randomUUID()), new Title("X"), null, null, null, null);
+
+        assertThatThrownBy(() -> bookCatalogService.patch(toWishlist))
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.copy.wishlist.notReachable");
+        assertThatThrownBy(() -> bookCatalogService.patch(missing)).isInstanceOf(BookNotFoundException.class);
     }
 
     @Test

@@ -1,0 +1,116 @@
+package com.sladamos.book.application.shelf;
+
+import com.sladamos.book.application.query.BookQueries;
+import com.sladamos.book.application.query.BookSummary;
+import com.sladamos.book.application.query.RecordTimes;
+import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.reading.ReadingStatus;
+import java.text.Collator;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+
+@Service
+public class BookShelfService {
+
+    private static final Locale POLISH = Locale.of("pl");
+
+    private final BookQueries bookQueries;
+
+    public BookShelfService(BookQueries bookQueries) {
+        this.bookQueries = bookQueries;
+    }
+
+    public BookShelfPage page(BookShelfPageQuery query) {
+        List<BookSummary> shelf = bookQueries.shelf();
+        Comparator<BookSummary> order = orderOf(query.sort());
+        List<BookSummary> matching = shelf.stream()
+                .filter(book -> belongsTo(book, query.shelf()))
+                .filter(book -> matchesText(book, query.text()))
+                .sorted(order)
+                .toList();
+        int totalBooks = matching.size();
+        int totalPages = Math.ceilDiv(totalBooks, query.size());
+        List<BookSummary> books = matching.stream()
+                .skip((long) query.page() * query.size())
+                .limit(query.size())
+                .toList();
+        return new BookShelfPage(books, query.page(), query.size(), totalBooks, totalPages);
+    }
+
+    public BookShelvesView shelves() {
+        List<BookSummary> shelf = bookQueries.shelf();
+        List<ShelfCount> counts = Arrays.stream(BookShelf.values())
+                .map(bookShelf -> countOf(shelf, bookShelf))
+                .toList();
+        Comparator<BookSummary> byTitle = orderOf(BookShelfSort.TITLE);
+        List<BookSummary> currentlyReading = shelf.stream()
+                .filter(book -> belongsTo(book, BookShelf.READING))
+                .sorted(byTitle)
+                .toList();
+        int trashedBooks = bookQueries.trash().size();
+        return new BookShelvesView(counts, currentlyReading, trashedBooks);
+    }
+
+    private ShelfCount countOf(List<BookSummary> shelf, BookShelf bookShelf) {
+        long books = shelf.stream().filter(book -> belongsTo(book, bookShelf)).count();
+        return new ShelfCount(bookShelf, Math.toIntExact(books));
+    }
+
+    private boolean belongsTo(BookSummary book, BookShelf shelf) {
+        CopyStatus copy = book.copy().status();
+        ReadingStatus reading = book.reading().status();
+        return switch (shelf) {
+            case ALL -> true;
+            case ON_SHELF -> copy == CopyStatus.ON_SHELF;
+            case LENT_TO -> copy == CopyStatus.LENT_TO;
+            case BORROWED_FROM -> copy == CopyStatus.BORROWED_FROM;
+            case RETURNED_TO_OWNER -> copy == CopyStatus.RETURNED_TO_OWNER;
+            case WISHLIST -> copy == CopyStatus.WISHLIST;
+            case READING -> reading == ReadingStatus.READING;
+            case FINISHED -> reading == ReadingStatus.FINISHED;
+            case FAVORITE -> book.details().favorite();
+        };
+    }
+
+    private boolean matchesText(BookSummary book, String text) {
+        if (text.isEmpty()) {
+            return true;
+        }
+        String wanted = text.toLowerCase(POLISH);
+        boolean inTitle = book.title().toLowerCase(POLISH).contains(wanted);
+        boolean inAuthors = book.authors().stream()
+                .anyMatch(author -> author.toLowerCase(POLISH).contains(wanted));
+        return inTitle || inAuthors;
+    }
+
+    private Comparator<BookSummary> orderOf(BookShelfSort sort) {
+        Collator collator = Collator.getInstance(POLISH);
+        Comparator<BookSummary> byTitle = Comparator.comparing(BookSummary::title, collator);
+        Comparator<BookSummary> stable = byTitle.thenComparing(BookSummary::id);
+        return switch (sort) {
+            case TITLE -> stable;
+            case AUTHOR -> Comparator.comparing(this::firstAuthor, collator).thenComparing(stable);
+            case RATING ->
+                Comparator.comparing(this::ratingOf, Comparator.reverseOrder()).thenComparing(stable);
+            case RECENTLY_ADDED ->
+                Comparator.comparing(this::addedAt, Comparator.reverseOrder()).thenComparing(stable);
+        };
+    }
+
+    private String firstAuthor(BookSummary book) {
+        return book.authors().stream().findFirst().orElse("");
+    }
+
+    private int ratingOf(BookSummary book) {
+        return Optional.ofNullable(book.details().rating()).orElse(0);
+    }
+
+    private Instant addedAt(BookSummary book) {
+        return Optional.ofNullable(book.times()).map(RecordTimes::createdAt).orElse(Instant.EPOCH);
+    }
+}

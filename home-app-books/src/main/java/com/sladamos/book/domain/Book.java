@@ -7,6 +7,7 @@ import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -41,6 +42,7 @@ public final class Book {
     private Rating rating;
     private boolean favorite;
     private CoverId cover;
+    private CoverColor coverColor = CoverColor.DEFAULT;
     private CopyState copy;
     private ReadingState reading;
     private Instant trashedAt;
@@ -98,6 +100,7 @@ public final class Book {
         } else {
             unmarkFavorite();
         }
+        recolorCover(details.coverColor());
     }
 
     public void changeGenres(Set<Genre> newGenres) {
@@ -146,6 +149,14 @@ public final class Book {
             throw new InvalidValueException("book.validation.cover");
         }
         this.cover = newCover;
+    }
+
+    public void recolorCover(CoverColor newColor) {
+        ensureNotInTrash();
+        if (newColor == null) {
+            throw new InvalidValueException("book.validation.coverColor");
+        }
+        this.coverColor = newColor;
     }
 
     public void removeCover() {
@@ -307,7 +318,8 @@ public final class Book {
     }
 
     public BookSnapshot snapshot() {
-        BookDetails details = new BookDetails(genres, isbn, description, publisher, pageCount, rating, favorite);
+        BookDetails details =
+                new BookDetails(genres, isbn, description, publisher, pageCount, rating, favorite, coverColor);
         return new BookSnapshot(id, title, authors, details, cover, copy, reading, trashedAt);
     }
 
@@ -353,6 +365,10 @@ public final class Book {
 
     public Optional<CoverId> cover() {
         return Optional.ofNullable(cover);
+    }
+
+    public CoverColor coverColor() {
+        return coverColor;
     }
 
     public CopyState copy() {

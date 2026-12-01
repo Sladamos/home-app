@@ -65,6 +65,9 @@ public class BookJpaEntity {
     @Column(name = "favorite", nullable = false)
     private boolean favorite;
 
+    @Column(name = "cover_color", nullable = false, length = 7)
+    private String coverColor;
+
     @Column(name = "cover_id")
     private UUID coverId;
 
@@ -240,5 +243,13 @@ public class BookJpaEntity {
 
     public LocalDateTime getModifiedAt() {
         return modifiedAt;
+    }
+
+    public String getCoverColor() {
+        return coverColor;
+    }
+
+    public void setCoverColor(String coverColor) {
+        this.coverColor = coverColor;
     }
 }
