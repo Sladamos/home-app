@@ -7,6 +7,7 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
@@ -33,7 +34,7 @@ class BookTrashServiceTest {
     private BookId storedDune() {
         BookId id = bookRepository.nextId();
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
-        Book book = new Book(id, new Title("Diuna"), authors);
+        Book book = new Book(id, new InitialBookState(new Title("Diuna"), authors));
         bookRepository.save(book);
         return id;
     }

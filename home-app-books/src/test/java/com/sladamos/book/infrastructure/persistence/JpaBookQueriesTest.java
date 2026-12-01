@@ -7,6 +7,7 @@ import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
@@ -69,8 +70,8 @@ class JpaBookQueriesTest {
     private Book stored(String title) {
         Book book = new Book(
                 jpaBookRepository.nextId(),
-                new Title(title),
-                Set.of(new AuthorName("Terry Pratchett"), new AuthorName("Neil Gaiman")));
+                new InitialBookState(
+                        new Title(title), Set.of(new AuthorName("Terry Pratchett"), new AuthorName("Neil Gaiman"))));
         book.changeGenres(Set.of(new Genre("Humor"), new Genre("Fantasy")));
         return book;
     }

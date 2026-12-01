@@ -7,6 +7,7 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.BookSnapshot;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyLentTo;
 import com.sladamos.book.domain.copy.CopyReturnedToOwner;
@@ -75,8 +76,9 @@ class JpaBookRepositoryTest {
     private Book book(String title, String... authors) {
         return new Book(
                 jpaBookRepository.nextId(),
-                new Title(title),
-                Stream.of(authors).map(AuthorName::new).collect(Collectors.toSet()));
+                new InitialBookState(
+                        new Title(title),
+                        Stream.of(authors).map(AuthorName::new).collect(Collectors.toSet())));
     }
 
     private Book reloaded(BookId id) {

@@ -7,6 +7,7 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.copy.CopyBorrowedFrom;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyLentTo;
@@ -18,6 +19,7 @@ import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
+import com.sladamos.book.domain.reading.NotRead;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,7 +39,8 @@ class BookLendingServiceTest {
 
     private BookId store(CopyState copy) {
         Book book = new Book(
-                new BookId(UUID.randomUUID()), new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")), copy);
+                new BookId(UUID.randomUUID()),
+                new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")), copy, new NotRead()));
         bookRepository.save(book);
         return book.id();
     }

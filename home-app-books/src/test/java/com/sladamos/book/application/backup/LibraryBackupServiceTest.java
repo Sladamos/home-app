@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
@@ -45,7 +46,9 @@ class LibraryBackupServiceTest {
     }
 
     private Book storedBook(String title) {
-        Book book = new Book(bookRepository.nextId(), new Title(title), Set.of(new AuthorName("Frank Herbert")));
+        Book book = new Book(
+                bookRepository.nextId(),
+                new InitialBookState(new Title(title), Set.of(new AuthorName("Frank Herbert"))));
         bookRepository.save(book);
         return book;
     }

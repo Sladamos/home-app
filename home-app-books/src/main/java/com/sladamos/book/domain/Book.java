@@ -1,7 +1,6 @@
 package com.sladamos.book.domain;
 
 import com.sladamos.book.domain.copy.CopyDate;
-import com.sladamos.book.domain.copy.CopyOnShelf;
 import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
@@ -15,7 +14,6 @@ import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
-import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
 import java.time.Duration;
@@ -45,33 +43,21 @@ public final class Book {
     private ReadingState reading;
     private Instant trashedAt;
 
-    public Book(BookId id, Title title, Set<AuthorName> authors) {
-        this(id, title, authors, new CopyOnShelf());
-    }
-
-    public Book(BookId id, Title title, Set<AuthorName> authors, CopyState initialCopy) {
-        this(id, title, authors, initialCopy, new NotRead());
-    }
-
-    public Book(BookId id, Title title, Set<AuthorName> authors, CopyState initialCopy, ReadingState initialReading) {
+    public Book(BookId id, InitialBookState initialState) {
         if (id == null) {
             throw new InvalidValueException("book.validation.id");
         }
-        if (initialCopy == null) {
-            throw new InvalidValueException("book.validation.copy");
-        }
-        if (initialReading == null) {
-            throw new InvalidValueException("book.validation.reading");
-        }
-        this.reading = initialReading;
         this.id = id;
-        this.copy = initialCopy;
-        retitle(title);
-        changeAuthors(authors);
+        this.copy = initialState.copy();
+        this.reading = initialState.reading();
+        retitle(initialState.title());
+        changeAuthors(initialState.authors());
     }
 
     public Book(BookSnapshot snapshot) {
-        this(snapshot.id(), snapshot.title(), snapshot.authors(), snapshot.copy(), snapshot.reading());
+        this(
+                snapshot.id(),
+                new InitialBookState(snapshot.title(), snapshot.authors(), snapshot.copy(), snapshot.reading()));
         changeGenres(snapshot.genres());
         this.isbn = snapshot.isbn();
         this.description = snapshot.description();

@@ -3,6 +3,7 @@ package com.sladamos.book.application.catalog;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
@@ -27,7 +28,9 @@ public class BookCatalogService {
 
     public BookId add(AddBook command) {
         BookId id = bookRepository.nextId();
-        Book book = new Book(id, command.title(), command.authors(), command.copy(), command.reading());
+        InitialBookState initialState =
+                new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
+        Book book = new Book(id, initialState);
         command.details().applyTo(book);
         Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
         bookRepository.save(book);

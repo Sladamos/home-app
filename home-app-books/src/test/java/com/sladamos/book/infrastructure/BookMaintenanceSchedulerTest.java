@@ -6,6 +6,7 @@ import com.sladamos.book.application.BookTrashService;
 import com.sladamos.book.application.backup.LibraryBackupService;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
@@ -36,7 +37,9 @@ class BookMaintenanceSchedulerTest {
     void shouldBackUpTheLibraryBeforePurgingExpiredTrash() throws IOException {
         InMemoryBookRepository bookRepository = new InMemoryBookRepository();
         InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
-        Book expired = new Book(bookRepository.nextId(), new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")));
+        Book expired = new Book(
+                bookRepository.nextId(),
+                new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert"))));
         expired.moveToTrash(clock.instant().minus(Duration.ofDays(8)));
         bookRepository.save(expired);
         LibraryBackupService libraryBackupService = new LibraryBackupService(

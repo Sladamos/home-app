@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.copy.CopyBorrowedFrom;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
@@ -19,6 +20,7 @@ import com.sladamos.book.domain.details.PageCount;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import java.time.Clock;
 import java.time.Instant;
@@ -43,7 +45,9 @@ class BookDuplicationServiceTest {
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
 
     private Book book(String title) {
-        return new Book(new BookId(UUID.randomUUID()), new Title(title), Set.of(new AuthorName("Frank Herbert")));
+        return new Book(
+                new BookId(UUID.randomUUID()),
+                new InitialBookState(new Title(title), Set.of(new AuthorName("Frank Herbert"))));
     }
 
     private BookDuplicationService serviceForLibraryWith(List<Book> books) {
@@ -93,9 +97,11 @@ class BookDuplicationServiceTest {
         Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
         Book source = new Book(
                 new BookId(UUID.randomUUID()),
-                new Title("Diuna"),
-                Set.of(new AuthorName("Frank Herbert")),
-                new CopyBorrowedFrom(new Person("Jan"), november25));
+                new InitialBookState(
+                        new Title("Diuna"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyBorrowedFrom(new Person("Jan"), november25),
+                        new NotRead()));
         source.changeGenres(Set.of(new Genre("Science Fiction")));
         source.changeIsbn(new Isbn("9780441172719"));
         source.describe(new Description("Pustynna planeta"));

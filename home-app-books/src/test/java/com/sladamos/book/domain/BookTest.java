@@ -21,6 +21,7 @@ import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingFinished;
 import com.sladamos.book.domain.reading.ReadingStatus;
@@ -49,7 +50,7 @@ class BookTest {
     private final BookId id = new BookId(UUID.randomUUID());
 
     private Book dune() {
-        return new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")));
+        return new Book(id, new InitialBookState(new Title("Dune"), Set.of(new AuthorName("Frank Herbert"))));
     }
 
     @Test
@@ -65,7 +66,7 @@ class BookTest {
 
     @Test
     void shouldRequireAtLeastOneAuthor() {
-        assertThatThrownBy(() -> new Book(id, new Title("Dune"), Set.of()))
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(new Title("Dune"), Set.of())))
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.authors.required");
         assertThatThrownBy(() -> dune().changeAuthors(null)).isInstanceOf(BookRuleViolationException.class);
@@ -75,8 +76,10 @@ class BookTest {
     void shouldRequireIdAndTitle() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
 
-        assertThatThrownBy(() -> new Book(null, new Title("Dune"), authors)).isInstanceOf(InvalidValueException.class);
-        assertThatThrownBy(() -> new Book(id, null, authors)).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new Book(null, new InitialBookState(new Title("Dune"), authors)))
+                .isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(null, authors)))
+                .isInstanceOf(InvalidValueException.class);
     }
 
     @Test
@@ -117,7 +120,12 @@ class BookTest {
     @Test
     void shouldKeepReadingAndRatingOfBorrowedBookGivenBackToOwner() {
         Book book = new Book(
-                id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new CopyBorrowedFrom(jan, november25));
+                id,
+                new InitialBookState(
+                        new Title("Dune"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyBorrowedFrom(jan, november25),
+                        new NotRead()));
         ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);
         CopyDate copySince = new CopyDate(LocalDate.parse("2026-11-20"), clock);
 
@@ -136,7 +144,13 @@ class BookTest {
 
     @Test
     void shouldBorrowWishedBook() {
-        Book book = new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new CopyOnWishlist());
+        Book book = new Book(
+                id,
+                new InitialBookState(
+                        new Title("Dune"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyOnWishlist(),
+                        new NotRead()));
 
         book.borrowFrom(jan, november25);
 
@@ -146,7 +160,13 @@ class BookTest {
 
     @Test
     void shouldPutWishedBookOnShelfWhenAcquired() {
-        Book book = new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new CopyOnWishlist());
+        Book book = new Book(
+                id,
+                new InitialBookState(
+                        new Title("Dune"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyOnWishlist(),
+                        new NotRead()));
 
         book.acquire();
 
@@ -158,7 +178,7 @@ class BookTest {
     void shouldRequireInitialCopy() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
 
-        assertThatThrownBy(() -> new Book(id, new Title("Dune"), authors, null))
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(new Title("Dune"), authors, null, new NotRead())))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.copy");
     }
@@ -222,10 +242,12 @@ class BookTest {
 
     @Test
     void shouldBeIdentifiedById() {
-        Book same = new Book(id, new Title("Other"), Set.of(new AuthorName("Someone")));
+        Book same = new Book(id, new InitialBookState(new Title("Other"), Set.of(new AuthorName("Someone"))));
 
         assertThat(dune()).isEqualTo(same).hasSameHashCodeAs(same);
-        assertThat(dune()).isNotEqualTo(new Book(new BookId(UUID.randomUUID()), new Title("Dune"), dune().authors()));
+        assertThat(dune())
+                .isNotEqualTo(new Book(
+                        new BookId(UUID.randomUUID()), new InitialBookState(new Title("Dune"), dune().authors())));
     }
 
     @Test
@@ -360,11 +382,13 @@ class BookTest {
     @Test
     void shouldStartWithGivenReadingState() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
-        Book book = new Book(id, new Title("Dune"), authors, new CopyOnShelf(), new ReadingFinished());
+        Book book = new Book(
+                id, new InitialBookState(new Title("Dune"), authors, new CopyOnShelf(), new ReadingFinished()));
 
         assertThat(book.reading()).isEqualTo(new ReadingFinished());
         assertThat(book.pullEvents()).isEmpty();
-        assertThatThrownBy(() -> new Book(id, new Title("Dune"), authors, new CopyOnShelf(), null))
+        assertThatThrownBy(
+                        () -> new Book(id, new InitialBookState(new Title("Dune"), authors, new CopyOnShelf(), null)))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.reading");
     }
