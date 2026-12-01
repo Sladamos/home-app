@@ -125,6 +125,31 @@ class BookTest {
     }
 
     @Test
+    void shouldCorrectPersonAndDateWithoutAnotherTransition() {
+        Book book = dune();
+        CopyDate november20 = new CopyDate(LocalDate.parse("2026-11-20"), clock);
+        Person anna = new Person("Anna");
+        book.changeCopy(new CopyLentTo(jan, november25));
+        book.pullEvents();
+
+        book.changeCopy(new CopyLentTo(anna, november20));
+
+        assertThat(book.copy()).isEqualTo(new CopyLentTo(anna, november20));
+        assertThat(book.pullEvents()).isEmpty();
+    }
+
+    @Test
+    void shouldNotCorrectCopyInTrash() {
+        Book book = dune();
+        book.changeCopy(new CopyLentTo(jan, november25));
+        book.moveToTrash(clock.instant());
+
+        assertThatThrownBy(() -> book.changeCopy(new CopyLentTo(new Person("Anna"), november25)))
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.trash.locked");
+    }
+
+    @Test
     void shouldReachTargetReadingStateOnceAndIgnoreRepeats() {
         Book book = dune();
         ReadDate finishedOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);

@@ -199,6 +199,10 @@ public final class Book {
         if (copy.equals(target)) {
             return;
         }
+        if (copy.status() == target.status()) {
+            correctCopy(target);
+            return;
+        }
         Runnable transition =
                 switch (target.status()) {
                     case ON_SHELF -> this::putCopyOnShelf;
@@ -224,6 +228,11 @@ public final class Book {
                     case FINISHED -> () -> finishReadingAccordingTo(target);
                 };
         transition.run();
+    }
+
+    private void correctCopy(CopyState corrected) {
+        ensureNotInTrash();
+        copy = corrected;
     }
 
     private void lendAccordingTo(CopyState target) {
