@@ -1,7 +1,7 @@
 package com.sladamos.book.domain;
 
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.reading.ReadDate;
 
 public sealed interface BookEvent
@@ -14,13 +14,13 @@ public sealed interface BookEvent
 
     BookId bookId();
 
-    record BookLent(BookId bookId, Person borrower) implements BookEvent {}
+    record BookLent(BookId bookId, Person borrower, CopyDate lentOn) implements BookEvent {}
 
     record BookReturnedByBorrower(BookId bookId, Person borrower) implements BookEvent {}
 
-    record BookBorrowed(BookId bookId, Person owner) implements BookEvent {}
+    record BookBorrowed(BookId bookId, Person owner, CopyDate borrowedOn) implements BookEvent {}
 
-    record BookGivenBackToOwner(BookId bookId, Person owner, ReturnDate date) implements BookEvent {}
+    record BookGivenBackToOwner(BookId bookId, Person owner, CopyDate date) implements BookEvent {}
 
     record BookAcquired(BookId bookId) implements BookEvent {}
 

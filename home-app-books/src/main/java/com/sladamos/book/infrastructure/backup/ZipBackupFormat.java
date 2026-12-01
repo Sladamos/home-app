@@ -1,0 +1,138 @@
+package com.sladamos.book.infrastructure.backup;
+
+import com.sladamos.book.application.backup.BackedUpBook;
+import com.sladamos.book.application.backup.BackupFormat;
+import com.sladamos.book.domain.BookSnapshot;
+import com.sladamos.book.domain.exception.InvalidValueException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+
+@Component
+public class ZipBackupFormat implements BackupFormat {
+
+    public static final int FORMAT_VERSION = 1;
+
+    public static final String BOOKS_ENTRY = "books.json";
+
+    public static final String COVERS_FOLDER = "covers/";
+
+    private final ObjectMapper objectMapper;
+
+    private final BackedUpBookDocumentMapper backedUpBookDocumentMapper;
+
+    private final Clock clock;
+
+    public ZipBackupFormat(
+            ObjectMapper objectMapper, BackedUpBookDocumentMapper backedUpBookDocumentMapper, Clock clock) {
+        this.objectMapper = objectMapper;
+        this.backedUpBookDocumentMapper = backedUpBookDocumentMapper;
+        this.clock = clock;
+    }
+
+    @Override
+    public void write(List<BackedUpBook> books, OutputStream output) {
+        List<ArchiveEntry> entries = new ArrayList<>();
+        entries.add(booksEntryOf(books));
+        books.stream()
+                .filter(book -> book.cover() != null)
+                .map(this::coverEntryOf)
+                .forEach(entries::add);
+        ZipOutputStream zip = new ZipOutputStream(output);
+        try {
+            for (ArchiveEntry entry : entries) {
+                putEntry(zip, entry);
+            }
+            zip.finish();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    @Override
+    public List<BackedUpBook> read(InputStream input) {
+        Map<String, byte[]> entries = entriesOf(input);
+        byte[] json = entries.get(BOOKS_ENTRY);
+        BackupDocument document = Optional.ofNullable(json)
+                .map(this::parse)
+                .filter(parsed -> parsed.formatVersion() == FORMAT_VERSION)
+                .orElseThrow(() -> new InvalidValueException("book.backup.format"));
+        return document.books().stream()
+                .map(book -> backedUpBookOf(book, entries))
+                .toList();
+    }
+
+    private ArchiveEntry booksEntryOf(List<BackedUpBook> books) {
+        List<BackedUpBookDocument> documents =
+                books.stream().map(this::documentOf).toList();
+        Instant createdAt = clock.instant();
+        BackupDocument document = new BackupDocument(FORMAT_VERSION, createdAt, documents);
+        byte[] json = objectMapper.writeValueAsBytes(document);
+        return new ArchiveEntry(BOOKS_ENTRY, json);
+    }
+
+    private BackedUpBookDocument documentOf(BackedUpBook book) {
+        String coverFile = coverFileOf(book);
+        return backedUpBookDocumentMapper.toDocument(book.book(), coverFile);
+    }
+
+    private ArchiveEntry coverEntryOf(BackedUpBook book) {
+        String coverFile = coverFileOf(book);
+        return new ArchiveEntry(coverFile, book.cover());
+    }
+
+    private BackedUpBook backedUpBookOf(BackedUpBookDocument document, Map<String, byte[]> entries) {
+        BookSnapshot snapshot = backedUpBookDocumentMapper.toSnapshot(document);
+        byte[] cover =
+                Optional.ofNullable(document.coverFile()).map(entries::get).orElse(null);
+        return new BackedUpBook(snapshot, cover);
+    }
+
+    private String coverFileOf(BackedUpBook book) {
+        return Optional.ofNullable(book.cover())
+                .map(cover -> COVERS_FOLDER + book.book().id().value() + ".jpg")
+                .orElse(null);
+    }
+
+    private BackupDocument parse(byte[] json) {
+        try {
+            return objectMapper.readValue(json, BackupDocument.class);
+        } catch (JacksonException exception) {
+            throw new InvalidValueException("book.backup.format");
+        }
+    }
+
+    private Map<String, byte[]> entriesOf(InputStream input) {
+        Map<String, byte[]> entries = new HashMap<>();
+        try {
+            ZipInputStream zip = new ZipInputStream(input);
+            for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                entries.put(entry.getName(), zip.readAllBytes());
+            }
+        } catch (IOException exception) {
+            throw new InvalidValueException("book.backup.format");
+        }
+        return entries;
+    }
+
+    private void putEntry(ZipOutputStream zip, ArchiveEntry entry) throws IOException {
+        ZipEntry zipEntry = new ZipEntry(entry.name());
+        zip.putNextEntry(zipEntry);
+        zip.write(entry.content());
+        zip.closeEntry();
+    }
+}

@@ -20,16 +20,16 @@ class ReadingStatusTest {
 
     Stream<Arguments> readings() {
         return Stream.of(
-                Arguments.of(ReadingStatus.NOT_READ, new Reading.NotRead()),
-                Arguments.of(ReadingStatus.READING, new Reading.InProgress()),
-                Arguments.of(ReadingStatus.FINISHED, new Reading.Finished(readOn)),
-                Arguments.of(ReadingStatus.FINISHED, new Reading.Finished()));
+                Arguments.of(ReadingStatus.NOT_READ, new NotRead()),
+                Arguments.of(ReadingStatus.READING, new ReadingInProgress()),
+                Arguments.of(ReadingStatus.FINISHED, new ReadingFinished(readOn)),
+                Arguments.of(ReadingStatus.FINISHED, new ReadingFinished()));
     }
 
     @ParameterizedTest
     @MethodSource("readings")
-    void shouldRestoreReadingFromItsStoredParts(ReadingStatus status, Reading expected) {
-        Reading restored = status.restore(expected.finishedOn().orElse(null));
+    void shouldRestoreReadingFromItsStoredParts(ReadingStatus status, ReadingState expected) {
+        ReadingState restored = status.restore(expected.finishedOn().orElse(null));
 
         assertThat(restored).isEqualTo(expected);
         assertThat(restored.status()).isEqualTo(status);

@@ -1,13 +1,17 @@
 package com.sladamos.book.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.BookSnapshot;
-import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.InitialBookState;
+import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyLentTo;
+import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
@@ -18,7 +22,7 @@ import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadDate;
-import com.sladamos.book.domain.reading.Reading;
+import com.sladamos.book.domain.reading.ReadingFinished;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -39,11 +43,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @DataJpaTest
 @Import({
     JpaBookRepository.class,
+    AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
     BookPersistenceConfiguration.class,
     JpaBookRepositoryTest.FixedClock.class
 })
 class JpaBookRepositoryTest {
+
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private static final Clock NOVEMBER_30 = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
@@ -68,8 +76,9 @@ class JpaBookRepositoryTest {
     private Book book(String title, String... authors) {
         return new Book(
                 jpaBookRepository.nextId(),
-                new Title(title),
-                Stream.of(authors).map(AuthorName::new).collect(Collectors.toSet()));
+                new InitialBookState(
+                        new Title(title),
+                        Stream.of(authors).map(AuthorName::new).collect(Collectors.toSet())));
     }
 
     private Book reloaded(BookId id) {
@@ -92,8 +101,8 @@ class JpaBookRepositoryTest {
                 new Rating(5),
                 true,
                 new CoverId(UUID.randomUUID()),
-                new Copy.ReturnedToOwner(new Person("Jan"), new ReturnDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
-                new Reading.Finished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),
+                new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
+                new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),
                 Instant.parse("2026-11-29T08:00:00Z"));
 
         jpaBookRepository.save(new Book(snapshot));
@@ -114,16 +123,17 @@ class JpaBookRepositoryTest {
     void shouldUpdateExistingBook() {
         Book book = book("Diuna", "Frank Herbert");
         jpaBookRepository.save(book);
+        assertThat(jpaBookRepository.get(book.id()).title()).isEqualTo(new Title("Diuna"));
 
         book.retitle(new Title("Diuna Mesjasz"));
         book.changeAuthors(Set.of(new AuthorName("Brian Herbert")));
-        book.lendTo(new Person("Ola"));
+        book.lendTo(new Person("Ola"), november25);
         jpaBookRepository.save(book);
 
         Book stored = reloaded(book.id());
         assertThat(stored.title()).isEqualTo(new Title("Diuna Mesjasz"));
         assertThat(stored.authors()).containsExactly(new AuthorName("Brian Herbert"));
-        assertThat(stored.copy()).isEqualTo(new Copy.LentTo(new Person("Ola")));
+        assertThat(stored.copy()).isEqualTo(new CopyLentTo(new Person("Ola"), november25));
     }
 
     @Test
@@ -178,5 +188,7 @@ class JpaBookRepositoryTest {
     void shouldGiveNewIdsAndFindNothingForUnknownId() {
         assertThat(jpaBookRepository.nextId()).isNotEqualTo(jpaBookRepository.nextId());
         assertThat(jpaBookRepository.findById(new BookId(UUID.randomUUID()))).isEmpty();
+        BookId unknown = new BookId(UUID.randomUUID());
+        assertThatThrownBy(() -> jpaBookRepository.get(unknown)).isInstanceOf(BookNotFoundException.class);
     }
 }

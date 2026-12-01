@@ -4,8 +4,10 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.reading.ReadDate;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Service
 @Transactional
 public class BookReadingService {
 

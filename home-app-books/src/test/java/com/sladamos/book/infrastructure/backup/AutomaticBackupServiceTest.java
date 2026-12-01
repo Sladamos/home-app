@@ -3,9 +3,11 @@ package com.sladamos.book.infrastructure.backup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.application.BookArchiveService;
-import com.sladamos.book.application.InMemoryBookRepository;
+import com.sladamos.book.application.backup.BackedUpBook;
+import com.sladamos.book.application.backup.LibraryBackupService;
 import com.sladamos.book.domain.Book;
+import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
@@ -31,16 +33,16 @@ class AutomaticBackupServiceTest {
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
 
-    private final ZipBookArchiveFormat zipBookArchiveFormat =
-            new ZipBookArchiveFormat(JsonMapper.builder().build(), new BookArchiveDocumentMapper(clock));
+    private final ZipBackupFormat zipBackupFormat =
+            new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
 
     @TempDir
     private Path backupDirectory;
 
     private AutomaticBackupService serviceAt(Path directory, Clock time) {
-        BookArchiveService bookArchiveService =
-                new BookArchiveService(bookRepository, new InMemoryCoverStorage(), zipBookArchiveFormat, time);
-        return new AutomaticBackupService(bookArchiveService, directory, time);
+        LibraryBackupService libraryBackupService =
+                new LibraryBackupService(bookRepository, new InMemoryCoverStorage(), zipBackupFormat);
+        return new AutomaticBackupService(libraryBackupService, directory, time);
     }
 
     private List<String> filesIn(Path directory) throws IOException {
@@ -51,16 +53,18 @@ class AutomaticBackupServiceTest {
 
     @Test
     void shouldWriteRestorableArchiveNamedAfterItsTime() throws IOException {
-        Book book = new Book(bookRepository.nextId(), new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")));
+        Book book = new Book(
+                bookRepository.nextId(),
+                new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert"))));
         bookRepository.save(book);
 
         Path backup = serviceAt(backupDirectory.resolve("backup"), clock).createBackup();
 
         assertThat(backup.getFileName()).hasToString("books-20261130-120000.zip");
-        assertThat(zipBookArchiveFormat
-                        .read(new ByteArrayInputStream(Files.readAllBytes(backup)))
-                        .books())
-                .extracting(archived -> archived.book().id())
+        byte[] written = Files.readAllBytes(backup);
+        List<BackedUpBook> backedUp = zipBackupFormat.read(new ByteArrayInputStream(written));
+        assertThat(backedUp)
+                .extracting(backedUpBook -> backedUpBook.book().id())
                 .containsExactly(book.id());
     }
 

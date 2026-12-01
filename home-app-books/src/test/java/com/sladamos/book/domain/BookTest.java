@@ -3,10 +3,13 @@ package com.sladamos.book.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyBorrowedFrom;
+import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyOnShelf;
+import com.sladamos.book.domain.copy.CopyOnWishlist;
+import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
@@ -18,8 +21,9 @@ import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
-import com.sladamos.book.domain.reading.Reading;
+import com.sladamos.book.domain.reading.ReadingFinished;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Clock;
 import java.time.Duration;
@@ -38,12 +42,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BookTest {
 
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
+
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
     private final Person jan = new Person("Jan");
     private final BookId id = new BookId(UUID.randomUUID());
 
     private Book dune() {
-        return new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")));
+        return new Book(id, new InitialBookState(new Title("Dune"), Set.of(new AuthorName("Frank Herbert"))));
     }
 
     @Test
@@ -59,7 +66,7 @@ class BookTest {
 
     @Test
     void shouldRequireAtLeastOneAuthor() {
-        assertThatThrownBy(() -> new Book(id, new Title("Dune"), Set.of()))
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(new Title("Dune"), Set.of())))
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.authors.required");
         assertThatThrownBy(() -> dune().changeAuthors(null)).isInstanceOf(BookRuleViolationException.class);
@@ -69,8 +76,10 @@ class BookTest {
     void shouldRequireIdAndTitle() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
 
-        assertThatThrownBy(() -> new Book(null, new Title("Dune"), authors)).isInstanceOf(InvalidValueException.class);
-        assertThatThrownBy(() -> new Book(id, null, authors)).isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new Book(null, new InitialBookState(new Title("Dune"), authors)))
+                .isInstanceOf(InvalidValueException.class);
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(null, authors)))
+                .isInstanceOf(InvalidValueException.class);
     }
 
     @Test
@@ -89,7 +98,7 @@ class BookTest {
         ReadDate date = new ReadDate(LocalDate.parse("2026-01-10"), clock);
         book.finishReading(date);
 
-        book.lendTo(jan);
+        book.lendTo(jan, november25);
 
         assertThat(book.reading().finishedOn()).contains(date);
         assertThat(book.copy().person()).contains(jan);
@@ -99,47 +108,65 @@ class BookTest {
     void shouldRecordEventsForLendingAndReturning() {
         Book book = dune();
 
-        book.lendTo(jan);
+        book.lendTo(jan, november25);
         book.returnFromBorrower();
 
         assertThat(book.pullEvents())
-                .containsExactly(new BookEvent.BookLent(id, jan), new BookEvent.BookReturnedByBorrower(id, jan));
+                .containsExactly(
+                        new BookEvent.BookLent(id, jan, november25), new BookEvent.BookReturnedByBorrower(id, jan));
         assertThat(book.pullEvents()).isEmpty();
     }
 
     @Test
     void shouldKeepReadingAndRatingOfBorrowedBookGivenBackToOwner() {
-        Book book =
-                new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.BorrowedFrom(jan));
+        Book book = new Book(
+                id,
+                new InitialBookState(
+                        new Title("Dune"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyBorrowedFrom(jan, november25),
+                        new NotRead()));
         ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);
-        ReturnDate returnedOn = new ReturnDate(LocalDate.parse("2026-11-20"), clock);
+        CopyDate copySince = new CopyDate(LocalDate.parse("2026-11-20"), clock);
 
         book.finishReading(readOn);
         book.rate(new Rating(5));
-        book.giveBackToOwner(returnedOn);
+        book.giveBackToOwner(copySince);
 
-        assertThat(book.copy()).isEqualTo(new Copy.ReturnedToOwner(jan, returnedOn));
+        assertThat(book.copy()).isEqualTo(new CopyReturnedToOwner(jan, copySince));
         assertThat(book.reading().finishedOn()).contains(readOn);
         assertThat(book.rating()).contains(new Rating(5));
         assertThat(book.pullEvents())
                 .containsExactly(
                         new BookEvent.ReadingFinished(id, readOn),
-                        new BookEvent.BookGivenBackToOwner(id, jan, returnedOn));
+                        new BookEvent.BookGivenBackToOwner(id, jan, copySince));
     }
 
     @Test
     void shouldBorrowWishedBook() {
-        Book book = new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.Wishlist());
+        Book book = new Book(
+                id,
+                new InitialBookState(
+                        new Title("Dune"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyOnWishlist(),
+                        new NotRead()));
 
-        book.borrowFrom(jan);
+        book.borrowFrom(jan, november25);
 
-        assertThat(book.copy()).isEqualTo(new Copy.BorrowedFrom(jan));
-        assertThat(book.pullEvents()).containsExactly(new BookEvent.BookBorrowed(id, jan));
+        assertThat(book.copy()).isEqualTo(new CopyBorrowedFrom(jan, november25));
+        assertThat(book.pullEvents()).containsExactly(new BookEvent.BookBorrowed(id, jan, november25));
     }
 
     @Test
     void shouldPutWishedBookOnShelfWhenAcquired() {
-        Book book = new Book(id, new Title("Dune"), Set.of(new AuthorName("Frank Herbert")), new Copy.Wishlist());
+        Book book = new Book(
+                id,
+                new InitialBookState(
+                        new Title("Dune"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyOnWishlist(),
+                        new NotRead()));
 
         book.acquire();
 
@@ -151,7 +178,7 @@ class BookTest {
     void shouldRequireInitialCopy() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
 
-        assertThatThrownBy(() -> new Book(id, new Title("Dune"), authors, null))
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(new Title("Dune"), authors, null, new NotRead())))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.copy");
     }
@@ -215,10 +242,12 @@ class BookTest {
 
     @Test
     void shouldBeIdentifiedById() {
-        Book same = new Book(id, new Title("Other"), Set.of(new AuthorName("Someone")));
+        Book same = new Book(id, new InitialBookState(new Title("Other"), Set.of(new AuthorName("Someone"))));
 
         assertThat(dune()).isEqualTo(same).hasSameHashCodeAs(same);
-        assertThat(dune()).isNotEqualTo(new Book(new BookId(UUID.randomUUID()), new Title("Dune"), dune().authors()));
+        assertThat(dune())
+                .isNotEqualTo(new Book(
+                        new BookId(UUID.randomUUID()), new InitialBookState(new Title("Dune"), dune().authors())));
     }
 
     @Test
@@ -315,15 +344,15 @@ class BookTest {
                 Book::unmarkFavorite,
                 book -> book.changeCover(new CoverId(UUID.randomUUID())),
                 Book::removeCover,
-                book -> book.lendTo(ola),
+                book -> book.lendTo(ola, november25),
                 Book::returnFromBorrower,
-                book -> book.borrowFrom(ola),
-                book -> book.giveBackToOwner(new ReturnDate(LocalDate.parse("2026-11-20"), clock)),
+                book -> book.borrowFrom(ola, november25),
+                book -> book.giveBackToOwner(new CopyDate(LocalDate.parse("2026-11-20"), clock)),
                 Book::acquire,
                 Book::startReading,
                 book -> book.finishReading(new ReadDate(LocalDate.parse("2026-11-20"), clock)),
                 Book::resetReading,
-                book -> book.duplicateAs(new BookId(UUID.randomUUID()), new Title("Dune (1)"), null));
+                book -> book.duplicateAs(new BookId(UUID.randomUUID()), new Title("Dune (1)")));
     }
 
     @ParameterizedTest
@@ -353,18 +382,20 @@ class BookTest {
     @Test
     void shouldStartWithGivenReadingState() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
-        Book book = new Book(id, new Title("Dune"), authors, new Copy.OnShelf(), new Reading.Finished());
+        Book book = new Book(
+                id, new InitialBookState(new Title("Dune"), authors, new CopyOnShelf(), new ReadingFinished()));
 
-        assertThat(book.reading()).isEqualTo(new Reading.Finished());
+        assertThat(book.reading()).isEqualTo(new ReadingFinished());
         assertThat(book.pullEvents()).isEmpty();
-        assertThatThrownBy(() -> new Book(id, new Title("Dune"), authors, new Copy.OnShelf(), null))
+        assertThatThrownBy(
+                        () -> new Book(id, new InitialBookState(new Title("Dune"), authors, new CopyOnShelf(), null)))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.reading");
     }
 
     @Test
     void shouldRestoreFromSnapshotWithoutEvents() {
-        ReturnDate returnedOn = new ReturnDate(LocalDate.parse("2026-11-20"), clock);
+        CopyDate copySince = new CopyDate(LocalDate.parse("2026-11-20"), clock);
         BookSnapshot snapshot = new BookSnapshot(
                 id,
                 new Title("Dune"),
@@ -377,8 +408,8 @@ class BookTest {
                 new Rating(5),
                 true,
                 new CoverId(UUID.randomUUID()),
-                new Copy.ReturnedToOwner(jan, returnedOn),
-                new Reading.Finished(),
+                new CopyReturnedToOwner(jan, copySince),
+                new ReadingFinished(),
                 clock.instant());
 
         Book book = new Book(snapshot);

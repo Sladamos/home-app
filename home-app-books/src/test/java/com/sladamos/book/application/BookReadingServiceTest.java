@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadDate;
@@ -28,7 +30,8 @@ class BookReadingServiceTest {
 
     @Test
     void shouldStartFinishAndResetReading() {
-        bookRepository.save(new Book(id, new Title("Diuna"), Set.of(new AuthorName("Frank Herbert"))));
+        bookRepository.save(
+                new Book(id, new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")))));
         ReadDate date = new ReadDate(
                 LocalDate.parse("2026-11-20"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 

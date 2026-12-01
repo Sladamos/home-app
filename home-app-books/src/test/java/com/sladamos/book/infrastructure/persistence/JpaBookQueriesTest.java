@@ -2,11 +2,13 @@ package com.sladamos.book.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.sladamos.book.application.BookSummary;
-import com.sladamos.book.application.BookView;
-import com.sladamos.book.application.TrashedBook;
+import com.sladamos.book.application.query.BookSummary;
+import com.sladamos.book.application.query.BookView;
+import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.InitialBookState;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
@@ -35,11 +37,15 @@ import org.springframework.context.annotation.Import;
 @Import({
     JpaBookQueries.class,
     JpaBookRepository.class,
+    AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
     BookPersistenceConfiguration.class,
     JpaBookQueriesTest.FixedClock.class
 })
 class JpaBookQueriesTest {
+
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private static final Clock NOVEMBER_30 = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
@@ -64,8 +70,8 @@ class JpaBookQueriesTest {
     private Book stored(String title) {
         Book book = new Book(
                 jpaBookRepository.nextId(),
-                new Title(title),
-                Set.of(new AuthorName("Terry Pratchett"), new AuthorName("Neil Gaiman")));
+                new InitialBookState(
+                        new Title(title), Set.of(new AuthorName("Terry Pratchett"), new AuthorName("Neil Gaiman"))));
         book.changeGenres(Set.of(new Genre("Humor"), new Genre("Fantasy")));
         return book;
     }
@@ -84,7 +90,7 @@ class JpaBookQueriesTest {
         omens.rate(new Rating(5));
         omens.markFavorite();
         omens.changeCover(new CoverId(UUID.randomUUID()));
-        omens.lendTo(new Person("Jan"));
+        omens.lendTo(new Person("Jan"), november25);
         Book trashed = stored("Kolor magii");
         trashed.moveToTrash(NOVEMBER_30.instant());
         saveAll(omens, trashed);

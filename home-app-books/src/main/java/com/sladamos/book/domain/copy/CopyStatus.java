@@ -1,36 +1,19 @@
 package com.sladamos.book.domain.copy;
 
 public enum CopyStatus {
-    ON_SHELF {
-        @Override
-        public Copy restore(Person person, ReturnDate returnedOn) {
-            return new Copy.OnShelf();
-        }
-    },
-    LENT_TO {
-        @Override
-        public Copy restore(Person person, ReturnDate returnedOn) {
-            return new Copy.LentTo(person);
-        }
-    },
-    BORROWED_FROM {
-        @Override
-        public Copy restore(Person person, ReturnDate returnedOn) {
-            return new Copy.BorrowedFrom(person);
-        }
-    },
-    RETURNED_TO_OWNER {
-        @Override
-        public Copy restore(Person person, ReturnDate returnedOn) {
-            return new Copy.ReturnedToOwner(person, returnedOn);
-        }
-    },
-    WISHLIST {
-        @Override
-        public Copy restore(Person person, ReturnDate returnedOn) {
-            return new Copy.Wishlist();
-        }
-    };
+    ON_SHELF,
+    LENT_TO,
+    BORROWED_FROM,
+    RETURNED_TO_OWNER,
+    WISHLIST;
 
-    public abstract Copy restore(Person person, ReturnDate returnedOn);
+    public CopyState restore(Person person, CopyDate copySince) {
+        return switch (this) {
+            case ON_SHELF -> new CopyOnShelf();
+            case LENT_TO -> new CopyLentTo(person, copySince);
+            case BORROWED_FROM -> new CopyBorrowedFrom(person, copySince);
+            case RETURNED_TO_OWNER -> new CopyReturnedToOwner(person, copySince);
+            case WISHLIST -> new CopyOnWishlist();
+        };
+    }
 }

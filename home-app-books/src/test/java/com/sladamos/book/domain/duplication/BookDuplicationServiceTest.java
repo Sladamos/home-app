@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
-import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.InitialBookState;
+import com.sladamos.book.domain.copy.CopyBorrowedFrom;
+import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
@@ -17,6 +20,7 @@ import com.sladamos.book.domain.details.PageCount;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import java.time.Clock;
 import java.time.Instant;
@@ -35,16 +39,21 @@ import org.junit.jupiter.params.provider.MethodSource;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BookDuplicationServiceTest {
 
+    private final CopyDate november25 = new CopyDate(
+            LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
+
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
-    private final BookDuplicationService bookDuplicationService = new BookDuplicationService(coverStorage);
-    private final BookId newId = new BookId(UUID.randomUUID());
 
     private Book book(String title) {
-        return new Book(new BookId(UUID.randomUUID()), new Title(title), Set.of(new AuthorName("Frank Herbert")));
+        return new Book(
+                new BookId(UUID.randomUUID()),
+                new InitialBookState(new Title(title), Set.of(new AuthorName("Frank Herbert"))));
     }
 
-    private List<Title> titles(String... values) {
-        return Stream.of(values).map(Title::new).toList();
+    private BookDuplicationService serviceForLibraryWith(List<Book> books) {
+        InMemoryBookRepository bookRepository = new InMemoryBookRepository();
+        books.forEach(bookRepository::save);
+        return new BookDuplicationService(bookRepository, coverStorage);
     }
 
     Stream<Arguments> numbering() {
@@ -75,7 +84,10 @@ class BookDuplicationServiceTest {
     @ParameterizedTest
     @MethodSource("numbering")
     void shouldNumberDuplicateAfterHighestCounterOfSameTitle(String source, List<String> existing, String expected) {
-        Book duplicate = bookDuplicationService.duplicate(book(source), newId, titles(existing.toArray(String[]::new)));
+        BookDuplicationService bookDuplicationService =
+                serviceForLibraryWith(existing.stream().map(this::book).toList());
+
+        Book duplicate = bookDuplicationService.duplicate(book(source));
 
         assertThat(duplicate.title()).isEqualTo(new Title(expected));
     }
@@ -85,9 +97,11 @@ class BookDuplicationServiceTest {
         Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
         Book source = new Book(
                 new BookId(UUID.randomUUID()),
-                new Title("Diuna"),
-                Set.of(new AuthorName("Frank Herbert")),
-                new Copy.BorrowedFrom(new Person("Jan")));
+                new InitialBookState(
+                        new Title("Diuna"),
+                        Set.of(new AuthorName("Frank Herbert")),
+                        new CopyBorrowedFrom(new Person("Jan"), november25),
+                        new NotRead()));
         source.changeGenres(Set.of(new Genre("Science Fiction")));
         source.changeIsbn(new Isbn("9780441172719"));
         source.describe(new Description("Pustynna planeta"));
@@ -97,9 +111,9 @@ class BookDuplicationServiceTest {
         source.markFavorite();
         source.finishReading(new ReadDate(LocalDate.parse("2026-11-10"), clock));
 
-        Book duplicate = bookDuplicationService.duplicate(source, newId, titles("Diuna"));
+        Book duplicate = serviceForLibraryWith(List.of(source)).duplicate(source);
 
-        assertThat(duplicate.id()).isEqualTo(newId);
+        assertThat(duplicate.id()).isNotEqualTo(source.id());
         assertThat(duplicate).isNotEqualTo(source);
         assertThat(duplicate.title()).isEqualTo(new Title("Diuna (1)"));
         assertThat(duplicate)
@@ -116,7 +130,7 @@ class BookDuplicationServiceTest {
         CoverId sourceCover = coverStorage.store(new byte[] {1, 2, 3});
         source.changeCover(sourceCover);
 
-        Book duplicate = bookDuplicationService.duplicate(source, newId, titles("Diuna"));
+        Book duplicate = serviceForLibraryWith(List.of(source)).duplicate(source);
         coverStorage.remove(sourceCover);
 
         CoverId duplicateCover = duplicate.cover().orElseThrow();

@@ -1,5 +1,6 @@
 package com.sladamos.book.infrastructure.persistence;
 
+import com.sladamos.book.domain.details.AuthorName;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -21,10 +22,10 @@ public class AuthorJpaEntity {
 
     protected AuthorJpaEntity() {}
 
-    public AuthorJpaEntity(UUID id, String name, String nameKey) {
-        this.id = id;
-        this.name = name;
-        this.nameKey = nameKey;
+    public AuthorJpaEntity(AuthorName name) {
+        this.id = UUID.randomUUID();
+        this.name = name.value();
+        this.nameKey = name.key();
     }
 
     public String getName() {

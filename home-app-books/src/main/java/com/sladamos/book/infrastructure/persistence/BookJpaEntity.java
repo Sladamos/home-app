@@ -75,8 +75,8 @@ public class BookJpaEntity {
     @Column(name = "copy_person")
     private String copyPerson;
 
-    @Column(name = "returned_on")
-    private LocalDate returnedOn;
+    @Column(name = "copy_since")
+    private LocalDate copySince;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "reading_status", nullable = false)
@@ -202,12 +202,12 @@ public class BookJpaEntity {
         this.copyPerson = copyPerson;
     }
 
-    public LocalDate getReturnedOn() {
-        return returnedOn;
+    public LocalDate getCopySince() {
+        return copySince;
     }
 
-    public void setReturnedOn(LocalDate returnedOn) {
-        this.returnedOn = returnedOn;
+    public void setCopySince(LocalDate copySince) {
+        this.copySince = copySince;
     }
 
     public ReadingStatus getReadingStatus() {

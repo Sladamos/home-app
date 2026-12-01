@@ -1,10 +1,9 @@
 package com.sladamos.book.domain;
 
-import com.sladamos.book.domain.copy.Copy;
+import com.sladamos.book.domain.copy.CopyDate;
+import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.copy.Person;
-import com.sladamos.book.domain.copy.ReturnDate;
 import com.sladamos.book.domain.cover.CoverId;
-import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Genre;
@@ -16,7 +15,7 @@ import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.reading.ReadDate;
-import com.sladamos.book.domain.reading.Reading;
+import com.sladamos.book.domain.reading.ReadingState;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -40,37 +39,25 @@ public final class Book {
     private Rating rating;
     private boolean favorite;
     private CoverId cover;
-    private Copy copy;
-    private Reading reading;
+    private CopyState copy;
+    private ReadingState reading;
     private Instant trashedAt;
 
-    public Book(BookId id, Title title, Set<AuthorName> authors) {
-        this(id, title, authors, new Copy.OnShelf());
-    }
-
-    public Book(BookId id, Title title, Set<AuthorName> authors, Copy initialCopy) {
-        this(id, title, authors, initialCopy, new Reading.NotRead());
-    }
-
-    public Book(BookId id, Title title, Set<AuthorName> authors, Copy initialCopy, Reading initialReading) {
+    public Book(BookId id, InitialBookState initialState) {
         if (id == null) {
             throw new InvalidValueException("book.validation.id");
         }
-        if (initialCopy == null) {
-            throw new InvalidValueException("book.validation.copy");
-        }
-        if (initialReading == null) {
-            throw new InvalidValueException("book.validation.reading");
-        }
-        this.reading = initialReading;
         this.id = id;
-        this.copy = initialCopy;
-        retitle(title);
-        changeAuthors(authors);
+        this.copy = initialState.copy();
+        this.reading = initialState.reading();
+        retitle(initialState.title());
+        changeAuthors(initialState.authors());
     }
 
     public Book(BookSnapshot snapshot) {
-        this(snapshot.id(), snapshot.title(), snapshot.authors(), snapshot.copy(), snapshot.reading());
+        this(
+                snapshot.id(),
+                new InitialBookState(snapshot.title(), snapshot.authors(), snapshot.copy(), snapshot.reading()));
         changeGenres(snapshot.genres());
         this.isbn = snapshot.isbn();
         this.description = snapshot.description();
@@ -82,24 +69,9 @@ public final class Book {
         this.trashedAt = snapshot.trashedAt();
     }
 
-    private Book(Book source, BookId newId, Title newTitle) {
-        this(newId, newTitle, source.authors, source.copy, source.reading);
-        this.genres = source.genres;
-        this.isbn = source.isbn;
-        this.description = source.description;
-        this.publisher = source.publisher;
-        this.pageCount = source.pageCount;
-        this.rating = source.rating;
-        this.favorite = source.favorite;
-        this.cover = source.cover;
-        this.reading = source.reading;
-    }
-
-    public Book duplicateAs(BookId newId, Title newTitle, CoverStorage coverStorage) {
+    public Book duplicateAs(BookId newId, Title newTitle) {
         ensureNotInTrash();
-        Book duplicate = new Book(this, newId, newTitle);
-        duplicate.cover = cover().map(coverStorage::copy).orElse(null);
-        return duplicate;
+        return new Book(snapshot().duplicatedAs(newId, newTitle));
     }
 
     public void retitle(Title newTitle) {
@@ -171,26 +143,26 @@ public final class Book {
         this.cover = null;
     }
 
-    public void lendTo(Person borrower) {
+    public void lendTo(Person borrower, CopyDate lentOn) {
         ensureNotInTrash();
-        copy = copy.lendTo(borrower);
-        events.add(new BookEvent.BookLent(id, borrower));
+        copy = copy.lendTo(borrower, lentOn);
+        events.add(new BookEvent.BookLent(id, borrower, lentOn));
     }
 
     public void returnFromBorrower() {
         ensureNotInTrash();
-        Copy lent = copy;
+        CopyState lent = copy;
         copy = copy.returnFromBorrower();
         events.add(new BookEvent.BookReturnedByBorrower(id, lent.person().orElseThrow()));
     }
 
-    public void borrowFrom(Person owner) {
+    public void borrowFrom(Person owner, CopyDate borrowedOn) {
         ensureNotInTrash();
-        copy = copy.borrowFrom(owner);
-        events.add(new BookEvent.BookBorrowed(id, owner));
+        copy = copy.borrowFrom(owner, borrowedOn);
+        events.add(new BookEvent.BookBorrowed(id, owner, borrowedOn));
     }
 
-    public void giveBackToOwner(ReturnDate date) {
+    public void giveBackToOwner(CopyDate date) {
         ensureNotInTrash();
         copy = copy.giveBackToOwner(date);
         events.add(new BookEvent.BookGivenBackToOwner(id, copy.person().orElseThrow(), date));
@@ -317,11 +289,11 @@ public final class Book {
         return Optional.ofNullable(cover);
     }
 
-    public Copy copy() {
+    public CopyState copy() {
         return copy;
     }
 
-    public Reading reading() {
+    public ReadingState reading() {
         return reading;
     }
 
