@@ -23,8 +23,7 @@ public final class BookDuplicationService {
         this.coverStorage = coverStorage;
     }
 
-    public Book duplicate(Book source) {
-        BookId newId = bookRepository.nextId();
+    public Book duplicate(Book source, BookId newId) {
         Title newTitle = nextTitleOf(source.title());
         Book duplicate = source.duplicateAs(newId, newTitle);
         source.cover().map(coverStorage::copy).ifPresent(duplicate::changeCover);

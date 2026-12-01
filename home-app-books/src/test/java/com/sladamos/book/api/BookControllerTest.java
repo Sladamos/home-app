@@ -2,12 +2,10 @@ package com.sladamos.book.api;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -254,13 +252,26 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldDuplicateBookUnderNewId() throws Exception {
+    void shouldDuplicateBookUnderClientIdOnlyOnce() throws Exception {
         UUID id = bookApiClient.addBook(FULL_BOOK);
+        UUID duplicateId = UUID.randomUUID();
 
-        mockMvc.perform(post("/api/books/" + id + "/duplicate"))
+        mockMvc.perform(put("/api/books/" + duplicateId + "/duplicate-of/" + id))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(not(id.toString())))
+                .andExpect(jsonPath("$.id").value(duplicateId.toString()))
+                .andExpect(jsonPath("$.title").value("Diuna (1)"))
                 .andExpect(jsonPath("$.details.publisher").value("Rebis"));
+        mockMvc.perform(put("/api/books/" + duplicateId + "/duplicate-of/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Diuna (1)"));
+        mockMvc.perform(get("/api/books"))
+                .andExpect(jsonPath("$[?(@.title == 'Diuna (2)')]").isEmpty());
+    }
+
+    @Test
+    void shouldAnswerDuplicateOfMissingBookWithNotFound() throws Exception {
+        mockMvc.perform(put("/api/books/" + UUID.randomUUID() + "/duplicate-of/" + UUID.randomUUID()))
+                .andExpect(status().isNotFound());
     }
 
     @Test

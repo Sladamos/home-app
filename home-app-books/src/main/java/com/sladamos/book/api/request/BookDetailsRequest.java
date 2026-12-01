@@ -2,7 +2,7 @@ package com.sladamos.book.api.request;
 
 import java.util.List;
 
-public record DetailsRequest(
+public record BookDetailsRequest(
         List<String> genres,
         String isbn,
         String description,

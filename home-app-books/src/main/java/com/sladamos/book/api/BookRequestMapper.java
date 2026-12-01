@@ -1,16 +1,14 @@
 package com.sladamos.book.api;
 
-import com.sladamos.book.api.request.CopyRequest;
-import com.sladamos.book.api.request.DateRequest;
-import com.sladamos.book.api.request.DetailsRequest;
-import com.sladamos.book.api.request.EditBookRequest;
-import com.sladamos.book.api.request.PersonOnDateRequest;
+import com.sladamos.book.api.request.BookCopyRequest;
+import com.sladamos.book.api.request.BookDetailsRequest;
+import com.sladamos.book.api.request.BookReadingRequest;
+import com.sladamos.book.api.request.PatchableBookFields;
 import com.sladamos.book.api.request.PutBookRequest;
-import com.sladamos.book.api.request.ReadingRequest;
-import com.sladamos.book.application.catalog.EditBook;
-import com.sladamos.book.application.catalog.PutBook;
-import com.sladamos.book.application.lending.BorrowBook;
-import com.sladamos.book.application.lending.LendBook;
+import com.sladamos.book.application.ChangeBookReadingCommand;
+import com.sladamos.book.application.catalog.EditBookCommand;
+import com.sladamos.book.application.catalog.PutBookCommand;
+import com.sladamos.book.application.copy.ChangeBookCopyCommand;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.copy.CopyDate;
 import com.sladamos.book.domain.copy.CopyOnShelf;
@@ -30,7 +28,6 @@ import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
 import java.time.Clock;
-import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -42,8 +39,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class BookRequestMapper {
 
-    private static final DetailsRequest NO_DETAILS =
-            new DetailsRequest(List.of(), null, null, null, null, null, Boolean.FALSE);
+    private static final BookDetailsRequest NO_DETAILS =
+            new BookDetailsRequest(List.of(), null, null, null, null, null, Boolean.FALSE);
 
     private final Clock clock;
 
@@ -51,41 +48,30 @@ public class BookRequestMapper {
         this.clock = clock;
     }
 
-    public PutBook putBook(BookId id, PutBookRequest request) {
+    public PutBookCommand putBookCommand(BookId id, PutBookRequest request) {
         Title title = new Title(request.title());
         Set<AuthorName> authors = authorsOf(request.authors());
         BookDetails details = detailsOf(request.details());
-        CopyState copy = copyOf(request.copy());
-        ReadingState reading = readingOf(request.reading());
-        return new PutBook(id, title, authors, details, copy, reading, null);
+        CopyState copy = request.copy() == null ? new CopyOnShelf() : copyOf(request.copy());
+        ReadingState reading = request.reading() == null ? new NotRead() : readingOf(request.reading());
+        return new PutBookCommand(id, title, authors, details, copy, reading, null);
     }
 
-    public EditBook editBook(BookId id, EditBookRequest request) {
-        Title title = new Title(request.title());
-        Set<AuthorName> authors = authorsOf(request.authors());
-        BookDetails details = detailsOf(request.details());
-        return new EditBook(id, title, authors, details);
+    public EditBookCommand editBookCommand(BookId id, PatchableBookFields fields) {
+        Title title = new Title(fields.title());
+        Set<AuthorName> authors = authorsOf(fields.authors());
+        BookDetails details = detailsOf(fields.details());
+        return new EditBookCommand(id, title, authors, details);
     }
 
-    public LendBook lendBook(BookId id, PersonOnDateRequest request) {
-        Person borrower = new Person(request.person());
-        CopyDate lentOn = new CopyDate(request.date(), clock);
-        return new LendBook(id, borrower, lentOn);
+    public ChangeBookCopyCommand changeBookCopyCommand(BookId id, BookCopyRequest request) {
+        CopyState copy = copyOf(request);
+        return new ChangeBookCopyCommand(id, copy);
     }
 
-    public BorrowBook borrowBook(BookId id, PersonOnDateRequest request) {
-        Person owner = new Person(request.person());
-        CopyDate borrowedOn = new CopyDate(request.date(), clock);
-        return new BorrowBook(id, owner, borrowedOn);
-    }
-
-    public CopyDate copyDate(DateRequest request) {
-        return new CopyDate(request.date(), clock);
-    }
-
-    public ReadDate readDate(DateRequest request) {
-        LocalDate date = request == null ? null : request.date();
-        return date == null ? null : new ReadDate(date, clock);
+    public ChangeBookReadingCommand changeBookReadingCommand(BookId id, BookReadingRequest request) {
+        ReadingState reading = readingOf(request);
+        return new ChangeBookReadingCommand(id, reading);
     }
 
     private Set<AuthorName> authorsOf(List<String> names) {
@@ -93,8 +79,8 @@ public class BookRequestMapper {
         return given.stream().map(AuthorName::new).collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    private BookDetails detailsOf(DetailsRequest request) {
-        DetailsRequest given = request == null ? NO_DETAILS : request;
+    private BookDetails detailsOf(BookDetailsRequest request) {
+        BookDetailsRequest given = request == null ? NO_DETAILS : request;
         List<String> genreNames = given.genres() == null ? List.of() : given.genres();
         Set<Genre> genres = genreNames.stream().map(Genre::new).collect(Collectors.toCollection(LinkedHashSet::new));
         Isbn isbn = textOrNull(given.isbn(), Isbn::new);
@@ -106,10 +92,7 @@ public class BookRequestMapper {
         return new BookDetails(genres, isbn, description, publisher, pageCount, rating, favorite);
     }
 
-    private CopyState copyOf(CopyRequest request) {
-        if (request == null) {
-            return new CopyOnShelf();
-        }
+    private CopyState copyOf(BookCopyRequest request) {
         if (request.status() == null) {
             throw new InvalidValueException("book.validation.copy");
         }
@@ -118,10 +101,7 @@ public class BookRequestMapper {
         return request.status().restore(person, since);
     }
 
-    private ReadingState readingOf(ReadingRequest request) {
-        if (request == null) {
-            return new NotRead();
-        }
+    private ReadingState readingOf(BookReadingRequest request) {
         if (request.status() == null) {
             throw new InvalidValueException("book.validation.reading");
         }

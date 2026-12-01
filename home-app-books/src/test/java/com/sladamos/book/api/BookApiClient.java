@@ -1,7 +1,6 @@
 package com.sladamos.book.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -41,13 +40,8 @@ public class BookApiClient {
         return mockMvc.perform(get("/api/books/" + id));
     }
 
-    public ResultActions action(String path, String json) throws Exception {
-        return mockMvc.perform(
-                post(path).contentType(MediaType.APPLICATION_JSON).content(json));
-    }
-
-    public ResultActions action(String path) throws Exception {
-        return mockMvc.perform(post(path));
+    public ResultActions putJson(String path, String json) throws Exception {
+        return mockMvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     public UUID uploadCover(UUID bookId) throws Exception {

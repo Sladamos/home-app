@@ -57,7 +57,7 @@ class BookCatalogServiceTest {
     private BookId addDune() {
         BookId id = bookRepository.nextId();
         bookCatalogService.put(
-                new PutBook(id, new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
+                new PutBookCommand(id, new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
         return id;
     }
 
@@ -71,7 +71,7 @@ class BookCatalogServiceTest {
                 LocalDate.parse("2026-11-10"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
         BookId id = bookRepository.nextId();
-        PutOutcome outcome = bookCatalogService.put(new PutBook(
+        PutOutcome outcome = bookCatalogService.put(new PutBookCommand(
                 id,
                 new Title("Diuna"),
                 herbert,
@@ -107,7 +107,7 @@ class BookCatalogServiceTest {
     void shouldReplaceCatalogDataButKeepCopyAndReadingWhenPuttingExistingBook() {
         BookId id = addDune();
 
-        PutOutcome outcome = bookCatalogService.put(new PutBook(
+        PutOutcome outcome = bookCatalogService.put(new PutBookCommand(
                 id,
                 new Title("Diuna Mesjasz"),
                 herbert,
@@ -116,7 +116,7 @@ class BookCatalogServiceTest {
                 new NotRead(),
                 null));
 
-        assertThat(outcome).isEqualTo(PutOutcome.REPLACED);
+        assertThat(outcome).isEqualTo(PutOutcome.ALREADY_EXISTED);
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna Mesjasz"));
         assertThat(book.rating()).contains(new Rating(5));
@@ -128,8 +128,8 @@ class BookCatalogServiceTest {
         BookId id = addDune();
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert"));
 
-        bookCatalogService.edit(new EditBook(id, new Title("Diuna Mesjasz"), authors, details));
-        bookCatalogService.edit(new EditBook(id, new Title("Diuna Mesjasz"), authors, noDetails));
+        bookCatalogService.edit(new EditBookCommand(id, new Title("Diuna Mesjasz"), authors, details));
+        bookCatalogService.edit(new EditBookCommand(id, new Title("Diuna Mesjasz"), authors, noDetails));
 
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna Mesjasz"));
@@ -169,8 +169,15 @@ class BookCatalogServiceTest {
         BookId id = addDune();
         bookCatalogService.changeCover(id, new byte[] {1});
 
-        BookId firstCopy = bookCatalogService.duplicate(id);
-        BookId secondCopy = bookCatalogService.duplicate(firstCopy);
+        BookId firstCopy = bookRepository.nextId();
+        BookId secondCopy = bookRepository.nextId();
+
+        PutOutcome first = bookCatalogService.duplicate(new DuplicateBookCommand(id, firstCopy));
+        PutOutcome repeated = bookCatalogService.duplicate(new DuplicateBookCommand(id, firstCopy));
+        bookCatalogService.duplicate(new DuplicateBookCommand(firstCopy, secondCopy));
+
+        assertThat(first).isEqualTo(PutOutcome.CREATED);
+        assertThat(repeated).isEqualTo(PutOutcome.ALREADY_EXISTED);
 
         assertThat(stored(firstCopy).title()).isEqualTo(new Title("Diuna (1)"));
         assertThat(stored(secondCopy).title()).isEqualTo(new Title("Diuna (2)"));

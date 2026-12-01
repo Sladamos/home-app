@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,14 +31,14 @@ public class TrashController {
         return bookQueries.trash();
     }
 
-    @PostMapping("/api/books/{id}/trash")
+    @PutMapping("/api/books/{id}/trash")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void moveToTrash(@PathVariable UUID id) {
         BookId bookId = new BookId(id);
         bookTrashService.moveToTrash(bookId);
     }
 
-    @PostMapping("/api/books/{id}/restore")
+    @DeleteMapping("/api/books/{id}/trash")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restore(@PathVariable UUID id) {
         BookId bookId = new BookId(id);

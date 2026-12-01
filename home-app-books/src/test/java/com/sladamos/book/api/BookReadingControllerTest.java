@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class BookReadingControllerTest {
 
+    private static final String FINISHED_ON_APRIL_2 = "{\"status\":\"FINISHED\",\"finishedOn\":\"2026-04-02\"}";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -26,36 +28,34 @@ class BookReadingControllerTest {
 
     private UUID id;
 
+    private String readingPath;
+
     @BeforeEach
     void addBook() throws Exception {
         bookApiClient = new BookApiClient(mockMvc);
         id = bookApiClient.addBook("Read", "null");
+        readingPath = "/api/books/" + id + "/reading";
     }
 
     @Test
-    void shouldStartFinishOnDateAndResetReading() throws Exception {
-        bookApiClient.action("/api/books/" + id + "/reading/start").andExpect(status().isNoContent());
+    void shouldStartFinishOnDateAndResetReadingWithRepeatableRequests() throws Exception {
+        bookApiClient.putJson(readingPath, "{\"status\":\"READING\"}").andExpect(status().isNoContent());
         bookApiClient.book(id).andExpect(jsonPath("$.reading.status").value("READING"));
 
-        bookApiClient
-                .action("/api/books/" + id + "/reading/finish", "{\"date\":\"2026-04-02\"}")
-                .andExpect(status().isNoContent());
+        bookApiClient.putJson(readingPath, FINISHED_ON_APRIL_2).andExpect(status().isNoContent());
+        bookApiClient.putJson(readingPath, FINISHED_ON_APRIL_2).andExpect(status().isNoContent());
         bookApiClient
                 .book(id)
                 .andExpect(jsonPath("$.reading.status").value("FINISHED"))
                 .andExpect(jsonPath("$.reading.finishedOn").value("2026-04-02"));
 
-        bookApiClient.action("/api/books/" + id + "/reading/reset").andExpect(status().isNoContent());
+        bookApiClient.putJson(readingPath, "{\"status\":\"NOT_READ\"}").andExpect(status().isNoContent());
         bookApiClient.book(id).andExpect(jsonPath("$.reading.status").value("NOT_READ"));
     }
 
     @Test
     void shouldFinishWithoutDateWhenNoneIsGiven() throws Exception {
-        bookApiClient.action("/api/books/" + id + "/reading/finish").andExpect(status().isNoContent());
-        bookApiClient.action("/api/books/" + id + "/reading/reset").andExpect(status().isNoContent());
-        bookApiClient
-                .action("/api/books/" + id + "/reading/finish", "{\"date\":null}")
-                .andExpect(status().isNoContent());
+        bookApiClient.putJson(readingPath, "{\"status\":\"FINISHED\"}").andExpect(status().isNoContent());
 
         bookApiClient
                 .book(id)
@@ -64,19 +64,23 @@ class BookReadingControllerTest {
     }
 
     @Test
-    void shouldRejectFinishingInTheFuture() throws Exception {
+    void shouldRejectFinishingInTheFutureOrWithoutStatus() throws Exception {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
 
         bookApiClient
-                .action("/api/books/" + id + "/reading/finish", "{\"date\":\"" + tomorrow + "\"}")
+                .putJson(readingPath, "{\"status\":\"FINISHED\",\"finishedOn\":\"" + tomorrow + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.readDate"));
+        bookApiClient
+                .putJson(readingPath, "{\"finishedOn\":null}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("book.validation.reading"));
     }
 
     @Test
     void shouldAnswerMissingBookWithNotFound() throws Exception {
         bookApiClient
-                .action("/api/books/" + UUID.randomUUID() + "/reading/start")
+                .putJson("/api/books/" + UUID.randomUUID() + "/reading", "{\"status\":\"READING\"}")
                 .andExpect(status().isNotFound());
     }
 }

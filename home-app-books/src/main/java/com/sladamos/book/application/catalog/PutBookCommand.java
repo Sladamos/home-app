@@ -8,7 +8,7 @@ import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadingState;
 import java.util.Set;
 
-public record PutBook(
+public record PutBookCommand(
         BookId id,
         Title title,
         Set<AuthorName> authors,

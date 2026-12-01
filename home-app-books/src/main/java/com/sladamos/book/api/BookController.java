@@ -1,17 +1,17 @@
 package com.sladamos.book.api;
 
-import com.sladamos.book.api.request.EditBookRequest;
+import com.sladamos.book.api.request.PatchableBookFields;
 import com.sladamos.book.api.request.PutBookRequest;
 import com.sladamos.book.application.catalog.BookCatalogService;
-import com.sladamos.book.application.catalog.EditBook;
-import com.sladamos.book.application.catalog.PutBook;
+import com.sladamos.book.application.catalog.DuplicateBookCommand;
+import com.sladamos.book.application.catalog.EditBookCommand;
+import com.sladamos.book.application.catalog.PutBookCommand;
 import com.sladamos.book.application.catalog.PutOutcome;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
-import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -68,11 +67,9 @@ public class BookController {
     @PutMapping("/{id}")
     public ResponseEntity<BookView> put(@PathVariable UUID id, @RequestBody PutBookRequest request) {
         BookId bookId = new BookId(id);
-        PutBook command = bookRequestMapper.putBook(bookId, request);
+        PutBookCommand command = bookRequestMapper.putBookCommand(bookId, request);
         PutOutcome outcome = bookCatalogService.put(command);
-        BookView view = viewOf(bookId);
-        HttpStatus status = outcome == PutOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(view);
+        return viewAfter(bookId, outcome);
     }
 
     @PatchMapping(
@@ -81,17 +78,19 @@ public class BookController {
     public BookView patch(@PathVariable UUID id, @RequestBody JsonNode patch) {
         BookId bookId = new BookId(id);
         BookView current = viewOf(bookId);
-        EditBookRequest patched = bookMergePatch.apply(current, patch);
-        EditBook command = bookRequestMapper.editBook(bookId, patched);
+        PatchableBookFields patched = bookMergePatch.apply(current, patch);
+        EditBookCommand command = bookRequestMapper.editBookCommand(bookId, patched);
         bookCatalogService.edit(command);
         return viewOf(bookId);
     }
 
-    @PostMapping("/{id}/duplicate")
-    public ResponseEntity<BookView> duplicate(@PathVariable UUID id) {
-        BookId sourceId = new BookId(id);
-        BookId duplicateId = bookCatalogService.duplicate(sourceId);
-        return created(duplicateId);
+    @PutMapping("/{id}/duplicate-of/{sourceId}")
+    public ResponseEntity<BookView> duplicate(@PathVariable UUID id, @PathVariable UUID sourceId) {
+        BookId duplicateId = new BookId(id);
+        BookId bookSourceId = new BookId(sourceId);
+        DuplicateBookCommand command = new DuplicateBookCommand(bookSourceId, duplicateId);
+        PutOutcome outcome = bookCatalogService.duplicate(command);
+        return viewAfter(duplicateId, outcome);
     }
 
     @PutMapping(path = "/{id}/cover", consumes = "image/*")
@@ -108,10 +107,10 @@ public class BookController {
         bookCatalogService.removeCover(bookId);
     }
 
-    private ResponseEntity<BookView> created(BookId id) {
+    private ResponseEntity<BookView> viewAfter(BookId id, PutOutcome outcome) {
         BookView view = viewOf(id);
-        URI location = URI.create("/api/books/" + id.value());
-        return ResponseEntity.created(location).body(view);
+        HttpStatus status = outcome == PutOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(view);
     }
 
     private BookView viewOf(BookId id) {

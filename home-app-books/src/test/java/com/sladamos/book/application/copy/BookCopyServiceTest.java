@@ -1,4 +1,4 @@
-package com.sladamos.book.application.lending;
+package com.sladamos.book.application.copy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -28,13 +28,13 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class BookLendingServiceTest {
+class BookCopyServiceTest {
 
     private final CopyDate november25 = new CopyDate(
             LocalDate.parse("2026-11-25"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
-    private final BookLendingService bookLendingService = new BookLendingService(bookRepository);
+    private final BookCopyService bookCopyService = new BookCopyService(bookRepository);
     private final Person jan = new Person("Jan");
 
     private BookId store(CopyState copy) {
@@ -49,46 +49,58 @@ class BookLendingServiceTest {
         return bookRepository.findById(id).orElseThrow().copy();
     }
 
+    private void changeCopy(BookId id, CopyState target) {
+        bookCopyService.changeCopy(new ChangeBookCopyCommand(id, target));
+    }
+
     @Test
     void shouldLendAndTakeBackBook() {
         BookId id = store(new CopyOnShelf());
 
-        bookLendingService.lend(new LendBook(id, jan, november25));
+        changeCopy(id, new CopyLentTo(jan, november25));
         assertThat(copyOf(id)).isEqualTo(new CopyLentTo(jan, november25));
 
-        bookLendingService.takeBack(id);
+        changeCopy(id, new CopyOnShelf());
         assertThat(copyOf(id)).isEqualTo(new CopyOnShelf());
     }
 
     @Test
-    void shouldBorrowAndGiveBackBook() {
+    void shouldBorrowGiveBackAndAcquireBook() {
         BookId id = store(new CopyOnWishlist());
         CopyDate date = new CopyDate(
-                LocalDate.parse("2026-11-20"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
+                LocalDate.parse("2026-11-28"), Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC));
 
-        bookLendingService.borrow(new BorrowBook(id, jan, november25));
+        changeCopy(id, new CopyBorrowedFrom(jan, november25));
         assertThat(copyOf(id)).isEqualTo(new CopyBorrowedFrom(jan, november25));
 
-        bookLendingService.giveBack(id, date);
+        changeCopy(id, new CopyReturnedToOwner(jan, date));
         assertThat(copyOf(id)).isEqualTo(new CopyReturnedToOwner(jan, date));
-    }
 
-    @Test
-    void shouldAcquireWishedBook() {
-        BookId id = store(new CopyOnWishlist());
-
-        bookLendingService.acquire(id);
-
+        changeCopy(id, new CopyOnShelf());
         assertThat(copyOf(id)).isEqualTo(new CopyOnShelf());
     }
 
     @Test
-    void shouldRejectForbiddenTransitionAndMissingBook() {
-        BookId id = store(new CopyOnWishlist());
+    void shouldChangeNothingWhenCopyIsAlreadyInTargetState() {
+        BookId id = store(new CopyOnShelf());
+        changeCopy(id, new CopyLentTo(jan, november25));
 
-        assertThatThrownBy(() -> bookLendingService.lend(new LendBook(id, jan, november25)))
+        changeCopy(id, new CopyLentTo(jan, november25));
+
+        assertThat(copyOf(id)).isEqualTo(new CopyLentTo(jan, november25));
+    }
+
+    @Test
+    void shouldRejectUnreachableStateAndMissingBook() {
+        BookId id = store(new CopyOnShelf());
+        BookId lent = store(new CopyLentTo(jan, november25));
+
+        assertThatThrownBy(() -> changeCopy(id, new CopyOnWishlist()))
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.copy.wishlist.notReachable");
+        assertThatThrownBy(() -> changeCopy(lent, new CopyLentTo(new Person("Ola"), november25)))
                 .isInstanceOf(BookRuleViolationException.class);
-        assertThatThrownBy(() -> bookLendingService.acquire(new BookId(UUID.randomUUID())))
+        assertThatThrownBy(() -> changeCopy(new BookId(UUID.randomUUID()), new CopyOnShelf()))
                 .isInstanceOf(BookNotFoundException.class);
     }
 }

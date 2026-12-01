@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -35,21 +36,23 @@ class TrashControllerTest {
     void shouldMoveBookToTrashAndRestoreIt() throws Exception {
         UUID id = bookApiClient.addBook("Trashed", "null");
 
-        bookApiClient.action("/api/books/" + id + "/trash").andExpect(status().isNoContent());
+        mockMvc.perform(put("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
+        mockMvc.perform(put("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/trash"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id", hasItem(id.toString())))
                 .andExpect(jsonPath("$[0].trash.purgeDueAt").exists());
         mockMvc.perform(get("/api/books")).andExpect(jsonPath("$[*].id", not(hasItem(id.toString()))));
 
-        bookApiClient.action("/api/books/" + id + "/restore").andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/books")).andExpect(jsonPath("$[*].id", hasItem(id.toString())));
     }
 
     @Test
     void shouldEmptyTrash() throws Exception {
         UUID id = bookApiClient.addBook("Gone", "null");
-        bookApiClient.action("/api/books/" + id + "/trash").andExpect(status().isNoContent());
+        mockMvc.perform(put("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
 
         mockMvc.perform(delete("/api/trash")).andExpect(status().isNoContent());
 
@@ -59,6 +62,6 @@ class TrashControllerTest {
 
     @Test
     void shouldAnswerTrashingMissingBookWithNotFound() throws Exception {
-        bookApiClient.action("/api/books/" + UUID.randomUUID() + "/trash").andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/books/" + UUID.randomUUID() + "/trash")).andExpect(status().isNotFound());
     }
 }

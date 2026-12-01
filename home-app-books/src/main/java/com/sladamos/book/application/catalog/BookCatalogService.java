@@ -26,18 +26,19 @@ public class BookCatalogService {
         this.bookDuplicationService = bookDuplicationService;
     }
 
-    public PutOutcome put(PutBook command) {
+    public PutOutcome put(PutBookCommand command) {
         Optional<Book> existing = bookRepository.findById(command.id());
         if (existing.isPresent()) {
-            EditBook replacement = new EditBook(command.id(), command.title(), command.authors(), command.details());
+            EditBookCommand replacement =
+                    new EditBookCommand(command.id(), command.title(), command.authors(), command.details());
             edit(replacement);
-            return PutOutcome.REPLACED;
+            return PutOutcome.ALREADY_EXISTED;
         }
         create(command);
         return PutOutcome.CREATED;
     }
 
-    private void create(PutBook command) {
+    private void create(PutBookCommand command) {
         InitialBookState initialState =
                 new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
         Book book = new Book(command.id(), initialState);
@@ -46,7 +47,7 @@ public class BookCatalogService {
         bookRepository.save(book);
     }
 
-    public void edit(EditBook command) {
+    public void edit(EditBookCommand command) {
         Book book = bookRepository.get(command.id());
         book.retitle(command.title());
         book.changeAuthors(command.authors());
@@ -71,10 +72,14 @@ public class BookCatalogService {
         previous.ifPresent(coverStorage::remove);
     }
 
-    public BookId duplicate(BookId id) {
-        Book source = bookRepository.get(id);
-        Book duplicate = bookDuplicationService.duplicate(source);
+    public PutOutcome duplicate(DuplicateBookCommand command) {
+        Optional<Book> existing = bookRepository.findById(command.duplicateId());
+        if (existing.isPresent()) {
+            return PutOutcome.ALREADY_EXISTED;
+        }
+        Book source = bookRepository.get(command.sourceId());
+        Book duplicate = bookDuplicationService.duplicate(source, command.duplicateId());
         bookRepository.save(duplicate);
-        return duplicate.id();
+        return PutOutcome.CREATED;
     }
 }
