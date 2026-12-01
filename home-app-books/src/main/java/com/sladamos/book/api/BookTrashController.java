@@ -14,27 +14,27 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(path = "/api/trash", produces = MediaType.APPLICATION_JSON_VALUE)
-@Tag(name = "Trash")
-public class TrashController {
+@RequestMapping(path = "/api/books/trash", produces = MediaType.APPLICATION_JSON_VALUE)
+@Tag(name = "Book trash")
+public class BookTrashController {
 
     private final BookTrashService bookTrashService;
 
     private final BookQueries bookQueries;
 
-    public TrashController(BookTrashService bookTrashService, BookQueries bookQueries) {
+    public BookTrashController(BookTrashService bookTrashService, BookQueries bookQueries) {
         this.bookTrashService = bookTrashService;
         this.bookQueries = bookQueries;
     }
 
     @GetMapping
-    public List<TrashedBook> trash() {
+    public List<TrashedBook> bookTrash() {
         return bookQueries.trash();
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void emptyTrash() {
+    public void emptyBookTrash() {
         bookTrashService.emptyTrash();
     }
 }

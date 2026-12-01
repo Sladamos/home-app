@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/backup")
-@Tag(name = "Backup")
-public class BackupController {
+@RequestMapping("/api/books/backup")
+@Tag(name = "Book backup")
+public class BookBackupController {
 
     private static final String ZIP = "application/zip";
 
@@ -31,13 +31,13 @@ public class BackupController {
 
     private final Clock clock;
 
-    public BackupController(LibraryBackupService libraryBackupService, Clock clock) {
+    public BookBackupController(LibraryBackupService libraryBackupService, Clock clock) {
         this.libraryBackupService = libraryBackupService;
         this.clock = clock;
     }
 
     @GetMapping(produces = ZIP)
-    public ResponseEntity<byte[]> downloadBackup() {
+    public ResponseEntity<byte[]> downloadBookBackup() {
         ByteArrayOutputStream archive = new ByteArrayOutputStream();
         libraryBackupService.export(archive);
         LocalDateTime now = LocalDateTime.now(clock);
@@ -50,10 +50,10 @@ public class BackupController {
     }
 
     @PutMapping(consumes = ZIP, produces = "application/json")
-    public BackupRestoreResponse restoreBackup(@RequestBody byte[] archive) {
+    public BookBackupRestoreResponse restoreBookBackup(@RequestBody byte[] archive) {
         InputStream archiveStream = new ByteArrayInputStream(archive);
         RestoreLibraryCommand command = new RestoreLibraryCommand(archiveStream);
         int restoredBooks = libraryBackupService.restore(command);
-        return new BackupRestoreResponse(restoredBooks);
+        return new BookBackupRestoreResponse(restoredBooks);
     }
 }

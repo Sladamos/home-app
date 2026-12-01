@@ -69,7 +69,7 @@ public class BookController {
     }
 
     @GetMapping
-    public List<BookSummary> shelf() {
+    public List<BookSummary> bookShelf() {
         return bookQueries.shelf();
     }
 
@@ -110,7 +110,7 @@ public class BookController {
 
     @PutMapping("/{id}/copy")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeCopy(@PathVariable UUID id, @RequestBody BookCopyRequest request) {
+    public void changeBookCopy(@PathVariable UUID id, @RequestBody BookCopyRequest request) {
         BookId bookId = new BookId(id);
         ChangeBookCopyCommand command = bookRequestMapper.changeBookCopyCommand(bookId, request);
         bookCopyService.changeCopy(command);
@@ -118,7 +118,7 @@ public class BookController {
 
     @PutMapping("/{id}/reading")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeReading(@PathVariable UUID id, @RequestBody BookReadingRequest request) {
+    public void changeBookReading(@PathVariable UUID id, @RequestBody BookReadingRequest request) {
         BookId bookId = new BookId(id);
         ChangeBookReadingCommand command = bookRequestMapper.changeBookReadingCommand(bookId, request);
         bookReadingService.changeReading(command);
@@ -126,28 +126,28 @@ public class BookController {
 
     @PutMapping("/{id}/trash")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void moveToTrash(@PathVariable UUID id) {
+    public void moveBookToTrash(@PathVariable UUID id) {
         BookId bookId = new BookId(id);
         bookTrashService.moveToTrash(bookId);
     }
 
     @DeleteMapping("/{id}/trash")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void restoreFromTrash(@PathVariable UUID id) {
+    public void restoreBookFromTrash(@PathVariable UUID id) {
         BookId bookId = new BookId(id);
         bookTrashService.restore(bookId);
     }
 
     @PutMapping(path = "/{id}/cover", consumes = "image/*")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeCover(@PathVariable UUID id, @RequestBody byte[] image) {
+    public void changeBookCover(@PathVariable UUID id, @RequestBody byte[] image) {
         BookId bookId = new BookId(id);
         bookCatalogService.changeCover(bookId, image);
     }
 
     @DeleteMapping("/{id}/cover")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeCover(@PathVariable UUID id) {
+    public void removeBookCover(@PathVariable UUID id) {
         BookId bookId = new BookId(id);
         bookCatalogService.removeCover(bookId);
     }

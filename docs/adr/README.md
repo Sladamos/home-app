@@ -32,3 +32,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0007](0007-squash-merge-pull-requests.md) | Squash merge of pull requests into main | Accepted |
 | [0008](0008-no-static-methods-and-no-instanceof.md) | No static methods and no instanceof | Accepted |
 | [0009](0009-cover-images-in-object-storage.md) | Cover images in object storage | Accepted |
+| [0010](0010-code-first-openapi-contract.md) | Code-first OpenAPI contract kept in the repository | Accepted |

@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class BackupControllerTest {
+class BookBackupControllerTest {
 
     private static final String ZIP = "application/zip";
 
@@ -37,7 +37,7 @@ class BackupControllerTest {
     }
 
     private byte[] downloadBackup() throws Exception {
-        return mockMvc.perform(get("/api/backup"))
+        return mockMvc.perform(get("/api/books/backup"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -48,7 +48,7 @@ class BackupControllerTest {
     void shouldDownloadLibraryAsNamedZipFile() throws Exception {
         bookApiClient.addBook("Backed up", "null");
 
-        mockMvc.perform(get("/api/backup"))
+        mockMvc.perform(get("/api/books/backup"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(ZIP))
                 .andExpect(header().string(
@@ -63,7 +63,8 @@ class BackupControllerTest {
         bookApiClient.putJson("/api/books/" + id, "{\"title\":\"Changed\",\"authors\":[\"Frank Herbert\"]}");
 
         for (int attempt = 0; attempt < 2; attempt++) {
-            String body = mockMvc.perform(put("/api/backup").contentType(ZIP).content(backup))
+            String body = mockMvc.perform(
+                            put("/api/books/backup").contentType(ZIP).content(backup))
                     .andExpect(status().isOk())
                     .andReturn()
                     .getResponse()
@@ -76,7 +77,7 @@ class BackupControllerTest {
 
     @Test
     void shouldRejectArchiveThatIsNotABackup() throws Exception {
-        mockMvc.perform(put("/api/backup").contentType(ZIP).content(new byte[] {1, 2, 3}))
+        mockMvc.perform(put("/api/books/backup").contentType(ZIP).content(new byte[] {1, 2, 3}))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.backup.format"));
     }
