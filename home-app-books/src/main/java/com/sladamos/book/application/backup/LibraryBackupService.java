@@ -6,7 +6,6 @@ import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.cover.CoverVariant;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 import java.util.Optional;
@@ -34,8 +33,8 @@ public class LibraryBackupService {
         backupFormat.write(books, output);
     }
 
-    public int restore(InputStream input) {
-        List<BackedUpBook> books = backupFormat.read(input);
+    public int restore(RestoreLibraryCommand command) {
+        List<BackedUpBook> books = backupFormat.read(command.archive());
         books.forEach(this::restore);
         return books.size();
     }

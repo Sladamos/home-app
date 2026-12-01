@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class CoverControllerTest {
+class BookCoverControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -35,26 +35,19 @@ class CoverControllerTest {
     }
 
     @Test
-    void shouldServeThumbnailAndFullCoverAsCacheableJpeg() throws Exception {
-        mockMvc.perform(get("/api/covers/" + coverId + "/thumbnail"))
+    void shouldServeThumbnailAndFullCoverAsJpegKeptByTheBrowserForAYear() throws Exception {
+        mockMvc.perform(get("/api/books/covers/" + coverId + "/thumbnail"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_JPEG))
-                .andExpect(header().string(HttpHeaders.ETAG, "\"" + coverId + "-thumbnail\""))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("max-age=31536000")))
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("immutable")));
-        mockMvc.perform(get("/api/covers/" + coverId + "/full"))
+        mockMvc.perform(get("/api/books/covers/" + coverId + "/full"))
                 .andExpect(status().isOk())
-                .andExpect(header().string(HttpHeaders.ETAG, "\"" + coverId + "-full\""));
-    }
-
-    @Test
-    void shouldAnswerNotModifiedWhenBrowserHasTheCover() throws Exception {
-        mockMvc.perform(get("/api/covers/" + coverId + "/thumbnail")
-                        .header(HttpHeaders.IF_NONE_MATCH, "\"" + coverId + "-thumbnail\""))
-                .andExpect(status().isNotModified());
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG));
     }
 
     @Test
     void shouldAnswerMissingCoverWithNotFound() throws Exception {
-        mockMvc.perform(get("/api/covers/" + UUID.randomUUID() + "/full")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/books/covers/" + UUID.randomUUID() + "/full")).andExpect(status().isNotFound());
     }
 }

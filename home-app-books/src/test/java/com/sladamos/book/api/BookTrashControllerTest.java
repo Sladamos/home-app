@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class TrashControllerTest {
+class BookTrashControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -36,7 +36,7 @@ class TrashControllerTest {
         UUID id = bookApiClient.addBook("Trashed", "null");
         mockMvc.perform(put("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/trash"))
+        mockMvc.perform(get("/api/books/trash"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id", hasItem(id.toString())))
                 .andExpect(jsonPath("$[0].trash.purgeDueAt").exists());
@@ -47,9 +47,9 @@ class TrashControllerTest {
         UUID id = bookApiClient.addBook("Gone", "null");
         mockMvc.perform(put("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
 
-        mockMvc.perform(delete("/api/trash")).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/books/trash")).andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/trash")).andExpect(jsonPath("$").isEmpty());
+        mockMvc.perform(get("/api/books/trash")).andExpect(jsonPath("$").isEmpty());
         bookApiClient.book(id).andExpect(status().isNotFound());
     }
 }

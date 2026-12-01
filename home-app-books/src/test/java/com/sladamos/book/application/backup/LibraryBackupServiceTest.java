@@ -78,7 +78,7 @@ class LibraryBackupServiceTest {
         book.changeCover(currentCover);
         book.retitle(new Title("Zmieniony tytuł"));
 
-        int restored = libraryBackupService.restore(new ByteArrayInputStream(new byte[0]));
+        int restored = libraryBackupService.restore(new RestoreLibraryCommand(new ByteArrayInputStream(new byte[0])));
 
         Book restoredBook = bookRepository.get(book.id());
         assertThat(restored).isOne();
@@ -95,7 +95,7 @@ class LibraryBackupServiceTest {
         libraryBackupService.export(new ByteArrayOutputStream());
         bookRepository.remove(book);
 
-        libraryBackupService.restore(new ByteArrayInputStream(new byte[0]));
+        libraryBackupService.restore(new RestoreLibraryCommand(new ByteArrayInputStream(new byte[0])));
 
         assertThat(bookRepository.findById(book.id())).isPresent();
         assertThat(bookRepository.get(book.id()).cover()).isEmpty();
