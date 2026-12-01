@@ -29,29 +29,25 @@ public class BookCatalogService {
     public PutOutcome put(PutBookCommand command) {
         Optional<Book> existing = bookRepository.findById(command.id());
         if (existing.isPresent()) {
-            EditBookCommand replacement =
-                    new EditBookCommand(command.id(), command.title(), command.authors(), command.details());
-            edit(replacement);
+            Book book = existing.get();
+            replaceCatalogData(book, command);
             return PutOutcome.ALREADY_EXISTED;
         }
         create(command);
         return PutOutcome.CREATED;
     }
 
-    private void create(PutBookCommand command) {
-        InitialBookState initialState =
-                new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
-        Book book = new Book(command.id(), initialState);
-        book.changeDetails(command.details());
-        Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
-        bookRepository.save(book);
-    }
-
-    public void edit(EditBookCommand command) {
+    public void patch(PatchBookCommand command) {
         Book book = bookRepository.get(command.id());
-        book.retitle(command.title());
-        book.changeAuthors(command.authors());
-        book.changeDetails(command.details());
+        if (command.title() != null) {
+            book.retitle(command.title());
+        }
+        if (command.authors() != null) {
+            book.changeAuthors(command.authors());
+        }
+        if (command.details() != null) {
+            book.changeDetails(command.details());
+        }
         bookRepository.save(book);
     }
 
@@ -81,5 +77,21 @@ public class BookCatalogService {
         Book duplicate = bookDuplicationService.duplicate(source, command.duplicateId());
         bookRepository.save(duplicate);
         return PutOutcome.CREATED;
+    }
+
+    private void create(PutBookCommand command) {
+        InitialBookState initialState =
+                new InitialBookState(command.title(), command.authors(), command.copy(), command.reading());
+        Book book = new Book(command.id(), initialState);
+        book.changeDetails(command.details());
+        Optional.ofNullable(command.cover()).map(coverStorage::store).ifPresent(book::changeCover);
+        bookRepository.save(book);
+    }
+
+    private void replaceCatalogData(Book book, PutBookCommand command) {
+        book.retitle(command.title());
+        book.changeAuthors(command.authors());
+        book.changeDetails(command.details());
+        bookRepository.save(book);
     }
 }

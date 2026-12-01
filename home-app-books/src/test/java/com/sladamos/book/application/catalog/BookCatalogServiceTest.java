@@ -124,18 +124,22 @@ class BookCatalogServiceTest {
     }
 
     @Test
-    void shouldEditTitleAuthorsAndDetails() {
+    void shouldPatchOnlyGivenParts() {
         BookId id = addDune();
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert"));
 
-        bookCatalogService.edit(new EditBookCommand(id, new Title("Diuna Mesjasz"), authors, details));
-        bookCatalogService.edit(new EditBookCommand(id, new Title("Diuna Mesjasz"), authors, noDetails));
+        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna Mesjasz"), authors, details));
+        bookCatalogService.patch(new PatchBookCommand(id, null, null, noDetails));
 
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna Mesjasz"));
         assertThat(book.authors()).isEqualTo(authors);
         assertThat(book.isFavorite()).isFalse();
         assertThat(book.rating()).isEmpty();
+
+        bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna"), null, null));
+        assertThat(stored(id).title()).isEqualTo(new Title("Diuna"));
+        assertThat(stored(id).authors()).isEqualTo(authors);
     }
 
     @Test

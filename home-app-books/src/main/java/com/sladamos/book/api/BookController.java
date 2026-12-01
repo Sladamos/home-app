@@ -1,12 +1,19 @@
 package com.sladamos.book.api;
 
-import com.sladamos.book.api.request.PatchableBookFields;
+import com.sladamos.book.api.request.BookCopyRequest;
+import com.sladamos.book.api.request.BookReadingRequest;
+import com.sladamos.book.api.request.PatchBookRequest;
 import com.sladamos.book.api.request.PutBookRequest;
+import com.sladamos.book.application.BookReadingService;
+import com.sladamos.book.application.BookTrashService;
+import com.sladamos.book.application.ChangeBookReadingCommand;
 import com.sladamos.book.application.catalog.BookCatalogService;
 import com.sladamos.book.application.catalog.DuplicateBookCommand;
-import com.sladamos.book.application.catalog.EditBookCommand;
+import com.sladamos.book.application.catalog.PatchBookCommand;
 import com.sladamos.book.application.catalog.PutBookCommand;
 import com.sladamos.book.application.catalog.PutOutcome;
+import com.sladamos.book.application.copy.BookCopyService;
+import com.sladamos.book.application.copy.ChangeBookCopyCommand;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
@@ -15,7 +22,6 @@ import com.sladamos.book.domain.BookNotFoundException;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,31 +32,36 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tools.jackson.databind.JsonNode;
 
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
 
-    private static final String MERGE_PATCH_JSON = "application/merge-patch+json";
-
     private final BookCatalogService bookCatalogService;
+
+    private final BookCopyService bookCopyService;
+
+    private final BookReadingService bookReadingService;
+
+    private final BookTrashService bookTrashService;
 
     private final BookQueries bookQueries;
 
     private final BookRequestMapper bookRequestMapper;
 
-    private final BookMergePatch bookMergePatch;
-
     public BookController(
             BookCatalogService bookCatalogService,
+            BookCopyService bookCopyService,
+            BookReadingService bookReadingService,
+            BookTrashService bookTrashService,
             BookQueries bookQueries,
-            BookRequestMapper bookRequestMapper,
-            BookMergePatch bookMergePatch) {
+            BookRequestMapper bookRequestMapper) {
         this.bookCatalogService = bookCatalogService;
+        this.bookCopyService = bookCopyService;
+        this.bookReadingService = bookReadingService;
+        this.bookTrashService = bookTrashService;
         this.bookQueries = bookQueries;
         this.bookRequestMapper = bookRequestMapper;
-        this.bookMergePatch = bookMergePatch;
     }
 
     @GetMapping
@@ -72,15 +83,11 @@ public class BookController {
         return viewAfter(bookId, outcome);
     }
 
-    @PatchMapping(
-            path = "/{id}",
-            consumes = {MERGE_PATCH_JSON, MediaType.APPLICATION_JSON_VALUE})
-    public BookView patch(@PathVariable UUID id, @RequestBody JsonNode patch) {
+    @PatchMapping("/{id}")
+    public BookView patch(@PathVariable UUID id, @RequestBody PatchBookRequest request) {
         BookId bookId = new BookId(id);
-        BookView current = viewOf(bookId);
-        PatchableBookFields patched = bookMergePatch.apply(current, patch);
-        EditBookCommand command = bookRequestMapper.editBookCommand(bookId, patched);
-        bookCatalogService.edit(command);
+        PatchBookCommand command = bookRequestMapper.patchBookCommand(bookId, request);
+        bookCatalogService.patch(command);
         return viewOf(bookId);
     }
 
@@ -91,6 +98,36 @@ public class BookController {
         DuplicateBookCommand command = new DuplicateBookCommand(bookSourceId, duplicateId);
         PutOutcome outcome = bookCatalogService.duplicate(command);
         return viewAfter(duplicateId, outcome);
+    }
+
+    @PutMapping("/{id}/copy")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeCopy(@PathVariable UUID id, @RequestBody BookCopyRequest request) {
+        BookId bookId = new BookId(id);
+        ChangeBookCopyCommand command = bookRequestMapper.changeBookCopyCommand(bookId, request);
+        bookCopyService.changeCopy(command);
+    }
+
+    @PutMapping("/{id}/reading")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeReading(@PathVariable UUID id, @RequestBody BookReadingRequest request) {
+        BookId bookId = new BookId(id);
+        ChangeBookReadingCommand command = bookRequestMapper.changeBookReadingCommand(bookId, request);
+        bookReadingService.changeReading(command);
+    }
+
+    @PutMapping("/{id}/trash")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void moveToTrash(@PathVariable UUID id) {
+        BookId bookId = new BookId(id);
+        bookTrashService.moveToTrash(bookId);
+    }
+
+    @DeleteMapping("/{id}/trash")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void restoreFromTrash(@PathVariable UUID id) {
+        BookId bookId = new BookId(id);
+        bookTrashService.restore(bookId);
     }
 
     @PutMapping(path = "/{id}/cover", consumes = "image/*")

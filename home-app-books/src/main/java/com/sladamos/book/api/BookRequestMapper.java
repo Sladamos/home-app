@@ -3,10 +3,10 @@ package com.sladamos.book.api;
 import com.sladamos.book.api.request.BookCopyRequest;
 import com.sladamos.book.api.request.BookDetailsRequest;
 import com.sladamos.book.api.request.BookReadingRequest;
-import com.sladamos.book.api.request.PatchableBookFields;
+import com.sladamos.book.api.request.PatchBookRequest;
 import com.sladamos.book.api.request.PutBookRequest;
 import com.sladamos.book.application.ChangeBookReadingCommand;
-import com.sladamos.book.application.catalog.EditBookCommand;
+import com.sladamos.book.application.catalog.PatchBookCommand;
 import com.sladamos.book.application.catalog.PutBookCommand;
 import com.sladamos.book.application.copy.ChangeBookCopyCommand;
 import com.sladamos.book.domain.BookId;
@@ -57,11 +57,11 @@ public class BookRequestMapper {
         return new PutBookCommand(id, title, authors, details, copy, reading, null);
     }
 
-    public EditBookCommand editBookCommand(BookId id, PatchableBookFields fields) {
-        Title title = new Title(fields.title());
-        Set<AuthorName> authors = authorsOf(fields.authors());
-        BookDetails details = detailsOf(fields.details());
-        return new EditBookCommand(id, title, authors, details);
+    public PatchBookCommand patchBookCommand(BookId id, PatchBookRequest request) {
+        Title title = request.title() == null ? null : new Title(request.title());
+        Set<AuthorName> authors = request.authors() == null ? null : authorsOf(request.authors());
+        BookDetails details = request.details() == null ? null : detailsOf(request.details());
+        return new PatchBookCommand(id, title, authors, details);
     }
 
     public ChangeBookCopyCommand changeBookCopyCommand(BookId id, BookCopyRequest request) {

@@ -6,4 +6,4 @@ import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.Title;
 import java.util.Set;
 
-public record EditBookCommand(BookId id, Title title, Set<AuthorName> authors, BookDetails details) {}
+public record PatchBookCommand(BookId id, Title title, Set<AuthorName> authors, BookDetails details) {}
