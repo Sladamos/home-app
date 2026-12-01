@@ -1,0 +1,36 @@
+package com.sladamos.book.api;
+
+import com.sladamos.book.domain.BookNotFoundException;
+import com.sladamos.book.domain.exception.BookRuleViolationException;
+import com.sladamos.book.domain.exception.InvalidValueException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice(basePackageClasses = BookApiExceptionHandler.class)
+public class BookApiExceptionHandler {
+
+    private static final String MESSAGE_KEY = "messageKey";
+
+    @ExceptionHandler
+    public ProblemDetail notFound(BookNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    public ProblemDetail invalidValue(InvalidValueException exception) {
+        return problem(HttpStatus.BAD_REQUEST, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    public ProblemDetail ruleViolation(BookRuleViolationException exception) {
+        return problem(HttpStatus.UNPROCESSABLE_CONTENT, exception.messageKey());
+    }
+
+    private ProblemDetail problem(HttpStatus status, String messageKey) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, messageKey);
+        problem.setProperty(MESSAGE_KEY, messageKey);
+        return problem;
+    }
+}
