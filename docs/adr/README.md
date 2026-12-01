@@ -35,3 +35,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0010](0010-code-first-openapi-contract.md) | Code-first OpenAPI contract kept in the repository | Accepted |
 | [0011](0011-shelf-paging-in-application-layer.md) | Shelf paging, search and sorting in the application layer | Accepted |
 | [0012](0012-runtime-translations-with-transloco.md) | Runtime translations with Transloco | Accepted |
+| [0013](0013-acceptance-tests-against-real-backend.md) | Acceptance tests in a browser against the real backend | Accepted |

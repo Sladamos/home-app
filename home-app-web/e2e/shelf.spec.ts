@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+import { LibraryPage, seedBook, uniqueTitle } from './library';
+
+test.describe('shelf', () => {
+  test('pages through a long search result', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Seria');
+    for (let volume = 1; volume <= 14; volume++) {
+      await seedBook(request, { title: `${prefix} tom ${String(volume).padStart(2, '0')}` });
+    }
+    await library.open();
+
+    await library.search(prefix);
+    await expect(page.getByTestId('count')).toContainText('14 z');
+    await expect(library.card(prefix)).toHaveCount(12);
+    await page.getByTestId('load-more').click();
+    await expect(library.card(prefix)).toHaveCount(14);
+    await expect(page.getByText('To już wszystkie książki (14).')).toBeVisible();
+  });
+
+  test('filters by shelf and sorts by rating', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Półka');
+    await seedBook(request, { title: `${prefix} A`, rating: 2 });
+    await seedBook(request, { title: `${prefix} B`, rating: 5 });
+    await seedBook(request, { title: `${prefix} C`, copy: 'WISHLIST' });
+    await library.open();
+
+    await library.search(prefix);
+    await page.getByTestId('sort').selectOption('RATING');
+    await expect(library.card(prefix).first()).toContainText(`${prefix} B`);
+
+    await page.getByTestId('shelf-WISHLIST').click();
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(library.card(prefix)).toContainText(`${prefix} C`);
+  });
+
+  test('says when nothing matches and offers to show everything', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+
+    await library.search(uniqueTitle('nie ma takiej'));
+    await expect(page.getByTestId('empty-shelf')).toContainText('Nic tu nie pasuje.');
+    await page.getByRole('button', { name: 'Pokaż wszystkie' }).click();
+    await expect(page.getByTestId('search')).toHaveValue('');
+  });
+});

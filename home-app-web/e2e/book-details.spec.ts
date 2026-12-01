@@ -1,0 +1,157 @@
+import { expect, test } from '@playwright/test';
+import { LibraryPage, seedBook, uniqueTitle } from './library';
+
+test.describe('book details', () => {
+  test('saves rating, favourite and reading together with one Save', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Cyberiada');
+    await seedBook(request, { title });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('rate-4').click();
+    await dialog.getByTestId('favorite').click();
+    await dialog.getByTestId('reading-READING').click();
+    await expect(dialog.getByTestId('footer')).toContainText(
+      'Niezapisane: status przeczytania, ocena, ulubiona',
+    );
+    await dialog.getByTestId('save').click();
+
+    await expect(library.toast()).toContainText(`Zapisano zmiany w „${title}”.`);
+    await expect(dialog.getByTestId('footer')).toContainText('Wszystko zapisane');
+    await dialog.getByTestId('close').click();
+    await expect(library.card(title)).toContainText('Czytam');
+    await expect(library.card(title).getByRole('img', { name: 'Ocena 4 z 5' })).toBeVisible();
+
+    await page.reload();
+    const reopened = await library.openBook(title);
+    await expect(reopened.getByTestId('favorite')).toHaveAttribute('aria-pressed', 'true');
+    await expect(reopened.getByTestId('reading-READING')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('lends a book, corrects the borrower and takes it back', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Lalka');
+    await seedBook(request, { title, authors: ['Bolesław Prus'] });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await expect(dialog.getByTestId('copy-BORROWED_FROM')).toBeDisabled();
+    await dialog.getByTestId('copy-LENT_TO').click();
+    await dialog.getByTestId('save').click();
+    await expect(dialog).toContainText('Podaj, komu.');
+
+    await dialog.getByTestId('copy-person').fill('Anna');
+    await dialog.getByTestId('save').click();
+    await expect(dialog.getByTestId('footer')).toContainText('Wszystko zapisane');
+    await expect(dialog).toContainText('Anna');
+
+    await dialog.getByRole('button', { name: 'Popraw osobę lub datę' }).click();
+    await dialog.getByTestId('copy-person').fill('Ola');
+    await dialog.getByTestId('copy-since').click();
+    await page.getByRole('button', { name: 'Dzisiaj' }).click();
+    await dialog.getByTestId('save').click();
+    await expect(dialog.getByTestId('footer')).toContainText('Wszystko zapisane');
+    await dialog.getByTestId('close').click();
+    await expect(library.card(title)).toContainText('Pożyczona: Ola');
+
+    const again = await library.openBook(title);
+    await again.getByTestId('copy-ON_SHELF').click();
+    await again.getByTestId('save').click();
+    await expect(again.getByTestId('footer')).toContainText('Wszystko zapisane');
+    await again.getByTestId('close').click();
+    await expect(library.card(title)).toContainText('Na półce');
+  });
+
+  test('marks a book as finished on a picked date', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Hobbit');
+    await seedBook(request, { title });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('reading-FINISHED').click();
+    await expect(dialog).toContainText('bez daty');
+    await dialog.getByTestId('finished-on').click();
+    await page.getByRole('button', { name: 'Dzisiaj' }).click();
+    await dialog.getByTestId('save').click();
+
+    await expect(dialog.getByTestId('footer')).toContainText('Wszystko zapisane');
+    await expect(dialog).not.toContainText('bez daty');
+  });
+
+  test('asks before throwing away unsaved changes and lists them', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Ferdydurke');
+    await seedBook(request, { title, rating: 2 });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('rate-5').click();
+    await dialog.getByTestId('edit').click();
+    await expect(dialog.getByRole('heading', { name: 'Edytuj książkę' })).toBeVisible();
+    await dialog.getByTestId('back-to-book').click();
+    await expect(dialog.getByTestId('footer')).toContainText('Niezapisane: ocena');
+
+    await page.keyboard.press('Escape');
+    await expect(library.confirm()).toContainText('Porzucić zmiany?');
+    await expect(library.confirm()).toContainText('ocena');
+    await library.confirm().getByRole('button', { name: 'Wróć do książki' }).click();
+    await expect(dialog).toBeVisible();
+
+    await dialog.getByTestId('close').click();
+    await library.confirm().getByRole('button', { name: 'Porzuć zmiany' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(library.card(title).getByRole('img', { name: 'Ocena 2 z 5' })).toBeVisible();
+  });
+
+  test('edits the title in the form and saves it in the book window', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Pan Tadeusz');
+    const newTitle = `${title} – wydanie II`;
+    await seedBook(request, { title, authors: ['Adam Mickiewicz'] });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('edit').click();
+    await dialog.getByTestId('field-title').fill(newTitle);
+    await dialog.getByTestId('back-to-book').click();
+    await expect(dialog.getByTestId('footer')).toContainText('Niezapisane: tytuł');
+    await dialog.getByTestId('save').click();
+
+    await expect(dialog.getByRole('heading', { name: newTitle })).toBeVisible();
+    await expect(dialog.getByTestId('footer')).toContainText('Wszystko zapisane');
+  });
+
+  test('keeps the book window open when the form has errors', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Chłopi');
+    await seedBook(request, { title });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('edit').click();
+    await dialog.getByTestId('field-title').fill('');
+    await dialog.getByTestId('back-to-book').click();
+    await dialog.getByTestId('save').click();
+
+    await expect(dialog.getByTestId('footer')).toContainText(
+      'Nie zapisano. Popraw w edycji: tytuł',
+    );
+    await dialog.getByRole('button', { name: 'Popraw dane' }).click();
+    await expect(dialog).toContainText('Podaj tytuł.');
+  });
+
+  test('duplicates a book under a numbered title', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Bieguni');
+    await seedBook(request, { title, authors: ['Olga Tokarczuk'] });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('duplicate').click();
+
+    await expect(dialog.getByRole('heading', { name: `${title} (1)` })).toBeVisible();
+    await expect(library.toast()).toContainText(`Dodano duplikat „${title} (1)”.`);
+  });
+});
