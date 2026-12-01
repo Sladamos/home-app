@@ -1,0 +1,26 @@
+{
+  "app": {
+    "title": "Library",
+    "subtitle": "Your books on the shelf",
+    "documentTitle": "Library"
+  },
+  "language": {
+    "label": "Language",
+    "name": {
+      "pl": "Polski",
+      "en": "English"
+    },
+    "code": {
+      "pl": "PL",
+      "en": "EN"
+    }
+  },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
+  },
+  "welcome": {
+    "heading": "Your shelf will stand here",
+    "text": "The app skeleton works. The bookshelf arrives in the next step."
+  }
+}

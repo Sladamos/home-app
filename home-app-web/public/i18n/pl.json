@@ -1,0 +1,26 @@
+{
+  "app": {
+    "title": "Biblioteka",
+    "subtitle": "Twoje książki na półce",
+    "documentTitle": "Biblioteka"
+  },
+  "language": {
+    "label": "Język",
+    "name": {
+      "pl": "Polski",
+      "en": "English"
+    },
+    "code": {
+      "pl": "PL",
+      "en": "EN"
+    }
+  },
+  "theme": {
+    "toDark": "Włącz tryb ciemny",
+    "toLight": "Włącz tryb jasny"
+  },
+  "welcome": {
+    "heading": "Tu stanie Twoja półka",
+    "text": "Szkielet aplikacji działa. Półka z książkami pojawi się w kolejnym kroku."
+  }
+}
