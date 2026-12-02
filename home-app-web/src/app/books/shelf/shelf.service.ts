@@ -25,6 +25,7 @@ export class ShelfService {
   readonly sort = signal<BookShelfSort>('TITLE');
   readonly filters = signal<BookShelfFilters>(NO_SHELF_FILTERS);
   readonly entries = signal<ShelfEntry[]>([]);
+  readonly loadedSeries = signal<string | null>(null);
   readonly books = computed<BookSummary[]>(() =>
     this.entries().flatMap((entry) =>
       entry.book ? [entry.book] : (entry.series?.firstBooks ?? []),
@@ -129,13 +130,14 @@ export class ShelfService {
       page,
     };
     this.pageRequest = this.bookApiService.shelfPage(query).subscribe({
-      next: (shelfPage) => this.accept(shelfPage),
+      next: (shelfPage) => this.accept(shelfPage, query.filters.series),
       error: (error: unknown) => this.fail(error),
     });
   }
 
-  private accept(shelfPage: BookShelfPage): void {
+  private accept(shelfPage: BookShelfPage, series: string | null): void {
     const page = shelfPage.page ?? 0;
+    this.loadedSeries.set(series);
     const entries = shelfPage.entries ?? [];
     this.entries.update((loaded) => (page === 0 ? entries : [...loaded, ...entries]));
     this.loadedPage.set(page);

@@ -60,6 +60,16 @@ describe('ShelfService', () => {
     expect(shelfService.currentlyReading().map((book) => book.title)).toEqual(['Solaris']);
   });
 
+  it('knows which series its books were loaded for and asks for the whole series', () => {
+    shelfService.changeFilters({ series: 's1' });
+
+    expect(shelfService.loadedSeries()).toBeNull();
+    const request = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(request.request.params.get('size')).toBe('100');
+    request.flush(page(booksNamed('A'), 0, 1));
+    expect(shelfService.loadedSeries()).toBe('s1');
+  });
+
   it('asks only for the chosen filters and clears them again', () => {
     shelfService.changeFilters({ color: 'BLUE', language: 'pl' });
     const filtered = http.expectOne((candidate) => candidate.url === '/api/books');

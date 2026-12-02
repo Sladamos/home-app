@@ -98,6 +98,13 @@ import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './s
         </div>
       </section>
       <div class="grid series-covers" data-testid="series-books">
+        @for (placeholder of books().length ? [] : placeholders(); track $index) {
+          <div class="skeleton" aria-hidden="true">
+            <div class="sk"></div>
+            <div class="ln"></div>
+            <div class="ln short"></div>
+          </div>
+        }
         @for (book of books(); track book.id) {
           <div
             class="drag-cover"
@@ -127,7 +134,12 @@ export class SeriesPanel {
   private readonly bookSeriesService = inject(BookSeriesService);
 
   protected readonly books = computed(() =>
-    this.shelfService.books().filter((book) => book.details?.series?.id === this.seriesId()),
+    this.shelfService.loadedSeries() === this.seriesId()
+      ? this.shelfService.books().filter((book) => book.details?.series?.id === this.seriesId())
+      : [],
+  );
+  protected readonly placeholders = computed(() =>
+    Array.from({ length: this.bookSeriesService.byId(this.seriesId())?.books ?? 0 }),
   );
   protected readonly series = computed(() => this.bookSeriesService.byId(this.seriesId()));
   protected readonly name = linkedSignal(() => this.series()?.name ?? '');
