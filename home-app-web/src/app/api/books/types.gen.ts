@@ -40,6 +40,8 @@ export type BookEditionRequest = {
   language?: string;
   pageCount?: number;
   filmCover?: boolean;
+  volumeNumber?: number;
+  volumeCount?: number;
 };
 
 export type BookReadingRequest = {
@@ -51,8 +53,6 @@ export type BookSeriesRequest = {
   id?: string;
   slot?: 'PART' | 'EXTRA_BEFORE_FIRST' | 'EXTRA_AFTER_PART' | 'EXTRA_AT_END' | 'UNNUMBERED';
   part?: number;
-  volumeNumber?: number;
-  volumeCount?: number;
 };
 
 export type PutBookRequest = {
@@ -106,6 +106,8 @@ export type EditionView = {
   language?: string;
   pageCount?: number;
   filmCover?: boolean;
+  volumeNumber?: number;
+  volumeCount?: number;
 };
 
 export type ReadingView = {
@@ -123,8 +125,6 @@ export type SeriesPlacementView = {
   name?: string;
   slot?: 'PART' | 'EXTRA_BEFORE_FIRST' | 'EXTRA_AFTER_PART' | 'EXTRA_AT_END' | 'UNNUMBERED';
   part?: number;
-  volumeNumber?: number;
-  volumeCount?: number;
 };
 
 export type TrashView = {
@@ -167,7 +167,7 @@ export type PatchSeriesRequest = {
 };
 
 export type BookShelfPage = {
-  books?: Array<BookSummary>;
+  entries?: Array<ShelfEntry>;
   page?: number;
   size?: number;
   totalBooks?: number;
@@ -183,6 +183,19 @@ export type BookSummary = {
   reading?: ReadingView;
   coverId?: string;
   times?: RecordTimes;
+};
+
+export type SeriesStack = {
+  id?: string;
+  name?: string;
+  books?: number;
+  finishedBooks?: number;
+  firstBooks?: Array<BookSummary>;
+};
+
+export type ShelfEntry = {
+  book?: BookSummary;
+  series?: SeriesStack;
 };
 
 export type TrashedBook = {

@@ -21,12 +21,12 @@ import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
 import com.sladamos.book.domain.series.SeriesId;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
-import com.sladamos.book.domain.series.Volume;
 import java.time.Clock;
 import java.util.Optional;
 import java.util.Set;
@@ -92,15 +92,15 @@ public class BookPersistenceMapper {
         entity.setPageCount(
                 Optional.ofNullable(edition.pageCount()).map(PageCount::value).orElse(null));
         entity.setFilmCover(edition.filmCover());
+        Optional<Volume> volume = Optional.ofNullable(edition.volume());
+        entity.setVolumeNumber(volume.map(Volume::number).orElse(null));
+        entity.setVolumeCount(volume.map(Volume::count).orElse(null));
     }
 
     private void copySeriesPlacementInto(SeriesPlacement placement, BookJpaEntity entity) {
         Optional<SeriesPlacement> series = Optional.ofNullable(placement);
-        Optional<Volume> volume = series.map(SeriesPlacement::volume);
         entity.setSeriesSlot(series.map(given -> given.position().slot()).orElse(null));
         entity.setSeriesPart(series.map(given -> given.position().part()).orElse(null));
-        entity.setVolumeNumber(volume.map(Volume::number).orElse(null));
-        entity.setVolumeCount(volume.map(Volume::count).orElse(null));
     }
 
     private SeriesPlacement seriesPlacementOf(BookJpaEntity entity) {
@@ -109,9 +109,7 @@ public class BookPersistenceMapper {
         }
         SeriesId series = new SeriesId(entity.getSeries().getId());
         SeriesPosition position = new SeriesPosition(entity.getSeriesSlot(), entity.getSeriesPart());
-        Volume volume =
-                entity.getVolumeNumber() == null ? null : new Volume(entity.getVolumeNumber(), entity.getVolumeCount());
-        return new SeriesPlacement(series, position, volume);
+        return new SeriesPlacement(series, position);
     }
 
     private Authors authorsOf(BookJpaEntity entity) {
@@ -146,8 +144,10 @@ public class BookPersistenceMapper {
                 Optional.ofNullable(entity.getLanguageCode()).map(Language::new).orElse(null);
         PageCount pageCount =
                 Optional.ofNullable(entity.getPageCount()).map(PageCount::new).orElse(null);
+        Volume volume =
+                entity.getVolumeNumber() == null ? null : new Volume(entity.getVolumeNumber(), entity.getVolumeCount());
         return new Edition(
-                isbn, publisher, publication, entity.getBinding(), language, pageCount, entity.isFilmCover());
+                isbn, publisher, publication, entity.getBinding(), language, pageCount, entity.isFilmCover(), volume);
     }
 
     private CopyState copyOf(BookJpaEntity entity) {

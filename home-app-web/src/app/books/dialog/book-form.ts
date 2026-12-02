@@ -47,6 +47,8 @@ export type DraftTextField =
   | 'isbn'
   | 'pages'
   | 'publicationYear'
+  | 'volumeNumber'
+  | 'volumeCount'
   | 'description';
 
 const RATINGS = [1, 2, 3, 4, 5];
@@ -128,9 +130,9 @@ export class BookForm {
     this.changeSeries({ slot });
   }
 
-  protected changeSeriesNumber(field: 'part' | 'volumeNumber' | 'volumeCount', event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.changeSeries({ [field]: value });
+  protected changeSeriesPart(event: Event): void {
+    const part = (event.target as HTMLInputElement).value;
+    this.changeSeries({ part });
   }
 
   private changeSeries(change: Partial<SeriesDraft>): void {

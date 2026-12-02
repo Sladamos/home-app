@@ -71,7 +71,9 @@ class SeriesControllerTest {
     void shouldShowPlacementInBookViewAndListSeriesInReadingOrder() throws Exception {
         UUID series = addWitcher();
         UUID second = addBookInSeries(
-                "Krew elfów", series, "\"slot\":\"PART\",\"part\":2," + "\"volumeNumber\":1,\"volumeCount\":2");
+                "Krew elfów",
+                series,
+                "\"slot\":\"PART\",\"part\":2},\"edition\":{\"volumeNumber\":1,\"volumeCount\":2");
         addBookInSeries("Ostatnie życzenie", series, "\"slot\":\"PART\",\"part\":1");
         addBookInSeries("Sezon burz", series, "\"slot\":\"EXTRA_BEFORE_FIRST\"");
 
@@ -81,13 +83,20 @@ class SeriesControllerTest {
                 .andExpect(jsonPath("$.details.series.name").value("Wiedźmin"))
                 .andExpect(jsonPath("$.details.series.slot").value("PART"))
                 .andExpect(jsonPath("$.details.series.part").value(2))
-                .andExpect(jsonPath("$.details.series.volumeNumber").value(1))
-                .andExpect(jsonPath("$.details.series.volumeCount").value(2));
+                .andExpect(jsonPath("$.details.edition.volumeNumber").value(1))
+                .andExpect(jsonPath("$.details.edition.volumeCount").value(2));
         mockMvc.perform(get("/api/books?sort=TITLE&series=" + series))
                 .andExpect(jsonPath("$.totalBooks").value(3))
-                .andExpect(jsonPath("$.books[0].title").value("Sezon burz"))
-                .andExpect(jsonPath("$.books[1].title").value("Ostatnie życzenie"))
-                .andExpect(jsonPath("$.books[2].title").value("Krew elfów"));
+                .andExpect(jsonPath("$.entries[0].book.title").value("Sezon burz"))
+                .andExpect(jsonPath("$.entries[1].book.title").value("Ostatnie życzenie"))
+                .andExpect(jsonPath("$.entries[2].book.title").value("Krew elfów"));
+        mockMvc.perform(get("/api/books?size=100"))
+                .andExpect(jsonPath("$.entries[?(@.series.id == '" + series + "')].series.books")
+                        .value(3))
+                .andExpect(jsonPath("$.entries[?(@.series.id == '" + series + "')].series.firstBooks[0].title")
+                        .value("Sezon burz"));
+        mockMvc.perform(get("/api/books?size=100&search=Krew"))
+                .andExpect(jsonPath("$.entries[0].book.title").value("Krew elfów"));
     }
 
     @Test

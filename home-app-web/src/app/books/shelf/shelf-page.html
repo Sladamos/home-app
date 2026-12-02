@@ -140,7 +140,7 @@
     @if (shelfService.filters().series; as seriesId) {
       <app-series-panel [seriesId]="seriesId" />
     }
-    @if (shelfService.loading() && shelfService.books().length === 0) {
+    @if (shelfService.loading() && shelfService.entries().length === 0) {
       <div class="grid" aria-hidden="true">
         @for (skeleton of skeletons; track $index) {
           <div class="skeleton">
@@ -150,7 +150,7 @@
           </div>
         }
       </div>
-    } @else if (shelfService.books().length === 0) {
+    } @else if (shelfService.entries().length === 0) {
       <div class="empty" data-testid="empty-shelf">
         <strong>{{ t('books.empty.title') }}</strong>
         <span>{{ t('books.empty.text') }}</span>
@@ -164,8 +164,15 @@
         [class.refreshing]="shelfService.loading()"
         [attr.aria-busy]="shelfService.loading()"
       >
-        @for (book of shelfService.books(); track book.id) {
-          <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
+        @for (entry of shelfService.entries(); track entry.book?.id ?? entry.series?.id) {
+          @if (entry.series; as stack) {
+            <app-series-stack-card
+              [stack]="stack"
+              (opened)="shelfService.changeFilters({ series: stack.id ?? null })"
+            />
+          } @else if (entry.book; as book) {
+            <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
+          }
         }
         @if (shelfService.loadingMore()) {
           @for (skeleton of skeletons.slice(0, 6); track $index) {
@@ -178,11 +185,11 @@
         }
       </div>
       @if (shelfService.hasMore()) {
-        @for (marker of [shelfService.books().length]; track marker) {
+        @for (marker of [shelfService.entries().length]; track marker) {
           <div class="load-more" (appWhenVisible)="shelfService.loadMore()">
             <span>{{
               t('books.more.shown', {
-                shown: shelfService.books().length,
+                shown: shelfService.shownBooks(),
                 all: shelfService.totalBooks(),
               })
             }}</span>

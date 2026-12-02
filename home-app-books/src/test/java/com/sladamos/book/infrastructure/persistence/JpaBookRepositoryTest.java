@@ -28,6 +28,7 @@ import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingFinished;
 import com.sladamos.book.domain.series.Series;
@@ -36,7 +37,6 @@ import com.sladamos.book.domain.series.SeriesName;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
 import com.sladamos.book.domain.series.SeriesSlot;
-import com.sladamos.book.domain.series.Volume;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -116,8 +116,7 @@ class JpaBookRepositoryTest {
     @Test
     void shouldStoreAndRestoreTheWholeBookState() {
         Series dune = storedSeries("Kroniki Diuny", "Science Fiction");
-        SeriesPlacement placement =
-                new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 1), new Volume(1, 2));
+        SeriesPlacement placement = new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 1));
         BookSnapshot snapshot = new BookSnapshot(
                 jpaBookRepository.nextId(),
                 new Title("Diuna"),
@@ -135,7 +134,8 @@ class JpaBookRepositoryTest {
                                 Binding.PAPERBACK,
                                 new Language("pl"),
                                 new PageCount(600),
-                                true),
+                                true,
+                                new Volume(1, 2)),
                         placement),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),

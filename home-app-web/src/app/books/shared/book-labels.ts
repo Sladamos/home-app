@@ -1,4 +1,4 @@
-import { AuthorsView, CopyStatus, SeriesPlacementView } from '../data/book-models';
+import { AuthorsView, CopyStatus, DetailsView } from '../data/book-models';
 
 export type Translate = (key: string, params?: Record<string, unknown>) => string;
 
@@ -24,35 +24,32 @@ export function reachableCopy(from: CopyStatus): readonly CopyStatus[] {
   return REACHABLE_COPY[from];
 }
 
-export function seriesText(series: SeriesPlacementView | undefined, translate: Translate): string {
-  return placedText(series, translate, 'books.series.volume');
+export function seriesText(details: DetailsView | undefined, translate: Translate): string {
+  return placedText(details, translate, 'books.series.volume');
 }
 
-export function seriesShortText(
-  series: SeriesPlacementView | undefined,
-  translate: Translate,
-): string {
-  return placedText(series, translate, 'books.series.volumeShort');
+export function seriesShortText(details: DetailsView | undefined, translate: Translate): string {
+  return placedText(details, translate, 'books.series.volumeShort');
 }
 
 function placedText(
-  series: SeriesPlacementView | undefined,
+  details: DetailsView | undefined,
   translate: Translate,
   volumeKey: string,
 ): string {
-  if (!series?.name) {
-    return '';
-  }
-  const slot = series.slot ?? 'UNNUMBERED';
-  const place = translate('books.series.place.' + slot, { name: series.name, part: series.part });
-  if (!series.volumeNumber || !series.volumeCount) {
-    return place;
-  }
-  const volume = translate(volumeKey, {
-    number: series.volumeNumber,
-    count: series.volumeCount,
-  });
-  return `${place} · ${volume}`;
+  const series = details?.series;
+  const edition = details?.edition;
+  const place = series?.name
+    ? translate('books.series.place.' + (series.slot ?? 'UNNUMBERED'), {
+        name: series.name,
+        part: series.part,
+      })
+    : '';
+  const volume =
+    edition?.volumeNumber && edition.volumeCount
+      ? translate(volumeKey, { number: edition.volumeNumber, count: edition.volumeCount })
+      : '';
+  return [place, volume].filter((text) => text.length > 0).join(' · ');
 }
 
 export function authorNames(authors: AuthorsView | undefined): readonly string[] {

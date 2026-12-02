@@ -70,7 +70,11 @@ class BookShelfServiceTest {
     }
 
     private List<String> titlesOf(BookShelfPage page) {
-        return page.books().stream().map(BookSummary::title).toList();
+        return page.entries().stream()
+                .map(entry -> entry.series() == null
+                        ? entry.book().title()
+                        : entry.series().name())
+                .toList();
     }
 
     private List<String> titlesOn(BookShelf shelf, String text, BookShelfSort sort) {
@@ -147,7 +151,7 @@ class BookShelfServiceTest {
         assertThat(second.totalBooks()).isEqualTo(5);
         assertThat(second.totalPages()).isEqualTo(3);
         assertThat(titlesOf(last)).containsExactly("Zemsta");
-        assertThat(beyond.books()).isEmpty();
+        assertThat(beyond.entries()).isEmpty();
         assertThat(beyond.totalBooks()).isEqualTo(5);
     }
 
@@ -255,6 +259,47 @@ class BookShelfServiceTest {
     }
 
     @Test
+    void shouldStackBooksOfOneSeriesIntoOneEntryUnlessSearchingOrShowingTheSeries() {
+        UUID witcher = UUID.randomUUID();
+        BookSummary sword = book(
+                        "Miecz przeznaczenia", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.FINISHED)
+                .rated(5)
+                .inSeries(witcher, SeriesSlot.PART, 2, null)
+                .build();
+        BookSummary lastWish = book(
+                        "Ostatnie życzenie", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.FINISHED)
+                .inSeries(witcher, SeriesSlot.PART, 1, null)
+                .build();
+        BookSummary blood = book("Krew elfów", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.PART, 3, null)
+                .build();
+        BookSummary alone = book("Diuna", "Frank Herbert", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(UUID.randomUUID(), SeriesSlot.PART, 1, null)
+                .build();
+        BookShelfService stackingService =
+                new BookShelfService(new ShelfBookQueries(List.of(sword, zemsta, lastWish, alone, blood), List.of()));
+        BookShelfFilter all = new BookShelfFilter(BookShelf.ALL);
+        BookShelfFilter searched = new BookShelfFilter(BookShelf.ALL, "e", null, null, null, null);
+
+        BookShelfPage byTitle = stackingService.page(new BookShelfPageQuery(all, BookShelfSort.TITLE, 0, 12));
+        BookShelfPage byRating = stackingService.page(new BookShelfPageQuery(all, BookShelfSort.RATING, 0, 2));
+        BookShelfPage found = stackingService.page(new BookShelfPageQuery(searched, BookShelfSort.TITLE, 0, 12));
+
+        assertThat(titlesOf(byTitle)).containsExactly("Diuna", "Wiedźmin", "Zemsta");
+        assertThat(byTitle.totalBooks()).isEqualTo(5);
+        SeriesStack stack = byTitle.entries().get(1).series();
+        assertThat(stack.id()).isEqualTo(witcher);
+        assertThat(stack.books()).isEqualTo(3);
+        assertThat(stack.finishedBooks()).isEqualTo(2);
+        assertThat(stack.firstBooks()).containsExactly(lastWish, sword, blood);
+        assertThat(titlesOf(byRating)).containsExactly("Wiedźmin", "Zemsta");
+        assertThat(byRating.totalPages()).isEqualTo(2);
+        assertThat(titlesOf(found))
+                .contains("Miecz przeznaczenia", "Krew elfów")
+                .doesNotContain("Wiedźmin");
+    }
+
+    @Test
     void shouldAnswerEmptyShelfWithNoPages() {
         BookShelfService emptyShelfService = new BookShelfService(new ShelfBookQueries(List.of(), List.of()));
         BookShelfPageQuery query =
@@ -263,7 +308,7 @@ class BookShelfServiceTest {
         BookShelfPage page = emptyShelfService.page(query);
         BookShelvesView shelves = emptyShelfService.shelves();
 
-        assertThat(page.books()).isEmpty();
+        assertThat(page.entries()).isEmpty();
         assertThat(page.totalPages()).isZero();
         assertThat(shelves.currentlyReading()).isEmpty();
     }
@@ -281,6 +326,7 @@ class BookShelfServiceTest {
         private String language;
         private Instant added = Instant.EPOCH;
         private SeriesPlacementView series;
+        private Integer volume;
 
         private SummaryBuilder(String title, String author, CopyStatus copy, ReadingStatus reading) {
             this.title = title;
@@ -310,8 +356,8 @@ class BookShelfServiceTest {
         }
 
         private SummaryBuilder inSeries(UUID seriesId, SeriesSlot slot, Integer part, Integer volume) {
-            Integer volumeCount = volume == null ? null : 2;
-            this.series = new SeriesPlacementView(seriesId, "Wiedźmin", slot, part, volume, volumeCount);
+            this.volume = volume;
+            this.series = new SeriesPlacementView(seriesId, "Wiedźmin", slot, part);
             return this;
         }
 
@@ -326,7 +372,8 @@ class BookShelfServiceTest {
         }
 
         private BookSummary build() {
-            EditionView edition = new EditionView(null, null, null, null, binding, language, null, false);
+            EditionView edition = new EditionView(
+                    null, null, null, null, binding, language, null, false, volume, volume == null ? null : 2);
             DetailsView details = new DetailsView(List.of(), null, rating, favorite, color, edition, series);
             AuthorsView authors = author.isEmpty()
                     ? new AuthorsView(Authorship.UNKNOWN, List.of())

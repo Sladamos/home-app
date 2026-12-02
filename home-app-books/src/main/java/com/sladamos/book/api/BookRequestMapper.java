@@ -34,6 +34,7 @@ import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
@@ -41,7 +42,6 @@ import com.sladamos.book.domain.reading.ReadingState;
 import com.sladamos.book.domain.series.SeriesId;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
-import com.sladamos.book.domain.series.Volume;
 import java.time.Clock;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -60,7 +60,7 @@ public class BookRequestMapper {
             new BookDetailsRequest(List.of(), null, null, Boolean.FALSE, null, null, null);
 
     private static final BookEditionRequest NO_EDITION =
-            new BookEditionRequest(null, null, null, null, null, null, null, Boolean.FALSE);
+            new BookEditionRequest(null, null, null, null, null, null, null, Boolean.FALSE, null, null);
 
     private static final int FIRST_PAGE = 0;
 
@@ -132,12 +132,13 @@ public class BookRequestMapper {
         }
         SeriesId series = new SeriesId(request.id());
         SeriesPosition position = new SeriesPosition(request.slot(), request.part());
-        boolean volumeGiven = request.volumeNumber() != null || request.volumeCount() != null;
-        Volume volume = volumeGiven ? volumeOf(request) : null;
-        return new SeriesPlacement(series, position, volume);
+        return new SeriesPlacement(series, position);
     }
 
-    private Volume volumeOf(BookSeriesRequest request) {
+    private Volume volumeOf(BookEditionRequest request) {
+        if (request.volumeNumber() == null && request.volumeCount() == null) {
+            return null;
+        }
         if (request.volumeNumber() == null || request.volumeCount() == null) {
             throw new InvalidValueException("book.validation.volume");
         }
@@ -152,7 +153,8 @@ public class BookRequestMapper {
         Language language = textOrNull(given.language(), Language::new);
         PageCount pageCount = numberOrNull(given.pageCount(), PageCount::new);
         boolean filmCover = Boolean.TRUE.equals(given.filmCover());
-        return new Edition(isbn, publisher, publication, given.binding(), language, pageCount, filmCover);
+        Volume volume = volumeOf(given);
+        return new Edition(isbn, publisher, publication, given.binding(), language, pageCount, filmCover, volume);
     }
 
     private PublicationDate publicationOf(BookEditionRequest request) {

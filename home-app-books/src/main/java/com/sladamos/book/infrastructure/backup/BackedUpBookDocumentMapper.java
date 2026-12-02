@@ -20,6 +20,7 @@ import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
 import com.sladamos.book.domain.series.Series;
@@ -27,7 +28,6 @@ import com.sladamos.book.domain.series.SeriesId;
 import com.sladamos.book.domain.series.SeriesName;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
-import com.sladamos.book.domain.series.Volume;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
@@ -53,7 +53,7 @@ public class BackedUpBookDocumentMapper {
         List<String> genres =
                 details.genres().stream().map(Genre::value).sorted().toList();
         Optional<SeriesPlacement> series = Optional.ofNullable(details.series());
-        Optional<Volume> volume = series.map(SeriesPlacement::volume);
+        Optional<Volume> volume = Optional.ofNullable(edition.volume());
         return new BackedUpBookDocument(
                 book.id().value(),
                 book.title().value(),
@@ -136,9 +136,7 @@ public class BackedUpBookDocumentMapper {
         }
         SeriesId series = new SeriesId(document.seriesId());
         SeriesPosition position = new SeriesPosition(document.seriesSlot(), document.seriesPart());
-        Volume volume =
-                document.volumeNumber() == null ? null : new Volume(document.volumeNumber(), document.volumeCount());
-        return new SeriesPlacement(series, position, volume);
+        return new SeriesPlacement(series, position);
     }
 
     private CoverColor coverColorOf(BackedUpBookDocument document) {
@@ -155,7 +153,9 @@ public class BackedUpBookDocumentMapper {
         PageCount pageCount =
                 Optional.ofNullable(document.pageCount()).map(PageCount::new).orElse(null);
         boolean filmCover = Boolean.TRUE.equals(document.filmCover());
-        return new Edition(isbn, publisher, publication, document.binding(), language, pageCount, filmCover);
+        Volume volume =
+                document.volumeNumber() == null ? null : new Volume(document.volumeNumber(), document.volumeCount());
+        return new Edition(isbn, publisher, publication, document.binding(), language, pageCount, filmCover, volume);
     }
 
     private PublicationDate publicationOf(BackedUpBookDocument document) {

@@ -10,8 +10,10 @@ import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.series.InMemorySeriesRepository;
 import com.sladamos.book.domain.series.SeriesId;
@@ -20,7 +22,6 @@ import com.sladamos.book.domain.series.SeriesNotFoundException;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
 import com.sladamos.book.domain.series.SeriesSlot;
-import com.sladamos.book.domain.series.Volume;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -46,7 +47,8 @@ class SeriesServiceTest {
                 bookRepository.nextId(),
                 new InitialBookState(new Title(title), new Authors(Set.of(new AuthorName("Andrzej Sapkowski")))));
         book.changeGenres(Set.of(new Genre("Fantasy"), new Genre("Klasyka")));
-        book.placeInSeries(new SeriesPlacement(witcher, position, volume));
+        book.placeInSeries(new SeriesPlacement(witcher, position));
+        book.changeEdition(new Edition(null, null, null, null, null, null, false, volume));
         bookRepository.save(book);
         return book;
     }
@@ -121,7 +123,7 @@ class SeriesServiceTest {
 
         assertThat(positionOf(bloodOne)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
         assertThat(positionOf(bloodTwo)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
-        assertThat(bloodTwo.series().orElseThrow().volume()).isEqualTo(new Volume(2, 2));
+        assertThat(bloodTwo.edition().volume()).isEqualTo(new Volume(2, 2));
         assertThat(positionOf(lastWish)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 2));
         assertThat(positionOf(between)).isEqualTo(new SeriesPosition(SeriesSlot.EXTRA_AFTER_PART, 2));
         assertThat(positionOf(atEnd)).isEqualTo(new SeriesPosition(SeriesSlot.EXTRA_AT_END));

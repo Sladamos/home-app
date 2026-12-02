@@ -295,7 +295,7 @@
       "volumeNumber": "Numer tomu",
       "volumeOf": "z",
       "volumeCount": "Liczba tomów",
-      "volumeHint": "gdy część wyszła w kilku tomach"
+      "volumeHint": "gdy książka wyszła w kilku tomach"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",
@@ -434,7 +434,8 @@
       "moveUp": "Przesuń wyżej",
       "moveDown": "Przesuń niżej",
       "close": "Zamknij serię",
-      "volumeShort": "t. {{number}}/{{count}}"
+      "volumeShort": "t. {{number}}/{{count}}",
+      "stack": "Seria · przeczytane {{finished}} z {{books}}"
     }
   },
   "book": {

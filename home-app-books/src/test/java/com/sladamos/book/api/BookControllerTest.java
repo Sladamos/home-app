@@ -164,7 +164,7 @@ class BookControllerTest {
 
         mockMvc.perform(get(SHELF_OF_ALL))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.books[*].title", hasItem("Shelf book")));
+                .andExpect(jsonPath("$.entries[*].book.title", hasItem("Shelf book")));
     }
 
     @Test
@@ -175,14 +175,14 @@ class BookControllerTest {
 
         mockMvc.perform(get("/api/books?shelf=LENT_TO&search=zzz&sort=TITLE&page=0&size=1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.books", hasSize(1)))
-                .andExpect(jsonPath("$.books[0].title").value("Zzz Other Lent"))
+                .andExpect(jsonPath("$.entries", hasSize(1)))
+                .andExpect(jsonPath("$.entries[0].book.title").value("Zzz Other Lent"))
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(1))
                 .andExpect(jsonPath("$.totalBooks").value(2))
                 .andExpect(jsonPath("$.totalPages").value(2));
         mockMvc.perform(get("/api/books").param("shelf", "LENT_TO").param("search", "zzz prus"))
-                .andExpect(jsonPath("$.books[*].title", contains("Zzz Prus Lent")))
+                .andExpect(jsonPath("$.entries[*].book.title", contains("Zzz Prus Lent")))
                 .andExpect(jsonPath("$.size").value(12));
     }
 
@@ -274,7 +274,7 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"));
-        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.books[?(@.id == '" + id + "')]", hasSize(1)));
+        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.entries[?(@.book.id == '" + id + "')]", hasSize(1)));
     }
 
     @Test
@@ -458,11 +458,11 @@ class BookControllerTest {
 
         mockMvc.perform(put(trashPath(id))).andExpect(status().isNoContent());
         mockMvc.perform(put(trashPath(id))).andExpect(status().isNoContent());
-        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.books[*].id", not(hasItem(id.toString()))));
+        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.entries[*].book.id", not(hasItem(id.toString()))));
 
         mockMvc.perform(delete(trashPath(id))).andExpect(status().isNoContent());
         mockMvc.perform(delete(trashPath(id))).andExpect(status().isNoContent());
-        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.books[*].id", hasItem(id.toString())));
+        mockMvc.perform(get(SHELF_OF_ALL)).andExpect(jsonPath("$.entries[*].book.id", hasItem(id.toString())));
     }
 
     @Test
@@ -543,13 +543,13 @@ class BookControllerTest {
         bookApiClient.addBook(FULL_BOOK);
         bookApiClient.addBook("Draft", ON_SHELF);
 
-        mockMvc.perform(get("/api/books?color=BLUE")).andExpect(jsonPath("$.books[*].title", contains("Diuna")));
+        mockMvc.perform(get("/api/books?color=BLUE")).andExpect(jsonPath("$.entries[*].book.title", contains("Diuna")));
         mockMvc.perform(get("/api/books?binding=HARDCOVER&language=pl"))
-                .andExpect(jsonPath("$.books[*].title", contains("Diuna")));
+                .andExpect(jsonPath("$.entries[*].book.title", contains("Diuna")));
         mockMvc.perform(get("/api/books?language=en"))
                 .andExpect(jsonPath("$.totalBooks").value(0));
         mockMvc.perform(get("/api/books?sort=COLORS"))
-                .andExpect(jsonPath("$.books[*].title", contains("Draft", "Diuna")));
+                .andExpect(jsonPath("$.entries[*].book.title", contains("Draft", "Diuna")));
         mockMvc.perform(get("/api/books?language=polski"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.language"));
@@ -578,7 +578,7 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna (1)"));
         mockMvc.perform(get(SHELF_OF_ALL))
-                .andExpect(jsonPath("$.books[?(@.title == 'Diuna (2)')]").isEmpty());
+                .andExpect(jsonPath("$.entries[?(@.book.title == 'Diuna (2)')]").isEmpty());
     }
 
     @Test

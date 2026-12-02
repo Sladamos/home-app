@@ -281,7 +281,8 @@ class BookTest {
                 Binding.HARDCOVER,
                 new Language("pl"),
                 new PageCount(412),
-                true);
+                true,
+                null);
 
         book.rate(new Rating(5));
         book.changeEdition(edition);
@@ -527,7 +528,8 @@ class BookTest {
                                 Binding.PAPERBACK,
                                 new Language("pl"),
                                 new PageCount(600),
-                                false),
+                                false,
+                                null),
                         null),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(jan, copySince),

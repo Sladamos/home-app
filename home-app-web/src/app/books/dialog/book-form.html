@@ -162,7 +162,7 @@
         (input)="changeText('publisher', $event)"
       />
     </div>
-    <div class="f full" [class.err]="errorOf('seriesPart') || errorOf('volume')">
+    <div class="f full" [class.err]="errorOf('seriesPart')">
       <label for="book-series">{{ t('books.form.series') }}</label>
       <div class="series-row">
         <input
@@ -179,57 +179,58 @@
             <option [value]="series.name"></option>
           }
         </datalist>
-        @if (inSeries()) {
-          <select
-            data-testid="field-series-slot"
-            [attr.aria-label]="t('books.form.seriesSlot')"
-            (change)="changeSeriesSlot($event)"
-          >
-            @for (slot of seriesSlots; track slot) {
-              <option [value]="slot" [selected]="draft().series.slot === slot">
-                {{ t('books.series.slot.' + slot) }}
-              </option>
-            }
-          </select>
-          @if (numberedSlot()) {
-            <input
-              class="num"
-              inputmode="numeric"
-              data-testid="field-series-part"
-              [attr.aria-label]="t('books.form.seriesPart')"
-              [attr.placeholder]="t('books.form.seriesPart')"
-              [value]="draft().series.part"
-              (input)="changeSeriesNumber('part', $event)"
-            />
+        <select
+          data-testid="field-series-slot"
+          [attr.aria-label]="t('books.form.seriesSlot')"
+          [disabled]="!inSeries()"
+          (change)="changeSeriesSlot($event)"
+        >
+          @for (slot of seriesSlots; track slot) {
+            <option [value]="slot" [selected]="draft().series.slot === slot">
+              {{ t('books.series.slot.' + slot) }}
+            </option>
           }
+        </select>
+        @if (numberedSlot()) {
+          <input
+            class="num"
+            inputmode="numeric"
+            data-testid="field-series-part"
+            [attr.aria-label]="t('books.form.seriesPart')"
+            [attr.placeholder]="t('books.form.seriesPart')"
+            [disabled]="!inSeries()"
+            [value]="draft().series.part"
+            (input)="changeSeriesPart($event)"
+          />
         }
       </div>
-      @if (inSeries()) {
-        <div class="volume-row">
-          <span>{{ t('books.form.volume') }}</span>
-          <input
-            class="num"
-            inputmode="numeric"
-            data-testid="field-volume-number"
-            [attr.aria-label]="t('books.form.volumeNumber')"
-            [value]="draft().series.volumeNumber"
-            (input)="changeSeriesNumber('volumeNumber', $event)"
-          />
-          <span>{{ t('books.form.volumeOf') }}</span>
-          <input
-            class="num"
-            inputmode="numeric"
-            data-testid="field-volume-count"
-            [attr.aria-label]="t('books.form.volumeCount')"
-            [value]="draft().series.volumeCount"
-            (input)="changeSeriesNumber('volumeCount', $event)"
-          />
-          <span class="hint">{{ t('books.form.volumeHint') }}</span>
-        </div>
-      }
       @if (errorOf('seriesPart'); as error) {
         <span class="msg">{{ t(error) }}</span>
       }
+    </div>
+    <div class="f full" [class.err]="errorOf('volume')">
+      <label for="book-volume-number">{{ t('books.form.volume') }}</label>
+      <div class="volume-row">
+        <input
+          id="book-volume-number"
+          class="num"
+          inputmode="numeric"
+          data-testid="field-volume-number"
+          [attr.aria-label]="t('books.form.volumeNumber')"
+          [value]="draft().volumeNumber"
+          (input)="changeText('volumeNumber', $event)"
+        />
+        <span>{{ t('books.form.volumeOf') }}</span>
+        <input
+          class="num"
+          inputmode="numeric"
+          data-testid="field-volume-count"
+          [attr.aria-label]="t('books.form.volumeCount')"
+          [value]="draft().volumeCount"
+          (input)="changeText('volumeCount', $event)"
+        />
+        <span class="hint">{{ t('books.form.volumeHint') }}</span>
+      </div>
       @if (errorOf('volume'); as error) {
         <span class="msg">{{ t(error) }}</span>
       }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.details.Genre;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import java.util.Set;
 import java.util.UUID;

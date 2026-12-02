@@ -101,13 +101,7 @@ public class JpaBookQueries implements BookQueries {
         if (series == null) {
             return null;
         }
-        return new SeriesPlacementView(
-                series.getId(),
-                series.getName(),
-                book.getSeriesSlot(),
-                book.getSeriesPart(),
-                book.getVolumeNumber(),
-                book.getVolumeCount());
+        return new SeriesPlacementView(series.getId(), series.getName(), book.getSeriesSlot(), book.getSeriesPart());
     }
 
     private EditionView editionOf(BookJpaEntity book) {
@@ -119,7 +113,9 @@ public class JpaBookQueries implements BookQueries {
                 book.getBinding(),
                 book.getLanguageCode(),
                 book.getPageCount(),
-                book.isFilmCover());
+                book.isFilmCover(),
+                book.getVolumeNumber(),
+                book.getVolumeCount());
     }
 
     private CopyView copyOf(BookJpaEntity book) {

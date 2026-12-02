@@ -34,8 +34,6 @@ export interface SeriesDraft {
   readonly name: string;
   readonly slot: SeriesSlot;
   readonly part: string;
-  readonly volumeNumber: string;
-  readonly volumeCount: string;
 }
 
 export const NO_SERIES: SeriesDraft = {
@@ -43,8 +41,6 @@ export const NO_SERIES: SeriesDraft = {
   name: '',
   slot: 'PART',
   part: '',
-  volumeNumber: '',
-  volumeCount: '',
 };
 
 export interface BookDraft {
@@ -65,6 +61,8 @@ export interface BookDraft {
   readonly binding: Binding | null;
   readonly language: string;
   readonly filmCover: boolean;
+  readonly volumeNumber: string;
+  readonly volumeCount: string;
   readonly description: string;
   readonly color: string;
   readonly photo: CoverPhoto;
@@ -102,6 +100,8 @@ export const DRAFT_PARTS: readonly DraftPart[] = [
   'binding',
   'language',
   'filmCover',
+  'volumeNumber',
+  'volumeCount',
   'description',
   'color',
   'photo',
@@ -120,6 +120,8 @@ const DETAIL_PARTS: readonly DraftPart[] = [
   'binding',
   'language',
   'filmCover',
+  'volumeNumber',
+  'volumeCount',
   'description',
   'color',
 ];
@@ -149,6 +151,8 @@ export function emptyDraft(color: string): BookDraft {
     binding: null,
     language: '',
     filmCover: false,
+    volumeNumber: '',
+    volumeCount: '',
     description: '',
     color,
     photo: { kind: 'none' },
@@ -183,6 +187,8 @@ export function draftOf(book: BookView, coverUrl: (coverId: string) => string): 
     binding: edition.binding ?? null,
     language: edition.language ?? '',
     filmCover: edition.filmCover ?? false,
+    volumeNumber: edition.volumeNumber ? String(edition.volumeNumber) : '',
+    volumeCount: edition.volumeCount ? String(edition.volumeCount) : '',
     description: details.description ?? '',
     color: details.coverColor ?? DEFAULT_COVER_COLOR,
     photo: book.coverId
@@ -200,8 +206,6 @@ function seriesDraftOf(series: SeriesPlacementView | undefined): SeriesDraft {
     name: series.name ?? '',
     slot: series.slot ?? 'UNNUMBERED',
     part: series.part ? String(series.part) : '',
-    volumeNumber: series.volumeNumber ? String(series.volumeNumber) : '',
-    volumeCount: series.volumeCount ? String(series.volumeCount) : '',
   };
 }
 
@@ -214,11 +218,15 @@ export function numberedSlot(slot: SeriesSlot): boolean {
 }
 
 export function canAddNextVolume(draft: BookDraft): boolean {
-  const { volumeNumber, volumeCount } = draft.series;
-  return inSeries(draft) && !!volumeNumber && Number(volumeNumber) < Number(volumeCount);
+  const { volumeNumber, volumeCount } = draft;
+  return !!volumeNumber && Number(volumeNumber) < Number(volumeCount);
 }
 
 function nextInSeries(saved: BookDraft, color: string, series: SeriesDraft): BookDraft {
+  return { ...nextOf(saved, color), series };
+}
+
+function nextOf(saved: BookDraft, color: string): BookDraft {
   return {
     ...emptyDraft(color),
     authorship: saved.authorship,
@@ -227,7 +235,6 @@ function nextInSeries(saved: BookDraft, color: string, series: SeriesDraft): Boo
     publisher: saved.publisher,
     binding: saved.binding,
     language: saved.language,
-    series,
   };
 }
 
@@ -243,11 +250,14 @@ export function nextPartDraft(saved: BookDraft, color: string): BookDraft {
 }
 
 export function nextVolumeDraft(saved: BookDraft, color: string): BookDraft {
-  const series = saved.series;
-  return nextInSeries(saved, color, {
-    ...series,
-    volumeNumber: String(Number(series.volumeNumber) + 1),
-  });
+  return {
+    ...nextOf(saved, color),
+    title: saved.title,
+    series: saved.series,
+    isbn: '',
+    volumeNumber: String(Number(saved.volumeNumber) + 1),
+    volumeCount: saved.volumeCount,
+  };
 }
 
 export function splitList(text: string): string[] {
@@ -283,18 +293,22 @@ export function draftErrors(draft: BookDraft): DraftErrors {
   if (draft.description.trim().length > MAX_DESCRIPTION) {
     errors.description = 'book.validation.description';
   }
-  if (inSeries(draft)) {
-    addSeriesErrors(draft.series, errors);
+  if (inSeries(draft) && numberedSlot(draft.series.slot)) {
+    addSeriesPartError(draft.series, errors);
   }
+  addVolumeError(draft, errors);
   return errors;
 }
 
-function addSeriesErrors(series: SeriesDraft, errors: DraftErrors): void {
-  if (numberedSlot(series.slot) && !wholeNumberUpTo(series.part, MAX_PART)) {
+function addSeriesPartError(series: SeriesDraft, errors: DraftErrors): void {
+  if (!wholeNumberUpTo(series.part, MAX_PART)) {
     errors.seriesPart = 'book.validation.seriesPosition';
   }
-  const number = series.volumeNumber.trim();
-  const count = series.volumeCount.trim();
+}
+
+function addVolumeError(draft: BookDraft, errors: DraftErrors): void {
+  const number = draft.volumeNumber.trim();
+  const count = draft.volumeCount.trim();
   if (!number && !count) {
     return;
   }
@@ -423,6 +437,8 @@ function detailsRequestOf(draft: BookDraft): NonNullable<PatchBookRequest['detai
       language: draft.language || undefined,
       pageCount: numberOrUndefined(draft.pages),
       filmCover: draft.filmCover,
+      volumeNumber: numberOrUndefined(draft.volumeNumber),
+      volumeCount: numberOrUndefined(draft.volumeCount),
     },
   };
 }
@@ -436,8 +452,6 @@ function seriesRequestOf(draft: BookDraft): NonNullable<PatchBookRequest['detail
     id: series.id,
     slot: series.slot,
     part: numberedSlot(series.slot) ? numberOrUndefined(series.part) : undefined,
-    volumeNumber: numberOrUndefined(series.volumeNumber),
-    volumeCount: numberOrUndefined(series.volumeCount),
   };
 }
 

@@ -9,6 +9,7 @@ import {
   BookShelvesView,
   BookSummary,
   NO_SHELF_FILTERS,
+  ShelfEntry,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookSeriesService } from '../series/book-series.service';
@@ -23,7 +24,15 @@ export class ShelfService {
   readonly search = signal('');
   readonly sort = signal<BookShelfSort>('TITLE');
   readonly filters = signal<BookShelfFilters>(NO_SHELF_FILTERS);
-  readonly books = signal<BookSummary[]>([]);
+  readonly entries = signal<ShelfEntry[]>([]);
+  readonly books = computed<BookSummary[]>(() =>
+    this.entries().flatMap((entry) =>
+      entry.book ? [entry.book] : (entry.series?.firstBooks ?? []),
+    ),
+  );
+  readonly shownBooks = computed(() =>
+    this.entries().reduce((shown, entry) => shown + (entry.series?.books ?? 1), 0),
+  );
   readonly totalBooks = signal(0);
   readonly loading = signal(true);
   readonly loadingMore = signal(false);
@@ -123,8 +132,8 @@ export class ShelfService {
 
   private accept(shelfPage: BookShelfPage): void {
     const page = shelfPage.page ?? 0;
-    const books = shelfPage.books ?? [];
-    this.books.update((loaded) => (page === 0 ? books : [...loaded, ...books]));
+    const entries = shelfPage.entries ?? [];
+    this.entries.update((loaded) => (page === 0 ? entries : [...loaded, ...entries]));
     this.loadedPage.set(page);
     this.totalPages.set(shelfPage.totalPages ?? 0);
     this.totalBooks.set(shelfPage.totalBooks ?? 0);

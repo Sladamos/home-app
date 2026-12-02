@@ -71,6 +71,8 @@ describe('book draft', () => {
       binding: 'HARDCOVER',
       language: 'pl',
       filmCover: false,
+      volumeNumber: '',
+      volumeCount: '',
       description: 'Warszawa',
       color: '#b3262d',
       photo: { kind: 'saved', coverId: 'c1', url: '/covers/c1' },
@@ -303,9 +305,8 @@ describe('book draft', () => {
           name: 'Wiedźmin',
           slot: 'PART',
           part: 3,
-          volumeNumber: 1,
-          volumeCount: 2,
         },
+        edition: { ...lalka.details?.edition, volumeNumber: 1, volumeCount: 2 },
       },
     };
 
@@ -315,28 +316,26 @@ describe('book draft', () => {
         name: 'Wiedźmin',
         slot: 'PART',
         part: '3',
-        volumeNumber: '1',
-        volumeCount: '2',
       });
+      expect(draftOf(bloodOfElves, coverUrl).volumeNumber).toBe('1');
+      expect(draftOf(bloodOfElves, coverUrl).volumeCount).toBe('2');
     });
 
     it('sends the place in the series with the details', () => {
       const saved = draftOf(bloodOfElves, coverUrl);
-      const unnumbered = { ...saved.series, slot: 'UNNUMBERED' as const, volumeNumber: '' };
+      const unnumbered = { ...saved.series, slot: 'UNNUMBERED' as const };
 
       const request = patchRequestOf(
-        { ...saved, series: { ...unnumbered, volumeCount: '' } },
+        { ...saved, series: unnumbered, volumeNumber: '', volumeCount: '' },
         saved,
       );
 
       expect(request.details?.series).toEqual({ id: 's1', slot: 'UNNUMBERED' });
-      expect(putRequestOf(saved).details?.series).toEqual({
-        id: 's1',
-        slot: 'PART',
-        part: 3,
-        volumeNumber: 1,
-        volumeCount: 2,
-      });
+      expect(request.details?.edition?.volumeNumber).toBeUndefined();
+      expect(putRequestOf(saved).details?.series).toEqual({ id: 's1', slot: 'PART', part: 3 });
+      expect(putRequestOf(saved).details?.edition).toEqual(
+        expect.objectContaining({ volumeNumber: 1, volumeCount: 2 }),
+      );
       expect(putRequestOf({ ...saved, series: NO_SERIES }).details?.series).toBeUndefined();
     });
 
@@ -347,10 +346,10 @@ describe('book draft', () => {
       expect(draftErrors({ ...saved, series: { ...saved.series, part: '0' } })).toEqual({
         seriesPart: 'book.validation.seriesPosition',
       });
-      expect(draftErrors({ ...saved, series: { ...saved.series, volumeNumber: '3' } })).toEqual({
+      expect(draftErrors({ ...saved, volumeNumber: '3' })).toEqual({
         volume: 'book.validation.volume',
       });
-      expect(draftErrors({ ...saved, series: { ...saved.series, volumeCount: '' } })).toEqual({
+      expect(draftErrors({ ...saved, series: NO_SERIES, volumeCount: '' })).toEqual({
         volume: 'book.validation.volume',
       });
       expect(
@@ -370,7 +369,10 @@ describe('book draft', () => {
       expect(nextPart.genres).toBe('Powieść, Klasyka');
       expect(nextPart.color).toBe('#1c4d2e');
       expect(nextPart.series).toEqual({ ...NO_SERIES, id: 's1', name: 'Wiedźmin', part: '4' });
-      expect(nextVolume.series).toEqual({ ...saved.series, volumeNumber: '2' });
+      expect(nextPart.volumeNumber).toBe('');
+      expect(nextVolume.series).toEqual(saved.series);
+      expect(nextVolume.title).toBe(saved.title);
+      expect(nextVolume.volumeNumber).toBe('2');
       expect(canAddNextVolume(saved)).toBe(true);
       expect(canAddNextVolume(nextVolume)).toBe(false);
     });

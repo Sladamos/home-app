@@ -41,7 +41,8 @@ test.describe('book series', () => {
     const seriesId = await seedSeries(request, name, ['Fantasy']);
     await seedBook(request, {
       title,
-      series: { id: seriesId, slot: 'PART', part: 3, volumeNumber: 1, volumeCount: 2 },
+      series: { id: seriesId, slot: 'PART', part: 3 },
+      volume: [1, 2],
     });
     await library.open();
 
@@ -53,6 +54,50 @@ test.describe('book series', () => {
     await expect(next.getByTestId('field-series-part')).toHaveValue('3');
     await expect(next.getByTestId('field-volume-number')).toHaveValue('2');
     await expect(next.getByTestId('field-volume-count')).toHaveValue('2');
+  });
+
+  test('gives a book volumes without any series', async ({ page }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Ogniem i mieczem');
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill(title);
+    await dialog.getByTestId('field-authors').fill('Henryk Sienkiewicz');
+    await dialog.getByTestId('field-volume-number').fill('1');
+    await dialog.getByTestId('field-volume-count').fill('2');
+    await dialog.getByTestId('add-book').click();
+    await expect(dialog).toBeHidden();
+
+    const details = await library.openBook(title);
+    await expect(details.getByTestId('details-series')).toHaveText('tom 1 z 2');
+    await details.getByTestId('add-next-volume').click();
+    const next = page.getByTestId('new-book-dialog');
+    await expect(next.getByTestId('field-title')).toHaveValue(title);
+    await expect(next.getByTestId('field-volume-number')).toHaveValue('2');
+  });
+
+  test('stacks the books of a series into one card on the shelf', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('Trylogia');
+    const seriesId = await seedSeries(request, name, ['Klasyka']);
+    const first = uniqueTitle('Ogniem i mieczem');
+    const second = uniqueTitle('Potop');
+    await seedBook(request, { title: first, series: { id: seriesId, slot: 'PART', part: 1 } });
+    await seedBook(request, { title: second, series: { id: seriesId, slot: 'PART', part: 2 } });
+    await library.open();
+
+    await page.getByTestId('sort').selectOption('RECENTLY_ADDED');
+    const stack = page.getByTestId('series-stack').first();
+    await expect(stack).toContainText(name);
+    await expect(stack.getByTestId('series-stack-count')).toHaveText('Seria · przeczytane 0 z 2');
+    await expect(library.card(first)).toHaveCount(0);
+
+    await stack.click();
+    await expect(page.getByTestId('filter-series')).toHaveValue(seriesId);
+    await expect(page.getByTestId('book-card')).toHaveCount(2);
+    await expect(page.getByTestId('book-card').nth(0)).toContainText(first);
   });
 
   test('shows a series in reading order, reorders its parts and renames it', async ({

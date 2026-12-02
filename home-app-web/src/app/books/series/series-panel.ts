@@ -11,7 +11,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppIcon } from '../../shared/app-icon';
 import { BookApiService } from '../data/book-api.service';
-import { BookSummary, STARTING_COVER_COLORS } from '../data/book-models';
+import { BookShelfPage, BookSummary, STARTING_COVER_COLORS } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { NO_SERIES, emptyDraft, splitList } from '../dialog/book-draft';
@@ -236,7 +236,7 @@ export class SeriesPanel {
 
   private load(seriesId: string): void {
     this.bookApiService.seriesBooks(seriesId).subscribe({
-      next: (page) => this.books.set(page.books ?? []),
+      next: (page) => this.books.set(booksOf(page)),
       error: (error: unknown) => this.problem.set(messageKeyOf(error)),
     });
   }
@@ -251,4 +251,8 @@ export class SeriesPanel {
     this.saving.set(false);
     this.problem.set(messageKeyOf(error));
   }
+}
+
+function booksOf(page: BookShelfPage): BookSummary[] {
+  return (page.entries ?? []).flatMap((entry) => (entry.book ? [entry.book] : []));
 }

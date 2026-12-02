@@ -49,17 +49,23 @@ export class BookDetails {
   protected readonly canAddNextVolume = computed(() => canAddNextVolume(this.editor.saved()));
   protected readonly seriesText = seriesText;
   protected readonly savedSeries = computed(() => {
-    const series = this.editor.saved().series;
-    if (!series.id) {
-      return undefined;
-    }
+    const saved = this.editor.saved();
+    const series = saved.series;
+    const volumeNumber = saved.volumeNumber ? Number(saved.volumeNumber) : undefined;
+    const volumeCount = saved.volumeCount ? Number(saved.volumeCount) : undefined;
     return {
-      id: series.id,
-      name: series.name,
-      slot: series.slot,
-      part: series.part ? Number(series.part) : undefined,
-      volumeNumber: series.volumeNumber ? Number(series.volumeNumber) : undefined,
-      volumeCount: series.volumeCount ? Number(series.volumeCount) : undefined,
+      seriesId: series.id,
+      details: {
+        series: series.id
+          ? {
+              id: series.id,
+              name: series.name,
+              slot: series.slot,
+              part: series.part ? Number(series.part) : undefined,
+            }
+          : undefined,
+        edition: { volumeNumber, volumeCount },
+      },
     };
   });
 

@@ -25,18 +25,27 @@ describe('book labels', () => {
       `${key.split('.').at(-1)}:${JSON.stringify(params)}`;
 
     expect(seriesText(undefined, translate)).toBe('');
-    expect(seriesText({ name: 'Wiedźmin', slot: 'PART', part: 2 }, translate)).toBe(
+    expect(seriesText({ series: { name: 'Wiedźmin', slot: 'PART', part: 2 } }, translate)).toBe(
       'PART:{"name":"Wiedźmin","part":2}',
     );
     expect(
       seriesText(
-        { name: 'Wiedźmin', slot: 'UNNUMBERED', volumeNumber: 1, volumeCount: 2 },
+        {
+          series: { name: 'Wiedźmin', slot: 'UNNUMBERED' },
+          edition: { volumeNumber: 1, volumeCount: 2 },
+        },
         translate,
       ),
     ).toBe('UNNUMBERED:{"name":"Wiedźmin"} · volume:{"number":1,"count":2}');
+    expect(seriesText({ edition: { volumeNumber: 1, volumeCount: 2 } }, translate)).toBe(
+      'volume:{"number":1,"count":2}',
+    );
     expect(
       seriesShortText(
-        { name: 'Wiedźmin', slot: 'PART', part: 3, volumeNumber: 2, volumeCount: 2 },
+        {
+          series: { name: 'Wiedźmin', slot: 'PART', part: 3 },
+          edition: { volumeNumber: 2, volumeCount: 2 },
+        },
         translate,
       ),
     ).toBe('PART:{"name":"Wiedźmin","part":3} · volumeShort:{"number":2,"count":2}');

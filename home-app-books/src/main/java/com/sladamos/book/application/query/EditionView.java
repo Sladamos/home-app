@@ -11,4 +11,6 @@ public record EditionView(
         Binding binding,
         String language,
         Integer pageCount,
-        boolean filmCover) {}
+        boolean filmCover,
+        Integer volumeNumber,
+        Integer volumeCount) {}

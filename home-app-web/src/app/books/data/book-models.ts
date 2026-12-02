@@ -5,13 +5,16 @@ import {
   BookSummary,
   BookView,
   CopyView,
+  DetailsView,
   EditionView,
   PatchBookRequest,
   PutBookRequest,
   ReadingView,
   SeriesPlacementView,
+  SeriesStack,
   SeriesView,
   ShelfCount,
+  ShelfEntry,
   TrashedBook,
 } from '../../api/books';
 
@@ -21,11 +24,14 @@ export type {
   BookShelvesView,
   BookSummary,
   BookView,
+  DetailsView,
   PatchBookRequest,
   PutBookRequest,
   SeriesPlacementView,
+  SeriesStack,
   SeriesView,
   ShelfCount,
+  ShelfEntry,
   TrashedBook,
 };
 

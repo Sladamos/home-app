@@ -130,8 +130,10 @@ export type {
   SeriesPlacementView,
   SeriesResponse,
   SeriesResponses,
+  SeriesStack,
   SeriesView,
   ShelfCount,
+  ShelfEntry,
   TrashedBook,
   TrashView,
 } from './types.gen';

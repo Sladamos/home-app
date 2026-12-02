@@ -1380,6 +1380,14 @@
           },
           "filmCover" : {
             "type" : "boolean"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "volumeCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -1408,14 +1416,6 @@
             "enum" : [ "PART", "EXTRA_BEFORE_FIRST", "EXTRA_AFTER_PART", "EXTRA_AT_END", "UNNUMBERED" ]
           },
           "part" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "volumeNumber" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "volumeCount" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -1573,6 +1573,14 @@
           },
           "filmCover" : {
             "type" : "boolean"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "volumeCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -1617,14 +1625,6 @@
             "enum" : [ "PART", "EXTRA_BEFORE_FIRST", "EXTRA_AFTER_PART", "EXTRA_AT_END", "UNNUMBERED" ]
           },
           "part" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "volumeNumber" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "volumeCount" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -1747,10 +1747,10 @@
       "BookShelfPage" : {
         "type" : "object",
         "properties" : {
-          "books" : {
+          "entries" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/BookSummary"
+              "$ref" : "#/components/schemas/ShelfEntry"
             }
           },
           "page" : {
@@ -1799,6 +1799,43 @@
           },
           "times" : {
             "$ref" : "#/components/schemas/RecordTimes"
+          }
+        }
+      },
+      "SeriesStack" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "books" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "finishedBooks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "firstBooks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookSummary"
+            }
+          }
+        }
+      },
+      "ShelfEntry" : {
+        "type" : "object",
+        "properties" : {
+          "book" : {
+            "$ref" : "#/components/schemas/BookSummary"
+          },
+          "series" : {
+            "$ref" : "#/components/schemas/SeriesStack"
           }
         }
       },

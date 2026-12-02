@@ -9,7 +9,13 @@ function booksNamed(...titles: string[]): BookSummary[] {
 }
 
 function page(books: BookSummary[], pageNumber: number, totalPages: number): BookShelfPage {
-  return { books, page: pageNumber, size: 12, totalBooks: 14, totalPages };
+  return {
+    entries: books.map((book) => ({ book })),
+    page: pageNumber,
+    size: 12,
+    totalBooks: 14,
+    totalPages,
+  };
 }
 
 describe('ShelfService', () => {

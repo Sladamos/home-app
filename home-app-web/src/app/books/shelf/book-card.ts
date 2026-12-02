@@ -21,10 +21,8 @@ import { BookStars } from '../shared/book-stars';
         <span class="meta">
           <span class="title">{{ book().title }}</span>
           <span class="authors">{{ authorsText(book().authors, t) }}</span>
-          @if (book().details?.series; as series) {
-            <span class="series-tag" data-testid="card-series">{{
-              seriesShortText(series, t)
-            }}</span>
+          @if (seriesShortText(book().details, t); as placement) {
+            <span class="series-tag" data-testid="card-series">{{ placement }}</span>
           }
           <span class="row">
             <span class="status" [class]="'s-' + copyStatus()">

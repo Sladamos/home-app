@@ -1,4 +1,4 @@
-package com.sladamos.book.domain.series;
+package com.sladamos.book.domain.details;
 
 import com.sladamos.book.domain.exception.InvalidValueException;
 

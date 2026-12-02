@@ -1997,7 +1997,10 @@ a.chip {
   flex: 0 0 auto;
   width: auto;
 }
-.series-row .num,
+.series-row .num {
+  flex: 0 0 auto;
+  width: 100px;
+}
 .volume-row .num {
   flex: 0 0 auto;
   width: 72px;
@@ -2007,7 +2010,6 @@ a.chip {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
   font-size: 0.9rem;
   color: var(--muted);
 }
@@ -2122,4 +2124,29 @@ a.chip {
 .form .date-field {
   height: auto;
   line-height: inherit;
+}
+.stack {
+  display: grid;
+  aspect-ratio: 2 / 3;
+  align-items: end;
+}
+.stack-cover {
+  grid-area: 1 / 1;
+  width: 86%;
+  transition: transform 0.2s;
+}
+.stack-cover:nth-last-child(2) {
+  transform: translate(8%, -5%) rotate(3deg);
+}
+.stack-cover:nth-last-child(3) {
+  transform: translate(16%, -10%) rotate(6deg);
+}
+.card:hover .stack-cover:nth-last-child(2) {
+  transform: translate(10%, -7%) rotate(4deg);
+}
+.card:hover .stack-cover:nth-last-child(3) {
+  transform: translate(20%, -13%) rotate(8deg);
+}
+.stack .cover {
+  filter: brightness(0.97);
 }

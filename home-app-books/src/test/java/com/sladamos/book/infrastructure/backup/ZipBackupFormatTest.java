@@ -38,7 +38,6 @@ import com.sladamos.book.domain.series.SeriesName;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
 import com.sladamos.book.domain.series.SeriesSlot;
-import com.sladamos.book.domain.series.Volume;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -87,7 +86,8 @@ class ZipBackupFormatTest {
                                 Binding.PAPERBACK,
                                 new Language("pl"),
                                 new PageCount(600),
-                                true),
+                                true,
+                                null),
                         null),
                 null,
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), clock)),
@@ -255,10 +255,9 @@ class ZipBackupFormatTest {
     void shouldRestoreSeriesAndPlacementsThatWereWritten() {
         Series dune = new Series(
                 new SeriesId(UUID.randomUUID()), new SeriesName("Kroniki Diuny"), Set.of(new Genre("Science Fiction")));
-        SeriesPlacement placement =
-                new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.EXTRA_AFTER_PART, 2), new Volume(1, 3));
-        BookSnapshot minimal = minimalBook();
-        BookSnapshot placed = minimal.withDetails(minimal.details().withSeries(placement));
+        SeriesPlacement placement = new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.EXTRA_AFTER_PART, 2));
+        BookSnapshot full = fullBook();
+        BookSnapshot placed = full.withDetails(full.details().withSeries(placement));
         BackedUpLibrary library = new BackedUpLibrary(List.of(dune), List.of(new BackedUpBook(placed, null)));
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         zipBackupFormat.write(library, output);

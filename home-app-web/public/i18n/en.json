@@ -295,7 +295,7 @@
       "volumeNumber": "Volume number",
       "volumeOf": "of",
       "volumeCount": "Number of volumes",
-      "volumeHint": "when a part came out in several volumes"
+      "volumeHint": "when the book came out in several volumes"
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
@@ -434,7 +434,8 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "close": "Close series",
-      "volumeShort": "vol. {{number}}/{{count}}"
+      "volumeShort": "vol. {{number}}/{{count}}",
+      "stack": "Series · {{finished}} of {{books}} read"
     }
   },
   "book": {

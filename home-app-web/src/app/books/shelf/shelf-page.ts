@@ -25,6 +25,7 @@ import { BookDialogService } from '../dialog/book-dialog.service';
 import { BookSeriesService } from '../series/book-series.service';
 import { SeriesPanel } from '../series/series-panel';
 import { BookCard } from './book-card';
+import { SeriesStackCard } from './series-stack-card';
 import { ShelfHero } from './shelf-hero';
 import { ShelfService } from './shelf.service';
 import { WhenVisible } from './when-visible';
@@ -35,7 +36,15 @@ const TO_TOP_FROM_PX = 700;
 
 @Component({
   selector: 'app-shelf-page',
-  imports: [AppIcon, BookCard, SeriesPanel, ShelfHero, TranslocoDirective, WhenVisible],
+  imports: [
+    AppIcon,
+    BookCard,
+    SeriesPanel,
+    SeriesStackCard,
+    ShelfHero,
+    TranslocoDirective,
+    WhenVisible,
+  ],
   templateUrl: './shelf-page.html',
   host: { '(window:scroll)': 'onScroll()' },
   changeDetection: ChangeDetectionStrategy.OnPush,

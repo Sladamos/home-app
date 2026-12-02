@@ -45,13 +45,27 @@ public class BookShelfService {
                 .filter(book -> isInSeries(book, filter.series()))
                 .sorted(order)
                 .toList();
+        List<ShelfEntry> entries =
+                stacksSeries(filter) ? seriesStacks().entriesOf(matching, query.sort()) : booksOnly(matching);
         int totalBooks = matching.size();
-        int totalPages = Math.ceilDiv(totalBooks, query.size());
-        List<BookSummary> books = matching.stream()
+        int totalPages = Math.ceilDiv(entries.size(), query.size());
+        List<ShelfEntry> pageEntries = entries.stream()
                 .skip((long) query.page() * query.size())
                 .limit(query.size())
                 .toList();
-        return new BookShelfPage(books, query.page(), query.size(), totalBooks, totalPages);
+        return new BookShelfPage(pageEntries, query.page(), query.size(), totalBooks, totalPages);
+    }
+
+    private boolean stacksSeries(BookShelfFilter filter) {
+        return filter.series() == null && filter.text().isEmpty();
+    }
+
+    private SeriesStacks seriesStacks() {
+        return new SeriesStacks(seriesOrder(), Collator.getInstance(POLISH));
+    }
+
+    private List<ShelfEntry> booksOnly(List<BookSummary> books) {
+        return books.stream().map(book -> new ShelfEntry(book, null)).toList();
     }
 
     public BookShelvesView shelves() {
@@ -135,7 +149,7 @@ public class BookShelfService {
     }
 
     private int volumeNumberOf(BookSummary book) {
-        return Optional.ofNullable(book.details().series().volumeNumber()).orElse(0);
+        return Optional.ofNullable(book.details().edition().volumeNumber()).orElse(0);
     }
 
     private Comparator<BookSummary> orderOf(BookShelfSort sort) {

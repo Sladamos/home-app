@@ -7,7 +7,8 @@ public record Edition(
         Binding binding,
         Language language,
         PageCount pageCount,
-        boolean filmCover) {
+        boolean filmCover,
+        Volume volume) {
 
-    public static final Edition UNKNOWN = new Edition(null, null, null, null, null, null, false);
+    public static final Edition UNKNOWN = new Edition(null, null, null, null, null, null, false, null);
 }

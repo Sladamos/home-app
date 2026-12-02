@@ -74,7 +74,8 @@ class BookCatalogServiceTest {
             Binding.PAPERBACK,
             new Language("pl"),
             new PageCount(600),
-            false);
+            false,
+            null);
     private final BookDetails details = new BookDetails(
             Set.of(new Genre("Science Fiction")),
             new Description("Pustynna planeta"),
