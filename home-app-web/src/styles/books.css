@@ -1942,6 +1942,7 @@ a.chip {
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 10px;
   align-items: baseline;
+  align-content: start;
 }
 .form .f > *,
 .form .f .date-wrap {
@@ -2177,4 +2178,57 @@ a.chip {
 }
 .stack .cover {
   filter: brightness(0.97);
+}
+.genre-field {
+  position: relative;
+}
+.genre-typo {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.genre-typo .link-btn {
+  display: inline;
+  padding: 0;
+  font: inherit;
+}
+.genre-suggestions-anchor {
+  display: contents;
+}
+.genre-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.genre-suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.genre-suggestion.first {
+  border-color: var(--accent);
+}
+.genre-suggestion kbd {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 600 0.72rem/1.5 var(--font);
+  color: var(--muted);
 }

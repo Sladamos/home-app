@@ -481,6 +481,11 @@
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
       "dragHint": "Przeciągnij część na liście albo okładkę na inne miejsce. Z klawiatury: Alt + ↑ / ↓."
+    },
+    "genres": {
+      "newGenre": "„{{typed}}” to nowy gatunek.",
+      "useKnown": "Chodziło o „{{genre}}”?",
+      "tabKey": "Tab"
     }
   },
   "book": {

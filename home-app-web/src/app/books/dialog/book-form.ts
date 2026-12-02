@@ -36,13 +36,13 @@ import {
   numberedSlot,
   splitList,
 } from './book-draft';
+import { GenreField } from '../genres/genre-field';
 import { DateField } from './date-field';
 
 export type BookFormMode = 'new' | 'edit';
 export type DraftTextField =
   | 'title'
   | 'authors'
-  | 'genres'
   | 'publisher'
   | 'isbn'
   | 'pages'
@@ -61,7 +61,7 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
 
 @Component({
   selector: 'app-book-form',
-  imports: [AppIcon, BookCover, DateField, TranslocoDirective],
+  imports: [AppIcon, BookCover, DateField, GenreField, TranslocoDirective],
   templateUrl: './book-form.html',
   styles: `
     :host {
@@ -112,6 +112,10 @@ export class BookForm {
   protected changeText(field: DraftTextField, event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.draft.update((draft) => ({ ...draft, [field]: value }));
+  }
+
+  protected changeGenres(genres: string): void {
+    this.draft.update((draft) => ({ ...draft, genres }));
   }
 
   protected changeSeriesName(event: Event): void {

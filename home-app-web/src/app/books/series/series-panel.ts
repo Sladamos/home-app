@@ -15,13 +15,14 @@ import { messageKeyOf } from '../data/problem-message';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { NO_SERIES, emptyDraft, splitList } from '../dialog/book-draft';
 import { BookCard } from '../shelf/book-card';
+import { GenreField } from '../genres/genre-field';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookSeriesService } from './book-series.service';
 import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
 
 @Component({
   selector: 'app-series-panel',
-  imports: [AppIcon, BookCard, TranslocoDirective],
+  imports: [AppIcon, BookCard, GenreField, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       <section class="series-panel" data-testid="series-panel">
@@ -35,15 +36,13 @@ import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './s
               (input)="name.set(valueOf($event))"
             />
           </div>
-          <div class="f">
-            <label for="series-genres">{{ t('books.series.mainGenres') }}</label>
-            <input
-              id="series-genres"
-              data-testid="series-genres"
-              [value]="genres()"
-              (input)="genres.set(valueOf($event))"
-            />
-          </div>
+          <app-genre-field
+            inputId="series-genres"
+            testId="series-genres"
+            [label]="t('books.series.mainGenres')"
+            [value]="genres()"
+            (valueChange)="genres.set($event)"
+          />
           <button
             type="button"
             class="btn primary"

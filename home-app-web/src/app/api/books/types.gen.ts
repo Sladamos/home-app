@@ -225,6 +225,11 @@ export type ShelfCount = {
   books?: number;
 };
 
+export type GenreView = {
+  name?: string;
+  books?: number;
+};
+
 export type BookData = {
   body?: never;
   path: {
@@ -930,6 +935,39 @@ export type AllSeriesResponses = {
 };
 
 export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
+
+export type GenresData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/genres';
+};
+
+export type GenresErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type GenresError = GenresErrors[keyof GenresErrors];
+
+export type GenresResponses = {
+  /**
+   * OK
+   */
+  200: Array<GenreView>;
+};
+
+export type GenresResponse = GenresResponses[keyof GenresResponses];
 
 export type BookCoverThumbnailData = {
   body?: never;

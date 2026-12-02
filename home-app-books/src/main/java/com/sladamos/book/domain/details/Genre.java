@@ -5,14 +5,14 @@ import com.sladamos.book.domain.exception.InvalidValueException;
 public record Genre(String value) {
 
     public Genre {
-        if (value == null || value.isBlank()) {
+        if (value == null || new GenreKey(value).isEmpty()) {
             throw new InvalidValueException("genre.validation.name");
         }
         value = value.strip();
     }
 
     public String key() {
-        return new NameKey(value).value();
+        return new GenreKey(value).value();
     }
 
     @Override
