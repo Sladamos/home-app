@@ -62,6 +62,63 @@
         · {{ t('books.searchFor', { search: shelfService.search() }) }}
       }
     </p>
+    <div class="shelf-filters" role="group" [attr.aria-label]="t('books.filter.label')">
+      <select
+        data-testid="filter-color"
+        [class.active]="!!shelfService.filters().color"
+        [attr.aria-label]="t('books.filter.color')"
+        (change)="filterByColor($event)"
+      >
+        <option value="" [selected]="!shelfService.filters().color">
+          {{ t('books.filter.anyColor') }}
+        </option>
+        @for (color of coverColors; track color) {
+          <option [value]="color" [selected]="shelfService.filters().color === color">
+            {{ t('books.color.' + color) }}
+          </option>
+        }
+      </select>
+      <select
+        data-testid="filter-binding"
+        [class.active]="!!shelfService.filters().binding"
+        [attr.aria-label]="t('books.filter.binding')"
+        (change)="filterByBinding($event)"
+      >
+        <option value="" [selected]="!shelfService.filters().binding">
+          {{ t('books.filter.anyBinding') }}
+        </option>
+        @for (binding of bindings; track binding) {
+          <option [value]="binding" [selected]="shelfService.filters().binding === binding">
+            {{ t('books.binding.' + binding) }}
+          </option>
+        }
+      </select>
+      <select
+        data-testid="filter-language"
+        [class.active]="!!shelfService.filters().language"
+        [attr.aria-label]="t('books.filter.language')"
+        (change)="filterByLanguage($event)"
+      >
+        <option value="" [selected]="!shelfService.filters().language">
+          {{ t('books.filter.anyLanguage') }}
+        </option>
+        @for (language of languages; track language) {
+          <option [value]="language" [selected]="shelfService.filters().language === language">
+            {{ localFormatService.languageName(language) }}
+          </option>
+        }
+      </select>
+      @if (shelfService.filtered()) {
+        <button
+          type="button"
+          class="btn text"
+          data-testid="clear-filters"
+          (click)="shelfService.clearFilters()"
+        >
+          {{ t('books.filter.clear') }}
+        </button>
+      }
+    </div>
 
     @if (shelfService.loading() && shelfService.books().length === 0) {
       <div class="grid" aria-hidden="true">

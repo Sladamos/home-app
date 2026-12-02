@@ -14,12 +14,17 @@ import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
-import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
+import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
@@ -80,7 +85,7 @@ class JpaBookRepositoryTest {
                 jpaBookRepository.nextId(),
                 new InitialBookState(
                         new Title(title),
-                        Stream.of(authors).map(AuthorName::new).collect(Collectors.toSet())));
+                        new Authors(Stream.of(authors).map(AuthorName::new).collect(Collectors.toSet()))));
     }
 
     private Book reloaded(BookId id) {
@@ -94,16 +99,21 @@ class JpaBookRepositoryTest {
         BookSnapshot snapshot = new BookSnapshot(
                 jpaBookRepository.nextId(),
                 new Title("Diuna"),
-                Set.of(new AuthorName("Frank Herbert")),
+                new Authors(Set.of(new AuthorName("Frank Herbert"))),
                 new BookDetails(
                         Set.of(new Genre("Science Fiction"), new Genre("Klasyka")),
-                        new Isbn("9780441172719"),
                         new Description("Pustynna planeta"),
-                        new Publisher("Rebis"),
-                        new PageCount(600),
                         new Rating(5),
                         true,
-                        new CoverColor("#1f5f4a")),
+                        PaletteColor.DARK_GREEN.color(),
+                        new Edition(
+                                new Isbn("9780441172719"),
+                                new Publisher("Rebis"),
+                                new PublicationDate(LocalDate.parse("2007-03-14")),
+                                Binding.PAPERBACK,
+                                new Language("pl"),
+                                new PageCount(600),
+                                true)),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),
@@ -130,13 +140,13 @@ class JpaBookRepositoryTest {
         assertThat(jpaBookRepository.get(book.id()).title()).isEqualTo(new Title("Diuna"));
 
         book.retitle(new Title("Diuna Mesjasz"));
-        book.changeAuthors(Set.of(new AuthorName("Brian Herbert")));
+        book.changeAuthors(new Authors(Set.of(new AuthorName("Brian Herbert"))));
         book.lendTo(new Person("Ola"), november25);
         jpaBookRepository.save(book);
 
         Book stored = reloaded(book.id());
         assertThat(stored.title()).isEqualTo(new Title("Diuna Mesjasz"));
-        assertThat(stored.authors()).containsExactly(new AuthorName("Brian Herbert"));
+        assertThat(stored.authors().names()).containsExactly(new AuthorName("Brian Herbert"));
         assertThat(stored.copy()).isEqualTo(new CopyLentTo(new Person("Ola"), november25));
     }
 
@@ -154,7 +164,8 @@ class JpaBookRepositoryTest {
                 .containsExactly("J.K. Rowling");
         assertThat(jdbcTemplate.queryForList("SELECT name FROM genre", String.class))
                 .containsExactly("Fantasy");
-        assertThat(reloaded(second.id()).authors().iterator().next().value()).isEqualTo("J.K. Rowling");
+        assertThat(reloaded(second.id()).authors().names().iterator().next().value())
+                .isEqualTo("J.K. Rowling");
     }
 
     @Test

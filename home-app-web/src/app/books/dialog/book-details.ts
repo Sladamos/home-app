@@ -2,7 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
-import { COPY_STATUSES, CopyStatus, READING_STATUSES, ReadingStatus } from '../data/book-models';
+import {
+  COPY_STATUSES,
+  CopyStatus,
+  READING_STATUSES,
+  ReadingStatus,
+  paletteColorOf,
+} from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
 import { hasPerson, reachableCopy } from '../shared/book-labels';
 import { ClockService } from '../../core/clock.service';
@@ -95,6 +101,11 @@ export class BookDetails {
 
   protected toggleFavorite(): void {
     this.editor.changeDraft({ ...this.draft(), favorite: !this.draft().favorite });
+  }
+
+  protected colorName(): string {
+    const paletteColor = paletteColorOf(this.draft().color);
+    return paletteColor ? `books.color.${paletteColor}` : 'books.color.custom';
   }
 
   protected photoUrl(): string | null {

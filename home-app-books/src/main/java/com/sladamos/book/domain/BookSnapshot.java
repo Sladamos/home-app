@@ -2,17 +2,16 @@ package com.sladamos.book.domain;
 
 import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.cover.CoverId;
-import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadingState;
 import java.time.Instant;
-import java.util.Set;
 
 public record BookSnapshot(
         BookId id,
         Title title,
-        Set<AuthorName> authors,
+        Authors authors,
         BookDetails details,
         CoverId cover,
         CopyState copy,

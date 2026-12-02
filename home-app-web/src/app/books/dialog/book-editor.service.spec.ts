@@ -13,7 +13,7 @@ const BOOK = '/api/books/b1';
 const dune: BookView = {
   id: 'b1',
   title: 'Dune',
-  authors: ['Frank Herbert'],
+  authors: { authorship: 'NAMED', names: ['Frank Herbert'] },
   details: { genres: [], rating: 3, favorite: false, coverColor: '#6d28d9' },
   copy: { status: 'ON_SHELF' },
   reading: { status: 'NOT_READ' },

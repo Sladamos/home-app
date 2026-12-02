@@ -1,6 +1,8 @@
 package com.sladamos.book.infrastructure.persistence;
 
 import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.details.Authorship;
+import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -67,6 +69,26 @@ public class BookJpaEntity {
 
     @Column(name = "cover_color", nullable = false, length = 7)
     private String coverColor;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "authorship", nullable = false)
+    private Authorship authorship;
+
+    @Column(name = "publication_year")
+    private Integer publicationYear;
+
+    @Column(name = "publication_date")
+    private LocalDate publicationDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "binding")
+    private Binding binding;
+
+    @Column(name = "language_code")
+    private String languageCode;
+
+    @Column(name = "film_cover", nullable = false)
+    private boolean filmCover;
 
     @Column(name = "cover_id")
     private UUID coverId;
@@ -251,5 +273,53 @@ public class BookJpaEntity {
 
     public void setCoverColor(String coverColor) {
         this.coverColor = coverColor;
+    }
+
+    public Authorship getAuthorship() {
+        return authorship;
+    }
+
+    public void setAuthorship(Authorship authorship) {
+        this.authorship = authorship;
+    }
+
+    public Integer getPublicationYear() {
+        return publicationYear;
+    }
+
+    public void setPublicationYear(Integer publicationYear) {
+        this.publicationYear = publicationYear;
+    }
+
+    public LocalDate getPublicationDate() {
+        return publicationDate;
+    }
+
+    public void setPublicationDate(LocalDate publicationDate) {
+        this.publicationDate = publicationDate;
+    }
+
+    public Binding getBinding() {
+        return binding;
+    }
+
+    public void setBinding(Binding binding) {
+        this.binding = binding;
+    }
+
+    public String getLanguageCode() {
+        return languageCode;
+    }
+
+    public void setLanguageCode(String languageCode) {
+        this.languageCode = languageCode;
+    }
+
+    public boolean isFilmCover() {
+        return filmCover;
+    }
+
+    public void setFilmCover(boolean filmCover) {
+        this.filmCover = filmCover;
     }
 }

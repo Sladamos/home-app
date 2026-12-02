@@ -1,4 +1,4 @@
-import { CopyStatus } from '../data/book-models';
+import { AuthorsView, CopyStatus } from '../data/book-models';
 
 export const COPY_WITH_PERSON: readonly CopyStatus[] = [
   'LENT_TO',
@@ -20,4 +20,30 @@ const REACHABLE_COPY: Record<CopyStatus, readonly CopyStatus[]> = {
 
 export function reachableCopy(from: CopyStatus): readonly CopyStatus[] {
   return REACHABLE_COPY[from];
+}
+
+export function authorNames(authors: AuthorsView | undefined): readonly string[] {
+  return authors?.names ?? [];
+}
+
+export function authorsText(
+  authors: AuthorsView | undefined,
+  translate: (key: string) => string,
+): string {
+  const authorship = authors?.authorship ?? 'NAMED';
+  if (authorship !== 'NAMED') {
+    return translate('books.authorship.' + authorship);
+  }
+  return authorNames(authors).join(', ');
+}
+
+export function firstAuthorText(
+  authors: AuthorsView | undefined,
+  translate: (key: string) => string,
+): string {
+  const authorship = authors?.authorship ?? 'NAMED';
+  if (authorship !== 'NAMED') {
+    return translate('books.authorship.' + authorship);
+  }
+  return authorNames(authors)[0] ?? '';
 }

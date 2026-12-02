@@ -23,13 +23,22 @@ export type BookCopyRequest = {
 
 export type BookDetailsRequest = {
   genres?: Array<string>;
-  isbn?: string;
   description?: string;
-  publisher?: string;
-  pageCount?: number;
   rating?: number;
   favorite?: boolean;
   coverColor?: string;
+  edition?: BookEditionRequest;
+};
+
+export type BookEditionRequest = {
+  isbn?: string;
+  publisher?: string;
+  publicationYear?: number;
+  publicationDate?: string;
+  binding?: 'PAPERBACK' | 'HARDCOVER';
+  language?: string;
+  pageCount?: number;
+  filmCover?: boolean;
 };
 
 export type BookReadingRequest = {
@@ -39,16 +48,22 @@ export type BookReadingRequest = {
 
 export type PutBookRequest = {
   title?: string;
+  authorship?: 'NAMED' | 'UNKNOWN' | 'COLLECTIVE';
   authors?: Array<string>;
   details?: BookDetailsRequest;
   copy?: BookCopyRequest;
   reading?: BookReadingRequest;
 };
 
+export type AuthorsView = {
+  authorship?: 'NAMED' | 'UNKNOWN' | 'COLLECTIVE';
+  names?: Array<string>;
+};
+
 export type BookView = {
   id?: string;
   title?: string;
-  authors?: Array<string>;
+  authors?: AuthorsView;
   details?: DetailsView;
   copy?: CopyView;
   reading?: ReadingView;
@@ -65,13 +80,22 @@ export type CopyView = {
 
 export type DetailsView = {
   genres?: Array<string>;
-  isbn?: string;
   description?: string;
-  publisher?: string;
-  pageCount?: number;
   rating?: number;
   favorite?: boolean;
   coverColor?: string;
+  edition?: EditionView;
+};
+
+export type EditionView = {
+  isbn?: string;
+  publisher?: string;
+  publicationYear?: number;
+  publicationDate?: string;
+  binding?: 'PAPERBACK' | 'HARDCOVER';
+  language?: string;
+  pageCount?: number;
+  filmCover?: boolean;
 };
 
 export type ReadingView = {
@@ -95,6 +119,7 @@ export type BookBackupRestoreResponse = {
 
 export type PatchBookRequest = {
   title?: string;
+  authorship?: 'NAMED' | 'UNKNOWN' | 'COLLECTIVE';
   authors?: Array<string>;
   details?: BookDetailsRequest;
   copy?: BookCopyRequest;
@@ -112,7 +137,7 @@ export type BookShelfPage = {
 export type BookSummary = {
   id?: string;
   title?: string;
-  authors?: Array<string>;
+  authors?: AuthorsView;
   details?: DetailsView;
   copy?: CopyView;
   reading?: ReadingView;
@@ -123,7 +148,7 @@ export type BookSummary = {
 export type TrashedBook = {
   id?: string;
   title?: string;
-  authors?: Array<string>;
+  authors?: AuthorsView;
   trash?: TrashView;
 };
 
@@ -521,7 +546,29 @@ export type BookShelfData = {
       | 'FINISHED'
       | 'FAVORITE';
     search?: string;
-    sort?: 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED';
+    color?:
+      | 'BLACK'
+      | 'GRAY'
+      | 'SILVER'
+      | 'WHITE'
+      | 'BEIGE'
+      | 'BROWN'
+      | 'GOLD'
+      | 'YELLOW'
+      | 'ORANGE'
+      | 'RED'
+      | 'PINK'
+      | 'FUCHSIA'
+      | 'PURPLE'
+      | 'DARK_BLUE'
+      | 'BLUE'
+      | 'TURQUOISE'
+      | 'DARK_GREEN'
+      | 'GREEN'
+      | 'LIGHT_GREEN';
+    binding?: 'PAPERBACK' | 'HARDCOVER';
+    language?: string;
+    sort?: 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED' | 'COLORS';
     page?: number;
     size?: number;
   };

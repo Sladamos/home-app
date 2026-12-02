@@ -25,10 +25,10 @@
     <div class="trash-list">
       @for (book of books(); track book.id) {
         <div class="trash-item" data-testid="trash-item">
-          <app-book-cover [title]="book.title ?? ''" [author]="book.authors?.[0] ?? ''" />
+          <app-book-cover [title]="book.title ?? ''" [author]="firstAuthorText(book.authors, t)" />
           <div class="meta">
             <span class="title">{{ book.title }}</span>
-            <span class="authors">{{ book.authors?.join(', ') }}</span>
+            <span class="authors">{{ authorsText(book.authors, t) }}</span>
             <span class="hint">
               {{
                 daysInTrash(book) === 0

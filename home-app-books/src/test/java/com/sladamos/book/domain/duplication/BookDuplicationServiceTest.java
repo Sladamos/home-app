@@ -13,10 +13,16 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Binding;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
@@ -47,7 +53,7 @@ class BookDuplicationServiceTest {
     private Book book(String title) {
         return new Book(
                 new BookId(UUID.randomUUID()),
-                new InitialBookState(new Title(title), Set.of(new AuthorName("Frank Herbert"))));
+                new InitialBookState(new Title(title), new Authors(Set.of(new AuthorName("Frank Herbert")))));
     }
 
     private BookDuplicationService serviceForLibraryWith(List<Book> books) {
@@ -99,14 +105,20 @@ class BookDuplicationServiceTest {
                 new BookId(UUID.randomUUID()),
                 new InitialBookState(
                         new Title("Diuna"),
-                        Set.of(new AuthorName("Frank Herbert")),
+                        new Authors(Set.of(new AuthorName("Frank Herbert"))),
                         new CopyBorrowedFrom(new Person("Jan"), november25),
                         new NotRead()));
         source.changeGenres(Set.of(new Genre("Science Fiction")));
-        source.changeIsbn(new Isbn("9780441172719"));
         source.describe(new Description("Pustynna planeta"));
-        source.changePublisher(new Publisher("Rebis"));
-        source.changePageCount(new PageCount(600));
+        source.changeEdition(new Edition(
+                new Isbn("9780441172719"),
+                new Publisher("Rebis"),
+                new PublicationDate(2007),
+                Binding.PAPERBACK,
+                new Language("pl"),
+                new PageCount(600),
+                true));
+        source.recolorCover(new CoverColor("#c0ffee"));
         source.rate(new Rating(5));
         source.markFavorite();
         source.finishReading(new ReadDate(LocalDate.parse("2026-11-10"), clock));

@@ -36,7 +36,8 @@
       "TITLE": "Tytuł A–Z",
       "AUTHOR": "Autor A–Z",
       "RATING": "Najwyżej ocenione",
-      "RECENTLY_ADDED": "Ostatnio dodane"
+      "RECENTLY_ADDED": "Ostatnio dodane",
+      "COLORS": "Kolorami"
     },
     "shelf": {
       "ALL": "Wszystkie",
@@ -199,7 +200,14 @@
       "publisher": "Wydawnictwo",
       "pages": "Strony",
       "isbn": "ISBN",
-      "rating": "Ocena"
+      "rating": "Ocena",
+      "publicationYear": "Rok wydania",
+      "publicationDate": "Dokładna data",
+      "published": "Wydana",
+      "binding": "Oprawa",
+      "language": "Język",
+      "filmCover": "Okładka filmowa",
+      "coverColor": "Kolor okładki"
     },
     "details": {
       "edit": "Edytuj",
@@ -209,7 +217,8 @@
       "lessDescription": "Zwiń opis",
       "favorite": "Ulubiona",
       "addFavorite": "Dodaj do ulubionych",
-      "removeRating": "Usuń ocenę"
+      "removeRating": "Usuń ocenę",
+      "yes": "Tak"
     },
     "date": {
       "pick": "Wybierz datę",
@@ -240,8 +249,14 @@
       "isbn": "ISBN",
       "pages": "liczba stron",
       "description": "opis",
-      "color": "kolor okładki",
-      "photo": "zdjęcie okładki"
+      "photo": "zdjęcie okładki",
+      "authorship": "rodzaj autorstwa",
+      "publicationYear": "rok wydania",
+      "publicationDate": "data wydania",
+      "binding": "oprawa",
+      "language": "język",
+      "filmCover": "okładka filmowa",
+      "color": "kolor okładki"
     },
     "form": {
       "editTitle": "Edytuj książkę",
@@ -253,20 +268,6 @@
       "coverTitle": "Tytuł książki",
       "coverAuthor": "Autor",
       "coverColor": "Kolor okładki",
-      "palette": {
-        "0": "Fiolet",
-        "1": "Śliwka",
-        "2": "Burgund",
-        "3": "Rdza",
-        "4": "Musztarda",
-        "5": "Butelkowa zieleń",
-        "6": "Morski",
-        "7": "Granat",
-        "8": "Grafit",
-        "9": "Len"
-      },
-      "customColor": "Własny kolor",
-      "customColorChosen": "Własny kolor (wybrany)",
       "uploadPhoto": "Wgraj zdjęcie okładki",
       "changePhoto": "Zmień zdjęcie",
       "removePhoto": "Usuń zdjęcie",
@@ -279,7 +280,11 @@
       "description": "Opis",
       "saveInDetails": "– zapiszesz je w oknie książki",
       "noChanges": "Bez zmian",
-      "add": "Dodaj książkę"
+      "add": "Dodaj książkę",
+      "authorship": "Rodzaj autorstwa",
+      "notGiven": "Nie podano",
+      "customColor": "Własny kolor",
+      "customColorChosen": "Własny kolor (wybrany)"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",
@@ -342,12 +347,58 @@
       "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
       "offline": "Brak połączenia z serwerem biblioteki."
     },
-    "starting": "Wczytuję bibliotekę…"
+    "starting": "Wczytuję bibliotekę…",
+    "authorship": {
+      "UNKNOWN": "Autor nieznany",
+      "COLLECTIVE": "Praca zbiorowa",
+      "option": {
+        "NAMED": "Autorzy",
+        "UNKNOWN": "Autor nieznany",
+        "COLLECTIVE": "Praca zbiorowa"
+      }
+    },
+    "binding": {
+      "PAPERBACK": "Miękka",
+      "HARDCOVER": "Twarda"
+    },
+    "filter": {
+      "label": "Filtry półki",
+      "color": "Kolor okładki",
+      "binding": "Oprawa",
+      "language": "Język",
+      "anyColor": "Każdy kolor",
+      "anyBinding": "Każda oprawa",
+      "anyLanguage": "Każdy język",
+      "clear": "Wyczyść filtry"
+    },
+    "color": {
+      "BLACK": "Czarny",
+      "GRAY": "Szary",
+      "SILVER": "Srebrny",
+      "WHITE": "Biały",
+      "BEIGE": "Beżowy",
+      "BROWN": "Brązowy",
+      "GOLD": "Złoty",
+      "YELLOW": "Żółty",
+      "ORANGE": "Pomarańczowy",
+      "RED": "Czerwony",
+      "PINK": "Różowy",
+      "FUCHSIA": "Fuksja",
+      "PURPLE": "Fioletowy",
+      "DARK_BLUE": "Ciemny niebieski",
+      "BLUE": "Niebieski",
+      "TURQUOISE": "Turkusowy",
+      "DARK_GREEN": "Ciemny zielony",
+      "GREEN": "Zielony",
+      "LIGHT_GREEN": "Jasny zielony",
+      "custom": "Własny"
+    }
   },
   "book": {
     "notFound": "Tej książki już nie ma.",
     "authors": {
-      "required": "Dodaj co najmniej jednego autora."
+      "required": "Dodaj co najmniej jednego autora.",
+      "unnamedWithNames": "Przy „Autor nieznany” i „Praca zbiorowa” nie podaje się nazwisk."
     },
     "backup": {
       "format": "Ten plik nie jest kopią zapasową biblioteki."
@@ -382,17 +433,22 @@
       "notInTrash": "Tej książki nie ma w koszu."
     },
     "validation": {
+      "authorship": "Nieprawidłowy rodzaj autorstwa.",
       "copy": "Nieprawidłowy stan książki.",
       "copyDate": "Data nie może być z przyszłości.",
       "cover": "Nie udało się wczytać zdjęcia okładki. Wybierz plik JPG lub PNG.",
       "coverColor": "Nieprawidłowy kolor okładki.",
       "description": "Opis może mieć najwyżej 300 znaków.",
+      "edition": "Nieprawidłowe dane wydania.",
       "id": "Nieprawidłowy identyfikator książki.",
       "isbn": "Ten ISBN ma złą sumę kontrolną. Sprawdź cyfry.",
+      "language": "Nieprawidłowy język.",
       "page": "Nieprawidłowy numer strony.",
-      "pages": "Liczba stron musi być dodatnią liczbą.",
       "pageSize": "Nieprawidłowy rozmiar strony.",
+      "pages": "Liczba stron musi być dodatnią liczbą.",
       "person": "Podaj imię osoby.",
+      "publicationDate": "Dokładna data musi być z roku wydania.",
+      "publicationYear": "Rok wydania musi być liczbą od 1 do 9999.",
       "publisher": "Nieprawidłowe wydawnictwo.",
       "query": "Nieprawidłowe zapytanie.",
       "rating": "Ocena musi być od 1 do 5.",

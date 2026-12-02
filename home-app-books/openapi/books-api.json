@@ -22,8 +22,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -32,8 +32,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -87,8 +87,8 @@
           "required" : true
         },
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -97,8 +97,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -162,8 +162,8 @@
           "required" : true
         },
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -172,8 +172,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -219,8 +219,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -229,8 +229,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -267,8 +267,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -277,8 +277,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -325,8 +325,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -335,8 +335,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -403,8 +403,8 @@
           "required" : true
         },
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -413,8 +413,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -451,8 +451,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -461,8 +461,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -492,8 +492,8 @@
         "tags" : [ "Book backup" ],
         "operationId" : "downloadBookBackup",
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -502,8 +502,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -550,8 +550,8 @@
           "required" : true
         },
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -560,8 +560,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -613,12 +613,35 @@
             "type" : "string"
           }
         }, {
+          "name" : "color",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN" ]
+          }
+        }, {
+          "name" : "binding",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PAPERBACK", "HARDCOVER" ]
+          }
+        }, {
+          "name" : "language",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "name" : "sort",
           "in" : "query",
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "TITLE", "AUTHOR", "RATING", "RECENTLY_ADDED" ]
+            "enum" : [ "TITLE", "AUTHOR", "RATING", "RECENTLY_ADDED", "COLORS" ]
           }
         }, {
           "name" : "page",
@@ -638,8 +661,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -648,8 +671,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -686,8 +709,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "bookTrash",
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -696,8 +719,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -735,8 +758,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "emptyBookTrash",
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -745,8 +768,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -776,8 +799,8 @@
         "tags" : [ "Books" ],
         "operationId" : "bookShelves",
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -786,8 +809,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -833,8 +856,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -843,8 +866,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -891,8 +914,8 @@
           }
         } ],
         "responses" : {
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -901,8 +924,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -990,18 +1013,8 @@
               "type" : "string"
             }
           },
-          "isbn" : {
-            "type" : "string"
-          },
           "description" : {
             "type" : "string"
-          },
-          "publisher" : {
-            "type" : "string"
-          },
-          "pageCount" : {
-            "type" : "integer",
-            "format" : "int32"
           },
           "rating" : {
             "type" : "integer",
@@ -1012,6 +1025,42 @@
           },
           "coverColor" : {
             "type" : "string"
+          },
+          "edition" : {
+            "$ref" : "#/components/schemas/BookEditionRequest"
+          }
+        }
+      },
+      "BookEditionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "isbn" : {
+            "type" : "string"
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "publicationYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "publicationDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "binding" : {
+            "type" : "string",
+            "enum" : [ "PAPERBACK", "HARDCOVER" ]
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "pageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "filmCover" : {
+            "type" : "boolean"
           }
         }
       },
@@ -1034,6 +1083,10 @@
           "title" : {
             "type" : "string"
           },
+          "authorship" : {
+            "type" : "string",
+            "enum" : [ "NAMED", "UNKNOWN", "COLLECTIVE" ]
+          },
           "authors" : {
             "type" : "array",
             "items" : {
@@ -1051,6 +1104,21 @@
           }
         }
       },
+      "AuthorsView" : {
+        "type" : "object",
+        "properties" : {
+          "authorship" : {
+            "type" : "string",
+            "enum" : [ "NAMED", "UNKNOWN", "COLLECTIVE" ]
+          },
+          "names" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "BookView" : {
         "type" : "object",
         "properties" : {
@@ -1062,10 +1130,7 @@
             "type" : "string"
           },
           "authors" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
+            "$ref" : "#/components/schemas/AuthorsView"
           },
           "details" : {
             "$ref" : "#/components/schemas/DetailsView"
@@ -1113,18 +1178,8 @@
               "type" : "string"
             }
           },
-          "isbn" : {
-            "type" : "string"
-          },
           "description" : {
             "type" : "string"
-          },
-          "publisher" : {
-            "type" : "string"
-          },
-          "pageCount" : {
-            "type" : "integer",
-            "format" : "int32"
           },
           "rating" : {
             "type" : "integer",
@@ -1135,6 +1190,42 @@
           },
           "coverColor" : {
             "type" : "string"
+          },
+          "edition" : {
+            "$ref" : "#/components/schemas/EditionView"
+          }
+        }
+      },
+      "EditionView" : {
+        "type" : "object",
+        "properties" : {
+          "isbn" : {
+            "type" : "string"
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "publicationYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "publicationDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "binding" : {
+            "type" : "string",
+            "enum" : [ "PAPERBACK", "HARDCOVER" ]
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "pageCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "filmCover" : {
+            "type" : "boolean"
           }
         }
       },
@@ -1192,6 +1283,10 @@
           "title" : {
             "type" : "string"
           },
+          "authorship" : {
+            "type" : "string",
+            "enum" : [ "NAMED", "UNKNOWN", "COLLECTIVE" ]
+          },
           "authors" : {
             "type" : "array",
             "items" : {
@@ -1247,10 +1342,7 @@
             "type" : "string"
           },
           "authors" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
+            "$ref" : "#/components/schemas/AuthorsView"
           },
           "details" : {
             "$ref" : "#/components/schemas/DetailsView"
@@ -1281,10 +1373,7 @@
             "type" : "string"
           },
           "authors" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
+            "$ref" : "#/components/schemas/AuthorsView"
           },
           "trash" : {
             "$ref" : "#/components/schemas/TrashView"

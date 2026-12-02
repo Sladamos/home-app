@@ -68,7 +68,8 @@ public class JpaBookRepository implements BookRepository {
         UUID id = snapshot.id().value();
         BookJpaEntity entity = bookJpaEntityRepository.findById(id).orElseGet(() -> new BookJpaEntity(id));
         bookPersistenceMapper.copyInto(snapshot, entity);
-        Set<AuthorJpaEntity> authors = authorAndGenreRegistry.authorsNamed(snapshot.authors());
+        Set<AuthorJpaEntity> authors =
+                authorAndGenreRegistry.authorsNamed(snapshot.authors().names());
         Set<GenreJpaEntity> genres =
                 authorAndGenreRegistry.genresNamed(snapshot.details().genres());
         entity.setAuthors(authors);

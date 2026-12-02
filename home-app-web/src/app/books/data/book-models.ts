@@ -1,9 +1,11 @@
 import {
+  AuthorsView,
   BookShelfPage,
   BookShelvesView,
   BookSummary,
   BookView,
   CopyView,
+  EditionView,
   PatchBookRequest,
   PutBookRequest,
   ReadingView,
@@ -12,6 +14,7 @@ import {
 } from '../../api/books';
 
 export type {
+  AuthorsView,
   BookShelfPage,
   BookShelvesView,
   BookSummary,
@@ -25,7 +28,9 @@ export type {
 export type CopyStatus = NonNullable<CopyView['status']>;
 export type ReadingStatus = NonNullable<ReadingView['status']>;
 export type BookShelf = NonNullable<ShelfCount['shelf']>;
-export type BookShelfSort = 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED';
+export type Authorship = NonNullable<AuthorsView['authorship']>;
+export type Binding = NonNullable<EditionView['binding']>;
+export type BookShelfSort = 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED' | 'COLORS';
 
 export const COPY_STATUSES: readonly CopyStatus[] = [
   'ON_SHELF',
@@ -40,6 +45,7 @@ export const SHELF_SORTS: readonly BookShelfSort[] = [
   'AUTHOR',
   'RATING',
   'RECENTLY_ADDED',
+  'COLORS',
 ];
 export const COPY_SHELVES: readonly BookShelf[] = [
   'ALL',
@@ -50,11 +56,86 @@ export const COPY_SHELVES: readonly BookShelf[] = [
   'WISHLIST',
 ];
 export const READING_SHELVES: readonly BookShelf[] = ['READING', 'FINISHED', 'FAVORITE'];
-export const DEFAULT_COVER_COLOR = '#6d28d9';
+export const AUTHORSHIPS: readonly Authorship[] = ['NAMED', 'UNKNOWN', 'COLLECTIVE'];
+export const BINDINGS: readonly Binding[] = ['PAPERBACK', 'HARDCOVER'];
+export const LANGUAGES: readonly string[] = [
+  'pl',
+  'en',
+  'de',
+  'fr',
+  'es',
+  'it',
+  'ru',
+  'uk',
+  'cs',
+  'sk',
+  'ja',
+  'la',
+];
+
+export const PALETTE_HEX = {
+  BLACK: '#1f1f23',
+  GRAY: '#6b6b74',
+  SILVER: '#aeb6c1',
+  WHITE: '#efece4',
+  BEIGE: '#d6c29c',
+  BROWN: '#7a5134',
+  GOLD: '#b8891a',
+  YELLOW: '#e8b923',
+  ORANGE: '#dd6f1f',
+  RED: '#b3262d',
+  PINK: '#e27aa1',
+  FUCHSIA: '#b51f72',
+  PURPLE: '#6d28d9',
+  DARK_BLUE: '#1d2f6b',
+  BLUE: '#2f73c9',
+  TURQUOISE: '#1f9894',
+  DARK_GREEN: '#1c4d2e',
+  GREEN: '#2f8a3e',
+  LIGHT_GREEN: '#86bd45',
+} as const;
+export type PaletteColor = keyof typeof PALETTE_HEX;
+export const PALETTE_COLORS = Object.keys(PALETTE_HEX) as PaletteColor[];
+export const DEFAULT_COVER_COLOR = PALETTE_HEX.PURPLE;
+const STARTING_PALETTE: readonly PaletteColor[] = [
+  'PURPLE',
+  'FUCHSIA',
+  'RED',
+  'ORANGE',
+  'GOLD',
+  'DARK_GREEN',
+  'TURQUOISE',
+  'DARK_BLUE',
+  'BLACK',
+  'BROWN',
+];
+export const STARTING_COVER_COLORS: readonly string[] = STARTING_PALETTE.map(
+  (color) => PALETTE_HEX[color],
+);
+const LIGHT_LUMINANCE = 0.6;
+
+export function paletteColorOf(hex: string): PaletteColor | undefined {
+  return PALETTE_COLORS.find((color) => PALETTE_HEX[color] === hex.toLowerCase());
+}
+
+export function isLightColor(hex: string): boolean {
+  const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+  const [red, green, blue] = channels;
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > LIGHT_LUMINANCE;
+}
+
+export interface BookShelfFilters {
+  readonly color: PaletteColor | null;
+  readonly binding: Binding | null;
+  readonly language: string | null;
+}
+
+export const NO_SHELF_FILTERS: BookShelfFilters = { color: null, binding: null, language: null };
 
 export interface BookShelfQuery {
   readonly shelf: BookShelf;
   readonly search: string;
   readonly sort: BookShelfSort;
+  readonly filters: BookShelfFilters;
   readonly page: number;
 }

@@ -40,12 +40,19 @@ class BookControllerTest {
               "authors": ["Frank Herbert"],
               "details": {
                 "genres": ["Science fiction"],
-                "isbn": "978-83-8188-016-9",
                 "description": "Pustynna planeta",
-                "publisher": "Rebis",
-                "pageCount": 702,
                 "rating": 5,
-                "favorite": true
+                "favorite": true,
+                "coverColor": "#1d2f6b",
+                "edition": {
+                  "isbn": "978-83-8188-016-9",
+                  "publisher": "Rebis",
+                  "publicationDate": "2021-05-12",
+                  "binding": "HARDCOVER",
+                  "language": "PL",
+                  "pageCount": 702,
+                  "filmCover": true
+                }
               },
               "copy": {"status": "LENT_TO", "person": "Ania", "since": "2026-01-10"},
               "reading": {"status": "FINISHED", "finishedOn": "2025-12-24"}
@@ -100,12 +107,19 @@ class BookControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.title").value("Diuna"))
-                .andExpect(jsonPath("$.authors[0]").value("Frank Herbert"))
+                .andExpect(jsonPath("$.authors.authorship").value("NAMED"))
+                .andExpect(jsonPath("$.authors.names[0]").value("Frank Herbert"))
                 .andExpect(jsonPath("$.details.genres[0]").value("Science fiction"))
-                .andExpect(jsonPath("$.details.isbn").value("978-83-8188-016-9"))
                 .andExpect(jsonPath("$.details.description").value("Pustynna planeta"))
-                .andExpect(jsonPath("$.details.publisher").value("Rebis"))
-                .andExpect(jsonPath("$.details.pageCount").value(702))
+                .andExpect(jsonPath("$.details.coverColor").value("#1d2f6b"))
+                .andExpect(jsonPath("$.details.edition.isbn").value("978-83-8188-016-9"))
+                .andExpect(jsonPath("$.details.edition.publisher").value("Rebis"))
+                .andExpect(jsonPath("$.details.edition.publicationYear").value(2021))
+                .andExpect(jsonPath("$.details.edition.publicationDate").value("2021-05-12"))
+                .andExpect(jsonPath("$.details.edition.binding").value("HARDCOVER"))
+                .andExpect(jsonPath("$.details.edition.language").value("pl"))
+                .andExpect(jsonPath("$.details.edition.pageCount").value(702))
+                .andExpect(jsonPath("$.details.edition.filmCover").value(true))
                 .andExpect(jsonPath("$.details.rating").value(5))
                 .andExpect(jsonPath("$.details.favorite").value(true))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
@@ -118,12 +132,14 @@ class BookControllerTest {
     @Test
     void shouldPutBookWithoutOptionalFieldsOnShelfAsNotRead() throws Exception {
         UUID id = bookApiClient.addBook(
-                "{\"title\":\"Solaris\",\"authors\":[\"Stanisław Lem\"],\"details\":{\"isbn\":\" \",\"genres\":null}}");
+                "{\"title\":\"Solaris\",\"authors\":[\"Stanisław Lem\"],\"details\":{\"edition\":{\"isbn\":\" \"},\"genres\":null}}");
 
         bookApiClient
                 .book(id)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.details.isbn").value(nullValue()))
+                .andExpect(jsonPath("$.details.edition.isbn").value(nullValue()))
+                .andExpect(jsonPath("$.details.edition.publicationYear").value(nullValue()))
+                .andExpect(jsonPath("$.details.edition.filmCover").value(false))
                 .andExpect(jsonPath("$.details.genres").isEmpty())
                 .andExpect(jsonPath("$.details.rating").value(nullValue()))
                 .andExpect(jsonPath("$.copy.status").value("ON_SHELF"))
@@ -215,8 +231,12 @@ class BookControllerTest {
                     """
             {"title":" ","authors":["A"]}                                   | 400 | book.validation.title
             {"title":"T","authors":["A"],"details":{"rating":7}}            | 400 | book.validation.rating
-            {"title":"T","authors":["A"],"details":{"pageCount":-1}}        | 400 | book.validation.pages
-            {"title":"T","authors":["A"],"details":{"isbn":"123"}}          | 400 | book.validation.isbn
+            {"title":"T","authors":["A"],"details":{"edition":{"pageCount":-1}}}             | 400 | book.validation.pages
+            {"title":"T","authors":["A"],"details":{"edition":{"isbn":"123"}}}               | 400 | book.validation.isbn
+            {"title":"T","authors":["A"],"details":{"edition":{"language":"polski"}}}        | 400 | book.validation.language
+            {"title":"T","authors":["A"],"details":{"edition":{"publicationYear":0}}}        | 400 | book.validation.publicationYear
+            {"title":"T","authors":["A"],"details":{"edition":{"publicationYear":2020,"publicationDate":"2019-01-02"}}} | 400 | book.validation.publicationDate
+            {"title":"T","authorship":"UNKNOWN","authors":["A"]}                            | 422 | book.authors.unnamedWithNames
             {"title":"T","authors":["A"],"copy":{}}                         | 400 | book.validation.copy
             {"title":"T","authors":["A"],"copy":{"status":"LENT_TO"}}       | 400 | book.validation.person
             {"title":"T","authors":["A"],"reading":{}}                      | 400 | book.validation.reading
@@ -267,7 +287,7 @@ class BookControllerTest {
                                 + "\"copy\":{\"status\":\"WISHLIST\"}}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna. Mesjasz"))
-                .andExpect(jsonPath("$.details.publisher").value(nullValue()))
+                .andExpect(jsonPath("$.details.edition.publisher").value(nullValue()))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
                 .andExpect(jsonPath("$.reading.status").value("FINISHED"));
     }
@@ -279,8 +299,8 @@ class BookControllerTest {
         patchBook(id, "{\"title\":\"Diuna. Mesjasz\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna. Mesjasz"))
-                .andExpect(jsonPath("$.authors[0]").value("Frank Herbert"))
-                .andExpect(jsonPath("$.details.publisher").value("Rebis"))
+                .andExpect(jsonPath("$.authors.names[0]").value("Frank Herbert"))
+                .andExpect(jsonPath("$.details.edition.publisher").value("Rebis"))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"));
     }
 
@@ -292,7 +312,7 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.details.rating").value(4))
-                .andExpect(jsonPath("$.details.publisher").value(nullValue()))
+                .andExpect(jsonPath("$.details.edition.publisher").value(nullValue()))
                 .andExpect(jsonPath("$.details.favorite").value(false));
     }
 
@@ -302,7 +322,7 @@ class BookControllerTest {
         String patch = "{\"authors\":[\"Frank Herbert\",\"Brian Herbert\"]}";
 
         for (int attempt = 0; attempt < 2; attempt++) {
-            patchBook(id, patch).andExpect(status().isOk()).andExpect(jsonPath("$.authors", hasSize(2)));
+            patchBook(id, patch).andExpect(status().isOk()).andExpect(jsonPath("$.authors.names", hasSize(2)));
         }
     }
 
@@ -452,7 +472,7 @@ class BookControllerTest {
                 """
                 {
                   "title": "Diuna",
-                  "details": {"rating": 4, "favorite": true, "coverColor": "#1F5F4A"},
+                  "details": {"rating": 4, "favorite": true, "coverColor": "#ABCDEF"},
                   "copy": {"status": "LENT_TO", "person": "Ania", "since": "2026-03-01"},
                   "reading": {"status": "FINISHED", "finishedOn": "2026-04-02"}
                 }
@@ -463,7 +483,7 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.details.rating").value(4))
-                .andExpect(jsonPath("$.details.coverColor").value("#1f5f4a"))
+                .andExpect(jsonPath("$.details.coverColor").value("#abcdef"))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
                 .andExpect(jsonPath("$.copy.person").value("Ania"))
                 .andExpect(jsonPath("$.reading.status").value("FINISHED"))
@@ -486,22 +506,53 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldGiveNewBookPurpleCoverColorUnlessAnotherIsChosen() throws Exception {
+    void shouldGiveNewBookPurpleCoverUnlessAnotherColorIsChosen() throws Exception {
         UUID purple = bookApiClient.addBook("Purple", ON_SHELF);
         UUID green = bookApiClient.addBook(
-                "{\"title\":\"Green\",\"authors\":[\"A\"],\"details\":{\"coverColor\":\"#1f5f4a\"}}");
+                "{\"title\":\"Green\",\"authors\":[\"A\"],\"details\":{\"coverColor\":\"#2f8a3e\"}}");
 
         bookApiClient.book(purple).andExpect(jsonPath("$.details.coverColor").value("#6d28d9"));
-        bookApiClient.book(green).andExpect(jsonPath("$.details.coverColor").value("#1f5f4a"));
+        bookApiClient.book(green).andExpect(jsonPath("$.details.coverColor").value("#2f8a3e"));
     }
 
     @Test
     void shouldRejectCoverColorThatIsNotHex() throws Exception {
         UUID id = bookApiClient.addBook("Draft", ON_SHELF);
 
-        patchBook(id, "{\"details\":{\"coverColor\":\"purple\"}}")
+        patchBook(id, "{\"details\":{\"coverColor\":\"zielony\"}}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.coverColor"));
+    }
+
+    @Test
+    void shouldKeepBookWithoutNamedAuthor() throws Exception {
+        UUID id = bookApiClient.addBook("{\"title\":\"Encyklopedia\",\"authorship\":\"COLLECTIVE\"}");
+
+        bookApiClient
+                .book(id)
+                .andExpect(jsonPath("$.authors.authorship").value("COLLECTIVE"))
+                .andExpect(jsonPath("$.authors.names").isEmpty());
+        patchBook(id, "{\"authors\":[\"Jan Kowalski\"]}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.authors.authorship").value("NAMED"))
+                .andExpect(jsonPath("$.authors.names[0]").value("Jan Kowalski"));
+    }
+
+    @Test
+    void shouldFilterShelfByColorShadeBindingAndLanguage() throws Exception {
+        bookApiClient.addBook(FULL_BOOK);
+        bookApiClient.addBook("Draft", ON_SHELF);
+
+        mockMvc.perform(get("/api/books?color=BLUE")).andExpect(jsonPath("$.books[*].title", contains("Diuna")));
+        mockMvc.perform(get("/api/books?binding=HARDCOVER&language=pl"))
+                .andExpect(jsonPath("$.books[*].title", contains("Diuna")));
+        mockMvc.perform(get("/api/books?language=en"))
+                .andExpect(jsonPath("$.totalBooks").value(0));
+        mockMvc.perform(get("/api/books?sort=COLORS"))
+                .andExpect(jsonPath("$.books[*].title", contains("Draft", "Diuna")));
+        mockMvc.perform(get("/api/books?language=polski"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("book.validation.language"));
     }
 
     @Test
@@ -522,7 +573,7 @@ class BookControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(duplicateId.toString()))
                 .andExpect(jsonPath("$.title").value("Diuna (1)"))
-                .andExpect(jsonPath("$.details.publisher").value("Rebis"));
+                .andExpect(jsonPath("$.details.edition.publisher").value("Rebis"));
         mockMvc.perform(put("/api/books/" + duplicateId + "/duplicate-of/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna (1)"));

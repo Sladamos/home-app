@@ -13,12 +13,19 @@ import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Authorship;
+import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
+import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
@@ -53,7 +60,8 @@ class BookTest {
     private final BookId id = new BookId(UUID.randomUUID());
 
     private Book dune() {
-        return new Book(id, new InitialBookState(new Title("Dune"), Set.of(new AuthorName("Frank Herbert"))));
+        return new Book(
+                id, new InitialBookState(new Title("Dune"), new Authors(Set.of(new AuthorName("Frank Herbert")))));
     }
 
     @Test
@@ -69,7 +77,7 @@ class BookTest {
 
     @Test
     void shouldRequireAtLeastOneAuthor() {
-        assertThatThrownBy(() -> new Book(id, new InitialBookState(new Title("Dune"), Set.of())))
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(new Title("Dune"), new Authors(Set.of()))))
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.authors.required");
         assertThatThrownBy(() -> dune().changeAuthors(null)).isInstanceOf(BookRuleViolationException.class);
@@ -79,9 +87,9 @@ class BookTest {
     void shouldRequireIdAndTitle() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
 
-        assertThatThrownBy(() -> new Book(null, new InitialBookState(new Title("Dune"), authors)))
+        assertThatThrownBy(() -> new Book(null, new InitialBookState(new Title("Dune"), new Authors(authors))))
                 .isInstanceOf(InvalidValueException.class);
-        assertThatThrownBy(() -> new Book(id, new InitialBookState(null, authors)))
+        assertThatThrownBy(() -> new Book(id, new InitialBookState(null, new Authors(authors))))
                 .isInstanceOf(InvalidValueException.class);
     }
 
@@ -89,9 +97,9 @@ class BookTest {
     void shouldIgnoreDuplicateAuthorsDifferingInCaseAndSpaces() {
         Book book = dune();
 
-        book.changeAuthors(Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert")));
+        book.changeAuthors(new Authors(Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert"))));
 
-        assertThat(book.authors())
+        assertThat(book.authors().names())
                 .containsExactlyInAnyOrder(new AuthorName("frank  herbert"), new AuthorName("Brian Herbert"));
     }
 
@@ -180,7 +188,7 @@ class BookTest {
                 id,
                 new InitialBookState(
                         new Title("Dune"),
-                        Set.of(new AuthorName("Frank Herbert")),
+                        new Authors(Set.of(new AuthorName("Frank Herbert"))),
                         new CopyBorrowedFrom(jan, november25),
                         new NotRead()));
         ReadDate readOn = new ReadDate(LocalDate.parse("2026-11-10"), clock);
@@ -205,7 +213,7 @@ class BookTest {
                 id,
                 new InitialBookState(
                         new Title("Dune"),
-                        Set.of(new AuthorName("Frank Herbert")),
+                        new Authors(Set.of(new AuthorName("Frank Herbert"))),
                         new CopyOnWishlist(),
                         new NotRead()));
 
@@ -221,7 +229,7 @@ class BookTest {
                 id,
                 new InitialBookState(
                         new Title("Dune"),
-                        Set.of(new AuthorName("Frank Herbert")),
+                        new Authors(Set.of(new AuthorName("Frank Herbert"))),
                         new CopyOnWishlist(),
                         new NotRead()));
 
@@ -235,7 +243,8 @@ class BookTest {
     void shouldRequireInitialCopy() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
 
-        assertThatThrownBy(() -> new Book(id, new InitialBookState(new Title("Dune"), authors, null, new NotRead())))
+        assertThatThrownBy(() -> new Book(
+                        id, new InitialBookState(new Title("Dune"), new Authors(authors), null, new NotRead())))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.copy");
     }
@@ -265,19 +274,24 @@ class BookTest {
     void shouldChangeOptionalDetails() {
         Book book = dune();
 
+        Edition edition = new Edition(
+                new Isbn("9780441172719"),
+                new Publisher("Rebis"),
+                new PublicationDate(2007),
+                Binding.HARDCOVER,
+                new Language("pl"),
+                new PageCount(412),
+                true);
+
         book.rate(new Rating(5));
-        book.changeIsbn(new Isbn("9780441172719"));
-        book.changePageCount(new PageCount(412));
+        book.changeEdition(edition);
         book.describe(new Description("Desert planet"));
-        book.changePublisher(new Publisher("Rebis"));
         book.changeGenres(Set.of(new Genre("Sci-Fi")));
         book.markFavorite();
 
         assertThat(book.rating()).contains(new Rating(5));
-        assertThat(book.isbn()).contains(new Isbn("9780441172719"));
-        assertThat(book.pageCount()).contains(new PageCount(412));
+        assertThat(book.edition()).isEqualTo(edition);
         assertThat(book.description()).contains(new Description("Desert planet"));
-        assertThat(book.publisher()).contains(new Publisher("Rebis"));
         assertThat(book.genres()).containsExactly(new Genre("sci-fi"));
         assertThat(book.isFavorite()).isTrue();
     }
@@ -299,7 +313,8 @@ class BookTest {
 
     @Test
     void shouldBeIdentifiedById() {
-        Book same = new Book(id, new InitialBookState(new Title("Other"), Set.of(new AuthorName("Someone"))));
+        Book same =
+                new Book(id, new InitialBookState(new Title("Other"), new Authors(Set.of(new AuthorName("Someone")))));
 
         assertThat(dune()).isEqualTo(same).hasSameHashCodeAs(same);
         assertThat(dune())
@@ -340,16 +355,15 @@ class BookTest {
     }
 
     @Test
-    void shouldStartWithDefaultCoverColorAndRecolorIt() {
+    void shouldStartWithPurpleCoverAndRecolorIt() {
         Book book = dune();
-        CoverColor green = new CoverColor("#1f5f4a");
 
-        assertThat(book.coverColor()).isEqualTo(CoverColor.DEFAULT);
+        assertThat(book.coverColor()).isEqualTo(PaletteColor.PURPLE.color());
 
-        book.recolorCover(green);
+        book.recolorCover(PaletteColor.BLUE.color());
 
-        assertThat(book.coverColor()).isEqualTo(green);
-        assertThat(book.snapshot().details().coverColor()).isEqualTo(green);
+        assertThat(book.coverColor()).isEqualTo(PaletteColor.BLUE.color());
+        assertThat(book.snapshot().details().coverColor()).isEqualTo(PaletteColor.BLUE.color());
     }
 
     @Test
@@ -357,6 +371,28 @@ class BookTest {
         assertThatThrownBy(() -> dune().recolorCover(null))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.coverColor");
+    }
+
+    @Test
+    void shouldStartWithUnknownEdition() {
+        assertThat(dune().edition()).isEqualTo(Edition.UNKNOWN);
+    }
+
+    @Test
+    void shouldRequireEditionWhenChangingIt() {
+        assertThatThrownBy(() -> dune().changeEdition(null))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.edition");
+    }
+
+    @Test
+    void shouldAcceptUnknownAuthorWithoutNames() {
+        Book book = dune();
+
+        book.changeAuthors(new Authors(Authorship.UNKNOWN));
+
+        assertThat(book.authors().authorship()).isEqualTo(Authorship.UNKNOWN);
+        assertThat(book.authors().names()).isEmpty();
     }
 
     @Test
@@ -410,12 +446,10 @@ class BookTest {
         Set<AuthorName> authors = Set.of(new AuthorName("Brian Herbert"));
         return Stream.of(
                 book -> book.retitle(new Title("Diuna")),
-                book -> book.changeAuthors(authors),
+                book -> book.changeAuthors(new Authors(authors)),
                 book -> book.changeGenres(Set.of()),
-                book -> book.changeIsbn(null),
+                book -> book.changeEdition(Edition.UNKNOWN),
                 book -> book.describe(null),
-                book -> book.changePublisher(null),
-                book -> book.changePageCount(null),
                 book -> book.rate(null),
                 Book::markFavorite,
                 Book::unmarkFavorite,
@@ -461,12 +495,14 @@ class BookTest {
     void shouldStartWithGivenReadingState() {
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
         Book book = new Book(
-                id, new InitialBookState(new Title("Dune"), authors, new CopyOnShelf(), new ReadingFinished()));
+                id,
+                new InitialBookState(
+                        new Title("Dune"), new Authors(authors), new CopyOnShelf(), new ReadingFinished()));
 
         assertThat(book.reading()).isEqualTo(new ReadingFinished());
         assertThat(book.pullEvents()).isEmpty();
-        assertThatThrownBy(
-                        () -> new Book(id, new InitialBookState(new Title("Dune"), authors, new CopyOnShelf(), null)))
+        assertThatThrownBy(() -> new Book(
+                        id, new InitialBookState(new Title("Dune"), new Authors(authors), new CopyOnShelf(), null)))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.reading");
     }
@@ -477,16 +513,21 @@ class BookTest {
         BookSnapshot snapshot = new BookSnapshot(
                 id,
                 new Title("Dune"),
-                Set.of(new AuthorName("Frank Herbert")),
+                new Authors(Set.of(new AuthorName("Frank Herbert"))),
                 new BookDetails(
                         Set.of(new Genre("Science Fiction")),
-                        new Isbn("9780441172719"),
                         new Description("Pustynna planeta"),
-                        new Publisher("Rebis"),
-                        new PageCount(600),
                         new Rating(5),
                         true,
-                        new CoverColor("#1f5f4a")),
+                        PaletteColor.DARK_GREEN.color(),
+                        new Edition(
+                                new Isbn("9780441172719"),
+                                new Publisher("Rebis"),
+                                new PublicationDate(LocalDate.parse("2007-03-14")),
+                                Binding.PAPERBACK,
+                                new Language("pl"),
+                                new PageCount(600),
+                                false)),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(jan, copySince),
                 new ReadingFinished(),

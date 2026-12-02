@@ -18,12 +18,18 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
+import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
@@ -51,18 +57,25 @@ class BookCatalogServiceTest {
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
     private final BookCatalogService bookCatalogService = new BookCatalogService(
             bookRepository, coverStorage, new BookDuplicationService(bookRepository, coverStorage));
-    private final Set<AuthorName> herbert = Set.of(new AuthorName("Frank Herbert"));
+    private final Authors herbert = new Authors(Set.of(new AuthorName("Frank Herbert")));
+    private final CoverColor darkGreen = PaletteColor.DARK_GREEN.color();
+    private final Edition edition = new Edition(
+            new Isbn("9780441172719"),
+            new Publisher("Rebis"),
+            new PublicationDate(2007),
+            Binding.PAPERBACK,
+            new Language("pl"),
+            new PageCount(600),
+            false);
     private final BookDetails details = new BookDetails(
             Set.of(new Genre("Science Fiction")),
-            new Isbn("9780441172719"),
             new Description("Pustynna planeta"),
-            new Publisher("Rebis"),
-            new PageCount(600),
             new Rating(5),
             true,
-            new CoverColor("#1f5f4a"));
+            darkGreen,
+            edition);
     private final BookDetails noDetails =
-            new BookDetails(Set.of(), null, null, null, null, null, false, CoverColor.DEFAULT);
+            new BookDetails(Set.of(), null, null, false, CoverColor.DEFAULT, Edition.UNKNOWN);
 
     private BookId addDune() {
         BookId id = bookRepository.nextId();
@@ -94,7 +107,7 @@ class BookCatalogServiceTest {
         Book book = stored(id);
         assertThat(book.title()).isEqualTo(new Title("Diuna"));
         assertThat(book.authors()).isEqualTo(herbert);
-        assertThat(book.isbn()).contains(new Isbn("9780441172719"));
+        assertThat(book.edition()).isEqualTo(edition);
         assertThat(book.rating()).contains(new Rating(5));
         assertThat(book.isFavorite()).isTrue();
         assertThat(book.copy().status()).isEqualTo(CopyStatus.BORROWED_FROM);
@@ -109,7 +122,7 @@ class BookCatalogServiceTest {
 
         assertThat(book.reading().status()).isEqualTo(ReadingStatus.NOT_READ);
         assertThat(book.cover()).isEmpty();
-        assertThat(book.isbn()).isEmpty();
+        assertThat(book.edition()).isEqualTo(Edition.UNKNOWN);
         assertThat(book.isFavorite()).isFalse();
     }
 
@@ -136,7 +149,7 @@ class BookCatalogServiceTest {
     @Test
     void shouldPatchOnlyGivenParts() {
         BookId id = addDune();
-        Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert"));
+        Authors authors = new Authors(Set.of(new AuthorName("Frank Herbert"), new AuthorName("Brian Herbert")));
 
         bookCatalogService.patch(new PatchBookCommand(id, new Title("Diuna Mesjasz"), authors, details, null, null));
         bookCatalogService.patch(new PatchBookCommand(id, null, null, noDetails, null, null));
@@ -162,7 +175,7 @@ class BookCatalogServiceTest {
                 id, null, null, details, new CopyLentTo(jan, november25), new ReadingFinished(readOn)));
 
         Book book = stored(id);
-        assertThat(book.coverColor()).isEqualTo(new CoverColor("#1f5f4a"));
+        assertThat(book.coverColor()).isEqualTo(darkGreen);
         assertThat(book.copy()).isEqualTo(new CopyLentTo(jan, november25));
         assertThat(book.reading()).isEqualTo(new ReadingFinished(readOn));
         assertThat(book.title()).isEqualTo(new Title("Diuna"));

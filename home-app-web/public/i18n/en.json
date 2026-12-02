@@ -36,7 +36,8 @@
       "TITLE": "Title A–Z",
       "AUTHOR": "Author A–Z",
       "RATING": "Highest rated",
-      "RECENTLY_ADDED": "Recently added"
+      "RECENTLY_ADDED": "Recently added",
+      "COLORS": "By colour"
     },
     "shelf": {
       "ALL": "All",
@@ -199,7 +200,14 @@
       "publisher": "Publisher",
       "pages": "Pages",
       "isbn": "ISBN",
-      "rating": "Rating"
+      "rating": "Rating",
+      "publicationYear": "Year published",
+      "publicationDate": "Exact date",
+      "published": "Published",
+      "binding": "Binding",
+      "language": "Language",
+      "filmCover": "Film tie-in cover",
+      "coverColor": "Cover colour"
     },
     "details": {
       "edit": "Edit",
@@ -209,7 +217,8 @@
       "lessDescription": "Collapse description",
       "favorite": "Favourite",
       "addFavorite": "Add to favourites",
-      "removeRating": "Remove rating"
+      "removeRating": "Remove rating",
+      "yes": "Yes"
     },
     "date": {
       "pick": "Pick a date",
@@ -240,8 +249,14 @@
       "isbn": "ISBN",
       "pages": "pages",
       "description": "description",
-      "color": "cover colour",
-      "photo": "cover photo"
+      "photo": "cover photo",
+      "authorship": "authorship",
+      "publicationYear": "year published",
+      "publicationDate": "publication date",
+      "binding": "binding",
+      "language": "language",
+      "filmCover": "film tie-in cover",
+      "color": "cover colour"
     },
     "form": {
       "editTitle": "Edit book",
@@ -253,20 +268,6 @@
       "coverTitle": "Book title",
       "coverAuthor": "Author",
       "coverColor": "Cover colour",
-      "palette": {
-        "0": "Violet",
-        "1": "Plum",
-        "2": "Burgundy",
-        "3": "Rust",
-        "4": "Mustard",
-        "5": "Bottle green",
-        "6": "Teal",
-        "7": "Navy",
-        "8": "Graphite",
-        "9": "Linen"
-      },
-      "customColor": "Custom colour",
-      "customColorChosen": "Custom colour (chosen)",
       "uploadPhoto": "Upload a cover photo",
       "changePhoto": "Change photo",
       "removePhoto": "Remove photo",
@@ -279,7 +280,11 @@
       "description": "Description",
       "saveInDetails": "– save them in the book window",
       "noChanges": "No changes",
-      "add": "Add book"
+      "add": "Add book",
+      "authorship": "Authorship",
+      "notGiven": "Not given",
+      "customColor": "Custom colour",
+      "customColorChosen": "Custom colour (chosen)"
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
@@ -342,12 +347,58 @@
       "unexpected": "Something went wrong. Please try again.",
       "offline": "Cannot reach the library server."
     },
-    "starting": "Opening the library…"
+    "starting": "Opening the library…",
+    "authorship": {
+      "UNKNOWN": "Unknown author",
+      "COLLECTIVE": "Collective work",
+      "option": {
+        "NAMED": "Authors",
+        "UNKNOWN": "Unknown author",
+        "COLLECTIVE": "Collective work"
+      }
+    },
+    "binding": {
+      "PAPERBACK": "Paperback",
+      "HARDCOVER": "Hardcover"
+    },
+    "filter": {
+      "label": "Shelf filters",
+      "color": "Cover colour",
+      "binding": "Binding",
+      "language": "Language",
+      "anyColor": "Any colour",
+      "anyBinding": "Any binding",
+      "anyLanguage": "Any language",
+      "clear": "Clear filters"
+    },
+    "color": {
+      "BLACK": "Black",
+      "GRAY": "Grey",
+      "SILVER": "Silver",
+      "WHITE": "White",
+      "BEIGE": "Beige",
+      "BROWN": "Brown",
+      "GOLD": "Gold",
+      "YELLOW": "Yellow",
+      "ORANGE": "Orange",
+      "RED": "Red",
+      "PINK": "Pink",
+      "FUCHSIA": "Fuchsia",
+      "PURPLE": "Purple",
+      "DARK_BLUE": "Dark blue",
+      "BLUE": "Blue",
+      "TURQUOISE": "Turquoise",
+      "DARK_GREEN": "Dark green",
+      "GREEN": "Green",
+      "LIGHT_GREEN": "Light green",
+      "custom": "Custom"
+    }
   },
   "book": {
     "notFound": "This book is gone.",
     "authors": {
-      "required": "Add at least one author."
+      "required": "Add at least one author.",
+      "unnamedWithNames": "Unknown author and collective work take no names."
     },
     "backup": {
       "format": "This file is not a library backup."
@@ -382,17 +433,22 @@
       "notInTrash": "This book is not in the trash."
     },
     "validation": {
+      "authorship": "Invalid authorship.",
       "copy": "Invalid copy state.",
       "copyDate": "The date cannot be in the future.",
       "cover": "The cover photo could not be read. Choose a JPG or PNG file.",
       "coverColor": "Invalid cover colour.",
       "description": "The description can have at most 300 characters.",
+      "edition": "Invalid edition details.",
       "id": "Invalid book id.",
       "isbn": "This ISBN has a wrong check digit. Check the digits.",
+      "language": "Invalid language.",
       "page": "Invalid page number.",
-      "pages": "Pages must be a positive number.",
       "pageSize": "Invalid page size.",
+      "pages": "Pages must be a positive number.",
       "person": "Enter the person's name.",
+      "publicationDate": "The exact date must be in the year published.",
+      "publicationYear": "The year published must be a number from 1 to 9999.",
       "publisher": "Invalid publisher.",
       "query": "Invalid query.",
       "rating": "The rating must be from 1 to 5.",

@@ -3,10 +3,12 @@ import { Subscription } from 'rxjs';
 import { BookApiService } from '../data/book-api.service';
 import {
   BookShelf,
+  BookShelfFilters,
   BookShelfPage,
   BookShelfSort,
   BookShelvesView,
   BookSummary,
+  NO_SHELF_FILTERS,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 
@@ -18,6 +20,7 @@ export class ShelfService {
   readonly shelf = signal<BookShelf>('ALL');
   readonly search = signal('');
   readonly sort = signal<BookShelfSort>('TITLE');
+  readonly filters = signal<BookShelfFilters>(NO_SHELF_FILTERS);
   readonly books = signal<BookSummary[]>([]);
   readonly totalBooks = signal(0);
   readonly loading = signal(true);
@@ -29,6 +32,10 @@ export class ShelfService {
   private readonly totalPages = signal(0);
 
   readonly hasMore = computed(() => this.loadedPage() + 1 < this.totalPages());
+  readonly filtered = computed(() => {
+    const { color, binding, language } = this.filters();
+    return !!(color || binding || language);
+  });
   readonly allBooks = computed(() => this.countOf('ALL'));
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
   readonly currentlyReading = computed(() => this.overview()?.currentlyReading ?? []);
@@ -53,9 +60,20 @@ export class ShelfService {
     this.reloadBooks();
   }
 
+  changeFilters(change: Partial<BookShelfFilters>): void {
+    this.filters.update((filters) => ({ ...filters, ...change }));
+    this.reloadBooks();
+  }
+
+  clearFilters(): void {
+    this.filters.set(NO_SHELF_FILTERS);
+    this.reloadBooks();
+  }
+
   showEverything(): void {
     this.shelf.set('ALL');
     this.search.set('');
+    this.filters.set(NO_SHELF_FILTERS);
     this.reloadBooks();
   }
 
@@ -87,7 +105,13 @@ export class ShelfService {
 
   private requestPage(page: number): void {
     this.pageRequest?.unsubscribe();
-    const query = { shelf: this.shelf(), search: this.search(), sort: this.sort(), page };
+    const query = {
+      shelf: this.shelf(),
+      search: this.search(),
+      sort: this.sort(),
+      filters: this.filters(),
+      page,
+    };
     this.pageRequest = this.bookApiService.shelfPage(query).subscribe({
       next: (shelfPage) => this.accept(shelfPage),
       error: (error: unknown) => this.fail(error),

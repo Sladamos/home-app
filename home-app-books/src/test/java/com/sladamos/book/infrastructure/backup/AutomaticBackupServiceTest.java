@@ -10,6 +10,7 @@ import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Title;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -55,7 +56,7 @@ class AutomaticBackupServiceTest {
     void shouldWriteRestorableArchiveNamedAfterItsTime() throws IOException {
         Book book = new Book(
                 bookRepository.nextId(),
-                new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert"))));
+                new InitialBookState(new Title("Diuna"), new Authors(Set.of(new AuthorName("Frank Herbert")))));
         bookRepository.save(book);
 
         Path backup = serviceAt(backupDirectory.resolve("backup"), clock).createBackup();

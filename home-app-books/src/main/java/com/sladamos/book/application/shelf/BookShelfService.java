@@ -4,6 +4,10 @@ import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.RecordTimes;
 import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.details.Binding;
+import com.sladamos.book.domain.details.CoverColor;
+import com.sladamos.book.domain.details.Language;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.text.Collator;
 import java.time.Instant;
@@ -28,9 +32,13 @@ public class BookShelfService {
     public BookShelfPage page(BookShelfPageQuery query) {
         List<BookSummary> shelf = bookQueries.shelf();
         Comparator<BookSummary> order = orderOf(query.sort());
+        BookShelfFilter filter = query.filter();
         List<BookSummary> matching = shelf.stream()
-                .filter(book -> belongsTo(book, query.shelf()))
-                .filter(book -> matchesText(book, query.text()))
+                .filter(book -> belongsTo(book, filter.shelf()))
+                .filter(book -> matchesText(book, filter.text()))
+                .filter(book -> hasColor(book, filter.color()))
+                .filter(book -> hasBinding(book, filter.binding()))
+                .filter(book -> isWrittenIn(book, filter.language()))
                 .sorted(order)
                 .toList();
         int totalBooks = matching.size();
@@ -83,9 +91,25 @@ public class BookShelfService {
         }
         String wanted = text.toLowerCase(POLISH);
         boolean inTitle = book.title().toLowerCase(POLISH).contains(wanted);
-        boolean inAuthors = book.authors().stream()
+        boolean inAuthors = book.authors().names().stream()
                 .anyMatch(author -> author.toLowerCase(POLISH).contains(wanted));
         return inTitle || inAuthors;
+    }
+
+    private boolean hasColor(BookSummary book, PaletteColor color) {
+        if (color == null) {
+            return true;
+        }
+        return shadeOf(book).belongsTo(color);
+    }
+
+    private boolean hasBinding(BookSummary book, Binding binding) {
+        return binding == null || binding == book.details().edition().binding();
+    }
+
+    private boolean isWrittenIn(BookSummary book, Language language) {
+        return language == null
+                || language.code().equals(book.details().edition().language());
     }
 
     private Comparator<BookSummary> orderOf(BookShelfSort sort) {
@@ -94,16 +118,24 @@ public class BookShelfService {
         Comparator<BookSummary> stable = byTitle.thenComparing(BookSummary::id);
         return switch (sort) {
             case TITLE -> stable;
-            case AUTHOR -> Comparator.comparing(this::firstAuthor, collator).thenComparing(stable);
+            case AUTHOR ->
+                Comparator.comparing(this::firstAuthor, Comparator.nullsLast(collator))
+                        .thenComparing(stable);
             case RATING ->
                 Comparator.comparing(this::ratingOf, Comparator.reverseOrder()).thenComparing(stable);
             case RECENTLY_ADDED ->
                 Comparator.comparing(this::addedAt, Comparator.reverseOrder()).thenComparing(stable);
+            case COLORS -> Comparator.comparing(this::shadeOf).thenComparing(stable);
         };
     }
 
     private String firstAuthor(BookSummary book) {
-        return book.authors().stream().findFirst().orElse("");
+        return book.authors().names().stream().findFirst().orElse(null);
+    }
+
+    private PaletteColor shadeOf(BookSummary book) {
+        CoverColor coverColor = new CoverColor(book.details().coverColor());
+        return coverColor.shade();
     }
 
     private int ratingOf(BookSummary book) {

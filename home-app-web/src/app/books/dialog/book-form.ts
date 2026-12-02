@@ -10,7 +10,18 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ClockService } from '../../core/clock.service';
 import { AppIcon } from '../../shared/app-icon';
-import { CopyStatus } from '../data/book-models';
+import { LocalFormatService } from '../../core/i18n/local-format.service';
+import {
+  AUTHORSHIPS,
+  Authorship,
+  BINDINGS,
+  CopyStatus,
+  LANGUAGES,
+  PALETTE_COLORS,
+  PALETTE_HEX,
+  isLightColor,
+  paletteColorOf,
+} from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
 import { hasPerson } from '../shared/book-labels';
 import { BookDraft, DraftErrors, DraftField, DraftPart, splitList } from './book-draft';
@@ -18,20 +29,14 @@ import { DateField } from './date-field';
 
 export type BookFormMode = 'new' | 'edit';
 export type DraftTextField =
-  'title' | 'authors' | 'genres' | 'publisher' | 'isbn' | 'pages' | 'description';
-
-export const COVER_PALETTE: readonly string[] = [
-  '#6d28d9',
-  '#7e2a5a',
-  '#8b1e2d',
-  '#b4532a',
-  '#b8891a',
-  '#1f5f4a',
-  '#1d5e78',
-  '#253a7a',
-  '#2f3240',
-  '#8a7556',
-];
+  | 'title'
+  | 'authors'
+  | 'genres'
+  | 'publisher'
+  | 'isbn'
+  | 'pages'
+  | 'publicationYear'
+  | 'description';
 
 const RATINGS = [1, 2, 3, 4, 5];
 const NEW_COPY_STATUSES: readonly CopyStatus[] = [
@@ -63,13 +68,25 @@ export class BookForm {
   readonly cancelled = output();
 
   private readonly clockService = inject(ClockService);
+  protected readonly localFormatService = inject(LocalFormatService);
 
-  protected readonly palette = COVER_PALETTE;
+  protected readonly paletteColors = PALETTE_COLORS;
+  protected readonly paletteHex = PALETTE_HEX;
+  protected readonly isLightColor = isLightColor;
+  protected readonly authorships = AUTHORSHIPS;
+  protected readonly bindings = BINDINGS;
   protected readonly newCopyStatuses = NEW_COPY_STATUSES;
   protected readonly copyWithPerson = computed(() => hasPerson(this.draft().copy.status));
   protected readonly ratings = RATINGS;
   protected readonly firstAuthor = computed(() => splitList(this.draft().authors)[0] ?? '');
-  protected readonly customColor = computed(() => !COVER_PALETTE.includes(this.draft().color));
+  protected readonly languages = computed(() => {
+    const chosen = this.draft().language;
+    return chosen && !LANGUAGES.includes(chosen) ? [...LANGUAGES, chosen] : LANGUAGES;
+  });
+  protected readonly publicationStartMonth = computed(() => {
+    const year = this.draft().publicationYear.trim();
+    return /^\d{4}$/.test(year) ? `${year}-01` : null;
+  });
 
   protected errorOf(field: DraftField): string | undefined {
     return this.errors()[field];
@@ -88,14 +105,47 @@ export class BookForm {
     this.changeColor((event.target as HTMLInputElement).value);
   }
 
+  protected customColor(): boolean {
+    return !paletteColorOf(this.draft().color);
+  }
+
+  protected changeAuthorship(event: Event): void {
+    const chosen = (event.target as HTMLSelectElement).value;
+    const authorship: Authorship = AUTHORSHIPS.find((candidate) => candidate === chosen) ?? 'NAMED';
+    this.draft.update((draft) => ({ ...draft, authorship }));
+  }
+
+  protected changeBinding(event: Event): void {
+    const chosen = (event.target as HTMLSelectElement).value;
+    const binding = BINDINGS.find((candidate) => candidate === chosen) ?? null;
+    this.draft.update((draft) => ({ ...draft, binding }));
+  }
+
+  protected changeLanguage(event: Event): void {
+    const language = (event.target as HTMLSelectElement).value;
+    this.draft.update((draft) => ({ ...draft, language }));
+  }
+
+  protected changeFilmCover(event: Event): void {
+    const filmCover = (event.target as HTMLInputElement).checked;
+    this.draft.update((draft) => ({ ...draft, filmCover }));
+  }
+
+  protected changePublicationDate(publicationDate: string): void {
+    this.draft.update((draft) => ({
+      ...draft,
+      publicationDate,
+      publicationYear: publicationDate ? publicationDate.slice(0, 4) : draft.publicationYear,
+    }));
+  }
+
   protected changeRating(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.draft.update((draft) => ({ ...draft, rating: value ? Number(value) : null }));
   }
 
-  protected changeFavorite(event: Event): void {
-    const favorite = (event.target as HTMLInputElement).checked;
-    this.draft.update((draft) => ({ ...draft, favorite }));
+  protected toggleFavorite(): void {
+    this.draft.update((draft) => ({ ...draft, favorite: !draft.favorite }));
   }
 
   protected changeCopy(event: Event): void {

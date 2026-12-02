@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DEFAULT_COVER_COLOR } from '../data/book-models';
-
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+import { DEFAULT_COVER_COLOR, isLightColor } from '../data/book-models';
 
 @Component({
   selector: 'app-book-cover',
   template: `
-    <div class="cover" [class.photo]="!!photoUrl()" [style.--c]="safeColor()">
+    <div
+      class="cover"
+      data-testid="book-cover"
+      [class.photo]="!!photoUrl()"
+      [class.light]="lightCover()"
+      [style.--c]="shownColor()"
+    >
       @if (photoUrl(); as url) {
         <img [src]="url" alt="" />
       } @else {
@@ -28,8 +32,8 @@ export class BookCover {
   readonly color = input<string | undefined>(DEFAULT_COVER_COLOR);
   readonly photoUrl = input<string | null>(null);
 
-  protected readonly safeColor = computed(() => {
-    const color = this.color() ?? '';
-    return HEX_COLOR.test(color) ? color : DEFAULT_COVER_COLOR;
-  });
+  protected readonly shownColor = computed(() => this.color() ?? DEFAULT_COVER_COLOR);
+  protected readonly lightCover = computed(
+    () => !this.photoUrl() && isLightColor(this.shownColor()),
+  );
 }

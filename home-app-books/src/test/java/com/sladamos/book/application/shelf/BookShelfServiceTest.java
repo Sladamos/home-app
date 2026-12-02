@@ -2,13 +2,20 @@ package com.sladamos.book.application.shelf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.book.application.query.AuthorsView;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.CopyView;
 import com.sladamos.book.application.query.DetailsView;
+import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
 import com.sladamos.book.application.query.RecordTimes;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.copy.CopyStatus;
+import com.sladamos.book.domain.details.Authorship;
+import com.sladamos.book.domain.details.Binding;
+import com.sladamos.book.domain.details.CoverColor;
+import com.sladamos.book.domain.details.Language;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Instant;
 import java.util.List;
@@ -19,19 +26,29 @@ class BookShelfServiceTest {
 
     private final BookSummary zemsta = book("Zemsta", "Aleksander Fredro", CopyStatus.ON_SHELF, ReadingStatus.FINISHED)
             .rated(3)
+            .colored("#b3262d")
+            .bound(Binding.HARDCOVER)
+            .writtenIn("pl")
             .addedOnDay(1)
             .build();
     private final BookSummary lalka = book("Lalka", "Bolesław Prus", CopyStatus.LENT_TO, ReadingStatus.NOT_READ)
             .rated(5)
             .favorite()
+            .colored("#1d2f6b")
+            .bound(Binding.PAPERBACK)
+            .writtenIn("pl")
             .addedOnDay(2)
             .build();
     private final BookSummary lodz = book("Łódź", "Ewa Ąbacka", CopyStatus.WISHLIST, ReadingStatus.NOT_READ)
+            .colored("#1f1f23")
+            .writtenIn("en")
             .addedOnDay(3)
             .build();
     private final BookSummary diuna = book("Diuna", "Frank Herbert", CopyStatus.BORROWED_FROM, ReadingStatus.READING)
             .rated(4)
             .favorite()
+            .colored("#3a6fd8")
+            .bound(Binding.PAPERBACK)
             .addedOnDay(4)
             .build();
     private final BookSummary emancypantki = book(
@@ -39,7 +56,8 @@ class BookShelfServiceTest {
             .addedOnDay(5)
             .build();
 
-    private final TrashedBook trashed = new TrashedBook(UUID.randomUUID(), "Stara", List.of("Ktoś"), null);
+    private final TrashedBook trashed =
+            new TrashedBook(UUID.randomUUID(), "Stara", new AuthorsView(Authorship.NAMED, List.of("Ktoś")), null);
 
     private final BookShelfService bookShelfService = new BookShelfService(
             new ShelfBookQueries(List.of(zemsta, lalka, lodz, diuna, emancypantki), List.of(trashed)));
@@ -53,13 +71,19 @@ class BookShelfServiceTest {
     }
 
     private List<String> titlesOn(BookShelf shelf, String text, BookShelfSort sort) {
-        BookShelfPageQuery query = new BookShelfPageQuery(shelf, text, sort, 0, 12);
+        BookShelfFilter filter = new BookShelfFilter(shelf, text, null, null, null);
+        return titlesMatching(filter, sort);
+    }
+
+    private List<String> titlesMatching(BookShelfFilter filter, BookShelfSort sort) {
+        BookShelfPageQuery query = new BookShelfPageQuery(filter, sort, 0, 12);
         BookShelfPage page = bookShelfService.page(query);
         return titlesOf(page);
     }
 
     private BookShelfPage pageOfTwo(int page) {
-        BookShelfPageQuery query = new BookShelfPageQuery(BookShelf.ALL, "", BookShelfSort.TITLE, page, 2);
+        BookShelfPageQuery query =
+                new BookShelfPageQuery(new BookShelfFilter(BookShelf.ALL), BookShelfSort.TITLE, page, 2);
         return bookShelfService.page(query);
     }
 
@@ -144,9 +168,51 @@ class BookShelfServiceTest {
     }
 
     @Test
+    void shouldFindColorTogetherWithItsShades() {
+        BookShelfFilter blue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.BLUE, null, null);
+        BookShelfFilter darkBlue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.DARK_BLUE, null, null);
+
+        assertThat(titlesMatching(blue, BookShelfSort.TITLE)).containsExactly("Diuna", "Lalka");
+        assertThat(titlesMatching(darkBlue, BookShelfSort.TITLE)).containsExactly("Lalka");
+    }
+
+    @Test
+    void shouldFilterByBindingAndLanguage() {
+        BookShelfFilter hardcover = new BookShelfFilter(BookShelf.ALL, "", null, Binding.HARDCOVER, null);
+        BookShelfFilter polish = new BookShelfFilter(BookShelf.ALL, "", null, null, new Language("pl"));
+        BookShelfFilter polishPaperback =
+                new BookShelfFilter(BookShelf.ALL, "", null, Binding.PAPERBACK, new Language("pl"));
+
+        assertThat(titlesMatching(hardcover, BookShelfSort.TITLE)).containsExactly("Zemsta");
+        assertThat(titlesMatching(polish, BookShelfSort.TITLE)).containsExactly("Lalka", "Zemsta");
+        assertThat(titlesMatching(polishPaperback, BookShelfSort.TITLE)).containsExactly("Lalka");
+    }
+
+    @Test
+    void shouldSortByColorInPaletteOrder() {
+        assertThat(titlesOn(BookShelf.ALL, "", BookShelfSort.COLORS))
+                .containsExactly("Łódź", "Zemsta", "Emancypantki", "Lalka", "Diuna");
+    }
+
+    @Test
+    void shouldPutBooksWithoutNamedAuthorLastWhenSortingByAuthor() {
+        BookSummary anthology = book("Antologia", "", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .build();
+        BookShelfService anthologyShelfService =
+                new BookShelfService(new ShelfBookQueries(List.of(anthology, zemsta), List.of()));
+        BookShelfPageQuery query =
+                new BookShelfPageQuery(new BookShelfFilter(BookShelf.ALL), BookShelfSort.AUTHOR, 0, 12);
+
+        BookShelfPage page = anthologyShelfService.page(query);
+
+        assertThat(titlesOf(page)).containsExactly("Zemsta", "Antologia");
+    }
+
+    @Test
     void shouldAnswerEmptyShelfWithNoPages() {
         BookShelfService emptyShelfService = new BookShelfService(new ShelfBookQueries(List.of(), List.of()));
-        BookShelfPageQuery query = new BookShelfPageQuery(BookShelf.ALL, null, BookShelfSort.TITLE, 0, 12);
+        BookShelfPageQuery query =
+                new BookShelfPageQuery(new BookShelfFilter(BookShelf.ALL), BookShelfSort.TITLE, 0, 12);
 
         BookShelfPage page = emptyShelfService.page(query);
         BookShelvesView shelves = emptyShelfService.shelves();
@@ -164,6 +230,9 @@ class BookShelfServiceTest {
         private final ReadingStatus reading;
         private Integer rating;
         private boolean favorite;
+        private String color = CoverColor.DEFAULT.value();
+        private Binding binding;
+        private String language;
         private Instant added = Instant.EPOCH;
 
         private SummaryBuilder(String title, String author, CopyStatus copy, ReadingStatus reading) {
@@ -178,6 +247,21 @@ class BookShelfServiceTest {
             return this;
         }
 
+        private SummaryBuilder colored(String hexColor) {
+            this.color = hexColor;
+            return this;
+        }
+
+        private SummaryBuilder bound(Binding bookBinding) {
+            this.binding = bookBinding;
+            return this;
+        }
+
+        private SummaryBuilder writtenIn(String languageCode) {
+            this.language = languageCode;
+            return this;
+        }
+
         private SummaryBuilder favorite() {
             this.favorite = true;
             return this;
@@ -189,12 +273,15 @@ class BookShelfServiceTest {
         }
 
         private BookSummary build() {
-            DetailsView details = new DetailsView(List.of(), null, null, null, null, rating, favorite, "#6d28d9");
+            EditionView edition = new EditionView(null, null, null, null, binding, language, null, false);
+            DetailsView details = new DetailsView(List.of(), null, rating, favorite, color, edition);
+            AuthorsView authors = author.isEmpty()
+                    ? new AuthorsView(Authorship.UNKNOWN, List.of())
+                    : new AuthorsView(Authorship.NAMED, List.of(author));
             CopyView copyView = new CopyView(copy, null, null);
             ReadingView readingView = new ReadingView(reading, null);
             RecordTimes times = new RecordTimes(added, added);
-            return new BookSummary(
-                    UUID.randomUUID(), title, List.of(author), details, copyView, readingView, null, times);
+            return new BookSummary(UUID.randomUUID(), title, authors, details, copyView, readingView, null, times);
         }
     }
 }

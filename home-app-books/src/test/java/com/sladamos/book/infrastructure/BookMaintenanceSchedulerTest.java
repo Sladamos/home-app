@@ -10,6 +10,7 @@ import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
 import com.sladamos.book.infrastructure.backup.BackedUpBookDocumentMapper;
@@ -39,7 +40,8 @@ class BookMaintenanceSchedulerTest {
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
 
     private Book storedExpiredBook() {
-        InitialBookState dune = new InitialBookState(new Title("Diuna"), Set.of(new AuthorName("Frank Herbert")));
+        InitialBookState dune =
+                new InitialBookState(new Title("Diuna"), new Authors(Set.of(new AuthorName("Frank Herbert"))));
         Book expired = new Book(bookRepository.nextId(), dune);
         expired.moveToTrash(clock.instant().minus(Duration.ofDays(8)));
         bookRepository.save(expired);

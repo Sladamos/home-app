@@ -2,10 +2,12 @@ package com.sladamos.book.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.book.application.query.AuthorsView;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.application.query.CopyView;
 import com.sladamos.book.application.query.DetailsView;
+import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
 import com.sladamos.book.application.query.RecordTimes;
 import com.sladamos.book.application.query.TrashView;
@@ -18,7 +20,17 @@ import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Authorship;
+import com.sladamos.book.domain.details.Binding;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
+import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.Language;
+import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
+import com.sladamos.book.domain.details.PublicationDate;
+import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadDate;
@@ -76,7 +88,8 @@ class JpaBookQueriesTest {
         Book book = new Book(
                 jpaBookRepository.nextId(),
                 new InitialBookState(
-                        new Title(title), Set.of(new AuthorName("Terry Pratchett"), new AuthorName("Neil Gaiman"))));
+                        new Title(title),
+                        new Authors(Set.of(new AuthorName("Terry Pratchett"), new AuthorName("Neil Gaiman")))));
         book.changeGenres(Set.of(new Genre("Humor"), new Genre("Fantasy")));
         return book;
     }
@@ -95,6 +108,15 @@ class JpaBookQueriesTest {
         omens.rate(new Rating(5));
         omens.markFavorite();
         omens.changeCover(new CoverId(UUID.randomUUID()));
+        omens.recolorCover(PaletteColor.BLACK.color());
+        omens.changeEdition(new Edition(
+                new Isbn("9788375780635"),
+                new Publisher("Prószyński"),
+                new PublicationDate(LocalDate.parse("2012-05-09")),
+                Binding.HARDCOVER,
+                new Language("pl"),
+                new PageCount(400),
+                true));
         omens.lendTo(new Person("Jan"), november25);
         Book trashed = stored("Kolor magii");
         trashed.moveToTrash(NOVEMBER_30.instant());
@@ -106,8 +128,22 @@ class JpaBookQueriesTest {
                 .containsExactly(new BookSummary(
                         omens.id().value(),
                         "Dobry omen",
-                        List.of("Neil Gaiman", "Terry Pratchett"),
-                        new DetailsView(List.of("Fantasy", "Humor"), null, null, null, null, 5, true, "#6d28d9"),
+                        new AuthorsView(Authorship.NAMED, List.of("Neil Gaiman", "Terry Pratchett")),
+                        new DetailsView(
+                                List.of("Fantasy", "Humor"),
+                                null,
+                                5,
+                                true,
+                                "#1f1f23",
+                                new EditionView(
+                                        "9788375780635",
+                                        "Prószyński",
+                                        2012,
+                                        LocalDate.parse("2012-05-09"),
+                                        Binding.HARDCOVER,
+                                        "pl",
+                                        400,
+                                        true)),
                         new CopyView(CopyStatus.LENT_TO, "Jan", november25.value()),
                         new ReadingView(ReadingStatus.NOT_READ, null),
                         omens.cover().orElseThrow().value(),
@@ -125,7 +161,7 @@ class JpaBookQueriesTest {
         BookView view = jpaBookQueries.book(omens.id()).orElseThrow();
 
         assertThat(view.title()).isEqualTo("Dobry omen");
-        assertThat(view.authors()).containsExactly("Neil Gaiman", "Terry Pratchett");
+        assertThat(view.authors().names()).containsExactly("Neil Gaiman", "Terry Pratchett");
         assertThat(view.reading()).isEqualTo(new ReadingView(ReadingStatus.FINISHED, LocalDate.parse("2026-11-10")));
         assertThat(view.copy()).isEqualTo(new CopyView(CopyStatus.ON_SHELF, null, null));
         assertThat(view.trash()).isEqualTo(new TrashView(NOVEMBER_30.instant(), Instant.parse("2026-12-07T12:00:00Z")));
@@ -144,7 +180,7 @@ class JpaBookQueriesTest {
                 .containsExactly(new TrashedBook(
                         trashed.id().value(),
                         "Kolor magii",
-                        List.of("Neil Gaiman", "Terry Pratchett"),
+                        new AuthorsView(Authorship.NAMED, List.of("Neil Gaiman", "Terry Pratchett")),
                         new TrashView(Instant.parse("2026-11-28T09:00:00Z"), Instant.parse("2026-12-05T09:00:00Z"))));
     }
 }

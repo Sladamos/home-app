@@ -9,12 +9,17 @@ import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
-import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
+import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
@@ -77,16 +82,21 @@ class JpaBookRepositoryPostgresTest {
         BookSnapshot snapshot = new BookSnapshot(
                 jpaBookRepository.nextId(),
                 new Title("Diuna"),
-                Set.of(new AuthorName("Frank Herbert")),
+                new Authors(Set.of(new AuthorName("Frank Herbert"))),
                 new BookDetails(
                         Set.of(new Genre("Science Fiction")),
-                        new Isbn("9780441172719"),
                         new Description("Pustynna planeta"),
-                        new Publisher("Rebis"),
-                        new PageCount(600),
                         new Rating(5),
                         true,
-                        new CoverColor("#1f5f4a")),
+                        PaletteColor.DARK_GREEN.color(),
+                        new Edition(
+                                new Isbn("9780441172719"),
+                                new Publisher("Rebis"),
+                                new PublicationDate(LocalDate.parse("2007-03-14")),
+                                Binding.PAPERBACK,
+                                new Language("pl"),
+                                new PageCount(600),
+                                true)),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),

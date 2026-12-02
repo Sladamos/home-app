@@ -6,27 +6,35 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class CoverColorTest {
 
     @Test
-    void shouldKeepHexColorInLowerCaseWithoutSurroundingSpaces() {
-        assertThat(new CoverColor(" #1F5F4A ").value()).isEqualTo("#1f5f4a");
-    }
-
-    @Test
-    void shouldUsePurpleAsDefault() {
-        assertThat(CoverColor.DEFAULT.value()).isEqualTo("#6d28d9");
+    void shouldKeepHexColorInLowerCase() {
+        assertThat(new CoverColor(" #1D2F6B ").value()).isEqualTo("#1d2f6b");
     }
 
     @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"6d28d9", "#6d28d", "#6d28d9f", "#gggggg", "red", "#6d 28d9"})
-    void shouldRejectAnythingButSixDigitHexColor(String value) {
+    @ValueSource(strings = {"", "zielony", "#12345", "#1234567", "1d2f6b"})
+    void shouldRejectWhatIsNotHexColor(String value) {
         assertThatThrownBy(() -> new CoverColor(value))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.coverColor");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "#2f73c9, BLUE",
+        "#3a6fd8, BLUE",
+        "#e0dccf, WHITE",
+        "#0d0d0d, BLACK",
+        "#7e2a5a, FUCHSIA",
+        "#c8102e, RED",
+        "#a3d96b, LIGHT_GREEN"
+    })
+    void shouldFindNearestPaletteShade(String hex, PaletteColor shade) {
+        assertThat(new CoverColor(hex).shade()).isEqualTo(shade);
     }
 }
