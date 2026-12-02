@@ -54,7 +54,8 @@
       "shelves": "Shelves",
       "reading": "Reading",
       "tidy": "Tidying up",
-      "trash": "Trash"
+      "trash": "Trash",
+      "genres": "Genres"
     },
     "backup": {
       "download": "Download backup",
@@ -485,7 +486,40 @@
     "genres": {
       "newGenre": "“{{typed}}” is a new genre.",
       "useKnown": "Did you mean “{{genre}}”?",
-      "tabKey": "Tab"
+      "tabKey": "Tab",
+      "page": {
+        "hint": "Renaming fixes the genre in every book and series at once. Merge typos into the right genre.",
+        "books": {
+          "one": "{{count}} book",
+          "few": "{{count}} books",
+          "many": "{{count}} books",
+          "other": "{{count}} books"
+        },
+        "rename": "Rename",
+        "newName": "New name of the “{{genre}}” genre",
+        "save": "Save name",
+        "nameTaken": "The genre “{{genre}}” already exists.",
+        "similar": "Similar to “{{genre}}”.",
+        "mergeInto": "Merge into “{{genre}}”",
+        "mergeLabel": "Merge “{{genre}}” into another genre",
+        "mergeChoose": "Merge into…",
+        "merge": {
+          "title": "Merge genres?",
+          "text": {
+            "one": "{{count}} book with “{{from}}” gets “{{into}}” and “{{from}}” disappears.",
+            "few": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears.",
+            "many": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears.",
+            "other": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears."
+          },
+          "ok": "Merge"
+        },
+        "renamed": "Renamed “{{from}}” to “{{to}}” in every book.",
+        "merged": "Merged “{{from}}” into “{{into}}”.",
+        "empty": {
+          "title": "No genres yet.",
+          "text": "Genres show up here once you give them to a book."
+        }
+      }
     }
   },
   "book": {
@@ -556,13 +590,20 @@
       "sort": "Unknown sorting.",
       "title": "Enter a title.",
       "trashedAt": "Invalid trash date.",
-      "volume": "The volume number must be between 1 and the number of volumes (at most 99)."
+      "volume": "The volume number must be between 1 and the number of volumes (at most 99).",
+      "genre": "Enter the genre name.",
+      "genreId": "Invalid genre id."
     },
     "series": {
       "notFound": "There is no such series.",
       "nameTaken": "A series with this name already exists.",
       "unknown": "The chosen series no longer exists.",
       "order": "The order of parts does not match the series. Refresh and try again."
+    },
+    "genre": {
+      "notFound": "This genre is gone. Refresh the list.",
+      "nameTaken": "A genre with this name already exists. Merge them instead of renaming.",
+      "mergeIntoItself": "A genre cannot be merged into itself."
     }
   }
 }

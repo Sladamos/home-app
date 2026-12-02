@@ -51,7 +51,7 @@ class GenreTest {
     void shouldRejectBlankName(String value) {
         assertThatThrownBy(() -> new Genre(value))
                 .isInstanceOf(InvalidValueException.class)
-                .hasMessage("genre.validation.name");
+                .hasMessage("book.validation.genre");
     }
 
     @Test

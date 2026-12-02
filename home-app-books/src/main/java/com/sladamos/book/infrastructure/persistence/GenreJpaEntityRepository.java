@@ -2,6 +2,7 @@ package com.sladamos.book.infrastructure.persistence;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -10,10 +11,13 @@ public interface GenreJpaEntityRepository extends JpaRepository<GenreJpaEntity, 
 
     List<GenreJpaEntity> findAllByNameKeyIn(Collection<String> nameKeys);
 
-    @Query("SELECT g.name AS name, COUNT(b.id) AS books FROM BookJpaEntity b JOIN b.genres g"
-            + " WHERE b.trashedAt IS NULL GROUP BY g.id, g.name")
-    List<GenreUsage> findShelvedBookUsage();
+    Optional<GenreJpaEntity> findByNameKey(String nameKey);
 
-    @Query("SELECT DISTINCT g.name FROM SeriesJpaEntity s JOIN s.genres g")
-    List<String> findSeriesGenreNames();
+    @Query("SELECT g.id AS id, g.name AS name,"
+            + " SUM(CASE WHEN b.trashedAt IS NULL THEN 1 ELSE 0 END) AS books"
+            + " FROM BookJpaEntity b JOIN b.genres g GROUP BY g.id, g.name")
+    List<GenreUsage> findBookUsage();
+
+    @Query("SELECT DISTINCT g FROM SeriesJpaEntity s JOIN s.genres g")
+    List<GenreJpaEntity> findSeriesGenres();
 }

@@ -28,6 +28,15 @@ public class GenreJpaEntity {
         this.nameKey = name.key();
     }
 
+    public UUID getId() {
+        return id;
+    }
+
+    public void rename(Genre name) {
+        this.name = name.value();
+        this.nameKey = name.key();
+    }
+
     public String getName() {
         return name;
     }

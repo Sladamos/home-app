@@ -1,3 +1,5 @@
 package com.sladamos.book.application.genre;
 
-public record GenreView(String name, int books) {}
+import java.util.UUID;
+
+public record GenreView(UUID id, String name, int books) {}

@@ -64,7 +64,9 @@ export class BooksLayout implements OnInit {
   protected readonly starting = computed(
     () => !this.shelfService.overview() && !this.shelfService.problem(),
   );
-  protected readonly onShelfPage = computed(() => !this.url().startsWith('/books/trash'));
+  protected readonly onTrashPage = computed(() => this.url().startsWith('/books/trash'));
+  protected readonly onGenresPage = computed(() => this.url().startsWith('/books/genres'));
+  protected readonly onShelfPage = computed(() => !this.onTrashPage() && !this.onGenresPage());
 
   ngOnInit(): void {
     this.shelfService.refresh();
@@ -77,6 +79,10 @@ export class BooksLayout implements OnInit {
 
   protected openTrash(): void {
     void this.router.navigateByUrl('/books/trash');
+  }
+
+  protected openGenres(): void {
+    void this.router.navigateByUrl('/books/genres');
   }
 
   protected restoreBackup(event: Event): void {

@@ -54,7 +54,8 @@
       "shelves": "Półki",
       "reading": "Czytanie",
       "tidy": "Porządki",
-      "trash": "Kosz"
+      "trash": "Kosz",
+      "genres": "Gatunki"
     },
     "backup": {
       "download": "Pobierz kopię",
@@ -485,7 +486,40 @@
     "genres": {
       "newGenre": "„{{typed}}” to nowy gatunek.",
       "useKnown": "Chodziło o „{{genre}}”?",
-      "tabKey": "Tab"
+      "tabKey": "Tab",
+      "page": {
+        "hint": "Zmiana nazwy poprawia gatunek we wszystkich książkach i seriach naraz. Literówki scal z właściwym gatunkiem.",
+        "books": {
+          "one": "{{count}} książka",
+          "few": "{{count}} książki",
+          "many": "{{count}} książek",
+          "other": "{{count}} książki"
+        },
+        "rename": "Zmień nazwę",
+        "newName": "Nowa nazwa gatunku „{{genre}}”",
+        "save": "Zapisz nazwę",
+        "nameTaken": "Gatunek „{{genre}}” już jest.",
+        "similar": "Podobny do „{{genre}}”.",
+        "mergeInto": "Scal z „{{genre}}”",
+        "mergeLabel": "Scal „{{genre}}” z innym gatunkiem",
+        "mergeChoose": "Scal z…",
+        "merge": {
+          "title": "Scalić gatunki?",
+          "text": {
+            "one": "{{count}} książka z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie.",
+            "few": "{{count}} książki z „{{from}}” dostaną „{{into}}”, a „{{from}}” zniknie.",
+            "many": "{{count}} książek z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie.",
+            "other": "{{count}} książki z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie."
+          },
+          "ok": "Scal"
+        },
+        "renamed": "Zmieniono „{{from}}” na „{{to}}” we wszystkich książkach.",
+        "merged": "Scalono „{{from}}” z „{{into}}”.",
+        "empty": {
+          "title": "Nie ma jeszcze gatunków.",
+          "text": "Gatunki pojawią się tutaj, gdy wpiszesz je przy książce."
+        }
+      }
     }
   },
   "book": {
@@ -556,13 +590,20 @@
       "sort": "Nieznane sortowanie.",
       "title": "Podaj tytuł.",
       "trashedAt": "Nieprawidłowa data przeniesienia do kosza.",
-      "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99)."
+      "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99).",
+      "genre": "Podaj nazwę gatunku.",
+      "genreId": "Nieprawidłowy identyfikator gatunku."
     },
     "series": {
       "notFound": "Nie ma takiej serii.",
       "nameTaken": "Seria o tej nazwie już istnieje.",
       "unknown": "Wybrana seria już nie istnieje.",
       "order": "Kolejność części nie zgadza się z serią. Odśwież i spróbuj jeszcze raz."
+    },
+    "genre": {
+      "notFound": "Tego gatunku już nie ma. Odśwież listę.",
+      "nameTaken": "Gatunek o tej nazwie już jest. Scal je zamiast zmieniać nazwę.",
+      "mergeIntoItself": "Nie da się scalić gatunku z nim samym."
     }
   }
 }

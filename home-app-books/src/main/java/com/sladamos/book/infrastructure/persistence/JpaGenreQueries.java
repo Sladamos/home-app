@@ -4,10 +4,11 @@ import com.sladamos.book.application.genre.GenreQueries;
 import com.sladamos.book.application.genre.GenreView;
 import java.text.Collator;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,15 +26,18 @@ public class JpaGenreQueries implements GenreQueries {
 
     @Override
     public List<GenreView> all() {
-        Map<String, Integer> booksByGenre = new HashMap<>();
-        List<String> seriesGenres = genreJpaEntityRepository.findSeriesGenreNames();
-        seriesGenres.forEach(name -> booksByGenre.put(name, 0));
-        List<GenreUsage> bookUsage = genreJpaEntityRepository.findShelvedBookUsage();
-        bookUsage.forEach(usage -> booksByGenre.put(usage.getName(), Math.toIntExact(usage.getBooks())));
+        Map<UUID, GenreView> genresById = new LinkedHashMap<>();
+        List<GenreJpaEntity> seriesGenres = genreJpaEntityRepository.findSeriesGenres();
+        seriesGenres.forEach(genre -> genresById.put(genre.getId(), new GenreView(genre.getId(), genre.getName(), 0)));
+        List<GenreUsage> bookUsage = genreJpaEntityRepository.findBookUsage();
+        bookUsage.forEach(usage -> genresById.put(usage.getId(), viewOf(usage)));
         Collator collator = Collator.getInstance(POLISH);
-        return booksByGenre.entrySet().stream()
-                .map(entry -> new GenreView(entry.getKey(), entry.getValue()))
+        return genresById.values().stream()
                 .sorted(Comparator.comparing(GenreView::name, collator))
                 .toList();
+    }
+
+    private GenreView viewOf(GenreUsage usage) {
+        return new GenreView(usage.getId(), usage.getName(), Math.toIntExact(usage.getBooks()));
     }
 }

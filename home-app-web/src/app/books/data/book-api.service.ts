@@ -61,6 +61,14 @@ export class BookApiService {
     return this.http.get<GenreView[]>(GENRES);
   }
 
+  renameGenre(id: string, name: string): Observable<void> {
+    return this.http.patch<void>(`${GENRES}/${id}`, { name });
+  }
+
+  mergeGenre(id: string, into: string): Observable<void> {
+    return this.http.put<void>(`${GENRES}/${id}/merged-into/${into}`, null);
+  }
+
   allSeries(): Observable<SeriesView[]> {
     return this.http.get<SeriesView[]>(SERIES);
   }

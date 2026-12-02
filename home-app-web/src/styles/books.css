@@ -1405,10 +1405,10 @@
 }
 
 /* trash */
-.trash-back {
+.page-back {
   margin: 0 0 10px -12px;
 }
-.trash-top {
+.page-top {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -1416,7 +1416,7 @@
   justify-content: space-between;
   margin-bottom: 18px;
 }
-.trash-top h2 {
+.page-top h2 {
   margin: 0;
   font-family: var(--display);
   font-weight: 800;
@@ -2231,4 +2231,79 @@ a.chip {
   border-radius: 4px;
   font: 600 0.72rem/1.5 var(--font);
   color: var(--muted);
+}
+
+.genre-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.genre-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.genre-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.genre-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.genre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.genre-actions select {
+  width: 210px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+.genre-rename {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+@media (max-width: 640px) {
+  .genre-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    width: 100%;
+  }
+  .genre-actions select {
+    width: 100%;
+  }
+}
+.genre-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.genre-note .link-btn {
+  display: inline;
+  padding: 0;
+  font: inherit;
 }

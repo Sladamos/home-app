@@ -27,6 +27,9 @@ public interface BookJpaEntityRepository extends JpaRepository<BookJpaEntity, UU
     @Query("SELECT b.series.id FROM BookJpaEntity b WHERE b.series IS NOT NULL AND b.trashedAt IS NULL")
     List<UUID> findAllSeriesIdsOfShelvedBooks();
 
+    @EntityGraph(attributePaths = {"genres"})
+    List<BookJpaEntity> findAllByGenresId(UUID genreId);
+
     @Query("SELECT b.title FROM BookJpaEntity b")
     List<String> findAllTitles();
 }

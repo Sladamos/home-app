@@ -6,7 +6,7 @@ public record Genre(String value) {
 
     public Genre {
         if (value == null || new GenreKey(value).isEmpty()) {
-            throw new InvalidValueException("genre.validation.name");
+            throw new InvalidValueException("book.validation.genre");
         }
         value = value.strip();
     }
