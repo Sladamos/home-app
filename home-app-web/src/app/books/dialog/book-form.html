@@ -118,43 +118,45 @@
         (input)="changeText('publisher', $event)"
       />
     </div>
-    <div class="f" [class.err]="errorOf('isbn')">
-      <label for="book-isbn">{{ t('books.field.isbn') }}</label>
-      <input
-        id="book-isbn"
-        inputmode="numeric"
-        data-testid="field-isbn"
-        [attr.placeholder]="t('books.form.isbnPlaceholder')"
-        [value]="draft().isbn"
-        (input)="changeText('isbn', $event)"
-      />
-      @if (errorOf('isbn'); as error) {
-        <span class="msg">{{ t(error) }}</span>
-      }
-    </div>
-    <div class="f" [class.err]="errorOf('pages')">
-      <label for="book-pages">{{ t('books.form.pages') }}</label>
-      <input
-        id="book-pages"
-        inputmode="numeric"
-        data-testid="field-pages"
-        [value]="draft().pages"
-        (input)="changeText('pages', $event)"
-      />
-      @if (errorOf('pages'); as error) {
-        <span class="msg">{{ t(error) }}</span>
-      }
-    </div>
-    <div class="f">
-      <label for="book-rating">{{ t('books.field.rating') }}</label>
-      <select id="book-rating" data-testid="field-rating" (change)="changeRating($event)">
-        <option value="" [selected]="!draft().rating">{{ t('books.rating.none') }}</option>
-        @for (rating of ratings; track rating) {
-          <option [value]="rating" [selected]="draft().rating === rating">
-            {{ t('books.rating.of', { rating }) }}
-          </option>
+    <div class="full trio">
+      <div class="f" [class.err]="errorOf('isbn')">
+        <label for="book-isbn">{{ t('books.field.isbn') }}</label>
+        <input
+          id="book-isbn"
+          inputmode="numeric"
+          data-testid="field-isbn"
+          [attr.placeholder]="t('books.form.isbnPlaceholder')"
+          [value]="draft().isbn"
+          (input)="changeText('isbn', $event)"
+        />
+        @if (errorOf('isbn'); as error) {
+          <span class="msg">{{ t(error) }}</span>
         }
-      </select>
+      </div>
+      <div class="f" [class.err]="errorOf('pages')">
+        <label for="book-pages">{{ t('books.form.pages') }}</label>
+        <input
+          id="book-pages"
+          inputmode="numeric"
+          data-testid="field-pages"
+          [value]="draft().pages"
+          (input)="changeText('pages', $event)"
+        />
+        @if (errorOf('pages'); as error) {
+          <span class="msg">{{ t(error) }}</span>
+        }
+      </div>
+      <div class="f">
+        <label for="book-rating">{{ t('books.field.rating') }}</label>
+        <select id="book-rating" data-testid="field-rating" (change)="changeRating($event)">
+          <option value="" [selected]="!draft().rating">{{ t('books.rating.none') }}</option>
+          @for (rating of ratings; track rating) {
+            <option [value]="rating" [selected]="draft().rating === rating">
+              {{ t('books.rating.of', { rating }) }}
+            </option>
+          }
+        </select>
+      </div>
     </div>
     @if (mode() === 'edit') {
       <div class="f check-field">
@@ -164,46 +166,50 @@
         </label>
       </div>
     } @else {
-      <div class="f">
-        <label for="book-copy">{{ t('books.form.copy') }}</label>
-        <select id="book-copy" data-testid="field-copy" (change)="changeCopy($event)">
-          @for (status of newCopyStatuses; track status) {
-            <option [value]="status" [selected]="draft().copy.status === status">
-              {{ t('books.copy.option.' + status) }}
-            </option>
-          }
-        </select>
+      <div class="full trio">
+        <div class="f">
+          <label for="book-copy">{{ t('books.form.copy') }}</label>
+          <select id="book-copy" data-testid="field-copy" (change)="changeCopy($event)">
+            @for (status of newCopyStatuses; track status) {
+              <option [value]="status" [selected]="draft().copy.status === status">
+                {{ t('books.copy.option.' + status) }}
+              </option>
+            }
+          </select>
+        </div>
+        @if (copyWithPerson()) {
+          <div class="f" [class.err]="errorOf('copyPerson')">
+            <label for="book-copy-person">{{
+              t('books.copy.person.' + draft().copy.status)
+            }}</label>
+            <input
+              id="book-copy-person"
+              autocomplete="off"
+              data-testid="field-copy-person"
+              [value]="draft().copy.person"
+              [attr.placeholder]="t('books.copy.personPlaceholder')"
+              (input)="changeCopyPerson($event)"
+            />
+            @if (errorOf('copyPerson'); as error) {
+              <span class="msg">{{ t(error) }}</span>
+            }
+          </div>
+          <div class="f" [class.err]="errorOf('copySince')">
+            <span class="f-label" id="book-copy-since-label">
+              {{ t('books.copy.since.' + draft().copy.status) }}
+            </span>
+            <app-date-field
+              labelledBy="book-copy-since-label"
+              testId="field-copy-since"
+              [value]="draft().copy.since"
+              (valueChange)="changeCopySince($event)"
+            />
+            @if (errorOf('copySince'); as error) {
+              <span class="msg">{{ t(error) }}</span>
+            }
+          </div>
+        }
       </div>
-      @if (copyWithPerson()) {
-        <div class="f" [class.err]="errorOf('copyPerson')">
-          <label for="book-copy-person">{{ t('books.copy.person.' + draft().copy.status) }}</label>
-          <input
-            id="book-copy-person"
-            autocomplete="off"
-            data-testid="field-copy-person"
-            [value]="draft().copy.person"
-            [attr.placeholder]="t('books.copy.personPlaceholder')"
-            (input)="changeCopyPerson($event)"
-          />
-          @if (errorOf('copyPerson'); as error) {
-            <span class="msg">{{ t(error) }}</span>
-          }
-        </div>
-        <div class="f" [class.err]="errorOf('copySince')">
-          <span class="f-label" id="book-copy-since-label">
-            {{ t('books.copy.since.' + draft().copy.status) }}
-          </span>
-          <app-date-field
-            labelledBy="book-copy-since-label"
-            testId="field-copy-since"
-            [value]="draft().copy.since"
-            (valueChange)="changeCopySince($event)"
-          />
-          @if (errorOf('copySince'); as error) {
-            <span class="msg">{{ t(error) }}</span>
-          }
-        </div>
-      }
     }
     <div class="f full" [class.err]="errorOf('description')">
       <label for="book-description">{{ t('books.form.description') }}</label>

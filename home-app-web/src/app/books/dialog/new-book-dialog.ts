@@ -14,7 +14,7 @@ import { BookForm, COVER_PALETTE } from './book-form';
   selector: 'app-new-book-dialog',
   imports: [A11yModule, BookForm],
   template: `
-    <div class="scrim from-top">
+    <div class="scrim">
       <div
         class="dialog narrow"
         role="dialog"

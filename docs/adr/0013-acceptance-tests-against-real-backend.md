@@ -34,7 +34,7 @@ We use option 1.
   adding, validation, saving the book window, lending and correcting the
   borrower, reading dates, leaving with unsaved changes, editing, duplicating,
   trash with undo and emptying, paging, filtering, sorting, language, theme
-  and backup round trip.
+  and backup round trip. They check behaviour only (ADR-0014).
 - Each test creates its own books with unique titles through the API and
   searches for them, so tests do not depend on each other or on order.
 - CI runs them in a separate required job `e2e` on Chromium; a failure uploads
