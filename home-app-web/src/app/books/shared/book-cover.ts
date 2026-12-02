@@ -15,6 +15,7 @@ import {
       [class.photo]="!!photoUrl()"
       [class.light]="lightCover()"
       [class.pearl]="mainColor() === 'MULTICOLOR'"
+      [class.ribboned]="showRibbon()"
       [style.--c]="mainHex()"
       [attr.data-colors]="shownColors().join(' ')"
     >
@@ -26,7 +27,7 @@ import {
       }
       @if (showRibbon()) {
         <span class="ribbon" aria-hidden="true">
-          @for (color of shownColors(); track color) {
+          @for (color of ribbonColors(); track color) {
             <i [class.pearl]="color === 'MULTICOLOR'" [style.--c]="hexOf(color)"></i>
           }
         </span>
@@ -55,9 +56,10 @@ export class BookCover {
   protected readonly lightCover = computed(
     () => !this.photoUrl() && LIGHT_COVER_COLORS.includes(this.mainColor()),
   );
-  protected readonly showRibbon = computed(
-    () => !!this.photoUrl() || this.shownColors().length > 1,
+  protected readonly ribbonColors = computed(() =>
+    this.photoUrl() ? this.shownColors() : this.shownColors().slice(1),
   );
+  protected readonly showRibbon = computed(() => this.ribbonColors().length > 0);
 
   protected hexOf(color: CoverColor): string {
     return COVER_COLOR_HEX[color] ?? COVER_COLOR_HEX.PURPLE;

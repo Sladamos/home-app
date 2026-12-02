@@ -153,9 +153,8 @@ export class BookForm {
     this.draft.update((draft) => ({ ...draft, rating: value ? Number(value) : null }));
   }
 
-  protected changeFavorite(event: Event): void {
-    const favorite = (event.target as HTMLInputElement).checked;
-    this.draft.update((draft) => ({ ...draft, favorite }));
+  protected toggleFavorite(): void {
+    this.draft.update((draft) => ({ ...draft, favorite: !draft.favorite }));
   }
 
   protected changeCopy(event: Event): void {

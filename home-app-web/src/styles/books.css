@@ -266,6 +266,9 @@
   text-shadow: 0 1px 2px #0005;
   overflow-wrap: anywhere;
 }
+.cover.ribboned .ct {
+  padding-right: calc(9% + 18px);
+}
 .cover .ca {
   position: relative;
   font: 600 0.72rem/1.25 var(--font);
@@ -1815,8 +1818,28 @@
 .f > .f-label {
   font-size: 0.88rem;
 }
-.check-field {
-  align-content: end;
+.rating-field {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.rating-field select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.favorite-toggle {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--muted);
+}
+.favorite-toggle[aria-pressed='true'] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--line));
 }
 .side-tools {
   display: grid;

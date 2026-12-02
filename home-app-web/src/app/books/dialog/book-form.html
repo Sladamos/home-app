@@ -184,14 +184,29 @@
       </div>
       <div class="f">
         <label for="book-rating">{{ t('books.field.rating') }}</label>
-        <select id="book-rating" data-testid="field-rating" (change)="changeRating($event)">
-          <option value="" [selected]="!draft().rating">{{ t('books.rating.none') }}</option>
-          @for (rating of ratings; track rating) {
-            <option [value]="rating" [selected]="draft().rating === rating">
-              {{ t('books.rating.of', { rating }) }}
-            </option>
+        <div class="rating-field">
+          <select id="book-rating" data-testid="field-rating" (change)="changeRating($event)">
+            <option value="" [selected]="!draft().rating">{{ t('books.rating.none') }}</option>
+            @for (rating of ratings; track rating) {
+              <option [value]="rating" [selected]="draft().rating === rating">
+                {{ t('books.rating.of', { rating }) }}
+              </option>
+            }
+          </select>
+          @if (mode() === 'edit') {
+            <button
+              type="button"
+              class="favorite-toggle"
+              data-testid="field-favorite"
+              [attr.aria-pressed]="draft().favorite"
+              [attr.aria-label]="t('books.details.favorite')"
+              [attr.title]="t('books.details.favorite')"
+              (click)="toggleFavorite()"
+            >
+              <app-icon [name]="draft().favorite ? 'heartFull' : 'heart'" />
+            </button>
           }
-        </select>
+        </div>
       </div>
     </div>
     <div class="full quad">
@@ -244,14 +259,7 @@
         </select>
       </div>
     </div>
-    @if (mode() === 'edit') {
-      <div class="f check-field">
-        <label class="check">
-          <input type="checkbox" [checked]="draft().favorite" (change)="changeFavorite($event)" />
-          {{ t('books.details.favorite') }}
-        </label>
-      </div>
-    } @else {
+    @if (mode() === 'new') {
       <div class="full trio">
         <div class="f">
           <label for="book-copy">{{ t('books.form.copy') }}</label>
