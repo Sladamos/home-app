@@ -15,12 +15,12 @@ import {
   AUTHORSHIPS,
   Authorship,
   BINDINGS,
-  COVER_COLORS,
   CopyStatus,
-  CoverColor,
   LANGUAGES,
-  LIGHT_COVER_COLORS,
-  COVER_COLOR_HEX,
+  PALETTE_COLORS,
+  PALETTE_HEX,
+  isLightColor,
+  paletteColorOf,
 } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
 import { hasPerson } from '../shared/book-labels';
@@ -70,9 +70,9 @@ export class BookForm {
   private readonly clockService = inject(ClockService);
   protected readonly localFormatService = inject(LocalFormatService);
 
-  protected readonly coverColors = COVER_COLORS;
-  protected readonly colorHex = COVER_COLOR_HEX;
-  protected readonly lightColors = LIGHT_COVER_COLORS;
+  protected readonly paletteColors = PALETTE_COLORS;
+  protected readonly paletteHex = PALETTE_HEX;
+  protected readonly isLightColor = isLightColor;
   protected readonly authorships = AUTHORSHIPS;
   protected readonly bindings = BINDINGS;
   protected readonly newCopyStatuses = NEW_COPY_STATUSES;
@@ -97,8 +97,16 @@ export class BookForm {
     this.draft.update((draft) => ({ ...draft, [field]: value }));
   }
 
-  protected changeColor(color: CoverColor): void {
+  protected changeColor(color: string): void {
     this.draft.update((draft) => ({ ...draft, color }));
+  }
+
+  protected changeColorFrom(event: Event): void {
+    this.changeColor((event.target as HTMLInputElement).value);
+  }
+
+  protected customColor(): boolean {
+    return !paletteColorOf(this.draft().color);
   }
 
   protected changeAuthorship(event: Event): void {

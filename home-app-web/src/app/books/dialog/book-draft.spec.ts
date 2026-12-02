@@ -23,7 +23,7 @@ const lalka: BookView = {
     genres: ['Powieść', 'Klasyka'],
     rating: 4,
     favorite: true,
-    coverColor: 'RED',
+    coverColor: '#b3262d',
     description: 'Warszawa',
     edition: {
       isbn: '9788373271890',
@@ -67,18 +67,18 @@ describe('book draft', () => {
       language: 'pl',
       filmCover: false,
       description: 'Warszawa',
-      color: 'RED',
+      color: '#b3262d',
       photo: { kind: 'saved', coverId: 'c1', url: '/covers/c1' },
     });
   });
 
   it('starts a new book on the shelf in the given colour', () => {
-    const draft = emptyDraft('DARK_GREEN');
+    const draft = emptyDraft('#1c4d2e');
 
     expect(draft.copy.status).toBe('ON_SHELF');
     expect(draft.reading.status).toBe('NOT_READ');
     expect(draft.authorship).toBe('NAMED');
-    expect(draft.color).toBe('DARK_GREEN');
+    expect(draft.color).toBe('#1c4d2e');
     expect(draft.photo).toEqual({ kind: 'none' });
   });
 
@@ -95,7 +95,7 @@ describe('book draft', () => {
     expect(draft.authors).toBe('');
     expect(draft.publicationYear).toBe('1974');
     expect(draft.publicationDate).toBe('');
-    expect(draft.color).toBe('PURPLE');
+    expect(draft.color).toBe('#6d28d9');
   });
 
   it('splits comma separated lists and drops blanks', () => {
@@ -206,7 +206,7 @@ describe('book draft', () => {
         description: 'Warszawa',
         rating: undefined,
         favorite: true,
-        coverColor: 'RED',
+        coverColor: '#b3262d',
         edition: {
           isbn: '9788373271890',
           publisher: undefined,
@@ -248,7 +248,7 @@ describe('book draft', () => {
 
   it('builds a PUT for a new book that is not read yet', () => {
     const draft = {
-      ...emptyDraft('DARK_GREEN'),
+      ...emptyDraft('#1c4d2e'),
       title: ' Dune ',
       authors: 'Frank Herbert',
       pages: '412',
@@ -260,13 +260,13 @@ describe('book draft', () => {
     expect(request.authors).toEqual(['Frank Herbert']);
     expect(request.authorship).toBe('NAMED');
     expect(request.details?.edition?.pageCount).toBe(412);
-    expect(request.details?.coverColor).toBe('DARK_GREEN');
+    expect(request.details?.coverColor).toBe('#1c4d2e');
     expect(request.copy).toEqual({ status: 'WISHLIST' });
     expect(request.reading).toEqual({ status: 'NOT_READ' });
   });
 
   it('sends who has a new book that was lent or borrowed', () => {
-    const draft = { ...emptyDraft('DARK_GREEN'), title: 'Lalka', authors: 'Bolesław Prus' };
+    const draft = { ...emptyDraft('#1c4d2e'), title: 'Lalka', authors: 'Bolesław Prus' };
 
     const request = putRequestOf({
       ...draft,
@@ -277,7 +277,7 @@ describe('book draft', () => {
   });
 
   it('asks a new lent book for the person and the date', () => {
-    const draft = { ...emptyDraft('DARK_GREEN'), title: 'Lalka', authors: 'Bolesław Prus' };
+    const draft = { ...emptyDraft('#1c4d2e'), title: 'Lalka', authors: 'Bolesław Prus' };
 
     expect(newBookErrors({ ...draft, copy: { status: 'LENT_TO', person: '', since: '' } })).toEqual(
       { copyPerson: 'books.copy.problem.person' },

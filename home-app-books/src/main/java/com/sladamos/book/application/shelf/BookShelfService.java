@@ -7,6 +7,7 @@ import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Language;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.text.Collator;
 import java.time.Instant;
@@ -95,11 +96,11 @@ public class BookShelfService {
         return inTitle || inAuthors;
     }
 
-    private boolean hasColor(BookSummary book, CoverColor color) {
+    private boolean hasColor(BookSummary book, PaletteColor color) {
         if (color == null) {
             return true;
         }
-        return book.details().coverColor().belongsTo(color);
+        return shadeOf(book).belongsTo(color);
     }
 
     private boolean hasBinding(BookSummary book, Binding binding) {
@@ -124,7 +125,7 @@ public class BookShelfService {
                 Comparator.comparing(this::ratingOf, Comparator.reverseOrder()).thenComparing(stable);
             case RECENTLY_ADDED ->
                 Comparator.comparing(this::addedAt, Comparator.reverseOrder()).thenComparing(stable);
-            case COLORS -> Comparator.comparing(this::mainColor).thenComparing(stable);
+            case COLORS -> Comparator.comparing(this::shadeOf).thenComparing(stable);
         };
     }
 
@@ -132,8 +133,9 @@ public class BookShelfService {
         return book.authors().names().stream().findFirst().orElse(null);
     }
 
-    private CoverColor mainColor(BookSummary book) {
-        return book.details().coverColor();
+    private PaletteColor shadeOf(BookSummary book) {
+        CoverColor coverColor = new CoverColor(book.details().coverColor());
+        return coverColor.shade();
     }
 
     private int ratingOf(BookSummary book) {

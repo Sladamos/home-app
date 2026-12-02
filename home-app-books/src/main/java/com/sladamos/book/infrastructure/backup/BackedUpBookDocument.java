@@ -3,7 +3,6 @@ package com.sladamos.book.infrastructure.backup;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
-import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -28,7 +27,6 @@ public record BackedUpBookDocument(
         Integer rating,
         boolean favorite,
         String coverColor,
-        CoverColor namedCoverColor,
         CopyStatus copyStatus,
         String copyPerson,
         LocalDate copySince,

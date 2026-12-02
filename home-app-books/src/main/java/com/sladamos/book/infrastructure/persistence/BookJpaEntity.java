@@ -3,7 +3,6 @@ package com.sladamos.book.infrastructure.persistence;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
-import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -68,9 +67,8 @@ public class BookJpaEntity {
     @Column(name = "favorite", nullable = false)
     private boolean favorite;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "cover_color", nullable = false, length = 16)
-    private CoverColor coverColor;
+    @Column(name = "cover_color", nullable = false, length = 7)
+    private String coverColor;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "authorship", nullable = false)
@@ -269,11 +267,11 @@ public class BookJpaEntity {
         return modifiedAt;
     }
 
-    public CoverColor getCoverColor() {
+    public String getCoverColor() {
         return coverColor;
     }
 
-    public void setCoverColor(CoverColor coverColor) {
+    public void setCoverColor(String coverColor) {
         this.coverColor = coverColor;
     }
 

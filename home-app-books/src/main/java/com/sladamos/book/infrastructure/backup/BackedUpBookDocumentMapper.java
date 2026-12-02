@@ -33,11 +33,9 @@ import org.springframework.stereotype.Component;
 public class BackedUpBookDocumentMapper {
 
     private final Clock clock;
-    private final HexCoverColorTranslation hexCoverColorTranslation;
 
-    public BackedUpBookDocumentMapper(Clock clock, HexCoverColorTranslation hexCoverColorTranslation) {
+    public BackedUpBookDocumentMapper(Clock clock) {
         this.clock = clock;
-        this.hexCoverColorTranslation = hexCoverColorTranslation;
     }
 
     public BackedUpBookDocument toDocument(BookSnapshot book, String coverFile) {
@@ -67,8 +65,7 @@ public class BackedUpBookDocumentMapper {
                 edition.filmCover(),
                 Optional.ofNullable(details.rating()).map(Rating::value).orElse(null),
                 details.favorite(),
-                null,
-                details.coverColor(),
+                details.coverColor().value(),
                 book.copy().status(),
                 book.copy().person().map(Person::name).orElse(null),
                 book.copy().since().map(CopyDate::value).orElse(null),
@@ -106,10 +103,7 @@ public class BackedUpBookDocumentMapper {
     }
 
     private CoverColor coverColorOf(BackedUpBookDocument document) {
-        if (document.namedCoverColor() != null) {
-            return document.namedCoverColor();
-        }
-        return hexCoverColorTranslation.colorOf(document.coverColor());
+        return Optional.ofNullable(document.coverColor()).map(CoverColor::new).orElse(CoverColor.DEFAULT);
     }
 
     private Edition editionOf(BackedUpBookDocument document) {

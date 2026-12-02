@@ -1,6 +1,5 @@
 package com.sladamos.book.api.request;
 
-import com.sladamos.book.domain.details.CoverColor;
 import java.util.List;
 
 public record BookDetailsRequest(
@@ -8,5 +7,5 @@ public record BookDetailsRequest(
         String description,
         Integer rating,
         Boolean favorite,
-        CoverColor coverColor,
+        String coverColor,
         BookEditionRequest edition) {}

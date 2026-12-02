@@ -217,7 +217,8 @@
       "lessDescription": "Zwiń opis",
       "favorite": "Ulubiona",
       "addFavorite": "Dodaj do ulubionych",
-      "removeRating": "Usuń ocenę"
+      "removeRating": "Usuń ocenę",
+      "yes": "Tak"
     },
     "date": {
       "pick": "Wybierz datę",
@@ -281,7 +282,9 @@
       "noChanges": "Bez zmian",
       "add": "Dodaj książkę",
       "authorship": "Rodzaj autorstwa",
-      "notGiven": "Nie podano"
+      "notGiven": "Nie podano",
+      "customColor": "Własny kolor",
+      "customColorChosen": "Własny kolor (wybrany)"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",
@@ -388,7 +391,7 @@
       "DARK_GREEN": "Ciemny zielony",
       "GREEN": "Zielony",
       "LIGHT_GREEN": "Jasny zielony",
-      "MULTICOLOR": "Kolorowa"
+      "custom": "Własny"
     }
   },
   "book": {

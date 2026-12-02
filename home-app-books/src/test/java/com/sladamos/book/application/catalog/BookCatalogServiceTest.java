@@ -28,6 +28,7 @@ import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
 import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
@@ -57,7 +58,7 @@ class BookCatalogServiceTest {
     private final BookCatalogService bookCatalogService = new BookCatalogService(
             bookRepository, coverStorage, new BookDuplicationService(bookRepository, coverStorage));
     private final Authors herbert = new Authors(Set.of(new AuthorName("Frank Herbert")));
-    private final CoverColor darkGreen = CoverColor.DARK_GREEN;
+    private final CoverColor darkGreen = PaletteColor.DARK_GREEN.color();
     private final Edition edition = new Edition(
             new Isbn("9780441172719"),
             new Publisher("Rebis"),

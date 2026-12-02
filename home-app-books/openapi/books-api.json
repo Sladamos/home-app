@@ -618,7 +618,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN", "MULTICOLOR" ]
+            "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN" ]
           }
         }, {
           "name" : "binding",
@@ -1024,8 +1024,7 @@
             "type" : "boolean"
           },
           "coverColor" : {
-            "type" : "string",
-            "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN", "MULTICOLOR" ]
+            "type" : "string"
           },
           "edition" : {
             "$ref" : "#/components/schemas/BookEditionRequest"
@@ -1190,8 +1189,7 @@
             "type" : "boolean"
           },
           "coverColor" : {
-            "type" : "string",
-            "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN", "MULTICOLOR" ]
+            "type" : "string"
           },
           "edition" : {
             "$ref" : "#/components/schemas/EditionView"

@@ -3,7 +3,6 @@ import {
   Binding,
   BookView,
   CopyStatus,
-  CoverColor,
   DEFAULT_COVER_COLOR,
   PatchBookRequest,
   PutBookRequest,
@@ -45,7 +44,7 @@ export interface BookDraft {
   readonly language: string;
   readonly filmCover: boolean;
   readonly description: string;
-  readonly color: CoverColor;
+  readonly color: string;
   readonly photo: CoverPhoto;
 }
 
@@ -103,7 +102,7 @@ const POSITIVE_NUMBER = /^\d+$/;
 const MAX_DESCRIPTION = 300;
 const LAST_YEAR = 9999;
 
-export function emptyDraft(color: CoverColor): BookDraft {
+export function emptyDraft(color: string): BookDraft {
   return {
     copy: { status: 'ON_SHELF', person: '', since: '' },
     reading: { status: 'NOT_READ', finishedOn: '' },

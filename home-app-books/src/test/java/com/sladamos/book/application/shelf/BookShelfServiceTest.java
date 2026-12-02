@@ -15,6 +15,7 @@ import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Language;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Instant;
 import java.util.List;
@@ -25,7 +26,7 @@ class BookShelfServiceTest {
 
     private final BookSummary zemsta = book("Zemsta", "Aleksander Fredro", CopyStatus.ON_SHELF, ReadingStatus.FINISHED)
             .rated(3)
-            .colored(CoverColor.RED)
+            .colored("#b3262d")
             .bound(Binding.HARDCOVER)
             .writtenIn("pl")
             .addedOnDay(1)
@@ -33,20 +34,20 @@ class BookShelfServiceTest {
     private final BookSummary lalka = book("Lalka", "Bolesław Prus", CopyStatus.LENT_TO, ReadingStatus.NOT_READ)
             .rated(5)
             .favorite()
-            .colored(CoverColor.DARK_BLUE)
+            .colored("#1d2f6b")
             .bound(Binding.PAPERBACK)
             .writtenIn("pl")
             .addedOnDay(2)
             .build();
     private final BookSummary lodz = book("Łódź", "Ewa Ąbacka", CopyStatus.WISHLIST, ReadingStatus.NOT_READ)
-            .colored(CoverColor.BLACK)
+            .colored("#1f1f23")
             .writtenIn("en")
             .addedOnDay(3)
             .build();
     private final BookSummary diuna = book("Diuna", "Frank Herbert", CopyStatus.BORROWED_FROM, ReadingStatus.READING)
             .rated(4)
             .favorite()
-            .colored(CoverColor.BLUE)
+            .colored("#3a6fd8")
             .bound(Binding.PAPERBACK)
             .addedOnDay(4)
             .build();
@@ -168,8 +169,8 @@ class BookShelfServiceTest {
 
     @Test
     void shouldFindColorTogetherWithItsShades() {
-        BookShelfFilter blue = new BookShelfFilter(BookShelf.ALL, "", CoverColor.BLUE, null, null);
-        BookShelfFilter darkBlue = new BookShelfFilter(BookShelf.ALL, "", CoverColor.DARK_BLUE, null, null);
+        BookShelfFilter blue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.BLUE, null, null);
+        BookShelfFilter darkBlue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.DARK_BLUE, null, null);
 
         assertThat(titlesMatching(blue, BookShelfSort.TITLE)).containsExactly("Diuna", "Lalka");
         assertThat(titlesMatching(darkBlue, BookShelfSort.TITLE)).containsExactly("Lalka");
@@ -229,7 +230,7 @@ class BookShelfServiceTest {
         private final ReadingStatus reading;
         private Integer rating;
         private boolean favorite;
-        private CoverColor color = CoverColor.DEFAULT;
+        private String color = CoverColor.DEFAULT.value();
         private Binding binding;
         private String language;
         private Instant added = Instant.EPOCH;
@@ -246,8 +247,8 @@ class BookShelfServiceTest {
             return this;
         }
 
-        private SummaryBuilder colored(CoverColor coverColor) {
-            this.color = coverColor;
+        private SummaryBuilder colored(String hexColor) {
+            this.color = hexColor;
             return this;
         }
 

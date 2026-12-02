@@ -43,7 +43,7 @@ class BookControllerTest {
                 "description": "Pustynna planeta",
                 "rating": 5,
                 "favorite": true,
-                "coverColor": "DARK_BLUE",
+                "coverColor": "#1d2f6b",
                 "edition": {
                   "isbn": "978-83-8188-016-9",
                   "publisher": "Rebis",
@@ -111,7 +111,7 @@ class BookControllerTest {
                 .andExpect(jsonPath("$.authors.names[0]").value("Frank Herbert"))
                 .andExpect(jsonPath("$.details.genres[0]").value("Science fiction"))
                 .andExpect(jsonPath("$.details.description").value("Pustynna planeta"))
-                .andExpect(jsonPath("$.details.coverColor").value("DARK_BLUE"))
+                .andExpect(jsonPath("$.details.coverColor").value("#1d2f6b"))
                 .andExpect(jsonPath("$.details.edition.isbn").value("978-83-8188-016-9"))
                 .andExpect(jsonPath("$.details.edition.publisher").value("Rebis"))
                 .andExpect(jsonPath("$.details.edition.publicationYear").value(2021))
@@ -472,7 +472,7 @@ class BookControllerTest {
                 """
                 {
                   "title": "Diuna",
-                  "details": {"rating": 4, "favorite": true, "coverColor": "DARK_GREEN"},
+                  "details": {"rating": 4, "favorite": true, "coverColor": "#ABCDEF"},
                   "copy": {"status": "LENT_TO", "person": "Ania", "since": "2026-03-01"},
                   "reading": {"status": "FINISHED", "finishedOn": "2026-04-02"}
                 }
@@ -483,7 +483,7 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.details.rating").value(4))
-                .andExpect(jsonPath("$.details.coverColor").value("DARK_GREEN"))
+                .andExpect(jsonPath("$.details.coverColor").value("#abcdef"))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
                 .andExpect(jsonPath("$.copy.person").value("Ania"))
                 .andExpect(jsonPath("$.reading.status").value("FINISHED"))
@@ -509,17 +509,19 @@ class BookControllerTest {
     void shouldGiveNewBookPurpleCoverUnlessAnotherColorIsChosen() throws Exception {
         UUID purple = bookApiClient.addBook("Purple", ON_SHELF);
         UUID green = bookApiClient.addBook(
-                "{\"title\":\"Green\",\"authors\":[\"A\"],\"details\":{\"coverColor\":\"GREEN\"}}");
+                "{\"title\":\"Green\",\"authors\":[\"A\"],\"details\":{\"coverColor\":\"#2f8a3e\"}}");
 
-        bookApiClient.book(purple).andExpect(jsonPath("$.details.coverColor").value("PURPLE"));
-        bookApiClient.book(green).andExpect(jsonPath("$.details.coverColor").value("GREEN"));
+        bookApiClient.book(purple).andExpect(jsonPath("$.details.coverColor").value("#6d28d9"));
+        bookApiClient.book(green).andExpect(jsonPath("$.details.coverColor").value("#2f8a3e"));
     }
 
     @Test
-    void shouldRejectCoverColorOutsideThePalette() throws Exception {
+    void shouldRejectCoverColorThatIsNotHex() throws Exception {
         UUID id = bookApiClient.addBook("Draft", ON_SHELF);
 
-        patchBook(id, "{\"details\":{\"coverColor\":\"#1f5f4a\"}}").andExpect(status().isBadRequest());
+        patchBook(id, "{\"details\":{\"coverColor\":\"zielony\"}}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("book.validation.coverColor"));
     }
 
     @Test

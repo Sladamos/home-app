@@ -112,7 +112,8 @@ public class BookRequestMapper {
         Description description = textOrNull(given.description(), Description::new);
         Rating rating = numberOrNull(given.rating(), Rating::new);
         boolean favorite = Boolean.TRUE.equals(given.favorite());
-        CoverColor coverColor = Optional.ofNullable(given.coverColor()).orElse(CoverColor.DEFAULT);
+        CoverColor coverColor =
+                Optional.ofNullable(given.coverColor()).map(CoverColor::new).orElse(CoverColor.DEFAULT);
         Edition edition = editionOf(given.edition());
         return new BookDetails(genres, description, rating, favorite, coverColor, edition);
     }

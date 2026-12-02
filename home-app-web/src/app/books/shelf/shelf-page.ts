@@ -17,7 +17,7 @@ import {
   BINDINGS,
   BookShelf,
   BookShelfSort,
-  COVER_COLORS,
+  PALETTE_COLORS,
   LANGUAGES,
   SHELF_SORTS,
 } from '../data/book-models';
@@ -46,7 +46,7 @@ export class ShelfPage implements OnDestroy {
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly sorts = SHELF_SORTS;
-  protected readonly coverColors = COVER_COLORS;
+  protected readonly coverColors = PALETTE_COLORS;
   protected readonly bindings = BINDINGS;
   protected readonly languages = LANGUAGES;
   protected readonly pageSize = SHELF_PAGE_SIZE;
@@ -75,7 +75,7 @@ export class ShelfPage implements OnDestroy {
 
   protected filterByColor(event: Event): void {
     const chosen = (event.target as HTMLSelectElement).value;
-    const color = COVER_COLORS.find((candidate) => candidate === chosen) ?? null;
+    const color = PALETTE_COLORS.find((candidate) => candidate === chosen) ?? null;
     this.shelfService.changeFilters({ color });
   }
 

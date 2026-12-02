@@ -10,6 +10,7 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -61,7 +62,7 @@ public class BookPersistenceMapper {
         entity.setRating(
                 Optional.ofNullable(details.rating()).map(Rating::value).orElse(null));
         entity.setFavorite(details.favorite());
-        entity.setCoverColor(details.coverColor());
+        entity.setCoverColor(details.coverColor().value());
         copyEditionInto(details.edition(), entity);
         entity.setCoverId(
                 Optional.ofNullable(snapshot.cover()).map(CoverId::value).orElse(null));
@@ -103,8 +104,9 @@ public class BookPersistenceMapper {
                 .map(Description::new)
                 .orElse(null);
         Rating rating = Optional.ofNullable(entity.getRating()).map(Rating::new).orElse(null);
+        CoverColor coverColor = new CoverColor(entity.getCoverColor());
         Edition edition = editionOf(entity);
-        return new BookDetails(genres, description, rating, entity.isFavorite(), entity.getCoverColor(), edition);
+        return new BookDetails(genres, description, rating, entity.isFavorite(), coverColor, edition);
     }
 
     private Edition editionOf(BookJpaEntity entity) {

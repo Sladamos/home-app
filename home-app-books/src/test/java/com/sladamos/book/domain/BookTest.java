@@ -24,6 +24,7 @@ import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
 import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
@@ -357,12 +358,12 @@ class BookTest {
     void shouldStartWithPurpleCoverAndRecolorIt() {
         Book book = dune();
 
-        assertThat(book.coverColor()).isEqualTo(CoverColor.PURPLE);
+        assertThat(book.coverColor()).isEqualTo(PaletteColor.PURPLE.color());
 
-        book.recolorCover(CoverColor.BLUE);
+        book.recolorCover(PaletteColor.BLUE.color());
 
-        assertThat(book.coverColor()).isEqualTo(CoverColor.BLUE);
-        assertThat(book.snapshot().details().coverColor()).isEqualTo(CoverColor.BLUE);
+        assertThat(book.coverColor()).isEqualTo(PaletteColor.BLUE.color());
+        assertThat(book.snapshot().details().coverColor()).isEqualTo(PaletteColor.BLUE.color());
     }
 
     @Test
@@ -518,7 +519,7 @@ class BookTest {
                         new Description("Pustynna planeta"),
                         new Rating(5),
                         true,
-                        CoverColor.DARK_GREEN,
+                        PaletteColor.DARK_GREEN.color(),
                         new Edition(
                                 new Isbn("9780441172719"),
                                 new Publisher("Rebis"),

@@ -217,7 +217,8 @@
       "lessDescription": "Collapse description",
       "favorite": "Favourite",
       "addFavorite": "Add to favourites",
-      "removeRating": "Remove rating"
+      "removeRating": "Remove rating",
+      "yes": "Yes"
     },
     "date": {
       "pick": "Pick a date",
@@ -281,7 +282,9 @@
       "noChanges": "No changes",
       "add": "Add book",
       "authorship": "Authorship",
-      "notGiven": "Not given"
+      "notGiven": "Not given",
+      "customColor": "Custom colour",
+      "customColorChosen": "Custom colour (chosen)"
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
@@ -388,7 +391,7 @@
       "DARK_GREEN": "Dark green",
       "GREEN": "Green",
       "LIGHT_GREEN": "Light green",
-      "MULTICOLOR": "Multicoloured"
+      "custom": "Custom"
     }
   },
   "book": {

@@ -22,6 +22,7 @@ import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
 import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
@@ -57,8 +58,8 @@ class ZipBackupFormatTest {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
-    private final ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
-            JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock, new HexCoverColorTranslation()), clock);
+    private final ZipBackupFormat zipBackupFormat =
+            new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
 
     private BookSnapshot fullBook() {
         return new BookSnapshot(
@@ -70,7 +71,7 @@ class ZipBackupFormatTest {
                         new Description("Pustynna planeta"),
                         new Rating(5),
                         true,
-                        CoverColor.DARK_GREEN,
+                        PaletteColor.DARK_GREEN.color(),
                         new Edition(
                                 new Isbn("978-0-441-17271-9"),
                                 new Publisher("Rebis"),
@@ -145,7 +146,7 @@ class ZipBackupFormatTest {
         assertThat(names).containsExactly("books.json", "covers/" + book.id().value() + ".jpg");
         assertThat(json)
                 .contains("\"formatVersion\":3")
-                .contains("\"namedCoverColor\":\"DARK_GREEN\"")
+                .contains("\"coverColor\":\"#1c4d2e\"")
                 .contains("\"publicationDate\":\"2007-03-14\"")
                 .contains("\"createdAt\":\"2026-11-30T12:00:00Z\"")
                 .contains("\"isbn\":\"978-0-441-17271-9\"")
@@ -201,7 +202,7 @@ class ZipBackupFormatTest {
 
         assertThat(books).singleElement().satisfies(book -> assertThat(
                         book.book().details().coverColor())
-                .isEqualTo(CoverColor.DARK_BLUE));
+                .isEqualTo(new CoverColor("#253a7a")));
     }
 
     @Test

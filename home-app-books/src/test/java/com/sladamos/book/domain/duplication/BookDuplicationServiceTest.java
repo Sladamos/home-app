@@ -118,7 +118,7 @@ class BookDuplicationServiceTest {
                 new Language("pl"),
                 new PageCount(600),
                 true));
-        source.recolorCover(CoverColor.MULTICOLOR);
+        source.recolorCover(new CoverColor("#c0ffee"));
         source.rate(new Rating(5));
         source.markFavorite();
         source.finishReading(new ReadDate(LocalDate.parse("2026-11-10"), clock));

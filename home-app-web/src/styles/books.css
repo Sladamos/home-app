@@ -279,19 +279,6 @@
 .cover.light .ct {
   text-shadow: none;
 }
-.cover.pearl {
-  color: #3b1f72;
-  background: linear-gradient(160deg, #f3ecff 0%, #d9cbfb 35%, #efe6ff 60%, #c7b6f2 100%);
-}
-.cover.pearl::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(115deg, #fff0 28%, #ffffff8c 40%, #fff0 52%),
-    linear-gradient(115deg, #fff0 58%, #ffffff40 64%, #fff0 70%);
-}
 .meta {
   display: grid;
   gap: 5px;
@@ -766,9 +753,6 @@
 .swatch[aria-pressed='true'] {
   border-color: var(--text);
 }
-.swatch.pearl {
-  background: linear-gradient(160deg, #f3ecff 0%, #d9cbfb 35%, #efe6ff 60%, #c7b6f2 100%);
-}
 .swatch[aria-pressed='true']::after {
   content: '✓';
   position: absolute;
@@ -780,6 +764,23 @@
 }
 .swatch.light::after {
   color: #2a2140;
+}
+.custom-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.custom-color input {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
 }
 .pick-col {
   display: grid;

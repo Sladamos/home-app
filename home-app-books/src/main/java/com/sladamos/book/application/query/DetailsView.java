@@ -1,6 +1,5 @@
 package com.sladamos.book.application.query;
 
-import com.sladamos.book.domain.details.CoverColor;
 import java.util.List;
 
 public record DetailsView(
@@ -8,5 +7,5 @@ public record DetailsView(
         String description,
         Integer rating,
         boolean favorite,
-        CoverColor coverColor,
+        String coverColor,
         EditionView edition) {}

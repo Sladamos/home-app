@@ -86,13 +86,16 @@
             {{ localFormatService.languageName(draft().language) }}
           </dd>
         }
-        <dt>{{ t('books.field.coverColor') }}</dt>
-        <dd data-testid="details-color">
-          {{ t('books.color.' + draft().color) }}
-          @if (draft().filmCover) {
-            · {{ t('books.field.filmCover') }}
-          }
-        </dd>
+        @if (!photoUrl()) {
+          <dt>{{ t('books.field.coverColor') }}</dt>
+          <dd data-testid="details-color">
+            {{ t(colorName()) }}
+          </dd>
+        }
+        @if (draft().filmCover) {
+          <dt>{{ t('books.field.filmCover') }}</dt>
+          <dd data-testid="details-film-cover">{{ t('books.details.yes') }}</dd>
+        }
       </dl>
       @if (draft().description) {
         <p class="desc" [class.open]="descriptionOpen()">{{ draft().description }}</p>

@@ -14,7 +14,6 @@ import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
 import com.sladamos.book.infrastructure.backup.BackedUpBookDocumentMapper;
-import com.sladamos.book.infrastructure.backup.HexCoverColorTranslation;
 import com.sladamos.book.infrastructure.backup.ZipBackupFormat;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -50,10 +49,8 @@ class BookMaintenanceSchedulerTest {
     }
 
     private BookMaintenanceScheduler schedulerBackingUpTo(Path directory) {
-        ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
-                JsonMapper.builder().build(),
-                new BackedUpBookDocumentMapper(clock, new HexCoverColorTranslation()),
-                clock);
+        ZipBackupFormat zipBackupFormat =
+                new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
         LibraryBackupService libraryBackupService =
                 new LibraryBackupService(bookRepository, coverStorage, zipBackupFormat);
         AutomaticBackupService automaticBackupService =

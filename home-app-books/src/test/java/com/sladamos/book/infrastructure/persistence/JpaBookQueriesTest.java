@@ -23,12 +23,12 @@ import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
-import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
 import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
@@ -108,7 +108,7 @@ class JpaBookQueriesTest {
         omens.rate(new Rating(5));
         omens.markFavorite();
         omens.changeCover(new CoverId(UUID.randomUUID()));
-        omens.recolorCover(CoverColor.BLACK);
+        omens.recolorCover(PaletteColor.BLACK.color());
         omens.changeEdition(new Edition(
                 new Isbn("9788375780635"),
                 new Publisher("Prószyński"),
@@ -134,7 +134,7 @@ class JpaBookQueriesTest {
                                 null,
                                 5,
                                 true,
-                                CoverColor.BLACK,
+                                "#1f1f23",
                                 new EditionView(
                                         "9788375780635",
                                         "Prószyński",

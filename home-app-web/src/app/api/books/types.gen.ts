@@ -26,27 +26,7 @@ export type BookDetailsRequest = {
   description?: string;
   rating?: number;
   favorite?: boolean;
-  coverColor?:
-    | 'BLACK'
-    | 'GRAY'
-    | 'SILVER'
-    | 'WHITE'
-    | 'BEIGE'
-    | 'BROWN'
-    | 'GOLD'
-    | 'YELLOW'
-    | 'ORANGE'
-    | 'RED'
-    | 'PINK'
-    | 'FUCHSIA'
-    | 'PURPLE'
-    | 'DARK_BLUE'
-    | 'BLUE'
-    | 'TURQUOISE'
-    | 'DARK_GREEN'
-    | 'GREEN'
-    | 'LIGHT_GREEN'
-    | 'MULTICOLOR';
+  coverColor?: string;
   edition?: BookEditionRequest;
 };
 
@@ -103,27 +83,7 @@ export type DetailsView = {
   description?: string;
   rating?: number;
   favorite?: boolean;
-  coverColor?:
-    | 'BLACK'
-    | 'GRAY'
-    | 'SILVER'
-    | 'WHITE'
-    | 'BEIGE'
-    | 'BROWN'
-    | 'GOLD'
-    | 'YELLOW'
-    | 'ORANGE'
-    | 'RED'
-    | 'PINK'
-    | 'FUCHSIA'
-    | 'PURPLE'
-    | 'DARK_BLUE'
-    | 'BLUE'
-    | 'TURQUOISE'
-    | 'DARK_GREEN'
-    | 'GREEN'
-    | 'LIGHT_GREEN'
-    | 'MULTICOLOR';
+  coverColor?: string;
   edition?: EditionView;
 };
 
@@ -605,8 +565,7 @@ export type BookShelfData = {
       | 'TURQUOISE'
       | 'DARK_GREEN'
       | 'GREEN'
-      | 'LIGHT_GREEN'
-      | 'MULTICOLOR';
+      | 'LIGHT_GREEN';
     binding?: 'PAPERBACK' | 'HARDCOVER';
     language?: string;
     sort?: 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED' | 'COLORS';

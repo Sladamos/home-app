@@ -87,27 +87,37 @@
           [photoUrl]="photoUrl()"
         />
         <div class="pick-col">
-          <div
-            class="swatches"
-            role="group"
-            data-testid="cover-colors"
-            [attr.aria-label]="t('books.form.coverColor')"
-          >
-            @for (color of coverColors; track color) {
-              <button
-                type="button"
-                class="swatch"
-                [class.light]="lightColors.includes(color)"
-                [class.pearl]="color === 'MULTICOLOR'"
-                [style.--c]="colorHex[color]"
-                [attr.aria-pressed]="draft().color === color"
-                [attr.data-color]="color"
-                [attr.aria-label]="t('books.color.' + color)"
-                [attr.title]="t('books.color.' + color)"
-                (click)="changeColor(color)"
-              ></button>
-            }
-          </div>
+          @if (!photoUrl()) {
+            <div
+              class="swatches"
+              role="group"
+              data-testid="cover-colors"
+              [attr.aria-label]="t('books.form.coverColor')"
+            >
+              @for (color of paletteColors; track color) {
+                <button
+                  type="button"
+                  class="swatch"
+                  [class.light]="isLightColor(paletteHex[color])"
+                  [style.--c]="paletteHex[color]"
+                  [attr.aria-pressed]="draft().color === paletteHex[color]"
+                  [attr.data-color]="color"
+                  [attr.aria-label]="t('books.color.' + color)"
+                  [attr.title]="t('books.color.' + color)"
+                  (click)="changeColor(paletteHex[color])"
+                ></button>
+              }
+            </div>
+            <label class="custom-color">
+              <input
+                type="color"
+                data-testid="custom-color"
+                [value]="draft().color"
+                (input)="changeColorFrom($event)"
+              />
+              {{ customColor() ? t('books.form.customColorChosen') : t('books.form.customColor') }}
+            </label>
+          }
           <label class="check">
             <input
               type="checkbox"

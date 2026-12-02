@@ -111,8 +111,11 @@ test.describe('adding a book', () => {
     const dialog = page.getByTestId('new-book-dialog');
     await dialog.getByTestId('field-title').fill(title);
     await dialog.getByTestId('field-authors').fill('Bruno Schulz');
+    await expect(dialog.getByTestId('cover-colors')).toBeVisible();
     await dialog.getByTestId('field-photo').setInputFiles('e2e/fixtures/cover.png');
     await expect(dialog.locator('.cover img')).toBeVisible();
+    await expect(dialog.getByTestId('cover-colors')).toBeHidden();
+    await expect(dialog.getByTestId('custom-color')).toBeHidden();
     await dialog.getByTestId('add-book').click();
 
     await library.search(title);

@@ -24,7 +24,7 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
       details: {
         genres: ['Powieść'],
         rating: book.rating,
-        coverColor: book.coverColor ?? 'TURQUOISE',
+        coverColor: book.coverColor ?? '#1f9894',
       },
       copy: { status: book.copy ?? 'ON_SHELF' },
       reading: { status: 'NOT_READ' },

@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import {
-  COVER_COLOR_HEX,
-  CoverColor,
-  DEFAULT_COVER_COLOR,
-  LIGHT_COVER_COLORS,
-} from '../data/book-models';
+import { DEFAULT_COVER_COLOR, isLightColor } from '../data/book-models';
 
 @Component({
   selector: 'app-book-cover',
@@ -14,9 +9,7 @@ import {
       data-testid="book-cover"
       [class.photo]="!!photoUrl()"
       [class.light]="lightCover()"
-      [class.pearl]="shownColor() === 'MULTICOLOR'"
-      [style.--c]="hex()"
-      [attr.data-color]="shownColor()"
+      [style.--c]="shownColor()"
     >
       @if (photoUrl(); as url) {
         <img [src]="url" alt="" />
@@ -36,12 +29,11 @@ import {
 export class BookCover {
   readonly title = input('');
   readonly author = input('');
-  readonly color = input<CoverColor | undefined>(DEFAULT_COVER_COLOR);
+  readonly color = input<string | undefined>(DEFAULT_COVER_COLOR);
   readonly photoUrl = input<string | null>(null);
 
   protected readonly shownColor = computed(() => this.color() ?? DEFAULT_COVER_COLOR);
-  protected readonly hex = computed(() => COVER_COLOR_HEX[this.shownColor()]);
   protected readonly lightCover = computed(
-    () => !this.photoUrl() && LIGHT_COVER_COLORS.includes(this.shownColor()),
+    () => !this.photoUrl() && isLightColor(this.shownColor()),
   );
 }

@@ -34,8 +34,8 @@ class AutomaticBackupServiceTest {
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
 
-    private final ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
-            JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock, new HexCoverColorTranslation()), clock);
+    private final ZipBackupFormat zipBackupFormat =
+            new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
 
     @TempDir
     private Path backupDirectory;

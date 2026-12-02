@@ -5,7 +5,6 @@ import {
   BookSummary,
   BookView,
   CopyView,
-  DetailsView,
   EditionView,
   PatchBookRequest,
   PutBookRequest,
@@ -30,7 +29,6 @@ export type CopyStatus = NonNullable<CopyView['status']>;
 export type ReadingStatus = NonNullable<ReadingView['status']>;
 export type BookShelf = NonNullable<ShelfCount['shelf']>;
 export type Authorship = NonNullable<AuthorsView['authorship']>;
-export type CoverColor = NonNullable<DetailsView['coverColor']>;
 export type Binding = NonNullable<EditionView['binding']>;
 export type BookShelfSort = 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED' | 'COLORS';
 
@@ -75,7 +73,7 @@ export const LANGUAGES: readonly string[] = [
   'la',
 ];
 
-export const COVER_COLOR_HEX: Readonly<Record<CoverColor, string>> = {
+export const PALETTE_HEX = {
   BLACK: '#1f1f23',
   GRAY: '#6b6b74',
   SILVER: '#aeb6c1',
@@ -95,19 +93,11 @@ export const COVER_COLOR_HEX: Readonly<Record<CoverColor, string>> = {
   DARK_GREEN: '#1c4d2e',
   GREEN: '#2f8a3e',
   LIGHT_GREEN: '#86bd45',
-  MULTICOLOR: '#cbbdf3',
-};
-export const COVER_COLORS = Object.keys(COVER_COLOR_HEX) as CoverColor[];
-export const LIGHT_COVER_COLORS: readonly CoverColor[] = [
-  'SILVER',
-  'WHITE',
-  'BEIGE',
-  'YELLOW',
-  'LIGHT_GREEN',
-  'MULTICOLOR',
-];
-export const DEFAULT_COVER_COLOR: CoverColor = 'PURPLE';
-export const STARTING_COVER_COLORS: readonly CoverColor[] = [
+} as const;
+export type PaletteColor = keyof typeof PALETTE_HEX;
+export const PALETTE_COLORS = Object.keys(PALETTE_HEX) as PaletteColor[];
+export const DEFAULT_COVER_COLOR = PALETTE_HEX.PURPLE;
+const STARTING_PALETTE: readonly PaletteColor[] = [
   'PURPLE',
   'FUCHSIA',
   'RED',
@@ -119,9 +109,23 @@ export const STARTING_COVER_COLORS: readonly CoverColor[] = [
   'BLACK',
   'BROWN',
 ];
+export const STARTING_COVER_COLORS: readonly string[] = STARTING_PALETTE.map(
+  (color) => PALETTE_HEX[color],
+);
+const LIGHT_LUMINANCE = 0.6;
+
+export function paletteColorOf(hex: string): PaletteColor | undefined {
+  return PALETTE_COLORS.find((color) => PALETTE_HEX[color] === hex.toLowerCase());
+}
+
+export function isLightColor(hex: string): boolean {
+  const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+  const [red, green, blue] = channels;
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > LIGHT_LUMINANCE;
+}
 
 export interface BookShelfFilters {
-  readonly color: CoverColor | null;
+  readonly color: PaletteColor | null;
   readonly binding: Binding | null;
   readonly language: string | null;
 }
