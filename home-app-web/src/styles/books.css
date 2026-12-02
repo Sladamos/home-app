@@ -295,7 +295,7 @@
     -webkit-line-clamp: 5;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    overflow-wrap: normal;
+    overflow-wrap: break-word;
     hyphens: auto;
   }
   .cover .ca {
@@ -1405,6 +1405,9 @@
 }
 
 /* trash */
+.trash-back {
+  margin: 0 0 10px -12px;
+}
 .trash-top {
   display: flex;
   flex-wrap: wrap;
