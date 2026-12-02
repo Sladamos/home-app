@@ -2075,8 +2075,30 @@ a.chip {
   background: var(--bg);
   cursor: grab;
 }
-.series-parts li.dragging {
-  opacity: 0.5;
+.series-parts li.dragging,
+.drag-cover.dragging {
+  opacity: 0.45;
+}
+.series-parts li.drop-here {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.series-parts li:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.drag-cover {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r);
+}
+.drag-cover[draggable='true'] {
+  cursor: grab;
+}
+.drag-cover.drop-here {
+  outline: 3px dashed var(--accent);
+  outline-offset: 6px;
 }
 .series-parts .grip {
   color: var(--muted);
@@ -2092,9 +2114,6 @@ a.chip {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.series-parts .icon-btn.down svg {
-  transform: rotate(180deg);
 }
 .series-panel-actions {
   display: flex;

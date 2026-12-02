@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -11,41 +10,18 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppIcon } from '../../shared/app-icon';
 import { BookApiService } from '../data/book-api.service';
-import { BookShelfPage, BookSummary, STARTING_COVER_COLORS } from '../data/book-models';
+import { BookSummary, STARTING_COVER_COLORS } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { NO_SERIES, emptyDraft, splitList } from '../dialog/book-draft';
+import { BookCard } from '../shelf/book-card';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookSeriesService } from './book-series.service';
-
-export interface SeriesPart {
-  readonly part: number;
-  readonly books: readonly BookSummary[];
-}
-
-export function partsOf(books: readonly BookSummary[]): SeriesPart[] {
-  const byPart = new Map<number, BookSummary[]>();
-  for (const book of books) {
-    const series = book.details?.series;
-    if (series?.slot === 'PART' && series.part) {
-      byPart.set(series.part, [...(byPart.get(series.part) ?? []), book]);
-    }
-  }
-  return [...byPart.entries()]
-    .sort(([first], [second]) => first - second)
-    .map(([part, partBooks]) => ({ part, books: partBooks }));
-}
-
-export function movedPart(parts: readonly SeriesPart[], from: number, to: number): SeriesPart[] {
-  const moved = [...parts];
-  const [part] = moved.splice(from, 1);
-  moved.splice(to, 0, part);
-  return moved;
-}
+import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
 
 @Component({
   selector: 'app-series-panel',
-  imports: [AppIcon, TranslocoDirective],
+  imports: [AppIcon, BookCard, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       <section class="series-panel" data-testid="series-panel">
@@ -85,44 +61,27 @@ export function movedPart(parts: readonly SeriesPart[], from: number, to: number
         @if (parts().length) {
           <h3>{{ t('books.series.order') }}</h3>
           <ol class="series-parts" data-testid="series-parts">
-            @for (part of parts(); track part.part; let index = $index; let lastPart = $last) {
+            @for (part of parts(); track part.part; let index = $index) {
               <li
                 draggable="true"
+                tabindex="0"
                 data-testid="series-part"
                 [class.dragging]="dragged() === index"
-                (dragstart)="dragged.set(index)"
-                (dragend)="dragged.set(null)"
-                (dragover)="$event.preventDefault()"
+                [class.drop-here]="isDropTarget(index)"
+                (dragstart)="startDrag(index, $event)"
+                (dragend)="endDrag()"
+                (dragover)="dragOver(index, $event)"
                 (drop)="dropOn(index, $event)"
+                (keydown.alt.arrowup)="moveByKey(index, index - 1, $event)"
+                (keydown.alt.arrowdown)="moveByKey(index, index + 1, $event)"
               >
                 <span class="grip" aria-hidden="true">⋮⋮</span>
                 <span class="part-no">{{ t('books.series.partNo', { part: index + 1 }) }}</span>
                 <span class="part-titles">{{ titlesOf(part) }}</span>
-                <button
-                  type="button"
-                  class="icon-btn"
-                  data-testid="part-up"
-                  [disabled]="index === 0 || saving()"
-                  [attr.aria-label]="t('books.series.moveUp')"
-                  [attr.title]="t('books.series.moveUp')"
-                  (click)="move(index, index - 1)"
-                >
-                  <app-icon name="up" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-btn down"
-                  data-testid="part-down"
-                  [disabled]="lastPart || saving()"
-                  [attr.aria-label]="t('books.series.moveDown')"
-                  [attr.title]="t('books.series.moveDown')"
-                  (click)="move(index, index + 1)"
-                >
-                  <app-icon name="up" />
-                </button>
               </li>
             }
           </ol>
+          <p class="hint">{{ t('books.series.dragHint') }}</p>
         }
         <div class="series-panel-actions">
           <button type="button" class="btn" data-testid="series-add-part" (click)="addPart()">
@@ -138,6 +97,23 @@ export function movedPart(parts: readonly SeriesPart[], from: number, to: number
           </button>
         </div>
       </section>
+      <div class="grid series-covers" data-testid="series-books">
+        @for (book of books(); track book.id) {
+          <div
+            class="drag-cover"
+            data-testid="series-book"
+            [attr.draggable]="partOf(book) >= 0"
+            [class.dragging]="dragged() === partOf(book)"
+            [class.drop-here]="isDropTarget(partOf(book))"
+            (dragstart)="startDrag(partOf(book), $event)"
+            (dragend)="endDrag()"
+            (dragover)="dragOver(partOf(book), $event)"
+            (drop)="dropOn(partOf(book), $event)"
+          >
+            <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
+          </div>
+        }
+      </div>
     </ng-container>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -146,16 +122,19 @@ export class SeriesPanel {
   readonly seriesId = input.required<string>();
 
   protected readonly shelfService = inject(ShelfService);
+  protected readonly bookDialogService = inject(BookDialogService);
   private readonly bookApiService = inject(BookApiService);
   private readonly bookSeriesService = inject(BookSeriesService);
-  private readonly bookDialogService = inject(BookDialogService);
 
-  private readonly books = signal<BookSummary[]>([]);
+  protected readonly books = computed(() =>
+    this.shelfService.books().filter((book) => book.details?.series?.id === this.seriesId()),
+  );
   protected readonly series = computed(() => this.bookSeriesService.byId(this.seriesId()));
   protected readonly name = linkedSignal(() => this.series()?.name ?? '');
   protected readonly genres = linkedSignal(() => (this.series()?.mainGenres ?? []).join(', '));
   protected readonly parts = computed(() => partsOf(this.books()));
   protected readonly dragged = signal<number | null>(null);
+  protected readonly dropTarget = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
   protected readonly changed = computed(() => {
@@ -165,11 +144,8 @@ export class SeriesPanel {
     return this.name().trim() !== (series?.name ?? '') || genresChanged;
   });
 
-  constructor() {
-    effect(() => {
-      this.shelfService.books();
-      this.load(this.seriesId());
-    });
+  protected partOf(book: BookSummary): number {
+    return partIndexOf(this.parts(), book);
   }
 
   protected valueOf(event: Event): string {
@@ -190,29 +166,55 @@ export class SeriesPanel {
     };
     this.saving.set(true);
     this.bookApiService.patchSeries(this.seriesId(), change).subscribe({
-      next: () => this.afterChange(),
+      next: () => this.afterSave(),
       error: (error: unknown) => this.fail(error),
     });
+  }
+
+  protected isDropTarget(index: number): boolean {
+    const dragged = this.dragged();
+    return dragged !== null && dragged !== index && this.dropTarget() === index;
+  }
+
+  protected startDrag(index: number, event: DragEvent): void {
+    if (index < 0) {
+      event.preventDefault();
+      return;
+    }
+    event.dataTransfer?.setData('text/plain', String(index));
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+    this.dragged.set(index);
+  }
+
+  protected dragOver(index: number, event: DragEvent): void {
+    if (this.dragged() === null || index < 0) {
+      return;
+    }
+    event.preventDefault();
+    this.dropTarget.set(index);
+  }
+
+  protected endDrag(): void {
+    this.dragged.set(null);
+    this.dropTarget.set(null);
   }
 
   protected dropOn(index: number, event: DragEvent): void {
     event.preventDefault();
     const from = this.dragged();
-    this.dragged.set(null);
-    if (from !== null && from !== index) {
+    this.endDrag();
+    if (from !== null && index >= 0 && from !== index) {
       this.move(from, index);
     }
   }
 
-  protected move(from: number, to: number): void {
-    const order = movedPart(this.parts(), from, to).map((part) =>
-      part.books.map((book) => book.id ?? ''),
-    );
-    this.saving.set(true);
-    this.bookApiService.reorderSeries(this.seriesId(), order).subscribe({
-      next: () => this.afterChange(),
-      error: (error: unknown) => this.fail(error),
-    });
+  protected moveByKey(from: number, to: number, event: Event): void {
+    event.preventDefault();
+    if (to >= 0 && to < this.parts().length) {
+      this.move(from, to);
+    }
   }
 
   protected addPart(): void {
@@ -234,14 +236,20 @@ export class SeriesPanel {
     });
   }
 
-  private load(seriesId: string): void {
-    this.bookApiService.seriesBooks(seriesId).subscribe({
-      next: (page) => this.books.set(booksOf(page)),
-      error: (error: unknown) => this.problem.set(messageKeyOf(error)),
+  private move(from: number, to: number): void {
+    const newOrder = movedPart(this.parts(), from, to);
+    const order = newOrder.map((part) => part.books.map((book) => book.id ?? ''));
+    this.shelfService.showInOrder(reorderedBooks(this.books(), newOrder));
+    this.problem.set(null);
+    this.bookApiService.reorderSeries(this.seriesId(), order).subscribe({
+      error: (error: unknown) => {
+        this.problem.set(messageKeyOf(error));
+        this.shelfService.refresh();
+      },
     });
   }
 
-  private afterChange(): void {
+  private afterSave(): void {
     this.saving.set(false);
     this.problem.set(null);
     this.shelfService.refresh();
@@ -251,8 +259,4 @@ export class SeriesPanel {
     this.saving.set(false);
     this.problem.set(messageKeyOf(error));
   }
-}
-
-function booksOf(page: BookShelfPage): BookSummary[] {
-  return (page.entries ?? []).flatMap((entry) => (entry.book ? [entry.book] : []));
 }

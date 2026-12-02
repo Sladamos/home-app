@@ -39,7 +39,7 @@ export class BookApiService {
       .set('search', query.search)
       .set('sort', query.sort)
       .set('page', query.page)
-      .set('size', SHELF_PAGE_SIZE);
+      .set('size', query.filters.series ? WHOLE_SERIES_SIZE : SHELF_PAGE_SIZE);
     if (color) {
       params = params.set('color', color);
     }
@@ -52,11 +52,6 @@ export class BookApiService {
     if (series) {
       params = params.set('series', series);
     }
-    return this.http.get<BookShelfPage>(BOOKS, { params });
-  }
-
-  seriesBooks(seriesId: string): Observable<BookShelfPage> {
-    const params = new HttpParams().set('series', seriesId).set('size', WHOLE_SERIES_SIZE);
     return this.http.get<BookShelfPage>(BOOKS, { params });
   }
 

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnDestroy,
   TemplateRef,
   afterNextRender,
@@ -65,6 +66,7 @@ export class ShelfPage implements OnDestroy {
   protected readonly skeletons = SKELETONS;
   protected readonly showToTop = signal(false);
   private readonly tools = viewChild.required<TemplateRef<unknown>>('tools');
+  private readonly shelfTop = viewChild<ElementRef<HTMLElement>>('shelfTop');
 
   constructor() {
     afterNextRender(() => this.headerToolsService.show(this.tools()));
@@ -73,6 +75,11 @@ export class ShelfPage implements OnDestroy {
   ngOnDestroy(): void {
     this.headerToolsService.hide(this.tools());
     this.stopSearchTimer();
+  }
+
+  protected openSeries(seriesId: string | null): void {
+    this.shelfService.changeFilters({ series: seriesId });
+    this.shelfTop()?.nativeElement.scrollIntoView({ block: 'start' });
   }
 
   protected search(event: Event): void {

@@ -431,11 +431,10 @@
       "save": "Save series",
       "order": "Order of parts",
       "partNo": "Part {{part}}",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
       "close": "Close series",
       "volumeShort": "vol. {{number}}/{{count}}",
-      "stack": "Series · {{finished}} of {{books}} read"
+      "stack": "Series · {{finished}} of {{books}} read",
+      "dragHint": "Drag a part in the list or a cover to another place. With the keyboard: Alt + ↑ / ↓."
     }
   },
   "book": {

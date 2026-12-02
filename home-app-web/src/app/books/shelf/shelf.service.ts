@@ -71,6 +71,10 @@ export class ShelfService {
     this.reloadBooks();
   }
 
+  showInOrder(books: readonly BookSummary[]): void {
+    this.entries.set(books.map((book) => ({ book })));
+  }
+
   changeFilters(change: Partial<BookShelfFilters>): void {
     this.filters.update((filters) => ({ ...filters, ...change }));
     this.reloadBooks();

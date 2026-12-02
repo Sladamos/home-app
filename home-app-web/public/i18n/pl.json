@@ -431,11 +431,10 @@
       "save": "Zapisz serię",
       "order": "Kolejność części",
       "partNo": "Część {{part}}",
-      "moveUp": "Przesuń wyżej",
-      "moveDown": "Przesuń niżej",
       "close": "Zamknij serię",
       "volumeShort": "t. {{number}}/{{count}}",
-      "stack": "Seria · przeczytane {{finished}} z {{books}}"
+      "stack": "Seria · przeczytane {{finished}} z {{books}}",
+      "dragHint": "Przeciągnij część na liście albo okładkę na inne miejsce. Z klawiatury: Alt + ↑ / ↓."
     }
   },
   "book": {

@@ -55,7 +55,7 @@
     </div>
   } @else {
     <app-shelf-hero (chosen)="choose($event)" />
-    <p class="count" data-testid="count">
+    <p #shelfTop class="count" data-testid="count">
       <strong>{{ t('books.shelf.' + shelfService.shelf()) }}</strong>
       {{ t('books.count', { shown: shelfService.totalBooks(), all: shelfService.allBooks() }) }}
       @if (shelfService.search()) {
@@ -139,8 +139,7 @@
 
     @if (shelfService.filters().series; as seriesId) {
       <app-series-panel [seriesId]="seriesId" />
-    }
-    @if (shelfService.loading() && shelfService.entries().length === 0) {
+    } @else if (shelfService.loading() && shelfService.entries().length === 0) {
       <div class="grid" aria-hidden="true">
         @for (skeleton of skeletons; track $index) {
           <div class="skeleton">
@@ -166,10 +165,7 @@
       >
         @for (entry of shelfService.entries(); track entry.book?.id ?? entry.series?.id) {
           @if (entry.series; as stack) {
-            <app-series-stack-card
-              [stack]="stack"
-              (opened)="shelfService.changeFilters({ series: stack.id ?? null })"
-            />
+            <app-series-stack-card [stack]="stack" (opened)="openSeries(stack.id ?? null)" />
           } @else if (entry.book; as book) {
             <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
           }
