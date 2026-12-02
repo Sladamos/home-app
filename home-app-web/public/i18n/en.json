@@ -16,7 +16,8 @@
     "code": {
       "pl": "PL",
       "en": "EN"
-    }
+    },
+    "loading": "Loading the language…"
   },
   "theme": {
     "toDark": "Switch to dark mode",

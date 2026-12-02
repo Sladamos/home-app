@@ -32,7 +32,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       inject(ThemeService).start();
-      inject(LanguageService).start();
+      return inject(LanguageService).start();
     }),
   ],
 };

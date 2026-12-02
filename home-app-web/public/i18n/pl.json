@@ -16,7 +16,8 @@
     "code": {
       "pl": "PL",
       "en": "EN"
-    }
+    },
+    "loading": "Wczytuję język…"
   },
   "theme": {
     "toDark": "Włącz tryb ciemny",

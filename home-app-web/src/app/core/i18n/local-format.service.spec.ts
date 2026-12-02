@@ -18,7 +18,7 @@ describe('LocalFormatService', () => {
       ],
     });
     languageService = TestBed.inject(LanguageService);
-    languageService.start();
+    languageService.start().subscribe();
     localFormatService = TestBed.inject(LocalFormatService);
   });
 

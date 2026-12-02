@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { TranslocoService } from '@jsverse/transloco';
+import { Translation, TranslocoService } from '@jsverse/transloco';
+import { Subject, throwError } from 'rxjs';
 import { MemoryStorage } from '../../../testing/memory-storage';
 import { translationTesting } from '../../../testing/translation-testing';
 import { APP_STORAGE, BROWSER_LANGUAGES } from '../browser-tokens';
@@ -18,12 +19,40 @@ describe('LanguageService', () => {
       ],
     });
     const languageService = TestBed.inject(LanguageService);
-    languageService.start();
+    languageService.start().subscribe();
     return languageService;
   }
 
   beforeEach(() => {
     storage = new MemoryStorage();
+  });
+
+  it('keeps the current language until the new one has loaded', () => {
+    const languageService = startWith(['pl-PL']);
+    const translocoService = TestBed.inject(TranslocoService);
+    const englishTexts = new Subject<Translation>();
+    vi.spyOn(translocoService, 'load').mockReturnValue(englishTexts);
+
+    languageService.use('en');
+
+    expect(languageService.current()).toBe('pl');
+    expect(languageService.switching()).toBe(true);
+    englishTexts.next({});
+    englishTexts.complete();
+    expect(languageService.current()).toBe('en');
+    expect(translocoService.getActiveLang()).toBe('en');
+    expect(languageService.switching()).toBe(false);
+  });
+
+  it('stays in the current language when the new one cannot be loaded', () => {
+    const languageService = startWith(['pl-PL']);
+    const translocoService = TestBed.inject(TranslocoService);
+    vi.spyOn(translocoService, 'load').mockReturnValue(throwError(() => new Error('offline')));
+
+    languageService.use('en');
+
+    expect(languageService.current()).toBe('pl');
+    expect(languageService.switching()).toBe(false);
   });
 
   it('starts in Polish when the browser prefers Polish', () => {

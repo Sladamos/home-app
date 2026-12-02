@@ -21,7 +21,7 @@ describe('AppHeader', () => {
       ],
     });
     TestBed.inject(ThemeService).start();
-    TestBed.inject(LanguageService).start();
+    TestBed.inject(LanguageService).start().subscribe();
     fixture = TestBed.createComponent(AppHeader);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
