@@ -46,7 +46,9 @@ We use option 1, in a new module `home-app-launcher`.
 - A file lock in `%LOCALAPPDATA%\HomeApp\instance.lock` allows one running instance. The
   running one writes its address to `instance.address`; a second start only opens that
   address in the browser and exits.
-- The tray icon (the hamster) opens the library on click and has "Close HomeApp", which
+- The tray icon (the hamster) opens the library on a left click. A right click opens a
+  dark rounded menu drawn with Swing (header with the hamster, "Open the library",
+  "Close HomeApp" with Windows icons) instead of the plain native menu. "Close HomeApp"
   closes the Spring context, and with it the database, before the process exits. Windows
   log-off runs the same shutdown through the JVM shutdown hook.
 - A splash window (a rounded card with the rabbit, a few changing status lines and a
