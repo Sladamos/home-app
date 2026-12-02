@@ -10,7 +10,9 @@ const KNOWN: GenreView[] = [
 ];
 
 describe('genre matching', () => {
-  it('ignores case, spaces, hyphens and dots in the key', () => {
+  it('ignores case, spaces, hyphens, dots and Polish letters in the key', () => {
+    expect(genreKeyOf('Młodzieżowa')).toBe(genreKeyOf('Mlodziezowa'));
+    expect(genreKeyOf('Łódź')).toBe('lodz');
     expect(genreKeyOf(' Sci-Fi ')).toBe('scifi');
     expect(genreKeyOf('SCI. FI')).toBe('scifi');
     expect(genreKeyOf('sci_fi')).toBe('scifi');
@@ -19,6 +21,7 @@ describe('genre matching', () => {
   it('finds the stored spelling of a genre typed differently', () => {
     expect(storedGenreOf('scifi', KNOWN)).toBe('Sci-Fi');
     expect(storedGenreOf('fantasy', KNOWN)).toBe('Fantasy');
+    expect(storedGenreOf('kryminal', KNOWN)).toBe('Kryminał');
     expect(storedGenreOf('Horror', KNOWN)).toBeUndefined();
   });
 
@@ -39,7 +42,8 @@ describe('genre matching', () => {
 
   it('points out a new genre that looks like a typo of a known one', () => {
     expect(lookalikeOf('Fantay', KNOWN)).toEqual({ typed: 'Fantay', genre: 'Fantasy' });
-    expect(lookalikeOf('Kryminal', KNOWN)).toEqual({ typed: 'Kryminal', genre: 'Kryminał' });
+    expect(lookalikeOf('Krymnał', KNOWN)).toEqual({ typed: 'Krymnał', genre: 'Kryminał' });
+    expect(lookalikeOf('Kryminal', KNOWN)).toBeUndefined();
     expect(lookalikeOf('fantasy', KNOWN)).toBeUndefined();
     expect(lookalikeOf('Horror', KNOWN)).toBeUndefined();
   });

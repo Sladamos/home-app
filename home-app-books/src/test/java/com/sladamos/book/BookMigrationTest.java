@@ -78,6 +78,11 @@ class BookMigrationTest {
                 "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Sci-Fi')",
                 "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Sci Fi')",
                 "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'SCIFI')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Młodzieżowa')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Młodziezowa')",
+                genreOf("Lent", "Młodzieżowa"),
+                genreOf("Finished", "Młodzieżowa"),
+                genreOf("Finished", "Młodziezowa"),
                 genreOf("Shelf", "Sci-Fi"),
                 genreOf("Shelf", "Sci Fi"),
                 genreOf("Wished", "Sci-Fi"),
@@ -140,14 +145,17 @@ class BookMigrationTest {
     void shouldComputeNameKeysOfAuthorsAndGenres() throws SQLException {
         assertThat(query("SELECT name_key FROM author")).containsExactly("j.k. rowling");
         assertThat(query("SELECT name, name_key FROM genre ORDER BY name"))
-                .containsExactly("Sci-Fi|scifi", "Science Fiction|sciencefiction");
+                .containsExactly("Młodzieżowa|mlodziezowa", "Sci-Fi|scifi", "Science Fiction|sciencefiction");
     }
 
     @Test
     void shouldMergeGenresSpelledDifferentlyIntoTheMostUsedSpelling() throws SQLException {
         assertThat(query("SELECT b.title, g.name FROM book_genre bg JOIN book b ON b.id = bg.book_id"
-                        + " JOIN genre g ON g.id = bg.genre_id ORDER BY b.title"))
+                        + " JOIN genre g ON g.id = bg.genre_id WHERE g.name LIKE 'Sci%' ORDER BY b.title"))
                 .containsExactly("Reading|Sci-Fi", "Shelf|Sci-Fi", "Wished|Sci-Fi");
+        assertThat(query("SELECT b.title FROM book_genre bg JOIN book b ON b.id = bg.book_id"
+                        + " JOIN genre g ON g.id = bg.genre_id WHERE g.name = 'Młodzieżowa' ORDER BY b.title"))
+                .containsExactly("Finished", "Lent");
         assertThat(query("SELECT g.name FROM series_genre sg JOIN genre g ON g.id = sg.genre_id"))
                 .containsExactly("Sci-Fi");
     }

@@ -24,9 +24,15 @@ class GenreTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Sci-Fi", "scifi", "SCI FI", "Sci.Fi", "sci_fi", "Sci–Fi", " s c i - f i "})
+    @ValueSource(strings = {"Sci-Fi", "scifi", "SCI FI", "Sci.Fi", "sci_fi", "Sci–Fi", " s c i - f i ", "Śći-Fi"})
     void shouldTreatNamesDifferingInCaseSpacesHyphensAndDotsAsEqual(String spelling) {
         assertThat(new Genre(spelling)).isEqualTo(new Genre("Sci-Fi")).hasSameHashCodeAs(new Genre("Sci-Fi"));
+    }
+
+    @Test
+    void shouldTreatPolishLettersAsTheirPlainCounterparts() {
+        assertThat(new Genre("Młodziezowa")).isEqualTo(new Genre("Młodzieżowa"));
+        assertThat(new Genre("Łódź").key()).isEqualTo("lodz");
     }
 
     @Test

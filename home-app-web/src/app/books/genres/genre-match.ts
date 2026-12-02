@@ -1,6 +1,7 @@
 import { GenreView } from '../data/book-models';
 
 const IGNORED_CHARACTERS = /[\s\p{Pd}._]+/gu;
+const DIACRITICS = /\p{M}+/gu;
 const WORD_SEPARATORS = /[\s\p{Pd}/]+/u;
 const MAX_SUGGESTIONS = 3;
 const SHORTEST_INNER_MATCH = 3;
@@ -17,7 +18,12 @@ interface RankedGenre {
 }
 
 export function genreKeyOf(text: string): string {
-  return text.normalize('NFKC').replace(IGNORED_CHARACTERS, '').toLowerCase();
+  return text
+    .normalize('NFKD')
+    .replace(DIACRITICS, '')
+    .replace(IGNORED_CHARACTERS, '')
+    .toLowerCase()
+    .replaceAll('ł', 'l');
 }
 
 export function storedGenreOf(text: string, known: readonly GenreView[]): string | undefined {

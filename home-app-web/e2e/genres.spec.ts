@@ -41,7 +41,7 @@ test.describe('book genres', () => {
     await page.getByTestId('add-book-open').click();
     const dialog = page.getByTestId('new-book-dialog');
     const genres = dialog.getByTestId('field-genres');
-    await genres.fill(`Kryminal ${suffix}`);
+    await genres.fill(`Krymnał ${suffix}`);
     await dialog.getByTestId('field-title').click();
 
     const typo = dialog.getByTestId('genre-typo');
