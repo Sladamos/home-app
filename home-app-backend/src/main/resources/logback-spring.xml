@@ -1,4 +1,6 @@
 <configuration>
+	<property name="LOG_DIR" value="${LOCALAPPDATA:-${user.home}}/HomeApp/logs" />
+
 	<springProfile name="default, local">
 		<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
 			<encoder>
@@ -13,9 +15,9 @@
 
 	<springProfile name="prod, cloud-us, cloud-eu">
 		<appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-			<file>logs/app.log</file>
+			<file>${LOG_DIR}/app.log</file>
 			<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-				<fileNamePattern>logs/app.%d{yyyy-MM-dd}.log</fileNamePattern>
+				<fileNamePattern>${LOG_DIR}/app.%d{yyyy-MM-dd}.log</fileNamePattern>
 				<maxHistory>3</maxHistory>
 			</rollingPolicy>
 			<encoder>

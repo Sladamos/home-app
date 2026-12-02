@@ -1,0 +1,112 @@
+package com.sladamos.launcher;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URI;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class DesktopStartTest {
+
+    private static final URI ADDRESS = URI.create("http://localhost:41810/");
+
+    @TempDir
+    private Path folder;
+
+    private final List<InstanceRegistry> instanceRegistries = new ArrayList<>();
+
+    @AfterEach
+    void releaseLocks() {
+        instanceRegistries.forEach(InstanceRegistry::release);
+    }
+
+    @Test
+    void firstLaunchStartsTheApplicationAndShowsIt() {
+        RecordingDesktopShell desktopShell = new RecordingDesktopShell();
+        CountingApplicationStarter applicationStarter = new CountingApplicationStarter();
+        DesktopStart desktopStart = new DesktopStart(registry(), desktopShell);
+
+        desktopStart.launch(applicationStarter);
+
+        assertThat(applicationStarter.starts).isEqualTo(1);
+        assertThat(desktopShell.welcomed).containsExactly(ADDRESS);
+        assertThat(registry().runningAddress()).contains(ADDRESS);
+    }
+
+    @Test
+    void secondLaunchOpensTheRunningApplicationInsteadOfStartingAnother() {
+        DesktopStart firstStart = new DesktopStart(registry(), new RecordingDesktopShell());
+        firstStart.launch(new CountingApplicationStarter());
+        RecordingDesktopShell desktopShell = new RecordingDesktopShell();
+        CountingApplicationStarter applicationStarter = new CountingApplicationStarter();
+        DesktopStart secondStart = new DesktopStart(registry(), desktopShell);
+
+        secondStart.launch(applicationStarter);
+
+        assertThat(applicationStarter.starts).isZero();
+        assertThat(desktopShell.welcomed).isEmpty();
+        assertThat(desktopShell.opened).containsExactly(ADDRESS);
+    }
+
+    @Test
+    void secondLaunchWhileTheFirstIsStillStartingOpensNothing() {
+        InstanceRegistry startingInstance = registry();
+        startingInstance.claim();
+        RecordingDesktopShell desktopShell = new RecordingDesktopShell();
+        CountingApplicationStarter applicationStarter = new CountingApplicationStarter();
+        DesktopStart secondStart = new DesktopStart(registry(), desktopShell);
+
+        secondStart.launch(applicationStarter);
+
+        assertThat(applicationStarter.starts).isZero();
+        assertThat(desktopShell.opened).isEmpty();
+    }
+
+    private InstanceRegistry registry() {
+        InstanceRegistry instanceRegistry = new InstanceRegistry(new HomeAppFolder(folder));
+        instanceRegistries.add(instanceRegistry);
+        return instanceRegistry;
+    }
+
+    private static class CountingApplicationStarter implements ApplicationStarter {
+
+        private int starts;
+
+        @Override
+        public RunningApplication start() {
+            starts++;
+            return new FixedRunningApplication();
+        }
+    }
+
+    private static class FixedRunningApplication implements RunningApplication {
+
+        @Override
+        public URI address() {
+            return ADDRESS;
+        }
+
+        @Override
+        public void close() {}
+    }
+
+    private static class RecordingDesktopShell implements DesktopShell {
+
+        private final List<URI> welcomed = new ArrayList<>();
+        private final List<URI> opened = new ArrayList<>();
+
+        @Override
+        public void welcome(RunningApplication runningApplication) {
+            welcomed.add(runningApplication.address());
+        }
+
+        @Override
+        public void open(URI address) {
+            opened.add(address);
+        }
+    }
+}

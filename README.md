@@ -11,6 +11,7 @@ Each functional area is an independent module that can be enabled per user.
 | `home-app-activity` | Sport activities (swimming) |
 | `home-app-common` | Shared utilities |
 | `home-app-backend` | Spring Boot application assembling all modules |
+| `home-app-launcher` | Desktop app: books with the web client in one process, tray icon, single instance (ADR-0016) |
 | `home-app-web` | Angular client: the library shelf, book window, trash and backup ([README](home-app-web/README.md)) |
 
 ## Tech stack
@@ -33,12 +34,30 @@ then drive them in Chromium:
 cd home-app-web && npx playwright install chromium && npm run e2e
 ```
 
+## Desktop app
+
+```bash
+./mvnw -Plauncher,desktop package -DskipTests
+```
+
+builds the web client, packs it with the books backend into one jar and turns it into
+`home-app-launcher/target/desktop/HomeApp/HomeApp.exe` with its own Java runtime (no
+installation needed, the folder can be copied anywhere). Starting it opens the library in the
+browser at `http://localhost:41810/` (another free port if that one is taken) and puts a
+hamster in the system tray: click it to open the library again, or choose "Close HomeApp" to
+stop it cleanly. Starting it a second time only opens the browser. Data, covers, backups and
+logs stay in `%LOCALAPPDATA%`.
+
+Pushing a tag `vX.Y.Z` builds the app on a Windows runner and attaches
+`HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the merged pull requests.
+
 ## Configuration
 
 Settings that differ per person, including cloud credentials, live outside the application in
 `%LOCALAPPDATA%\HomeApp\config\` (ADR-0015). For the cloud profile create
 `application-cloud-eu.properties` there with the database URL, user and password and the S3
-cover storage settings, then start with `--spring.profiles.active=cloud-eu`. Files named
+cover storage settings, then start with `--spring.profiles.active=cloud-eu`, or put `spring.profiles.active=cloud-eu`
+in `application.properties` in the same folder so the desktop app uses it too. Files named
 `application-cloud*.properties` are never packaged into a jar.
 
 ## Architecture
