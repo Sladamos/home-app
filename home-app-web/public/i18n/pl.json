@@ -269,8 +269,6 @@
       "uploadPhoto": "Wgraj zdjęcie okładki",
       "changePhoto": "Zmień zdjęcie",
       "removePhoto": "Usuń zdjęcie",
-      "colorHint": "Okładka powstaje z koloru, tytułu i autora. Zdjęcie jest opcjonalne.",
-      "photoHint": "Zdjęcie zastępuje kolor. Po usunięciu zdjęcia wróci okładka w wybranym kolorze.",
       "genres": "Gatunki (oddziel przecinkami)",
       "isbnPlaceholder": "978-83-…",
       "pages": "Liczba stron",

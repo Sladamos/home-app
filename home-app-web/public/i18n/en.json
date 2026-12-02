@@ -269,8 +269,6 @@
       "uploadPhoto": "Upload a cover photo",
       "changePhoto": "Change photo",
       "removePhoto": "Remove photo",
-      "colorHint": "The cover is made of the colour, title and author. A photo is optional.",
-      "photoHint": "The photo replaces the colour. Remove it to get the coloured cover back.",
       "genres": "Genres (separate with commas)",
       "isbnPlaceholder": "978-0-…",
       "pages": "Number of pages",
