@@ -49,6 +49,21 @@ We use option 1, in a new module `home-app-launcher`.
 - The tray icon (the hamster) opens the library on click and has "Close HomeApp", which
   closes the Spring context, and with it the database, before the process exits. Windows
   log-off runs the same shutdown through the JVM shutdown hook.
+- A splash window (a rounded card with the rabbit, a few changing status lines and a
+  moving bar; a translucent PNG) appears as soon as the program is clicked and closes when the browser opens; a failed start replaces
+  it with a message pointing to the log.
+- Startup uses Class Data Sharing: the build makes its own Java runtime with `jlink
+  --generate-cds-archive`, packages the extracted jar with it, then starts the packaged
+  `HomeApp.exe` once with `-Dspring.context.exit=onRefresh` so the JVM writes
+  `app/application.jsa` for exactly that runtime and class path. The launcher passes
+  `-XX:+AutoCreateSharedArchive`, so a moved or updated app writes a fresh archive on its
+  next exit instead of silently running slower; a copy moved to another folder still
+  used the archive. Measured once on the owner's PC: about 6.5 s to a ready library
+  without it, about 3.4 s with it. People who download the zip never run this training;
+  it only makes the build about a minute longer.
+- The H2 console and Swagger UI are switched off in the desktop app.
+- Every start shows a tray balloon explaining how to open and close HomeApp, because the
+  app has no window and Windows hides new tray icons.
 - Pushing a tag `vX.Y.Z` builds the app image on a Windows runner and attaches a zip to a
   GitHub release with generated notes. Tests are not repeated there: the same commit
   already passed CI on Linux, and the Windows runner cannot start the Linux containers
@@ -62,8 +77,10 @@ We use option 1, in a new module `home-app-launcher`.
 - Clean shutdown is one click away and is the only way the app normally ends.
 
 ### Negative / trade-offs
-- The folder is about 220 MB because it carries a full Java runtime; a trimmed runtime
-  (`jlink` with only the modules in use) can shrink it later.
+- The folder is about 320 MB: a Java runtime without developer tools (about 150 MB) and
+  the class data archive (about 110 MB). The zip is much smaller.
+- The build takes about a minute longer, because it starts the app once to train the
+  class data archive.
 - An app image has no Start menu entry or uninstaller; an installer needs WiX and can be
   added to the release job when wanted.
 - The tray menu follows the Windows language, while the page follows the language chosen

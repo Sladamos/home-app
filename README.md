@@ -42,10 +42,12 @@ cd home-app-web && npx playwright install chromium && npm run e2e
 
 builds the web client, packs it with the books backend into one jar and turns it into
 `home-app-launcher/target/desktop/HomeApp/HomeApp.exe` with its own Java runtime (no
-installation needed, the folder can be copied anywhere). Starting it opens the library in the
+installation needed, the folder can be copied anywhere). The build starts the app once to
+prepare a class data archive that halves the start time. Starting it shows a splash window
+and then opens the library in the
 browser at `http://localhost:41810/` (another free port if that one is taken) and puts a
 hamster in the system tray: click it to open the library again, or choose "Close HomeApp" to
-stop it cleanly. Starting it a second time only opens the browser. Data, covers, backups and
+stop it cleanly (a tray balloon explains this on every start). Starting it a second time only opens the browser. Data, covers, backups and
 logs stay in `%LOCALAPPDATA%`.
 
 Pushing a tag `vX.Y.Z` builds the app on a Windows runner and attaches

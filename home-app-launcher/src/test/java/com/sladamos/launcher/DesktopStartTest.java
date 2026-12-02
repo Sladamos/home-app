@@ -1,6 +1,7 @@
 package com.sladamos.launcher;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.net.URI;
 import java.nio.file.Path;
@@ -32,8 +33,10 @@ class DesktopStartTest {
 
         desktopStart.launch(applicationStarter);
 
+        assertThat(desktopShell.startsShown).isEqualTo(1);
         assertThat(applicationStarter.starts).isEqualTo(1);
         assertThat(desktopShell.welcomed).containsExactly(ADDRESS);
+        assertThat(desktopShell.failuresShown).isZero();
         assertThat(registry().runningAddress()).contains(ADDRESS);
     }
 
@@ -66,6 +69,17 @@ class DesktopStartTest {
         assertThat(desktopShell.opened).isEmpty();
     }
 
+    @Test
+    void tellsThePersonWhenTheApplicationCannotStart() {
+        RecordingDesktopShell desktopShell = new RecordingDesktopShell();
+        DesktopStart desktopStart = new DesktopStart(registry(), desktopShell);
+        ApplicationStarter brokenStarter = new FailingApplicationStarter();
+
+        assertThatThrownBy(() -> desktopStart.launch(brokenStarter)).isInstanceOf(IllegalStateException.class);
+        assertThat(desktopShell.failuresShown).isEqualTo(1);
+        assertThat(desktopShell.welcomed).isEmpty();
+    }
+
     private InstanceRegistry registry() {
         InstanceRegistry instanceRegistry = new InstanceRegistry(new HomeAppFolder(folder));
         instanceRegistries.add(instanceRegistry);
@@ -80,6 +94,14 @@ class DesktopStartTest {
         public RunningApplication start() {
             starts++;
             return new FixedRunningApplication();
+        }
+    }
+
+    private static class FailingApplicationStarter implements ApplicationStarter {
+
+        @Override
+        public RunningApplication start() {
+            throw new IllegalStateException("database is locked by another program");
         }
     }
 
@@ -98,6 +120,18 @@ class DesktopStartTest {
 
         private final List<URI> welcomed = new ArrayList<>();
         private final List<URI> opened = new ArrayList<>();
+        private int startsShown;
+        private int failuresShown;
+
+        @Override
+        public void starting() {
+            startsShown++;
+        }
+
+        @Override
+        public void startFailed() {
+            failuresShown++;
+        }
 
         @Override
         public void welcome(RunningApplication runningApplication) {

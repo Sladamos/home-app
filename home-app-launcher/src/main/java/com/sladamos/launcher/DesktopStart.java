@@ -18,15 +18,25 @@ public class DesktopStart {
     }
 
     public void launch(ApplicationStarter applicationStarter) {
+        desktopShell.starting();
         boolean firstInstance = instanceRegistry.claim();
         if (!firstInstance) {
             showRunningInstance();
             return;
         }
-        RunningApplication runningApplication = applicationStarter.start();
+        RunningApplication runningApplication = start(applicationStarter);
         URI address = runningApplication.address();
         instanceRegistry.announce(address);
         desktopShell.welcome(runningApplication);
+    }
+
+    private RunningApplication start(ApplicationStarter applicationStarter) {
+        try {
+            return applicationStarter.start();
+        } catch (RuntimeException exception) {
+            desktopShell.startFailed();
+            throw exception;
+        }
     }
 
     private void showRunningInstance() {

@@ -19,6 +19,10 @@
 		<exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
 		<desktop.app.name>HomeApp</desktop.app.name>
 		<desktop.app.version>1.0.0</desktop.app.version>
+		<desktop.input>${project.build.directory}/jpackage-input</desktop.input>
+		<desktop.runtime>${project.build.directory}/desktop-runtime</desktop.runtime>
+		<desktop.runtime.modules>java.base,java.compiler,java.datatransfer,java.xml,java.prefs,java.desktop,java.instrument,java.logging,java.management,java.security.sasl,java.naming,java.rmi,java.management.rmi,java.net.http,java.scripting,java.security.jgss,java.smartcardio,java.transaction.xa,java.sql,java.sql.rowset,java.xml.crypto,jdk.accessibility,jdk.charsets,jdk.zipfs,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.crypto.mscapi,jdk.dynalink,jdk.httpserver,jdk.jfr,jdk.jsobject,jdk.localedata,jdk.management,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.random,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom</desktop.runtime.modules>
+		<desktop.training>${project.build.directory}/cds-training</desktop.training>
 	</properties>
 
 	<dependencies>
@@ -105,6 +109,36 @@
 					</plugin>
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-clean-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>clean-desktop-output</id>
+								<goals>
+									<goal>clean</goal>
+								</goals>
+								<phase>prepare-package</phase>
+								<configuration>
+									<excludeDefaultDirectories>true</excludeDefaultDirectories>
+									<filesets>
+										<fileset>
+											<directory>${desktop.input}</directory>
+										</fileset>
+										<fileset>
+											<directory>${desktop.runtime}</directory>
+										</fileset>
+										<fileset>
+											<directory>${desktop.training}</directory>
+										</fileset>
+										<fileset>
+											<directory>${project.build.directory}/desktop</directory>
+										</fileset>
+									</filesets>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-resources-plugin</artifactId>
 						<executions>
 							<execution>
@@ -123,18 +157,18 @@
 								</configuration>
 							</execution>
 							<execution>
-								<id>copy-jar-for-jpackage</id>
+								<id>copy-splash</id>
 								<goals>
 									<goal>copy-resources</goal>
 								</goals>
 								<phase>package</phase>
 								<configuration>
-									<outputDirectory>${project.build.directory}/jpackage-input</outputDirectory>
+									<outputDirectory>${desktop.input}</outputDirectory>
 									<resources>
 										<resource>
-											<directory>${project.build.directory}</directory>
+											<directory>${project.basedir}/src/main/packaging</directory>
 											<includes>
-												<include>${project.build.finalName}.jar</include>
+												<include>splash.png</include>
 											</includes>
 										</resource>
 									</resources>
@@ -147,6 +181,45 @@
 						<artifactId>exec-maven-plugin</artifactId>
 						<version>${exec-maven-plugin.version}</version>
 						<executions>
+							<execution>
+								<id>extract-for-class-data-sharing</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<executable>${java.home}/bin/java</executable>
+									<arguments>
+										<argument>-Djarmode=tools</argument>
+										<argument>-jar</argument>
+										<argument>${project.build.directory}/${project.build.finalName}.jar</argument>
+										<argument>extract</argument>
+										<argument>--force</argument>
+										<argument>--destination</argument>
+										<argument>${desktop.input}</argument>
+									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>runtime-with-class-data-sharing</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<executable>${java.home}/bin/jlink</executable>
+									<arguments>
+										<argument>--add-modules</argument>
+										<argument>${desktop.runtime.modules}</argument>
+										<argument>--generate-cds-archive</argument>
+										<argument>--strip-debug</argument>
+										<argument>--no-man-pages</argument>
+										<argument>--no-header-files</argument>
+										<argument>--output</argument>
+										<argument>${desktop.runtime}</argument>
+									</arguments>
+								</configuration>
+							</execution>
 							<execution>
 								<id>jpackage</id>
 								<goals>
@@ -167,14 +240,36 @@
 										<argument>--icon</argument>
 										<argument>${project.basedir}/src/main/packaging/hamster.ico</argument>
 										<argument>--input</argument>
-										<argument>${project.build.directory}/jpackage-input</argument>
+										<argument>${desktop.input}</argument>
+										<argument>--runtime-image</argument>
+										<argument>${desktop.runtime}</argument>
 										<argument>--main-jar</argument>
 										<argument>${project.build.finalName}.jar</argument>
 										<argument>--java-options</argument>
 										<argument>-Dfile.encoding=UTF-8</argument>
+										<argument>--java-options</argument>
+										<argument>-XX:+AutoCreateSharedArchive</argument>
+										<argument>--java-options</argument>
+										<argument>-XX:SharedArchiveFile=$APPDIR/application.jsa</argument>
+										<argument>--java-options</argument>
+										<argument>-splash:$APPDIR/splash.png</argument>
 										<argument>--dest</argument>
 										<argument>${project.build.directory}/desktop</argument>
 									</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>train-class-data-sharing</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<executable>${project.build.directory}/desktop/${desktop.app.name}/${desktop.app.name}.exe</executable>
+									<environmentVariables>
+										<LOCALAPPDATA>${desktop.training}</LOCALAPPDATA>
+										<JAVA_TOOL_OPTIONS>-Dspring.context.exit=onRefresh</JAVA_TOOL_OPTIONS>
+									</environmentVariables>
 								</configuration>
 							</execution>
 						</executions>
