@@ -8,7 +8,7 @@ public class HomeAppLauncher {
         HomeAppFolderLocator homeAppFolderLocator = new HomeAppFolderLocator();
         HomeAppFolder homeAppFolder = homeAppFolderLocator.locate(System.getenv(), System.getProperty("user.home"));
         InstanceRegistry instanceRegistry = new InstanceRegistry(homeAppFolder);
-        TrayDesktopShell trayDesktopShell = new TrayDesktopShell();
+        TrayDesktopShell trayDesktopShell = new TrayDesktopShell(homeAppFolder);
         DesktopStart desktopStart = new DesktopStart(instanceRegistry, trayDesktopShell);
         try {
             desktopStart.launch(new SpringApplicationStarter(args));

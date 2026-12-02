@@ -27,6 +27,7 @@ public class SpringApplicationStarter implements ApplicationStarter {
         DEVELOPER_TOOLS_OFF.forEach(System::setProperty);
         SpringApplication application = new SpringApplication(Main.class);
         application.setHeadless(false);
+        application.addListeners(new PersistentDatabaseCheck());
         application.setDefaultProperties(desktopProperties(port));
         ConfigurableApplicationContext context = application.run(arguments);
         return new SpringRunningApplication(context);

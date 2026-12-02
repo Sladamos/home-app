@@ -1,6 +1,5 @@
 package com.sladamos.launcher;
 
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -13,26 +12,23 @@ public class HighlightBorder implements Border {
     private static final int CORNER = 10;
 
     private final Insets padding;
-    private final Color highlight;
-    private boolean highlighted;
+    private final HighlightColors colors;
+    private boolean hovered;
 
-    public HighlightBorder(Insets padding, Color highlight) {
+    public HighlightBorder(Insets padding, HighlightColors colors) {
         this.padding = padding;
-        this.highlight = highlight;
+        this.colors = colors;
     }
 
-    public void highlight(boolean shown) {
-        highlighted = shown;
+    public void hover(boolean pointerOver) {
+        hovered = pointerOver;
     }
 
     @Override
     public void paintBorder(Component component, Graphics graphics, int x, int y, int width, int height) {
-        if (!highlighted) {
-            return;
-        }
         Graphics2D graphics2D = (Graphics2D) graphics.create();
         graphics2D.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        graphics2D.setColor(highlight);
+        graphics2D.setColor(hovered ? colors.hovered() : colors.resting());
         graphics2D.fillRoundRect(x, y, width, height, CORNER, CORNER);
         graphics2D.dispose();
     }
