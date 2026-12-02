@@ -226,15 +226,6 @@
   width: 9px;
   background: linear-gradient(90deg, #0000005e, #00000000);
 }
-.cover::after {
-  content: '';
-  position: absolute;
-  left: 18px;
-  right: 14px;
-  top: 50%;
-  height: 1px;
-  background: #ffffff38;
-}
 .cover img {
   position: absolute;
   inset: 0;
@@ -1410,9 +1401,6 @@
 }
 .trash-item .cover .ct,
 .trash-item .cover .ca,
-.trash-item .cover::after {
-  display: none;
-}
 .trash-item .meta {
   flex: 1 1 220px;
 }
