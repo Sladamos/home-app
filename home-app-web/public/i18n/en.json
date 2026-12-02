@@ -108,9 +108,55 @@
       }
     },
     "empty": {
-      "title": "Nothing matches.",
-      "text": "Change the search or the shelf.",
-      "showAll": "Show all"
+      "search": {
+        "title": "No results for “{{search}}”",
+        "text": "Searching titles and authors. Check the spelling or type a shorter part.",
+        "clear": "Clear search",
+        "onShelf": "Searching only the “{{shelf}}” shelf. Maybe the book is elsewhere?",
+        "everywhere": "Search all books"
+      },
+      "filters": {
+        "title": "No book matches the filters",
+        "text": "Change the colour, binding or language, or clear the filters."
+      },
+      "shelf": {
+        "ALL": {
+          "title": "Your library is empty",
+          "text": "Add your first book and it will show up here."
+        },
+        "ON_SHELF": {
+          "title": "Nothing is on the shelf",
+          "text": "All books are lent, returned or waiting on the wishlist."
+        },
+        "LENT_TO": {
+          "title": "Nobody has your books right now",
+          "text": "When you lend a book, mark it in its details and it will show up here."
+        },
+        "BORROWED_FROM": {
+          "title": "You have no borrowed books",
+          "text": "Books borrowed from others will show up here."
+        },
+        "RETURNED_TO_OWNER": {
+          "title": "Nothing has been returned yet",
+          "text": "Borrowed books you gave back show up here."
+        },
+        "WISHLIST": {
+          "title": "Your wishlist is empty",
+          "text": "Books you want to have will show up here."
+        },
+        "READING": {
+          "title": "You are not reading anything",
+          "text": "Mark “Reading” in a book's details."
+        },
+        "FINISHED": {
+          "title": "No finished books",
+          "text": "Books marked as finished will show up here."
+        },
+        "FAVORITE": {
+          "title": "No favourites yet",
+          "text": "Click “Add to favourites” in a book's details."
+        }
+      }
     },
     "more": {
       "shown": "Showing {{shown}} of {{all}}",

@@ -151,11 +151,36 @@
       </div>
     } @else if (shelfService.entries().length === 0) {
       <div class="empty" data-testid="empty-shelf">
-        <strong>{{ t('books.empty.title') }}</strong>
-        <span>{{ t('books.empty.text') }}</span>
-        <button type="button" class="btn" (click)="shelfService.showEverything()">
-          {{ t('books.empty.showAll') }}
-        </button>
+        @if (shelfService.search(); as search) {
+          <strong>{{ t('books.empty.search.title', { search }) }}</strong>
+          @if (shelfService.shelf() === 'ALL') {
+            <span>{{ t('books.empty.search.text') }}</span>
+            <button type="button" class="btn" (click)="shelfService.changeSearch('')">
+              {{ t('books.empty.search.clear') }}
+            </button>
+          } @else {
+            <span>{{
+              t('books.empty.search.onShelf', { shelf: t('books.shelf.' + shelfService.shelf()) })
+            }}</span>
+            <button type="button" class="btn" (click)="shelfService.choose('ALL')">
+              {{ t('books.empty.search.everywhere') }}
+            </button>
+          }
+        } @else if (shelfService.filtered()) {
+          <strong>{{ t('books.empty.filters.title') }}</strong>
+          <span>{{ t('books.empty.filters.text') }}</span>
+          <button type="button" class="btn" (click)="shelfService.clearFilters()">
+            {{ t('books.filter.clear') }}
+          </button>
+        } @else {
+          <strong>{{ t('books.empty.shelf.' + shelfService.shelf() + '.title') }}</strong>
+          <span>{{ t('books.empty.shelf.' + shelfService.shelf() + '.text') }}</span>
+          @if (shelfService.shelf() === 'ALL') {
+            <button type="button" class="btn" (click)="bookDialogService.openNewBook(null)">
+              {{ t('books.add') }}
+            </button>
+          }
+        }
       </div>
     } @else {
       <div

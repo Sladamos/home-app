@@ -86,13 +86,6 @@ export class ShelfService {
     this.reloadBooks();
   }
 
-  showEverything(): void {
-    this.shelf.set('ALL');
-    this.search.set('');
-    this.filters.set(NO_SHELF_FILTERS);
-    this.reloadBooks();
-  }
-
   refresh(): void {
     this.bookSeriesService.load();
     this.reloadOverview();

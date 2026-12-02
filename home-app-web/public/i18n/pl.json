@@ -108,9 +108,55 @@
       }
     },
     "empty": {
-      "title": "Nic tu nie pasuje.",
-      "text": "Zmień wyszukiwanie albo półkę.",
-      "showAll": "Pokaż wszystkie"
+      "search": {
+        "title": "Brak wyników dla „{{search}}”",
+        "text": "Szukam w tytułach i autorach. Sprawdź pisownię albo wpisz krótszy fragment.",
+        "clear": "Wyczyść wyszukiwanie",
+        "onShelf": "Szukam tylko na półce „{{shelf}}”. Może ta książka jest gdzie indziej?",
+        "everywhere": "Szukaj we wszystkich"
+      },
+      "filters": {
+        "title": "Żadna książka nie pasuje do filtrów",
+        "text": "Zmień kolor, oprawę albo język, albo wyczyść filtry."
+      },
+      "shelf": {
+        "ALL": {
+          "title": "Biblioteka jest jeszcze pusta",
+          "text": "Dodaj pierwszą książkę, a pojawi się tutaj."
+        },
+        "ON_SHELF": {
+          "title": "Na półce nic nie stoi",
+          "text": "Wszystkie książki są pożyczone, oddane albo czekają na liście życzeń."
+        },
+        "LENT_TO": {
+          "title": "Nikt nie ma teraz Twojej książki",
+          "text": "Gdy komuś pożyczysz książkę, zaznacz to w jej szczegółach, a trafi tutaj."
+        },
+        "BORROWED_FROM": {
+          "title": "Nie masz cudzych książek",
+          "text": "Książki pożyczone od innych pojawią się tutaj."
+        },
+        "RETURNED_TO_OWNER": {
+          "title": "Nic jeszcze nie wróciło do właściciela",
+          "text": "Tutaj trafiają pożyczone książki, które już oddano."
+        },
+        "WISHLIST": {
+          "title": "Lista życzeń jest pusta",
+          "text": "Książki, które chcesz mieć, pojawią się tutaj."
+        },
+        "READING": {
+          "title": "Nic teraz nie czytasz",
+          "text": "Zaznacz „W trakcie czytania” w szczegółach książki."
+        },
+        "FINISHED": {
+          "title": "Brak przeczytanych książek",
+          "text": "Książki oznaczone jako przeczytane pojawią się tutaj."
+        },
+        "FAVORITE": {
+          "title": "Nie ma jeszcze ulubionych",
+          "text": "Kliknij „Dodaj do ulubionych” w szczegółach książki."
+        }
+      }
     },
     "more": {
       "shown": "Pokazano {{shown}} z {{all}}",
