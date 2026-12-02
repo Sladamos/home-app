@@ -32,14 +32,24 @@
   <div class="details">
     <app-book-cover
       [title]="draft().title"
-      [author]="authors()[0] ?? ''"
-      [color]="draft().color"
+      [author]="
+        draft().authorship === 'NAMED'
+          ? (authors()[0] ?? '')
+          : t('books.authorship.' + draft().authorship)
+      "
+      [colors]="draft().colors"
       [photoUrl]="photoUrl()"
     />
     <div class="details-main">
       <dl class="facts">
         <dt>{{ t('books.field.authors') }}</dt>
-        <dd>{{ authors().join(', ') }}</dd>
+        <dd data-testid="details-authors">
+          {{
+            draft().authorship === 'NAMED'
+              ? authors().join(', ')
+              : t('books.authorship.' + draft().authorship)
+          }}
+        </dd>
         @if (genres().length) {
           <dt>{{ t('books.field.genres') }}</dt>
           <dd>{{ genres().join(', ') }}</dd>
@@ -56,6 +66,35 @@
           <dt>{{ t('books.field.isbn') }}</dt>
           <dd>{{ draft().isbn }}</dd>
         }
+        @if (draft().publicationYear) {
+          <dt>{{ t('books.field.published') }}</dt>
+          <dd data-testid="details-published">
+            {{
+              draft().publicationDate
+                ? localFormatService.longDate(draft().publicationDate)
+                : draft().publicationYear
+            }}
+          </dd>
+        }
+        @if (draft().binding; as binding) {
+          <dt>{{ t('books.field.binding') }}</dt>
+          <dd data-testid="details-binding">{{ t('books.binding.' + binding) }}</dd>
+        }
+        @if (draft().language) {
+          <dt>{{ t('books.field.language') }}</dt>
+          <dd data-testid="details-language">
+            {{ localFormatService.languageName(draft().language) }}
+          </dd>
+        }
+        <dt>{{ t('books.field.coverColors') }}</dt>
+        <dd data-testid="details-colors">
+          @for (color of draft().colors; track color; let lastColor = $last) {
+            {{ t('books.color.' + color) }}{{ lastColor ? '' : ', ' }}
+          }
+          @if (draft().filmCover) {
+            · {{ t('books.field.filmCover') }}
+          }
+        </dd>
       </dl>
       @if (draft().description) {
         <p class="desc" [class.open]="descriptionOpen()">{{ draft().description }}</p>

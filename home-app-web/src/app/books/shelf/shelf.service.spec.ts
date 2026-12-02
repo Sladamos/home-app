@@ -53,6 +53,22 @@ describe('ShelfService', () => {
     expect(shelfService.currentlyReading().map((book) => book.title)).toEqual(['Solaris']);
   });
 
+  it('asks only for the chosen filters and clears them again', () => {
+    shelfService.changeFilters({ color: 'BLUE', language: 'pl' });
+    const filtered = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(filtered.request.params.toString()).toBe(
+      'shelf=ALL&search=&sort=TITLE&page=0&size=12&color=BLUE&language=pl',
+    );
+    filtered.flush(page(booksNamed('Diuna'), 0, 1));
+    expect(shelfService.filtered()).toBe(true);
+
+    shelfService.clearFilters();
+    const cleared = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(cleared.request.params.toString()).toBe('shelf=ALL&search=&sort=TITLE&page=0&size=12');
+    cleared.flush(page(booksNamed('A'), 0, 1));
+    expect(shelfService.filtered()).toBe(false);
+  });
+
   it('appends the next page', () => {
     shelfService.refresh();
     answerShelves();

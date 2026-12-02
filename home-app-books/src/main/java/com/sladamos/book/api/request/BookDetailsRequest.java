@@ -1,13 +1,12 @@
 package com.sladamos.book.api.request;
 
+import com.sladamos.book.domain.details.CoverColor;
 import java.util.List;
 
 public record BookDetailsRequest(
         List<String> genres,
-        String isbn,
         String description,
-        String publisher,
-        Integer pageCount,
         Integer rating,
         Boolean favorite,
-        String coverColor) {}
+        List<CoverColor> coverColors,
+        BookEditionRequest edition) {}

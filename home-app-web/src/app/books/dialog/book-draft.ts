@@ -1,7 +1,10 @@
 import {
+  Authorship,
+  Binding,
   BookView,
   CopyStatus,
-  DEFAULT_COVER_COLOR,
+  CoverColor,
+  DEFAULT_COVER_COLORS,
   PatchBookRequest,
   PutBookRequest,
   ReadingStatus,
@@ -30,19 +33,32 @@ export interface BookDraft {
   readonly rating: number | null;
   readonly favorite: boolean;
   readonly title: string;
+  readonly authorship: Authorship;
   readonly authors: string;
   readonly genres: string;
   readonly publisher: string;
   readonly isbn: string;
   readonly pages: string;
+  readonly publicationYear: string;
+  readonly publicationDate: string;
+  readonly binding: Binding | null;
+  readonly language: string;
+  readonly filmCover: boolean;
   readonly description: string;
-  readonly color: string;
+  readonly colors: readonly CoverColor[];
   readonly photo: CoverPhoto;
 }
 
 export type DraftPart = keyof BookDraft;
 export type DraftField =
-  'title' | 'authors' | 'isbn' | 'pages' | 'description' | 'copyPerson' | 'copySince';
+  | 'title'
+  | 'authors'
+  | 'isbn'
+  | 'pages'
+  | 'publicationYear'
+  | 'description'
+  | 'copyPerson'
+  | 'copySince';
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
 export const DRAFT_PARTS: readonly DraftPart[] = [
@@ -51,13 +67,19 @@ export const DRAFT_PARTS: readonly DraftPart[] = [
   'rating',
   'favorite',
   'title',
+  'authorship',
   'authors',
   'genres',
   'publisher',
   'isbn',
   'pages',
+  'publicationYear',
+  'publicationDate',
+  'binding',
+  'language',
+  'filmCover',
   'description',
-  'color',
+  'colors',
   'photo',
 ];
 
@@ -68,33 +90,46 @@ const DETAIL_PARTS: readonly DraftPart[] = [
   'publisher',
   'isbn',
   'pages',
+  'publicationYear',
+  'publicationDate',
+  'binding',
+  'language',
+  'filmCover',
   'description',
-  'color',
+  'colors',
 ];
 
 const POSITIVE_NUMBER = /^\d+$/;
 const MAX_DESCRIPTION = 300;
+const LAST_YEAR = 9999;
 
-export function emptyDraft(color: string): BookDraft {
+export function emptyDraft(colors: readonly CoverColor[]): BookDraft {
   return {
     copy: { status: 'ON_SHELF', person: '', since: '' },
     reading: { status: 'NOT_READ', finishedOn: '' },
     rating: null,
     favorite: false,
     title: '',
+    authorship: 'NAMED',
     authors: '',
     genres: '',
     publisher: '',
     isbn: '',
     pages: '',
+    publicationYear: '',
+    publicationDate: '',
+    binding: null,
+    language: '',
+    filmCover: false,
     description: '',
-    color,
+    colors,
     photo: { kind: 'none' },
   };
 }
 
 export function draftOf(book: BookView, coverUrl: (coverId: string) => string): BookDraft {
   const details = book.details ?? {};
+  const edition = details.edition ?? {};
   return {
     copy: {
       status: book.copy?.status ?? 'ON_SHELF',
@@ -108,13 +143,19 @@ export function draftOf(book: BookView, coverUrl: (coverId: string) => string): 
     rating: details.rating ?? null,
     favorite: details.favorite ?? false,
     title: book.title ?? '',
-    authors: (book.authors ?? []).join(', '),
+    authorship: book.authors?.authorship ?? 'NAMED',
+    authors: (book.authors?.names ?? []).join(', '),
     genres: (details.genres ?? []).join(', '),
-    publisher: details.publisher ?? '',
-    isbn: details.isbn ?? '',
-    pages: details.pageCount ? String(details.pageCount) : '',
+    publisher: edition.publisher ?? '',
+    isbn: edition.isbn ?? '',
+    pages: edition.pageCount ? String(edition.pageCount) : '',
+    publicationYear: edition.publicationYear ? String(edition.publicationYear) : '',
+    publicationDate: edition.publicationDate ?? '',
+    binding: edition.binding ?? null,
+    language: edition.language ?? '',
+    filmCover: edition.filmCover ?? false,
     description: details.description ?? '',
-    color: details.coverColor ?? DEFAULT_COVER_COLOR,
+    colors: details.coverColors?.length ? details.coverColors : DEFAULT_COVER_COLORS,
     photo: book.coverId
       ? { kind: 'saved', coverId: book.coverId, url: coverUrl(book.coverId) }
       : { kind: 'none' },
@@ -137,7 +178,7 @@ export function draftErrors(draft: BookDraft): DraftErrors {
   if (!draft.title.trim()) {
     errors.title = 'book.validation.title';
   }
-  if (splitList(draft.authors).length === 0) {
+  if (draft.authorship === 'NAMED' && splitList(draft.authors).length === 0) {
     errors.authors = 'book.authors.required';
   }
   if (draft.isbn.trim() && !isbnValid(draft.isbn)) {
@@ -147,10 +188,29 @@ export function draftErrors(draft: BookDraft): DraftErrors {
   if (pages && !(POSITIVE_NUMBER.test(pages) && Number(pages) > 0)) {
     errors.pages = 'book.validation.pages';
   }
+  const yearProblem = publicationYearProblem(draft);
+  if (yearProblem) {
+    errors.publicationYear = yearProblem;
+  }
   if (draft.description.trim().length > MAX_DESCRIPTION) {
     errors.description = 'book.validation.description';
   }
   return errors;
+}
+
+function publicationYearProblem(draft: BookDraft): string | null {
+  const year = draft.publicationYear.trim();
+  if (!year) {
+    return null;
+  }
+  if (!POSITIVE_NUMBER.test(year) || Number(year) < 1 || Number(year) > LAST_YEAR) {
+    return 'book.validation.publicationYear';
+  }
+  const yearPrefix = `${year.padStart(4, '0')}-`;
+  if (draft.publicationDate && !draft.publicationDate.startsWith(yearPrefix)) {
+    return 'book.validation.publicationDate';
+  }
+  return null;
 }
 
 export function newBookErrors(draft: BookDraft): DraftErrors {
@@ -201,8 +261,9 @@ export function patchRequestOf(draft: BookDraft, saved: BookDraft): PatchBookReq
   if (changed.includes('title')) {
     request.title = draft.title.trim();
   }
-  if (changed.includes('authors')) {
-    request.authors = splitList(draft.authors);
+  if (changed.includes('authors') || changed.includes('authorship')) {
+    request.authorship = draft.authorship;
+    request.authors = authorsOf(draft);
   }
   if (changed.some((part) => DETAIL_PARTS.includes(part))) {
     request.details = detailsRequestOf(draft);
@@ -219,23 +280,35 @@ export function patchRequestOf(draft: BookDraft, saved: BookDraft): PatchBookReq
 export function putRequestOf(draft: BookDraft): PutBookRequest {
   return {
     title: draft.title.trim(),
-    authors: splitList(draft.authors),
+    authorship: draft.authorship,
+    authors: authorsOf(draft),
     details: detailsRequestOf(draft),
     copy: copyRequestOf(draft.copy),
     reading: { status: 'NOT_READ' },
   };
 }
 
+function authorsOf(draft: BookDraft): string[] {
+  return draft.authorship === 'NAMED' ? splitList(draft.authors) : [];
+}
+
 function detailsRequestOf(draft: BookDraft): NonNullable<PatchBookRequest['details']> {
   return {
     genres: splitList(draft.genres),
-    isbn: textOrUndefined(draft.isbn),
     description: textOrUndefined(draft.description),
-    publisher: textOrUndefined(draft.publisher),
-    pageCount: draft.pages.trim() ? Number(draft.pages.trim()) : undefined,
     rating: draft.rating ?? undefined,
     favorite: draft.favorite,
-    coverColor: draft.color,
+    coverColors: [...draft.colors],
+    edition: {
+      isbn: textOrUndefined(draft.isbn),
+      publisher: textOrUndefined(draft.publisher),
+      publicationYear: numberOrUndefined(draft.publicationYear),
+      publicationDate: draft.publicationDate || undefined,
+      binding: draft.binding ?? undefined,
+      language: draft.language || undefined,
+      pageCount: numberOrUndefined(draft.pages),
+      filmCover: draft.filmCover,
+    },
   };
 }
 
@@ -254,6 +327,11 @@ function readingRequestOf(reading: ReadingDraft): NonNullable<PatchBookRequest['
 function textOrUndefined(text: string): string | undefined {
   const trimmed = text.trim();
   return trimmed ? trimmed : undefined;
+}
+
+function numberOrUndefined(text: string): number | undefined {
+  const trimmed = text.trim();
+  return trimmed ? Number(trimmed) : undefined;
 }
 
 function samePart(part: DraftPart, draft: BookDraft, saved: BookDraft): boolean {

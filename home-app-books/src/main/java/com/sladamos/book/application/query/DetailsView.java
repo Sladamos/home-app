@@ -1,13 +1,12 @@
 package com.sladamos.book.application.query;
 
+import com.sladamos.book.domain.details.CoverColor;
 import java.util.List;
 
 public record DetailsView(
         List<String> genres,
-        String isbn,
         String description,
-        String publisher,
-        Integer pageCount,
         Integer rating,
         boolean favorite,
-        String coverColor) {}
+        List<CoverColor> coverColors,
+        EditionView edition) {}

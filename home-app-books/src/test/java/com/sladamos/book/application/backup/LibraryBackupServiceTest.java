@@ -9,6 +9,7 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverVariant;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import java.io.ByteArrayInputStream;
@@ -48,7 +49,7 @@ class LibraryBackupServiceTest {
     private Book storedBook(String title) {
         Book book = new Book(
                 bookRepository.nextId(),
-                new InitialBookState(new Title(title), Set.of(new AuthorName("Frank Herbert"))));
+                new InitialBookState(new Title(title), new Authors(Set.of(new AuthorName("Frank Herbert")))));
         bookRepository.save(book);
         return book;
     }

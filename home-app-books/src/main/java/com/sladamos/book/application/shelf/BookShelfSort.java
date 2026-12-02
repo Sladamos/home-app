@@ -4,5 +4,6 @@ public enum BookShelfSort {
     TITLE,
     AUTHOR,
     RATING,
-    RECENTLY_ADDED
+    RECENTLY_ADDED,
+    COLORS
 }

@@ -18,16 +18,23 @@ const coverUrl = (coverId: string) => `/covers/${coverId}`;
 const lalka: BookView = {
   id: 'b1',
   title: 'Lalka',
-  authors: ['Bolesław Prus'],
+  authors: { authorship: 'NAMED', names: ['Bolesław Prus'] },
   details: {
     genres: ['Powieść', 'Klasyka'],
-    isbn: '9788373271890',
-    publisher: 'Znak',
-    pageCount: 680,
     rating: 4,
     favorite: true,
-    coverColor: '#8b1e2d',
+    coverColors: ['RED', 'BLACK'],
     description: 'Warszawa',
+    edition: {
+      isbn: '9788373271890',
+      publisher: 'Znak',
+      publicationYear: 2014,
+      publicationDate: '2014-09-10',
+      binding: 'HARDCOVER',
+      language: 'pl',
+      pageCount: 680,
+      filmCover: false,
+    },
   },
   copy: { status: 'LENT_TO', person: 'Anna', since: '2026-11-20' },
   reading: { status: 'FINISHED', finishedOn: '2026-10-10' },
@@ -48,24 +55,47 @@ describe('book draft', () => {
       rating: 4,
       favorite: true,
       title: 'Lalka',
+      authorship: 'NAMED',
       authors: 'Bolesław Prus',
       genres: 'Powieść, Klasyka',
       publisher: 'Znak',
       isbn: '9788373271890',
       pages: '680',
+      publicationYear: '2014',
+      publicationDate: '2014-09-10',
+      binding: 'HARDCOVER',
+      language: 'pl',
+      filmCover: false,
       description: 'Warszawa',
-      color: '#8b1e2d',
+      colors: ['RED', 'BLACK'],
       photo: { kind: 'saved', coverId: 'c1', url: '/covers/c1' },
     });
   });
 
   it('starts a new book on the shelf in the given colour', () => {
-    const draft = emptyDraft('#1f5f4a');
+    const draft = emptyDraft(['DARK_GREEN']);
 
     expect(draft.copy.status).toBe('ON_SHELF');
     expect(draft.reading.status).toBe('NOT_READ');
-    expect(draft.color).toBe('#1f5f4a');
+    expect(draft.authorship).toBe('NAMED');
+    expect(draft.colors).toEqual(['DARK_GREEN']);
     expect(draft.photo).toEqual({ kind: 'none' });
+  });
+
+  it('reads a book without named author and with only the year published', () => {
+    const anthology: BookView = {
+      title: 'Encyklopedia zdrowia',
+      authors: { authorship: 'COLLECTIVE', names: [] },
+      details: { edition: { publicationYear: 1974 } },
+    };
+
+    const draft = draftOf(anthology, coverUrl);
+
+    expect(draft.authorship).toBe('COLLECTIVE');
+    expect(draft.authors).toBe('');
+    expect(draft.publicationYear).toBe('1974');
+    expect(draft.publicationDate).toBe('');
+    expect(draft.colors).toEqual(['PURPLE']);
   });
 
   it('splits comma separated lists and drops blanks', () => {
@@ -98,6 +128,7 @@ describe('book draft', () => {
         authors: ' , ',
         isbn: '978-83-7327-189-1',
         pages: '-3',
+        publicationYear: '19x4',
         description: 'x'.repeat(301),
       }),
     );
@@ -107,8 +138,24 @@ describe('book draft', () => {
       authors: 'book.authors.required',
       isbn: 'book.validation.isbn',
       pages: 'book.validation.pages',
+      publicationYear: 'book.validation.publicationYear',
       description: 'book.validation.description',
     });
+  });
+
+  it('needs no names for unknown author or collective work', () => {
+    expect(draftErrors(draftWith({ authorship: 'UNKNOWN', authors: '' }))).toEqual({});
+    expect(draftErrors(draftWith({ authorship: 'COLLECTIVE', authors: '' }))).toEqual({});
+  });
+
+  it('wants the exact publication date in the year published', () => {
+    expect(draftErrors(draftWith({ publicationYear: '2015' }))).toEqual({
+      publicationYear: 'book.validation.publicationDate',
+    });
+    expect(draftErrors(draftWith({ publicationYear: '0' }))).toEqual({
+      publicationYear: 'book.validation.publicationYear',
+    });
+    expect(draftErrors(draftWith({ publicationYear: '1974', publicationDate: '' }))).toEqual({});
   });
 
   it('checks ISBN-10 and ISBN-13 check digits', () => {
@@ -139,7 +186,12 @@ describe('book draft', () => {
     expect(patchRequestOf(saved, saved)).toEqual({});
     expect(patchRequestOf({ ...saved, title: ' Lalka II ' }, saved)).toEqual({ title: 'Lalka II' });
     expect(patchRequestOf({ ...saved, authors: 'Prus, Lem' }, saved)).toEqual({
+      authorship: 'NAMED',
       authors: ['Prus', 'Lem'],
+    });
+    expect(patchRequestOf({ ...saved, authorship: 'UNKNOWN' }, saved)).toEqual({
+      authorship: 'UNKNOWN',
+      authors: [],
     });
   });
 
@@ -151,13 +203,20 @@ describe('book draft', () => {
     expect(request).toEqual({
       details: {
         genres: ['Powieść', 'Klasyka'],
-        isbn: '9788373271890',
         description: 'Warszawa',
-        publisher: undefined,
-        pageCount: 680,
         rating: undefined,
         favorite: true,
-        coverColor: '#8b1e2d',
+        coverColors: ['RED', 'BLACK'],
+        edition: {
+          isbn: '9788373271890',
+          publisher: undefined,
+          publicationYear: 2014,
+          publicationDate: '2014-09-10',
+          binding: 'HARDCOVER',
+          language: 'pl',
+          pageCount: 680,
+          filmCover: false,
+        },
       },
     });
   });
@@ -189,7 +248,7 @@ describe('book draft', () => {
 
   it('builds a PUT for a new book that is not read yet', () => {
     const draft = {
-      ...emptyDraft('#1f5f4a'),
+      ...emptyDraft(['DARK_GREEN']),
       title: ' Dune ',
       authors: 'Frank Herbert',
       pages: '412',
@@ -199,13 +258,15 @@ describe('book draft', () => {
 
     expect(request.title).toBe('Dune');
     expect(request.authors).toEqual(['Frank Herbert']);
-    expect(request.details?.pageCount).toBe(412);
+    expect(request.authorship).toBe('NAMED');
+    expect(request.details?.edition?.pageCount).toBe(412);
+    expect(request.details?.coverColors).toEqual(['DARK_GREEN']);
     expect(request.copy).toEqual({ status: 'WISHLIST' });
     expect(request.reading).toEqual({ status: 'NOT_READ' });
   });
 
   it('sends who has a new book that was lent or borrowed', () => {
-    const draft = { ...emptyDraft('#1f5f4a'), title: 'Lalka', authors: 'Bolesław Prus' };
+    const draft = { ...emptyDraft(['DARK_GREEN']), title: 'Lalka', authors: 'Bolesław Prus' };
 
     const request = putRequestOf({
       ...draft,
@@ -216,7 +277,7 @@ describe('book draft', () => {
   });
 
   it('asks a new lent book for the person and the date', () => {
-    const draft = { ...emptyDraft('#1f5f4a'), title: 'Lalka', authors: 'Bolesław Prus' };
+    const draft = { ...emptyDraft(['DARK_GREEN']), title: 'Lalka', authors: 'Bolesław Prus' };
 
     expect(newBookErrors({ ...draft, copy: { status: 'LENT_TO', person: '', since: '' } })).toEqual(
       { copyPerson: 'books.copy.problem.person' },

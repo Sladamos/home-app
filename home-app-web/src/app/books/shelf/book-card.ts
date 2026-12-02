@@ -3,6 +3,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BookApiService } from '../data/book-api.service';
 import { BookSummary } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
+import { authorsText, firstAuthorText } from '../shared/book-labels';
 import { BookStars } from '../shared/book-stars';
 
 @Component({
@@ -13,13 +14,13 @@ import { BookStars } from '../shared/book-stars';
       <button type="button" class="card" data-testid="book-card" (click)="opened.emit()">
         <app-book-cover
           [title]="book().title ?? ''"
-          [author]="book().authors?.[0] ?? ''"
-          [color]="book().details?.coverColor"
+          [author]="firstAuthorText(book().authors, t)"
+          [colors]="book().details?.coverColors"
           [photoUrl]="photoUrl()"
         />
         <span class="meta">
           <span class="title">{{ book().title }}</span>
-          <span class="authors">{{ book().authors?.join(', ') }}</span>
+          <span class="authors">{{ authorsText(book().authors, t) }}</span>
           <span class="row">
             <span class="status" [class]="'s-' + copyStatus()">
               <span class="dot"></span>
@@ -51,6 +52,9 @@ import { BookStars } from '../shared/book-stars';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookCard {
+  protected readonly authorsText = authorsText;
+  protected readonly firstAuthorText = firstAuthorText;
+
   private readonly bookApiService = inject(BookApiService);
 
   readonly book = input.required<BookSummary>();

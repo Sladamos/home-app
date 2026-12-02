@@ -5,14 +5,12 @@ import com.sladamos.book.domain.copy.CopyState;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
-import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.BookDetails;
-import com.sladamos.book.domain.details.CoverColor;
+import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
-import com.sladamos.book.domain.details.Isbn;
-import com.sladamos.book.domain.details.PageCount;
-import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
@@ -33,16 +31,14 @@ public final class Book {
     private final BookId id;
     private final List<BookEvent> events = new ArrayList<>();
     private Title title;
-    private Set<AuthorName> authors;
+    private Authors authors;
     private Set<Genre> genres = Set.of();
-    private Isbn isbn;
     private Description description;
-    private Publisher publisher;
-    private PageCount pageCount;
     private Rating rating;
     private boolean favorite;
     private CoverId cover;
-    private CoverColor coverColor = CoverColor.DEFAULT;
+    private CoverColors coverColors = CoverColors.DEFAULT;
+    private Edition edition = Edition.UNKNOWN;
     private CopyState copy;
     private ReadingState reading;
     private Instant trashedAt;
@@ -80,27 +76,25 @@ public final class Book {
         this.title = newTitle;
     }
 
-    public void changeAuthors(Set<AuthorName> newAuthors) {
+    public void changeAuthors(Authors newAuthors) {
         ensureNotInTrash();
-        if (newAuthors == null || newAuthors.isEmpty()) {
+        if (newAuthors == null) {
             throw new BookRuleViolationException("book.authors.required");
         }
-        this.authors = Set.copyOf(newAuthors);
+        this.authors = newAuthors;
     }
 
     public void changeDetails(BookDetails details) {
         changeGenres(details.genres());
-        changeIsbn(details.isbn());
         describe(details.description());
-        changePublisher(details.publisher());
-        changePageCount(details.pageCount());
         rate(details.rating());
         if (details.favorite()) {
             markFavorite();
         } else {
             unmarkFavorite();
         }
-        recolorCover(details.coverColor());
+        recolorCover(details.coverColors());
+        changeEdition(details.edition());
     }
 
     public void changeGenres(Set<Genre> newGenres) {
@@ -108,24 +102,17 @@ public final class Book {
         this.genres = newGenres == null ? Set.of() : Set.copyOf(newGenres);
     }
 
-    public void changeIsbn(Isbn newIsbn) {
-        ensureNotInTrash();
-        this.isbn = newIsbn;
-    }
-
     public void describe(Description newDescription) {
         ensureNotInTrash();
         this.description = newDescription;
     }
 
-    public void changePublisher(Publisher newPublisher) {
+    public void changeEdition(Edition newEdition) {
         ensureNotInTrash();
-        this.publisher = newPublisher;
-    }
-
-    public void changePageCount(PageCount newPageCount) {
-        ensureNotInTrash();
-        this.pageCount = newPageCount;
+        if (newEdition == null) {
+            throw new InvalidValueException("book.validation.edition");
+        }
+        this.edition = newEdition;
     }
 
     public void rate(Rating newRating) {
@@ -151,12 +138,12 @@ public final class Book {
         this.cover = newCover;
     }
 
-    public void recolorCover(CoverColor newColor) {
+    public void recolorCover(CoverColors newColors) {
         ensureNotInTrash();
-        if (newColor == null) {
-            throw new InvalidValueException("book.validation.coverColor");
+        if (newColors == null) {
+            throw new InvalidValueException("book.validation.coverColors");
         }
-        this.coverColor = newColor;
+        this.coverColors = newColors;
     }
 
     public void removeCover() {
@@ -327,8 +314,7 @@ public final class Book {
     }
 
     public BookSnapshot snapshot() {
-        BookDetails details =
-                new BookDetails(genres, isbn, description, publisher, pageCount, rating, favorite, coverColor);
+        BookDetails details = new BookDetails(genres, description, rating, favorite, coverColors, edition);
         return new BookSnapshot(id, title, authors, details, cover, copy, reading, trashedAt);
     }
 
@@ -340,7 +326,7 @@ public final class Book {
         return title;
     }
 
-    public Set<AuthorName> authors() {
+    public Authors authors() {
         return authors;
     }
 
@@ -348,20 +334,12 @@ public final class Book {
         return genres;
     }
 
-    public Optional<Isbn> isbn() {
-        return Optional.ofNullable(isbn);
-    }
-
     public Optional<Description> description() {
         return Optional.ofNullable(description);
     }
 
-    public Optional<Publisher> publisher() {
-        return Optional.ofNullable(publisher);
-    }
-
-    public Optional<PageCount> pageCount() {
-        return Optional.ofNullable(pageCount);
+    public Edition edition() {
+        return edition;
     }
 
     public Optional<Rating> rating() {
@@ -376,8 +354,8 @@ public final class Book {
         return Optional.ofNullable(cover);
     }
 
-    public CoverColor coverColor() {
-        return coverColor;
+    public CoverColors coverColors() {
+        return coverColors;
     }
 
     public CopyState copy() {

@@ -5,6 +5,7 @@ import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { BookApiService } from '../data/book-api.service';
 import { BookShelf, BookSummary } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
+import { authorsText, firstAuthorText } from '../shared/book-labels';
 import { ShelfService } from './shelf.service';
 
 const HERO_SHELVES: readonly BookShelf[] = [
@@ -57,8 +58,8 @@ const DAY_ENDS = 18;
           @for (book of covers(); track book.id) {
             <app-book-cover
               [title]="book.title ?? ''"
-              [author]="book.authors?.[0] ?? ''"
-              [color]="book.details?.coverColor"
+              [author]="firstAuthorText(book.authors, t)"
+              [colors]="book.details?.coverColors"
               [photoUrl]="book.coverId ? bookApiService.coverThumbnailUrl(book.coverId) : null"
             />
           }
@@ -74,6 +75,9 @@ const DAY_ENDS = 18;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShelfHero {
+  protected readonly authorsText = authorsText;
+  protected readonly firstAuthorText = firstAuthorText;
+
   protected readonly shelfService = inject(ShelfService);
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly bookApiService = inject(BookApiService);

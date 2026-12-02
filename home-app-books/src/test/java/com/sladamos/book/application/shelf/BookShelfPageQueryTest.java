@@ -10,10 +10,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class BookShelfPageQueryTest {
 
+    private final BookShelfFilter allBooks = new BookShelfFilter(BookShelf.ALL);
+
     @Test
     void shouldStripSearchTextAndTreatMissingTextAsEmpty() {
-        BookShelfPageQuery withText = new BookShelfPageQuery(BookShelf.ALL, "  prus ", BookShelfSort.TITLE, 0, 12);
-        BookShelfPageQuery withoutText = new BookShelfPageQuery(BookShelf.ALL, null, BookShelfSort.TITLE, 0, 12);
+        BookShelfFilter withText = new BookShelfFilter(BookShelf.ALL, "  prus ", null, null, null);
+        BookShelfFilter withoutText = new BookShelfFilter(BookShelf.ALL, null, null, null, null);
 
         assertThat(withText.text()).isEqualTo("prus");
         assertThat(withoutText.text()).isEmpty();
@@ -21,17 +23,20 @@ class BookShelfPageQueryTest {
 
     @Test
     void shouldAcceptPageSizeUpToLimit() {
-        BookShelfPageQuery query = new BookShelfPageQuery(BookShelf.ALL, "", BookShelfSort.TITLE, 3, 100);
+        BookShelfPageQuery query = new BookShelfPageQuery(allBooks, BookShelfSort.TITLE, 3, 100);
 
         assertThat(query.size()).isEqualTo(100);
     }
 
     @Test
     void shouldRejectMissingShelfOrSort() {
-        assertThatThrownBy(() -> new BookShelfPageQuery(null, "", BookShelfSort.TITLE, 0, 12))
+        assertThatThrownBy(() -> new BookShelfFilter(null))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.shelf");
-        assertThatThrownBy(() -> new BookShelfPageQuery(BookShelf.ALL, "", null, 0, 12))
+        assertThatThrownBy(() -> new BookShelfPageQuery(null, BookShelfSort.TITLE, 0, 12))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.shelf");
+        assertThatThrownBy(() -> new BookShelfPageQuery(allBooks, null, 0, 12))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.validation.sort");
     }
@@ -39,7 +44,7 @@ class BookShelfPageQueryTest {
     @ParameterizedTest
     @CsvSource({"-1, 12, book.validation.page", "0, 0, book.validation.pageSize", "0, 101, book.validation.pageSize"})
     void shouldRejectWrongPaging(int page, int size, String messageKey) {
-        assertThatThrownBy(() -> new BookShelfPageQuery(BookShelf.ALL, "", BookShelfSort.TITLE, page, size))
+        assertThatThrownBy(() -> new BookShelfPageQuery(allBooks, BookShelfSort.TITLE, page, size))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage(messageKey);
     }

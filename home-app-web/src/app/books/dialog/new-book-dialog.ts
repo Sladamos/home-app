@@ -4,11 +4,12 @@ import { Observable, concat, of } from 'rxjs';
 import { last } from 'rxjs/operators';
 import { ToastService } from '../../core/toast/toast.service';
 import { BookApiService } from '../data/book-api.service';
+import { STARTING_COVER_COLORS } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
 import { BookDraft, emptyDraft, newBookErrors, putRequestOf } from './book-draft';
-import { BookForm, COVER_PALETTE } from './book-form';
+import { BookForm } from './book-form';
 
 @Component({
   selector: 'app-new-book-dialog',
@@ -48,7 +49,7 @@ export class NewBookDialog {
   private readonly bookId = crypto.randomUUID();
 
   protected readonly draft = signal<BookDraft>(
-    emptyDraft(COVER_PALETTE[Math.floor(Math.random() * COVER_PALETTE.length)]),
+    emptyDraft([STARTING_COVER_COLORS[Math.floor(Math.random() * STARTING_COVER_COLORS.length)]]),
   );
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);

@@ -160,6 +160,7 @@ export class DateField {
   readonly asLink = input(false);
   readonly labelledBy = input<string | null>(null);
   readonly testId = input<string | null>(null);
+  readonly startMonth = input<string | null>(null);
 
   protected readonly positions = POSITIONS;
   protected readonly closeOnScroll = inject(Overlay).scrollStrategies.close();
@@ -186,7 +187,7 @@ export class DateField {
       this.close();
       return;
     }
-    this.month.set((this.value() || this.clockService.today()).slice(0, 7));
+    this.month.set((this.value() || this.startMonth() || this.clockService.today()).slice(0, 7));
     this.open.set(true);
   }
 

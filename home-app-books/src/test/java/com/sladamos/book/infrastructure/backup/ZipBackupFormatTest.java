@@ -11,12 +11,19 @@ import com.sladamos.book.domain.copy.CopyOnShelf;
 import com.sladamos.book.domain.copy.CopyReturnedToOwner;
 import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
+import com.sladamos.book.domain.details.Authorship;
+import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
+import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
+import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
@@ -51,23 +58,28 @@ class ZipBackupFormatTest {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
-    private final ZipBackupFormat zipBackupFormat =
-            new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
+    private final ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
+            JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock, new HexCoverColorTranslation()), clock);
 
     private BookSnapshot fullBook() {
         return new BookSnapshot(
                 new BookId(UUID.randomUUID()),
                 new Title("Diuna"),
-                Set.of(new AuthorName("Frank Herbert")),
+                new Authors(Set.of(new AuthorName("Frank Herbert"))),
                 new BookDetails(
                         Set.of(new Genre("Science Fiction"), new Genre("Klasyka")),
-                        new Isbn("978-0-441-17271-9"),
                         new Description("Pustynna planeta"),
-                        new Publisher("Rebis"),
-                        new PageCount(600),
                         new Rating(5),
                         true,
-                        new CoverColor("#1f5f4a")),
+                        new CoverColors(List.of(CoverColor.DARK_GREEN, CoverColor.GOLD)),
+                        new Edition(
+                                new Isbn("978-0-441-17271-9"),
+                                new Publisher("Rebis"),
+                                new PublicationDate(LocalDate.parse("2007-03-14")),
+                                Binding.PAPERBACK,
+                                new Language("pl"),
+                                new PageCount(600),
+                                true)),
                 null,
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), clock)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), clock)),
@@ -78,8 +90,8 @@ class ZipBackupFormatTest {
         return new BookSnapshot(
                 new BookId(UUID.randomUUID()),
                 new Title("Mesjasz Diuny"),
-                Set.of(new AuthorName("Frank Herbert")),
-                new BookDetails(Set.of(), null, null, null, null, null, false, CoverColor.DEFAULT),
+                new Authors(Authorship.COLLECTIVE),
+                new BookDetails(Set.of(), null, null, false, CoverColors.DEFAULT, Edition.UNKNOWN),
                 null,
                 new CopyOnShelf(),
                 new NotRead(),
@@ -133,8 +145,9 @@ class ZipBackupFormatTest {
 
         assertThat(names).containsExactly("books.json", "covers/" + book.id().value() + ".jpg");
         assertThat(json)
-                .contains("\"formatVersion\":2")
-                .contains("\"coverColor\":\"#1f5f4a\"")
+                .contains("\"formatVersion\":3")
+                .contains("\"coverColors\":[\"DARK_GREEN\",\"GOLD\"]")
+                .contains("\"publicationDate\":\"2007-03-14\"")
                 .contains("\"createdAt\":\"2026-11-30T12:00:00Z\"")
                 .contains("\"isbn\":\"978-0-441-17271-9\"")
                 .contains("\"copyStatus\":\"RETURNED_TO_OWNER\"")
@@ -144,7 +157,7 @@ class ZipBackupFormatTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{\"formatVersion\":3,\"books\":[]}",
+                "{\"formatVersion\":4,\"books\":[]}",
                 "not json",
             })
     void shouldRejectUnknownFormat(String json) throws IOException {
@@ -167,9 +180,29 @@ class ZipBackupFormatTest {
 
         List<BackedUpBook> books = zipBackupFormat.read(new ByteArrayInputStream(zip));
 
+        assertThat(books).singleElement().satisfies(book -> {
+            assertThat(book.book().details().coverColors()).isEqualTo(CoverColors.DEFAULT);
+            assertThat(book.book().details().edition()).isEqualTo(Edition.UNKNOWN);
+            assertThat(book.book().authors().authorship()).isEqualTo(Authorship.NAMED);
+        });
+    }
+
+    @Test
+    void shouldTranslateHexCoverColorOfVersionTwoToNamedColor() throws IOException {
+        String json =
+                """
+                {"formatVersion":2,"createdAt":"2026-11-30T12:00:00Z","books":[{
+                  "id":"0b6f3c2e-8a52-4a5e-9a51-3f1f6f7f1a01","title":"Lalka","authors":["Bolesław Prus"],
+                  "genres":[],"favorite":false,"coverColor":"#253A7A","copyStatus":"ON_SHELF",
+                  "readingStatus":"NOT_READ"}]}
+                """;
+        byte[] zip = zipWith("books.json", json);
+
+        List<BackedUpBook> books = zipBackupFormat.read(new ByteArrayInputStream(zip));
+
         assertThat(books).singleElement().satisfies(book -> assertThat(
-                        book.book().details().coverColor())
-                .isEqualTo(CoverColor.DEFAULT));
+                        book.book().details().coverColors())
+                .isEqualTo(new CoverColors(List.of(CoverColor.DARK_BLUE))));
     }
 
     @Test

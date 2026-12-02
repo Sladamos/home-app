@@ -11,6 +11,7 @@ import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
+import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Title;
 import java.time.Clock;
 import java.time.Duration;
@@ -34,7 +35,7 @@ class BookTrashServiceTest {
     private BookId storedDune() {
         BookId id = bookRepository.nextId();
         Set<AuthorName> authors = Set.of(new AuthorName("Frank Herbert"));
-        Book book = new Book(id, new InitialBookState(new Title("Diuna"), authors));
+        Book book = new Book(id, new InitialBookState(new Title("Diuna"), new Authors(authors)));
         bookRepository.save(book);
         return id;
     }

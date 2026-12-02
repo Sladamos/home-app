@@ -40,6 +40,11 @@ export class LocalFormatService {
     });
   }
 
+  languageName(code: string): string {
+    const name = new Intl.DisplayNames([this.locale()], { type: 'language' }).of(code) ?? code;
+    return name.charAt(0).toLocaleUpperCase(this.locale()) + name.slice(1);
+  }
+
   pluralKey(baseKey: string, count: number): string {
     const category = new Intl.PluralRules(this.locale()).select(count);
     return `${baseKey}.${category}`;

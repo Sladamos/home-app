@@ -12,7 +12,7 @@ test.describe('adding a book', () => {
     await dialog.getByTestId('field-title').fill(title);
     await dialog.getByTestId('field-authors').fill('Stanisław Lem');
     await dialog.getByTestId('field-pages').fill('204');
-    await dialog.getByRole('button', { name: 'Butelkowa zieleń' }).click();
+    await dialog.getByRole('button', { name: 'Ciemny zielony' }).click();
     await dialog.getByTestId('add-book').click();
 
     await expect(dialog).toBeHidden();
@@ -20,6 +20,29 @@ test.describe('adding a book', () => {
     await library.search(title);
     await expect(library.card(title)).toContainText('Stanisław Lem');
     await expect(library.card(title)).toContainText('Na półce');
+  });
+
+  test('adds a collective work with its edition details', async ({ page }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Encyklopedia');
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill(title);
+    await dialog.getByTestId('field-authorship').selectOption('COLLECTIVE');
+    await expect(dialog.getByTestId('field-authors')).toBeHidden();
+    await dialog.getByTestId('field-publication-year').fill('1974');
+    await dialog.getByTestId('field-binding').selectOption('HARDCOVER');
+    await dialog.getByTestId('field-language').selectOption('pl');
+    await dialog.getByTestId('add-book').click();
+
+    await expect(dialog).toBeHidden();
+    const details = await library.openBook(title);
+    await expect(details.getByTestId('details-authors')).toContainText('Praca zbiorowa');
+    await expect(details.getByTestId('details-published')).toContainText('1974');
+    await expect(details.getByTestId('details-binding')).toContainText('Twarda');
+    await expect(details.getByTestId('details-language')).toContainText('Polski');
   });
 
   test('adds a book to the wishlist', async ({ page }) => {

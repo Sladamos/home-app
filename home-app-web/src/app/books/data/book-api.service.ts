@@ -25,12 +25,22 @@ export class BookApiService {
   private readonly http = inject(HttpClient);
 
   shelfPage(query: BookShelfQuery): Observable<BookShelfPage> {
-    const params = new HttpParams()
+    const { color, binding, language } = query.filters;
+    let params = new HttpParams()
       .set('shelf', query.shelf)
       .set('search', query.search)
       .set('sort', query.sort)
       .set('page', query.page)
       .set('size', SHELF_PAGE_SIZE);
+    if (color) {
+      params = params.set('color', color);
+    }
+    if (binding) {
+      params = params.set('binding', binding);
+    }
+    if (language) {
+      params = params.set('language', language);
+    }
     return this.http.get<BookShelfPage>(BOOKS, { params });
   }
 

@@ -8,6 +8,7 @@ export interface SeedBook {
   readonly authors?: string[];
   readonly copy?: 'ON_SHELF' | 'WISHLIST';
   readonly rating?: number;
+  readonly coverColors?: string[];
 }
 
 export function uniqueTitle(base: string): string {
@@ -20,7 +21,11 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
     data: {
       title: book.title,
       authors: book.authors ?? ['Stanisław Lem'],
-      details: { genres: ['Powieść'], rating: book.rating, coverColor: '#1d5e78' },
+      details: {
+        genres: ['Powieść'],
+        rating: book.rating,
+        coverColors: book.coverColors ?? ['TURQUOISE'],
+      },
       copy: { status: book.copy ?? 'ON_SHELF' },
       reading: { status: 'NOT_READ' },
     },

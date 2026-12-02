@@ -35,6 +35,23 @@ test.describe('shelf', () => {
     await expect(library.card(prefix)).toContainText(`${prefix} C`);
   });
 
+  test('filters by a cover colour together with its shades', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Kolory');
+    await seedBook(request, { title: `${prefix} granat`, coverColors: ['DARK_BLUE'] });
+    await seedBook(request, { title: `${prefix} biel`, coverColors: ['WHITE', 'BLUE'] });
+    await seedBook(request, { title: `${prefix} czerwień`, coverColors: ['RED'] });
+    await library.open();
+
+    await library.search(prefix);
+    await page.getByTestId('filter-color').selectOption('BLUE');
+    await expect(library.card(prefix)).toHaveCount(2);
+    await expect(library.card(`${prefix} czerwień`)).toHaveCount(0);
+
+    await page.getByTestId('clear-filters').click();
+    await expect(library.card(prefix)).toHaveCount(3);
+  });
+
   test('says when nothing matches and offers to show everything', async ({ page }) => {
     const library = new LibraryPage(page);
     await library.open();

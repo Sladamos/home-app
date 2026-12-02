@@ -26,9 +26,9 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class ZipBackupFormat implements BackupFormat {
 
-    public static final int FORMAT_VERSION = 2;
+    public static final int FORMAT_VERSION = 3;
 
-    private static final Set<Integer> READABLE_VERSIONS = Set.of(1, FORMAT_VERSION);
+    private static final Set<Integer> READABLE_VERSIONS = Set.of(1, 2, FORMAT_VERSION);
 
     public static final String BOOKS_ENTRY = "books.json";
 

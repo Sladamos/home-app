@@ -1,16 +1,19 @@
 package com.sladamos.book.infrastructure.persistence;
 
+import com.sladamos.book.application.query.AuthorsView;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.application.query.CopyView;
 import com.sladamos.book.application.query.DetailsView;
+import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
 import com.sladamos.book.application.query.RecordTimes;
 import com.sladamos.book.application.query.TrashView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.details.CoverColor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -26,10 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class JpaBookQueries implements BookQueries {
 
     private final BookJpaEntityRepository bookJpaEntityRepository;
+    private final CoverColorsColumn coverColorsColumn;
     private final Clock clock;
 
-    public JpaBookQueries(BookJpaEntityRepository bookJpaEntityRepository, Clock clock) {
+    public JpaBookQueries(
+            BookJpaEntityRepository bookJpaEntityRepository, CoverColorsColumn coverColorsColumn, Clock clock) {
         this.bookJpaEntityRepository = bookJpaEntityRepository;
+        this.coverColorsColumn = coverColorsColumn;
         this.clock = clock;
     }
 
@@ -53,13 +59,13 @@ public class JpaBookQueries implements BookQueries {
     }
 
     private TrashedBook toTrashedBook(BookJpaEntity book) {
-        List<String> authors = authorsOf(book);
+        AuthorsView authors = authorsOf(book);
         TrashView trash = trashOf(book);
         return new TrashedBook(book.getId(), book.getTitle(), authors, trash);
     }
 
     private BookSummary toSummary(BookJpaEntity book) {
-        List<String> authors = authorsOf(book);
+        AuthorsView authors = authorsOf(book);
         DetailsView details = detailsOf(book);
         CopyView copy = copyOf(book);
         ReadingView reading = readingOf(book);
@@ -69,7 +75,7 @@ public class JpaBookQueries implements BookQueries {
     }
 
     private BookView toView(BookJpaEntity book) {
-        List<String> authors = authorsOf(book);
+        AuthorsView authors = authorsOf(book);
         DetailsView details = detailsOf(book);
         CopyView copy = copyOf(book);
         ReadingView reading = readingOf(book);
@@ -81,15 +87,22 @@ public class JpaBookQueries implements BookQueries {
 
     private DetailsView detailsOf(BookJpaEntity book) {
         List<String> genres = sortedNames(book.getGenres(), GenreJpaEntity::getName);
+        List<CoverColor> coverColors = coverColorsColumn.fromColumn(book.getCoverColors());
+        EditionView edition = editionOf(book);
         return new DetailsView(
-                genres,
+                genres, book.getDescription(), book.getRating(), book.isFavorite(), coverColors, edition);
+    }
+
+    private EditionView editionOf(BookJpaEntity book) {
+        return new EditionView(
                 book.getIsbn(),
-                book.getDescription(),
                 book.getPublisher(),
+                book.getPublicationYear(),
+                book.getPublicationDate(),
+                book.getBinding(),
+                book.getLanguageCode(),
                 book.getPageCount(),
-                book.getRating(),
-                book.isFavorite(),
-                book.getCoverColor());
+                book.isFilmCover());
     }
 
     private CopyView copyOf(BookJpaEntity book) {
@@ -112,8 +125,9 @@ public class JpaBookQueries implements BookQueries {
         return new RecordTimes(createdAt, modifiedAt);
     }
 
-    private List<String> authorsOf(BookJpaEntity book) {
-        return sortedNames(book.getAuthors(), AuthorJpaEntity::getName);
+    private AuthorsView authorsOf(BookJpaEntity book) {
+        List<String> names = sortedNames(book.getAuthors(), AuthorJpaEntity::getName);
+        return new AuthorsView(book.getAuthorship(), names);
     }
 
     private <T> List<String> sortedNames(Collection<T> items, Function<T, String> name) {

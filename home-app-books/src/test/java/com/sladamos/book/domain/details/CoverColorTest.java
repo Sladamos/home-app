@@ -1,32 +1,23 @@
 package com.sladamos.book.domain.details;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.domain.exception.InvalidValueException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class CoverColorTest {
 
-    @Test
-    void shouldKeepHexColorInLowerCaseWithoutSurroundingSpaces() {
-        assertThat(new CoverColor(" #1F5F4A ").value()).isEqualTo("#1f5f4a");
-    }
-
-    @Test
-    void shouldUsePurpleAsDefault() {
-        assertThat(CoverColor.DEFAULT.value()).isEqualTo("#6d28d9");
-    }
-
     @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"6d28d9", "#6d28d", "#6d28d9f", "#gggggg", "red", "#6d 28d9"})
-    void shouldRejectAnythingButSixDigitHexColor(String value) {
-        assertThatThrownBy(() -> new CoverColor(value))
-                .isInstanceOf(InvalidValueException.class)
-                .hasMessage("book.validation.coverColor");
+    @CsvSource({"DARK_BLUE, BLUE", "DARK_GREEN, GREEN", "LIGHT_GREEN, GREEN", "BLUE, BLUE", "MULTICOLOR, MULTICOLOR"})
+    void shouldBelongToItsFamily(CoverColor shade, CoverColor family) {
+        assertThat(shade.family()).isEqualTo(family);
+        assertThat(shade.belongsTo(family)).isTrue();
+    }
+
+    @Test
+    void shouldNotBelongToNeighbourOrToItsOwnShade() {
+        assertThat(CoverColor.BLUE.belongsTo(CoverColor.DARK_BLUE)).isFalse();
+        assertThat(CoverColor.TURQUOISE.belongsTo(CoverColor.BLUE)).isFalse();
     }
 }

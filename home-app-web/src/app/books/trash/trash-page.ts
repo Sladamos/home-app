@@ -10,6 +10,7 @@ import { BookApiService } from '../data/book-api.service';
 import { TrashedBook } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookCover } from '../shared/book-cover';
+import { authorsText, firstAuthorText } from '../shared/book-labels';
 import { ShelfService } from '../shelf/shelf.service';
 
 const DAY_MS = 86_400_000;
@@ -21,6 +22,9 @@ const DAY_MS = 86_400_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrashPage implements OnInit {
+  protected readonly authorsText = authorsText;
+  protected readonly firstAuthorText = firstAuthorText;
+
   protected readonly localFormatService = inject(LocalFormatService);
   private readonly bookApiService = inject(BookApiService);
   private readonly shelfService = inject(ShelfService);

@@ -13,7 +13,14 @@ import { HeaderToolsService } from '../../core/header-tools.service';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
 import { SHELF_PAGE_SIZE } from '../data/book-api.service';
-import { BookShelf, BookShelfSort, SHELF_SORTS } from '../data/book-models';
+import {
+  BINDINGS,
+  BookShelf,
+  BookShelfSort,
+  COVER_COLORS,
+  LANGUAGES,
+  SHELF_SORTS,
+} from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { BookCard } from './book-card';
 import { ShelfHero } from './shelf-hero';
@@ -39,6 +46,9 @@ export class ShelfPage implements OnDestroy {
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly sorts = SHELF_SORTS;
+  protected readonly coverColors = COVER_COLORS;
+  protected readonly bindings = BINDINGS;
+  protected readonly languages = LANGUAGES;
   protected readonly pageSize = SHELF_PAGE_SIZE;
   protected readonly skeletons = SKELETONS;
   protected readonly showToTop = signal(false);
@@ -61,6 +71,23 @@ export class ShelfPage implements OnDestroy {
 
   protected sort(event: Event): void {
     this.shelfService.changeSort((event.target as HTMLSelectElement).value as BookShelfSort);
+  }
+
+  protected filterByColor(event: Event): void {
+    const chosen = (event.target as HTMLSelectElement).value;
+    const color = COVER_COLORS.find((candidate) => candidate === chosen) ?? null;
+    this.shelfService.changeFilters({ color });
+  }
+
+  protected filterByBinding(event: Event): void {
+    const chosen = (event.target as HTMLSelectElement).value;
+    const binding = BINDINGS.find((candidate) => candidate === chosen) ?? null;
+    this.shelfService.changeFilters({ binding });
+  }
+
+  protected filterByLanguage(event: Event): void {
+    const language = (event.target as HTMLSelectElement).value || null;
+    this.shelfService.changeFilters({ language });
   }
 
   protected choose(shelf: BookShelf): void {

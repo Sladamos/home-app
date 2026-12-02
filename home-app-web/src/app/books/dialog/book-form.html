@@ -41,13 +41,33 @@
       }
     </div>
     <div class="f full" [class.err]="errorOf('authors')">
-      <label for="book-authors">{{ t('books.form.authors') }}</label>
-      <input
-        id="book-authors"
-        data-testid="field-authors"
-        [value]="draft().authors"
-        (input)="changeText('authors', $event)"
-      />
+      @if (draft().authorship === 'NAMED') {
+        <label for="book-authors">{{ t('books.form.authors') }}</label>
+      } @else {
+        <label for="book-authorship">{{ t('books.form.authorship') }}</label>
+      }
+      <div class="authors-row">
+        <select
+          id="book-authorship"
+          data-testid="field-authorship"
+          [attr.aria-label]="t('books.form.authorship')"
+          (change)="changeAuthorship($event)"
+        >
+          @for (authorship of authorships; track authorship) {
+            <option [value]="authorship" [selected]="draft().authorship === authorship">
+              {{ t('books.authorship.option.' + authorship) }}
+            </option>
+          }
+        </select>
+        @if (draft().authorship === 'NAMED') {
+          <input
+            id="book-authors"
+            data-testid="field-authors"
+            [value]="draft().authors"
+            (input)="changeText('authors', $event)"
+          />
+        }
+      </div>
       @if (errorOf('authors'); as error) {
         <span class="msg">{{ t(error) }}</span>
       }
@@ -58,27 +78,46 @@
       <div class="cover-pick">
         <app-book-cover
           [title]="draft().title || t('books.form.coverTitle')"
-          [author]="firstAuthor() || t('books.form.coverAuthor')"
-          [color]="draft().color"
+          [author]="
+            draft().authorship === 'NAMED'
+              ? firstAuthor() || t('books.form.coverAuthor')
+              : t('books.authorship.' + draft().authorship)
+          "
+          [colors]="draft().colors"
           [photoUrl]="photoUrl()"
         />
         <div class="pick-col">
-          <div class="swatches" role="group" [attr.aria-label]="t('books.form.coverColor')">
-            @for (color of palette; track color; let index = $index) {
+          <span class="hint">{{ t('books.form.coverColorsHint') }}</span>
+          <div
+            class="swatches"
+            role="group"
+            data-testid="cover-colors"
+            [attr.aria-label]="t('books.form.coverColor')"
+          >
+            @for (color of coverColors; track color) {
               <button
                 type="button"
                 class="swatch"
-                [style.--c]="color"
-                [attr.aria-pressed]="draft().color === color"
-                [attr.aria-label]="t('books.form.palette.' + index)"
-                [attr.title]="t('books.form.palette.' + index)"
-                (click)="changeColor(color)"
+                [class.light]="lightColors.includes(color)"
+                [class.pearl]="color === 'MULTICOLOR'"
+                [style.--c]="colorHex[color]"
+                [attr.aria-pressed]="orderOf(color) > 0"
+                [attr.data-order]="orderOf(color) || null"
+                [attr.data-color]="color"
+                [attr.aria-label]="t('books.color.' + color)"
+                [attr.title]="t('books.color.' + color)"
+                (click)="toggleColor(color)"
               ></button>
             }
           </div>
-          <label class="custom-color">
-            <input type="color" [value]="draft().color" (input)="changeColorFrom($event)" />
-            {{ customColor() ? t('books.form.customColorChosen') : t('books.form.customColor') }}
+          <label class="check">
+            <input
+              type="checkbox"
+              data-testid="field-film-cover"
+              [checked]="draft().filmCover"
+              (change)="changeFilmCover($event)"
+            />
+            {{ t('books.field.filmCover') }}
           </label>
           <div class="row photo-row">
             <label class="btn photo-btn" for="book-photo">
@@ -150,6 +189,56 @@
           @for (rating of ratings; track rating) {
             <option [value]="rating" [selected]="draft().rating === rating">
               {{ t('books.rating.of', { rating }) }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="full quad">
+      <div class="f" [class.err]="errorOf('publicationYear')">
+        <label for="book-publication-year">{{ t('books.field.publicationYear') }}</label>
+        <input
+          id="book-publication-year"
+          inputmode="numeric"
+          data-testid="field-publication-year"
+          [value]="draft().publicationYear"
+          (input)="changeText('publicationYear', $event)"
+        />
+        @if (errorOf('publicationYear'); as error) {
+          <span class="msg">{{ t(error) }}</span>
+        }
+      </div>
+      <div class="f">
+        <span class="f-label" id="book-publication-date-label">
+          {{ t('books.field.publicationDate') }}
+        </span>
+        <app-date-field
+          labelledBy="book-publication-date-label"
+          testId="field-publication-date"
+          [allowEmpty]="true"
+          [startMonth]="publicationStartMonth()"
+          [value]="draft().publicationDate"
+          (valueChange)="changePublicationDate($event)"
+        />
+      </div>
+      <div class="f">
+        <label for="book-binding">{{ t('books.field.binding') }}</label>
+        <select id="book-binding" data-testid="field-binding" (change)="changeBinding($event)">
+          <option value="" [selected]="!draft().binding">{{ t('books.form.notGiven') }}</option>
+          @for (binding of bindings; track binding) {
+            <option [value]="binding" [selected]="draft().binding === binding">
+              {{ t('books.binding.' + binding) }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="f">
+        <label for="book-language">{{ t('books.field.language') }}</label>
+        <select id="book-language" data-testid="field-language" (change)="changeLanguage($event)">
+          <option value="" [selected]="!draft().language">{{ t('books.form.notGiven') }}</option>
+          @for (language of languages(); track language) {
+            <option [value]="language" [selected]="draft().language === language">
+              {{ localFormatService.languageName(language) }}
             </option>
           }
         </select>
