@@ -1,0 +1,39 @@
+package com.sladamos.launcher;
+
+import com.sladamos.Main;
+import java.net.InetAddress;
+import java.util.Map;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+
+public class SpringApplicationStarter implements ApplicationStarter {
+
+    private static final int PREFERRED_PORT = 41810;
+    private static final Map<String, String> DEVELOPER_TOOLS_OFF = Map.of(
+            "spring.h2.console.enabled", "false",
+            "springdoc.api-docs.enabled", "false",
+            "springdoc.swagger-ui.enabled", "false");
+
+    private final String[] arguments;
+    private final PortChoice portChoice = new PortChoice(InetAddress.getLoopbackAddress());
+
+    public SpringApplicationStarter(String[] arguments) {
+        this.arguments = arguments;
+    }
+
+    @Override
+    public RunningApplication start() {
+        int port = portChoice.choose(PREFERRED_PORT);
+        DEVELOPER_TOOLS_OFF.forEach(System::setProperty);
+        SpringApplication application = new SpringApplication(Main.class);
+        application.setHeadless(false);
+        application.setDefaultProperties(desktopProperties(port));
+        ConfigurableApplicationContext context = application.run(arguments);
+        return new SpringRunningApplication(context);
+    }
+
+    private Map<String, Object> desktopProperties(int port) {
+        String loopbackAddress = InetAddress.getLoopbackAddress().getHostAddress();
+        return Map.of("server.port", port, "server.address", loopbackAddress, "spring.profiles.default", "local");
+    }
+}

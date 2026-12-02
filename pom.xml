@@ -80,6 +80,13 @@
 			</modules>
 		</profile>
 		<profile>
+			<id>launcher</id>
+			<modules>
+				<module>home-app-books</module>
+				<module>home-app-launcher</module>
+			</modules>
+		</profile>
+		<profile>
 			<id>activity</id>
 			<modules>
 				<module>home-app-activity</module>
@@ -91,11 +98,20 @@
 				<module>home-app-books</module>
 				<module>home-app-activity</module>
 				<module>home-app-backend</module>
+				<module>home-app-launcher</module>
 			</modules>
 		</profile>
 	</profiles>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<excludes>
+					<exclude>application-cloud*.properties</exclude>
+				</excludes>
+			</resource>
+		</resources>
 		<pluginManagement>
 			<plugins>
 				<plugin>
