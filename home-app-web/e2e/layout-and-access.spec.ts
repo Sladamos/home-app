@@ -43,7 +43,7 @@ test.describe('layout and accessibility', () => {
     });
   }
 
-  test('new book window keeps its size when lending is chosen and errors appear', async ({
+  test('new book window stays in place when lending is chosen and errors appear', async ({
     page,
   }) => {
     const library = new LibraryPage(page);
@@ -57,8 +57,8 @@ test.describe('layout and accessibility', () => {
     await expect(page.getByTestId('new-book-dialog')).toContainText('Podaj tytuł.');
     const after = await dialog.boundingBox();
 
-    expect(after?.height).toBe(before?.height);
     expect(after?.y).toBe(before?.y);
+    expect(after?.height).toBeGreaterThan(before?.height ?? 0);
   });
 
   test('returns from the edit form with Enter and closes with Escape', async ({

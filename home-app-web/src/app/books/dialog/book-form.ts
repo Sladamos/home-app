@@ -67,9 +67,6 @@ export class BookForm {
   protected readonly palette = COVER_PALETTE;
   protected readonly newCopyStatuses = NEW_COPY_STATUSES;
   protected readonly copyWithPerson = computed(() => hasPerson(this.draft().copy.status));
-  protected readonly personStatus = computed(() =>
-    this.copyWithPerson() ? this.draft().copy.status : 'LENT_TO',
-  );
   protected readonly ratings = RATINGS;
   protected readonly firstAuthor = computed(() => splitList(this.draft().authors)[0] ?? '');
   protected readonly customColor = computed(() => !COVER_PALETTE.includes(this.draft().color));
