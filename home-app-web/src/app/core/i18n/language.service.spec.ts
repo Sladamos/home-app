@@ -83,13 +83,13 @@ describe('LanguageService', () => {
     expect(languageService.current()).toBe('en');
   });
 
-  it('remembers a switch and translates the page title', () => {
+  it('remembers a switch and keeps the HomeApp page title', () => {
     const languageService = startWith(['pl-PL']);
 
     languageService.use('en');
 
     expect(storage.getItem('home-app.language')).toBe('en');
     expect(document.documentElement.lang).toBe('en');
-    expect(TestBed.inject(Title).getTitle()).toBe('Library');
+    expect(TestBed.inject(Title).getTitle()).toBe('HomeApp');
   });
 });

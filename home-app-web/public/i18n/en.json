@@ -2,7 +2,7 @@
   "app": {
     "title": "Library",
     "subtitle": "Your books on the shelf",
-    "documentTitle": "Library",
+    "documentTitle": "HomeApp",
     "undo": "Undo",
     "cancel": "Cancel",
     "close": "Close"
