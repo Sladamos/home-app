@@ -12,10 +12,11 @@ import java.awt.event.MouseListener;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.IntStream;
-import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,11 @@ public class TrayDesktopShell implements DesktopShell {
 
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
     private final StartupSplash startupSplash = new StartupSplash();
+    private final HomeAppFolder homeAppFolder;
+
+    public TrayDesktopShell(HomeAppFolder homeAppFolder) {
+        this.homeAppFolder = homeAppFolder;
+    }
 
     @Override
     public void starting() {
@@ -59,11 +65,23 @@ public class TrayDesktopShell implements DesktopShell {
     @Override
     public void startFailed() {
         startupSplash.close();
-        JOptionPane.showMessageDialog(
-                null,
-                texts.getString("start.failed.text"),
+        StartFailureTexts failureTexts = new StartFailureTexts(
                 texts.getString("start.failed.title"),
-                JOptionPane.ERROR_MESSAGE);
+                texts.getString("start.failed.text"),
+                texts.getString("start.failed.logs"),
+                texts.getString("start.failed.close"));
+        StartFailureWindow startFailureWindow = new StartFailureWindow(failureTexts, this::showLogs);
+        startFailureWindow.showAndWait();
+    }
+
+    private void showLogs() {
+        Path logFolder = homeAppFolder.booksLogFolder();
+        try {
+            Files.createDirectories(logFolder);
+            Desktop.getDesktop().open(logFolder.toFile());
+        } catch (IOException exception) {
+            log.warn("Could not open the log folder {}", logFolder, exception);
+        }
     }
 
     private List<String> startingStatuses() {

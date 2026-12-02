@@ -53,7 +53,9 @@ We use option 1, in a new module `home-app-launcher`.
   log-off runs the same shutdown through the JVM shutdown hook.
 - A splash window (a rounded card with the rabbit, a few changing status lines and a
   moving bar; a translucent PNG) appears as soon as the program is clicked and closes when the browser opens; a failed start replaces
-  it with a message pointing to the log.
+  it with a dark window in the style of the tray menu, with "Show logs" and "Close".
+- The app refuses to start when the active profiles give no database or an in-memory
+  one, so a typo in the profile name cannot make it keep the library only until closing.
 - Startup uses Class Data Sharing: the build makes its own Java runtime with `jlink
   --generate-cds-archive`, packages the extracted jar with it, then starts the packaged
   `HomeApp.exe` once with `-Dspring.context.exit=onRefresh` so the JVM writes

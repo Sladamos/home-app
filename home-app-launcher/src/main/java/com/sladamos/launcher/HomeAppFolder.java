@@ -11,4 +11,8 @@ public record HomeAppFolder(Path path) {
     public Path addressFile() {
         return path.resolve("instance.address");
     }
+
+    public Path booksLogFolder() {
+        return path.resolveSibling("HomeAppBooks").resolve("logs");
+    }
 }
