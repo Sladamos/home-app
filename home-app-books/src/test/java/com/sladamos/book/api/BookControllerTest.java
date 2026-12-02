@@ -43,7 +43,7 @@ class BookControllerTest {
                 "description": "Pustynna planeta",
                 "rating": 5,
                 "favorite": true,
-                "coverColors": ["BLACK", "DARK_BLUE"],
+                "coverColor": "DARK_BLUE",
                 "edition": {
                   "isbn": "978-83-8188-016-9",
                   "publisher": "Rebis",
@@ -111,7 +111,7 @@ class BookControllerTest {
                 .andExpect(jsonPath("$.authors.names[0]").value("Frank Herbert"))
                 .andExpect(jsonPath("$.details.genres[0]").value("Science fiction"))
                 .andExpect(jsonPath("$.details.description").value("Pustynna planeta"))
-                .andExpect(jsonPath("$.details.coverColors", contains("BLACK", "DARK_BLUE")))
+                .andExpect(jsonPath("$.details.coverColor").value("DARK_BLUE"))
                 .andExpect(jsonPath("$.details.edition.isbn").value("978-83-8188-016-9"))
                 .andExpect(jsonPath("$.details.edition.publisher").value("Rebis"))
                 .andExpect(jsonPath("$.details.edition.publicationYear").value(2021))
@@ -236,7 +236,6 @@ class BookControllerTest {
             {"title":"T","authors":["A"],"details":{"edition":{"language":"polski"}}}        | 400 | book.validation.language
             {"title":"T","authors":["A"],"details":{"edition":{"publicationYear":0}}}        | 400 | book.validation.publicationYear
             {"title":"T","authors":["A"],"details":{"edition":{"publicationYear":2020,"publicationDate":"2019-01-02"}}} | 400 | book.validation.publicationDate
-            {"title":"T","authors":["A"],"details":{"coverColors":["RED","RED"]}}           | 400 | book.validation.coverColors
             {"title":"T","authorship":"UNKNOWN","authors":["A"]}                            | 422 | book.authors.unnamedWithNames
             {"title":"T","authors":["A"],"copy":{}}                         | 400 | book.validation.copy
             {"title":"T","authors":["A"],"copy":{"status":"LENT_TO"}}       | 400 | book.validation.person
@@ -473,7 +472,7 @@ class BookControllerTest {
                 """
                 {
                   "title": "Diuna",
-                  "details": {"rating": 4, "favorite": true, "coverColors": ["DARK_GREEN", "GOLD"]},
+                  "details": {"rating": 4, "favorite": true, "coverColor": "DARK_GREEN"},
                   "copy": {"status": "LENT_TO", "person": "Ania", "since": "2026-03-01"},
                   "reading": {"status": "FINISHED", "finishedOn": "2026-04-02"}
                 }
@@ -484,7 +483,7 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.details.rating").value(4))
-                .andExpect(jsonPath("$.details.coverColors", contains("DARK_GREEN", "GOLD")))
+                .andExpect(jsonPath("$.details.coverColor").value("DARK_GREEN"))
                 .andExpect(jsonPath("$.copy.status").value("LENT_TO"))
                 .andExpect(jsonPath("$.copy.person").value("Ania"))
                 .andExpect(jsonPath("$.reading.status").value("FINISHED"))
@@ -507,20 +506,20 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldGiveNewBookPurpleCoverUnlessOtherColorsAreChosen() throws Exception {
+    void shouldGiveNewBookPurpleCoverUnlessAnotherColorIsChosen() throws Exception {
         UUID purple = bookApiClient.addBook("Purple", ON_SHELF);
         UUID green = bookApiClient.addBook(
-                "{\"title\":\"Green\",\"authors\":[\"A\"],\"details\":{\"coverColors\":[\"GREEN\"]}}");
+                "{\"title\":\"Green\",\"authors\":[\"A\"],\"details\":{\"coverColor\":\"GREEN\"}}");
 
-        bookApiClient.book(purple).andExpect(jsonPath("$.details.coverColors", contains("PURPLE")));
-        bookApiClient.book(green).andExpect(jsonPath("$.details.coverColors", contains("GREEN")));
+        bookApiClient.book(purple).andExpect(jsonPath("$.details.coverColor").value("PURPLE"));
+        bookApiClient.book(green).andExpect(jsonPath("$.details.coverColor").value("GREEN"));
     }
 
     @Test
     void shouldRejectCoverColorOutsideThePalette() throws Exception {
         UUID id = bookApiClient.addBook("Draft", ON_SHELF);
 
-        patchBook(id, "{\"details\":{\"coverColors\":[\"#1f5f4a\"]}}").andExpect(status().isBadRequest());
+        patchBook(id, "{\"details\":{\"coverColor\":\"#1f5f4a\"}}").andExpect(status().isBadRequest());
     }
 
     @Test
@@ -548,7 +547,7 @@ class BookControllerTest {
         mockMvc.perform(get("/api/books?language=en"))
                 .andExpect(jsonPath("$.totalBooks").value(0));
         mockMvc.perform(get("/api/books?sort=COLORS"))
-                .andExpect(jsonPath("$.books[*].title", contains("Diuna", "Draft")));
+                .andExpect(jsonPath("$.books[*].title", contains("Draft", "Diuna")));
         mockMvc.perform(get("/api/books?language=polski"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.language"));

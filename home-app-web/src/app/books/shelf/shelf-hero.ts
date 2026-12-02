@@ -59,7 +59,7 @@ const DAY_ENDS = 18;
             <app-book-cover
               [title]="book.title ?? ''"
               [author]="firstAuthorText(book.authors, t)"
-              [colors]="book.details?.coverColors"
+              [color]="book.details?.coverColor"
               [photoUrl]="book.coverId ? bookApiService.coverThumbnailUrl(book.coverId) : null"
             />
           }

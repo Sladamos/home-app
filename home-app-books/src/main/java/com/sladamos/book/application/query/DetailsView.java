@@ -8,5 +8,5 @@ public record DetailsView(
         String description,
         Integer rating,
         boolean favorite,
-        List<CoverColor> coverColors,
+        CoverColor coverColor,
         EditionView edition) {}

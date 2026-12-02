@@ -7,5 +7,5 @@ public record BookDetails(
         Description description,
         Rating rating,
         boolean favorite,
-        CoverColors coverColors,
+        CoverColor coverColor,
         Edition edition) {}

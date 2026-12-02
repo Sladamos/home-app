@@ -4,7 +4,7 @@ import {
   BookView,
   CopyStatus,
   CoverColor,
-  DEFAULT_COVER_COLORS,
+  DEFAULT_COVER_COLOR,
   PatchBookRequest,
   PutBookRequest,
   ReadingStatus,
@@ -45,7 +45,7 @@ export interface BookDraft {
   readonly language: string;
   readonly filmCover: boolean;
   readonly description: string;
-  readonly colors: readonly CoverColor[];
+  readonly color: CoverColor;
   readonly photo: CoverPhoto;
 }
 
@@ -79,7 +79,7 @@ export const DRAFT_PARTS: readonly DraftPart[] = [
   'language',
   'filmCover',
   'description',
-  'colors',
+  'color',
   'photo',
 ];
 
@@ -96,14 +96,14 @@ const DETAIL_PARTS: readonly DraftPart[] = [
   'language',
   'filmCover',
   'description',
-  'colors',
+  'color',
 ];
 
 const POSITIVE_NUMBER = /^\d+$/;
 const MAX_DESCRIPTION = 300;
 const LAST_YEAR = 9999;
 
-export function emptyDraft(colors: readonly CoverColor[]): BookDraft {
+export function emptyDraft(color: CoverColor): BookDraft {
   return {
     copy: { status: 'ON_SHELF', person: '', since: '' },
     reading: { status: 'NOT_READ', finishedOn: '' },
@@ -122,7 +122,7 @@ export function emptyDraft(colors: readonly CoverColor[]): BookDraft {
     language: '',
     filmCover: false,
     description: '',
-    colors,
+    color,
     photo: { kind: 'none' },
   };
 }
@@ -155,7 +155,7 @@ export function draftOf(book: BookView, coverUrl: (coverId: string) => string): 
     language: edition.language ?? '',
     filmCover: edition.filmCover ?? false,
     description: details.description ?? '',
-    colors: details.coverColors?.length ? details.coverColors : DEFAULT_COVER_COLORS,
+    color: details.coverColor ?? DEFAULT_COVER_COLOR,
     photo: book.coverId
       ? { kind: 'saved', coverId: book.coverId, url: coverUrl(book.coverId) }
       : { kind: 'none' },
@@ -298,7 +298,7 @@ function detailsRequestOf(draft: BookDraft): NonNullable<PatchBookRequest['detai
     description: textOrUndefined(draft.description),
     rating: draft.rating ?? undefined,
     favorite: draft.favorite,
-    coverColors: [...draft.colors],
+    coverColor: draft.color,
     edition: {
       isbn: textOrUndefined(draft.isbn),
       publisher: textOrUndefined(draft.publisher),

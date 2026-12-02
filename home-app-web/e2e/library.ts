@@ -8,7 +8,7 @@ export interface SeedBook {
   readonly authors?: string[];
   readonly copy?: 'ON_SHELF' | 'WISHLIST';
   readonly rating?: number;
-  readonly coverColors?: string[];
+  readonly coverColor?: string;
 }
 
 export function uniqueTitle(base: string): string {
@@ -24,7 +24,7 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
       details: {
         genres: ['Powieść'],
         rating: book.rating,
-        coverColors: book.coverColors ?? ['TURQUOISE'],
+        coverColor: book.coverColor ?? 'TURQUOISE',
       },
       copy: { status: book.copy ?? 'ON_SHELF' },
       reading: { status: 'NOT_READ' },

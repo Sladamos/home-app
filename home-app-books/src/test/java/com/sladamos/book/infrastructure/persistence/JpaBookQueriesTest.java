@@ -24,7 +24,6 @@ import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -57,7 +56,6 @@ import org.springframework.context.annotation.Import;
     JpaBookRepository.class,
     AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
-    CoverColorsColumn.class,
     BookPersistenceConfiguration.class,
     JpaBookQueriesTest.FixedClock.class
 })
@@ -110,7 +108,7 @@ class JpaBookQueriesTest {
         omens.rate(new Rating(5));
         omens.markFavorite();
         omens.changeCover(new CoverId(UUID.randomUUID()));
-        omens.recolorCover(new CoverColors(List.of(CoverColor.BLACK, CoverColor.DARK_BLUE)));
+        omens.recolorCover(CoverColor.BLACK);
         omens.changeEdition(new Edition(
                 new Isbn("9788375780635"),
                 new Publisher("Prószyński"),
@@ -136,7 +134,7 @@ class JpaBookQueriesTest {
                                 null,
                                 5,
                                 true,
-                                List.of(CoverColor.BLACK, CoverColor.DARK_BLUE),
+                                CoverColor.BLACK,
                                 new EditionView(
                                         "9788375780635",
                                         "Prószyński",

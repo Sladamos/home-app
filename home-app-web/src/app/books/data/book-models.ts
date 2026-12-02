@@ -30,7 +30,7 @@ export type CopyStatus = NonNullable<CopyView['status']>;
 export type ReadingStatus = NonNullable<ReadingView['status']>;
 export type BookShelf = NonNullable<ShelfCount['shelf']>;
 export type Authorship = NonNullable<AuthorsView['authorship']>;
-export type CoverColor = NonNullable<DetailsView['coverColors']>[number];
+export type CoverColor = NonNullable<DetailsView['coverColor']>;
 export type Binding = NonNullable<EditionView['binding']>;
 export type BookShelfSort = 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED' | 'COLORS';
 
@@ -106,7 +106,7 @@ export const LIGHT_COVER_COLORS: readonly CoverColor[] = [
   'LIGHT_GREEN',
   'MULTICOLOR',
 ];
-export const DEFAULT_COVER_COLORS: readonly CoverColor[] = ['PURPLE'];
+export const DEFAULT_COVER_COLOR: CoverColor = 'PURPLE';
 export const STARTING_COVER_COLORS: readonly CoverColor[] = [
   'PURPLE',
   'FUCHSIA',
@@ -119,7 +119,6 @@ export const STARTING_COVER_COLORS: readonly CoverColor[] = [
   'BLACK',
   'BROWN',
 ];
-export const MAX_COVER_COLORS = 5;
 
 export interface BookShelfFilters {
   readonly color: CoverColor | null;

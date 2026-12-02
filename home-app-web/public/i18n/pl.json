@@ -206,8 +206,8 @@
       "published": "Wydana",
       "binding": "Oprawa",
       "language": "Język",
-      "coverColors": "Kolory okładki",
-      "filmCover": "Okładka filmowa"
+      "filmCover": "Okładka filmowa",
+      "coverColor": "Kolor okładki"
     },
     "details": {
       "edit": "Edytuj",
@@ -255,7 +255,7 @@
       "binding": "oprawa",
       "language": "język",
       "filmCover": "okładka filmowa",
-      "colors": "kolory okładki"
+      "color": "kolor okładki"
     },
     "form": {
       "editTitle": "Edytuj książkę",
@@ -266,7 +266,7 @@
       "cover": "Okładka",
       "coverTitle": "Tytuł książki",
       "coverAuthor": "Autor",
-      "coverColor": "Kolory okładki",
+      "coverColor": "Kolor okładki",
       "uploadPhoto": "Wgraj zdjęcie okładki",
       "changePhoto": "Zmień zdjęcie",
       "removePhoto": "Usuń zdjęcie",
@@ -281,7 +281,6 @@
       "noChanges": "Bez zmian",
       "add": "Dodaj książkę",
       "authorship": "Rodzaj autorstwa",
-      "coverColorsHint": "Kliknij kolory po kolei – pierwszy jest główny (do 5).",
       "notGiven": "Nie podano"
     },
     "toast": {
@@ -435,7 +434,7 @@
       "copy": "Nieprawidłowy stan książki.",
       "copyDate": "Data nie może być z przyszłości.",
       "cover": "Nie udało się wczytać zdjęcia okładki. Wybierz plik JPG lub PNG.",
-      "coverColors": "Wybierz od 1 do 5 różnych kolorów okładki.",
+      "coverColor": "Nieprawidłowy kolor okładki.",
       "description": "Opis może mieć najwyżej 300 znaków.",
       "edition": "Nieprawidłowe dane wydania.",
       "id": "Nieprawidłowy identyfikator książki.",

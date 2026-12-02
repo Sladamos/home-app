@@ -22,7 +22,6 @@ import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -43,7 +42,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -59,7 +57,7 @@ class BookCatalogServiceTest {
     private final BookCatalogService bookCatalogService = new BookCatalogService(
             bookRepository, coverStorage, new BookDuplicationService(bookRepository, coverStorage));
     private final Authors herbert = new Authors(Set.of(new AuthorName("Frank Herbert")));
-    private final CoverColors greenAndGold = new CoverColors(List.of(CoverColor.DARK_GREEN, CoverColor.GOLD));
+    private final CoverColor darkGreen = CoverColor.DARK_GREEN;
     private final Edition edition = new Edition(
             new Isbn("9780441172719"),
             new Publisher("Rebis"),
@@ -73,10 +71,10 @@ class BookCatalogServiceTest {
             new Description("Pustynna planeta"),
             new Rating(5),
             true,
-            greenAndGold,
+            darkGreen,
             edition);
     private final BookDetails noDetails =
-            new BookDetails(Set.of(), null, null, false, CoverColors.DEFAULT, Edition.UNKNOWN);
+            new BookDetails(Set.of(), null, null, false, CoverColor.DEFAULT, Edition.UNKNOWN);
 
     private BookId addDune() {
         BookId id = bookRepository.nextId();
@@ -176,7 +174,7 @@ class BookCatalogServiceTest {
                 id, null, null, details, new CopyLentTo(jan, november25), new ReadingFinished(readOn)));
 
         Book book = stored(id);
-        assertThat(book.coverColors()).isEqualTo(greenAndGold);
+        assertThat(book.coverColor()).isEqualTo(darkGreen);
         assertThat(book.copy()).isEqualTo(new CopyLentTo(jan, november25));
         assertThat(book.reading()).isEqualTo(new ReadingFinished(readOn));
         assertThat(book.title()).isEqualTo(new Title("Diuna"));

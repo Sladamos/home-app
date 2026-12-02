@@ -22,6 +22,8 @@ public enum CoverColor {
     LIGHT_GREEN,
     MULTICOLOR;
 
+    public static final CoverColor DEFAULT = PURPLE;
+
     public CoverColor family() {
         return switch (this) {
             case DARK_BLUE -> BLUE;

@@ -18,7 +18,6 @@ import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -40,7 +39,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -356,23 +354,22 @@ class BookTest {
     }
 
     @Test
-    void shouldStartWithDefaultCoverColorsAndRecolorThem() {
+    void shouldStartWithPurpleCoverAndRecolorIt() {
         Book book = dune();
-        CoverColors blackAndBlue = new CoverColors(List.of(CoverColor.BLACK, CoverColor.BLUE));
 
-        assertThat(book.coverColors()).isEqualTo(CoverColors.DEFAULT);
+        assertThat(book.coverColor()).isEqualTo(CoverColor.PURPLE);
 
-        book.recolorCover(blackAndBlue);
+        book.recolorCover(CoverColor.BLUE);
 
-        assertThat(book.coverColors()).isEqualTo(blackAndBlue);
-        assertThat(book.snapshot().details().coverColors()).isEqualTo(blackAndBlue);
+        assertThat(book.coverColor()).isEqualTo(CoverColor.BLUE);
+        assertThat(book.snapshot().details().coverColor()).isEqualTo(CoverColor.BLUE);
     }
 
     @Test
-    void shouldRequireCoverColorsWhenRecoloring() {
+    void shouldRequireCoverColorWhenRecoloring() {
         assertThatThrownBy(() -> dune().recolorCover(null))
                 .isInstanceOf(InvalidValueException.class)
-                .hasMessage("book.validation.coverColors");
+                .hasMessage("book.validation.coverColor");
     }
 
     @Test
@@ -457,7 +454,7 @@ class BookTest {
                 Book::unmarkFavorite,
                 book -> book.changeCover(new CoverId(UUID.randomUUID())),
                 Book::removeCover,
-                book -> book.recolorCover(CoverColors.DEFAULT),
+                book -> book.recolorCover(CoverColor.DEFAULT),
                 book -> book.lendTo(ola, november25),
                 Book::returnFromBorrower,
                 book -> book.borrowFrom(ola, november25),
@@ -521,7 +518,7 @@ class BookTest {
                         new Description("Pustynna planeta"),
                         new Rating(5),
                         true,
-                        new CoverColors(List.of(CoverColor.DARK_GREEN, CoverColor.GOLD)),
+                        CoverColor.DARK_GREEN,
                         new Edition(
                                 new Isbn("9780441172719"),
                                 new Publisher("Rebis"),

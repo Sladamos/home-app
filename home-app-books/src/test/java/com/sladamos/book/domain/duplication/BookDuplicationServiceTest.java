@@ -16,7 +16,6 @@ import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -119,7 +118,7 @@ class BookDuplicationServiceTest {
                 new Language("pl"),
                 new PageCount(600),
                 true));
-        source.recolorCover(new CoverColors(List.of(CoverColor.MULTICOLOR)));
+        source.recolorCover(CoverColor.MULTICOLOR);
         source.rate(new Rating(5));
         source.markFavorite();
         source.finishReading(new ReadDate(LocalDate.parse("2026-11-10"), clock));

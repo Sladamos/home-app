@@ -8,5 +8,5 @@ public record BookDetailsRequest(
         String description,
         Integer rating,
         Boolean favorite,
-        List<CoverColor> coverColors,
+        CoverColor coverColor,
         BookEditionRequest edition) {}

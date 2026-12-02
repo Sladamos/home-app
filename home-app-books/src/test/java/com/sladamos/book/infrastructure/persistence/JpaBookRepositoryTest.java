@@ -18,7 +18,6 @@ import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -35,7 +34,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -54,7 +52,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
     JpaBookRepository.class,
     AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
-    CoverColorsColumn.class,
     BookPersistenceConfiguration.class,
     JpaBookRepositoryTest.FixedClock.class
 })
@@ -108,7 +105,7 @@ class JpaBookRepositoryTest {
                         new Description("Pustynna planeta"),
                         new Rating(5),
                         true,
-                        new CoverColors(List.of(CoverColor.DARK_GREEN, CoverColor.GOLD)),
+                        CoverColor.DARK_GREEN,
                         new Edition(
                                 new Isbn("9780441172719"),
                                 new Publisher("Rebis"),

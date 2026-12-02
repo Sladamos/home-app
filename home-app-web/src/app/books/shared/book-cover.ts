@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import {
   COVER_COLOR_HEX,
   CoverColor,
-  DEFAULT_COVER_COLORS,
+  DEFAULT_COVER_COLOR,
   LIGHT_COVER_COLORS,
 } from '../data/book-models';
 
@@ -14,23 +14,15 @@ import {
       data-testid="book-cover"
       [class.photo]="!!photoUrl()"
       [class.light]="lightCover()"
-      [class.pearl]="mainColor() === 'MULTICOLOR'"
-      [class.ribboned]="showRibbon()"
-      [style.--c]="mainHex()"
-      [attr.data-colors]="shownColors().join(' ')"
+      [class.pearl]="shownColor() === 'MULTICOLOR'"
+      [style.--c]="hex()"
+      [attr.data-color]="shownColor()"
     >
       @if (photoUrl(); as url) {
         <img [src]="url" alt="" />
       } @else {
         <span class="ct">{{ title() }}</span>
         <span class="ca">{{ author() }}</span>
-      }
-      @if (showRibbon()) {
-        <span class="ribbon" aria-hidden="true">
-          @for (color of ribbonColors(); track color) {
-            <i [class.pearl]="color === 'MULTICOLOR'" [style.--c]="hexOf(color)"></i>
-          }
-        </span>
       }
     </div>
   `,
@@ -44,24 +36,12 @@ import {
 export class BookCover {
   readonly title = input('');
   readonly author = input('');
-  readonly colors = input<readonly CoverColor[] | undefined>(DEFAULT_COVER_COLORS);
+  readonly color = input<CoverColor | undefined>(DEFAULT_COVER_COLOR);
   readonly photoUrl = input<string | null>(null);
 
-  protected readonly shownColors = computed(() => {
-    const colors = this.colors() ?? [];
-    return colors.length ? colors : DEFAULT_COVER_COLORS;
-  });
-  protected readonly mainColor = computed(() => this.shownColors()[0]);
-  protected readonly mainHex = computed(() => this.hexOf(this.mainColor()));
+  protected readonly shownColor = computed(() => this.color() ?? DEFAULT_COVER_COLOR);
+  protected readonly hex = computed(() => COVER_COLOR_HEX[this.shownColor()]);
   protected readonly lightCover = computed(
-    () => !this.photoUrl() && LIGHT_COVER_COLORS.includes(this.mainColor()),
+    () => !this.photoUrl() && LIGHT_COVER_COLORS.includes(this.shownColor()),
   );
-  protected readonly ribbonColors = computed(() =>
-    this.photoUrl() ? this.shownColors() : this.shownColors().slice(1),
-  );
-  protected readonly showRibbon = computed(() => this.ribbonColors().length > 0);
-
-  protected hexOf(color: CoverColor): string {
-    return COVER_COLOR_HEX[color] ?? COVER_COLOR_HEX.PURPLE;
-  }
 }

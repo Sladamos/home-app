@@ -20,7 +20,6 @@ import {
   CoverColor,
   LANGUAGES,
   LIGHT_COVER_COLORS,
-  MAX_COVER_COLORS,
   COVER_COLOR_HEX,
 } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
@@ -98,24 +97,8 @@ export class BookForm {
     this.draft.update((draft) => ({ ...draft, [field]: value }));
   }
 
-  protected orderOf(color: CoverColor): number {
-    return this.draft().colors.indexOf(color) + 1;
-  }
-
-  protected toggleColor(color: CoverColor): void {
-    this.draft.update((draft) => {
-      const chosen = draft.colors.includes(color);
-      if (chosen && draft.colors.length === 1) {
-        return draft;
-      }
-      if (!chosen && draft.colors.length >= MAX_COVER_COLORS) {
-        return draft;
-      }
-      const colors = chosen
-        ? draft.colors.filter((candidate) => candidate !== color)
-        : [...draft.colors, color];
-      return { ...draft, colors };
-    });
+  protected changeColor(color: CoverColor): void {
+    this.draft.update((draft) => ({ ...draft, color }));
   }
 
   protected changeAuthorship(event: Event): void {

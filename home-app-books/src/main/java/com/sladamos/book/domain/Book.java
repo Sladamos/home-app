@@ -7,7 +7,7 @@ import com.sladamos.book.domain.copy.Person;
 import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.BookDetails;
-import com.sladamos.book.domain.details.CoverColors;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -37,7 +37,7 @@ public final class Book {
     private Rating rating;
     private boolean favorite;
     private CoverId cover;
-    private CoverColors coverColors = CoverColors.DEFAULT;
+    private CoverColor coverColor = CoverColor.DEFAULT;
     private Edition edition = Edition.UNKNOWN;
     private CopyState copy;
     private ReadingState reading;
@@ -93,7 +93,7 @@ public final class Book {
         } else {
             unmarkFavorite();
         }
-        recolorCover(details.coverColors());
+        recolorCover(details.coverColor());
         changeEdition(details.edition());
     }
 
@@ -138,12 +138,12 @@ public final class Book {
         this.cover = newCover;
     }
 
-    public void recolorCover(CoverColors newColors) {
+    public void recolorCover(CoverColor newColor) {
         ensureNotInTrash();
-        if (newColors == null) {
-            throw new InvalidValueException("book.validation.coverColors");
+        if (newColor == null) {
+            throw new InvalidValueException("book.validation.coverColor");
         }
-        this.coverColors = newColors;
+        this.coverColor = newColor;
     }
 
     public void removeCover() {
@@ -314,7 +314,7 @@ public final class Book {
     }
 
     public BookSnapshot snapshot() {
-        BookDetails details = new BookDetails(genres, description, rating, favorite, coverColors, edition);
+        BookDetails details = new BookDetails(genres, description, rating, favorite, coverColor, edition);
         return new BookSnapshot(id, title, authors, details, cover, copy, reading, trashedAt);
     }
 
@@ -354,8 +354,8 @@ public final class Book {
         return Optional.ofNullable(cover);
     }
 
-    public CoverColors coverColors() {
-        return coverColors;
+    public CoverColor coverColor() {
+        return coverColor;
     }
 
     public CopyState copy() {

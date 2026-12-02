@@ -26,7 +26,7 @@ export type BookDetailsRequest = {
   description?: string;
   rating?: number;
   favorite?: boolean;
-  coverColors?: Array<
+  coverColor?:
     | 'BLACK'
     | 'GRAY'
     | 'SILVER'
@@ -46,8 +46,7 @@ export type BookDetailsRequest = {
     | 'DARK_GREEN'
     | 'GREEN'
     | 'LIGHT_GREEN'
-    | 'MULTICOLOR'
-  >;
+    | 'MULTICOLOR';
   edition?: BookEditionRequest;
 };
 
@@ -104,7 +103,7 @@ export type DetailsView = {
   description?: string;
   rating?: number;
   favorite?: boolean;
-  coverColors?: Array<
+  coverColor?:
     | 'BLACK'
     | 'GRAY'
     | 'SILVER'
@@ -124,8 +123,7 @@ export type DetailsView = {
     | 'DARK_GREEN'
     | 'GREEN'
     | 'LIGHT_GREEN'
-    | 'MULTICOLOR'
-  >;
+    | 'MULTICOLOR';
   edition?: EditionView;
 };
 

@@ -33,7 +33,7 @@ class BookShelfServiceTest {
     private final BookSummary lalka = book("Lalka", "Bolesław Prus", CopyStatus.LENT_TO, ReadingStatus.NOT_READ)
             .rated(5)
             .favorite()
-            .colored(CoverColor.DARK_BLUE, CoverColor.WHITE)
+            .colored(CoverColor.DARK_BLUE)
             .bound(Binding.PAPERBACK)
             .writtenIn("pl")
             .addedOnDay(2)
@@ -46,7 +46,7 @@ class BookShelfServiceTest {
     private final BookSummary diuna = book("Diuna", "Frank Herbert", CopyStatus.BORROWED_FROM, ReadingStatus.READING)
             .rated(4)
             .favorite()
-            .colored(CoverColor.GOLD, CoverColor.BLUE)
+            .colored(CoverColor.BLUE)
             .bound(Binding.PAPERBACK)
             .addedOnDay(4)
             .build();
@@ -188,9 +188,9 @@ class BookShelfServiceTest {
     }
 
     @Test
-    void shouldSortByMainColorInPaletteOrder() {
+    void shouldSortByColorInPaletteOrder() {
         assertThat(titlesOn(BookShelf.ALL, "", BookShelfSort.COLORS))
-                .containsExactly("Łódź", "Diuna", "Zemsta", "Emancypantki", "Lalka");
+                .containsExactly("Łódź", "Zemsta", "Emancypantki", "Lalka", "Diuna");
     }
 
     @Test
@@ -229,7 +229,7 @@ class BookShelfServiceTest {
         private final ReadingStatus reading;
         private Integer rating;
         private boolean favorite;
-        private List<CoverColor> colors = List.of(CoverColor.PURPLE);
+        private CoverColor color = CoverColor.DEFAULT;
         private Binding binding;
         private String language;
         private Instant added = Instant.EPOCH;
@@ -246,8 +246,8 @@ class BookShelfServiceTest {
             return this;
         }
 
-        private SummaryBuilder colored(CoverColor... coverColors) {
-            this.colors = List.of(coverColors);
+        private SummaryBuilder colored(CoverColor coverColor) {
+            this.color = coverColor;
             return this;
         }
 
@@ -273,7 +273,7 @@ class BookShelfServiceTest {
 
         private BookSummary build() {
             EditionView edition = new EditionView(null, null, null, null, binding, language, null, false);
-            DetailsView details = new DetailsView(List.of(), null, rating, favorite, colors, edition);
+            DetailsView details = new DetailsView(List.of(), null, rating, favorite, color, edition);
             AuthorsView authors = author.isEmpty()
                     ? new AuthorsView(Authorship.UNKNOWN, List.of())
                     : new AuthorsView(Authorship.NAMED, List.of(author));

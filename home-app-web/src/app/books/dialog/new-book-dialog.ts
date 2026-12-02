@@ -49,7 +49,7 @@ export class NewBookDialog {
   private readonly bookId = crypto.randomUUID();
 
   protected readonly draft = signal<BookDraft>(
-    emptyDraft([STARTING_COVER_COLORS[Math.floor(Math.random() * STARTING_COVER_COLORS.length)]]),
+    emptyDraft(STARTING_COVER_COLORS[Math.floor(Math.random() * STARTING_COVER_COLORS.length)]),
   );
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);

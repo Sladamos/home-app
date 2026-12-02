@@ -99,7 +99,7 @@ public class BookShelfService {
         if (color == null) {
             return true;
         }
-        return book.details().coverColors().stream().anyMatch(bookColor -> bookColor.belongsTo(color));
+        return book.details().coverColor().belongsTo(color);
     }
 
     private boolean hasBinding(BookSummary book, Binding binding) {
@@ -133,7 +133,7 @@ public class BookShelfService {
     }
 
     private CoverColor mainColor(BookSummary book) {
-        return book.details().coverColors().getFirst();
+        return book.details().coverColor();
     }
 
     private int ratingOf(BookSummary book) {

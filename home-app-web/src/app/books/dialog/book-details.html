@@ -37,7 +37,7 @@
           ? (authors()[0] ?? '')
           : t('books.authorship.' + draft().authorship)
       "
-      [colors]="draft().colors"
+      [color]="draft().color"
       [photoUrl]="photoUrl()"
     />
     <div class="details-main">
@@ -86,11 +86,9 @@
             {{ localFormatService.languageName(draft().language) }}
           </dd>
         }
-        <dt>{{ t('books.field.coverColors') }}</dt>
-        <dd data-testid="details-colors">
-          @for (color of draft().colors; track color; let lastColor = $last) {
-            {{ t('books.color.' + color) }}{{ lastColor ? '' : ', ' }}
-          }
+        <dt>{{ t('books.field.coverColor') }}</dt>
+        <dd data-testid="details-color">
+          {{ t('books.color.' + draft().color) }}
           @if (draft().filmCover) {
             · {{ t('books.field.filmCover') }}
           }

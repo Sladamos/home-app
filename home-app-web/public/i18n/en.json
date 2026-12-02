@@ -206,8 +206,8 @@
       "published": "Published",
       "binding": "Binding",
       "language": "Language",
-      "coverColors": "Cover colours",
-      "filmCover": "Film tie-in cover"
+      "filmCover": "Film tie-in cover",
+      "coverColor": "Cover colour"
     },
     "details": {
       "edit": "Edit",
@@ -255,7 +255,7 @@
       "binding": "binding",
       "language": "language",
       "filmCover": "film tie-in cover",
-      "colors": "cover colours"
+      "color": "cover colour"
     },
     "form": {
       "editTitle": "Edit book",
@@ -266,7 +266,7 @@
       "cover": "Cover",
       "coverTitle": "Book title",
       "coverAuthor": "Author",
-      "coverColor": "Cover colours",
+      "coverColor": "Cover colour",
       "uploadPhoto": "Upload a cover photo",
       "changePhoto": "Change photo",
       "removePhoto": "Remove photo",
@@ -281,7 +281,6 @@
       "noChanges": "No changes",
       "add": "Add book",
       "authorship": "Authorship",
-      "coverColorsHint": "Click colours in order – the first one is the main one (up to 5).",
       "notGiven": "Not given"
     },
     "toast": {
@@ -435,7 +434,7 @@
       "copy": "Invalid copy state.",
       "copyDate": "The date cannot be in the future.",
       "cover": "The cover photo could not be read. Choose a JPG or PNG file.",
-      "coverColors": "Choose 1 to 5 different cover colours.",
+      "coverColor": "Invalid cover colour.",
       "description": "The description can have at most 300 characters.",
       "edition": "Invalid edition details.",
       "id": "Invalid book id.",

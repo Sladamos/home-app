@@ -28,7 +28,7 @@ public record BackedUpBookDocument(
         Integer rating,
         boolean favorite,
         String coverColor,
-        List<CoverColor> coverColors,
+        CoverColor namedCoverColor,
         CopyStatus copyStatus,
         String copyPerson,
         LocalDate copySince,

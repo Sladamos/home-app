@@ -83,11 +83,10 @@
               ? firstAuthor() || t('books.form.coverAuthor')
               : t('books.authorship.' + draft().authorship)
           "
-          [colors]="draft().colors"
+          [color]="draft().color"
           [photoUrl]="photoUrl()"
         />
         <div class="pick-col">
-          <span class="hint">{{ t('books.form.coverColorsHint') }}</span>
           <div
             class="swatches"
             role="group"
@@ -101,12 +100,11 @@
                 [class.light]="lightColors.includes(color)"
                 [class.pearl]="color === 'MULTICOLOR'"
                 [style.--c]="colorHex[color]"
-                [attr.aria-pressed]="orderOf(color) > 0"
-                [attr.data-order]="orderOf(color) || null"
+                [attr.aria-pressed]="draft().color === color"
                 [attr.data-color]="color"
                 [attr.aria-label]="t('books.color.' + color)"
                 [attr.title]="t('books.color.' + color)"
-                (click)="toggleColor(color)"
+                (click)="changeColor(color)"
               ></button>
             }
           </div>

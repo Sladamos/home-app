@@ -10,7 +10,6 @@ import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -69,7 +68,7 @@ public class BackedUpBookDocumentMapper {
                 Optional.ofNullable(details.rating()).map(Rating::value).orElse(null),
                 details.favorite(),
                 null,
-                details.coverColors().colors(),
+                details.coverColor(),
                 book.copy().status(),
                 book.copy().person().map(Person::name).orElse(null),
                 book.copy().since().map(CopyDate::value).orElse(null),
@@ -101,17 +100,16 @@ public class BackedUpBookDocumentMapper {
                 .map(Description::new)
                 .orElse(null);
         Rating rating = Optional.ofNullable(document.rating()).map(Rating::new).orElse(null);
-        CoverColors coverColors = coverColorsOf(document);
+        CoverColor coverColor = coverColorOf(document);
         Edition edition = editionOf(document);
-        return new BookDetails(genres, description, rating, document.favorite(), coverColors, edition);
+        return new BookDetails(genres, description, rating, document.favorite(), coverColor, edition);
     }
 
-    private CoverColors coverColorsOf(BackedUpBookDocument document) {
-        if (document.coverColors() != null) {
-            return new CoverColors(document.coverColors());
+    private CoverColor coverColorOf(BackedUpBookDocument document) {
+        if (document.namedCoverColor() != null) {
+            return document.namedCoverColor();
         }
-        List<CoverColor> translated = hexCoverColorTranslation.colorsOf(document.coverColor());
-        return new CoverColors(translated);
+        return hexCoverColorTranslation.colorOf(document.coverColor());
     }
 
     private Edition editionOf(BackedUpBookDocument document) {

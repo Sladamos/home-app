@@ -14,7 +14,7 @@ const dune: BookView = {
   id: 'b1',
   title: 'Dune',
   authors: { authorship: 'NAMED', names: ['Frank Herbert'] },
-  details: { genres: [], rating: 3, favorite: false, coverColors: ['PURPLE'] },
+  details: { genres: [], rating: 3, favorite: false, coverColor: 'PURPLE' },
   copy: { status: 'ON_SHELF' },
   reading: { status: 'NOT_READ' },
 };

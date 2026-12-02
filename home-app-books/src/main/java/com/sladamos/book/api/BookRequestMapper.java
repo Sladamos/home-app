@@ -22,7 +22,7 @@ import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.BookDetails;
-import com.sladamos.book.domain.details.CoverColors;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -41,6 +41,7 @@ import java.time.Clock;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -111,11 +112,9 @@ public class BookRequestMapper {
         Description description = textOrNull(given.description(), Description::new);
         Rating rating = numberOrNull(given.rating(), Rating::new);
         boolean favorite = Boolean.TRUE.equals(given.favorite());
-        boolean colorsGiven =
-                given.coverColors() != null && !given.coverColors().isEmpty();
-        CoverColors coverColors = colorsGiven ? new CoverColors(given.coverColors()) : CoverColors.DEFAULT;
+        CoverColor coverColor = Optional.ofNullable(given.coverColor()).orElse(CoverColor.DEFAULT);
         Edition edition = editionOf(given.edition());
-        return new BookDetails(genres, description, rating, favorite, coverColors, edition);
+        return new BookDetails(genres, description, rating, favorite, coverColor, edition);
     }
 
     private Edition editionOf(BookEditionRequest request) {

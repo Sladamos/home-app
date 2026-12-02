@@ -15,7 +15,7 @@ import { BookStars } from '../shared/book-stars';
         <app-book-cover
           [title]="book().title ?? ''"
           [author]="firstAuthorText(book().authors, t)"
-          [colors]="book().details?.coverColors"
+          [color]="book().details?.coverColor"
           [photoUrl]="photoUrl()"
         />
         <span class="meta">

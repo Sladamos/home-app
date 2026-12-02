@@ -1,7 +1,6 @@
 package com.sladamos.book.infrastructure.backup;
 
 import com.sladamos.book.domain.details.CoverColor;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -21,9 +20,8 @@ public class HexCoverColorTranslation {
             "#2f3240", CoverColor.BLACK,
             "#8a7556", CoverColor.BROWN);
 
-    public List<CoverColor> colorsOf(String hexColor) {
+    public CoverColor colorOf(String hexColor) {
         String key = hexColor == null ? "" : hexColor.strip().toLowerCase(Locale.ROOT);
-        CoverColor color = FORMER_PALETTE.getOrDefault(key, CoverColor.PURPLE);
-        return List.of(color);
+        return FORMER_PALETTE.getOrDefault(key, CoverColor.DEFAULT);
     }
 }

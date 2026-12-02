@@ -16,7 +16,6 @@ import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.BookDetails;
 import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -71,7 +70,7 @@ class ZipBackupFormatTest {
                         new Description("Pustynna planeta"),
                         new Rating(5),
                         true,
-                        new CoverColors(List.of(CoverColor.DARK_GREEN, CoverColor.GOLD)),
+                        CoverColor.DARK_GREEN,
                         new Edition(
                                 new Isbn("978-0-441-17271-9"),
                                 new Publisher("Rebis"),
@@ -91,7 +90,7 @@ class ZipBackupFormatTest {
                 new BookId(UUID.randomUUID()),
                 new Title("Mesjasz Diuny"),
                 new Authors(Authorship.COLLECTIVE),
-                new BookDetails(Set.of(), null, null, false, CoverColors.DEFAULT, Edition.UNKNOWN),
+                new BookDetails(Set.of(), null, null, false, CoverColor.DEFAULT, Edition.UNKNOWN),
                 null,
                 new CopyOnShelf(),
                 new NotRead(),
@@ -146,7 +145,7 @@ class ZipBackupFormatTest {
         assertThat(names).containsExactly("books.json", "covers/" + book.id().value() + ".jpg");
         assertThat(json)
                 .contains("\"formatVersion\":3")
-                .contains("\"coverColors\":[\"DARK_GREEN\",\"GOLD\"]")
+                .contains("\"namedCoverColor\":\"DARK_GREEN\"")
                 .contains("\"publicationDate\":\"2007-03-14\"")
                 .contains("\"createdAt\":\"2026-11-30T12:00:00Z\"")
                 .contains("\"isbn\":\"978-0-441-17271-9\"")
@@ -181,7 +180,7 @@ class ZipBackupFormatTest {
         List<BackedUpBook> books = zipBackupFormat.read(new ByteArrayInputStream(zip));
 
         assertThat(books).singleElement().satisfies(book -> {
-            assertThat(book.book().details().coverColors()).isEqualTo(CoverColors.DEFAULT);
+            assertThat(book.book().details().coverColor()).isEqualTo(CoverColor.DEFAULT);
             assertThat(book.book().details().edition()).isEqualTo(Edition.UNKNOWN);
             assertThat(book.book().authors().authorship()).isEqualTo(Authorship.NAMED);
         });
@@ -201,8 +200,8 @@ class ZipBackupFormatTest {
         List<BackedUpBook> books = zipBackupFormat.read(new ByteArrayInputStream(zip));
 
         assertThat(books).singleElement().satisfies(book -> assertThat(
-                        book.book().details().coverColors())
-                .isEqualTo(new CoverColors(List.of(CoverColor.DARK_BLUE))));
+                        book.book().details().coverColor())
+                .isEqualTo(CoverColor.DARK_BLUE));
     }
 
     @Test

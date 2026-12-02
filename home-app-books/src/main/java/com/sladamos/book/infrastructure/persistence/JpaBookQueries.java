@@ -13,7 +13,6 @@ import com.sladamos.book.application.query.TrashView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
-import com.sladamos.book.domain.details.CoverColor;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -29,13 +28,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class JpaBookQueries implements BookQueries {
 
     private final BookJpaEntityRepository bookJpaEntityRepository;
-    private final CoverColorsColumn coverColorsColumn;
     private final Clock clock;
 
-    public JpaBookQueries(
-            BookJpaEntityRepository bookJpaEntityRepository, CoverColorsColumn coverColorsColumn, Clock clock) {
+    public JpaBookQueries(BookJpaEntityRepository bookJpaEntityRepository, Clock clock) {
         this.bookJpaEntityRepository = bookJpaEntityRepository;
-        this.coverColorsColumn = coverColorsColumn;
         this.clock = clock;
     }
 
@@ -87,10 +83,9 @@ public class JpaBookQueries implements BookQueries {
 
     private DetailsView detailsOf(BookJpaEntity book) {
         List<String> genres = sortedNames(book.getGenres(), GenreJpaEntity::getName);
-        List<CoverColor> coverColors = coverColorsColumn.fromColumn(book.getCoverColors());
         EditionView edition = editionOf(book);
         return new DetailsView(
-                genres, book.getDescription(), book.getRating(), book.isFavorite(), coverColors, edition);
+                genres, book.getDescription(), book.getRating(), book.isFavorite(), book.getCoverColor(), edition);
     }
 
     private EditionView editionOf(BookJpaEntity book) {

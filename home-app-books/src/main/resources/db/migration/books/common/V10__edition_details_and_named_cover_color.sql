@@ -1,7 +1,7 @@
 ALTER TABLE book ADD COLUMN authorship VARCHAR(16) DEFAULT 'NAMED' NOT NULL;
-ALTER TABLE book ADD COLUMN cover_colors VARCHAR(120) DEFAULT 'PURPLE' NOT NULL;
+ALTER TABLE book ALTER COLUMN cover_color SET DATA TYPE VARCHAR(16);
 UPDATE book
-SET cover_colors = CASE cover_color
+SET cover_color = CASE cover_color
     WHEN '#7e2a5a' THEN 'FUCHSIA'
     WHEN '#8b1e2d' THEN 'RED'
     WHEN '#b4532a' THEN 'ORANGE'
@@ -13,7 +13,7 @@ SET cover_colors = CASE cover_color
     WHEN '#8a7556' THEN 'BROWN'
     ELSE 'PURPLE'
 END;
-ALTER TABLE book DROP COLUMN cover_color;
+ALTER TABLE book ALTER COLUMN cover_color SET DEFAULT 'PURPLE';
 ALTER TABLE book ADD COLUMN publication_year INTEGER;
 ALTER TABLE book ADD COLUMN publication_date DATE;
 ALTER TABLE book ADD COLUMN binding VARCHAR(16);

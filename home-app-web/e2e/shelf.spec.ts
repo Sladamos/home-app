@@ -38,9 +38,9 @@ test.describe('shelf', () => {
   test('filters by a cover colour together with its shades', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const prefix = uniqueTitle('Kolory');
-    await seedBook(request, { title: `${prefix} granat`, coverColors: ['DARK_BLUE'] });
-    await seedBook(request, { title: `${prefix} biel`, coverColors: ['WHITE', 'BLUE'] });
-    await seedBook(request, { title: `${prefix} czerwień`, coverColors: ['RED'] });
+    await seedBook(request, { title: `${prefix} granat`, coverColor: 'DARK_BLUE' });
+    await seedBook(request, { title: `${prefix} błękit`, coverColor: 'BLUE' });
+    await seedBook(request, { title: `${prefix} czerwień`, coverColor: 'RED' });
     await library.open();
 
     await library.search(prefix);

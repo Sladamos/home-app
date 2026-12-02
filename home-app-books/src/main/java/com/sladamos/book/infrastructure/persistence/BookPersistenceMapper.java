@@ -10,8 +10,6 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.BookDetails;
-import com.sladamos.book.domain.details.CoverColor;
-import com.sladamos.book.domain.details.CoverColors;
 import com.sladamos.book.domain.details.Description;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
@@ -25,7 +23,6 @@ import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
 import java.time.Clock;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -35,11 +32,9 @@ import org.springframework.stereotype.Component;
 public class BookPersistenceMapper {
 
     private final Clock clock;
-    private final CoverColorsColumn coverColorsColumn;
 
-    public BookPersistenceMapper(Clock clock, CoverColorsColumn coverColorsColumn) {
+    public BookPersistenceMapper(Clock clock) {
         this.clock = clock;
-        this.coverColorsColumn = coverColorsColumn;
     }
 
     public Book toBook(BookJpaEntity entity) {
@@ -66,8 +61,7 @@ public class BookPersistenceMapper {
         entity.setRating(
                 Optional.ofNullable(details.rating()).map(Rating::value).orElse(null));
         entity.setFavorite(details.favorite());
-        String coverColors = coverColorsColumn.toColumn(details.coverColors().colors());
-        entity.setCoverColors(coverColors);
+        entity.setCoverColor(details.coverColor());
         copyEditionInto(details.edition(), entity);
         entity.setCoverId(
                 Optional.ofNullable(snapshot.cover()).map(CoverId::value).orElse(null));
@@ -109,10 +103,8 @@ public class BookPersistenceMapper {
                 .map(Description::new)
                 .orElse(null);
         Rating rating = Optional.ofNullable(entity.getRating()).map(Rating::new).orElse(null);
-        List<CoverColor> colors = coverColorsColumn.fromColumn(entity.getCoverColors());
-        CoverColors coverColors = new CoverColors(colors);
         Edition edition = editionOf(entity);
-        return new BookDetails(genres, description, rating, entity.isFavorite(), coverColors, edition);
+        return new BookDetails(genres, description, rating, entity.isFavorite(), entity.getCoverColor(), edition);
     }
 
     private Edition editionOf(BookJpaEntity entity) {
