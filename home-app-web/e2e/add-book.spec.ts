@@ -35,6 +35,7 @@ test.describe('adding a book', () => {
     await dialog.getByTestId('field-publication-year').fill('1974');
     await dialog.getByTestId('field-binding').selectOption('HARDCOVER');
     await dialog.getByTestId('field-language').selectOption('pl');
+    await dialog.getByTestId('field-favorite').click();
     await dialog.getByTestId('add-book').click();
 
     await expect(dialog).toBeHidden();
@@ -43,6 +44,7 @@ test.describe('adding a book', () => {
     await expect(details.getByTestId('details-published')).toContainText('1974');
     await expect(details.getByTestId('details-binding')).toContainText('Twarda');
     await expect(details.getByTestId('details-language')).toContainText('Polski');
+    await expect(details.getByTestId('favorite')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('adds a book to the wishlist', async ({ page }) => {

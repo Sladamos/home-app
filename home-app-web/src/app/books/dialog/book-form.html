@@ -201,19 +201,17 @@
               </option>
             }
           </select>
-          @if (mode() === 'edit') {
-            <button
-              type="button"
-              class="favorite-toggle"
-              data-testid="field-favorite"
-              [attr.aria-pressed]="draft().favorite"
-              [attr.aria-label]="t('books.details.favorite')"
-              [attr.title]="t('books.details.favorite')"
-              (click)="toggleFavorite()"
-            >
-              <app-icon [name]="draft().favorite ? 'heartFull' : 'heart'" />
-            </button>
-          }
+          <button
+            type="button"
+            class="favorite-toggle"
+            data-testid="field-favorite"
+            [attr.aria-pressed]="draft().favorite"
+            [attr.aria-label]="t('books.details.favorite')"
+            [attr.title]="t('books.details.favorite')"
+            (click)="toggleFavorite()"
+          >
+            <app-icon [name]="draft().favorite ? 'heartFull' : 'heart'" />
+          </button>
         </div>
       </div>
     </div>
