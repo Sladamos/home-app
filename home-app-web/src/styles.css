@@ -114,6 +114,23 @@ textarea {
   color: inherit;
 }
 
+button,
+select,
+summary,
+input[type='checkbox'],
+input[type='radio'],
+input[type='color'],
+input[type='file'],
+.check {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
