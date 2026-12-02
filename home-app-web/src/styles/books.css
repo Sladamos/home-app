@@ -662,7 +662,8 @@
 }
 .f input,
 .f select,
-.f textarea {
+.f textarea,
+.form .date-field {
   width: 100%;
   padding: 12px 14px;
   border-radius: var(--r-sm);
@@ -1605,7 +1606,8 @@
   gap: 8px;
 }
 .f input,
-.f select {
+.f select,
+.form .date-field {
   padding: 10px 14px;
 }
 .f textarea {
@@ -1688,7 +1690,8 @@
     gap: 4px;
   }
   .f input,
-  .f select {
+  .f select,
+  .form .date-field {
     padding: 8px 12px;
   }
   .f textarea {
@@ -1913,4 +1916,8 @@ a.chip {
 .form .f > .f-label,
 .form .f > .msg {
   line-height: 1.25rem;
+}
+.form .date-field {
+  height: auto;
+  line-height: inherit;
 }
