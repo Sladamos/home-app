@@ -1,0 +1,143 @@
+<ng-container *transloco="let t">
+  <ng-template #tools>
+    <div class="tools shelf-tools">
+      <div class="field-wrap">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          class="search"
+          type="search"
+          data-testid="search"
+          [value]="shelfService.search()"
+          [attr.placeholder]="t('books.search')"
+          [attr.aria-label]="t('books.search')"
+          (input)="search($event)"
+        />
+      </div>
+      <select
+        class="sort"
+        data-testid="sort"
+        [attr.aria-label]="t('books.sort.label')"
+        (change)="sort($event)"
+      >
+        @for (sortOption of sorts; track sortOption) {
+          <option [value]="sortOption" [selected]="shelfService.sort() === sortOption">
+            {{ t('books.sort.' + sortOption) }}
+          </option>
+        }
+      </select>
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="add-book-open"
+        (click)="bookDialogService.openNewBook()"
+      >
+        <app-icon name="plus" />{{ t('books.add') }}
+      </button>
+    </div>
+  </ng-template>
+
+  @if (shelfService.problem(); as problem) {
+    <div class="empty" role="alert" data-testid="shelf-problem">
+      <strong>{{ t(problem) }}</strong>
+      <button type="button" class="btn" (click)="shelfService.refresh()">
+        {{ t('books.retry') }}
+      </button>
+    </div>
+  } @else {
+    <app-shelf-hero (chosen)="choose($event)" />
+    <p class="count" data-testid="count">
+      <strong>{{ t('books.shelf.' + shelfService.shelf()) }}</strong>
+      {{ t('books.count', { shown: shelfService.totalBooks(), all: shelfService.allBooks() }) }}
+      @if (shelfService.search()) {
+        · {{ t('books.searchFor', { search: shelfService.search() }) }}
+      }
+    </p>
+
+    @if (shelfService.loading() && shelfService.books().length === 0) {
+      <div class="grid" aria-hidden="true">
+        @for (skeleton of skeletons; track $index) {
+          <div class="skeleton">
+            <div class="sk"></div>
+            <div class="ln"></div>
+            <div class="ln short"></div>
+          </div>
+        }
+      </div>
+    } @else if (shelfService.books().length === 0) {
+      <div class="empty" data-testid="empty-shelf">
+        <strong>{{ t('books.empty.title') }}</strong>
+        <span>{{ t('books.empty.text') }}</span>
+        <button type="button" class="btn" (click)="shelfService.showEverything()">
+          {{ t('books.empty.showAll') }}
+        </button>
+      </div>
+    } @else {
+      <div
+        class="grid fade-in"
+        [class.refreshing]="shelfService.loading()"
+        [attr.aria-busy]="shelfService.loading()"
+      >
+        @for (book of shelfService.books(); track book.id) {
+          <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
+        }
+        @if (shelfService.loadingMore()) {
+          @for (skeleton of skeletons.slice(0, 6); track $index) {
+            <div class="skeleton" aria-hidden="true">
+              <div class="sk"></div>
+              <div class="ln"></div>
+              <div class="ln short"></div>
+            </div>
+          }
+        }
+      </div>
+      @if (shelfService.hasMore()) {
+        @for (marker of [shelfService.books().length]; track marker) {
+          <div class="load-more" (appWhenVisible)="shelfService.loadMore()">
+            <span>{{
+              t('books.more.shown', {
+                shown: shelfService.books().length,
+                all: shelfService.totalBooks(),
+              })
+            }}</span>
+            @if (!shelfService.loadingMore()) {
+              <button
+                type="button"
+                class="btn"
+                data-testid="load-more"
+                (click)="shelfService.loadMore()"
+              >
+                {{ t('books.more.button') }}
+              </button>
+            }
+          </div>
+        }
+      } @else if (shelfService.totalBooks() > pageSize) {
+        <div class="load-more">
+          <span>{{ t('books.more.all', { all: shelfService.totalBooks() }) }}</span>
+        </div>
+      }
+    }
+  }
+
+  @if (showToTop()) {
+    <button
+      type="button"
+      class="to-top"
+      [attr.aria-label]="t('books.toTop')"
+      [attr.title]="t('books.toTop')"
+      (click)="toTop()"
+    >
+      <app-icon name="up" />
+    </button>
+  }
+</ng-container>

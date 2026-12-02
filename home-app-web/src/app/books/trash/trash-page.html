@@ -1,0 +1,55 @@
+<ng-container *transloco="let t">
+  <div class="trash-top">
+    <a class="btn text" routerLink="/books"><app-icon name="back" />{{ t('books.trash.back') }}</a>
+    <h2>{{ t('books.side.trash') }}</h2>
+    @if (books().length) {
+      <button type="button" class="btn danger" data-testid="empty-trash" (click)="askToEmpty()">
+        <app-icon name="trash" />{{ t('books.trash.empty.button') }}
+      </button>
+    } @else {
+      <span></span>
+    }
+  </div>
+
+  @if (problem(); as error) {
+    <p class="hint err-msg" role="alert">{{ t(error) }}</p>
+  }
+
+  @if (!loading() && !books().length) {
+    <div class="empty" data-testid="trash-empty">
+      <strong>{{ t('books.trash.emptyState.title') }}</strong>
+      <span>{{ t('books.trash.emptyState.text') }}</span>
+    </div>
+  } @else {
+    <p class="hint trash-hint">{{ t('books.trash.hint') }}</p>
+    <div class="trash-list">
+      @for (book of books(); track book.id) {
+        <div class="trash-item" data-testid="trash-item">
+          <app-book-cover [title]="book.title ?? ''" [author]="book.authors?.[0] ?? ''" />
+          <div class="meta">
+            <span class="title">{{ book.title }}</span>
+            <span class="authors">{{ book.authors?.join(', ') }}</span>
+            <span class="hint">
+              {{
+                daysInTrash(book) === 0
+                  ? t('books.trash.sinceToday')
+                  : t(localFormatService.pluralKey('books.trash.since', daysInTrash(book)), {
+                      days: daysInTrash(book),
+                    })
+              }}
+              ·
+              {{
+                t(localFormatService.pluralKey('books.trash.left', daysLeft(book)), {
+                  days: daysLeft(book),
+                })
+              }}
+            </span>
+          </div>
+          <button type="button" class="btn" data-testid="restore" (click)="restore(book)">
+            {{ t('books.trash.restore') }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</ng-container>

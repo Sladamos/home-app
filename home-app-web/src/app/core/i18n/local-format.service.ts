@@ -1,0 +1,55 @@
+import { Injectable, inject } from '@angular/core';
+import { LanguageService } from './language.service';
+
+const LOCALES = { pl: 'pl-PL', en: 'en-GB' } as const;
+const NOON = 'T12:00:00';
+
+@Injectable({ providedIn: 'root' })
+export class LocalFormatService {
+  private readonly languageService = inject(LanguageService);
+
+  shortDate(isoDate: string): string {
+    return this.dateOf(isoDate).toLocaleDateString(this.locale(), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  longDate(isoDate: string): string {
+    return this.dateOf(isoDate).toLocaleDateString(this.locale(), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  monthTitle(isoMonth: string): string {
+    return this.dateOf(`${isoMonth}-01`).toLocaleDateString(this.locale(), {
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  weekdayNames(): string[] {
+    const monday = this.dateOf('2024-01-01');
+    return Array.from({ length: 7 }, (_, offset) => {
+      const day = new Date(monday);
+      day.setDate(monday.getDate() + offset);
+      return day.toLocaleDateString(this.locale(), { weekday: 'short' });
+    });
+  }
+
+  pluralKey(baseKey: string, count: number): string {
+    const category = new Intl.PluralRules(this.locale()).select(count);
+    return `${baseKey}.${category}`;
+  }
+
+  private locale(): string {
+    return LOCALES[this.languageService.current()];
+  }
+
+  private dateOf(isoDate: string): Date {
+    return new Date(`${isoDate}${NOON}`);
+  }
+}

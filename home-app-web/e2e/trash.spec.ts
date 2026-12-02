@@ -1,0 +1,56 @@
+import { expect, test } from '@playwright/test';
+import { LibraryPage, seedBook, uniqueTitle } from './library';
+
+test.describe('trash', () => {
+  test('moves a book to the trash after confirming and undoes it from the toast', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Dune');
+    await seedBook(request, { title, authors: ['Frank Herbert'] });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('to-trash').click();
+    await expect(library.confirm()).toContainText('Przenieść do kosza?');
+    await library.confirm().getByRole('button', { name: 'Przenieś do kosza' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(library.card(title)).toHaveCount(0);
+    await library.toast().getByRole('button', { name: 'Cofnij' }).click();
+    await expect(library.card(title)).toBeVisible();
+  });
+
+  test('restores a book from the trash page and empties the trash', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const kept = uniqueTitle('Zbrodnia i kara');
+    const purged = uniqueTitle('Sklepy cynamonowe');
+    await seedBook(request, { title: kept });
+    await seedBook(request, { title: purged });
+    await library.open();
+
+    for (const title of [kept, purged]) {
+      const dialog = await library.openBook(title);
+      await dialog.getByTestId('to-trash').click();
+      await library.confirm().getByRole('button', { name: 'Przenieś do kosza' }).click();
+      await expect(dialog).toBeHidden();
+    }
+
+    await page.getByTestId('shelf-trash').click();
+    const keptItem = page.getByTestId('trash-item').filter({ hasText: kept });
+    await expect(keptItem).toContainText('zniknie za 7 dni');
+    await keptItem.getByTestId('restore').click();
+    await expect(library.toast()).toContainText(`Przywrócono „${kept}” na półkę.`);
+    await expect(keptItem).toHaveCount(0);
+
+    await page.getByTestId('empty-trash').click();
+    await expect(library.confirm()).toContainText('Opróżnić kosz?');
+    await library.confirm().getByRole('button', { name: 'Usuń na zawsze' }).click();
+    await expect(page.getByTestId('trash-empty')).toBeVisible();
+
+    await page.getByTestId('shelf-ALL').click();
+    await library.search(kept);
+    await expect(library.card(kept)).toBeVisible();
+  });
+});

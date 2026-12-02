@@ -1,0 +1,98 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+
+export type IconName =
+  | 'search'
+  | 'plus'
+  | 'trash'
+  | 'close'
+  | 'edit'
+  | 'copy'
+  | 'heart'
+  | 'heartFull'
+  | 'back'
+  | 'next'
+  | 'up'
+  | 'calendar'
+  | 'image'
+  | 'download'
+  | 'upload';
+
+@Component({
+  selector: 'app-icon',
+  template: `
+    @if (name() === 'heartFull') {
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z" />
+      </svg>
+    } @else {
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        @switch (name()) {
+          @case ('search') {
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          }
+          @case ('plus') {
+            <path d="M12 5v14M5 12h14" />
+          }
+          @case ('trash') {
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+          }
+          @case ('close') {
+            <path d="M6 6l12 12M18 6 6 18" />
+          }
+          @case ('edit') {
+            <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+          }
+          @case ('copy') {
+            <rect x="8" y="8" width="12" height="12" rx="2" />
+            <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+          }
+          @case ('heart') {
+            <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z" />
+          }
+          @case ('back') {
+            <path d="M15 6l-6 6 6 6" />
+          }
+          @case ('next') {
+            <path d="M9 6l6 6-6 6" />
+          }
+          @case ('up') {
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          }
+          @case ('calendar') {
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+          }
+          @case ('image') {
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="m21 17-5-5-9 8" />
+          }
+          @case ('download') {
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+          }
+          @case ('upload') {
+            <path d="M12 20V9M7 14l5-5 5 5M5 4h14" />
+          }
+        }
+      </svg>
+    }
+  `,
+  styles: `
+    :host {
+      display: contents;
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AppIcon {
+  readonly name = input.required<IconName>();
+}

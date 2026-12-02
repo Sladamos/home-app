@@ -1,0 +1,101 @@
+<ng-container *transloco="let t">
+  @if (starting()) {
+    <div class="splash" role="status" data-testid="splash">
+      <div class="spines" aria-hidden="true">
+        @for (spine of spines; track $index) {
+          <span [style.--c]="spine.color" [style.--i]="$index" [style.--h]="spine.height"></span>
+        }
+      </div>
+      <strong>{{ t('app.title') }}</strong>
+      <p>{{ t('books.starting') }}</p>
+    </div>
+  } @else {
+    <div class="chips" role="toolbar" [attr.aria-label]="t('books.side.shelves')">
+      @for (shelf of allShelves; track shelf) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
+          (click)="choose(shelf)"
+        >
+          {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
+        </button>
+      }
+      <a
+        class="chip"
+        routerLink="/books/trash"
+        routerLinkActive
+        #trashChip="routerLinkActive"
+        [attr.aria-pressed]="trashChip.isActive"
+      >
+        {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+      </a>
+    </div>
+    <div class="body">
+      <aside class="side" [attr.aria-label]="t('books.side.shelves')">
+        <h3>{{ t('books.side.shelves') }}</h3>
+        @for (shelf of copyShelves; track shelf) {
+          <button
+            type="button"
+            [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
+            [attr.data-testid]="'shelf-' + shelf"
+            (click)="choose(shelf)"
+          >
+            {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
+          </button>
+        }
+        <h3>{{ t('books.side.reading') }}</h3>
+        @for (shelf of readingShelves; track shelf) {
+          <button
+            type="button"
+            [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
+            [attr.data-testid]="'shelf-' + shelf"
+            (click)="choose(shelf)"
+          >
+            {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
+          </button>
+        }
+        <h3>{{ t('books.side.tidy') }}</h3>
+        <button
+          type="button"
+          data-testid="shelf-trash"
+          [attr.aria-pressed]="!onShelfPage()"
+          (click)="openTrash()"
+        >
+          {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+        </button>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-download"
+          [disabled]="bookBackupService.busy()"
+          (click)="bookBackupService.download()"
+        >
+          {{ t('books.backup.download') }} <app-icon name="download" />
+        </button>
+        <label class="side-action side-label" for="backup-file" data-testid="backup-restore">
+          {{ t('books.backup.restore') }} <app-icon name="upload" />
+        </label>
+        <input
+          id="backup-file"
+          class="backup-input"
+          type="file"
+          accept=".zip,application/zip"
+          data-testid="backup-file"
+          (change)="restoreBackup($event)"
+        />
+      </aside>
+      <div class="main" id="main">
+        <router-outlet />
+      </div>
+    </div>
+  }
+
+  @if (bookDialogService.current(); as opened) {
+    @if (opened.kind === 'book') {
+      <app-book-dialog [bookId]="opened.bookId" />
+    } @else {
+      <app-new-book-dialog />
+    }
+  }
+</ng-container>

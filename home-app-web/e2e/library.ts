@@ -1,0 +1,64 @@
+import { APIRequestContext, Locator, Page, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+const BOOKS_API = 'http://localhost:8090/api/books';
+
+export interface SeedBook {
+  readonly title: string;
+  readonly authors?: string[];
+  readonly copy?: 'ON_SHELF' | 'WISHLIST';
+  readonly rating?: number;
+}
+
+export function uniqueTitle(base: string): string {
+  return `${base} ${randomUUID().slice(0, 8)}`;
+}
+
+export async function seedBook(request: APIRequestContext, book: SeedBook): Promise<string> {
+  const id = randomUUID();
+  const response = await request.put(`${BOOKS_API}/${id}`, {
+    data: {
+      title: book.title,
+      authors: book.authors ?? ['Stanisław Lem'],
+      details: { genres: ['Powieść'], rating: book.rating, coverColor: '#1d5e78' },
+      copy: { status: book.copy ?? 'ON_SHELF' },
+      reading: { status: 'NOT_READ' },
+    },
+  });
+  expect(response.status()).toBe(201);
+  return id;
+}
+
+export class LibraryPage {
+  constructor(readonly page: Page) {}
+
+  async open(): Promise<void> {
+    await this.page.goto('/books');
+    await expect(this.page.getByTestId('hero')).toBeVisible();
+  }
+
+  async search(text: string): Promise<void> {
+    await this.page.getByTestId('search').fill(text);
+    await expect(this.page.getByTestId('count')).toContainText(text);
+  }
+
+  card(title: string): Locator {
+    return this.page.getByTestId('book-card').filter({ hasText: title });
+  }
+
+  async openBook(title: string): Promise<Locator> {
+    await this.search(title);
+    await this.card(title).click();
+    const dialog = this.page.getByTestId('book-dialog');
+    await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
+    return dialog;
+  }
+
+  confirm(): Locator {
+    return this.page.getByTestId('confirm');
+  }
+
+  toast(): Locator {
+    return this.page.getByTestId('toast');
+  }
+}

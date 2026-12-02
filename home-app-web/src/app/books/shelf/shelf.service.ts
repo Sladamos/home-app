@@ -1,0 +1,114 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { BookApiService } from '../data/book-api.service';
+import {
+  BookShelf,
+  BookShelfPage,
+  BookShelfSort,
+  BookShelvesView,
+  BookSummary,
+} from '../data/book-models';
+import { messageKeyOf } from '../data/problem-message';
+
+@Injectable({ providedIn: 'root' })
+export class ShelfService {
+  private readonly bookApiService = inject(BookApiService);
+  private pageRequest: Subscription | null = null;
+
+  readonly shelf = signal<BookShelf>('ALL');
+  readonly search = signal('');
+  readonly sort = signal<BookShelfSort>('TITLE');
+  readonly books = signal<BookSummary[]>([]);
+  readonly totalBooks = signal(0);
+  readonly loading = signal(true);
+  readonly loadingMore = signal(false);
+  readonly problem = signal<string | null>(null);
+  readonly overview = signal<BookShelvesView | null>(null);
+
+  private readonly loadedPage = signal(-1);
+  private readonly totalPages = signal(0);
+
+  readonly hasMore = computed(() => this.loadedPage() + 1 < this.totalPages());
+  readonly allBooks = computed(() => this.countOf('ALL'));
+  readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
+  readonly currentlyReading = computed(() => this.overview()?.currentlyReading ?? []);
+
+  countOf(shelf: BookShelf): number {
+    const counts = this.overview()?.shelves ?? [];
+    return counts.find((count) => count.shelf === shelf)?.books ?? 0;
+  }
+
+  choose(shelf: BookShelf): void {
+    this.shelf.set(shelf);
+    this.reloadBooks();
+  }
+
+  changeSearch(search: string): void {
+    this.search.set(search);
+    this.reloadBooks();
+  }
+
+  changeSort(sort: BookShelfSort): void {
+    this.sort.set(sort);
+    this.reloadBooks();
+  }
+
+  showEverything(): void {
+    this.shelf.set('ALL');
+    this.search.set('');
+    this.reloadBooks();
+  }
+
+  refresh(): void {
+    this.reloadOverview();
+    this.reloadBooks();
+  }
+
+  loadMore(): void {
+    if (this.loading() || this.loadingMore() || !this.hasMore()) {
+      return;
+    }
+    this.loadingMore.set(true);
+    this.requestPage(this.loadedPage() + 1);
+  }
+
+  private reloadOverview(): void {
+    this.bookApiService.shelves().subscribe({
+      next: (overview) => this.overview.set(overview),
+      error: (error: unknown) => this.problem.set(messageKeyOf(error)),
+    });
+  }
+
+  private reloadBooks(): void {
+    this.loading.set(true);
+    this.loadingMore.set(false);
+    this.requestPage(0);
+  }
+
+  private requestPage(page: number): void {
+    this.pageRequest?.unsubscribe();
+    const query = { shelf: this.shelf(), search: this.search(), sort: this.sort(), page };
+    this.pageRequest = this.bookApiService.shelfPage(query).subscribe({
+      next: (shelfPage) => this.accept(shelfPage),
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  private accept(shelfPage: BookShelfPage): void {
+    const page = shelfPage.page ?? 0;
+    const books = shelfPage.books ?? [];
+    this.books.update((loaded) => (page === 0 ? books : [...loaded, ...books]));
+    this.loadedPage.set(page);
+    this.totalPages.set(shelfPage.totalPages ?? 0);
+    this.totalBooks.set(shelfPage.totalBooks ?? 0);
+    this.problem.set(null);
+    this.loading.set(false);
+    this.loadingMore.set(false);
+  }
+
+  private fail(error: unknown): void {
+    this.problem.set(messageKeyOf(error));
+    this.loading.set(false);
+    this.loadingMore.set(false);
+  }
+}
