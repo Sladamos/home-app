@@ -281,6 +281,11 @@
 .cover.light {
   color: #2a2140;
 }
+@container (max-width: 140px) {
+  .cover .ct {
+    font-size: max(11cqi, 10px);
+  }
+}
 @container (max-width: 100px) {
   .cover-text {
     padding: 7px 6px 7px 8px;
@@ -1429,7 +1434,7 @@
   flex-wrap: wrap;
 }
 .trash-item .cover {
-  width: 72px;
+  width: clamp(72px, 5vw, 110px);
 }
 .trash-item .meta {
   flex: 1 1 220px;
