@@ -1,6 +1,8 @@
 package com.sladamos.book.domain;
 
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesPlacement;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +41,16 @@ public class InMemoryBookRepository implements BookRepository {
     @Override
     public List<Book> trashed() {
         return booksById.values().stream().filter(Book::isInTrash).toList();
+    }
+
+    @Override
+    public List<Book> inSeries(SeriesId series) {
+        return booksById.values().stream()
+                .filter(book -> book.series()
+                        .map(SeriesPlacement::series)
+                        .filter(series::equals)
+                        .isPresent())
+                .toList();
     }
 
     @Override

@@ -9,6 +9,7 @@ import com.sladamos.book.application.query.DetailsView;
 import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
 import com.sladamos.book.application.query.RecordTimes;
+import com.sladamos.book.application.query.SeriesPlacementView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Authorship;
@@ -17,6 +18,8 @@ import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesSlot;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -71,7 +74,7 @@ class BookShelfServiceTest {
     }
 
     private List<String> titlesOn(BookShelf shelf, String text, BookShelfSort sort) {
-        BookShelfFilter filter = new BookShelfFilter(shelf, text, null, null, null);
+        BookShelfFilter filter = new BookShelfFilter(shelf, text, null, null, null, null);
         return titlesMatching(filter, sort);
     }
 
@@ -169,8 +172,8 @@ class BookShelfServiceTest {
 
     @Test
     void shouldFindColorTogetherWithItsShades() {
-        BookShelfFilter blue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.BLUE, null, null);
-        BookShelfFilter darkBlue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.DARK_BLUE, null, null);
+        BookShelfFilter blue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.BLUE, null, null, null);
+        BookShelfFilter darkBlue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.DARK_BLUE, null, null, null);
 
         assertThat(titlesMatching(blue, BookShelfSort.TITLE)).containsExactly("Diuna", "Lalka");
         assertThat(titlesMatching(darkBlue, BookShelfSort.TITLE)).containsExactly("Lalka");
@@ -178,10 +181,10 @@ class BookShelfServiceTest {
 
     @Test
     void shouldFilterByBindingAndLanguage() {
-        BookShelfFilter hardcover = new BookShelfFilter(BookShelf.ALL, "", null, Binding.HARDCOVER, null);
-        BookShelfFilter polish = new BookShelfFilter(BookShelf.ALL, "", null, null, new Language("pl"));
+        BookShelfFilter hardcover = new BookShelfFilter(BookShelf.ALL, "", null, Binding.HARDCOVER, null, null);
+        BookShelfFilter polish = new BookShelfFilter(BookShelf.ALL, "", null, null, new Language("pl"), null);
         BookShelfFilter polishPaperback =
-                new BookShelfFilter(BookShelf.ALL, "", null, Binding.PAPERBACK, new Language("pl"));
+                new BookShelfFilter(BookShelf.ALL, "", null, Binding.PAPERBACK, new Language("pl"), null);
 
         assertThat(titlesMatching(hardcover, BookShelfSort.TITLE)).containsExactly("Zemsta");
         assertThat(titlesMatching(polish, BookShelfSort.TITLE)).containsExactly("Lalka", "Zemsta");
@@ -206,6 +209,49 @@ class BookShelfServiceTest {
         BookShelfPage page = anthologyShelfService.page(query);
 
         assertThat(titlesOf(page)).containsExactly("Zemsta", "Antologia");
+    }
+
+    @Test
+    void shouldListSeriesInReadingOrderWhateverTheSort() {
+        UUID witcher = UUID.randomUUID();
+        BookSummary lastWish = book(
+                        "Ostatnie życzenie", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.PART, 1, null)
+                .build();
+        BookSummary bloodTwo = book("Krew elfów II", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.PART, 2, 2)
+                .build();
+        BookSummary bloodOne = book("Krew elfów I", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.PART, 2, 1)
+                .build();
+        BookSummary prequel = book("Sezon burz", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.EXTRA_BEFORE_FIRST, null, null)
+                .build();
+        BookSummary between = book("Coś się kończy", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.EXTRA_AFTER_PART, 1, null)
+                .build();
+        BookSummary atEnd = book("Rozdroże kruków", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.EXTRA_AT_END, null, null)
+                .build();
+        BookSummary loose = book("Opowiadania", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(witcher, SeriesSlot.UNNUMBERED, null, null)
+                .build();
+        BookShelfService seriesShelfService = new BookShelfService(new ShelfBookQueries(
+                List.of(loose, atEnd, bloodTwo, zemsta, between, bloodOne, lastWish, prequel), List.of()));
+        BookShelfFilter inWitcher = new BookShelfFilter(BookShelf.ALL, "", null, null, null, new SeriesId(witcher));
+        BookShelfPageQuery query = new BookShelfPageQuery(inWitcher, BookShelfSort.RATING, 0, 12);
+
+        BookShelfPage page = seriesShelfService.page(query);
+
+        assertThat(titlesOf(page))
+                .containsExactly(
+                        "Sezon burz",
+                        "Ostatnie życzenie",
+                        "Coś się kończy",
+                        "Krew elfów I",
+                        "Krew elfów II",
+                        "Rozdroże kruków",
+                        "Opowiadania");
     }
 
     @Test
@@ -234,6 +280,7 @@ class BookShelfServiceTest {
         private Binding binding;
         private String language;
         private Instant added = Instant.EPOCH;
+        private SeriesPlacementView series;
 
         private SummaryBuilder(String title, String author, CopyStatus copy, ReadingStatus reading) {
             this.title = title;
@@ -262,6 +309,12 @@ class BookShelfServiceTest {
             return this;
         }
 
+        private SummaryBuilder inSeries(UUID seriesId, SeriesSlot slot, Integer part, Integer volume) {
+            Integer volumeCount = volume == null ? null : 2;
+            this.series = new SeriesPlacementView(seriesId, "Wiedźmin", slot, part, volume, volumeCount);
+            return this;
+        }
+
         private SummaryBuilder favorite() {
             this.favorite = true;
             return this;
@@ -274,7 +327,7 @@ class BookShelfServiceTest {
 
         private BookSummary build() {
             EditionView edition = new EditionView(null, null, null, null, binding, language, null, false);
-            DetailsView details = new DetailsView(List.of(), null, rating, favorite, color, edition);
+            DetailsView details = new DetailsView(List.of(), null, rating, favorite, color, edition, series);
             AuthorsView authors = author.isEmpty()
                     ? new AuthorsView(Authorship.UNKNOWN, List.of())
                     : new AuthorsView(Authorship.NAMED, List.of(author));

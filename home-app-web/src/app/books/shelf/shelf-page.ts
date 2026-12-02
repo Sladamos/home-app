@@ -22,6 +22,8 @@ import {
   SHELF_SORTS,
 } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
+import { BookSeriesService } from '../series/book-series.service';
+import { SeriesPanel } from '../series/series-panel';
 import { BookCard } from './book-card';
 import { ShelfHero } from './shelf-hero';
 import { ShelfService } from './shelf.service';
@@ -33,7 +35,7 @@ const TO_TOP_FROM_PX = 700;
 
 @Component({
   selector: 'app-shelf-page',
-  imports: [AppIcon, BookCard, ShelfHero, TranslocoDirective, WhenVisible],
+  imports: [AppIcon, BookCard, SeriesPanel, ShelfHero, TranslocoDirective, WhenVisible],
   templateUrl: './shelf-page.html',
   host: { '(window:scroll)': 'onScroll()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +44,7 @@ export class ShelfPage implements OnDestroy {
   protected readonly shelfService = inject(ShelfService);
   protected readonly bookDialogService = inject(BookDialogService);
   protected readonly localFormatService = inject(LocalFormatService);
+  protected readonly bookSeriesService = inject(BookSeriesService);
   private readonly headerToolsService = inject(HeaderToolsService);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -88,6 +91,11 @@ export class ShelfPage implements OnDestroy {
   protected filterByLanguage(event: Event): void {
     const language = (event.target as HTMLSelectElement).value || null;
     this.shelfService.changeFilters({ language });
+  }
+
+  protected filterBySeries(event: Event): void {
+    const series = (event.target as HTMLSelectElement).value || null;
+    this.shelfService.changeFilters({ series });
   }
 
   protected choose(shelf: BookShelf): void {

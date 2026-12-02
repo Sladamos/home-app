@@ -8,4 +8,5 @@ public record BookDetailsRequest(
         Integer rating,
         Boolean favorite,
         String coverColor,
-        BookEditionRequest edition) {}
+        BookEditionRequest edition,
+        BookSeriesRequest series) {}

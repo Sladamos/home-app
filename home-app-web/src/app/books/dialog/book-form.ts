@@ -19,12 +19,23 @@ import {
   LANGUAGES,
   PALETTE_COLORS,
   PALETTE_HEX,
+  SERIES_SLOTS,
   isLightColor,
   paletteColorOf,
 } from '../data/book-models';
+import { BookSeriesService } from '../series/book-series.service';
 import { BookCover } from '../shared/book-cover';
 import { hasPerson } from '../shared/book-labels';
-import { BookDraft, DraftErrors, DraftField, DraftPart, splitList } from './book-draft';
+import {
+  BookDraft,
+  DraftErrors,
+  DraftField,
+  DraftPart,
+  SeriesDraft,
+  inSeries,
+  numberedSlot,
+  splitList,
+} from './book-draft';
 import { DateField } from './date-field';
 
 export type BookFormMode = 'new' | 'edit';
@@ -69,6 +80,7 @@ export class BookForm {
 
   private readonly clockService = inject(ClockService);
   protected readonly localFormatService = inject(LocalFormatService);
+  protected readonly bookSeriesService = inject(BookSeriesService);
 
   protected readonly paletteColors = PALETTE_COLORS;
   protected readonly paletteHex = PALETTE_HEX;
@@ -78,6 +90,9 @@ export class BookForm {
   protected readonly newCopyStatuses = NEW_COPY_STATUSES;
   protected readonly copyWithPerson = computed(() => hasPerson(this.draft().copy.status));
   protected readonly ratings = RATINGS;
+  protected readonly seriesSlots = SERIES_SLOTS;
+  protected readonly inSeries = computed(() => inSeries(this.draft()));
+  protected readonly numberedSlot = computed(() => numberedSlot(this.draft().series.slot));
   protected readonly firstAuthor = computed(() => splitList(this.draft().authors)[0] ?? '');
   protected readonly languages = computed(() => {
     const chosen = this.draft().language;
@@ -95,6 +110,31 @@ export class BookForm {
   protected changeText(field: DraftTextField, event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.draft.update((draft) => ({ ...draft, [field]: value }));
+  }
+
+  protected changeSeriesName(event: Event): void {
+    const name = (event.target as HTMLInputElement).value;
+    const known = this.bookSeriesService.named(name);
+    this.draft.update((draft) => {
+      const genres =
+        known && !draft.genres.trim() ? (known.mainGenres ?? []).join(', ') : draft.genres;
+      return { ...draft, genres, series: { ...draft.series, name, id: known?.id ?? '' } };
+    });
+  }
+
+  protected changeSeriesSlot(event: Event): void {
+    const chosen = (event.target as HTMLSelectElement).value;
+    const slot = SERIES_SLOTS.find((candidate) => candidate === chosen) ?? 'PART';
+    this.changeSeries({ slot });
+  }
+
+  protected changeSeriesNumber(field: 'part' | 'volumeNumber' | 'volumeCount', event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.changeSeries({ [field]: value });
+  }
+
+  private changeSeries(change: Partial<SeriesDraft>): void {
+    this.draft.update((draft) => ({ ...draft, series: { ...draft.series, ...change } }));
   }
 
   protected changeColor(color: string): void {

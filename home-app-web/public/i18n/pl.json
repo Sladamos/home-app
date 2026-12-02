@@ -207,7 +207,8 @@
       "binding": "Oprawa",
       "language": "Język",
       "filmCover": "Okładka filmowa",
-      "coverColor": "Kolor okładki"
+      "coverColor": "Kolor okładki",
+      "series": "Seria"
     },
     "details": {
       "edit": "Edytuj",
@@ -256,7 +257,8 @@
       "binding": "oprawa",
       "language": "język",
       "filmCover": "okładka filmowa",
-      "color": "kolor okładki"
+      "color": "kolor okładki",
+      "series": "seria"
     },
     "form": {
       "editTitle": "Edytuj książkę",
@@ -284,7 +286,16 @@
       "authorship": "Rodzaj autorstwa",
       "notGiven": "Nie podano",
       "customColor": "Własny kolor",
-      "customColorChosen": "Własny kolor (wybrany)"
+      "customColorChosen": "Własny kolor (wybrany)",
+      "series": "Seria",
+      "seriesPlaceholder": "Nazwa serii (opcjonalnie)",
+      "seriesSlot": "Miejsce w serii",
+      "seriesPart": "Część",
+      "volume": "Tom",
+      "volumeNumber": "Numer tomu",
+      "volumeOf": "z",
+      "volumeCount": "Liczba tomów",
+      "volumeHint": "gdy część wyszła w kilku tomach"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",
@@ -369,7 +380,9 @@
       "anyColor": "Każdy kolor",
       "anyBinding": "Każda oprawa",
       "anyLanguage": "Każdy język",
-      "clear": "Wyczyść filtry"
+      "clear": "Wyczyść filtry",
+      "series": "Seria",
+      "anySeries": "Każda seria"
     },
     "color": {
       "BLACK": "Czarny",
@@ -392,6 +405,36 @@
       "GREEN": "Zielony",
       "LIGHT_GREEN": "Jasny zielony",
       "custom": "Własny"
+    },
+    "series": {
+      "slot": {
+        "PART": "Część",
+        "EXTRA_BEFORE_FIRST": "Dodatek przed 1. częścią",
+        "EXTRA_AFTER_PART": "Dodatek po części",
+        "EXTRA_AT_END": "Dodatek na końcu",
+        "UNNUMBERED": "Bez numeru"
+      },
+      "place": {
+        "PART": "{{name}}, cz. {{part}}",
+        "EXTRA_BEFORE_FIRST": "{{name}}, dodatek przed cz. 1",
+        "EXTRA_AFTER_PART": "{{name}}, dodatek po cz. {{part}}",
+        "EXTRA_AT_END": "{{name}}, dodatek na końcu",
+        "UNNUMBERED": "{{name}}"
+      },
+      "volume": "tom {{number}} z {{count}}",
+      "show": "Pokaż serię",
+      "nextPart": "Dodaj kolejną część",
+      "nextVolume": "Dodaj kolejny tom",
+      "name": "Nazwa serii",
+      "mainGenres": "Główne gatunki serii",
+      "genresHint": "Zmiana gatunków serii podmienia stare gatunki serii we wszystkich jej książkach.",
+      "save": "Zapisz serię",
+      "order": "Kolejność części",
+      "partNo": "Część {{part}}",
+      "moveUp": "Przesuń wyżej",
+      "moveDown": "Przesuń niżej",
+      "close": "Zamknij serię",
+      "volumeShort": "t. {{number}}/{{count}}"
     }
   },
   "book": {
@@ -454,10 +497,21 @@
       "rating": "Ocena musi być od 1 do 5.",
       "readDate": "Data przeczytania nie może być z przyszłości.",
       "reading": "Nieprawidłowy status przeczytania.",
+      "series": "Wybierz serię.",
+      "seriesId": "Nieprawidłowy identyfikator serii.",
+      "seriesName": "Podaj nazwę serii (do 120 znaków).",
+      "seriesPosition": "Podaj numer części od 1 do 999.",
       "shelf": "Nieznana półka.",
       "sort": "Nieznane sortowanie.",
       "title": "Podaj tytuł.",
-      "trashedAt": "Nieprawidłowa data przeniesienia do kosza."
+      "trashedAt": "Nieprawidłowa data przeniesienia do kosza.",
+      "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99)."
+    },
+    "series": {
+      "notFound": "Nie ma takiej serii.",
+      "nameTaken": "Seria o tej nazwie już istnieje.",
+      "unknown": "Wybrana seria już nie istnieje.",
+      "order": "Kolejność części nie zgadza się z serią. Odśwież i spróbuj jeszcze raz."
     }
   }
 }

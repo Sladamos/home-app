@@ -1,4 +1,6 @@
-import { AuthorsView, CopyStatus } from '../data/book-models';
+import { AuthorsView, CopyStatus, SeriesPlacementView } from '../data/book-models';
+
+export type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 export const COPY_WITH_PERSON: readonly CopyStatus[] = [
   'LENT_TO',
@@ -20,6 +22,37 @@ const REACHABLE_COPY: Record<CopyStatus, readonly CopyStatus[]> = {
 
 export function reachableCopy(from: CopyStatus): readonly CopyStatus[] {
   return REACHABLE_COPY[from];
+}
+
+export function seriesText(series: SeriesPlacementView | undefined, translate: Translate): string {
+  return placedText(series, translate, 'books.series.volume');
+}
+
+export function seriesShortText(
+  series: SeriesPlacementView | undefined,
+  translate: Translate,
+): string {
+  return placedText(series, translate, 'books.series.volumeShort');
+}
+
+function placedText(
+  series: SeriesPlacementView | undefined,
+  translate: Translate,
+  volumeKey: string,
+): string {
+  if (!series?.name) {
+    return '';
+  }
+  const slot = series.slot ?? 'UNNUMBERED';
+  const place = translate('books.series.place.' + slot, { name: series.name, part: series.part });
+  if (!series.volumeNumber || !series.volumeCount) {
+    return place;
+  }
+  const volume = translate(volumeKey, {
+    number: series.volumeNumber,
+    count: series.volumeCount,
+  });
+  return `${place} · ${volume}`;
 }
 
 export function authorNames(authors: AuthorsView | undefined): readonly string[] {

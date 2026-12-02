@@ -17,9 +17,11 @@ import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
+import com.sladamos.book.domain.series.SeriesPlacement;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -39,6 +41,7 @@ public final class Book {
     private CoverId cover;
     private CoverColor coverColor = CoverColor.DEFAULT;
     private Edition edition = Edition.UNKNOWN;
+    private SeriesPlacement series;
     private CopyState copy;
     private ReadingState reading;
     private Instant trashedAt;
@@ -95,11 +98,25 @@ public final class Book {
         }
         recolorCover(details.coverColor());
         changeEdition(details.edition());
+        placeInSeries(details.series());
     }
 
     public void changeGenres(Set<Genre> newGenres) {
         ensureNotInTrash();
         this.genres = newGenres == null ? Set.of() : Set.copyOf(newGenres);
+    }
+
+    public void swapGenres(Set<Genre> removed, Set<Genre> added) {
+        ensureNotInTrash();
+        Set<Genre> swapped = new LinkedHashSet<>(genres);
+        swapped.removeAll(removed);
+        swapped.addAll(added);
+        this.genres = Set.copyOf(swapped);
+    }
+
+    public void placeInSeries(SeriesPlacement newSeries) {
+        ensureNotInTrash();
+        this.series = newSeries;
     }
 
     public void describe(Description newDescription) {
@@ -314,7 +331,7 @@ public final class Book {
     }
 
     public BookSnapshot snapshot() {
-        BookDetails details = new BookDetails(genres, description, rating, favorite, coverColor, edition);
+        BookDetails details = new BookDetails(genres, description, rating, favorite, coverColor, edition, series);
         return new BookSnapshot(id, title, authors, details, cover, copy, reading, trashedAt);
     }
 
@@ -340,6 +357,10 @@ public final class Book {
 
     public Edition edition() {
         return edition;
+    }
+
+    public Optional<SeriesPlacement> series() {
+        return Optional.ofNullable(series);
     }
 
     public Optional<Rating> rating() {

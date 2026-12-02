@@ -1,4 +1,4 @@
-import { hasPerson, reachableCopy } from './book-labels';
+import { hasPerson, reachableCopy, seriesShortText, seriesText } from './book-labels';
 
 describe('book labels', () => {
   it('knows which copy states name a person', () => {
@@ -18,5 +18,27 @@ describe('book labels', () => {
       'ON_SHELF',
     ]);
     expect(reachableCopy('WISHLIST')).toEqual(['WISHLIST', 'ON_SHELF', 'BORROWED_FROM']);
+  });
+
+  it('names the place in a series with its volume', () => {
+    const translate = (key: string, params?: Record<string, unknown>) =>
+      `${key.split('.').at(-1)}:${JSON.stringify(params)}`;
+
+    expect(seriesText(undefined, translate)).toBe('');
+    expect(seriesText({ name: 'Wiedźmin', slot: 'PART', part: 2 }, translate)).toBe(
+      'PART:{"name":"Wiedźmin","part":2}',
+    );
+    expect(
+      seriesText(
+        { name: 'Wiedźmin', slot: 'UNNUMBERED', volumeNumber: 1, volumeCount: 2 },
+        translate,
+      ),
+    ).toBe('UNNUMBERED:{"name":"Wiedźmin"} · volume:{"number":1,"count":2}');
+    expect(
+      seriesShortText(
+        { name: 'Wiedźmin', slot: 'PART', part: 3, volumeNumber: 2, volumeCount: 2 },
+        translate,
+      ),
+    ).toBe('PART:{"name":"Wiedźmin","part":3} · volumeShort:{"number":2,"count":2}');
   });
 });

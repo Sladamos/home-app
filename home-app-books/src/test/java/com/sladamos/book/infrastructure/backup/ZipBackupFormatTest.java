@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.application.backup.BackedUpBook;
+import com.sladamos.book.application.backup.BackedUpLibrary;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.CopyDate;
@@ -31,6 +32,13 @@ import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingFinished;
+import com.sladamos.book.domain.series.Series;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesName;
+import com.sladamos.book.domain.series.SeriesPlacement;
+import com.sladamos.book.domain.series.SeriesPosition;
+import com.sladamos.book.domain.series.SeriesSlot;
+import com.sladamos.book.domain.series.Volume;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -79,7 +87,8 @@ class ZipBackupFormatTest {
                                 Binding.PAPERBACK,
                                 new Language("pl"),
                                 new PageCount(600),
-                                true)),
+                                true),
+                        null),
                 null,
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), clock)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), clock)),
@@ -91,7 +100,7 @@ class ZipBackupFormatTest {
                 new BookId(UUID.randomUUID()),
                 new Title("Mesjasz Diuny"),
                 new Authors(Authorship.COLLECTIVE),
-                new BookDetails(Set.of(), null, null, false, CoverColor.DEFAULT, Edition.UNKNOWN),
+                new BookDetails(Set.of(), null, null, false, CoverColor.DEFAULT, Edition.UNKNOWN, null),
                 null,
                 new CopyOnShelf(),
                 new NotRead(),
@@ -100,7 +109,7 @@ class ZipBackupFormatTest {
 
     private byte[] written(List<BackedUpBook> books) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        zipBackupFormat.write(books, output);
+        zipBackupFormat.write(new BackedUpLibrary(List.of(), books), output);
         return output.toByteArray();
     }
 
@@ -120,7 +129,8 @@ class ZipBackupFormatTest {
         BookSnapshot minimal = minimalBook();
         List<BackedUpBook> books = List.of(new BackedUpBook(full, new byte[] {1, 2}), new BackedUpBook(minimal, null));
 
-        List<BackedUpBook> restored = zipBackupFormat.read(new ByteArrayInputStream(written(books)));
+        List<BackedUpBook> restored =
+                zipBackupFormat.read(new ByteArrayInputStream(written(books))).books();
 
         assertThat(restored).extracting(BackedUpBook::book).containsExactly(full, minimal);
         assertThat(restored.get(0).cover()).containsExactly(1, 2);
@@ -145,7 +155,7 @@ class ZipBackupFormatTest {
 
         assertThat(names).containsExactly("books.json", "covers/" + book.id().value() + ".jpg");
         assertThat(json)
-                .contains("\"formatVersion\":3")
+                .contains("\"formatVersion\":4")
                 .contains("\"coverColor\":\"#1c4d2e\"")
                 .contains("\"publicationDate\":\"2007-03-14\"")
                 .contains("\"createdAt\":\"2026-11-30T12:00:00Z\"")
@@ -157,7 +167,7 @@ class ZipBackupFormatTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{\"formatVersion\":4,\"books\":[]}",
+                "{\"formatVersion\":5,\"books\":[]}",
                 "not json",
             })
     void shouldRejectUnknownFormat(String json) throws IOException {
@@ -178,7 +188,8 @@ class ZipBackupFormatTest {
                 """;
         byte[] zip = zipWith("books.json", json);
 
-        List<BackedUpBook> books = zipBackupFormat.read(new ByteArrayInputStream(zip));
+        List<BackedUpBook> books =
+                zipBackupFormat.read(new ByteArrayInputStream(zip)).books();
 
         assertThat(books).singleElement().satisfies(book -> {
             assertThat(book.book().details().coverColor()).isEqualTo(CoverColor.DEFAULT);
@@ -198,7 +209,8 @@ class ZipBackupFormatTest {
                 """;
         byte[] zip = zipWith("books.json", json);
 
-        List<BackedUpBook> books = zipBackupFormat.read(new ByteArrayInputStream(zip));
+        List<BackedUpBook> books =
+                zipBackupFormat.read(new ByteArrayInputStream(zip)).books();
 
         assertThat(books).singleElement().satisfies(book -> assertThat(
                         book.book().details().coverColor())
@@ -231,11 +243,33 @@ class ZipBackupFormatTest {
                 throw new IOException("disk full");
             }
         };
-        List<BackedUpBook> noBooks = List.of();
+        BackedUpLibrary noBooks = new BackedUpLibrary(List.of(), List.of());
 
         assertThatThrownBy(() -> zipBackupFormat.read(brokenInput))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
         assertThatThrownBy(() -> zipBackupFormat.write(noBooks, brokenOutput)).isInstanceOf(UncheckedIOException.class);
+    }
+
+    @Test
+    void shouldRestoreSeriesAndPlacementsThatWereWritten() {
+        Series dune = new Series(
+                new SeriesId(UUID.randomUUID()), new SeriesName("Kroniki Diuny"), Set.of(new Genre("Science Fiction")));
+        SeriesPlacement placement =
+                new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.EXTRA_AFTER_PART, 2), new Volume(1, 3));
+        BookSnapshot minimal = minimalBook();
+        BookSnapshot placed = minimal.withDetails(minimal.details().withSeries(placement));
+        BackedUpLibrary library = new BackedUpLibrary(List.of(dune), List.of(new BackedUpBook(placed, null)));
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        zipBackupFormat.write(library, output);
+
+        BackedUpLibrary restored = zipBackupFormat.read(new ByteArrayInputStream(output.toByteArray()));
+
+        assertThat(restored.series()).singleElement().satisfies(series -> {
+            assertThat(series.id()).isEqualTo(dune.id());
+            assertThat(series.name()).isEqualTo(dune.name());
+            assertThat(series.mainGenres()).isEqualTo(dune.mainGenres());
+        });
+        assertThat(restored.books()).extracting(BackedUpBook::book).containsExactly(placed);
     }
 }

@@ -207,7 +207,8 @@
       "binding": "Binding",
       "language": "Language",
       "filmCover": "Film tie-in cover",
-      "coverColor": "Cover colour"
+      "coverColor": "Cover colour",
+      "series": "Series"
     },
     "details": {
       "edit": "Edit",
@@ -256,7 +257,8 @@
       "binding": "binding",
       "language": "language",
       "filmCover": "film tie-in cover",
-      "color": "cover colour"
+      "color": "cover colour",
+      "series": "series"
     },
     "form": {
       "editTitle": "Edit book",
@@ -284,7 +286,16 @@
       "authorship": "Authorship",
       "notGiven": "Not given",
       "customColor": "Custom colour",
-      "customColorChosen": "Custom colour (chosen)"
+      "customColorChosen": "Custom colour (chosen)",
+      "series": "Series",
+      "seriesPlaceholder": "Series name (optional)",
+      "seriesSlot": "Place in the series",
+      "seriesPart": "Part",
+      "volume": "Volume",
+      "volumeNumber": "Volume number",
+      "volumeOf": "of",
+      "volumeCount": "Number of volumes",
+      "volumeHint": "when a part came out in several volumes"
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
@@ -369,7 +380,9 @@
       "anyColor": "Any colour",
       "anyBinding": "Any binding",
       "anyLanguage": "Any language",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "series": "Series",
+      "anySeries": "Any series"
     },
     "color": {
       "BLACK": "Black",
@@ -392,6 +405,36 @@
       "GREEN": "Green",
       "LIGHT_GREEN": "Light green",
       "custom": "Custom"
+    },
+    "series": {
+      "slot": {
+        "PART": "Part",
+        "EXTRA_BEFORE_FIRST": "Extra before part 1",
+        "EXTRA_AFTER_PART": "Extra after part",
+        "EXTRA_AT_END": "Extra at the end",
+        "UNNUMBERED": "Unnumbered"
+      },
+      "place": {
+        "PART": "{{name}}, part {{part}}",
+        "EXTRA_BEFORE_FIRST": "{{name}}, extra before part 1",
+        "EXTRA_AFTER_PART": "{{name}}, extra after part {{part}}",
+        "EXTRA_AT_END": "{{name}}, extra at the end",
+        "UNNUMBERED": "{{name}}"
+      },
+      "volume": "volume {{number}} of {{count}}",
+      "show": "Show series",
+      "nextPart": "Add next part",
+      "nextVolume": "Add next volume",
+      "name": "Series name",
+      "mainGenres": "Main genres of the series",
+      "genresHint": "Changing the series genres swaps the old series genres in all its books.",
+      "save": "Save series",
+      "order": "Order of parts",
+      "partNo": "Part {{part}}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "close": "Close series",
+      "volumeShort": "vol. {{number}}/{{count}}"
     }
   },
   "book": {
@@ -454,10 +497,21 @@
       "rating": "The rating must be from 1 to 5.",
       "readDate": "The read date cannot be in the future.",
       "reading": "Invalid reading status.",
+      "series": "Choose a series.",
+      "seriesId": "Invalid series id.",
+      "seriesName": "Give the series a name (up to 120 characters).",
+      "seriesPosition": "Give a part number from 1 to 999.",
       "shelf": "Unknown shelf.",
       "sort": "Unknown sorting.",
       "title": "Enter a title.",
-      "trashedAt": "Invalid trash date."
+      "trashedAt": "Invalid trash date.",
+      "volume": "The volume number must be between 1 and the number of volumes (at most 99)."
+    },
+    "series": {
+      "notFound": "There is no such series.",
+      "nameTaken": "A series with this name already exists.",
+      "unknown": "The chosen series no longer exists.",
+      "order": "The order of parts does not match the series. Refresh and try again."
     }
   }
 }

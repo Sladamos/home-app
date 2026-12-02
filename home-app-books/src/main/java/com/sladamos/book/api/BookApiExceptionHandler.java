@@ -3,6 +3,7 @@ package com.sladamos.book.api;
 import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
+import com.sladamos.book.domain.series.SeriesNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.BindException;
@@ -18,6 +19,12 @@ public class BookApiExceptionHandler {
     @ExceptionHandler
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ProblemDetail notFound(BookNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ProblemDetail seriesNotFound(SeriesNotFoundException exception) {
         return problem(HttpStatus.NOT_FOUND, exception.messageKey());
     }
 

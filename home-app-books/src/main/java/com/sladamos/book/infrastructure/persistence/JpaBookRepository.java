@@ -6,6 +6,8 @@ import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesPlacement;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -18,14 +20,17 @@ public class JpaBookRepository implements BookRepository {
     private final BookJpaEntityRepository bookJpaEntityRepository;
     private final AuthorAndGenreRegistry authorAndGenreRegistry;
     private final BookPersistenceMapper bookPersistenceMapper;
+    private final SeriesJpaEntityRepository seriesJpaEntityRepository;
 
     public JpaBookRepository(
             BookJpaEntityRepository bookJpaEntityRepository,
             AuthorAndGenreRegistry authorAndGenreRegistry,
-            BookPersistenceMapper bookPersistenceMapper) {
+            BookPersistenceMapper bookPersistenceMapper,
+            SeriesJpaEntityRepository seriesJpaEntityRepository) {
         this.bookJpaEntityRepository = bookJpaEntityRepository;
         this.authorAndGenreRegistry = authorAndGenreRegistry;
         this.bookPersistenceMapper = bookPersistenceMapper;
+        this.seriesJpaEntityRepository = seriesJpaEntityRepository;
     }
 
     @Override
@@ -63,6 +68,13 @@ public class JpaBookRepository implements BookRepository {
     }
 
     @Override
+    public List<Book> inSeries(SeriesId series) {
+        return bookJpaEntityRepository.findAllBySeriesId(series.value()).stream()
+                .map(bookPersistenceMapper::toBook)
+                .toList();
+    }
+
+    @Override
     public void save(Book book) {
         BookSnapshot snapshot = book.snapshot();
         UUID id = snapshot.id().value();
@@ -74,6 +86,12 @@ public class JpaBookRepository implements BookRepository {
                 authorAndGenreRegistry.genresNamed(snapshot.details().genres());
         entity.setAuthors(authors);
         entity.setGenres(genres);
+        SeriesJpaEntity series = Optional.ofNullable(snapshot.details().series())
+                .map(SeriesPlacement::series)
+                .map(SeriesId::value)
+                .map(seriesJpaEntityRepository::getReferenceById)
+                .orElse(null);
+        entity.setSeries(series);
         bookJpaEntityRepository.save(entity);
     }
 

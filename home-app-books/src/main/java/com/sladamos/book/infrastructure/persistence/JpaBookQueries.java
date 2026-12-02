@@ -9,6 +9,7 @@ import com.sladamos.book.application.query.DetailsView;
 import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
 import com.sladamos.book.application.query.RecordTimes;
+import com.sladamos.book.application.query.SeriesPlacementView;
 import com.sladamos.book.application.query.TrashView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
@@ -84,8 +85,29 @@ public class JpaBookQueries implements BookQueries {
     private DetailsView detailsOf(BookJpaEntity book) {
         List<String> genres = sortedNames(book.getGenres(), GenreJpaEntity::getName);
         EditionView edition = editionOf(book);
+        SeriesPlacementView series = seriesOf(book);
         return new DetailsView(
-                genres, book.getDescription(), book.getRating(), book.isFavorite(), book.getCoverColor(), edition);
+                genres,
+                book.getDescription(),
+                book.getRating(),
+                book.isFavorite(),
+                book.getCoverColor(),
+                edition,
+                series);
+    }
+
+    private SeriesPlacementView seriesOf(BookJpaEntity book) {
+        SeriesJpaEntity series = book.getSeries();
+        if (series == null) {
+            return null;
+        }
+        return new SeriesPlacementView(
+                series.getId(),
+                series.getName(),
+                book.getSeriesSlot(),
+                book.getSeriesPart(),
+                book.getVolumeNumber(),
+                book.getVolumeCount());
     }
 
     private EditionView editionOf(BookJpaEntity book) {

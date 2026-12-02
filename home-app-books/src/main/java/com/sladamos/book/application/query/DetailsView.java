@@ -8,4 +8,5 @@ public record DetailsView(
         Integer rating,
         boolean favorite,
         String coverColor,
-        EditionView edition) {}
+        EditionView edition,
+        SeriesPlacementView series) {}

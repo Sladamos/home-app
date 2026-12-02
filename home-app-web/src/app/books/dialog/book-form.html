@@ -162,6 +162,78 @@
         (input)="changeText('publisher', $event)"
       />
     </div>
+    <div class="f full" [class.err]="errorOf('seriesPart') || errorOf('volume')">
+      <label for="book-series">{{ t('books.form.series') }}</label>
+      <div class="series-row">
+        <input
+          id="book-series"
+          list="known-series"
+          autocomplete="off"
+          data-testid="field-series"
+          [attr.placeholder]="t('books.form.seriesPlaceholder')"
+          [value]="draft().series.name"
+          (input)="changeSeriesName($event)"
+        />
+        <datalist id="known-series">
+          @for (series of bookSeriesService.series(); track series.id) {
+            <option [value]="series.name"></option>
+          }
+        </datalist>
+        @if (inSeries()) {
+          <select
+            data-testid="field-series-slot"
+            [attr.aria-label]="t('books.form.seriesSlot')"
+            (change)="changeSeriesSlot($event)"
+          >
+            @for (slot of seriesSlots; track slot) {
+              <option [value]="slot" [selected]="draft().series.slot === slot">
+                {{ t('books.series.slot.' + slot) }}
+              </option>
+            }
+          </select>
+          @if (numberedSlot()) {
+            <input
+              class="num"
+              inputmode="numeric"
+              data-testid="field-series-part"
+              [attr.aria-label]="t('books.form.seriesPart')"
+              [attr.placeholder]="t('books.form.seriesPart')"
+              [value]="draft().series.part"
+              (input)="changeSeriesNumber('part', $event)"
+            />
+          }
+        }
+      </div>
+      @if (inSeries()) {
+        <div class="volume-row">
+          <span>{{ t('books.form.volume') }}</span>
+          <input
+            class="num"
+            inputmode="numeric"
+            data-testid="field-volume-number"
+            [attr.aria-label]="t('books.form.volumeNumber')"
+            [value]="draft().series.volumeNumber"
+            (input)="changeSeriesNumber('volumeNumber', $event)"
+          />
+          <span>{{ t('books.form.volumeOf') }}</span>
+          <input
+            class="num"
+            inputmode="numeric"
+            data-testid="field-volume-count"
+            [attr.aria-label]="t('books.form.volumeCount')"
+            [value]="draft().series.volumeCount"
+            (input)="changeSeriesNumber('volumeCount', $event)"
+          />
+          <span class="hint">{{ t('books.form.volumeHint') }}</span>
+        </div>
+      }
+      @if (errorOf('seriesPart'); as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+      @if (errorOf('volume'); as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
     <div class="full trio">
       <div class="f" [class.err]="errorOf('isbn')">
         <label for="book-isbn">{{ t('books.field.isbn') }}</label>

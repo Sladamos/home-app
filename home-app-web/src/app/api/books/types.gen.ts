@@ -28,6 +28,7 @@ export type BookDetailsRequest = {
   favorite?: boolean;
   coverColor?: string;
   edition?: BookEditionRequest;
+  series?: BookSeriesRequest;
 };
 
 export type BookEditionRequest = {
@@ -44,6 +45,14 @@ export type BookEditionRequest = {
 export type BookReadingRequest = {
   status?: 'NOT_READ' | 'READING' | 'FINISHED';
   finishedOn?: string;
+};
+
+export type BookSeriesRequest = {
+  id?: string;
+  slot?: 'PART' | 'EXTRA_BEFORE_FIRST' | 'EXTRA_AFTER_PART' | 'EXTRA_AT_END' | 'UNNUMBERED';
+  part?: number;
+  volumeNumber?: number;
+  volumeCount?: number;
 };
 
 export type PutBookRequest = {
@@ -85,6 +94,7 @@ export type DetailsView = {
   favorite?: boolean;
   coverColor?: string;
   edition?: EditionView;
+  series?: SeriesPlacementView;
 };
 
 export type EditionView = {
@@ -108,9 +118,34 @@ export type RecordTimes = {
   modifiedAt?: string;
 };
 
+export type SeriesPlacementView = {
+  id?: string;
+  name?: string;
+  slot?: 'PART' | 'EXTRA_BEFORE_FIRST' | 'EXTRA_AFTER_PART' | 'EXTRA_AT_END' | 'UNNUMBERED';
+  part?: number;
+  volumeNumber?: number;
+  volumeCount?: number;
+};
+
 export type TrashView = {
   trashedAt?: string;
   purgeDueAt?: string;
+};
+
+export type PutSeriesRequest = {
+  name?: string;
+  mainGenres?: Array<string>;
+};
+
+export type SeriesView = {
+  id?: string;
+  name?: string;
+  mainGenres?: Array<string>;
+  books?: number;
+};
+
+export type SeriesOrderRequest = {
+  parts?: Array<Array<string>>;
 };
 
 export type BookBackupRestoreResponse = {
@@ -124,6 +159,11 @@ export type PatchBookRequest = {
   details?: BookDetailsRequest;
   copy?: BookCopyRequest;
   reading?: BookReadingRequest;
+};
+
+export type PatchSeriesRequest = {
+  name?: string;
+  mainGenres?: Array<string>;
 };
 
 export type BookShelfPage = {
@@ -463,6 +503,150 @@ export type ChangeBookCoverResponses = {
 
 export type ChangeBookCoverResponse = ChangeBookCoverResponses[keyof ChangeBookCoverResponses];
 
+export type SeriesData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/books/series/{id}';
+};
+
+export type SeriesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type SeriesError = SeriesErrors[keyof SeriesErrors];
+
+export type SeriesResponses = {
+  /**
+   * OK
+   */
+  200: SeriesView;
+};
+
+export type SeriesResponse = SeriesResponses[keyof SeriesResponses];
+
+export type PatchSeriesData = {
+  body: PatchSeriesRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/books/series/{id}';
+};
+
+export type PatchSeriesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PatchSeriesError = PatchSeriesErrors[keyof PatchSeriesErrors];
+
+export type PatchSeriesResponses = {
+  /**
+   * Sent parts replaced; changed main genres are swapped in every book of the series
+   */
+  200: SeriesView;
+};
+
+export type PatchSeriesResponse = PatchSeriesResponses[keyof PatchSeriesResponses];
+
+export type PutSeriesData = {
+  body: PutSeriesRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/books/series/{id}';
+};
+
+export type PutSeriesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutSeriesError = PutSeriesErrors[keyof PutSeriesErrors];
+
+export type PutSeriesResponses = {
+  /**
+   * Name and main genres replaced
+   */
+  200: SeriesView;
+  /**
+   * Series created
+   */
+  201: SeriesView;
+};
+
+export type PutSeriesResponse = PutSeriesResponses[keyof PutSeriesResponses];
+
+export type ReorderSeriesData = {
+  body: SeriesOrderRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/books/series/{id}/order';
+};
+
+export type ReorderSeriesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ReorderSeriesError = ReorderSeriesErrors[keyof ReorderSeriesErrors];
+
+export type ReorderSeriesResponses = {
+  /**
+   * Parts renumbered in the given order; extras move with the part they follow
+   */
+  204: void;
+};
+
+export type ReorderSeriesResponse = ReorderSeriesResponses[keyof ReorderSeriesResponses];
+
 export type DownloadBookBackupData = {
   body?: never;
   path?: never;
@@ -568,6 +752,7 @@ export type BookShelfData = {
       | 'LIGHT_GREEN';
     binding?: 'PAPERBACK' | 'HARDCOVER';
     language?: string;
+    series?: string;
     sort?: 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED' | 'COLORS';
     page?: number;
     size?: number;
@@ -699,6 +884,39 @@ export type BookShelvesResponses = {
 };
 
 export type BookShelvesResponse = BookShelvesResponses[keyof BookShelvesResponses];
+
+export type AllSeriesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/series';
+};
+
+export type AllSeriesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type AllSeriesError = AllSeriesErrors[keyof AllSeriesErrors];
+
+export type AllSeriesResponses = {
+  /**
+   * OK
+   */
+  200: Array<SeriesView>;
+};
+
+export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
 
 export type BookCoverThumbnailData = {
   body?: never;

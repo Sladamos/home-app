@@ -27,6 +27,7 @@ describe('ShelfService', () => {
   afterEach(() => http.verify());
 
   function answerShelves(): void {
+    http.expectOne('/api/books/series').flush([]);
     http.expectOne('/api/books/shelves').flush({
       shelves: [
         { shelf: 'ALL', books: 14 },

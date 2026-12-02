@@ -12,6 +12,7 @@ import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.series.InMemorySeriesRepository;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
 import com.sladamos.book.infrastructure.backup.BackedUpBookDocumentMapper;
 import com.sladamos.book.infrastructure.backup.ZipBackupFormat;
@@ -52,7 +53,7 @@ class BookMaintenanceSchedulerTest {
         ZipBackupFormat zipBackupFormat =
                 new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
         LibraryBackupService libraryBackupService =
-                new LibraryBackupService(bookRepository, coverStorage, zipBackupFormat);
+                new LibraryBackupService(bookRepository, new InMemorySeriesRepository(), coverStorage, zipBackupFormat);
         AutomaticBackupService automaticBackupService =
                 new AutomaticBackupService(libraryBackupService, directory, clock);
         BookTrashService bookTrashService = new BookTrashService(bookRepository, coverStorage, clock);

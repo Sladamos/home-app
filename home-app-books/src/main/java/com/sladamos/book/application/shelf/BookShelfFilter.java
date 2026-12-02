@@ -4,8 +4,10 @@ import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.exception.InvalidValueException;
+import com.sladamos.book.domain.series.SeriesId;
 
-public record BookShelfFilter(BookShelf shelf, String text, PaletteColor color, Binding binding, Language language) {
+public record BookShelfFilter(
+        BookShelf shelf, String text, PaletteColor color, Binding binding, Language language, SeriesId series) {
 
     public BookShelfFilter {
         if (shelf == null) {
@@ -15,6 +17,6 @@ public record BookShelfFilter(BookShelf shelf, String text, PaletteColor color, 
     }
 
     public BookShelfFilter(BookShelf shelf) {
-        this(shelf, "", null, null, null);
+        this(shelf, "", null, null, null, null);
     }
 }

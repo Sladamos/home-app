@@ -11,10 +11,12 @@ import {
   NO_SHELF_FILTERS,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
+import { BookSeriesService } from '../series/book-series.service';
 
 @Injectable({ providedIn: 'root' })
 export class ShelfService {
   private readonly bookApiService = inject(BookApiService);
+  private readonly bookSeriesService = inject(BookSeriesService);
   private pageRequest: Subscription | null = null;
 
   readonly shelf = signal<BookShelf>('ALL');
@@ -33,8 +35,8 @@ export class ShelfService {
 
   readonly hasMore = computed(() => this.loadedPage() + 1 < this.totalPages());
   readonly filtered = computed(() => {
-    const { color, binding, language } = this.filters();
-    return !!(color || binding || language);
+    const { color, binding, language, series } = this.filters();
+    return !!(color || binding || language || series);
   });
   readonly allBooks = computed(() => this.countOf('ALL'));
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
@@ -78,6 +80,7 @@ export class ShelfService {
   }
 
   refresh(): void {
+    this.bookSeriesService.load();
     this.reloadOverview();
     this.reloadBooks();
   }

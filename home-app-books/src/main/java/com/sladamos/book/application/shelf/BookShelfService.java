@@ -3,12 +3,15 @@ package com.sladamos.book.application.shelf;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.RecordTimes;
+import com.sladamos.book.application.query.SeriesPlacementView;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Language;
 import com.sladamos.book.domain.details.PaletteColor;
 import com.sladamos.book.domain.reading.ReadingStatus;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesPosition;
 import java.text.Collator;
 import java.time.Instant;
 import java.util.Arrays;
@@ -31,14 +34,15 @@ public class BookShelfService {
 
     public BookShelfPage page(BookShelfPageQuery query) {
         List<BookSummary> shelf = bookQueries.shelf();
-        Comparator<BookSummary> order = orderOf(query.sort());
         BookShelfFilter filter = query.filter();
+        Comparator<BookSummary> order = filter.series() == null ? orderOf(query.sort()) : seriesOrder();
         List<BookSummary> matching = shelf.stream()
                 .filter(book -> belongsTo(book, filter.shelf()))
                 .filter(book -> matchesText(book, filter.text()))
                 .filter(book -> hasColor(book, filter.color()))
                 .filter(book -> hasBinding(book, filter.binding()))
                 .filter(book -> isWrittenIn(book, filter.language()))
+                .filter(book -> isInSeries(book, filter.series()))
                 .sorted(order)
                 .toList();
         int totalBooks = matching.size();
@@ -110,6 +114,28 @@ public class BookShelfService {
     private boolean isWrittenIn(BookSummary book, Language language) {
         return language == null
                 || language.code().equals(book.details().edition().language());
+    }
+
+    private boolean isInSeries(BookSummary book, SeriesId series) {
+        SeriesPlacementView placement = book.details().series();
+        return series == null || (placement != null && series.value().equals(placement.id()));
+    }
+
+    private Comparator<BookSummary> seriesOrder() {
+        Comparator<BookSummary> stable = orderOf(BookShelfSort.TITLE);
+        return Comparator.comparingLong(this::seriesOrderKey)
+                .thenComparingInt(this::volumeNumberOf)
+                .thenComparing(stable);
+    }
+
+    private long seriesOrderKey(BookSummary book) {
+        SeriesPlacementView placement = book.details().series();
+        SeriesPosition position = new SeriesPosition(placement.slot(), placement.part());
+        return position.orderKey();
+    }
+
+    private int volumeNumberOf(BookSummary book) {
+        return Optional.ofNullable(book.details().series().volumeNumber()).orElse(0);
     }
 
     private Comparator<BookSummary> orderOf(BookShelfSort sort) {

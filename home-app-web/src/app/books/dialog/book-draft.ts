@@ -4,9 +4,12 @@ import {
   BookView,
   CopyStatus,
   DEFAULT_COVER_COLOR,
+  NUMBERED_SLOTS,
   PatchBookRequest,
   PutBookRequest,
   ReadingStatus,
+  SeriesPlacementView,
+  SeriesSlot,
 } from '../data/book-models';
 import { hasPerson } from '../shared/book-labels';
 
@@ -26,6 +29,24 @@ export interface ReadingDraft {
   readonly finishedOn: string;
 }
 
+export interface SeriesDraft {
+  readonly id: string;
+  readonly name: string;
+  readonly slot: SeriesSlot;
+  readonly part: string;
+  readonly volumeNumber: string;
+  readonly volumeCount: string;
+}
+
+export const NO_SERIES: SeriesDraft = {
+  id: '',
+  name: '',
+  slot: 'PART',
+  part: '',
+  volumeNumber: '',
+  volumeCount: '',
+};
+
 export interface BookDraft {
   readonly copy: CopyDraft;
   readonly reading: ReadingDraft;
@@ -35,6 +56,7 @@ export interface BookDraft {
   readonly authorship: Authorship;
   readonly authors: string;
   readonly genres: string;
+  readonly series: SeriesDraft;
   readonly publisher: string;
   readonly isbn: string;
   readonly pages: string;
@@ -56,6 +78,8 @@ export type DraftField =
   | 'pages'
   | 'publicationYear'
   | 'description'
+  | 'seriesPart'
+  | 'volume'
   | 'copyPerson'
   | 'copySince';
 export type DraftErrors = Partial<Record<DraftField, string>>;
@@ -69,6 +93,7 @@ export const DRAFT_PARTS: readonly DraftPart[] = [
   'authorship',
   'authors',
   'genres',
+  'series',
   'publisher',
   'isbn',
   'pages',
@@ -86,6 +111,7 @@ const DETAIL_PARTS: readonly DraftPart[] = [
   'rating',
   'favorite',
   'genres',
+  'series',
   'publisher',
   'isbn',
   'pages',
@@ -101,6 +127,8 @@ const DETAIL_PARTS: readonly DraftPart[] = [
 const POSITIVE_NUMBER = /^\d+$/;
 const MAX_DESCRIPTION = 300;
 const LAST_YEAR = 9999;
+const MAX_PART = 999;
+const MAX_VOLUMES = 99;
 
 export function emptyDraft(color: string): BookDraft {
   return {
@@ -112,6 +140,7 @@ export function emptyDraft(color: string): BookDraft {
     authorship: 'NAMED',
     authors: '',
     genres: '',
+    series: NO_SERIES,
     publisher: '',
     isbn: '',
     pages: '',
@@ -145,6 +174,7 @@ export function draftOf(book: BookView, coverUrl: (coverId: string) => string): 
     authorship: book.authors?.authorship ?? 'NAMED',
     authors: (book.authors?.names ?? []).join(', '),
     genres: (details.genres ?? []).join(', '),
+    series: seriesDraftOf(details.series),
     publisher: edition.publisher ?? '',
     isbn: edition.isbn ?? '',
     pages: edition.pageCount ? String(edition.pageCount) : '',
@@ -159,6 +189,65 @@ export function draftOf(book: BookView, coverUrl: (coverId: string) => string): 
       ? { kind: 'saved', coverId: book.coverId, url: coverUrl(book.coverId) }
       : { kind: 'none' },
   };
+}
+
+function seriesDraftOf(series: SeriesPlacementView | undefined): SeriesDraft {
+  if (!series?.id) {
+    return NO_SERIES;
+  }
+  return {
+    id: series.id,
+    name: series.name ?? '',
+    slot: series.slot ?? 'UNNUMBERED',
+    part: series.part ? String(series.part) : '',
+    volumeNumber: series.volumeNumber ? String(series.volumeNumber) : '',
+    volumeCount: series.volumeCount ? String(series.volumeCount) : '',
+  };
+}
+
+export function inSeries(draft: BookDraft): boolean {
+  return draft.series.name.trim().length > 0;
+}
+
+export function numberedSlot(slot: SeriesSlot): boolean {
+  return NUMBERED_SLOTS.includes(slot);
+}
+
+export function canAddNextVolume(draft: BookDraft): boolean {
+  const { volumeNumber, volumeCount } = draft.series;
+  return inSeries(draft) && !!volumeNumber && Number(volumeNumber) < Number(volumeCount);
+}
+
+function nextInSeries(saved: BookDraft, color: string, series: SeriesDraft): BookDraft {
+  return {
+    ...emptyDraft(color),
+    authorship: saved.authorship,
+    authors: saved.authors,
+    genres: saved.genres,
+    publisher: saved.publisher,
+    binding: saved.binding,
+    language: saved.language,
+    series,
+  };
+}
+
+export function nextPartDraft(saved: BookDraft, color: string): BookDraft {
+  const { part, slot } = saved.series;
+  const nextPart = numberedSlot(slot) && part ? String(Number(part) + 1) : '';
+  return nextInSeries(saved, color, {
+    ...NO_SERIES,
+    id: saved.series.id,
+    name: saved.series.name,
+    part: nextPart,
+  });
+}
+
+export function nextVolumeDraft(saved: BookDraft, color: string): BookDraft {
+  const series = saved.series;
+  return nextInSeries(saved, color, {
+    ...series,
+    volumeNumber: String(Number(series.volumeNumber) + 1),
+  });
 }
 
 export function splitList(text: string): string[] {
@@ -194,7 +283,33 @@ export function draftErrors(draft: BookDraft): DraftErrors {
   if (draft.description.trim().length > MAX_DESCRIPTION) {
     errors.description = 'book.validation.description';
   }
+  if (inSeries(draft)) {
+    addSeriesErrors(draft.series, errors);
+  }
   return errors;
+}
+
+function addSeriesErrors(series: SeriesDraft, errors: DraftErrors): void {
+  if (numberedSlot(series.slot) && !wholeNumberUpTo(series.part, MAX_PART)) {
+    errors.seriesPart = 'book.validation.seriesPosition';
+  }
+  const number = series.volumeNumber.trim();
+  const count = series.volumeCount.trim();
+  if (!number && !count) {
+    return;
+  }
+  const volumesValid =
+    wholeNumberUpTo(number, MAX_VOLUMES) &&
+    wholeNumberUpTo(count, MAX_VOLUMES) &&
+    Number(number) <= Number(count);
+  if (!volumesValid) {
+    errors.volume = 'book.validation.volume';
+  }
+}
+
+function wholeNumberUpTo(text: string, max: number): boolean {
+  const trimmed = text.trim();
+  return POSITIVE_NUMBER.test(trimmed) && Number(trimmed) >= 1 && Number(trimmed) <= max;
 }
 
 function publicationYearProblem(draft: BookDraft): string | null {
@@ -298,6 +413,7 @@ function detailsRequestOf(draft: BookDraft): NonNullable<PatchBookRequest['detai
     rating: draft.rating ?? undefined,
     favorite: draft.favorite,
     coverColor: draft.color,
+    series: seriesRequestOf(draft),
     edition: {
       isbn: textOrUndefined(draft.isbn),
       publisher: textOrUndefined(draft.publisher),
@@ -308,6 +424,20 @@ function detailsRequestOf(draft: BookDraft): NonNullable<PatchBookRequest['detai
       pageCount: numberOrUndefined(draft.pages),
       filmCover: draft.filmCover,
     },
+  };
+}
+
+function seriesRequestOf(draft: BookDraft): NonNullable<PatchBookRequest['details']>['series'] {
+  const series = draft.series;
+  if (!inSeries(draft)) {
+    return undefined;
+  }
+  return {
+    id: series.id,
+    slot: series.slot,
+    part: numberedSlot(series.slot) ? numberOrUndefined(series.part) : undefined,
+    volumeNumber: numberOrUndefined(series.volumeNumber),
+    volumeCount: numberOrUndefined(series.volumeCount),
   };
 }
 

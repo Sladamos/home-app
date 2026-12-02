@@ -30,10 +30,18 @@ import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingFinished;
+import com.sladamos.book.domain.series.Series;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesName;
+import com.sladamos.book.domain.series.SeriesPlacement;
+import com.sladamos.book.domain.series.SeriesPosition;
+import com.sladamos.book.domain.series.SeriesSlot;
+import com.sladamos.book.domain.series.Volume;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -50,6 +58,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @DataJpaTest
 @Import({
     JpaBookRepository.class,
+    JpaSeriesRepository.class,
     AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
     BookPersistenceConfiguration.class,
@@ -75,6 +84,9 @@ class JpaBookRepositoryTest {
     private JpaBookRepository jpaBookRepository;
 
     @Autowired
+    private JpaSeriesRepository jpaSeriesRepository;
+
+    @Autowired
     private TestEntityManager testEntityManager;
 
     @Autowired
@@ -94,8 +106,18 @@ class JpaBookRepositoryTest {
         return jpaBookRepository.findById(id).orElseThrow();
     }
 
+    private Series storedSeries(String name, String... genres) {
+        Set<Genre> mainGenres = Stream.of(genres).map(Genre::new).collect(Collectors.toSet());
+        Series series = new Series(new SeriesId(UUID.randomUUID()), new SeriesName(name), mainGenres);
+        jpaSeriesRepository.save(series);
+        return series;
+    }
+
     @Test
     void shouldStoreAndRestoreTheWholeBookState() {
+        Series dune = storedSeries("Kroniki Diuny", "Science Fiction");
+        SeriesPlacement placement =
+                new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 1), new Volume(1, 2));
         BookSnapshot snapshot = new BookSnapshot(
                 jpaBookRepository.nextId(),
                 new Title("Diuna"),
@@ -113,7 +135,8 @@ class JpaBookRepositoryTest {
                                 Binding.PAPERBACK,
                                 new Language("pl"),
                                 new PageCount(600),
-                                true)),
+                                true),
+                        placement),
                 new CoverId(UUID.randomUUID()),
                 new CopyReturnedToOwner(new Person("Jan"), new CopyDate(LocalDate.parse("2026-11-20"), NOVEMBER_30)),
                 new ReadingFinished(new ReadDate(LocalDate.parse("2026-11-10"), NOVEMBER_30)),
@@ -205,5 +228,31 @@ class JpaBookRepositoryTest {
         assertThat(jpaBookRepository.findById(new BookId(UUID.randomUUID()))).isEmpty();
         BookId unknown = new BookId(UUID.randomUUID());
         assertThatThrownBy(() -> jpaBookRepository.get(unknown)).isInstanceOf(BookNotFoundException.class);
+    }
+
+    @Test
+    void shouldStoreSeriesAndFindItsBooks() {
+        Series witcher = storedSeries("Wiedźmin", "Fantasy");
+        Book lastWish = book("Ostatnie życzenie", "Andrzej Sapkowski");
+        lastWish.placeInSeries(new SeriesPlacement(witcher.id(), new SeriesPosition(SeriesSlot.PART, 1)));
+        Book other = book("Lalka", "Bolesław Prus");
+        jpaBookRepository.save(lastWish);
+        jpaBookRepository.save(other);
+        testEntityManager.flush();
+        testEntityManager.clear();
+
+        witcher.rename(new SeriesName("Saga o wiedźminie"));
+        jpaSeriesRepository.save(witcher);
+        testEntityManager.flush();
+        testEntityManager.clear();
+
+        assertThat(jpaBookRepository.inSeries(witcher.id()))
+                .extracting(Book::id)
+                .containsExactly(lastWish.id());
+        assertThat(jpaSeriesRepository.findNamed(new SeriesName(" saga O WIEDŹMINIE ")))
+                .get()
+                .extracting(Series::name, Series::mainGenres)
+                .containsExactly(new SeriesName("Saga o wiedźminie"), Set.of(new Genre("Fantasy")));
+        assertThat(jpaSeriesRepository.all()).extracting(Series::id).isEqualTo(List.of(witcher.id()));
     }
 }

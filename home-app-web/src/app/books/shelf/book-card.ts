@@ -3,7 +3,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BookApiService } from '../data/book-api.service';
 import { BookSummary } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
-import { authorsText, firstAuthorText } from '../shared/book-labels';
+import { authorsText, firstAuthorText, seriesShortText } from '../shared/book-labels';
 import { BookStars } from '../shared/book-stars';
 
 @Component({
@@ -21,6 +21,11 @@ import { BookStars } from '../shared/book-stars';
         <span class="meta">
           <span class="title">{{ book().title }}</span>
           <span class="authors">{{ authorsText(book().authors, t) }}</span>
+          @if (book().details?.series; as series) {
+            <span class="series-tag" data-testid="card-series">{{
+              seriesShortText(series, t)
+            }}</span>
+          }
           <span class="row">
             <span class="status" [class]="'s-' + copyStatus()">
               <span class="dot"></span>
@@ -54,6 +59,7 @@ import { BookStars } from '../shared/book-stars';
 export class BookCard {
   protected readonly authorsText = authorsText;
   protected readonly firstAuthorText = firstAuthorText;
+  protected readonly seriesShortText = seriesShortText;
 
   private readonly bookApiService = inject(BookApiService);
 

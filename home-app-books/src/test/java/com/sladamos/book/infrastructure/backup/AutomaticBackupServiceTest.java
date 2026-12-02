@@ -12,6 +12,7 @@ import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.series.InMemorySeriesRepository;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -41,8 +42,8 @@ class AutomaticBackupServiceTest {
     private Path backupDirectory;
 
     private AutomaticBackupService serviceAt(Path directory, Clock time) {
-        LibraryBackupService libraryBackupService =
-                new LibraryBackupService(bookRepository, new InMemoryCoverStorage(), zipBackupFormat);
+        LibraryBackupService libraryBackupService = new LibraryBackupService(
+                bookRepository, new InMemorySeriesRepository(), new InMemoryCoverStorage(), zipBackupFormat);
         return new AutomaticBackupService(libraryBackupService, directory, time);
     }
 
@@ -63,7 +64,8 @@ class AutomaticBackupServiceTest {
 
         assertThat(backup.getFileName()).hasToString("books-20261130-120000.zip");
         byte[] written = Files.readAllBytes(backup);
-        List<BackedUpBook> backedUp = zipBackupFormat.read(new ByteArrayInputStream(written));
+        List<BackedUpBook> backedUp =
+                zipBackupFormat.read(new ByteArrayInputStream(written)).books();
         assertThat(backedUp)
                 .extracting(backedUpBook -> backedUpBook.book().id())
                 .containsExactly(book.id());

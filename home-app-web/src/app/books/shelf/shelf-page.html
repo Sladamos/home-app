@@ -39,7 +39,7 @@
         type="button"
         class="btn primary"
         data-testid="add-book-open"
-        (click)="bookDialogService.openNewBook()"
+        (click)="bookDialogService.openNewBook(null)"
       >
         <app-icon name="plus" />{{ t('books.add') }}
       </button>
@@ -108,6 +108,23 @@
           </option>
         }
       </select>
+      @if (bookSeriesService.series().length) {
+        <select
+          data-testid="filter-series"
+          [class.active]="!!shelfService.filters().series"
+          [attr.aria-label]="t('books.filter.series')"
+          (change)="filterBySeries($event)"
+        >
+          <option value="" [selected]="!shelfService.filters().series">
+            {{ t('books.filter.anySeries') }}
+          </option>
+          @for (series of bookSeriesService.series(); track series.id) {
+            <option [value]="series.id" [selected]="shelfService.filters().series === series.id">
+              {{ series.name }} ({{ series.books }})
+            </option>
+          }
+        </select>
+      }
       @if (shelfService.filtered()) {
         <button
           type="button"
@@ -120,6 +137,9 @@
       }
     </div>
 
+    @if (shelfService.filters().series; as seriesId) {
+      <app-series-panel [seriesId]="seriesId" />
+    }
     @if (shelfService.loading() && shelfService.books().length === 0) {
       <div class="grid" aria-hidden="true">
         @for (skeleton of skeletons; track $index) {

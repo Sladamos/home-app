@@ -1,12 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, concat, of } from 'rxjs';
-import { last, switchMap } from 'rxjs/operators';
+import { last, map, switchMap } from 'rxjs/operators';
 import { TranslocoService } from '@jsverse/transloco';
 import { ConfirmService } from '../../core/confirm/confirm.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { BookApiService } from '../data/book-api.service';
 import { BookView, DEFAULT_COVER_COLOR } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
+import { BookSeriesService } from '../series/book-series.service';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
 import {
@@ -19,6 +20,8 @@ import {
   draftErrors,
   draftOf,
   emptyDraft,
+  nextPartDraft,
+  nextVolumeDraft,
   patchRequestOf,
 } from './book-draft';
 
@@ -32,6 +35,7 @@ export class BookEditorService {
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
+  private readonly bookSeriesService = inject(BookSeriesService);
   private bookId = '';
 
   readonly view = signal<BookEditorView>('details');
@@ -120,18 +124,32 @@ export class BookEditorService {
     this.saving.set(true);
     const draft = this.draft();
     const saved = this.saved();
-    const request = patchRequestOf(draft, saved);
-    const patched = this.bookApiService.patchBook(this.bookId, request);
-    const withCover = this.changed().includes('photo') ? this.coverChange(draft) : of(null);
-    concat(patched, withCover)
+    const coverChanged = this.changed().includes('photo');
+    this.bookSeriesService
+      .withSeriesId(draft)
       .pipe(
-        last(),
+        map((withSeries) => patchRequestOf(withSeries, saved)),
+        switchMap((request) => {
+          const patched = this.bookApiService.patchBook(this.bookId, request);
+          const withCover = coverChanged ? this.coverChange(draft) : of(null);
+          return concat(patched, withCover).pipe(last());
+        }),
         switchMap(() => this.bookApiService.book(this.bookId)),
       )
       .subscribe({
         next: (book) => this.afterSave(book),
         error: (error: unknown) => this.saveFailed(error),
       });
+  }
+
+  addNextPart(): void {
+    const saved = this.saved();
+    this.leave(() => this.bookDialogService.openNewBook(nextPartDraft(saved, saved.color)));
+  }
+
+  addNextVolume(): void {
+    const saved = this.saved();
+    this.leave(() => this.bookDialogService.openNewBook(nextVolumeDraft(saved, saved.color)));
   }
 
   duplicate(): void {

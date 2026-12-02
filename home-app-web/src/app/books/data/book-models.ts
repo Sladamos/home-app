@@ -9,6 +9,8 @@ import {
   PatchBookRequest,
   PutBookRequest,
   ReadingView,
+  SeriesPlacementView,
+  SeriesView,
   ShelfCount,
   TrashedBook,
 } from '../../api/books';
@@ -21,6 +23,8 @@ export type {
   BookView,
   PatchBookRequest,
   PutBookRequest,
+  SeriesPlacementView,
+  SeriesView,
   ShelfCount,
   TrashedBook,
 };
@@ -30,6 +34,7 @@ export type ReadingStatus = NonNullable<ReadingView['status']>;
 export type BookShelf = NonNullable<ShelfCount['shelf']>;
 export type Authorship = NonNullable<AuthorsView['authorship']>;
 export type Binding = NonNullable<EditionView['binding']>;
+export type SeriesSlot = NonNullable<SeriesPlacementView['slot']>;
 export type BookShelfSort = 'TITLE' | 'AUTHOR' | 'RATING' | 'RECENTLY_ADDED' | 'COLORS';
 
 export const COPY_STATUSES: readonly CopyStatus[] = [
@@ -56,6 +61,14 @@ export const COPY_SHELVES: readonly BookShelf[] = [
   'WISHLIST',
 ];
 export const READING_SHELVES: readonly BookShelf[] = ['READING', 'FINISHED', 'FAVORITE'];
+export const SERIES_SLOTS: readonly SeriesSlot[] = [
+  'PART',
+  'EXTRA_BEFORE_FIRST',
+  'EXTRA_AFTER_PART',
+  'EXTRA_AT_END',
+  'UNNUMBERED',
+];
+export const NUMBERED_SLOTS: readonly SeriesSlot[] = ['PART', 'EXTRA_AFTER_PART'];
 export const AUTHORSHIPS: readonly Authorship[] = ['NAMED', 'UNKNOWN', 'COLLECTIVE'];
 export const BINDINGS: readonly Binding[] = ['PAPERBACK', 'HARDCOVER'];
 export const LANGUAGES: readonly string[] = [
@@ -128,9 +141,15 @@ export interface BookShelfFilters {
   readonly color: PaletteColor | null;
   readonly binding: Binding | null;
   readonly language: string | null;
+  readonly series: string | null;
 }
 
-export const NO_SHELF_FILTERS: BookShelfFilters = { color: null, binding: null, language: null };
+export const NO_SHELF_FILTERS: BookShelfFilters = {
+  color: null,
+  binding: null,
+  language: null,
+  series: null,
+};
 
 export interface BookShelfQuery {
   readonly shelf: BookShelf;

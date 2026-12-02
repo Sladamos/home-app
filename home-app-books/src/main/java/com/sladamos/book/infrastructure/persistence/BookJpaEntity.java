@@ -4,15 +4,18 @@ import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.reading.ReadingStatus;
+import com.sladamos.book.domain.series.SeriesSlot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -89,6 +92,23 @@ public class BookJpaEntity {
 
     @Column(name = "film_cover", nullable = false)
     private boolean filmCover;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "series_id")
+    private SeriesJpaEntity series;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "series_slot", length = 24)
+    private SeriesSlot seriesSlot;
+
+    @Column(name = "series_part")
+    private Integer seriesPart;
+
+    @Column(name = "volume_number")
+    private Integer volumeNumber;
+
+    @Column(name = "volume_count")
+    private Integer volumeCount;
 
     @Column(name = "cover_id")
     private UUID coverId;
@@ -273,6 +293,46 @@ public class BookJpaEntity {
 
     public void setCoverColor(String coverColor) {
         this.coverColor = coverColor;
+    }
+
+    public SeriesJpaEntity getSeries() {
+        return series;
+    }
+
+    public void setSeries(SeriesJpaEntity series) {
+        this.series = series;
+    }
+
+    public SeriesSlot getSeriesSlot() {
+        return seriesSlot;
+    }
+
+    public void setSeriesSlot(SeriesSlot seriesSlot) {
+        this.seriesSlot = seriesSlot;
+    }
+
+    public Integer getSeriesPart() {
+        return seriesPart;
+    }
+
+    public void setSeriesPart(Integer seriesPart) {
+        this.seriesPart = seriesPart;
+    }
+
+    public Integer getVolumeNumber() {
+        return volumeNumber;
+    }
+
+    public void setVolumeNumber(Integer volumeNumber) {
+        this.volumeNumber = volumeNumber;
+    }
+
+    public Integer getVolumeCount() {
+        return volumeCount;
+    }
+
+    public void setVolumeCount(Integer volumeCount) {
+        this.volumeCount = volumeCount;
     }
 
     public Authorship getAuthorship() {

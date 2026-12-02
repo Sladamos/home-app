@@ -95,7 +95,7 @@
     @if (opened.kind === 'book') {
       <app-book-dialog [bookId]="opened.bookId" />
     } @else {
-      <app-new-book-dialog />
+      <app-new-book-dialog [prefill]="opened.prefill" />
     }
   }
 </ng-container>
