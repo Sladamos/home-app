@@ -37,3 +37,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0012](0012-runtime-translations-with-transloco.md) | Runtime translations with Transloco | Accepted |
 | [0013](0013-acceptance-tests-against-real-backend.md) | Acceptance tests in a browser against the real backend | Accepted |
 | [0014](0014-acceptance-tests-check-behaviour-not-looks.md) | Acceptance tests check behaviour, not looks | Accepted |
+| [0015](0015-cloud-credentials-outside-the-application.md) | Cloud credentials outside the application | Accepted |

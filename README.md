@@ -33,6 +33,14 @@ then drive them in Chromium:
 cd home-app-web && npx playwright install chromium && npm run e2e
 ```
 
+## Configuration
+
+Settings that differ per person, including cloud credentials, live outside the application in
+`%LOCALAPPDATA%\HomeApp\config\` (ADR-0015). For the cloud profile create
+`application-cloud-eu.properties` there with the database URL, user and password and the S3
+cover storage settings, then start with `--spring.profiles.active=cloud-eu`. Files named
+`application-cloud*.properties` are never packaged into a jar.
+
 ## Architecture
 
 Architecture decisions are recorded in [`docs/adr`](docs/adr/README.md).
