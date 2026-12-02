@@ -50,6 +50,42 @@
               : t('books.authorship.' + draft().authorship)
           }}
         </dd>
+        @if (seriesText(savedSeries().details, t); as placement) {
+          <dt>{{ t(savedSeries().seriesId ? 'books.field.series' : 'books.form.volume') }}</dt>
+          <dd class="series-fact">
+            <span data-testid="details-series">{{ placement }}</span>
+            <span class="series-actions">
+              @if (savedSeries().seriesId; as seriesId) {
+                <button
+                  type="button"
+                  class="btn text"
+                  data-testid="show-series"
+                  (click)="showSeries(seriesId)"
+                >
+                  {{ t('books.series.show') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn text"
+                  data-testid="add-next-part"
+                  (click)="editor.addNextPart()"
+                >
+                  <app-icon name="plus" />{{ t('books.series.nextPart') }}
+                </button>
+              }
+              @if (canAddNextVolume()) {
+                <button
+                  type="button"
+                  class="btn text"
+                  data-testid="add-next-volume"
+                  (click)="editor.addNextVolume()"
+                >
+                  <app-icon name="plus" />{{ t('books.series.nextVolume') }}
+                </button>
+              }
+            </span>
+          </dd>
+        }
         @if (genres().length) {
           <dt>{{ t('books.field.genres') }}</dt>
           <dd>{{ genres().join(', ') }}</dd>

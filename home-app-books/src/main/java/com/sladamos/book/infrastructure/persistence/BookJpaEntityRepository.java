@@ -9,17 +9,23 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface BookJpaEntityRepository extends JpaRepository<BookJpaEntity, UUID> {
 
-    @EntityGraph(attributePaths = {"authors", "genres"})
+    @EntityGraph(attributePaths = {"authors", "genres", "series"})
     Optional<BookJpaEntity> findWithAuthorsAndGenresById(UUID id);
 
-    @EntityGraph(attributePaths = {"authors", "genres"})
+    @EntityGraph(attributePaths = {"authors", "genres", "series"})
     List<BookJpaEntity> findAllBy();
 
-    @EntityGraph(attributePaths = {"authors", "genres"})
+    @EntityGraph(attributePaths = {"authors", "genres", "series"})
     List<BookJpaEntity> findAllByTrashedAtIsNull();
 
-    @EntityGraph(attributePaths = {"authors", "genres"})
+    @EntityGraph(attributePaths = {"authors", "genres", "series"})
     List<BookJpaEntity> findAllByTrashedAtIsNotNull();
+
+    @EntityGraph(attributePaths = {"authors", "genres", "series"})
+    List<BookJpaEntity> findAllBySeriesId(UUID seriesId);
+
+    @Query("SELECT b.series.id FROM BookJpaEntity b WHERE b.series IS NOT NULL AND b.trashedAt IS NULL")
+    List<UUID> findAllSeriesIdsOfShelvedBooks();
 
     @Query("SELECT b.title FROM BookJpaEntity b")
     List<String> findAllTitles();

@@ -22,6 +22,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -34,16 +44,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -87,6 +87,16 @@
           "required" : true
         },
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -99,16 +109,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -162,6 +162,16 @@
           "required" : true
         },
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -174,16 +184,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -219,6 +219,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -231,16 +241,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -267,6 +267,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -279,16 +289,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -325,6 +325,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -337,16 +347,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -403,6 +403,16 @@
           "required" : true
         },
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -415,16 +425,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -451,6 +451,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -463,16 +473,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -487,11 +487,30 @@
         }
       }
     },
-    "/api/books/backup" : {
+    "/api/books/series/{id}" : {
       "get" : {
-        "tags" : [ "Book backup" ],
-        "operationId" : "downloadBookBackup",
+        "tags" : [ "Book series" ],
+        "operationId" : "series",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -512,8 +531,246 @@
               }
             }
           },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeriesView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Book series" ],
+        "operationId" : "putSeries",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutSeriesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
           "404" : {
             "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Series created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeriesView"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Name and main genres replaced",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeriesView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Book series" ],
+        "operationId" : "patchSeries",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchSeriesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sent parts replaced; changed main genres are swapped in every book of the series",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeriesView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books/series/{id}/order" : {
+      "put" : {
+        "tags" : [ "Book series" ],
+        "operationId" : "reorderSeries",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SeriesOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Parts renumbered in the given order; extras move with the part they follow"
+          }
+        }
+      }
+    },
+    "/api/books/backup" : {
+      "get" : {
+        "tags" : [ "Book backup" ],
+        "operationId" : "downloadBookBackup",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -550,6 +807,16 @@
           "required" : true
         },
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -562,16 +829,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -636,6 +893,14 @@
             "type" : "string"
           }
         }, {
+          "name" : "series",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
           "name" : "sort",
           "in" : "query",
           "required" : false,
@@ -661,6 +926,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -673,16 +948,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -709,6 +974,16 @@
         "tags" : [ "Book trash" ],
         "operationId" : "bookTrash",
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -721,16 +996,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -758,6 +1023,16 @@
         "tags" : [ "Book trash" ],
         "operationId" : "emptyBookTrash",
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -770,16 +1045,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -799,6 +1064,16 @@
         "tags" : [ "Books" ],
         "operationId" : "bookShelves",
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -811,16 +1086,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -842,20 +1107,21 @@
         }
       }
     },
-    "/api/books/covers/{coverId}/thumbnail" : {
+    "/api/books/series" : {
       "get" : {
-        "tags" : [ "Book covers" ],
-        "operationId" : "bookCoverThumbnail",
-        "parameters" : [ {
-          "name" : "coverId",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
+        "tags" : [ "Book series" ],
+        "operationId" : "allSeries",
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -876,8 +1142,58 @@
               }
             }
           },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SeriesView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books/covers/{coverId}/thumbnail" : {
+      "get" : {
+        "tags" : [ "Book covers" ],
+        "operationId" : "bookCoverThumbnail",
+        "parameters" : [ {
+          "name" : "coverId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
           "404" : {
             "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -914,6 +1230,16 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
             "content" : {
@@ -926,16 +1252,6 @@
           },
           "422" : {
             "description" : "Unprocessable Content",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1028,6 +1344,9 @@
           },
           "edition" : {
             "$ref" : "#/components/schemas/BookEditionRequest"
+          },
+          "series" : {
+            "$ref" : "#/components/schemas/BookSeriesRequest"
           }
         }
       },
@@ -1061,6 +1380,14 @@
           },
           "filmCover" : {
             "type" : "boolean"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "volumeCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -1074,6 +1401,23 @@
           "finishedOn" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "BookSeriesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "slot" : {
+            "type" : "string",
+            "enum" : [ "PART", "EXTRA_BEFORE_FIRST", "EXTRA_AFTER_PART", "EXTRA_AT_END", "UNNUMBERED" ]
+          },
+          "part" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -1193,6 +1537,9 @@
           },
           "edition" : {
             "$ref" : "#/components/schemas/EditionView"
+          },
+          "series" : {
+            "$ref" : "#/components/schemas/SeriesPlacementView"
           }
         }
       },
@@ -1226,6 +1573,14 @@
           },
           "filmCover" : {
             "type" : "boolean"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "volumeCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -1255,6 +1610,26 @@
           }
         }
       },
+      "SeriesPlacementView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slot" : {
+            "type" : "string",
+            "enum" : [ "PART", "EXTRA_BEFORE_FIRST", "EXTRA_AFTER_PART", "EXTRA_AT_END", "UNNUMBERED" ]
+          },
+          "part" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "TrashView" : {
         "type" : "object",
         "properties" : {
@@ -1265,6 +1640,57 @@
           "purgeDueAt" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "PutSeriesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "mainGenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "SeriesView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "mainGenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "books" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SeriesOrderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string",
+                "format" : "uuid"
+              }
+            }
           }
         }
       },
@@ -1304,13 +1730,27 @@
           }
         }
       },
+      "PatchSeriesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "mainGenres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "BookShelfPage" : {
         "type" : "object",
         "properties" : {
-          "books" : {
+          "entries" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/BookSummary"
+              "$ref" : "#/components/schemas/ShelfEntry"
             }
           },
           "page" : {
@@ -1359,6 +1799,43 @@
           },
           "times" : {
             "$ref" : "#/components/schemas/RecordTimes"
+          }
+        }
+      },
+      "SeriesStack" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "books" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "finishedBooks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "firstBooks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookSummary"
+            }
+          }
+        }
+      },
+      "ShelfEntry" : {
+        "type" : "object",
+        "properties" : {
+          "book" : {
+            "$ref" : "#/components/schemas/BookSummary"
+          },
+          "series" : {
+            "$ref" : "#/components/schemas/SeriesStack"
           }
         }
       },

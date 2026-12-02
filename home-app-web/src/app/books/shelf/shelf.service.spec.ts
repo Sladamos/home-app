@@ -9,7 +9,13 @@ function booksNamed(...titles: string[]): BookSummary[] {
 }
 
 function page(books: BookSummary[], pageNumber: number, totalPages: number): BookShelfPage {
-  return { books, page: pageNumber, size: 12, totalBooks: 14, totalPages };
+  return {
+    entries: books.map((book) => ({ book })),
+    page: pageNumber,
+    size: 12,
+    totalBooks: 14,
+    totalPages,
+  };
 }
 
 describe('ShelfService', () => {
@@ -27,6 +33,7 @@ describe('ShelfService', () => {
   afterEach(() => http.verify());
 
   function answerShelves(): void {
+    http.expectOne('/api/books/series').flush([]);
     http.expectOne('/api/books/shelves').flush({
       shelves: [
         { shelf: 'ALL', books: 14 },
@@ -51,6 +58,16 @@ describe('ShelfService', () => {
     expect(shelfService.countOf('FAVORITE')).toBe(0);
     expect(shelfService.trashedBooks()).toBe(3);
     expect(shelfService.currentlyReading().map((book) => book.title)).toEqual(['Solaris']);
+  });
+
+  it('knows which series its books were loaded for and asks for the whole series', () => {
+    shelfService.changeFilters({ series: 's1' });
+
+    expect(shelfService.loadedSeries()).toBeNull();
+    const request = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(request.request.params.get('size')).toBe('100');
+    request.flush(page(booksNamed('A'), 0, 1));
+    expect(shelfService.loadedSeries()).toBe('s1');
   });
 
   it('asks only for the chosen filters and clears them again', () => {

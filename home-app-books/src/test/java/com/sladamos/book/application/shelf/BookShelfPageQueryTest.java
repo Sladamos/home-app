@@ -14,8 +14,8 @@ class BookShelfPageQueryTest {
 
     @Test
     void shouldStripSearchTextAndTreatMissingTextAsEmpty() {
-        BookShelfFilter withText = new BookShelfFilter(BookShelf.ALL, "  prus ", null, null, null);
-        BookShelfFilter withoutText = new BookShelfFilter(BookShelf.ALL, null, null, null, null);
+        BookShelfFilter withText = new BookShelfFilter(BookShelf.ALL, "  prus ", null, null, null, null);
+        BookShelfFilter withoutText = new BookShelfFilter(BookShelf.ALL, null, null, null, null, null);
 
         assertThat(withText.text()).isEqualTo("prus");
         assertThat(withoutText.text()).isEmpty();

@@ -1,11 +1,20 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { Observable, concat, of } from 'rxjs';
-import { last } from 'rxjs/operators';
+import { last, switchMap } from 'rxjs/operators';
 import { ToastService } from '../../core/toast/toast.service';
 import { BookApiService } from '../data/book-api.service';
 import { STARTING_COVER_COLORS } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
+import { BookSeriesService } from '../series/book-series.service';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
 import { BookDraft, emptyDraft, newBookErrors, putRequestOf } from './book-draft';
@@ -46,10 +55,15 @@ export class NewBookDialog {
   private readonly bookApiService = inject(BookApiService);
   private readonly shelfService = inject(ShelfService);
   private readonly toastService = inject(ToastService);
+  private readonly bookSeriesService = inject(BookSeriesService);
   private readonly bookId = crypto.randomUUID();
 
-  protected readonly draft = signal<BookDraft>(
-    emptyDraft(STARTING_COVER_COLORS[Math.floor(Math.random() * STARTING_COVER_COLORS.length)]),
+  readonly prefill = input<BookDraft | null>(null);
+
+  protected readonly draft = linkedSignal<BookDraft>(
+    () =>
+      this.prefill() ??
+      emptyDraft(STARTING_COVER_COLORS[Math.floor(Math.random() * STARTING_COVER_COLORS.length)]),
   );
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);
@@ -64,9 +78,14 @@ export class NewBookDialog {
     this.saving.set(true);
     const bookId = this.bookId;
     const draft = this.draft();
-    const created = this.bookApiService.putBook(bookId, putRequestOf(draft));
-    concat(created, this.coverOf(bookId, draft))
-      .pipe(last())
+    this.bookSeriesService
+      .withSeriesId(draft)
+      .pipe(
+        switchMap((withSeries) => {
+          const created = this.bookApiService.putBook(bookId, putRequestOf(withSeries));
+          return concat(created, this.coverOf(bookId, withSeries)).pipe(last());
+        }),
+      )
       .subscribe({
         next: () => this.added(draft.title.trim()),
         error: (error: unknown) => {

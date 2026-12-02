@@ -116,7 +116,8 @@ class JpaBookQueriesTest {
                 Binding.HARDCOVER,
                 new Language("pl"),
                 new PageCount(400),
-                true));
+                true,
+                null));
         omens.lendTo(new Person("Jan"), november25);
         Book trashed = stored("Kolor magii");
         trashed.moveToTrash(NOVEMBER_30.instant());
@@ -143,7 +144,10 @@ class JpaBookQueriesTest {
                                         Binding.HARDCOVER,
                                         "pl",
                                         400,
-                                        true)),
+                                        true,
+                                        null,
+                                        null),
+                                null),
                         new CopyView(CopyStatus.LENT_TO, "Jan", november25.value()),
                         new ReadingView(ReadingStatus.NOT_READ, null),
                         omens.cover().orElseThrow().value(),

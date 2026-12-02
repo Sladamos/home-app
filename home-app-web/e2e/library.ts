@@ -3,8 +3,17 @@ import { randomUUID } from 'node:crypto';
 
 const BOOKS_API = 'http://localhost:8090/api/books';
 
+export interface SeedPlacement {
+  readonly id: string;
+  readonly slot: 'PART' | 'EXTRA_BEFORE_FIRST' | 'EXTRA_AFTER_PART' | 'EXTRA_AT_END' | 'UNNUMBERED';
+  readonly part?: number;
+}
+
 export interface SeedBook {
   readonly title: string;
+  readonly genres?: string[];
+  readonly series?: SeedPlacement;
+  readonly volume?: readonly [number, number];
   readonly authors?: string[];
   readonly copy?: 'ON_SHELF' | 'WISHLIST';
   readonly rating?: number;
@@ -22,14 +31,29 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
       title: book.title,
       authors: book.authors ?? ['Stanisław Lem'],
       details: {
-        genres: ['Powieść'],
+        genres: book.genres ?? ['Powieść'],
+        series: book.series,
         rating: book.rating,
         coverColor: book.coverColor ?? '#1f9894',
+        edition: book.volume
+          ? { volumeNumber: book.volume[0], volumeCount: book.volume[1] }
+          : undefined,
       },
       copy: { status: book.copy ?? 'ON_SHELF' },
       reading: { status: 'NOT_READ' },
     },
   });
+  expect(response.status()).toBe(201);
+  return id;
+}
+
+export async function seedSeries(
+  request: APIRequestContext,
+  name: string,
+  mainGenres: string[],
+): Promise<string> {
+  const id = randomUUID();
+  const response = await request.put(`${BOOKS_API}/series/${id}`, { data: { name, mainGenres } });
   expect(response.status()).toBe(201);
   return id;
 }

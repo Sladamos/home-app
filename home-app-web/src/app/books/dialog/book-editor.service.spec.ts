@@ -43,6 +43,7 @@ describe('BookEditorService', () => {
 
   function ignoreShelfRefresh(): void {
     http.match('/api/books/shelves');
+    http.match('/api/books/series');
     http.match((request) => request.url === '/api/books');
   }
 

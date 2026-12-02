@@ -20,8 +20,14 @@ import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
+import com.sladamos.book.domain.series.Series;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesName;
+import com.sladamos.book.domain.series.SeriesPlacement;
+import com.sladamos.book.domain.series.SeriesPosition;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +52,8 @@ public class BackedUpBookDocumentMapper {
                 book.authors().names().stream().map(AuthorName::value).sorted().toList();
         List<String> genres =
                 details.genres().stream().map(Genre::value).sorted().toList();
+        Optional<SeriesPlacement> series = Optional.ofNullable(details.series());
+        Optional<Volume> volume = Optional.ofNullable(edition.volume());
         return new BackedUpBookDocument(
                 book.id().value(),
                 book.title().value(),
@@ -66,6 +74,11 @@ public class BackedUpBookDocumentMapper {
                 Optional.ofNullable(details.rating()).map(Rating::value).orElse(null),
                 details.favorite(),
                 details.coverColor().value(),
+                series.map(placement -> placement.series().value()).orElse(null),
+                series.map(placement -> placement.position().slot()).orElse(null),
+                series.map(placement -> placement.position().part()).orElse(null),
+                volume.map(Volume::number).orElse(null),
+                volume.map(Volume::count).orElse(null),
                 book.copy().status(),
                 book.copy().person().map(Person::name).orElse(null),
                 book.copy().since().map(CopyDate::value).orElse(null),
@@ -73,6 +86,20 @@ public class BackedUpBookDocumentMapper {
                 book.reading().finishedOn().map(ReadDate::value).orElse(null),
                 book.trashedAt(),
                 coverFile);
+    }
+
+    public BackedUpSeriesDocument toDocument(Series series) {
+        List<String> genres =
+                series.mainGenres().stream().map(Genre::value).sorted().toList();
+        return new BackedUpSeriesDocument(series.id().value(), series.name().value(), genres);
+    }
+
+    public Series toSeries(BackedUpSeriesDocument document) {
+        SeriesId id = new SeriesId(document.id());
+        SeriesName name = new SeriesName(document.name());
+        List<String> genreNames = Optional.ofNullable(document.mainGenres()).orElse(List.of());
+        Set<Genre> genres = genreNames.stream().map(Genre::new).collect(Collectors.toSet());
+        return new Series(id, name, genres);
     }
 
     public BookSnapshot toSnapshot(BackedUpBookDocument document) {
@@ -99,7 +126,17 @@ public class BackedUpBookDocumentMapper {
         Rating rating = Optional.ofNullable(document.rating()).map(Rating::new).orElse(null);
         CoverColor coverColor = coverColorOf(document);
         Edition edition = editionOf(document);
-        return new BookDetails(genres, description, rating, document.favorite(), coverColor, edition);
+        SeriesPlacement series = seriesPlacementOf(document);
+        return new BookDetails(genres, description, rating, document.favorite(), coverColor, edition, series);
+    }
+
+    private SeriesPlacement seriesPlacementOf(BackedUpBookDocument document) {
+        if (document.seriesId() == null) {
+            return null;
+        }
+        SeriesId series = new SeriesId(document.seriesId());
+        SeriesPosition position = new SeriesPosition(document.seriesSlot(), document.seriesPart());
+        return new SeriesPlacement(series, position);
     }
 
     private CoverColor coverColorOf(BackedUpBookDocument document) {
@@ -116,7 +153,9 @@ public class BackedUpBookDocumentMapper {
         PageCount pageCount =
                 Optional.ofNullable(document.pageCount()).map(PageCount::new).orElse(null);
         boolean filmCover = Boolean.TRUE.equals(document.filmCover());
-        return new Edition(isbn, publisher, publication, document.binding(), language, pageCount, filmCover);
+        Volume volume =
+                document.volumeNumber() == null ? null : new Volume(document.volumeNumber(), document.volumeCount());
+        return new Edition(isbn, publisher, publication, document.binding(), language, pageCount, filmCover, volume);
     }
 
     private PublicationDate publicationOf(BackedUpBookDocument document) {

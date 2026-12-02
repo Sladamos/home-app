@@ -22,6 +22,10 @@ public record BookSnapshot(
         return new BookSnapshot(newId, newTitle, authors, details, null, copy, reading, null);
     }
 
+    public BookSnapshot withDetails(BookDetails newDetails) {
+        return new BookSnapshot(id, title, authors, newDetails, cover, copy, reading, trashedAt);
+    }
+
     public BookSnapshot withCover(CoverId newCover) {
         return new BookSnapshot(id, title, authors, details, newCover, copy, reading, trashedAt);
     }

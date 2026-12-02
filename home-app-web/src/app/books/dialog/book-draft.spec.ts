@@ -1,6 +1,8 @@
 import { BookView } from '../data/book-models';
 import {
   BookDraft,
+  NO_SERIES,
+  canAddNextVolume,
   changedParts,
   copyProblem,
   draftErrors,
@@ -8,6 +10,8 @@ import {
   emptyDraft,
   isbnValid,
   newBookErrors,
+  nextPartDraft,
+  nextVolumeDraft,
   patchRequestOf,
   putRequestOf,
   splitList,
@@ -58,6 +62,7 @@ describe('book draft', () => {
       authorship: 'NAMED',
       authors: 'Bolesław Prus',
       genres: 'Powieść, Klasyka',
+      series: NO_SERIES,
       publisher: 'Znak',
       isbn: '9788373271890',
       pages: '680',
@@ -66,6 +71,8 @@ describe('book draft', () => {
       binding: 'HARDCOVER',
       language: 'pl',
       filmCover: false,
+      volumeNumber: '',
+      volumeCount: '',
       description: 'Warszawa',
       color: '#b3262d',
       photo: { kind: 'saved', coverId: 'c1', url: '/covers/c1' },
@@ -286,5 +293,88 @@ describe('book draft', () => {
       newBookErrors({ ...draft, copy: { status: 'LENT_TO', person: 'Ola', since: '' } }),
     ).toEqual({ copySince: 'books.copy.problem.date' });
     expect(newBookErrors(draft)).toEqual({});
+  });
+
+  describe('in a series', () => {
+    const bloodOfElves: BookView = {
+      ...lalka,
+      details: {
+        ...lalka.details,
+        series: {
+          id: 's1',
+          name: 'Wiedźmin',
+          slot: 'PART',
+          part: 3,
+        },
+        edition: { ...lalka.details?.edition, volumeNumber: 1, volumeCount: 2 },
+      },
+    };
+
+    it('reads the place in the series', () => {
+      expect(draftOf(bloodOfElves, coverUrl).series).toEqual({
+        id: 's1',
+        name: 'Wiedźmin',
+        slot: 'PART',
+        part: '3',
+      });
+      expect(draftOf(bloodOfElves, coverUrl).volumeNumber).toBe('1');
+      expect(draftOf(bloodOfElves, coverUrl).volumeCount).toBe('2');
+    });
+
+    it('sends the place in the series with the details', () => {
+      const saved = draftOf(bloodOfElves, coverUrl);
+      const unnumbered = { ...saved.series, slot: 'UNNUMBERED' as const };
+
+      const request = patchRequestOf(
+        { ...saved, series: unnumbered, volumeNumber: '', volumeCount: '' },
+        saved,
+      );
+
+      expect(request.details?.series).toEqual({ id: 's1', slot: 'UNNUMBERED' });
+      expect(request.details?.edition?.volumeNumber).toBeUndefined();
+      expect(putRequestOf(saved).details?.series).toEqual({ id: 's1', slot: 'PART', part: 3 });
+      expect(putRequestOf(saved).details?.edition).toEqual(
+        expect.objectContaining({ volumeNumber: 1, volumeCount: 2 }),
+      );
+      expect(putRequestOf({ ...saved, series: NO_SERIES }).details?.series).toBeUndefined();
+    });
+
+    it('wants a part number and a volume within its count', () => {
+      const saved = draftOf(bloodOfElves, coverUrl);
+
+      expect(draftErrors(saved)).toEqual({});
+      expect(draftErrors({ ...saved, series: { ...saved.series, part: '0' } })).toEqual({
+        seriesPart: 'book.validation.seriesPosition',
+      });
+      expect(draftErrors({ ...saved, volumeNumber: '3' })).toEqual({
+        volume: 'book.validation.volume',
+      });
+      expect(draftErrors({ ...saved, series: NO_SERIES, volumeCount: '' })).toEqual({
+        volume: 'book.validation.volume',
+      });
+      expect(
+        draftErrors({ ...saved, series: { ...saved.series, slot: 'EXTRA_AT_END', part: '' } }),
+      ).toEqual({});
+      expect(draftErrors({ ...saved, series: { ...NO_SERIES, part: 'x' } })).toEqual({});
+    });
+
+    it('starts the next part and the next volume from the saved book', () => {
+      const saved = draftOf(bloodOfElves, coverUrl);
+
+      const nextPart = nextPartDraft(saved, '#1c4d2e');
+      const nextVolume = nextVolumeDraft(saved, '#1c4d2e');
+
+      expect(nextPart.title).toBe('');
+      expect(nextPart.authors).toBe('Bolesław Prus');
+      expect(nextPart.genres).toBe('Powieść, Klasyka');
+      expect(nextPart.color).toBe('#1c4d2e');
+      expect(nextPart.series).toEqual({ ...NO_SERIES, id: 's1', name: 'Wiedźmin', part: '4' });
+      expect(nextPart.volumeNumber).toBe('');
+      expect(nextVolume.series).toEqual(saved.series);
+      expect(nextVolume.title).toBe(saved.title);
+      expect(nextVolume.volumeNumber).toBe('2');
+      expect(canAddNextVolume(saved)).toBe(true);
+      expect(canAddNextVolume(nextVolume)).toBe(false);
+    });
   });
 });

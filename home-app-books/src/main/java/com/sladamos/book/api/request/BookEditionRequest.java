@@ -11,4 +11,6 @@ public record BookEditionRequest(
         Binding binding,
         String language,
         Integer pageCount,
-        Boolean filmCover) {}
+        Boolean filmCover,
+        Integer volumeNumber,
+        Integer volumeCount) {}

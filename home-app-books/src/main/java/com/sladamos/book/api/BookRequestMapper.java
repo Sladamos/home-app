@@ -4,6 +4,7 @@ import com.sladamos.book.api.request.BookCopyRequest;
 import com.sladamos.book.api.request.BookDetailsRequest;
 import com.sladamos.book.api.request.BookEditionRequest;
 import com.sladamos.book.api.request.BookReadingRequest;
+import com.sladamos.book.api.request.BookSeriesRequest;
 import com.sladamos.book.api.request.BookShelfPageRequest;
 import com.sladamos.book.api.request.PatchBookRequest;
 import com.sladamos.book.api.request.PutBookRequest;
@@ -33,10 +34,14 @@ import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingState;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesPlacement;
+import com.sladamos.book.domain.series.SeriesPosition;
 import java.time.Clock;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -52,10 +57,10 @@ import org.springframework.stereotype.Component;
 public class BookRequestMapper {
 
     private static final BookDetailsRequest NO_DETAILS =
-            new BookDetailsRequest(List.of(), null, null, Boolean.FALSE, null, null);
+            new BookDetailsRequest(List.of(), null, null, Boolean.FALSE, null, null, null);
 
     private static final BookEditionRequest NO_EDITION =
-            new BookEditionRequest(null, null, null, null, null, null, null, Boolean.FALSE);
+            new BookEditionRequest(null, null, null, null, null, null, null, Boolean.FALSE, null, null);
 
     private static final int FIRST_PAGE = 0;
 
@@ -92,8 +97,10 @@ public class BookRequestMapper {
         int page = Objects.requireNonNullElse(request.page(), FIRST_PAGE);
         int size = Objects.requireNonNullElse(request.size(), DEFAULT_PAGE_SIZE);
         Language language = textOrNull(request.language(), Language::new);
+        SeriesId series =
+                Optional.ofNullable(request.series()).map(SeriesId::new).orElse(null);
         BookShelfFilter filter =
-                new BookShelfFilter(shelf, request.search(), request.color(), request.binding(), language);
+                new BookShelfFilter(shelf, request.search(), request.color(), request.binding(), language, series);
         return new BookShelfPageQuery(filter, sort, page, size);
     }
 
@@ -115,7 +122,27 @@ public class BookRequestMapper {
         CoverColor coverColor =
                 Optional.ofNullable(given.coverColor()).map(CoverColor::new).orElse(CoverColor.DEFAULT);
         Edition edition = editionOf(given.edition());
-        return new BookDetails(genres, description, rating, favorite, coverColor, edition);
+        SeriesPlacement series = given.series() == null ? null : seriesPlacementOf(given.series());
+        return new BookDetails(genres, description, rating, favorite, coverColor, edition, series);
+    }
+
+    private SeriesPlacement seriesPlacementOf(BookSeriesRequest request) {
+        if (request.id() == null) {
+            throw new InvalidValueException("book.validation.series");
+        }
+        SeriesId series = new SeriesId(request.id());
+        SeriesPosition position = new SeriesPosition(request.slot(), request.part());
+        return new SeriesPlacement(series, position);
+    }
+
+    private Volume volumeOf(BookEditionRequest request) {
+        if (request.volumeNumber() == null && request.volumeCount() == null) {
+            return null;
+        }
+        if (request.volumeNumber() == null || request.volumeCount() == null) {
+            throw new InvalidValueException("book.validation.volume");
+        }
+        return new Volume(request.volumeNumber(), request.volumeCount());
     }
 
     private Edition editionOf(BookEditionRequest request) {
@@ -126,7 +153,8 @@ public class BookRequestMapper {
         Language language = textOrNull(given.language(), Language::new);
         PageCount pageCount = numberOrNull(given.pageCount(), PageCount::new);
         boolean filmCover = Boolean.TRUE.equals(given.filmCover());
-        return new Edition(isbn, publisher, publication, given.binding(), language, pageCount, filmCover);
+        Volume volume = volumeOf(given);
+        return new Edition(isbn, publisher, publication, given.binding(), language, pageCount, filmCover, volume);
     }
 
     private PublicationDate publicationOf(BookEditionRequest request) {

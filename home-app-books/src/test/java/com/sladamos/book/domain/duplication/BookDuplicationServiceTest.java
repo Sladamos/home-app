@@ -117,7 +117,8 @@ class BookDuplicationServiceTest {
                 Binding.PAPERBACK,
                 new Language("pl"),
                 new PageCount(600),
-                true));
+                true,
+                null));
         source.recolorCover(new CoverColor("#c0ffee"));
         source.rate(new Rating(5));
         source.markFavorite();

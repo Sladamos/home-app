@@ -9,19 +9,31 @@ import {
   BookShelvesView,
   BookSummary,
   NO_SHELF_FILTERS,
+  ShelfEntry,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
+import { BookSeriesService } from '../series/book-series.service';
 
 @Injectable({ providedIn: 'root' })
 export class ShelfService {
   private readonly bookApiService = inject(BookApiService);
+  private readonly bookSeriesService = inject(BookSeriesService);
   private pageRequest: Subscription | null = null;
 
   readonly shelf = signal<BookShelf>('ALL');
   readonly search = signal('');
   readonly sort = signal<BookShelfSort>('TITLE');
   readonly filters = signal<BookShelfFilters>(NO_SHELF_FILTERS);
-  readonly books = signal<BookSummary[]>([]);
+  readonly entries = signal<ShelfEntry[]>([]);
+  readonly loadedSeries = signal<string | null>(null);
+  readonly books = computed<BookSummary[]>(() =>
+    this.entries().flatMap((entry) =>
+      entry.book ? [entry.book] : (entry.series?.firstBooks ?? []),
+    ),
+  );
+  readonly shownBooks = computed(() =>
+    this.entries().reduce((shown, entry) => shown + (entry.series?.books ?? 1), 0),
+  );
   readonly totalBooks = signal(0);
   readonly loading = signal(true);
   readonly loadingMore = signal(false);
@@ -33,8 +45,8 @@ export class ShelfService {
 
   readonly hasMore = computed(() => this.loadedPage() + 1 < this.totalPages());
   readonly filtered = computed(() => {
-    const { color, binding, language } = this.filters();
-    return !!(color || binding || language);
+    const { color, binding, language, series } = this.filters();
+    return !!(color || binding || language || series);
   });
   readonly allBooks = computed(() => this.countOf('ALL'));
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
@@ -60,6 +72,10 @@ export class ShelfService {
     this.reloadBooks();
   }
 
+  showInOrder(books: readonly BookSummary[]): void {
+    this.entries.set(books.map((book) => ({ book })));
+  }
+
   changeFilters(change: Partial<BookShelfFilters>): void {
     this.filters.update((filters) => ({ ...filters, ...change }));
     this.reloadBooks();
@@ -78,6 +94,7 @@ export class ShelfService {
   }
 
   refresh(): void {
+    this.bookSeriesService.load();
     this.reloadOverview();
     this.reloadBooks();
   }
@@ -113,15 +130,16 @@ export class ShelfService {
       page,
     };
     this.pageRequest = this.bookApiService.shelfPage(query).subscribe({
-      next: (shelfPage) => this.accept(shelfPage),
+      next: (shelfPage) => this.accept(shelfPage, query.filters.series),
       error: (error: unknown) => this.fail(error),
     });
   }
 
-  private accept(shelfPage: BookShelfPage): void {
+  private accept(shelfPage: BookShelfPage, series: string | null): void {
     const page = shelfPage.page ?? 0;
-    const books = shelfPage.books ?? [];
-    this.books.update((loaded) => (page === 0 ? books : [...loaded, ...books]));
+    this.loadedSeries.set(series);
+    const entries = shelfPage.entries ?? [];
+    this.entries.update((loaded) => (page === 0 ? entries : [...loaded, ...entries]));
     this.loadedPage.set(page);
     this.totalPages.set(shelfPage.totalPages ?? 0);
     this.totalBooks.set(shelfPage.totalBooks ?? 0);

@@ -39,6 +39,13 @@ import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingFinished;
 import com.sladamos.book.domain.reading.ReadingStatus;
+import com.sladamos.book.domain.series.InMemorySeriesRepository;
+import com.sladamos.book.domain.series.Series;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesName;
+import com.sladamos.book.domain.series.SeriesPlacement;
+import com.sladamos.book.domain.series.SeriesPosition;
+import com.sladamos.book.domain.series.SeriesSlot;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -55,8 +62,9 @@ class BookCatalogServiceTest {
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
+    private final InMemorySeriesRepository seriesRepository = new InMemorySeriesRepository();
     private final BookCatalogService bookCatalogService = new BookCatalogService(
-            bookRepository, coverStorage, new BookDuplicationService(bookRepository, coverStorage));
+            bookRepository, coverStorage, new BookDuplicationService(bookRepository, coverStorage), seriesRepository);
     private final Authors herbert = new Authors(Set.of(new AuthorName("Frank Herbert")));
     private final CoverColor darkGreen = PaletteColor.DARK_GREEN.color();
     private final Edition edition = new Edition(
@@ -66,16 +74,18 @@ class BookCatalogServiceTest {
             Binding.PAPERBACK,
             new Language("pl"),
             new PageCount(600),
-            false);
+            false,
+            null);
     private final BookDetails details = new BookDetails(
             Set.of(new Genre("Science Fiction")),
             new Description("Pustynna planeta"),
             new Rating(5),
             true,
             darkGreen,
-            edition);
+            edition,
+            null);
     private final BookDetails noDetails =
-            new BookDetails(Set.of(), null, null, false, CoverColor.DEFAULT, Edition.UNKNOWN);
+            new BookDetails(Set.of(), null, null, false, CoverColor.DEFAULT, Edition.UNKNOWN, null);
 
     private BookId addDune() {
         BookId id = bookRepository.nextId();
@@ -249,5 +259,24 @@ class BookCatalogServiceTest {
         assertThat(stored(firstCopy).title()).isEqualTo(new Title("Diuna (1)"));
         assertThat(stored(secondCopy).title()).isEqualTo(new Title("Diuna (2)"));
         assertThat(coverStorage.size()).isEqualTo(3);
+    }
+
+    @Test
+    void shouldPlaceBookOnlyInExistingSeries() {
+        Series dune = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("Kroniki Diuny"), Set.of());
+        seriesRepository.save(dune);
+        SeriesPlacement firstPart = new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 1));
+        SeriesPlacement unknown =
+                new SeriesPlacement(new SeriesId(UUID.randomUUID()), new SeriesPosition(SeriesSlot.UNNUMBERED));
+        BookId id = addDune();
+
+        bookCatalogService.patch(new PatchBookCommand(id, null, null, noDetails.withSeries(firstPart), null, null));
+
+        assertThat(stored(id).series()).contains(firstPart);
+        assertThatThrownBy(() -> bookCatalogService.patch(
+                        new PatchBookCommand(id, null, null, noDetails.withSeries(unknown), null, null)))
+                .isInstanceOf(BookRuleViolationException.class)
+                .hasMessage("book.series.unknown");
+        assertThat(stored(id).series()).contains(firstPart);
     }
 }

@@ -9,11 +9,19 @@ import {
   BookView,
   PatchBookRequest,
   PutBookRequest,
+  SeriesView,
   TrashedBook,
 } from './book-models';
 
 const BOOKS = '/api/books';
+const SERIES = `${BOOKS}/series`;
 export const SHELF_PAGE_SIZE = 12;
+const WHOLE_SERIES_SIZE = 100;
+
+export interface SeriesChange {
+  readonly name?: string;
+  readonly mainGenres?: string[];
+}
 
 export interface BookBackupFile {
   readonly name: string;
@@ -25,13 +33,13 @@ export class BookApiService {
   private readonly http = inject(HttpClient);
 
   shelfPage(query: BookShelfQuery): Observable<BookShelfPage> {
-    const { color, binding, language } = query.filters;
+    const { color, binding, language, series } = query.filters;
     let params = new HttpParams()
       .set('shelf', query.shelf)
       .set('search', query.search)
       .set('sort', query.sort)
       .set('page', query.page)
-      .set('size', SHELF_PAGE_SIZE);
+      .set('size', query.filters.series ? WHOLE_SERIES_SIZE : SHELF_PAGE_SIZE);
     if (color) {
       params = params.set('color', color);
     }
@@ -41,7 +49,26 @@ export class BookApiService {
     if (language) {
       params = params.set('language', language);
     }
+    if (series) {
+      params = params.set('series', series);
+    }
     return this.http.get<BookShelfPage>(BOOKS, { params });
+  }
+
+  allSeries(): Observable<SeriesView[]> {
+    return this.http.get<SeriesView[]>(SERIES);
+  }
+
+  putSeries(id: string, name: string, mainGenres: string[]): Observable<SeriesView> {
+    return this.http.put<SeriesView>(`${SERIES}/${id}`, { name, mainGenres });
+  }
+
+  patchSeries(id: string, change: SeriesChange): Observable<SeriesView> {
+    return this.http.patch<SeriesView>(`${SERIES}/${id}`, change);
+  }
+
+  reorderSeries(id: string, parts: string[][]): Observable<void> {
+    return this.http.put<void>(`${SERIES}/${id}/order`, { parts });
   }
 
   shelves(): Observable<BookShelvesView> {

@@ -10,9 +10,11 @@ import {
   paletteColorOf,
 } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
-import { hasPerson, reachableCopy } from '../shared/book-labels';
+import { hasPerson, reachableCopy, seriesText } from '../shared/book-labels';
+import { ShelfService } from '../shelf/shelf.service';
+import { BookDialogService } from './book-dialog.service';
 import { ClockService } from '../../core/clock.service';
-import { splitList } from './book-draft';
+import { canAddNextVolume, splitList } from './book-draft';
 import { BookEditorService } from './book-editor.service';
 import { DateField } from './date-field';
 
@@ -34,6 +36,8 @@ export class BookDetails {
   protected readonly editor = inject(BookEditorService);
   protected readonly localFormatService = inject(LocalFormatService);
   private readonly clockService = inject(ClockService);
+  private readonly shelfService = inject(ShelfService);
+  private readonly bookDialogService = inject(BookDialogService);
 
   protected readonly ratings = RATINGS;
   protected readonly readingStatuses = READING_STATUSES;
@@ -42,6 +46,33 @@ export class BookDetails {
   protected readonly draft = this.editor.draft;
   protected readonly authors = computed(() => splitList(this.draft().authors));
   protected readonly genres = computed(() => splitList(this.draft().genres));
+  protected readonly canAddNextVolume = computed(() => canAddNextVolume(this.editor.saved()));
+  protected readonly seriesText = seriesText;
+  protected readonly savedSeries = computed(() => {
+    const saved = this.editor.saved();
+    const series = saved.series;
+    const volumeNumber = saved.volumeNumber ? Number(saved.volumeNumber) : undefined;
+    const volumeCount = saved.volumeCount ? Number(saved.volumeCount) : undefined;
+    return {
+      seriesId: series.id,
+      details: {
+        series: series.id
+          ? {
+              id: series.id,
+              name: series.name,
+              slot: series.slot,
+              part: series.part ? Number(series.part) : undefined,
+            }
+          : undefined,
+        edition: { volumeNumber, volumeCount },
+      },
+    };
+  });
+
+  protected showSeries(seriesId: string): void {
+    this.shelfService.changeFilters({ series: seriesId });
+    this.bookDialogService.close();
+  }
   protected readonly longDescription = computed(
     () => this.draft().description.length > LONG_DESCRIPTION,
   );
