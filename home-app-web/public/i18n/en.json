@@ -60,11 +60,16 @@
     "backup": {
       "download": "Download backup",
       "restore": "Load backup",
+      "formats": {
+        "ZIP": "With photos (.zip)",
+        "XLSX": "Excel sheet (.xlsx)",
+        "CSV": "CSV sheet (.csv)"
+      },
       "downloaded": "The backup is in your downloads.",
       "restored": "Books loaded from the backup: {{count}}.",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Books from the file replace their current versions. Other books stay as they are.",
+        "text": "Books from the backup or sheet (Excel, CSV) replace their current versions and new ones are added. Other books stay as they are.",
         "ok": "Load backup"
       }
     },
@@ -597,7 +602,7 @@
       "unnamedWithNames": "Unknown author and collective work take no names."
     },
     "backup": {
-      "format": "This file is not a library backup."
+      "format": "This file cannot be loaded. Choose a .zip backup or an .xlsx or .csv sheet with a \"Title\" column."
     },
     "copy": {
       "acquire": {

@@ -3,9 +3,12 @@ package com.sladamos.book.infrastructure.backup;
 import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.BackedUpLibrary;
 import com.sladamos.book.application.backup.BackupFormat;
+import com.sladamos.book.application.backup.LibraryExport;
+import com.sladamos.book.application.backup.LibraryFileFormat;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.series.Series;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -40,17 +43,34 @@ public class ZipBackupFormat implements BackupFormat {
 
     private final BackedUpBookDocumentMapper backedUpBookDocumentMapper;
 
+    private final ZipEntryNames zipEntryNames;
+
     private final Clock clock;
 
     public ZipBackupFormat(
-            ObjectMapper objectMapper, BackedUpBookDocumentMapper backedUpBookDocumentMapper, Clock clock) {
+            ObjectMapper objectMapper,
+            BackedUpBookDocumentMapper backedUpBookDocumentMapper,
+            ZipEntryNames zipEntryNames,
+            Clock clock) {
         this.objectMapper = objectMapper;
         this.backedUpBookDocumentMapper = backedUpBookDocumentMapper;
+        this.zipEntryNames = zipEntryNames;
         this.clock = clock;
     }
 
     @Override
-    public void write(BackedUpLibrary library, OutputStream output) {
+    public LibraryFileFormat format() {
+        return LibraryFileFormat.ZIP;
+    }
+
+    @Override
+    public boolean reads(byte[] file) {
+        return zipEntryNames.containsEntry(file, BOOKS_ENTRY);
+    }
+
+    @Override
+    public void write(LibraryExport export, OutputStream output) {
+        BackedUpLibrary library = export.library();
         List<ArchiveEntry> entries = new ArrayList<>();
         entries.add(booksEntryOf(library));
         library.books().stream()
@@ -69,8 +89,8 @@ public class ZipBackupFormat implements BackupFormat {
     }
 
     @Override
-    public BackedUpLibrary read(InputStream input) {
-        Map<String, byte[]> entries = entriesOf(input);
+    public BackedUpLibrary read(byte[] file) {
+        Map<String, byte[]> entries = entriesOf(new ByteArrayInputStream(file));
         byte[] json = entries.get(BOOKS_ENTRY);
         BackupDocument document = Optional.ofNullable(json)
                 .map(this::parse)
@@ -82,7 +102,7 @@ public class ZipBackupFormat implements BackupFormat {
         List<BackedUpBook> books = document.books().stream()
                 .map(book -> backedUpBookOf(book, entries))
                 .toList();
-        return new BackedUpLibrary(series, books);
+        return new BackedUpLibrary(series, books, true);
     }
 
     private ArchiveEntry booksEntryOf(BackedUpLibrary library) {

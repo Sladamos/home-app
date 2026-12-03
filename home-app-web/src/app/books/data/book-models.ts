@@ -7,6 +7,7 @@ import {
   BookView,
   CopyView,
   DetailsView,
+  DownloadBookBackupData,
   EditionProposal,
   EditionView,
   GenreView,
@@ -20,6 +21,14 @@ import {
   ShelfEntry,
   TrashedBook,
 } from '../../api/books';
+
+type BookBackupQuery = NonNullable<DownloadBookBackupData['query']>;
+
+export type BookBackupFormat = NonNullable<BookBackupQuery['format']>;
+
+export type BookBackupLanguage = NonNullable<BookBackupQuery['language']>;
+
+export const BOOK_BACKUP_FORMATS: readonly BookBackupFormat[] = ['ZIP', 'XLSX', 'CSV'];
 
 export type {
   AuthorsView,

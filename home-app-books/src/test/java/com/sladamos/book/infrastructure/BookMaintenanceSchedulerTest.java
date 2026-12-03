@@ -16,6 +16,7 @@ import com.sladamos.book.domain.series.InMemorySeriesRepository;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
 import com.sladamos.book.infrastructure.backup.BackedUpBookDocumentMapper;
 import com.sladamos.book.infrastructure.backup.ZipBackupFormat;
+import com.sladamos.book.infrastructure.backup.ZipEntryNames;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,6 +24,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -50,10 +52,10 @@ class BookMaintenanceSchedulerTest {
     }
 
     private BookMaintenanceScheduler schedulerBackingUpTo(Path directory) {
-        ZipBackupFormat zipBackupFormat =
-                new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
-        LibraryBackupService libraryBackupService =
-                new LibraryBackupService(bookRepository, new InMemorySeriesRepository(), coverStorage, zipBackupFormat);
+        ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
+                JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), new ZipEntryNames(), clock);
+        LibraryBackupService libraryBackupService = new LibraryBackupService(
+                bookRepository, new InMemorySeriesRepository(), coverStorage, List.of(zipBackupFormat));
         AutomaticBackupService automaticBackupService =
                 new AutomaticBackupService(libraryBackupService, directory, clock);
         BookTrashService bookTrashService = new BookTrashService(bookRepository, coverStorage, clock);

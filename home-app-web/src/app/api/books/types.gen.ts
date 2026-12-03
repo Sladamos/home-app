@@ -745,7 +745,16 @@ export type MergeGenreResponse = MergeGenreResponses[keyof MergeGenreResponses];
 export type DownloadBookBackupData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    /**
+     * File format; ZIP when not given
+     */
+    format?: 'ZIP' | 'XLSX' | 'CSV';
+    /**
+     * Language of spreadsheet headers and words; EN when not given
+     */
+    language?: 'PL' | 'EN';
+  };
   url: '/api/books/backup';
 };
 
@@ -768,7 +777,7 @@ export type DownloadBookBackupError = DownloadBookBackupErrors[keyof DownloadBoo
 
 export type DownloadBookBackupResponses = {
   /**
-   * OK
+   * The whole library: ZIP with covers to restore everything, or a spreadsheet (XLSX, CSV) to read and edit; trashed books are left out of spreadsheets
    */
   200: string;
 };
@@ -793,7 +802,7 @@ export type RestoreBookBackupErrors = {
    */
   404: ProblemDetail;
   /**
-   * Unprocessable Content
+   * The file is not a backup nor a spreadsheet of books
    */
   422: ProblemDetail;
 };
@@ -802,7 +811,7 @@ export type RestoreBookBackupError = RestoreBookBackupErrors[keyof RestoreBookBa
 
 export type RestoreBookBackupResponses = {
   /**
-   * OK
+   * Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book
    */
   200: BookBackupRestoreResponse;
 };

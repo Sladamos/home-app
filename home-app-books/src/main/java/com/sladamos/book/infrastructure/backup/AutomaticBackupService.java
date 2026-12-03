@@ -1,6 +1,9 @@
 package com.sladamos.book.infrastructure.backup;
 
+import com.sladamos.book.application.backup.ExportLibraryCommand;
 import com.sladamos.book.application.backup.LibraryBackupService;
+import com.sladamos.book.application.backup.LibraryFileFormat;
+import com.sladamos.book.application.backup.TableLanguage;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -46,7 +49,7 @@ public class AutomaticBackupService {
         try {
             Files.createDirectories(backupDirectory);
             try (OutputStream output = Files.newOutputStream(backup)) {
-                libraryBackupService.export(output);
+                libraryBackupService.export(new ExportLibraryCommand(LibraryFileFormat.ZIP, TableLanguage.EN), output);
             }
             removeOldBackups();
         } catch (IOException exception) {

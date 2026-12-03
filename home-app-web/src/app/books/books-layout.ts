@@ -1,11 +1,24 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppIcon } from '../shared/app-icon';
 import { BookBackupService } from './backup/book-backup.service';
-import { BookShelf, COPY_SHELVES, READING_SHELVES } from './data/book-models';
+import {
+  BOOK_BACKUP_FORMATS,
+  BookBackupFormat,
+  BookShelf,
+  COPY_SHELVES,
+  READING_SHELVES,
+} from './data/book-models';
 import { BookDialog } from './dialog/book-dialog';
 import { BookDialogService } from './dialog/book-dialog.service';
 import { NewBookDialog } from './dialog/new-book-dialog';
@@ -47,6 +60,9 @@ export class BooksLayout implements OnInit {
   protected readonly bookBackupService = inject(BookBackupService);
   private readonly router = inject(Router);
 
+  protected readonly backupFormats = BOOK_BACKUP_FORMATS;
+  protected readonly choosingBackupFormat = signal(false);
+
   protected readonly copyShelves = COPY_SHELVES;
   protected readonly readingShelves = READING_SHELVES;
   protected readonly allShelves = [...COPY_SHELVES, ...READING_SHELVES];
@@ -85,12 +101,21 @@ export class BooksLayout implements OnInit {
     void this.router.navigateByUrl('/books/genres');
   }
 
+  protected toggleBackupFormats(): void {
+    this.choosingBackupFormat.update((choosing) => !choosing);
+  }
+
+  protected downloadBackup(format: BookBackupFormat): void {
+    this.choosingBackupFormat.set(false);
+    this.bookBackupService.download(format);
+  }
+
   protected restoreBackup(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const archive = input.files?.[0];
+    const file = input.files?.[0];
     input.value = '';
-    if (archive) {
-      this.bookBackupService.restore(archive);
+    if (file) {
+      this.bookBackupService.restore(file);
     }
   }
 }

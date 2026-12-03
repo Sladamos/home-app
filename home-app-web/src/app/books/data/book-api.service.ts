@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
+  BookBackupFormat,
+  BookBackupLanguage,
   BookLookup,
   BookShelfPage,
   BookShelfQuery,
@@ -25,6 +27,11 @@ const WHOLE_SERIES_SIZE = 100;
 export interface SeriesChange {
   readonly name?: string;
   readonly mainGenres?: string[];
+}
+
+export interface BookBackupRequest {
+  format: BookBackupFormat;
+  language: BookBackupLanguage;
 }
 
 export interface BookBackupFile {
@@ -157,19 +164,22 @@ export class BookApiService {
     return `${BOOKS}/covers/${coverId}/full`;
   }
 
-  downloadBackup(): Observable<BookBackupFile> {
-    return this.http.get(`${BOOKS}/backup`, { observe: 'response', responseType: 'blob' }).pipe(
-      map((response) => ({
-        name: this.fileNameOf(response.headers.get('Content-Disposition')),
-        content: response.body ?? new Blob(),
-      })),
-    );
+  downloadBackup(request: BookBackupRequest): Observable<BookBackupFile> {
+    const params = new HttpParams().set('format', request.format).set('language', request.language);
+    return this.http
+      .get(`${BOOKS}/backup`, { params, observe: 'response', responseType: 'blob' })
+      .pipe(
+        map((response) => ({
+          name: this.fileNameOf(response.headers.get('Content-Disposition')),
+          content: response.body ?? new Blob(),
+        })),
+      );
   }
 
-  restoreBackup(archive: Blob): Observable<number> {
+  restoreBackup(file: Blob): Observable<number> {
     return this.http
-      .put<{ restoredBooks?: number }>(`${BOOKS}/backup`, archive, {
-        headers: { 'Content-Type': 'application/zip' },
+      .put<{ restoredBooks?: number }>(`${BOOKS}/backup`, file, {
+        headers: { 'Content-Type': 'application/octet-stream' },
       })
       .pipe(map((response) => response.restoredBooks ?? 0));
   }

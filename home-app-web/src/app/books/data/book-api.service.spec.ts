@@ -42,23 +42,25 @@ describe('BookApiService', () => {
     expect(request.request.body).toBe(image);
   });
 
-  it('names a downloaded backup after the server file name', () => {
+  it('asks for a backup in the chosen format and names it after the server file name', () => {
     let backup: BookBackupFile | undefined;
 
-    bookApiService.downloadBackup().subscribe((file) => (backup = file));
-    http.expectOne('/api/books/backup').flush(new Blob(['zip']), {
-      headers: { 'Content-Disposition': 'attachment; filename="books-20261201.zip"' },
+    bookApiService
+      .downloadBackup({ format: 'XLSX', language: 'PL' })
+      .subscribe((file) => (backup = file));
+    http.expectOne('/api/books/backup?format=XLSX&language=PL').flush(new Blob(['sheet']), {
+      headers: { 'Content-Disposition': 'attachment; filename="books-20261201.xlsx"' },
     });
 
-    expect(backup?.name).toBe('books-20261201.zip');
+    expect(backup?.name).toBe('books-20261201.xlsx');
   });
 
   it('counts the books restored from a backup', () => {
     let restored = -1;
 
-    bookApiService.restoreBackup(new Blob(['zip'])).subscribe((count) => (restored = count));
+    bookApiService.restoreBackup(new Blob(['csv'])).subscribe((count) => (restored = count));
     const request = http.expectOne('/api/books/backup');
-    expect(request.request.headers.get('Content-Type')).toBe('application/zip');
+    expect(request.request.headers.get('Content-Type')).toBe('application/octet-stream');
     request.flush({ restoredBooks: 7 });
 
     expect(restored).toBe(7);

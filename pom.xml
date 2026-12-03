@@ -26,6 +26,7 @@
 		<archunit.version>1.5.1</archunit.version>
 		<aws-sdk.version>2.59.14</aws-sdk.version>
 		<springdoc.version>3.2.1</springdoc.version>
+		<fastexcel.version>0.20.3</fastexcel.version>
 	</properties>
 
 	<dependencyManagement>
@@ -62,6 +63,16 @@
 				<groupId>com.tngtech.archunit</groupId>
 				<artifactId>archunit-junit5</artifactId>
 				<version>${archunit.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.dhatim</groupId>
+				<artifactId>fastexcel</artifactId>
+				<version>${fastexcel.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.dhatim</groupId>
+				<artifactId>fastexcel-reader</artifactId>
+				<version>${fastexcel.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.twelvemonkeys.imageio</groupId>

@@ -60,11 +60,16 @@
     "backup": {
       "download": "Pobierz kopię",
       "restore": "Wczytaj kopię",
+      "formats": {
+        "ZIP": "Ze zdjęciami (.zip)",
+        "XLSX": "Arkusz Excel (.xlsx)",
+        "CSV": "Arkusz CSV (.csv)"
+      },
       "downloaded": "Kopia zapasowa jest w pobranych plikach.",
       "restored": "Wczytano książki z kopii: {{count}}.",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Książki z pliku zastąpią swoje obecne wersje. Pozostałe książki zostaną bez zmian.",
+        "text": "Książki z kopii albo arkusza (Excel, CSV) zastąpią swoje obecne wersje, a nowe zostaną dodane. Pozostałe książki zostaną bez zmian.",
         "ok": "Wczytaj kopię"
       }
     },
@@ -597,7 +602,7 @@
       "unnamedWithNames": "Przy „Autor nieznany” i „Praca zbiorowa” nie podaje się nazwisk."
     },
     "backup": {
-      "format": "Ten plik nie jest kopią zapasową biblioteki."
+      "format": "Tego pliku nie da się wczytać. Wybierz kopię .zip albo arkusz .xlsx lub .csv z kolumną „Tytuł”."
     },
     "copy": {
       "acquire": {
