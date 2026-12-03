@@ -87,37 +87,35 @@
           [photoUrl]="photoUrl()"
         />
         <div class="pick-col">
-          @if (!photoUrl()) {
-            <div
-              class="swatches"
-              role="group"
-              data-testid="cover-colors"
-              [attr.aria-label]="t('books.form.coverColor')"
-            >
-              @for (color of paletteColors; track color) {
-                <button
-                  type="button"
-                  class="swatch"
-                  [class.light]="isLightColor(paletteHex[color])"
-                  [style.--c]="paletteHex[color]"
-                  [attr.aria-pressed]="draft().color === paletteHex[color]"
-                  [attr.data-color]="color"
-                  [attr.aria-label]="t('books.color.' + color)"
-                  [attr.title]="t('books.color.' + color)"
-                  (click)="changeColor(paletteHex[color])"
-                ></button>
-              }
-            </div>
-            <label class="custom-color">
-              <input
-                type="color"
-                data-testid="custom-color"
-                [value]="draft().color"
-                (input)="changeColorFrom($event)"
-              />
-              {{ customColor() ? t('books.form.customColorChosen') : t('books.form.customColor') }}
-            </label>
-          }
+          <div
+            class="swatches"
+            role="group"
+            data-testid="cover-colors"
+            [attr.aria-label]="t('books.form.coverColor')"
+          >
+            @for (color of paletteColors; track color) {
+              <button
+                type="button"
+                class="swatch"
+                [class.light]="isLightColor(paletteHex[color])"
+                [style.--c]="paletteHex[color]"
+                [attr.aria-pressed]="draft().color === paletteHex[color]"
+                [attr.data-color]="color"
+                [attr.aria-label]="t('books.color.' + color)"
+                [attr.title]="t('books.color.' + color)"
+                (click)="changeColor(paletteHex[color])"
+              ></button>
+            }
+          </div>
+          <label class="custom-color">
+            <input
+              type="color"
+              data-testid="custom-color"
+              [value]="draft().color"
+              (input)="changeColorFrom($event)"
+            />
+            {{ customColor() ? t('books.form.customColorChosen') : t('books.form.customColor') }}
+          </label>
           <label class="check">
             <input
               type="checkbox"
@@ -128,18 +126,16 @@
             {{ t('books.field.filmCover') }}
           </label>
           <div class="row photo-row">
-            <label class="btn photo-btn" for="book-photo">
+            <button
+              type="button"
+              class="btn"
+              data-testid="photo-sources-open"
+              aria-haspopup="dialog"
+              (click)="openPhotoSources()"
+            >
               <app-icon name="image" />
               {{ photoUrl() ? t('books.form.changePhoto') : t('books.form.uploadPhoto') }}
-            </label>
-            <input
-              id="book-photo"
-              type="file"
-              accept="image/*"
-              hidden
-              data-testid="field-photo"
-              (change)="choosePhoto($event)"
-            />
+            </button>
             @if (photoUrl()) {
               <button type="button" class="btn text" (click)="removePhoto()">
                 {{ t('books.form.removePhoto') }}
@@ -452,6 +448,14 @@
       </div>
     }
   </form>
+
+  @if (choosingPhoto()) {
+    <app-cover-photo-panel
+      [searchWords]="photoSearchWords()"
+      (picked)="usePhoto($event)"
+      (closed)="closePhotoSources()"
+    />
+  }
 
   @if (candidatesOpen()) {
     <app-isbn-candidates-panel

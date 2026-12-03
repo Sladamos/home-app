@@ -768,7 +768,8 @@
 .f input,
 .f select,
 .f textarea,
-.form .date-field {
+.form .date-field,
+.lookup-paste-field {
   width: 100%;
   padding: 12px 14px;
   border-radius: var(--r-sm);
@@ -1671,7 +1672,7 @@
 }
 .form .cover-field {
   grid-column: 1;
-  grid-row: 1 / span 6;
+  grid-row: 1 / span 8;
   align-content: start;
 }
 .form > .d-footer,
@@ -1690,7 +1691,8 @@
 }
 .f input,
 .f select,
-.form .date-field {
+.form .date-field,
+.lookup-paste-field {
   padding: 10px 14px;
 }
 .f textarea {
@@ -1894,6 +1896,15 @@
 }
 .photo-btn {
   cursor: pointer;
+  align-self: flex-start;
+}
+.lookup-box.photo-box {
+  width: min(520px, 100%);
+}
+.photo-or {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 .form-problem {
   margin-right: auto;

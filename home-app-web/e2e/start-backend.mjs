@@ -33,7 +33,7 @@ const backend = spawn(
     '--books.lookup.gap-between-calls=0s',
     '--books.lookup.allow-local-links=true',
   ],
-  { stdio: 'inherit' },
+  { stdio: 'inherit', env: { ...process.env, LOCALAPPDATA: data } },
 );
 
 const stop = () => {
