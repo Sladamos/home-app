@@ -26,16 +26,6 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
   template: `
     <ng-container *transloco="let t">
       <section class="series-panel" data-testid="series-panel">
-        <button
-          type="button"
-          class="icon-btn series-close"
-          data-testid="series-close"
-          [attr.aria-label]="t('books.series.close')"
-          [attr.title]="t('books.series.close')"
-          (click)="shelfService.changeFilters({ series: null })"
-        >
-          <app-icon name="close" />
-        </button>
         <div class="series-edit">
           <div class="f">
             <label for="series-name">{{ t('books.series.name') }}</label>
@@ -61,6 +51,14 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
             (click)="save()"
           >
             {{ t('books.series.save') }}
+          </button>
+          <button
+            type="button"
+            class="btn"
+            data-testid="series-close"
+            (click)="shelfService.changeFilters({ series: null })"
+          >
+            <app-icon name="back" />{{ t('books.series.close') }}
           </button>
         </div>
         <p class="hint">{{ t('books.series.genresHint') }}</p>

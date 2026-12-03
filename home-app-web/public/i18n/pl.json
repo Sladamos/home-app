@@ -476,7 +476,7 @@
       "mainGenres": "Główne gatunki serii",
       "genresHint": "Zmiana gatunków serii podmienia stare gatunki serii we wszystkich jej książkach.",
       "save": "Zapisz serię",
-      "close": "Zamknij serię",
+      "close": "Powrót",
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
       "dragHint": "Kolejność części zmienisz, przeciągając okładki. Z klawiatury: Alt + ← / →."
