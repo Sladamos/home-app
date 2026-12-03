@@ -14,8 +14,10 @@ import { DEFAULT_COVER_COLOR, isLightColor } from '../data/book-models';
       @if (photoUrl(); as url) {
         <img [src]="url" alt="" />
       } @else {
-        <span class="ct">{{ title() }}</span>
-        <span class="ca">{{ author() }}</span>
+        <span class="cover-text">
+          <span class="ct">{{ title() }}</span>
+          <span class="ca">{{ author() }}</span>
+        </span>
       }
     </div>
   `,

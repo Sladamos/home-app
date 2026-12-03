@@ -121,19 +121,6 @@ describe('ShelfService', () => {
     expect(shelfService.books().map((book) => book.title)).toEqual(['Z']);
   });
 
-  it('shows everything after a search that found nothing', () => {
-    shelfService.choose('FAVORITE');
-    shelfService.changeSearch('nic');
-    http.match((candidate) => candidate.url === '/api/books');
-
-    shelfService.showEverything();
-
-    const request = http.expectOne((candidate) => candidate.url === '/api/books');
-    expect(request.request.params.get('shelf')).toBe('ALL');
-    expect(request.request.params.get('search')).toBe('');
-    request.flush(page([], 0, 0));
-  });
-
   it('remembers the problem when the shelf cannot be read', () => {
     shelfService.choose('ALL');
     http

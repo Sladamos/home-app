@@ -54,7 +54,8 @@
       "shelves": "Półki",
       "reading": "Czytanie",
       "tidy": "Porządki",
-      "trash": "Kosz"
+      "trash": "Kosz",
+      "genres": "Gatunki"
     },
     "backup": {
       "download": "Pobierz kopię",
@@ -108,9 +109,55 @@
       }
     },
     "empty": {
-      "title": "Nic tu nie pasuje.",
-      "text": "Zmień wyszukiwanie albo półkę.",
-      "showAll": "Pokaż wszystkie"
+      "search": {
+        "title": "Brak wyników dla „{{search}}”",
+        "text": "Szukam w tytułach i autorach. Sprawdź pisownię albo wpisz krótszy fragment.",
+        "clear": "Wyczyść wyszukiwanie",
+        "onShelf": "Szukam tylko na półce „{{shelf}}”. Może ta książka jest gdzie indziej?",
+        "everywhere": "Szukaj we wszystkich"
+      },
+      "filters": {
+        "title": "Żadna książka nie pasuje do filtrów",
+        "text": "Zmień kolor, oprawę albo język, albo wyczyść filtry."
+      },
+      "shelf": {
+        "ALL": {
+          "title": "Biblioteka jest jeszcze pusta",
+          "text": "Dodaj pierwszą książkę, a pojawi się tutaj."
+        },
+        "ON_SHELF": {
+          "title": "Na półce nic nie stoi",
+          "text": "Wszystkie książki są pożyczone, oddane albo czekają na liście życzeń."
+        },
+        "LENT_TO": {
+          "title": "Nikt nie ma teraz Twojej książki",
+          "text": "Gdy komuś pożyczysz książkę, zaznacz to w jej szczegółach, a trafi tutaj."
+        },
+        "BORROWED_FROM": {
+          "title": "Nie masz cudzych książek",
+          "text": "Książki pożyczone od innych pojawią się tutaj."
+        },
+        "RETURNED_TO_OWNER": {
+          "title": "Nic jeszcze nie wróciło do właściciela",
+          "text": "Tutaj trafiają pożyczone książki, które już oddano."
+        },
+        "WISHLIST": {
+          "title": "Lista życzeń jest pusta",
+          "text": "Książki, które chcesz mieć, pojawią się tutaj."
+        },
+        "READING": {
+          "title": "Nic teraz nie czytasz",
+          "text": "Zaznacz „W trakcie czytania” w szczegółach książki."
+        },
+        "FINISHED": {
+          "title": "Brak przeczytanych książek",
+          "text": "Książki oznaczone jako przeczytane pojawią się tutaj."
+        },
+        "FAVORITE": {
+          "title": "Nie ma jeszcze ulubionych",
+          "text": "Kliknij „Dodaj do ulubionych” w szczegółach książki."
+        }
+      }
     },
     "more": {
       "shown": "Pokazano {{shown}} z {{all}}",
@@ -435,6 +482,44 @@
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
       "dragHint": "Przeciągnij część na liście albo okładkę na inne miejsce. Z klawiatury: Alt + ↑ / ↓."
+    },
+    "genres": {
+      "newGenre": "„{{typed}}” to nowy gatunek.",
+      "useKnown": "Chodziło o „{{genre}}”?",
+      "tabKey": "Tab",
+      "page": {
+        "hint": "Zmiana nazwy poprawia gatunek we wszystkich książkach i seriach naraz. Literówki scal z właściwym gatunkiem.",
+        "books": {
+          "one": "{{count}} książka",
+          "few": "{{count}} książki",
+          "many": "{{count}} książek",
+          "other": "{{count}} książki"
+        },
+        "rename": "Zmień nazwę",
+        "newName": "Nowa nazwa gatunku „{{genre}}”",
+        "save": "Zapisz nazwę",
+        "nameTaken": "Gatunek „{{genre}}” już jest.",
+        "similar": "Podobny do „{{genre}}”.",
+        "mergeInto": "Scal z „{{genre}}”",
+        "mergeLabel": "Scal „{{genre}}” z innym gatunkiem",
+        "mergeChoose": "Scal z…",
+        "merge": {
+          "title": "Scalić gatunki?",
+          "text": {
+            "one": "{{count}} książka z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie.",
+            "few": "{{count}} książki z „{{from}}” dostaną „{{into}}”, a „{{from}}” zniknie.",
+            "many": "{{count}} książek z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie.",
+            "other": "{{count}} książki z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie."
+          },
+          "ok": "Scal"
+        },
+        "renamed": "Zmieniono „{{from}}” na „{{to}}” we wszystkich książkach.",
+        "merged": "Scalono „{{from}}” z „{{into}}”.",
+        "empty": {
+          "title": "Nie ma jeszcze gatunków.",
+          "text": "Gatunki pojawią się tutaj, gdy wpiszesz je przy książce."
+        }
+      }
     }
   },
   "book": {
@@ -505,13 +590,20 @@
       "sort": "Nieznane sortowanie.",
       "title": "Podaj tytuł.",
       "trashedAt": "Nieprawidłowa data przeniesienia do kosza.",
-      "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99)."
+      "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99).",
+      "genre": "Podaj nazwę gatunku.",
+      "genreId": "Nieprawidłowy identyfikator gatunku."
     },
     "series": {
       "notFound": "Nie ma takiej serii.",
       "nameTaken": "Seria o tej nazwie już istnieje.",
       "unknown": "Wybrana seria już nie istnieje.",
       "order": "Kolejność części nie zgadza się z serią. Odśwież i spróbuj jeszcze raz."
+    },
+    "genre": {
+      "notFound": "Tego gatunku już nie ma. Odśwież listę.",
+      "nameTaken": "Gatunek o tej nazwie już jest. Scal je zamiast zmieniać nazwę.",
+      "mergeIntoItself": "Nie da się scalić gatunku z nim samym."
     }
   }
 }

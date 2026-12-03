@@ -30,6 +30,15 @@
       >
         {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
       </a>
+      <a
+        class="chip"
+        routerLink="/books/genres"
+        routerLinkActive
+        #genresChip="routerLinkActive"
+        [attr.aria-pressed]="genresChip.isActive"
+      >
+        {{ t('books.side.genres') }}
+      </a>
     </div>
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
@@ -59,10 +68,18 @@
         <button
           type="button"
           data-testid="shelf-trash"
-          [attr.aria-pressed]="!onShelfPage()"
+          [attr.aria-pressed]="onTrashPage()"
           (click)="openTrash()"
         >
           {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+        </button>
+        <button
+          type="button"
+          data-testid="shelf-genres"
+          [attr.aria-pressed]="onGenresPage()"
+          (click)="openGenres()"
+        >
+          {{ t('books.side.genres') }}
         </button>
         <button
           type="button"

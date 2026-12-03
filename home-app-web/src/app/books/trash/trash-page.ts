@@ -35,6 +35,8 @@ export class TrashPage implements OnInit {
   protected readonly books = signal<TrashedBook[]>([]);
   protected readonly loading = signal(true);
   protected readonly problem = signal<string | null>(null);
+  protected readonly emptying = signal(false);
+  protected readonly restoring = signal<string | null>(null);
 
   ngOnInit(): void {
     this.reload();
@@ -51,6 +53,7 @@ export class TrashPage implements OnInit {
   }
 
   protected restore(book: TrashedBook): void {
+    this.restoring.set(book.id ?? null);
     this.bookApiService.restoreFromTrash(book.id ?? '').subscribe({
       next: () => {
         this.toastService.show({
@@ -59,7 +62,10 @@ export class TrashPage implements OnInit {
         });
         this.afterChange();
       },
-      error: (error: unknown) => this.problem.set(messageKeyOf(error)),
+      error: (error: unknown) => {
+        this.restoring.set(null);
+        this.problem.set(messageKeyOf(error));
+      },
     });
   }
 
@@ -77,6 +83,7 @@ export class TrashPage implements OnInit {
   }
 
   private empty(count: number): void {
+    this.emptying.set(true);
     this.bookApiService.emptyTrash().subscribe({
       next: () => {
         this.toastService.show({
@@ -85,7 +92,10 @@ export class TrashPage implements OnInit {
         });
         this.afterChange();
       },
-      error: (error: unknown) => this.problem.set(messageKeyOf(error)),
+      error: (error: unknown) => {
+        this.emptying.set(false);
+        this.problem.set(messageKeyOf(error));
+      },
     });
   }
 
@@ -99,10 +109,14 @@ export class TrashPage implements OnInit {
       next: (books) => {
         this.books.set(books);
         this.loading.set(false);
+        this.emptying.set(false);
+        this.restoring.set(null);
         this.problem.set(null);
       },
       error: (error: unknown) => {
         this.loading.set(false);
+        this.emptying.set(false);
+        this.restoring.set(null);
         this.problem.set(messageKeyOf(error));
       },
     });

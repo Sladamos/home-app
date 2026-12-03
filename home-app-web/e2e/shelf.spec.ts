@@ -52,13 +52,14 @@ test.describe('shelf', () => {
     await expect(library.card(prefix)).toHaveCount(3);
   });
 
-  test('says when nothing matches and offers to show everything', async ({ page }) => {
+  test('says what found nothing and offers to clear the search', async ({ page }) => {
     const library = new LibraryPage(page);
     await library.open();
 
-    await library.search(uniqueTitle('nie ma takiej'));
-    await expect(page.getByTestId('empty-shelf')).toContainText('Nic tu nie pasuje.');
-    await page.getByRole('button', { name: 'Pokaż wszystkie' }).click();
+    const missing = uniqueTitle('nie ma takiej');
+    await library.search(missing);
+    await expect(page.getByTestId('empty-shelf')).toContainText(`Brak wyników dla „${missing}”`);
+    await page.getByRole('button', { name: 'Wyczyść wyszukiwanie' }).click();
     await expect(page.getByTestId('search')).toHaveValue('');
   });
 });

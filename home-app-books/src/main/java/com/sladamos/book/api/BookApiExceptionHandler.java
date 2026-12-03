@@ -1,6 +1,7 @@
 package com.sladamos.book.api;
 
 import com.sladamos.book.domain.BookNotFoundException;
+import com.sladamos.book.domain.details.GenreNotFoundException;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.series.SeriesNotFoundException;
@@ -25,6 +26,12 @@ public class BookApiExceptionHandler {
     @ExceptionHandler
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ProblemDetail seriesNotFound(SeriesNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ProblemDetail genreNotFound(GenreNotFoundException exception) {
         return problem(HttpStatus.NOT_FOUND, exception.messageKey());
     }
 

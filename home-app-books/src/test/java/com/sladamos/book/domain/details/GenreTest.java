@@ -23,9 +23,21 @@ class GenreTest {
                 .hasSameHashCodeAs(new Genre(" science   FICTION"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"Sci-Fi", "scifi", "SCI FI", "Sci.Fi", "sci_fi", "Sci–Fi", " s c i - f i ", "Śći-Fi"})
+    void shouldTreatNamesDifferingInCaseSpacesHyphensAndDotsAsEqual(String spelling) {
+        assertThat(new Genre(spelling)).isEqualTo(new Genre("Sci-Fi")).hasSameHashCodeAs(new Genre("Sci-Fi"));
+    }
+
     @Test
-    void shouldUseCollapsedLowerCaseAsKey() {
-        assertThat(new Genre(" science   FICTION").key()).isEqualTo("science fiction");
+    void shouldTreatPolishLettersAsTheirPlainCounterparts() {
+        assertThat(new Genre("Młodziezowa")).isEqualTo(new Genre("Młodzieżowa"));
+        assertThat(new Genre("Łódź").key()).isEqualTo("lodz");
+    }
+
+    @Test
+    void shouldUseLowerCaseWithoutSpacesHyphensAndDotsAsKey() {
+        assertThat(new Genre(" Science-FICTION. ").key()).isEqualTo("sciencefiction");
     }
 
     @Test
@@ -35,11 +47,11 @@ class GenreTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"   "})
+    @ValueSource(strings = {"   ", "-", " . _ "})
     void shouldRejectBlankName(String value) {
         assertThatThrownBy(() -> new Genre(value))
                 .isInstanceOf(InvalidValueException.class)
-                .hasMessage("genre.validation.name");
+                .hasMessage("book.validation.genre");
     }
 
     @Test

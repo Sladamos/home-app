@@ -16,4 +16,7 @@ public interface SeriesJpaEntityRepository extends JpaRepository<SeriesJpaEntity
 
     @EntityGraph(attributePaths = {"genres"})
     List<SeriesJpaEntity> findAllBy();
+
+    @EntityGraph(attributePaths = {"genres"})
+    List<SeriesJpaEntity> findAllByGenresId(UUID genreId);
 }

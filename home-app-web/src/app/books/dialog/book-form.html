@@ -150,10 +150,13 @@
       </div>
     </div>
 
-    <div class="f">
-      <label for="book-genres">{{ t('books.form.genres') }}</label>
-      <input id="book-genres" [value]="draft().genres" (input)="changeText('genres', $event)" />
-    </div>
+    <app-genre-field
+      inputId="book-genres"
+      testId="field-genres"
+      [label]="t('books.form.genres')"
+      [value]="draft().genres"
+      (valueChange)="changeGenres($event)"
+    />
     <div class="f">
       <label for="book-publisher">{{ t('books.field.publisher') }}</label>
       <input

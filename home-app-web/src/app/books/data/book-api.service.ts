@@ -7,6 +7,7 @@ import {
   BookShelfQuery,
   BookShelvesView,
   BookView,
+  GenreView,
   PatchBookRequest,
   PutBookRequest,
   SeriesView,
@@ -15,6 +16,7 @@ import {
 
 const BOOKS = '/api/books';
 const SERIES = `${BOOKS}/series`;
+const GENRES = `${BOOKS}/genres`;
 export const SHELF_PAGE_SIZE = 12;
 const WHOLE_SERIES_SIZE = 100;
 
@@ -53,6 +55,18 @@ export class BookApiService {
       params = params.set('series', series);
     }
     return this.http.get<BookShelfPage>(BOOKS, { params });
+  }
+
+  genres(): Observable<GenreView[]> {
+    return this.http.get<GenreView[]>(GENRES);
+  }
+
+  renameGenre(id: string, name: string): Observable<void> {
+    return this.http.patch<void>(`${GENRES}/${id}`, { name });
+  }
+
+  mergeGenre(id: string, into: string): Observable<void> {
+    return this.http.put<void>(`${GENRES}/${id}/merged-into/${into}`, null);
   }
 
   allSeries(): Observable<SeriesView[]> {

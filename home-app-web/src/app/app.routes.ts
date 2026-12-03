@@ -14,6 +14,11 @@ export const routes: Routes = [
         path: 'trash',
         loadComponent: () => import('./books/trash/trash-page').then((module) => module.TrashPage),
       },
+      {
+        path: 'genres',
+        loadComponent: () =>
+          import('./books/genres/genres-page').then((module) => module.GenresPage),
+      },
     ],
   },
   { path: '**', redirectTo: 'books' },

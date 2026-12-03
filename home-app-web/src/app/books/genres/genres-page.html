@@ -1,0 +1,99 @@
+<ng-container *transloco="let t">
+  <a class="btn text page-back" routerLink="/books"
+    ><app-icon name="back" />{{ t('books.trash.back') }}</a
+  >
+  <div class="page-top">
+    <h2>{{ t('books.side.genres') }}</h2>
+  </div>
+  <p class="hint">{{ t('books.genres.page.hint') }}</p>
+
+  @if (problem(); as error) {
+    <p class="hint err-msg" role="alert">{{ t(error) }}</p>
+  }
+
+  @if (!genres().length) {
+    <div class="empty" data-testid="genres-empty">
+      <strong>{{ t('books.genres.page.empty.title') }}</strong>
+      <span>{{ t('books.genres.page.empty.text') }}</span>
+    </div>
+  } @else {
+    <ul class="genre-list" [attr.aria-busy]="busy()">
+      @for (genre of genres(); track genre.id) {
+        <li class="genre-row" data-testid="genre-row">
+          @if (editing() === genre.id) {
+            <input
+              class="genre-rename"
+              data-testid="genre-new-name"
+              [attr.aria-label]="t('books.genres.page.newName', { genre: genre.name })"
+              [value]="newName()"
+              (input)="changeName($event)"
+              (keydown.enter)="rename(genre)"
+              (keydown.escape)="cancelRenaming()"
+            />
+            <div class="genre-actions">
+              <button
+                type="button"
+                class="btn primary"
+                data-testid="genre-save"
+                [disabled]="!canRename()"
+                (click)="rename(genre)"
+              >
+                {{ t('books.genres.page.save') }}
+              </button>
+              <button type="button" class="btn" (click)="cancelRenaming()">
+                {{ t('app.cancel') }}
+              </button>
+            </div>
+            @if (nameOwner(); as owner) {
+              <p class="genre-note" data-testid="genre-name-taken">
+                {{ t('books.genres.page.nameTaken', { genre: owner.name }) }}
+                <button type="button" class="link-btn" (click)="askToMerge(genre, owner)">
+                  {{ t('books.genres.page.mergeInto', { genre: owner.name }) }}
+                </button>
+              </p>
+            }
+          } @else {
+            <div class="genre-info">
+              <span class="genre-name">{{ genre.name }}</span>
+              <span class="hint">{{
+                t(localFormatService.pluralKey('books.genres.page.books', genre.books ?? 0), {
+                  count: genre.books ?? 0,
+                })
+              }}</span>
+              @if (lookalikeOf(genre); as similar) {
+                <span class="genre-note" data-testid="genre-similar">
+                  {{ t('books.genres.page.similar', { genre: similar.name }) }}
+                  <button type="button" class="link-btn" (click)="askToMerge(genre, similar)">
+                    {{ t('books.genres.page.mergeInto', { genre: similar.name }) }}
+                  </button>
+                </span>
+              }
+            </div>
+            <div class="genre-actions">
+              <button
+                type="button"
+                class="btn"
+                data-testid="genre-rename"
+                [disabled]="busy()"
+                (click)="startRenaming(genre)"
+              >
+                {{ t('books.genres.page.rename') }}
+              </button>
+              <select
+                data-testid="genre-merge"
+                [attr.aria-label]="t('books.genres.page.mergeLabel', { genre: genre.name })"
+                [disabled]="busy()"
+                (change)="chooseMergeTarget(genre, $event)"
+              >
+                <option value="">{{ t('books.genres.page.mergeChoose') }}</option>
+                @for (other of othersThan(genre); track other.id) {
+                  <option [value]="other.id">{{ other.name }}</option>
+                }
+              </select>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</ng-container>

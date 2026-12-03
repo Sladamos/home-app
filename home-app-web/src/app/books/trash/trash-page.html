@@ -1,13 +1,25 @@
 <ng-container *transloco="let t">
-  <div class="trash-top">
-    <a class="btn text" routerLink="/books"><app-icon name="back" />{{ t('books.trash.back') }}</a>
+  <a class="btn text page-back" routerLink="/books"
+    ><app-icon name="back" />{{ t('books.trash.back') }}</a
+  >
+  <div class="page-top">
     <h2>{{ t('books.side.trash') }}</h2>
     @if (books().length) {
-      <button type="button" class="btn danger" data-testid="empty-trash" (click)="askToEmpty()">
-        <app-icon name="trash" />{{ t('books.trash.empty.button') }}
+      <button
+        type="button"
+        class="btn danger"
+        data-testid="empty-trash"
+        [disabled]="emptying()"
+        [attr.aria-busy]="emptying()"
+        (click)="askToEmpty()"
+      >
+        @if (emptying()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+        } @else {
+          <app-icon name="trash" />
+        }
+        {{ t('books.trash.empty.button') }}
       </button>
-    } @else {
-      <span></span>
     }
   </div>
 
@@ -22,7 +34,7 @@
     </div>
   } @else {
     <p class="hint trash-hint">{{ t('books.trash.hint') }}</p>
-    <div class="trash-list">
+    <div class="trash-list" [class.refreshing]="emptying()" [attr.aria-busy]="emptying()">
       @for (book of books(); track book.id) {
         <div class="trash-item" data-testid="trash-item">
           <app-book-cover [title]="book.title ?? ''" [author]="firstAuthorText(book.authors, t)" />
@@ -45,7 +57,17 @@
               }}
             </span>
           </div>
-          <button type="button" class="btn" data-testid="restore" (click)="restore(book)">
+          <button
+            type="button"
+            class="btn"
+            data-testid="restore"
+            [disabled]="emptying() || restoring() === book.id"
+            [attr.aria-busy]="restoring() === book.id"
+            (click)="restore(book)"
+          >
+            @if (restoring() === book.id) {
+              <span class="btn-spinner" aria-hidden="true"></span>
+            }
             {{ t('books.trash.restore') }}
           </button>
         </div>

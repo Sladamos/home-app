@@ -166,6 +166,10 @@ export type PatchSeriesRequest = {
   mainGenres?: Array<string>;
 };
 
+export type PatchGenreRequest = {
+  name?: string;
+};
+
 export type BookShelfPage = {
   entries?: Array<ShelfEntry>;
   page?: number;
@@ -222,6 +226,12 @@ export type ShelfCount = {
     | 'READING'
     | 'FINISHED'
     | 'FAVORITE';
+  books?: number;
+};
+
+export type GenreView = {
+  id?: string;
+  name?: string;
   books?: number;
 };
 
@@ -660,6 +670,42 @@ export type ReorderSeriesResponses = {
 
 export type ReorderSeriesResponse = ReorderSeriesResponses[keyof ReorderSeriesResponses];
 
+export type MergeGenreData = {
+  body?: never;
+  path: {
+    id: string;
+    targetId: string;
+  };
+  query?: never;
+  url: '/api/books/genres/{id}/merged-into/{targetId}';
+};
+
+export type MergeGenreErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type MergeGenreError = MergeGenreErrors[keyof MergeGenreErrors];
+
+export type MergeGenreResponses = {
+  /**
+   * Books and series of the genre get the target genre and the genre is removed; repeating the call after a merge changes nothing
+   */
+  204: void;
+};
+
+export type MergeGenreResponse = MergeGenreResponses[keyof MergeGenreResponses];
+
 export type DownloadBookBackupData = {
   body?: never;
   path?: never;
@@ -727,6 +773,41 @@ export type RestoreBookBackupResponses = {
 
 export type RestoreBookBackupResponse =
   RestoreBookBackupResponses[keyof RestoreBookBackupResponses];
+
+export type RenameGenreData = {
+  body: PatchGenreRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/books/genres/{id}';
+};
+
+export type RenameGenreErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Another genre already has this name; merge them instead
+   */
+  422: ProblemDetail;
+};
+
+export type RenameGenreError = RenameGenreErrors[keyof RenameGenreErrors];
+
+export type RenameGenreResponses = {
+  /**
+   * Genre renamed in every book and series that has it
+   */
+  204: void;
+};
+
+export type RenameGenreResponse = RenameGenreResponses[keyof RenameGenreResponses];
 
 export type BookShelfData = {
   body?: never;
@@ -930,6 +1011,39 @@ export type AllSeriesResponses = {
 };
 
 export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
+
+export type GenresData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/genres';
+};
+
+export type GenresErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type GenresError = GenresErrors[keyof GenresErrors];
+
+export type GenresResponses = {
+  /**
+   * OK
+   */
+  200: Array<GenreView>;
+};
+
+export type GenresResponse = GenresResponses[keyof GenresResponses];
 
 export type BookCoverThumbnailData = {
   body?: never;

@@ -74,8 +74,29 @@ class BookMigrationTest {
                 legacyBook("Finished", "FINISHED_READING", "NULL", 4, "NULL", "'9788308060161'"),
                 legacyBook("Lent", "BORROWED", "' Jan '", 0, "NULL"),
                 "INSERT INTO author (id, name) VALUES (RANDOM_UUID(), '  J.K.   Rowling ')",
-                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Science Fiction')");
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Science Fiction')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Sci-Fi')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Sci Fi')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'SCIFI')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Młodzieżowa')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Młodziezowa')",
+                genreOf("Lent", "Młodzieżowa"),
+                genreOf("Finished", "Młodzieżowa"),
+                genreOf("Finished", "Młodziezowa"),
+                genreOf("Shelf", "Sci-Fi"),
+                genreOf("Shelf", "Sci Fi"),
+                genreOf("Wished", "Sci-Fi"),
+                genreOf("Reading", "Sci-Fi"));
+        flywayUpTo("11").migrate();
+        execute(
+                "INSERT INTO series (id, name, name_key) VALUES (RANDOM_UUID(), 'Diuna', 'diuna')",
+                "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE g.name = 'SCIFI'");
         flywayUpTo("latest").migrate();
+    }
+
+    private String genreOf(String title, String genre) {
+        return "INSERT INTO book_genre SELECT b.id, g.id FROM book b, genre g WHERE b.title = '" + title
+                + "' AND g.name = '" + genre + "'";
     }
 
     @Test
@@ -123,6 +144,19 @@ class BookMigrationTest {
     @Test
     void shouldComputeNameKeysOfAuthorsAndGenres() throws SQLException {
         assertThat(query("SELECT name_key FROM author")).containsExactly("j.k. rowling");
-        assertThat(query("SELECT name_key FROM genre")).containsExactly("science fiction");
+        assertThat(query("SELECT name, name_key FROM genre ORDER BY name"))
+                .containsExactly("Młodzieżowa|mlodziezowa", "Sci-Fi|scifi", "Science Fiction|sciencefiction");
+    }
+
+    @Test
+    void shouldMergeGenresSpelledDifferentlyIntoTheMostUsedSpelling() throws SQLException {
+        assertThat(query("SELECT b.title, g.name FROM book_genre bg JOIN book b ON b.id = bg.book_id"
+                        + " JOIN genre g ON g.id = bg.genre_id WHERE g.name LIKE 'Sci%' ORDER BY b.title"))
+                .containsExactly("Reading|Sci-Fi", "Shelf|Sci-Fi", "Wished|Sci-Fi");
+        assertThat(query("SELECT b.title FROM book_genre bg JOIN book b ON b.id = bg.book_id"
+                        + " JOIN genre g ON g.id = bg.genre_id WHERE g.name = 'Młodzieżowa' ORDER BY b.title"))
+                .containsExactly("Finished", "Lent");
+        assertThat(query("SELECT g.name FROM series_genre sg JOIN genre g ON g.id = sg.genre_id"))
+                .containsExactly("Sci-Fi");
     }
 }
