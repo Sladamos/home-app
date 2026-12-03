@@ -234,6 +234,11 @@ export type BookLookup = {
   proposal?: EditionProposal;
 };
 
+export type CoverOption = {
+  key?: string;
+  otherEdition?: boolean;
+};
+
 export type EditionProposal = {
   titles?: Array<string>;
   authors?: Array<string>;
@@ -246,7 +251,7 @@ export type EditionProposal = {
   series?: FoundSeries;
   genres?: Array<string>;
   description?: string;
-  cover?: boolean;
+  covers?: Array<CoverOption>;
 };
 
 export type FoundSeries = {
@@ -1081,9 +1086,10 @@ export type CoverData = {
   body?: never;
   path: {
     isbn: string;
+    cover: string;
   };
   query?: never;
-  url: '/api/books/isbn-lookups/{isbn}/cover';
+  url: '/api/books/isbn-lookups/{isbn}/covers/{cover}';
 };
 
 export type CoverErrors = {
@@ -1092,7 +1098,7 @@ export type CoverErrors = {
    */
   400: ProblemDetail;
   /**
-   * No cover of the edition was found
+   * There is no such cover
    */
   404: ProblemDetail;
   /**
@@ -1105,7 +1111,7 @@ export type CoverError = CoverErrors[keyof CoverErrors];
 
 export type CoverResponses = {
   /**
-   * Cover of the edition found on the internet
+   * One of the covers offered in the lookup: of the edition or of another edition
    */
   200: string;
 };

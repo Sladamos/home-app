@@ -53,6 +53,7 @@ export type {
   CoverData,
   CoverError,
   CoverErrors,
+  CoverOption,
   CoverResponse,
   CoverResponses,
   DetailsView,

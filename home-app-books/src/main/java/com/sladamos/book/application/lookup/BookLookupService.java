@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -22,27 +21,40 @@ public class BookLookupService {
 
     private static final Logger LOG = LoggerFactory.getLogger(BookLookupService.class);
 
-    private static final Duration REMEMBERED_FOR = Duration.ofMinutes(15);
+    private static final Duration SOURCES_WAIT = Duration.ofSeconds(6);
+
+    private static final Duration COMPLETE_REMEMBERED_FOR = Duration.ofMinutes(15);
+
+    private static final Duration INCOMPLETE_REMEMBERED_FOR = Duration.ofMinutes(3);
 
     private static final int MAX_REMEMBERED = 200;
 
     private final List<BookDataSource> bookDataSources;
 
-    private final CoverSource coverSource;
+    private final CoverFinder coverFinder;
 
     private final EditionMerger editionMerger;
+
+    private final BoundedWait boundedWait;
 
     private final Clock clock;
 
     private final Map<String, RememberedLookup> rememberedLookups = new ConcurrentHashMap<>();
 
+    private final Map<String, FoundCover> otherEditionCovers = new ConcurrentHashMap<>();
+
     public BookLookupService(
-            List<BookDataSource> bookDataSources, CoverSource coverSource, EditionMerger editionMerger, Clock clock) {
+            List<BookDataSource> bookDataSources,
+            CoverFinder coverFinder,
+            EditionMerger editionMerger,
+            BoundedWait boundedWait,
+            Clock clock) {
         this.bookDataSources = bookDataSources.stream()
                 .sorted(Comparator.comparing(BookDataSource::source))
                 .toList();
-        this.coverSource = coverSource;
+        this.coverFinder = coverFinder;
         this.editionMerger = editionMerger;
+        this.boundedWait = boundedWait;
         this.clock = clock;
     }
 
@@ -51,9 +63,27 @@ public class BookLookupService {
         return remembered.lookup();
     }
 
-    public Optional<FoundCover> coverOf(Isbn isbn) {
+    public Optional<FoundCover> coverOf(Isbn isbn, String key) {
+        if (coverFinder.isOtherEdition(key)) {
+            return otherEditionCover(key);
+        }
         RememberedLookup remembered = rememberedOrFresh(isbn);
-        return remembered.cover();
+        return Optional.ofNullable(remembered.covers().get(key));
+    }
+
+    private Optional<FoundCover> otherEditionCover(String key) {
+        FoundCover known = otherEditionCovers.get(key);
+        if (known != null) {
+            return Optional.of(known);
+        }
+        Optional<FoundCover> cover = coverFinder.otherEditionCover(key);
+        cover.ifPresent(found -> {
+            if (otherEditionCovers.size() >= MAX_REMEMBERED) {
+                otherEditionCovers.clear();
+            }
+            otherEditionCovers.put(key, found);
+        });
+        return cover;
     }
 
     private RememberedLookup rememberedOrFresh(Isbn isbn) {
@@ -62,8 +92,8 @@ public class BookLookupService {
         if (remembered != null && now.isBefore(remembered.until())) {
             return remembered;
         }
-        RememberedLookup fresh = freshLookup(isbn, now.plus(REMEMBERED_FOR));
-        if (fresh.lookup().found() && fresh.lookup().complete()) {
+        RememberedLookup fresh = freshLookup(isbn, now);
+        if (fresh.lookup().found()) {
             remember(isbn, fresh, now);
         }
         return fresh;
@@ -77,24 +107,40 @@ public class BookLookupService {
         rememberedLookups.put(isbn.digits(), lookup);
     }
 
-    private RememberedLookup freshLookup(Isbn isbn, Instant until) {
-        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    private RememberedLookup freshLookup(Isbn isbn, Instant now) {
+        List<SourceAnswer> answers = answersOf(isbn, now.plus(SOURCES_WAIT));
+        List<SourceEdition> editions = answers.stream()
+                .flatMap(
+                        answer -> answer.edition().map(edition -> new SourceEdition(answer.source(), edition)).stream())
+                .toList();
+        List<SourceResult> results = answers.stream()
+                .map(answer -> new SourceResult(answer.source(), answer.status()))
+                .toList();
+        FoundCovers covers = editions.isEmpty()
+                ? new FoundCovers(List.of(), Map.of())
+                : coverFinder.find(isbn, editions, editionMerger.titleOf(editions));
+        EditionProposal proposal = editionMerger.merge(editions, covers.options());
+        BookLookup lookup = new BookLookup(results, proposal);
+        Duration rememberedFor = lookup.complete() ? COMPLETE_REMEMBERED_FOR : INCOMPLETE_REMEMBERED_FOR;
+        return new RememberedLookup(lookup, covers.images(), clock.instant().plus(rememberedFor));
+    }
+
+    private List<SourceAnswer> answersOf(Isbn isbn, Instant deadline) {
+        ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+        try {
             List<Future<SourceAnswer>> futureAnswers = bookDataSources.stream()
                     .map(bookDataSource -> executor.submit(() -> answerOf(bookDataSource, isbn)))
                     .toList();
-            Future<Optional<FoundCover>> futureCover = executor.submit(() -> foundCoverOf(isbn));
-            List<SourceAnswer> answers =
-                    futureAnswers.stream().map(this::answerFrom).toList();
-            Optional<FoundCover> cover = coverFrom(futureCover);
-            List<SourceEdition> editions = answers.stream()
-                    .flatMap(answer ->
-                            answer.edition().map(edition -> new SourceEdition(answer.source(), edition)).stream())
+            return bookDataSources.stream()
+                    .map(bookDataSource -> boundedWait.resultOf(
+                            futureAnswers.get(bookDataSources.indexOf(bookDataSource)),
+                            deadline,
+                            new WaitFallback<>(
+                                    "Looking up ISBN " + isbn.digits() + " in " + bookDataSource.source(),
+                                    new SourceAnswer(bookDataSource.source(), LookupStatus.FAILED, Optional.empty()))))
                     .toList();
-            List<SourceResult> results = answers.stream()
-                    .map(answer -> new SourceResult(answer.source(), answer.status()))
-                    .toList();
-            EditionProposal proposal = editionMerger.merge(editions, cover.isPresent());
-            return new RememberedLookup(new BookLookup(results, proposal), cover, until);
+        } finally {
+            executor.shutdownNow();
         }
     }
 
@@ -110,37 +156,6 @@ public class BookLookupService {
                     bookDataSource.source(),
                     exception.toString());
             return new SourceAnswer(bookDataSource.source(), LookupStatus.FAILED, Optional.empty());
-        }
-    }
-
-    private Optional<FoundCover> foundCoverOf(Isbn isbn) {
-        try {
-            return coverSource.coverOf(isbn);
-        } catch (RuntimeException exception) {
-            LOG.warn("Looking up the cover of ISBN {} failed: {}", isbn.digits(), exception.toString());
-            return Optional.empty();
-        }
-    }
-
-    private SourceAnswer answerFrom(Future<SourceAnswer> futureAnswer) {
-        try {
-            return futureAnswer.get();
-        } catch (ExecutionException exception) {
-            throw new IllegalStateException(exception.getCause());
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(exception);
-        }
-    }
-
-    private Optional<FoundCover> coverFrom(Future<Optional<FoundCover>> futureCover) {
-        try {
-            return futureCover.get();
-        } catch (ExecutionException exception) {
-            throw new IllegalStateException(exception.getCause());
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(exception);
         }
     }
 }

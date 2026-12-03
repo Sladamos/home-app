@@ -67,12 +67,12 @@ export class BookApiService {
     return this.http.get<BookLookup>(`${ISBN_LOOKUPS}/${encodeURIComponent(isbn.trim())}`);
   }
 
-  lookupCoverUrl(isbn: string): string {
-    return `${ISBN_LOOKUPS}/${encodeURIComponent(isbn.trim())}/cover`;
+  lookupCoverUrl(isbn: string, cover: string): string {
+    return `${ISBN_LOOKUPS}/${encodeURIComponent(isbn.trim())}/covers/${encodeURIComponent(cover)}`;
   }
 
-  lookupCover(isbn: string): Observable<Blob> {
-    return this.http.get(this.lookupCoverUrl(isbn), { responseType: 'blob' });
+  lookupCover(isbn: string, cover: string): Observable<Blob> {
+    return this.http.get(this.lookupCoverUrl(isbn, cover), { responseType: 'blob' });
   }
 
   renameGenre(id: string, name: string): Observable<void> {

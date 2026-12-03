@@ -12,7 +12,7 @@ const PROPOSAL: EditionProposal = {
   binding: 'HARDCOVER',
   series: { name: 'Wiedźmin', part: 8 },
   genres: ['fantasy', 'Kryminal', 'Powieść grozy'],
-  cover: true,
+  covers: [{ key: 'library', otherEdition: false }],
 };
 
 const KNOWN: GenreView[] = [

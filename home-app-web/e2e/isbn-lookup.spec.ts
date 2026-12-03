@@ -60,4 +60,33 @@ test.describe('book data from the internet', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByTestId('field-isbn')).toHaveValue('978-0-306-40615-7');
   });
+
+  test('offers the publisher cover and different covers of other editions', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-isbn').fill('978-83-11-16146-7');
+
+    await dialog.getByTestId('isbn-lookup').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    const options = panel.getByTestId('lookup-cover-option');
+    await expect(panel.getByTestId('lookup-cover-loading')).toHaveCount(0);
+    await expect(options).toHaveCount(3);
+    await expect(options.first()).toHaveAttribute('aria-checked', 'true');
+    await expect(options.first()).toContainText('To wydanie');
+    await expect(options.nth(1)).toContainText('Inne wydanie');
+    await expect(
+      panel.locator('[data-field="description"]').getByTestId('lookup-value'),
+    ).toHaveValue(/^Odrzucana przez/);
+
+    await options.nth(1).click();
+    await expect(options.nth(1)).toHaveAttribute('aria-checked', 'true');
+    await expect(options.first()).toHaveAttribute('aria-checked', 'false');
+    await panel.getByTestId('lookup-apply').click();
+
+    await expect(panel).toBeHidden();
+    await expect(dialog.getByTestId('field-title')).toHaveValue('Folwark zwierzęcy');
+    await expect(dialog.getByRole('button', { name: 'Usuń zdjęcie' })).toBeVisible();
+  });
 });

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ONIXMessage release="3.0"
+    xsi:schemaLocation="http://ns.editeur.org/onix/3.0/reference https://e-isbn.pl/IsbnWeb/schemas/ONIX_BookProduct_3.0_reference.xsd"
+    xmlns:eisbn="http://e-isbn.pl"
+    xmlns="http://ns.editeur.org/onix/3.0/reference" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <Header>
+        <Sender>
+            <SenderName>Serwis e-ISBN</SenderName>
+            <ContactName>Bożena Wojtas, tel. +48226082410</ContactName>
+            <EmailAddress>bnisbn@bn.org.pl</EmailAddress>
+        </Sender>
+        <MessageNumber>4629</MessageNumber>
+        <SentDateTime>20261203T1037+0000</SentDateTime>
+        <MessageNote>API e-ISBN</MessageNote>
+        <DefaultLanguageOfText>pol</DefaultLanguageOfText>
+    </Header>
+    <Product datestamp="20261125">
+        <RecordReference>pl-eisbn-2223522</RecordReference>
+        <NotificationType>03</NotificationType>
+        <RecordSourceType>01</RecordSourceType>
+        <RecordSourceName>Bellona – grupa Dressler Dublin Sp. z o.o.</RecordSourceName>
+        <ProductIdentifier>
+            <ProductIDType>15</ProductIDType>
+            <IDValue>9788311161467</IDValue>
+        </ProductIdentifier>
+        <DescriptiveDetail>
+            <ProductComposition>00</ProductComposition>
+            <ProductForm>BA</ProductForm>
+            <Measure>
+                <MeasureType>01</MeasureType>
+                <Measurement>195</Measurement>
+                <MeasureUnitCode>mm</MeasureUnitCode>
+            </Measure>
+            <Measure>
+                <MeasureType>02</MeasureType>
+                <Measurement>125</Measurement>
+                <MeasureUnitCode>mm</MeasureUnitCode>
+            </Measure>
+            <TitleDetail>
+                <TitleType>01</TitleType>
+                <TitleElement>
+                    <TitleElementLevel>01</TitleElementLevel>
+                    <TitleText>Folwark zwierzęcy</TitleText>
+                </TitleElement>
+            </TitleDetail>
+            <Contributor>
+                <SequenceNumber>1</SequenceNumber>
+                <ContributorRole>A01</ContributorRole>
+                <PersonNameInverted>George Orwell</PersonNameInverted>
+            </Contributor>
+            <EditionType>NED</EditionType>
+            <EditionNumber>1</EditionNumber>
+            <Language>
+                <LanguageRole>01</LanguageRole>
+                <LanguageCode>pol</LanguageCode>
+            </Language>
+        </DescriptiveDetail>
+        <CollateralDetail>
+            <TextContent>
+                <TextType>03</TextType>
+                <ContentAudience>00</ContentAudience>
+                <Text>&lt;p&gt;Odrzucana przez znanych brytyjskich wydawców, również z przyczyn politycznych (wcześniej jej maszynopis omal nie został zniszczony w Londynie w eksplozji niemieckiej latającej bomby V-1), alegoryczna bajka Folwark zwierzęcy ukazała się w Anglii 17 sierpnia 1945 r. w nakładzie 4500 egzemplarzy. Od tamtej pory wydrukowano ich na świecie dziesiątki milionów, a brytyjski Book Marketing Council zaliczył Folwark zwierzęcy do dwunastu najznakomitszych dzieł czasów współczesnych. Pochodząca zeń fraza „równi i równiejsi” weszła do powszechnego obiegu. Genialne dzieło Orwella można przy tym odczytywać na wielu płaszczyznach: pozornie jest to satyra na rewolucję październikową i fundamentalny konflikt Stalina z Trockim, zarazem można je rozumieć jako mroczną, metaforyczną opowieść o ludzkiej niedoskonałości i niezmiennych prawach historii. Światek tytułowego folwarku to nie tylko świat za „żelazną kurtyną”, który w tej części Europy poznaliśmy na własnej skórze, lecz i symbolicznie ujęty epizod z dziejów ludzkości... &lt;/p&gt;  &lt;p&gt;&lt;/p&gt;</Text>
+            </TextContent>
+            <SupportingResource>
+                <ResourceContentType>01</ResourceContentType>
+                <ContentAudience>00</ContentAudience>
+                <ResourceMode>03</ResourceMode>
+                <ResourceVersion>
+                    <ResourceForm>01</ResourceForm>
+                    <ResourceLink>{{stub}}/elibri/cover-9788311161467.jpg</ResourceLink>
+                </ResourceVersion>
+            </SupportingResource>
+        </CollateralDetail>
+        <PublishingDetail>
+            <Imprint>
+                <ImprintName>Bellona</ImprintName>
+            </Imprint>
+            <Publisher>
+                <PublishingRole>01</PublishingRole>
+                <PublisherName>Bellona – grupa Dressler Dublin Sp. z o.o.</PublisherName>
+            </Publisher>
+            <CityOfPublication>Ożarów Mazowiecki</CityOfPublication>
+            <CountryOfPublication>PL</CountryOfPublication>
+            <PublishingStatus>04</PublishingStatus>
+            <PublishingDate>
+                <PublishingDateRole>01</PublishingDateRole>
+                <Date>20230125</Date>
+            </PublishingDate>
+            <PublishingDate>
+                <PublishingDateRole>09</PublishingDateRole>
+                <Date>20230125</Date>
+            </PublishingDate>
+        </PublishingDetail>
+        <RelatedMaterial/>
+        <ProductSupply>
+            <SupplyDetail>
+                <Supplier>
+                    <SupplierRole>00</SupplierRole>
+                    <SupplierIdentifier>
+                        <SupplierIDType>23</SupplierIDType>
+                        <IDValue>PL5252498568</IDValue>
+                    </SupplierIdentifier>
+                    <SupplierName>Bellona</SupplierName>
+                </Supplier>
+                <ProductAvailability>99</ProductAvailability>
+                <Price>
+                    <PriceType>02</PriceType>
+                    <PriceAmount>34.99</PriceAmount>
+                    <Tax>
+                        <TaxType>01</TaxType>
+                        <TaxRatePercent>5</TaxRatePercent>
+                    </Tax>
+                    <CurrencyCode>PLN</CurrencyCode>
+                </Price>
+            </SupplyDetail>
+        </ProductSupply>
+    </Product>
+</ONIXMessage>

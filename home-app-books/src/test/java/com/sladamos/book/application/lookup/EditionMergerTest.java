@@ -51,7 +51,7 @@ class EditionMergerTest {
                 List.of(
                         new SourceEdition(LookupSource.OPEN_LIBRARY, openLibrary),
                         new SourceEdition(LookupSource.NATIONAL_LIBRARY, library)),
-                false);
+                List.of());
 
         assertThat(proposal.titles()).containsExactly("Sezon burz");
         assertThat(proposal.publicationYears()).containsExactly(2013, 2014);
@@ -64,8 +64,21 @@ class EditionMergerTest {
         FoundEdition edition =
                 new FoundEditionBuilder().description(sentence.repeat(6)).build();
 
-        EditionProposal proposal = editionMerger.merge(List.of(new SourceEdition(LookupSource.E_ISBN, edition)), false);
+        EditionProposal proposal =
+                editionMerger.merge(List.of(new SourceEdition(LookupSource.E_ISBN, edition)), List.of());
 
         assertThat(proposal.description()).hasSizeLessThanOrEqualTo(300).endsWith("znajomych.");
+    }
+
+    @Test
+    void shouldTurnAnHtmlDescriptionIntoPlainText() {
+        FoundEdition edition = new FoundEditionBuilder()
+                .description("<p>Bajka &quot;Folwark&quot; &amp; jej czasy.</p>  <p></p>")
+                .build();
+
+        EditionProposal proposal =
+                editionMerger.merge(List.of(new SourceEdition(LookupSource.E_ISBN, edition)), List.of());
+
+        assertThat(proposal.description()).isEqualTo("Bajka \"Folwark\" & jej czasy.");
     }
 }

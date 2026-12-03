@@ -29,6 +29,8 @@ public class FoundEditionBuilder {
 
     private String description;
 
+    private String coverLink;
+
     public FoundEditionBuilder title(String title) {
         this.title = title;
         return this;
@@ -86,6 +88,11 @@ public class FoundEditionBuilder {
         return this;
     }
 
+    public FoundEditionBuilder coverLink(String coverLink) {
+        this.coverLink = coverLink;
+        return this;
+    }
+
     public FoundEdition build() {
         return new FoundEdition(
                 title,
@@ -98,6 +105,7 @@ public class FoundEditionBuilder {
                 binding,
                 series,
                 genres,
-                description);
+                description,
+                coverLink);
     }
 }

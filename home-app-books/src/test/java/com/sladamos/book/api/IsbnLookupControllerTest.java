@@ -2,6 +2,7 @@ package com.sladamos.book.api;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -56,7 +57,7 @@ class IsbnLookupControllerTest {
                 .andExpect(jsonPath("$.proposal.series.name").value("Wiedźmin"))
                 .andExpect(jsonPath("$.proposal.series.part").value(8))
                 .andExpect(jsonPath("$.proposal.genres").value(contains("Fantasy")))
-                .andExpect(jsonPath("$.proposal.cover").value(true));
+                .andExpect(jsonPath("$.proposal.covers[*].key").value(contains("library")));
     }
 
     @Test
@@ -69,7 +70,7 @@ class IsbnLookupControllerTest {
                 .andExpect(jsonPath("$.proposal.publicationDate").value("2023-02-10"))
                 .andExpect(jsonPath("$.proposal.pageCounts").value(contains(211)))
                 .andExpect(jsonPath("$.proposal.binding").value("PAPERBACK"))
-                .andExpect(jsonPath("$.proposal.cover").value(false));
+                .andExpect(jsonPath("$.proposal.covers").value(empty()));
     }
 
     @Test
@@ -85,10 +86,29 @@ class IsbnLookupControllerTest {
 
     @Test
     void shouldServeTheCoverFoundOnTheInternet() throws Exception {
-        mockMvc.perform(get("/api/books/isbn-lookups/9788375780598/cover"))
+        mockMvc.perform(get("/api/books/isbn-lookups/9788375780598/covers/library"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_JPEG));
-        mockMvc.perform(get("/api/books/isbn-lookups/9788378649236/cover")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/books/isbn-lookups/9788378649236/covers/library"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/books/isbn-lookups/9788375780598/covers/other-x"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldOfferThePublisherCoverAndCoversOfOtherEditionsWithPlainDescription() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9788311161467"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.titles").value(contains("Folwark zwierzęcy")))
+                .andExpect(jsonPath("$.proposal.description").value(startsWith("Odrzucana przez")))
+                .andExpect(jsonPath("$.proposal.covers[*].key")
+                        .value(contains("publisher", "other-13964639", "other-13964622", "other-12106581")))
+                .andExpect(jsonPath("$.proposal.covers[0].otherEdition").value(false))
+                .andExpect(jsonPath("$.proposal.covers[1].otherEdition").value(true));
+        mockMvc.perform(get("/api/books/isbn-lookups/9788311161467/covers/publisher"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/books/isbn-lookups/9788311161467/covers/other-13964639"))
+                .andExpect(status().isOk());
     }
 
     @Test

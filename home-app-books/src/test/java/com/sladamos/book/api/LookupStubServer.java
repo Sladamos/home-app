@@ -18,6 +18,8 @@ public class LookupStubServer {
 
     private final HttpServer server;
 
+    private static final String SAMPLE_COVER = "cover-9788375780598.jpg";
+
     public LookupStubServer() {
         try {
             server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
@@ -26,7 +28,11 @@ public class LookupStubServer {
         }
         server.createContext("/bn", exchange -> answer(exchange, nationalLibraryFile(queryOf(exchange))));
         server.createContext("/eisbn", exchange -> answer(exchange, eIsbnFile(queryOf(exchange))));
-        server.createContext("/openlibrary", exchange -> answer(exchange, openLibraryFile(queryOf(exchange))));
+        server.createContext(
+                "/openlibrary",
+                exchange -> answer(
+                        exchange, openLibraryFile(exchange.getRequestURI().getPath(), queryOf(exchange))));
+        server.createContext("/elibri", exchange -> answer(exchange, Optional.of(SAMPLE_COVER)));
         server.createContext(
                 "/covers",
                 exchange -> answer(exchange, coverFile(exchange.getRequestURI().getPath())));
@@ -54,11 +60,17 @@ public class LookupStubServer {
         return Optional.of(existing("eisbn-" + isbnIn(query) + ".xml").orElse("eisbn-empty.xml"));
     }
 
-    private Optional<String> openLibraryFile(String query) {
+    private Optional<String> openLibraryFile(String path, String query) {
+        if (path.endsWith("/search.json")) {
+            return Optional.of(query.contains("title=Folwark") ? "ol-search-folwark.json" : "ol-nothing.json");
+        }
         return Optional.of(existing("ol-" + isbnIn(query) + ".json").orElse("ol-nothing.json"));
     }
 
     private Optional<String> coverFile(String path) {
+        if (path.contains("/b/id/")) {
+            return Optional.of(SAMPLE_COVER);
+        }
         String isbn = path.replaceAll("^.*/", "").replaceAll("-L\\.jpg$", "");
         return existing("cover-" + isbn + ".jpg");
     }
@@ -95,6 +107,10 @@ public class LookupStubServer {
         byte[] body;
         try (InputStream input = new ClassPathResource("lookup/" + file.get()).getInputStream()) {
             body = input.readAllBytes();
+        }
+        if (file.get().endsWith(".xml")) {
+            String text = new String(body, StandardCharsets.UTF_8).replace("{{stub}}", url("").replaceAll("/$", ""));
+            body = text.getBytes(StandardCharsets.UTF_8);
         }
         exchange.getResponseHeaders().add("Content-Type", contentTypeOf(file.get()));
         exchange.sendResponseHeaders(200, body.length);

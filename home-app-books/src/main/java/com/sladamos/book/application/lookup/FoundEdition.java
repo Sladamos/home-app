@@ -15,7 +15,8 @@ public record FoundEdition(
         Binding binding,
         FoundSeries series,
         List<FoundGenre> genres,
-        String description) {
+        String description,
+        String coverLink) {
 
     public FoundEdition {
         authors = List.copyOf(authors);

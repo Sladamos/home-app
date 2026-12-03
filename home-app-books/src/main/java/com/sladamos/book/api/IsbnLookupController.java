@@ -40,16 +40,18 @@ public class IsbnLookupController {
         return bookLookupService.lookUp(edition);
     }
 
-    @GetMapping(path = "/{isbn}/cover", produces = MediaType.IMAGE_JPEG_VALUE)
-    @ApiResponse(responseCode = "200", description = "Cover of the edition found on the internet")
-    @ApiResponse(responseCode = "404", description = "No cover of the edition was found")
-    public ResponseEntity<byte[]> cover(@PathVariable String isbn) {
+    @GetMapping(path = "/{isbn}/covers/{cover}", produces = MediaType.IMAGE_JPEG_VALUE)
+    @ApiResponse(
+            responseCode = "200",
+            description = "One of the covers offered in the lookup: of the edition or of another edition")
+    @ApiResponse(responseCode = "404", description = "There is no such cover")
+    public ResponseEntity<byte[]> cover(@PathVariable String isbn, @PathVariable String cover) {
         Isbn edition = new Isbn(isbn);
-        Optional<FoundCover> cover = bookLookupService.coverOf(edition);
-        return cover.map(found -> ResponseEntity.ok()
-                        .contentType(MediaType.parseMediaType(found.contentType()))
+        Optional<FoundCover> found = bookLookupService.coverOf(edition, cover);
+        return found.map(image -> ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(image.contentType()))
                         .cacheControl(CacheControl.maxAge(COVER_CACHE))
-                        .body(found.image()))
+                        .body(image.image()))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

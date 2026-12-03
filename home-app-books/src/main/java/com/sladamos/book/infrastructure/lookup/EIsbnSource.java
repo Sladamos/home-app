@@ -34,6 +34,8 @@ public class EIsbnSource implements BookDataSource {
 
     private static final String DESCRIPTION_TYPE = "03";
 
+    private static final String FRONT_COVER = "01";
+
     private static final int YEAR_LENGTH = 4;
 
     private static final int DATE_LENGTH = 8;
@@ -81,6 +83,7 @@ public class EIsbnSource implements BookDataSource {
         detail.ifPresent(descriptive -> describe(descriptive, builder));
         xmlDocuments.child(product, "PublishingDetail").ifPresent(publishing -> publish(publishing, builder));
         descriptionOf(product).ifPresent(builder::description);
+        coverLinkOf(product).ifPresent(builder::coverLink);
         return builder.build();
     }
 
@@ -184,6 +187,18 @@ public class EIsbnSource implements BookDataSource {
                         .filter(DESCRIPTION_TYPE::equals)
                         .isPresent())
                 .flatMap(content -> xmlDocuments.text(content, "Text").stream())
+                .findFirst();
+    }
+
+    private Optional<String> coverLinkOf(Element product) {
+        return xmlDocuments.child(product, "CollateralDetail").stream()
+                .flatMap(collateral -> xmlDocuments.children(collateral, "SupportingResource").stream())
+                .filter(resource -> xmlDocuments
+                        .text(resource, "ResourceContentType")
+                        .filter(FRONT_COVER::equals)
+                        .isPresent())
+                .flatMap(resource -> xmlDocuments.children(resource, "ResourceVersion").stream())
+                .flatMap(version -> xmlDocuments.text(version, "ResourceLink").stream())
                 .findFirst();
     }
 }

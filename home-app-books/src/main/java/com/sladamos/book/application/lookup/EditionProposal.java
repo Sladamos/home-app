@@ -16,4 +16,9 @@ public record EditionProposal(
         FoundSeries series,
         List<String> genres,
         String description,
-        boolean cover) {}
+        List<CoverOption> covers) {
+
+    public EditionProposal {
+        covers = List.copyOf(covers);
+    }
+}

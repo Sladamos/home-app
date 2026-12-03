@@ -16,13 +16,15 @@ public class EditionMerger {
 
     private static final String ELLIPSIS = "…";
 
+    private static final String TAGS = "<[^>]*>";
+
     private final GenreTranslationService genreTranslationService;
 
     public EditionMerger(GenreTranslationService genreTranslationService) {
         this.genreTranslationService = genreTranslationService;
     }
 
-    public EditionProposal merge(List<SourceEdition> found, boolean cover) {
+    public EditionProposal merge(List<SourceEdition> found, List<CoverOption> covers) {
         List<FoundEdition> editions = found.stream()
                 .sorted(Comparator.comparing(SourceEdition::source))
                 .map(SourceEdition::edition)
@@ -41,8 +43,31 @@ public class EditionMerger {
                 genreTranslationService.translate(editions.stream()
                         .flatMap(edition -> edition.genres().stream())
                         .toList()),
-                first(editions, FoundEdition::description).map(this::shortened).orElse(null),
-                cover);
+                first(editions, FoundEdition::description)
+                        .map(this::plainText)
+                        .filter(text -> !text.isEmpty())
+                        .map(this::shortened)
+                        .orElse(null),
+                covers);
+    }
+
+    public EditionTitle titleOf(List<SourceEdition> found) {
+        EditionProposal proposal = merge(found, List.of());
+        String title = proposal.titles().stream().findFirst().orElse("");
+        String author = proposal.authors().stream().findFirst().orElse("");
+        return new EditionTitle(title, author);
+    }
+
+    private String plainText(String html) {
+        return html.replaceAll(TAGS, " ")
+                .replace("&nbsp;", " ")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&amp;", "&")
+                .replaceAll("\\s+", " ")
+                .strip();
     }
 
     private <T> Optional<T> first(List<FoundEdition> editions, Function<FoundEdition, T> field) {

@@ -3,6 +3,12 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 
 const samples = resolve('../home-app-books/src/test/resources/lookup');
+const sampleCover = 'cover-9788375780598.jpg';
+const fixtures = resolve('e2e/fixtures');
+const otherEditionCovers = {
+  13964639: join(fixtures, 'other-edition-cover-a.png'),
+  12106581: join(fixtures, 'other-edition-cover-b.png'),
+};
 
 function isbnIn(query) {
   return query.match(/(\d{13}|\d{9}[\dX])/)?.[1] ?? '';
@@ -21,6 +27,16 @@ function fileFor(url) {
   }
   if (url.pathname.startsWith('/eisbn/')) {
     return sample(`eisbn-${isbn}.xml`) ?? sample('eisbn-empty.xml');
+  }
+  if (url.pathname.endsWith('/search.json')) {
+    return sample(query.includes('title=Folwark') ? 'ol-search-folwark.json' : 'ol-nothing.json');
+  }
+  if (url.pathname.startsWith('/covers/b/id/')) {
+    const coverId = url.pathname.match(/\/b\/id\/(\d+)/)?.[1] ?? '';
+    return otherEditionCovers[coverId] ?? sample(sampleCover);
+  }
+  if (url.pathname.startsWith('/elibri/')) {
+    return sample(sampleCover);
   }
   if (url.pathname.startsWith('/openlibrary/')) {
     return sample(`ol-${isbn}.json`) ?? sample('ol-nothing.json');
@@ -43,6 +59,9 @@ function contentTypeOf(path) {
   if (path.endsWith('.jpg')) {
     return 'image/jpeg';
   }
+  if (path.endsWith('.png')) {
+    return 'image/png';
+  }
   return path.endsWith('.xml') ? 'application/xml' : 'application/json';
 }
 
@@ -53,7 +72,10 @@ export function startLookupStub(port) {
       response.writeHead(404).end();
       return;
     }
-    response.writeHead(200, { 'Content-Type': contentTypeOf(file) }).end(readFileSync(file));
+    const body = file.endsWith('.xml')
+      ? readFileSync(file, 'utf-8').replaceAll('{{stub}}', `http://localhost:${port}`)
+      : readFileSync(file);
+    response.writeHead(200, { 'Content-Type': contentTypeOf(file) }).end(body);
   });
   server.listen(port);
   return server;
