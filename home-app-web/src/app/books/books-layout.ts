@@ -23,6 +23,7 @@ import { BookDialog } from './dialog/book-dialog';
 import { BookDialogService } from './dialog/book-dialog.service';
 import { NewBookDialog } from './dialog/new-book-dialog';
 import { ShelfService } from './shelf/shelf.service';
+import { BookWalkService } from './walk/book-walk.service';
 
 const SPINE_COLORS = [
   '#6d28d9',
@@ -58,6 +59,7 @@ export class BooksLayout implements OnInit {
   protected readonly shelfService = inject(ShelfService);
   protected readonly bookDialogService = inject(BookDialogService);
   protected readonly bookBackupService = inject(BookBackupService);
+  private readonly bookWalkService = inject(BookWalkService);
   private readonly router = inject(Router);
 
   protected readonly backupFormats = BOOK_BACKUP_FORMATS;
@@ -99,6 +101,14 @@ export class BooksLayout implements OnInit {
 
   protected openGenres(): void {
     void this.router.navigateByUrl('/books/genres');
+  }
+
+  protected completeMissingIsbns(): void {
+    const books = this.shelfService.booksWithoutIsbn().map((book) => ({
+      id: book.id ?? '',
+      title: book.title ?? '',
+    }));
+    this.bookWalkService.start({ kind: 'missingIsbn' }, books);
   }
 
   protected toggleBackupFormats(): void {

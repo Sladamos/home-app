@@ -79,7 +79,17 @@ public class BookShelfService {
                 .sorted(byTitle)
                 .toList();
         int trashedBooks = bookQueries.trash().size();
-        return new BookShelvesView(counts, currentlyReading, trashedBooks);
+        List<BookReference> booksWithoutIsbn = shelf.stream()
+                .filter(this::lacksIsbn)
+                .sorted(byTitle)
+                .map(book -> new BookReference(book.id(), book.title()))
+                .toList();
+        return new BookShelvesView(counts, currentlyReading, trashedBooks, booksWithoutIsbn);
+    }
+
+    private boolean lacksIsbn(BookSummary book) {
+        String isbn = book.details().edition().isbn();
+        return isbn == null || isbn.isBlank();
     }
 
     private ShelfCount countOf(List<BookSummary> shelf, BookShelf bookShelf) {

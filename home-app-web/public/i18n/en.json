@@ -55,7 +55,9 @@
       "reading": "Reading",
       "tidy": "Tidying up",
       "trash": "Trash",
-      "genres": "Genres"
+      "genres": "Genres",
+      "missingIsbn": "Complete ISBNs",
+      "missingIsbnHint": "Go through the books without an ISBN and find their editions."
     },
     "backup": {
       "download": "Download backup",
@@ -600,7 +602,9 @@
       "done": "You went through the whole series “{{series}}”.",
       "saveAbove": "– save them with the button at the top",
       "loaded": "Going through the loaded books",
-      "loadedDone": "Loaded books gone through: {{count}}."
+      "loadedDone": "Loaded books gone through: {{count}}.",
+      "missingIsbn": "Completing missing ISBNs",
+      "missingIsbnDone": "Books without an ISBN gone through: {{count}}."
     },
     "candidates": {
       "button": "Find ISBN",

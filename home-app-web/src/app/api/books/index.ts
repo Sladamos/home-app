@@ -21,6 +21,7 @@ export type {
   BookErrors,
   BookLookup,
   BookReadingRequest,
+  BookReference,
   BookResponse,
   BookResponses,
   BookSeriesRequest,

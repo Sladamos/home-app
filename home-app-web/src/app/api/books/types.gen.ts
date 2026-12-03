@@ -216,10 +216,16 @@ export type TrashedBook = {
   trash?: TrashView;
 };
 
+export type BookReference = {
+  id?: string;
+  title?: string;
+};
+
 export type BookShelvesView = {
   shelves?: Array<ShelfCount>;
   currentlyReading?: Array<BookSummary>;
   trashedBooks?: number;
+  booksWithoutIsbn?: Array<BookReference>;
 };
 
 export type ShelfCount = {

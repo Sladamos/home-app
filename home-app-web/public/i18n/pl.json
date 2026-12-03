@@ -55,7 +55,9 @@
       "reading": "Czytanie",
       "tidy": "Porządki",
       "trash": "Kosz",
-      "genres": "Gatunki"
+      "genres": "Gatunki",
+      "missingIsbn": "Uzupełnij ISBN",
+      "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania."
     },
     "backup": {
       "download": "Pobierz kopię",
@@ -600,7 +602,9 @@
       "done": "Przejrzano całą serię „{{series}}”.",
       "saveAbove": "– zapiszesz je przyciskiem na górze okna",
       "loaded": "Przeglądasz wczytane książki",
-      "loadedDone": "Przejrzano wczytane książki: {{count}}."
+      "loadedDone": "Przejrzano wczytane książki: {{count}}.",
+      "missingIsbn": "Uzupełniasz brakujące ISBN",
+      "missingIsbnDone": "Przejrzano książki bez ISBN: {{count}}."
     },
     "candidates": {
       "button": "Znajdź ISBN",

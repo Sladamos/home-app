@@ -239,4 +239,20 @@ test.describe('book data from the internet', () => {
       'pasted',
     );
   });
+
+  test('goes through the books without an ISBN from the side menu', async ({ page, request }) => {
+    await seedBook(request, { title: uniqueTitle('Bez numeru') });
+    const library = new LibraryPage(page);
+    await library.open();
+
+    await page.getByTestId('missing-isbn').click();
+
+    const walk = page.getByTestId('book-dialog').getByTestId('book-walk');
+    await expect(walk).toContainText('Uzupełniasz brakujące ISBN');
+    await expect(walk).toContainText(/Książka 1 z \d+/);
+    await expect(page.getByTestId('isbn-candidates')).toBeVisible();
+    await page.getByTestId('candidates-close').click();
+    await walk.getByTestId('book-walk-stop').click();
+    await expect(walk).toBeHidden();
+  });
 });

@@ -5,7 +5,9 @@ import { BookApiService } from '../data/book-api.service';
 import { BookDialogService } from '../dialog/book-dialog.service';
 
 export type BookWalkPurpose =
-  { readonly kind: 'series'; readonly seriesName: string } | { readonly kind: 'loaded' };
+  | { readonly kind: 'series'; readonly seriesName: string }
+  | { readonly kind: 'loaded' }
+  | { readonly kind: 'missingIsbn' };
 
 export interface BookWalkBook {
   readonly id: string;
@@ -123,7 +125,7 @@ export class BookWalkService {
       return;
     }
     this.toastService.show({
-      messageKey: 'books.walk.loadedDone',
+      messageKey: `books.walk.${walk.purpose.kind}Done`,
       params: { count: walk.books.length },
     });
   }

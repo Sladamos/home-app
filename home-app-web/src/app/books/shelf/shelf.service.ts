@@ -51,6 +51,7 @@ export class ShelfService {
   readonly allBooks = computed(() => this.countOf('ALL'));
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
   readonly currentlyReading = computed(() => this.overview()?.currentlyReading ?? []);
+  readonly booksWithoutIsbn = computed(() => this.overview()?.booksWithoutIsbn ?? []);
 
   countOf(shelf: BookShelf): number {
     const counts = this.overview()?.shelves ?? [];

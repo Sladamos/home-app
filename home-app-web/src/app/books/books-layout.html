@@ -39,6 +39,16 @@
       >
         {{ t('books.side.genres') }}
       </a>
+      @if (shelfService.booksWithoutIsbn().length) {
+        <button
+          type="button"
+          class="chip"
+          data-testid="chip-missing-isbn"
+          (click)="completeMissingIsbns()"
+        >
+          {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
+        </button>
+      }
     </div>
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
@@ -81,6 +91,16 @@
         >
           {{ t('books.side.genres') }}
         </button>
+        @if (shelfService.booksWithoutIsbn().length) {
+          <button
+            type="button"
+            data-testid="missing-isbn"
+            [attr.title]="t('books.side.missingIsbnHint')"
+            (click)="completeMissingIsbns()"
+          >
+            {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
+          </button>
+        }
         <button
           type="button"
           class="side-action"
