@@ -22,6 +22,9 @@ function sample(name) {
 function fileFor(url) {
   const query = decodeURIComponent(url.search);
   const isbn = isbnIn(query);
+  if (url.pathname.startsWith('/bn/') && query.includes('title=')) {
+    return sample(query.includes('title=Zostań') ? 'bn-search-zostan.json' : 'bn-nothing.json');
+  }
   if (url.pathname.startsWith('/bn/')) {
     return sample(`bn-${isbn}.json`) ?? sample('bn-nothing.json');
   }
@@ -39,6 +42,9 @@ function fileFor(url) {
   }
   if (url.pathname.startsWith('/eisbn/')) {
     return sample(`eisbn-${isbn}.xml`) ?? sample('eisbn-empty.xml');
+  }
+  if (url.pathname.endsWith('/search.json') && query.includes('title=Zostań')) {
+    return sample('ol-search-zostan.json');
   }
   if (url.pathname.endsWith('/search.json')) {
     return sample(query.includes('title=Folwark') ? 'ol-search-folwark.json' : 'ol-nothing.json');

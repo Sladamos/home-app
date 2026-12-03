@@ -70,7 +70,12 @@
       "confirm": {
         "title": "Load the backup?",
         "text": "Books from the backup or sheet (Excel, CSV) replace their current versions and new ones are added. Other books stay as they are.",
-        "ok": "Load backup"
+        "ok": "Load backup",
+        "findIsbn": "Then look for the ISBN of books that have none"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "restoring": "Loading the backup… This may take a while."
       }
     },
     "hero": {
@@ -584,7 +589,7 @@
       "label": "Filling in the series",
       "progress": "Book {{number}} of {{count}}",
       "series": "Filling in the series “{{series}}”",
-      "noIsbn": "This book has no ISBN. Type it in and click “Fetch data”, or skip it.",
+      "noIsbn": "This book has no ISBN. Click \"Find ISBN\", type it in or skip the book.",
       "stop": "Stop",
       "skip": "Skip",
       "next": "Next",
@@ -592,7 +597,23 @@
       "saveNext": "Save and next",
       "saveFinish": "Save and finish",
       "done": "You went through the whole series “{{series}}”.",
-      "saveAbove": "– save them with the button at the top"
+      "saveAbove": "– save them with the button at the top",
+      "isbn": "Finding the ISBN of loaded books",
+      "isbnDone": "Loaded books gone through: {{count}}."
+    },
+    "candidates": {
+      "button": "Find ISBN",
+      "buttonHint": "Looks for editions of this book by title and author in the Polish National Library and Open Library.",
+      "title": "Which edition is it?",
+      "book": "\"{{title}}\"",
+      "searching": "Looking for editions by title and author…",
+      "hint": "Editions from the same publisher and year come first. Click yours to fetch its data.",
+      "nothing": "No edition with an ISBN found. Type it in or skip the book.",
+      "noPublisher": "publisher unknown",
+      "noYear": "year unknown",
+      "best": "Same publisher and year",
+      "none": "None of these",
+      "isbn": "ISBN {{isbn}}"
     }
   },
   "book": {

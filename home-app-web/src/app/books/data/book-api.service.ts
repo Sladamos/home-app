@@ -5,12 +5,15 @@ import { map } from 'rxjs/operators';
 import {
   BookBackupFormat,
   BookBackupLanguage,
+  BookBackupRestoreResponse,
   BookLookup,
   BookShelfPage,
   BookShelfQuery,
   BookShelvesView,
   BookView,
   GenreView,
+  IsbnCandidates,
+  IsbnCandidatesQuery,
   PatchBookRequest,
   PutBookRequest,
   SeriesView,
@@ -68,6 +71,16 @@ export class BookApiService {
 
   genres(): Observable<GenreView[]> {
     return this.http.get<GenreView[]>(GENRES);
+  }
+
+  isbnCandidates(query: IsbnCandidatesQuery): Observable<IsbnCandidates> {
+    let params = new HttpParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined && value !== '') {
+        params = params.set(name, value);
+      }
+    }
+    return this.http.get<IsbnCandidates>(ISBN_LOOKUPS, { params });
   }
 
   lookUpIsbn(isbn: string): Observable<BookLookup> {
@@ -176,12 +189,10 @@ export class BookApiService {
       );
   }
 
-  restoreBackup(file: Blob): Observable<number> {
-    return this.http
-      .put<{ restoredBooks?: number }>(`${BOOKS}/backup`, file, {
-        headers: { 'Content-Type': 'application/octet-stream' },
-      })
-      .pipe(map((response) => response.restoredBooks ?? 0));
+  restoreBackup(file: Blob): Observable<BookBackupRestoreResponse> {
+    return this.http.put<BookBackupRestoreResponse>(`${BOOKS}/backup`, file, {
+      headers: { 'Content-Type': 'application/octet-stream' },
+    });
   }
 
   private fileNameOf(contentDisposition: string | null): string {

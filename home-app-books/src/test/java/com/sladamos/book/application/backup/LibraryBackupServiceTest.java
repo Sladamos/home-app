@@ -124,10 +124,11 @@ class LibraryBackupServiceTest {
         book.changeCover(currentCover);
         book.retitle(new Title("Zmieniony tytuł"));
 
-        int restored = libraryBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
+        RestoredLibrary restored = libraryBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 
         Book restoredBook = bookRepository.get(book.id());
-        assertThat(restored).isOne();
+        assertThat(restored.books()).isOne();
+        assertThat(restored.booksWithoutIsbn()).containsExactly(new BookWithoutIsbn(book.id(), new Title("Diuna")));
         assertThat(restoredBook.title()).isEqualTo(new Title("Diuna"));
         assertThat(restoredBook.rating()).contains(new Rating(5));
         assertThat(coverStorage.load(currentCover, CoverVariant.FULL)).isEmpty();

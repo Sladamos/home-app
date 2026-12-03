@@ -1,6 +1,7 @@
 package com.sladamos.book.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -66,13 +67,11 @@ class BookBackupControllerTest {
         bookApiClient.putJson("/api/books/" + id, "{\"title\":\"Changed\",\"authors\":[\"Frank Herbert\"]}");
 
         for (int attempt = 0; attempt < 2; attempt++) {
-            String body = mockMvc.perform(
-                            put("/api/books/backup").contentType(ZIP).content(backup))
+            mockMvc.perform(put("/api/books/backup").contentType(ZIP).content(backup))
                     .andExpect(status().isOk())
-                    .andReturn()
-                    .getResponse()
-                    .getContentAsString();
-            assertThat(body).matches("\\{\"restoredBooks\":[1-9]\\d*}");
+                    .andExpect(jsonPath("$.restoredBooks").value(greaterThan(0)))
+                    .andExpect(jsonPath("$.booksWithoutIsbn[?(@.id == '" + id + "')].title")
+                            .value("Original title"));
         }
 
         bookApiClient.book(id).andExpect(jsonPath("$.title").value("Original title"));
@@ -120,7 +119,8 @@ class BookBackupControllerTest {
         for (int attempt = 0; attempt < 2; attempt++) {
             mockMvc.perform(put("/api/books/backup").contentType("text/csv").content(sheet))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.restoredBooks").value(1));
+                    .andExpect(jsonPath("$.restoredBooks").value(1))
+                    .andExpect(jsonPath("$.booksWithoutIsbn[0].title").value(title));
         }
 
         mockMvc.perform(get("/api/books").param("search", title))

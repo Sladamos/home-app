@@ -182,4 +182,31 @@ class BookLookupControllerTest {
         mockMvc.perform(get("/api/books/linked-covers").param("link", "nie link"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void shouldOfferEditionsOfTheSamePublisherAndYearFirst() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups")
+                        .param("title", "Zostań, jeśli kochasz")
+                        .param("author", "Gayle Forman")
+                        .param("publisher", "Nasza Księgarnia")
+                        .param("year", "2014"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sources[?(@.source == 'NATIONAL_LIBRARY')].status")
+                        .value("FOUND"))
+                .andExpect(jsonPath("$.sources[?(@.source == 'OPEN_LIBRARY')].status")
+                        .value("FOUND"))
+                .andExpect(jsonPath("$.candidates.length()").value(2))
+                .andExpect(jsonPath("$.candidates[0].isbn").value("9788310127907"))
+                .andExpect(jsonPath("$.candidates[0].samePublisher").value(true))
+                .andExpect(jsonPath("$.candidates[0].sameYear").value(true))
+                .andExpect(jsonPath("$.candidates[1].isbn").value("9788310135728"))
+                .andExpect(jsonPath("$.candidates[1].sameYear").value(false));
+    }
+
+    @Test
+    void shouldRefuseToSearchWithoutATitle() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups").param("author", "Gayle Forman"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("book.validation.title"));
+    }
 }

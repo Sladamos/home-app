@@ -55,10 +55,22 @@ describe('BookApiService', () => {
     expect(backup?.name).toBe('books-20261201.xlsx');
   });
 
-  it('counts the books restored from a backup', () => {
+  it('searches ISBN candidates only by the parts of the book that are known', () => {
+    bookApiService
+      .isbnCandidates({ title: 'Diuna', author: 'Frank Herbert', publisher: '' })
+      .subscribe();
+
+    http
+      .expectOne('/api/books/isbn-lookups?title=Diuna&author=Frank%20Herbert')
+      .flush({ sources: [], candidates: [] });
+  });
+
+  it('tells how many books were restored from a backup', () => {
     let restored = -1;
 
-    bookApiService.restoreBackup(new Blob(['csv'])).subscribe((count) => (restored = count));
+    bookApiService
+      .restoreBackup(new Blob(['csv']))
+      .subscribe((response) => (restored = response.restoredBooks ?? 0));
     const request = http.expectOne('/api/books/backup');
     expect(request.request.headers.get('Content-Type')).toBe('application/octet-stream');
     request.flush({ restoredBooks: 7 });

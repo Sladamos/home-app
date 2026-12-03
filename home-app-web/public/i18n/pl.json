@@ -70,7 +70,12 @@
       "confirm": {
         "title": "Wczytać kopię zapasową?",
         "text": "Książki z kopii albo arkusza (Excel, CSV) zastąpią swoje obecne wersje, a nowe zostaną dodane. Pozostałe książki zostaną bez zmian.",
-        "ok": "Wczytaj kopię"
+        "ok": "Wczytaj kopię",
+        "findIsbn": "Potem poszukaj ISBN dla książek, które go nie mają"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "restoring": "Wczytuję kopię… To może chwilę potrwać."
       }
     },
     "hero": {
@@ -584,7 +589,7 @@
       "label": "Uzupełnianie serii",
       "progress": "Książka {{number}} z {{count}}",
       "series": "Uzupełniasz serię „{{series}}”",
-      "noIsbn": "Ta książka nie ma ISBN. Wpisz go i kliknij „Pobierz dane” albo ją pomiń.",
+      "noIsbn": "Ta książka nie ma ISBN. Kliknij „Znajdź ISBN”, wpisz go sam albo ją pomiń.",
       "stop": "Zakończ",
       "skip": "Pomiń",
       "next": "Dalej",
@@ -592,7 +597,23 @@
       "saveNext": "Zapisz i dalej",
       "saveFinish": "Zapisz i zakończ",
       "done": "Przejrzano całą serię „{{series}}”.",
-      "saveAbove": "– zapiszesz je przyciskiem na górze okna"
+      "saveAbove": "– zapiszesz je przyciskiem na górze okna",
+      "isbn": "Szukasz ISBN wczytanych książek",
+      "isbnDone": "Przejrzano wczytane książki: {{count}}."
+    },
+    "candidates": {
+      "button": "Znajdź ISBN",
+      "buttonHint": "Szuka wydań tej książki po tytule i autorze w Bibliotece Narodowej i Open Library.",
+      "title": "Które to wydanie?",
+      "book": "„{{title}}”",
+      "searching": "Szukam wydań po tytule i autorze…",
+      "hint": "Najpierw wydania od tego samego wydawnictwa i z tego samego roku. Kliknij swoje – pobiorę jego dane.",
+      "nothing": "Nie znalazłem wydań z ISBN. Wpisz go sam albo pomiń książkę.",
+      "noPublisher": "wydawnictwo nieznane",
+      "noYear": "rok nieznany",
+      "best": "Pasuje wydawnictwo i rok",
+      "none": "Żadne nie pasuje",
+      "isbn": "ISBN {{isbn}}"
     }
   },
   "book": {

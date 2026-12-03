@@ -1,5 +1,7 @@
 import {
   AuthorsView,
+  BookBackupRestoreResponse,
+  BookWithoutIsbnResponse,
   BookShelfPage,
   BookShelvesView,
   BookSummary,
@@ -11,6 +13,9 @@ import {
   EditionProposal,
   EditionView,
   GenreView,
+  IsbnCandidate,
+  IsbnCandidates,
+  IsbnCandidatesData,
   PatchBookRequest,
   PutBookRequest,
   ReadingView,
@@ -28,10 +33,16 @@ export type BookBackupFormat = NonNullable<BookBackupQuery['format']>;
 
 export type BookBackupLanguage = NonNullable<BookBackupQuery['language']>;
 
+export type IsbnCandidatesQuery = NonNullable<IsbnCandidatesData['query']>;
+
 export const BOOK_BACKUP_FORMATS: readonly BookBackupFormat[] = ['ZIP', 'XLSX', 'CSV'];
 
 export type {
   AuthorsView,
+  BookBackupRestoreResponse,
+  BookWithoutIsbnResponse,
+  IsbnCandidate,
+  IsbnCandidates,
   BookLookup,
   BookShelfPage,
   BookShelvesView,

@@ -58,6 +58,9 @@ public class LookupStubServer {
         if (query.contains(FAILING_ISBN)) {
             return Optional.of("FAIL");
         }
+        if (query.contains("title=")) {
+            return Optional.of(query.contains("title=Zostań") ? "bn-search-zostan.json" : "bn-nothing.json");
+        }
         return Optional.of(existing("bn-" + isbnIn(query) + ".json").orElse("bn-nothing.json"));
     }
 
@@ -78,6 +81,9 @@ public class LookupStubServer {
 
     private Optional<String> openLibraryFile(String path, String query) {
         if (path.endsWith("/search.json")) {
+            if (query.contains("title=Zostań")) {
+                return Optional.of("ol-search-zostan.json");
+            }
             return Optional.of(query.contains("title=Folwark") ? "ol-search-folwark.json" : "ol-nothing.json");
         }
         if (query.contains("jscmd=details")) {

@@ -12,7 +12,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ConfirmService } from '../../core/confirm/confirm.service';
 import { AppIcon } from '../../shared/app-icon';
-import { SeriesWalkService } from '../series/series-walk.service';
+import { BookWalkService } from '../walk/book-walk.service';
 import { BookDetails } from './book-details';
 import { BookDraft } from './book-draft';
 import { BookEditorService } from './book-editor.service';
@@ -39,7 +39,7 @@ import { BookForm } from './book-form';
           @if (walkStep(); as step) {
             <div
               class="walk-bar"
-              data-testid="series-walk"
+              data-testid="book-walk"
               role="group"
               [attr.aria-label]="t('books.walk.label')"
             >
@@ -47,9 +47,13 @@ import { BookForm } from './book-form';
                 <strong>{{
                   t('books.walk.progress', { number: step.number, count: step.count })
                 }}</strong>
-                <span>{{ t('books.walk.series', { series: step.seriesName }) }}</span>
+                @if (step.purpose.kind === 'series') {
+                  <span>{{ t('books.walk.series', { series: step.purpose.seriesName }) }}</span>
+                } @else {
+                  <span>{{ t('books.walk.isbn') }}</span>
+                }
                 @if (editor.loaded() && !editor.draft().isbn.trim()) {
-                  <span class="walk-note" data-testid="series-walk-no-isbn">{{
+                  <span class="walk-note" data-testid="book-walk-no-isbn">{{
                     t('books.walk.noIsbn')
                   }}</span>
                 }
@@ -61,7 +65,7 @@ import { BookForm } from './book-form';
                 <button
                   type="button"
                   class="btn text"
-                  data-testid="series-walk-stop"
+                  data-testid="book-walk-stop"
                   (click)="walk.stop()"
                 >
                   {{ t('books.walk.stop') }}
@@ -69,7 +73,7 @@ import { BookForm } from './book-form';
                 <button
                   type="button"
                   class="btn"
-                  data-testid="series-walk-skip"
+                  data-testid="book-walk-skip"
                   [disabled]="editor.saving()"
                   (click)="editor.skip()"
                 >
@@ -78,7 +82,7 @@ import { BookForm } from './book-form';
                 <button
                   type="button"
                   class="btn primary"
-                  data-testid="series-walk-next"
+                  data-testid="book-walk-next"
                   [disabled]="editor.saving() || !editor.loaded()"
                   (click)="editor.saveAndGoOn()"
                 >
@@ -126,7 +130,7 @@ import { BookForm } from './book-form';
 })
 export class BookDialog {
   protected readonly editor = inject(BookEditorService);
-  protected readonly walk = inject(SeriesWalkService);
+  protected readonly walk = inject(BookWalkService);
   private readonly confirmService = inject(ConfirmService);
 
   readonly bookId = input.required<string>();

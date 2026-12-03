@@ -52,7 +52,7 @@ public class LibraryBackupService {
         backupFormat.write(new LibraryExport(backedUpLibrary, command.language()), output);
     }
 
-    public int restore(RestoreLibraryCommand command) {
+    public RestoredLibrary restore(RestoreLibraryCommand command) {
         BackupFormat backupFormat = backupFormats.stream()
                 .filter(format -> format.reads(command.file()))
                 .findFirst()
@@ -62,7 +62,12 @@ public class LibraryBackupService {
         library.series().forEach(series -> restoredSeries.put(series.id(), restore(series)));
         RestoredPlaces places = new RestoredPlaces(restoredSeries, library.withCovers());
         library.books().forEach(book -> restore(book, places));
-        return library.books().size();
+        List<BookWithoutIsbn> booksWithoutIsbn = library.books().stream()
+                .map(BackedUpBook::book)
+                .filter(book -> book.details().edition().isbn() == null)
+                .map(book -> new BookWithoutIsbn(book.id(), book.title()))
+                .toList();
+        return new RestoredLibrary(library.books().size(), booksWithoutIsbn);
     }
 
     private BackupFormat formatOf(LibraryFileFormat format) {

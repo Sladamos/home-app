@@ -50,4 +50,41 @@ test.describe('backup', () => {
     await library.search(title);
     await expect(library.card(title)).toContainText('Jan Nowak');
   });
+
+  test('loads a sheet and then finds the ISBN of its book among the editions', async ({
+    page,
+  }, testInfo) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Zostań, jeśli kochasz');
+    const sheet = testInfo.outputPath('isbn.csv');
+    writeFileSync(
+      sheet,
+      `Tytuł;Autor;Wydawnictwo;Data wydania\n${title};Gayle Forman;Nasza Księgarnia;2014\n`,
+      'utf-8',
+    );
+    await library.open();
+
+    await page.getByTestId('backup-file').setInputFiles(sheet);
+    await expect(library.confirm().getByTestId('confirm-option')).toBeChecked();
+    await library.confirm().getByRole('button', { name: 'Wczytaj kopię' }).click();
+
+    const dialog = page.getByTestId('book-dialog');
+    await expect(dialog.getByTestId('book-walk')).toContainText('Szukasz ISBN wczytanych książek');
+    const candidates = page.getByTestId('isbn-candidates');
+    const best = candidates.getByTestId('isbn-candidate').first();
+    await expect(best).toContainText('Pasuje wydawnictwo i rok');
+    await expect(best).toContainText('9788310127907');
+    await best.click();
+
+    const lookup = page.getByTestId('isbn-lookup-panel');
+    await expect(lookup).toBeVisible();
+    await lookup.getByRole('button', { name: 'Anuluj' }).click();
+    await expect(dialog.getByTestId('field-isbn')).toHaveValue('9788310127907');
+    await dialog.getByTestId('book-walk-next').click();
+    await expect(library.toast()).toContainText('Przejrzano wczytane książki: 1.');
+
+    await library.search(title);
+    await library.card(title).click();
+    await expect(dialog).toContainText('9788310127907');
+  });
 });

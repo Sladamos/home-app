@@ -4,6 +4,7 @@ import com.sladamos.book.application.backup.ExportLibraryCommand;
 import com.sladamos.book.application.backup.LibraryBackupService;
 import com.sladamos.book.application.backup.LibraryFileFormat;
 import com.sladamos.book.application.backup.RestoreLibraryCommand;
+import com.sladamos.book.application.backup.RestoredLibrary;
 import com.sladamos.book.application.backup.TableLanguage;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -12,6 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.springframework.http.ContentDisposition;
@@ -81,11 +83,16 @@ public class BookBackupController {
     @ApiResponse(
             responseCode = "200",
             description = "Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced;"
-                    + " spreadsheet rows without an ID become new books, the same row again replaces its book")
+                    + " spreadsheet rows without an ID become new books, the same row again replaces its book;"
+                    + " lists the loaded books that have no ISBN, in the order of the file")
     @ApiResponse(responseCode = "422", description = "The file is not a backup nor a spreadsheet of books")
     public BookBackupRestoreResponse restoreBookBackup(@RequestBody byte[] file) {
         RestoreLibraryCommand command = new RestoreLibraryCommand(file);
-        int restoredBooks = libraryBackupService.restore(command);
-        return new BookBackupRestoreResponse(restoredBooks);
+        RestoredLibrary restoredLibrary = libraryBackupService.restore(command);
+        List<BookWithoutIsbnResponse> booksWithoutIsbn = restoredLibrary.booksWithoutIsbn().stream()
+                .map(book -> new BookWithoutIsbnResponse(
+                        book.id().value(), book.title().value()))
+                .toList();
+        return new BookBackupRestoreResponse(restoredLibrary.books(), booksWithoutIsbn);
     }
 }

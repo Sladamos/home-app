@@ -4,40 +4,43 @@ import { ToastService } from '../../core/toast/toast.service';
 import { BookApiService } from '../data/book-api.service';
 import { BookDialogService } from '../dialog/book-dialog.service';
 
-export interface SeriesWalkBook {
+export type BookWalkPurpose =
+  { readonly kind: 'series'; readonly seriesName: string } | { readonly kind: 'isbn' };
+
+export interface BookWalkBook {
   readonly id: string;
   readonly title: string;
 }
 
-interface SeriesWalk {
-  readonly seriesName: string;
-  readonly books: SeriesWalkBook[];
+interface BookWalk {
+  readonly purpose: BookWalkPurpose;
+  readonly books: readonly BookWalkBook[];
   readonly position: number;
 }
 
-export interface SeriesWalkStep {
-  readonly seriesName: string;
-  readonly book: SeriesWalkBook;
+export interface BookWalkStep {
+  readonly purpose: BookWalkPurpose;
+  readonly book: BookWalkBook;
   readonly number: number;
   readonly count: number;
   readonly last: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
-export class SeriesWalkService {
+export class BookWalkService {
   private readonly bookDialogService = inject(BookDialogService);
   private readonly bookApiService = inject(BookApiService);
   private readonly toastService = inject(ToastService);
-  private readonly walk = signal<SeriesWalk | null>(null);
+  private readonly walk = signal<BookWalk | null>(null);
 
-  readonly step = computed<SeriesWalkStep | null>(() => {
+  readonly step = computed<BookWalkStep | null>(() => {
     const walk = this.walk();
     const book = walk?.books[walk.position];
     if (!walk || !book) {
       return null;
     }
     return {
-      seriesName: walk.seriesName,
+      purpose: walk.purpose,
       book,
       number: walk.position + 1,
       count: walk.books.length,
@@ -54,11 +57,11 @@ export class SeriesWalkService {
     });
   }
 
-  start(seriesName: string, books: SeriesWalkBook[]): void {
+  start(purpose: BookWalkPurpose, books: readonly BookWalkBook[]): void {
     if (books.length === 0) {
       return;
     }
-    this.walk.set({ seriesName, books, position: 0 });
+    this.walk.set({ purpose, books, position: 0 });
     this.openCurrent();
   }
 
@@ -96,7 +99,7 @@ export class SeriesWalkService {
     }
   }
 
-  private prepareLookupOf(book: SeriesWalkBook): void {
+  private prepareLookupOf(book: BookWalkBook): void {
     this.bookApiService
       .book(book.id)
       .pipe(
@@ -109,12 +112,19 @@ export class SeriesWalkService {
       .subscribe();
   }
 
-  private finish(walk: SeriesWalk): void {
+  private finish(walk: BookWalk): void {
     this.walk.set(null);
     this.bookDialogService.close();
+    if (walk.purpose.kind === 'series') {
+      this.toastService.show({
+        messageKey: 'books.walk.done',
+        params: { series: walk.purpose.seriesName },
+      });
+      return;
+    }
     this.toastService.show({
-      messageKey: 'books.walk.done',
-      params: { series: walk.seriesName },
+      messageKey: 'books.walk.isbnDone',
+      params: { count: walk.books.length },
     });
   }
 }

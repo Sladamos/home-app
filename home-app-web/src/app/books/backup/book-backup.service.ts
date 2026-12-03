@@ -1,11 +1,18 @@
-import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { ConfirmService } from '../../core/confirm/confirm.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { BookApiService, BookBackupFile } from '../data/book-api.service';
+import {
+  BookBackupFormat,
+  BookBackupLanguage,
+  BookBackupRestoreResponse,
+} from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
-import { BookBackupFormat, BookBackupLanguage } from '../data/book-models';
 import { ShelfService } from '../shelf/shelf.service';
+import { BookWalkBook, BookWalkService } from '../walk/book-walk.service';
+
+export type BackupWork = 'downloading' | 'restoring';
 
 @Injectable({ providedIn: 'root' })
 export class BookBackupService {
@@ -14,12 +21,14 @@ export class BookBackupService {
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
+  private readonly bookWalkService = inject(BookWalkService);
   private readonly document = inject(DOCUMENT);
 
-  readonly busy = signal(false);
+  readonly work = signal<BackupWork | null>(null);
+  readonly busy = computed(() => this.work() !== null);
 
   download(format: BookBackupFormat): void {
-    this.busy.set(true);
+    this.work.set('downloading');
     const language = this.sheetLanguage();
     this.bookApiService.downloadBackup({ format, language }).subscribe({
       next: (backup) => this.save(backup),
@@ -34,7 +43,8 @@ export class BookBackupService {
       cancelKey: 'app.cancel',
       confirmKey: 'books.backup.confirm.ok',
       danger: true,
-      onConfirm: () => this.upload(file),
+      option: { labelKey: 'books.backup.confirm.findIsbn', checked: true },
+      onConfirm: (findIsbn) => this.upload(file, findIsbn),
     });
   }
 
@@ -43,19 +53,28 @@ export class BookBackupService {
     return activeLanguage === 'pl' ? 'PL' : 'EN';
   }
 
-  private upload(file: Blob): void {
-    this.busy.set(true);
+  private upload(file: Blob, findIsbn: boolean): void {
+    this.work.set('restoring');
     this.bookApiService.restoreBackup(file).subscribe({
-      next: (restoredBooks) => {
-        this.busy.set(false);
-        this.shelfService.refresh();
-        this.toastService.show({
-          messageKey: 'books.backup.restored',
-          params: { count: restoredBooks },
-        });
-      },
+      next: (restored) => this.restored(restored, findIsbn),
       error: (error: unknown) => this.fail(error),
     });
+  }
+
+  private restored(restored: BookBackupRestoreResponse, findIsbn: boolean): void {
+    this.work.set(null);
+    this.shelfService.refresh();
+    this.toastService.show({
+      messageKey: 'books.backup.restored',
+      params: { count: restored.restoredBooks ?? 0 },
+    });
+    const booksWithoutIsbn: BookWalkBook[] = (restored.booksWithoutIsbn ?? []).map((book) => ({
+      id: book.id ?? '',
+      title: book.title ?? '',
+    }));
+    if (findIsbn) {
+      this.bookWalkService.start({ kind: 'isbn' }, booksWithoutIsbn);
+    }
   }
 
   private save(backup: BookBackupFile): void {
@@ -65,12 +84,12 @@ export class BookBackupService {
     link.download = backup.name;
     link.click();
     URL.revokeObjectURL(url);
-    this.busy.set(false);
+    this.work.set(null);
     this.toastService.show({ messageKey: 'books.backup.downloaded' });
   }
 
   private fail(error: unknown): void {
-    this.busy.set(false);
+    this.work.set(null);
     this.toastService.show({ messageKey: messageKeyOf(error) });
   }
 }

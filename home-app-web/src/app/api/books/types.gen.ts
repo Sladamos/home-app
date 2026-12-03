@@ -150,6 +150,12 @@ export type SeriesOrderRequest = {
 
 export type BookBackupRestoreResponse = {
   restoredBooks?: number;
+  booksWithoutIsbn?: Array<BookWithoutIsbnResponse>;
+};
+
+export type BookWithoutIsbnResponse = {
+  id?: string;
+  title?: string;
 };
 
 export type PatchBookRequest = {
@@ -229,6 +235,26 @@ export type ShelfCount = {
   books?: number;
 };
 
+export type IsbnCandidate = {
+  isbn?: string;
+  title?: string;
+  authors?: Array<string>;
+  publisher?: string;
+  year?: number;
+  samePublisher?: boolean;
+  sameYear?: boolean;
+};
+
+export type IsbnCandidates = {
+  sources?: Array<SourceResult>;
+  candidates?: Array<IsbnCandidate>;
+};
+
+export type SourceResult = {
+  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'LIBRARY_OF_CONGRESS' | 'WIKIDATA' | 'OPEN_LIBRARY';
+  status?: 'FOUND' | 'NOT_FOUND' | 'FAILED';
+};
+
 export type BookLookup = {
   sources?: Array<SourceResult>;
   proposal?: EditionProposal;
@@ -258,11 +284,6 @@ export type EditionProposal = {
 export type FoundSeries = {
   name?: string;
   part?: number;
-};
-
-export type SourceResult = {
-  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'LIBRARY_OF_CONGRESS' | 'WIKIDATA' | 'OPEN_LIBRARY';
-  status?: 'FOUND' | 'NOT_FOUND' | 'FAILED';
 };
 
 export type GenreView = {
@@ -811,7 +832,7 @@ export type RestoreBookBackupError = RestoreBookBackupErrors[keyof RestoreBookBa
 
 export type RestoreBookBackupResponses = {
   /**
-   * Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book
+   * Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book; lists the loaded books that have no ISBN, in the order of the file
    */
   200: BookBackupRestoreResponse;
 };
@@ -1091,6 +1112,44 @@ export type LinkedCoverResponses = {
 };
 
 export type LinkedCoverResponse = LinkedCoverResponses[keyof LinkedCoverResponses];
+
+export type IsbnCandidatesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    title?: string;
+    author?: string;
+    publisher?: string;
+    year?: number;
+  };
+  url: '/api/books/isbn-lookups';
+};
+
+export type IsbnCandidatesErrors = {
+  /**
+   * The title is missing
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type IsbnCandidatesError = IsbnCandidatesErrors[keyof IsbnCandidatesErrors];
+
+export type IsbnCandidatesResponses = {
+  /**
+   * Editions with an ISBN that the National Library and Open Library find by title and author, the ones from the same publisher and year first; a source that does not answer is FAILED
+   */
+  200: IsbnCandidates;
+};
+
+export type IsbnCandidatesResponse = IsbnCandidatesResponses[keyof IsbnCandidatesResponses];
 
 export type LookUpData = {
   body?: never;

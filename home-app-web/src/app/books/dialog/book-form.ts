@@ -41,6 +41,7 @@ import {
 } from './book-draft';
 import { GenreField } from '../genres/genre-field';
 import { DateField } from './date-field';
+import { IsbnCandidatesPanel } from '../lookup/isbn-candidates-panel';
 import { IsbnLookupPanel } from '../lookup/isbn-lookup-panel';
 
 export type BookFormMode = 'new' | 'edit';
@@ -65,7 +66,15 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
 
 @Component({
   selector: 'app-book-form',
-  imports: [AppIcon, BookCover, DateField, GenreField, IsbnLookupPanel, TranslocoDirective],
+  imports: [
+    AppIcon,
+    BookCover,
+    DateField,
+    GenreField,
+    IsbnCandidatesPanel,
+    IsbnLookupPanel,
+    TranslocoDirective,
+  ],
   templateUrl: './book-form.html',
   styles: `
     :host {
@@ -109,6 +118,11 @@ export class BookForm implements OnInit {
   });
   protected readonly lookupOpen = signal(false);
   protected readonly canLookUp = computed(() => isbnValid(this.draft().isbn));
+  protected readonly candidatesOpen = signal(false);
+  protected readonly canFindIsbn = computed(() => {
+    const draft = this.draft();
+    return !draft.isbn.trim() && !!draft.title.trim();
+  });
   protected readonly publicationStartMonth = computed(() => {
     const year = this.draft().publicationYear.trim();
     return /^\d{4}$/.test(year) ? `${year}-01` : null;
@@ -240,10 +254,30 @@ export class BookForm implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.lookUpAtStart() && this.canLookUp()) {
+    if (!this.lookUpAtStart()) {
+      return;
+    }
+    if (this.canLookUp()) {
       this.lookupOpen.set(true);
       this.lookupStarted.emit();
+    } else if (this.canFindIsbn()) {
+      this.candidatesOpen.set(true);
+      this.lookupStarted.emit();
     }
+  }
+
+  protected openCandidates(): void {
+    this.candidatesOpen.set(true);
+  }
+
+  protected chooseCandidate(isbn: string): void {
+    this.draft.update((draft) => ({ ...draft, isbn }));
+    this.candidatesOpen.set(false);
+    this.lookupOpen.set(true);
+  }
+
+  protected closeCandidates(): void {
+    this.candidatesOpen.set(false);
   }
 
   protected openLookup(): void {

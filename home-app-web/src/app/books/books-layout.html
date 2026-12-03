@@ -116,6 +116,7 @@
           type="file"
           accept=".zip,.xlsx,.csv"
           data-testid="backup-file"
+          [disabled]="bookBackupService.busy()"
           (change)="restoreBackup($event)"
         />
       </aside>
@@ -125,6 +126,12 @@
     </div>
   }
 
+  @if (bookBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      <span class="btn-spinner" aria-hidden="true"></span>
+      {{ t('books.backup.working.' + work) }}
+    </div>
+  }
   @if (bookDialogService.current(); as opened) {
     @if (opened.kind === 'book') {
       <app-book-dialog [bookId]="opened.bookId" />

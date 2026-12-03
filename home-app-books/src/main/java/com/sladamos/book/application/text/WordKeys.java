@@ -1,4 +1,4 @@
-package com.sladamos.book.infrastructure.backup.table;
+package com.sladamos.book.application.text;
 
 import java.text.Normalizer;
 import java.util.Locale;
