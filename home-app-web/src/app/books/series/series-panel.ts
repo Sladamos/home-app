@@ -18,7 +18,8 @@ import { BookCard } from '../shelf/book-card';
 import { GenreField } from '../genres/genre-field';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookSeriesService } from './book-series.service';
-import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
+import { SeriesWalkService } from './series-walk.service';
+import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
 
 @Component({
   selector: 'app-series-panel',
@@ -52,48 +53,37 @@ import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './s
           >
             {{ t('books.series.save') }}
           </button>
+          <button
+            type="button"
+            class="btn"
+            data-testid="series-close"
+            (click)="shelfService.changeFilters({ series: null })"
+          >
+            <app-icon name="back" />{{ t('books.series.close') }}
+          </button>
         </div>
         <p class="hint">{{ t('books.series.genresHint') }}</p>
         @if (problem(); as error) {
           <p class="note save-err" role="alert">{{ t(error) }}</p>
         }
-        @if (parts().length) {
-          <h3>{{ t('books.series.order') }}</h3>
-          <ol class="series-parts" data-testid="series-parts">
-            @for (part of parts(); track part.part; let index = $index) {
-              <li
-                draggable="true"
-                tabindex="0"
-                data-testid="series-part"
-                [class.dragging]="dragged() === index"
-                [class.drop-here]="isDropTarget(index)"
-                (dragstart)="startDrag(index, $event)"
-                (dragend)="endDrag()"
-                (dragover)="dragOver(index, $event)"
-                (drop)="dropOn(index, $event)"
-                (keydown.alt.arrowup)="moveByKey(index, index - 1, $event)"
-                (keydown.alt.arrowdown)="moveByKey(index, index + 1, $event)"
-              >
-                <span class="grip" aria-hidden="true">⋮⋮</span>
-                <span class="part-no">{{ t('books.series.partNo', { part: index + 1 }) }}</span>
-                <span class="part-titles">{{ titlesOf(part) }}</span>
-              </li>
-            }
-          </ol>
-          <p class="hint">{{ t('books.series.dragHint') }}</p>
-        }
         <div class="series-panel-actions">
           <button type="button" class="btn" data-testid="series-add-part" (click)="addPart()">
             <app-icon name="plus" />{{ t('books.series.nextPart') }}
           </button>
-          <button
-            type="button"
-            class="btn text"
-            data-testid="series-close"
-            (click)="shelfService.changeFilters({ series: null })"
-          >
-            {{ t('books.series.close') }}
-          </button>
+          @if (books().length) {
+            <button
+              type="button"
+              class="btn"
+              data-testid="series-walk-start"
+              [attr.title]="t('books.walk.startHint')"
+              (click)="fillInFromInternet()"
+            >
+              <app-icon name="search" />{{ t('books.walk.start') }}
+            </button>
+          }
+          @if (parts().length > 1) {
+            <p class="hint series-order-hint">{{ t('books.series.dragHint') }}</p>
+          }
         </div>
       </section>
       <div class="grid series-covers" data-testid="series-books">
@@ -107,6 +97,7 @@ import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './s
         @for (book of books(); track book.id) {
           <div
             class="drag-cover"
+            tabindex="-1"
             data-testid="series-book"
             [attr.draggable]="partOf(book) >= 0"
             [class.dragging]="dragged() === partOf(book)"
@@ -115,6 +106,10 @@ import { SeriesPart, movedPart, partIndexOf, partsOf, reorderedBooks } from './s
             (dragend)="endDrag()"
             (dragover)="dragOver(partOf(book), $event)"
             (drop)="dropOn(partOf(book), $event)"
+            (keydown.alt.arrowleft)="moveByKey(partOf(book), partOf(book) - 1, $event)"
+            (keydown.alt.arrowup)="moveByKey(partOf(book), partOf(book) - 1, $event)"
+            (keydown.alt.arrowright)="moveByKey(partOf(book), partOf(book) + 1, $event)"
+            (keydown.alt.arrowdown)="moveByKey(partOf(book), partOf(book) + 1, $event)"
           >
             <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
           </div>
@@ -131,6 +126,7 @@ export class SeriesPanel {
   protected readonly bookDialogService = inject(BookDialogService);
   private readonly bookApiService = inject(BookApiService);
   private readonly bookSeriesService = inject(BookSeriesService);
+  private readonly seriesWalkService = inject(SeriesWalkService);
 
   protected readonly books = computed(() =>
     this.shelfService.loadedSeries() === this.seriesId()
@@ -161,10 +157,6 @@ export class SeriesPanel {
 
   protected valueOf(event: Event): string {
     return (event.target as HTMLInputElement).value;
-  }
-
-  protected titlesOf(part: SeriesPart): string {
-    return part.books.map((book) => book.title ?? '').join(' · ');
   }
 
   protected save(): void {
@@ -223,9 +215,14 @@ export class SeriesPanel {
 
   protected moveByKey(from: number, to: number, event: Event): void {
     event.preventDefault();
-    if (to >= 0 && to < this.parts().length) {
+    if (from >= 0 && to >= 0 && to < this.parts().length) {
       this.move(from, to);
     }
+  }
+
+  protected fillInFromInternet(): void {
+    const books = this.books().map((book) => ({ id: book.id ?? '', title: book.title ?? '' }));
+    this.seriesWalkService.start(this.series()?.name ?? '', books);
   }
 
   protected addPart(): void {

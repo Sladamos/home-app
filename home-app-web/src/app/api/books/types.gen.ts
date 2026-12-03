@@ -229,6 +229,42 @@ export type ShelfCount = {
   books?: number;
 };
 
+export type BookLookup = {
+  sources?: Array<SourceResult>;
+  proposal?: EditionProposal;
+};
+
+export type CoverOption = {
+  key?: string;
+  otherEdition?: boolean;
+};
+
+export type EditionProposal = {
+  titles?: Array<string>;
+  volume?: number;
+  authors?: Array<string>;
+  publishers?: Array<string>;
+  publicationYears?: Array<number>;
+  publicationDate?: string;
+  pageCounts?: Array<number>;
+  language?: string;
+  binding?: 'PAPERBACK' | 'HARDCOVER';
+  series?: FoundSeries;
+  genres?: Array<string>;
+  description?: string;
+  covers?: Array<CoverOption>;
+};
+
+export type FoundSeries = {
+  name?: string;
+  part?: number;
+};
+
+export type SourceResult = {
+  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'LIBRARY_OF_CONGRESS' | 'WIKIDATA' | 'OPEN_LIBRARY';
+  status?: 'FOUND' | 'NOT_FOUND' | 'FAILED';
+};
+
 export type GenreView = {
   id?: string;
   name?: string;
@@ -1011,6 +1047,112 @@ export type AllSeriesResponses = {
 };
 
 export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
+
+export type LinkedCoverData = {
+  body?: never;
+  path?: never;
+  query: {
+    link: string;
+  };
+  url: '/api/books/linked-covers';
+};
+
+export type LinkedCoverErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * The address is not a public web address of a picture or the picture could not be fetched
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type LinkedCoverError = LinkedCoverErrors[keyof LinkedCoverErrors];
+
+export type LinkedCoverResponses = {
+  /**
+   * The picture at a web address the user pasted as a cover
+   */
+  200: string;
+};
+
+export type LinkedCoverResponse = LinkedCoverResponses[keyof LinkedCoverResponses];
+
+export type LookUpData = {
+  body?: never;
+  path: {
+    isbn: string;
+  };
+  query?: never;
+  url: '/api/books/isbn-lookups/{isbn}';
+};
+
+export type LookUpErrors = {
+  /**
+   * The ISBN is not valid
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type LookUpError = LookUpErrors[keyof LookUpErrors];
+
+export type LookUpResponses = {
+  /**
+   * What e-ISBN, the National Library, the Library of Congress, Wikidata and Open Library know about the edition; a source that does not answer is reported as FAILED
+   */
+  200: BookLookup;
+};
+
+export type LookUpResponse = LookUpResponses[keyof LookUpResponses];
+
+export type LookupCoverData = {
+  body?: never;
+  path: {
+    isbn: string;
+    cover: string;
+  };
+  query?: never;
+  url: '/api/books/isbn-lookups/{isbn}/covers/{cover}';
+};
+
+export type LookupCoverErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * There is no such cover
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type LookupCoverError = LookupCoverErrors[keyof LookupCoverErrors];
+
+export type LookupCoverResponses = {
+  /**
+   * One of the covers offered in the lookup: of the edition or of another edition
+   */
+  200: string;
+};
+
+export type LookupCoverResponse = LookupCoverResponses[keyof LookupCoverResponses];
 
 export type GenresData = {
   body?: never;

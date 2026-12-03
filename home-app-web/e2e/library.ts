@@ -14,6 +14,7 @@ export interface SeedBook {
   readonly genres?: string[];
   readonly series?: SeedPlacement;
   readonly volume?: readonly [number, number];
+  readonly isbn?: string;
   readonly authors?: string[];
   readonly copy?: 'ON_SHELF' | 'WISHLIST';
   readonly rating?: number;
@@ -35,9 +36,14 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
         series: book.series,
         rating: book.rating,
         coverColor: book.coverColor ?? '#1f9894',
-        edition: book.volume
-          ? { volumeNumber: book.volume[0], volumeCount: book.volume[1] }
-          : undefined,
+        edition:
+          book.volume || book.isbn
+            ? {
+                isbn: book.isbn,
+                volumeNumber: book.volume?.[0],
+                volumeCount: book.volume?.[1],
+              }
+            : undefined,
       },
       copy: { status: book.copy ?? 'ON_SHELF' },
       reading: { status: 'NOT_READ' },

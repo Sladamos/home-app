@@ -5,7 +5,9 @@ import {
   inject,
   input,
   model,
+  OnInit,
   output,
+  signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ClockService } from '../../core/clock.service';
@@ -33,11 +35,13 @@ import {
   DraftPart,
   SeriesDraft,
   inSeries,
+  isbnValid,
   numberedSlot,
   splitList,
 } from './book-draft';
 import { GenreField } from '../genres/genre-field';
 import { DateField } from './date-field';
+import { IsbnLookupPanel } from '../lookup/isbn-lookup-panel';
 
 export type BookFormMode = 'new' | 'edit';
 export type DraftTextField =
@@ -61,7 +65,7 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
 
 @Component({
   selector: 'app-book-form',
-  imports: [AppIcon, BookCover, DateField, GenreField, TranslocoDirective],
+  imports: [AppIcon, BookCover, DateField, GenreField, IsbnLookupPanel, TranslocoDirective],
   templateUrl: './book-form.html',
   styles: `
     :host {
@@ -70,15 +74,18 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BookForm {
+export class BookForm implements OnInit {
   readonly draft = model.required<BookDraft>();
   readonly mode = input.required<BookFormMode>();
   readonly errors = input<DraftErrors>({});
   readonly changed = input<DraftPart[]>([]);
   readonly saving = input(false);
   readonly problem = input<string | null>(null);
+  readonly lookUpAtStart = input(false);
+  readonly walking = input(false);
   readonly submitted = output();
   readonly cancelled = output();
+  readonly lookupStarted = output();
 
   private readonly clockService = inject(ClockService);
   protected readonly localFormatService = inject(LocalFormatService);
@@ -100,6 +107,8 @@ export class BookForm {
     const chosen = this.draft().language;
     return chosen && !LANGUAGES.includes(chosen) ? [...LANGUAGES, chosen] : LANGUAGES;
   });
+  protected readonly lookupOpen = signal(false);
+  protected readonly canLookUp = computed(() => isbnValid(this.draft().isbn));
   protected readonly publicationStartMonth = computed(() => {
     const year = this.draft().publicationYear.trim();
     return /^\d{4}$/.test(year) ? `${year}-01` : null;
@@ -228,6 +237,28 @@ export class BookForm {
   protected photoUrl(): string | null {
     const photo = this.draft().photo;
     return photo.kind === 'none' ? null : photo.url;
+  }
+
+  ngOnInit(): void {
+    if (this.lookUpAtStart() && this.canLookUp()) {
+      this.lookupOpen.set(true);
+      this.lookupStarted.emit();
+    }
+  }
+
+  protected openLookup(): void {
+    if (this.canLookUp()) {
+      this.lookupOpen.set(true);
+    }
+  }
+
+  protected applyLookup(draft: BookDraft): void {
+    this.draft.set(draft);
+    this.lookupOpen.set(false);
+  }
+
+  protected closeLookup(): void {
+    this.lookupOpen.set(false);
   }
 
   protected submit(event: Event): void {

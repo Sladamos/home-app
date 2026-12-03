@@ -238,17 +238,29 @@
         <span class="msg">{{ t(error) }}</span>
       }
     </div>
-    <div class="full trio">
+    <div class="full trio isbn-trio">
       <div class="f" [class.err]="errorOf('isbn')">
         <label for="book-isbn">{{ t('books.field.isbn') }}</label>
-        <input
-          id="book-isbn"
-          inputmode="numeric"
-          data-testid="field-isbn"
-          [attr.placeholder]="t('books.form.isbnPlaceholder')"
-          [value]="draft().isbn"
-          (input)="changeText('isbn', $event)"
-        />
+        <div class="isbn-row">
+          <input
+            id="book-isbn"
+            inputmode="numeric"
+            data-testid="field-isbn"
+            [attr.placeholder]="t('books.form.isbnPlaceholder')"
+            [value]="draft().isbn"
+            (input)="changeText('isbn', $event)"
+          />
+          <button
+            type="button"
+            class="btn lookup-btn"
+            data-testid="isbn-lookup"
+            [disabled]="!canLookUp()"
+            [attr.title]="canLookUp() ? t('books.lookup.buttonHint') : t('books.lookup.needIsbn')"
+            (click)="openLookup()"
+          >
+            <app-icon name="search" />{{ t('books.lookup.button') }}
+          </button>
+        </div>
         @if (errorOf('isbn'); as error) {
           <span class="msg">{{ t(error) }}</span>
         }
@@ -407,7 +419,7 @@
             @for (part of changed(); track part; let lastPart = $last) {
               {{ t('books.change.' + part) }}{{ lastPart ? '' : ',' }}
             }
-            {{ t('books.form.saveInDetails') }}
+            {{ t(walking() ? 'books.walk.saveAbove' : 'books.form.saveInDetails') }}
           } @else {
             {{ t('books.form.noChanges') }}
           }
@@ -428,4 +440,12 @@
       </div>
     }
   </form>
+
+  @if (lookupOpen()) {
+    <app-isbn-lookup-panel
+      [draft]="draft()"
+      (applied)="applyLookup($event)"
+      (closed)="closeLookup()"
+    />
+  }
 </ng-container>

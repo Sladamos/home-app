@@ -138,9 +138,9 @@ test.describe('book series', () => {
     await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
     await expect(library.card(sword).getByTestId('card-series')).toHaveText(`${name}, cz. 1`);
 
-    await panel.getByTestId('series-part').nth(0).press('Alt+ArrowDown');
+    await covers.filter({ hasText: sword }).getByTestId('book-card').press('Alt+ArrowRight');
     await expect(page.getByTestId('book-card').nth(1)).toContainText(lastWish);
-    await panel.getByTestId('series-part').nth(1).dragTo(panel.getByTestId('series-part').nth(0));
+    await covers.filter({ hasText: sword }).getByTestId('book-card').press('Alt+ArrowLeft');
     await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
     await page.reload();
     await page.getByTestId('filter-series').selectOption({ value: seriesId });

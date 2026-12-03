@@ -1,0 +1,294 @@
+<ng-container *transloco="let t">
+  <div class="lookup-scrim">
+    <div
+      class="lookup-box"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lookup-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      data-testid="isbn-lookup-panel"
+      (keydown.escape)="close($event)"
+    >
+      <div class="lookup-head">
+        <div>
+          <h3 id="lookup-title">{{ t('books.lookup.title') }}</h3>
+          <span class="hint">{{ t('books.lookup.isbn', { isbn: isbn() }) }}</span>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="t('app.close')"
+          [attr.title]="t('app.close')"
+          (click)="close($event)"
+        >
+          <app-icon name="close" />
+        </button>
+      </div>
+
+      @switch (state()) {
+        @case ('loading') {
+          <p class="lookup-wait" role="status" data-testid="lookup-loading">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            {{ t('books.lookup.searching') }}
+          </p>
+        }
+        @case ('failed') {
+          <p class="lookup-message err-msg" role="alert">{{ t('books.lookup.failed') }}</p>
+        }
+        @default {
+          <ul class="lookup-sources" data-testid="lookup-sources">
+            @for (source of lookup()?.sources ?? []; track source.source) {
+              <li [attr.data-status]="source.status">
+                {{ t('books.lookup.source.' + source.source) }}:
+                {{ t('books.lookup.status.' + source.status) }}
+              </li>
+            }
+          </ul>
+
+          @if (!found()) {
+            <p class="lookup-message" data-testid="lookup-nothing">
+              {{ t('books.lookup.nothing') }}
+            </p>
+          } @else if (!offersSomething()) {
+            <p class="lookup-message" data-testid="lookup-same">{{ t('books.lookup.same') }}</p>
+          } @else {
+            <div class="lookup-list">
+              @for (row of rows(); track row.field; let index = $index) {
+                <div class="lookup-row" data-testid="lookup-row" [attr.data-field]="row.field">
+                  <label class="check lookup-check">
+                    <input
+                      type="checkbox"
+                      data-testid="lookup-choose"
+                      [checked]="row.chosen"
+                      (change)="toggleRow(index)"
+                    />
+                    {{ t('books.lookup.field.' + row.field) }}
+                  </label>
+                  <span class="lookup-current" [class.blank]="!row.current">{{
+                    row.current ? shownValue(row, row.current) : t('books.lookup.empty')
+                  }}</span>
+                  <app-icon class="lookup-arrow" name="next" />
+                  <div class="lookup-value">
+                    @switch (row.field) {
+                      @case ('language') {
+                        <span class="lookup-fixed">{{ shownValue(row, row.value) }}</span>
+                      }
+                      @case ('binding') {
+                        <span class="lookup-fixed">{{ shownValue(row, row.value) }}</span>
+                      }
+                      @case ('description') {
+                        <textarea
+                          data-testid="lookup-value"
+                          [attr.aria-label]="t('books.lookup.field.' + row.field)"
+                          [value]="row.value"
+                          (input)="changeValue(index, $event)"
+                        ></textarea>
+                      }
+                      @case ('series') {
+                        <div class="lookup-series">
+                          <input
+                            data-testid="lookup-value"
+                            [attr.aria-label]="t('books.lookup.field.series')"
+                            [value]="row.value"
+                            (input)="changeValue(index, $event)"
+                          />
+                          <input
+                            class="num"
+                            inputmode="numeric"
+                            data-testid="lookup-part"
+                            [attr.aria-label]="t('books.lookup.part')"
+                            [attr.placeholder]="t('books.lookup.part')"
+                            [value]="row.part"
+                            (input)="changePart(index, $event)"
+                          />
+                        </div>
+                      }
+                      @default {
+                        <input
+                          data-testid="lookup-value"
+                          [attr.aria-label]="t('books.lookup.field.' + row.field)"
+                          [value]="row.value"
+                          (input)="changeValue(index, $event)"
+                        />
+                      }
+                    }
+                    @if (row.options.length > 1) {
+                      <span class="lookup-options">
+                        {{ t('books.lookup.other') }}
+                        @for (option of row.options; track option) {
+                          @if (option !== row.value) {
+                            <button
+                              type="button"
+                              class="link-btn"
+                              data-testid="lookup-option"
+                              (click)="pickOption(index, option)"
+                            >
+                              {{ option }}
+                            </button>
+                          }
+                        }
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (genres().length) {
+                <div class="lookup-row" data-testid="lookup-genres">
+                  <span class="lookup-label">{{ t('books.lookup.field.genres') }}</span>
+                  <div
+                    class="lookup-genres"
+                    role="group"
+                    [attr.aria-label]="t('books.lookup.field.genres')"
+                  >
+                    @for (genre of genres(); track genre.name; let index = $index) {
+                      <button
+                        type="button"
+                        class="chip"
+                        data-testid="lookup-genre"
+                        [attr.aria-pressed]="genre.chosen"
+                        (click)="toggleGenre(index)"
+                      >
+                        {{ genre.name }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="lookup-row lookup-cover-row" data-testid="lookup-cover">
+            @if (showsCover()) {
+              <label class="check lookup-check">
+                <input
+                  type="checkbox"
+                  data-testid="lookup-choose-cover"
+                  [checked]="coverWanted()"
+                  (change)="toggleCover()"
+                />
+                {{ t('books.lookup.field.cover') }}
+              </label>
+            } @else {
+              <span class="lookup-label">{{ t('books.lookup.field.cover') }}</span>
+            }
+            <div class="lookup-cover-side">
+              @if (showsCover()) {
+                <div
+                  class="lookup-covers"
+                  role="radiogroup"
+                  [attr.aria-label]="t('books.lookup.field.cover')"
+                  [attr.aria-busy]="coversLoading()"
+                >
+                  @for (cover of shownCovers(); track cover.key) {
+                    <button
+                      type="button"
+                      role="radio"
+                      class="lookup-cover-tile"
+                      data-testid="lookup-cover-option"
+                      [attr.data-cover]="cover.key"
+                      [attr.data-state]="cover.state"
+                      [attr.aria-checked]="coverWanted() && chosenCover() === cover.key"
+                      [attr.aria-busy]="cover.state === 'loading'"
+                      (click)="pickCover(cover.key)"
+                    >
+                      <span class="lookup-cover-frame">
+                        @if (cover.state === 'loading') {
+                          <span
+                            class="lookup-cover-wait"
+                            data-testid="lookup-cover-loading"
+                            [attr.title]="t('books.lookup.coverLoading')"
+                          >
+                            <span class="btn-spinner" aria-hidden="true"></span>
+                          </span>
+                        }
+                        @if (cover.url; as url) {
+                          <img
+                            class="lookup-cover"
+                            [src]="url"
+                            [attr.alt]="t('books.lookup.coverAlt')"
+                            (error)="markCover(cover.key, 'hidden')"
+                          />
+                        }
+                      </span>
+                      <span class="lookup-cover-note">{{
+                        isPasted(cover)
+                          ? t('books.lookup.pasted')
+                          : cover.otherEdition
+                            ? t('books.lookup.otherEdition')
+                            : t('books.lookup.thisEdition')
+                      }}</span>
+                    </button>
+                  }
+                </div>
+              }
+              <div class="lookup-paste">
+                <a
+                  class="btn lookup-search"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="lookup-search-cover"
+                  [href]="coverSearchUrl()"
+                >
+                  <app-icon name="search" />
+                  {{ t('books.lookup.searchCover') }}
+                </a>
+                <input
+                  #pasteField
+                  class="lookup-paste-field"
+                  data-testid="lookup-paste-cover"
+                  [attr.aria-label]="t('books.lookup.pasteCover')"
+                  [attr.placeholder]="t('books.lookup.pasteCover')"
+                  (paste)="pasteCover($event)"
+                  (drop)="dropCover($event)"
+                  (dragover)="$event.preventDefault()"
+                  (keydown.enter)="submitLink($event)"
+                />
+              </div>
+              @switch (pasteState()) {
+                @case ('loading') {
+                  <p class="lookup-paste-note" role="status" data-testid="lookup-paste-loading">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    {{ t('books.lookup.pasteLoading') }}
+                  </p>
+                }
+                @case ('failed') {
+                  <p
+                    class="lookup-paste-note err-msg"
+                    role="alert"
+                    data-testid="lookup-paste-failed"
+                  >
+                    {{ t('books.lookup.pasteFailed') }}
+                  </p>
+                }
+                @default {
+                  <p class="lookup-paste-note hint">{{ t('books.lookup.pasteHint') }}</p>
+                }
+              }
+            </div>
+          </div>
+        }
+      }
+
+      <div class="d-actions">
+        @if (problem(); as error) {
+          <span class="note save-err" role="alert">{{ t(error) }}</span>
+        }
+        <button type="button" class="btn" (click)="close($event)">{{ t('app.cancel') }}</button>
+        <button
+          type="button"
+          class="btn primary"
+          data-testid="lookup-apply"
+          [disabled]="!count() || applying()"
+          (click)="apply()"
+        >
+          @if (applying()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          {{ t('books.lookup.apply', { count: count() }) }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-container>

@@ -476,12 +476,10 @@
       "mainGenres": "Główne gatunki serii",
       "genresHint": "Zmiana gatunków serii podmienia stare gatunki serii we wszystkich jej książkach.",
       "save": "Zapisz serię",
-      "order": "Kolejność części",
-      "partNo": "Część {{part}}",
-      "close": "Zamknij serię",
+      "close": "Powrót",
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
-      "dragHint": "Przeciągnij część na liście albo okładkę na inne miejsce. Z klawiatury: Alt + ↑ / ↓."
+      "dragHint": "Kolejność części zmienisz, przeciągając okładki. Z klawiatury: Alt + ← / →."
     },
     "genres": {
       "newGenre": "„{{typed}}” to nowy gatunek.",
@@ -520,6 +518,76 @@
           "text": "Gatunki pojawią się tutaj, gdy wpiszesz je przy książce."
         }
       }
+    },
+    "lookup": {
+      "button": "Pobierz dane",
+      "buttonHint": "Szuka danych tego wydania w internecie",
+      "needIsbn": "Wpisz poprawny ISBN, żeby pobrać dane z internetu.",
+      "title": "Dane z internetu",
+      "isbn": "ISBN {{isbn}}",
+      "searching": "Szukam w Bibliotece Narodowej, e-ISBN, Wikidata i Open Library…",
+      "failed": "Nie udało się pobrać danych. Spróbuj ponownie za chwilę.",
+      "nothing": "Żadne źródło nie zna tego ISBN. Sprawdź numer albo uzupełnij dane ręcznie.",
+      "same": "Dane z internetu zgadzają się z formularzem.",
+      "empty": "puste",
+      "other": "Inne:",
+      "part": "Tom",
+      "coverLoading": "Ładuję okładkę…",
+      "thisEdition": "To wydanie",
+      "otherEdition": "Inne wydanie",
+      "pasted": "Wklejona",
+      "coverWord": "okładka",
+      "searchCover": "Szukaj okładki w Google",
+      "pasteCover": "Wklej obrazek albo link (Ctrl+V)",
+      "pasteLoading": "Pobieram obrazek…",
+      "pasteFailed": "To nie jest obrazek albo nie udało się go pobrać. Skopiuj sam obrazek (Kopiuj grafikę) i wklej jeszcze raz.",
+      "pasteHint": "Nie ma Twojej? Znajdź ją w Google, kliknij prawym przyciskiem → Kopiuj grafikę i wklej tutaj.",
+      "coverAlt": "Okładka znaleziona w internecie",
+      "coverFailed": "Nie udało się pobrać okładki. Odznacz ją albo spróbuj ponownie.",
+      "apply": "Wstaw zaznaczone ({{count}})",
+      "source": {
+        "E_ISBN": "e-ISBN",
+        "NATIONAL_LIBRARY": "Biblioteka Narodowa",
+        "LIBRARY_OF_CONGRESS": "Biblioteka Kongresu USA",
+        "WIKIDATA": "Wikidata",
+        "OPEN_LIBRARY": "Open Library"
+      },
+      "status": {
+        "FOUND": "znaleziono",
+        "NOT_FOUND": "brak",
+        "FAILED": "nie odpowiada"
+      },
+      "field": {
+        "volume": "Tom",
+        "title": "Tytuł",
+        "authors": "Autorzy",
+        "publisher": "Wydawnictwo",
+        "publicationYear": "Rok wydania",
+        "publicationDate": "Data wydania",
+        "pages": "Strony",
+        "language": "Język",
+        "binding": "Oprawa",
+        "series": "Seria",
+        "description": "Opis",
+        "genres": "Gatunki",
+        "cover": "Okładka"
+      }
+    },
+    "walk": {
+      "start": "Uzupełnij serię z internetu",
+      "startHint": "Otworzy po kolei każdą książkę serii z danymi znalezionymi po ISBN. Ty wybierasz, co wziąć.",
+      "label": "Uzupełnianie serii",
+      "progress": "Książka {{number}} z {{count}}",
+      "series": "Uzupełniasz serię „{{series}}”",
+      "noIsbn": "Ta książka nie ma ISBN. Wpisz go i kliknij „Pobierz dane” albo ją pomiń.",
+      "stop": "Zakończ",
+      "skip": "Pomiń",
+      "next": "Dalej",
+      "finish": "Koniec",
+      "saveNext": "Zapisz i dalej",
+      "saveFinish": "Zapisz i zakończ",
+      "done": "Przejrzano całą serię „{{series}}”.",
+      "saveAbove": "– zapiszesz je przyciskiem na górze okna"
     }
   },
   "book": {
