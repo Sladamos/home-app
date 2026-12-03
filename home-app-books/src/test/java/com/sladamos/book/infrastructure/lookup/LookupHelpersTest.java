@@ -3,6 +3,8 @@ package com.sladamos.book.infrastructure.lookup;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.book.domain.details.Isbn;
+import java.time.Clock;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
 class LookupHelpersTest {
@@ -47,5 +49,17 @@ class LookupHelpersTest {
         assertThat(englishTitles.titleCased("The night watchman")).isEqualTo("The Night Watchman");
         assertThat(englishTitles.titleCased("A tale of two cities")).isEqualTo("A Tale of Two Cities");
         assertThat(englishTitles.titleCased("iPhone for the rest of us")).isEqualTo("iPhone for the Rest of Us");
+    }
+
+    @Test
+    void shouldNotFetchAPastedLinkThatPointsIntoTheLocalNetwork() {
+        LookupProperties lookupProperties =
+                new LookupProperties("", "", "", "", "", "", "", Duration.ofSeconds(1), Duration.ZERO, false);
+        LookupHttpClient lookupHttpClient = new LookupHttpClient(lookupProperties, Clock.systemUTC());
+        PublisherCovers publisherCovers = new PublisherCovers(lookupHttpClient, lookupProperties);
+
+        assertThat(publisherCovers.download("http://127.0.0.1:8080/api/books")).isEmpty();
+        assertThat(publisherCovers.download("http://192.168.0.1/admin.jpg")).isEmpty();
+        assertThat(publisherCovers.download("http://localhost/cover.jpg")).isEmpty();
     }
 }

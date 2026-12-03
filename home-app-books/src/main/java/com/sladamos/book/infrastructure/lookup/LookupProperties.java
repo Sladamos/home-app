@@ -13,4 +13,5 @@ public record LookupProperties(
         String wikidataUrl,
         String internetArchiveUrl,
         Duration timeout,
-        Duration gapBetweenCalls) {}
+        Duration gapBetweenCalls,
+        boolean allowLocalLinks) {}

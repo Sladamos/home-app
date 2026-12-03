@@ -1,10 +1,9 @@
-const COLUMNS = 9;
-const ROWS = 8;
-const MOST_DIFFERENT_BITS_OF_SAME_COVER = 10;
-
+const COLUMNS = 8;
+const ROWS = 12;
+const LARGEST_DIFFERENCE_OF_SAME_COVER = 20;
 const LOWEST_COVER_PROPORTION = 1.2;
 
-export type CoverFingerprint = boolean[];
+export type CoverFingerprint = number[];
 
 export interface CoverPicture {
   fingerprint: CoverFingerprint;
@@ -12,27 +11,15 @@ export interface CoverPicture {
 }
 
 export function fingerprintOfPixels(rgba: Uint8ClampedArray): CoverFingerprint {
-  const brightness: number[] = [];
-  for (let at = 0; at < COLUMNS * ROWS; at++) {
-    const red = rgba[at * 4];
-    const green = rgba[at * 4 + 1];
-    const blue = rgba[at * 4 + 2];
-    brightness.push(red * 0.299 + green * 0.587 + blue * 0.114);
-  }
-  const bits: boolean[] = [];
-  for (let row = 0; row < ROWS; row++) {
-    for (let column = 0; column < COLUMNS - 1; column++) {
-      const left = brightness[row * COLUMNS + column];
-      const right = brightness[row * COLUMNS + column + 1];
-      bits.push(left > right);
-    }
-  }
-  return bits;
+  return Array.from(rgba).filter((_, at) => at % 4 !== 3);
 }
 
 export function looksTheSame(first: CoverFingerprint, second: CoverFingerprint): boolean {
-  const differentBits = first.filter((bit, at) => bit !== second[at]).length;
-  return differentBits <= MOST_DIFFERENT_BITS_OF_SAME_COVER;
+  if (first.length !== second.length || first.length === 0) {
+    return false;
+  }
+  const difference = first.reduce((sum, value, at) => sum + Math.abs(value - second[at]), 0);
+  return difference / first.length <= LARGEST_DIFFERENCE_OF_SAME_COVER;
 }
 
 export async function pictureOf(file: Blob): Promise<CoverPicture | null> {

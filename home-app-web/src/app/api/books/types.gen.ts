@@ -1048,6 +1048,41 @@ export type AllSeriesResponses = {
 
 export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
 
+export type CoverData = {
+  body?: never;
+  path?: never;
+  query: {
+    link: string;
+  };
+  url: '/api/books/linked-covers';
+};
+
+export type CoverErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * The address is not a public web address of a picture or the picture could not be fetched
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type CoverError = CoverErrors[keyof CoverErrors];
+
+export type CoverResponses = {
+  /**
+   * The picture at a web address the user pasted as a cover
+   */
+  200: string;
+};
+
+export type CoverResponse = CoverResponses[keyof CoverResponses];
+
 export type LookUpData = {
   body?: never;
   path: {
@@ -1083,7 +1118,7 @@ export type LookUpResponses = {
 
 export type LookUpResponse = LookUpResponses[keyof LookUpResponses];
 
-export type CoverData = {
+export type Cover1Data = {
   body?: never;
   path: {
     isbn: string;
@@ -1093,7 +1128,7 @@ export type CoverData = {
   url: '/api/books/isbn-lookups/{isbn}/covers/{cover}';
 };
 
-export type CoverErrors = {
+export type Cover1Errors = {
   /**
    * Bad Request
    */
@@ -1108,16 +1143,16 @@ export type CoverErrors = {
   422: ProblemDetail;
 };
 
-export type CoverError = CoverErrors[keyof CoverErrors];
+export type Cover1Error = Cover1Errors[keyof Cover1Errors];
 
-export type CoverResponses = {
+export type Cover1Responses = {
   /**
    * One of the covers offered in the lookup: of the edition or of another edition
    */
   200: string;
 };
 
-export type CoverResponse = CoverResponses[keyof CoverResponses];
+export type Cover1Response = Cover1Responses[keyof Cover1Responses];
 
 export type GenresData = {
   body?: never;

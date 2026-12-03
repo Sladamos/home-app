@@ -31,6 +31,7 @@ const backend = spawn(
     `--books.lookup.wikidata-url=${stubUrl}/wikidata`,
     `--books.lookup.internet-archive-url=${stubUrl}/ia`,
     '--books.lookup.gap-between-calls=0s',
+    '--books.lookup.allow-local-links=true',
   ],
   { stdio: 'inherit' },
 );

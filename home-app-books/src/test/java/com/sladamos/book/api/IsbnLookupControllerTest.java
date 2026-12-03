@@ -171,4 +171,15 @@ class IsbnLookupControllerTest {
         mockMvc.perform(get("/api/books/isbn-lookups/9788308060179/covers/other-ia-..%2F..%2Fetc"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void shouldFetchAPicturePastedAsALinkAndRefuseOtherAddresses() throws Exception {
+        mockMvc.perform(get("/api/books/linked-covers").param("link", STUB.url("elibri") + "/cover.jpg"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG));
+        mockMvc.perform(get("/api/books/linked-covers").param("link", "file:///etc/passwd"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/books/linked-covers").param("link", "nie link"))
+                .andExpect(status().isNotFound());
+    }
 }

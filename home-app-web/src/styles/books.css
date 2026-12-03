@@ -2402,6 +2402,7 @@ a.chip {
 .lookup-row[data-testid='lookup-genres'],
 .lookup-row[data-testid='lookup-cover'] {
   grid-template-columns: 150px minmax(0, 1fr);
+  align-items: start;
 }
 .lookup-check,
 .lookup-label {
@@ -2468,6 +2469,35 @@ a.chip {
   flex-wrap: wrap;
   gap: 6px;
 }
+.lookup-cover-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.lookup-paste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lookup-search {
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+.lookup-paste-field {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.lookup-paste-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+.lookup-paste-note .btn-spinner {
+  opacity: 1;
+}
 .lookup-covers {
   display: flex;
   flex-wrap: wrap;
@@ -2532,7 +2562,7 @@ a.chip {
     grid-column: 1 / -1;
   }
   .lookup-row[data-testid='lookup-genres'] .lookup-genres,
-  .lookup-row[data-testid='lookup-cover'] .lookup-covers {
+  .lookup-row[data-testid='lookup-cover'] .lookup-cover-side {
     grid-column: 1 / -1;
   }
   .form .trio.isbn-trio {

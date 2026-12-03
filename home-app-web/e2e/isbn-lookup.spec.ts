@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { LibraryPage, uniqueTitle } from './library';
 
@@ -133,5 +134,61 @@ test.describe('book data from the internet', () => {
     await expect(panel).toBeHidden();
     await expect(dialog.getByTestId('field-title')).toHaveValue('Potop');
     await expect(dialog.getByLabel('Numer tomu')).toHaveValue('1');
+  });
+
+  test('takes a cover the user found and pasted when no source has it', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill('Potop');
+    await dialog.getByTestId('field-isbn').fill('978-0-306-40615-7');
+
+    await dialog.getByTestId('isbn-lookup').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    await expect(panel.getByTestId('lookup-nothing')).toBeVisible();
+    await expect(panel.getByTestId('lookup-search-cover')).toHaveAttribute(
+      'href',
+      /google\.com\/search\?tbm=isch&q=Potop/,
+    );
+    const paste = panel.getByTestId('lookup-paste-cover');
+    await paste.fill('to nie jest link');
+    await paste.press('Enter');
+    await expect(panel.getByTestId('lookup-paste-failed')).toBeVisible();
+
+    const picture = [...readFileSync('e2e/fixtures/other-edition-cover-a.png')];
+    await paste.evaluate((field, bytes) => {
+      const clipboard = new DataTransfer();
+      clipboard.items.add(new File([new Uint8Array(bytes)], 'okladka.png', { type: 'image/png' }));
+      field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true }));
+    }, picture);
+    const pasted = panel.locator('[data-cover="pasted"]');
+    await expect(pasted).toHaveAttribute('aria-checked', 'true');
+    await expect(pasted).toContainText('Wklejona');
+    await panel.getByTestId('lookup-apply').click();
+
+    await expect(panel).toBeHidden();
+    await expect(dialog.getByRole('button', { name: 'Usuń zdjęcie' })).toBeVisible();
+  });
+
+  test('fetches a cover from a pasted link', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-isbn').fill('978-83-08-06017-9');
+
+    await dialog.getByTestId('isbn-lookup').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    const paste = panel.getByTestId('lookup-paste-cover');
+    await paste.fill('http://localhost:8091/elibri/potop-wielka-kolekcja.jpg');
+    await paste.press('Enter');
+
+    const pasted = panel.locator('[data-cover="pasted"]');
+    await expect(pasted).toHaveAttribute('aria-checked', 'true');
+    await expect(panel.getByTestId('lookup-cover-option').first()).toHaveAttribute(
+      'data-cover',
+      'pasted',
+    );
   });
 });

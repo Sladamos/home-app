@@ -156,67 +156,118 @@
                   </div>
                 </div>
               }
-
-              @if (showsCover()) {
-                <div class="lookup-row" data-testid="lookup-cover">
-                  <label class="check lookup-check">
-                    <input
-                      type="checkbox"
-                      data-testid="lookup-choose-cover"
-                      [checked]="coverWanted()"
-                      (change)="toggleCover()"
-                    />
-                    {{ t('books.lookup.field.cover') }}
-                  </label>
-                  <div
-                    class="lookup-covers"
-                    role="radiogroup"
-                    [attr.aria-label]="t('books.lookup.field.cover')"
-                    [attr.aria-busy]="coversLoading()"
-                  >
-                    @for (cover of shownCovers(); track cover.key) {
-                      <button
-                        type="button"
-                        role="radio"
-                        class="lookup-cover-tile"
-                        data-testid="lookup-cover-option"
-                        [attr.data-cover]="cover.key"
-                        [attr.data-state]="cover.state"
-                        [attr.aria-checked]="coverWanted() && chosenCover() === cover.key"
-                        [attr.aria-busy]="cover.state === 'loading'"
-                        (click)="pickCover(cover.key)"
-                      >
-                        <span class="lookup-cover-frame">
-                          @if (cover.state === 'loading') {
-                            <span
-                              class="lookup-cover-wait"
-                              data-testid="lookup-cover-loading"
-                              [attr.title]="t('books.lookup.coverLoading')"
-                            >
-                              <span class="btn-spinner" aria-hidden="true"></span>
-                            </span>
-                          }
-                          @if (cover.url; as url) {
-                            <img
-                              class="lookup-cover"
-                              [src]="url"
-                              [attr.alt]="t('books.lookup.coverAlt')"
-                              (error)="markCover(cover.key, 'hidden')"
-                            />
-                          }
-                        </span>
-                        <span class="lookup-cover-note">{{
-                          cover.otherEdition
-                            ? t('books.lookup.otherEdition')
-                            : t('books.lookup.thisEdition')
-                        }}</span>
-                      </button>
-                    }
-                  </div>
-                </div>
-              }
             </div>
           }
+
+          <div class="lookup-row lookup-cover-row" data-testid="lookup-cover">
+            @if (showsCover()) {
+              <label class="check lookup-check">
+                <input
+                  type="checkbox"
+                  data-testid="lookup-choose-cover"
+                  [checked]="coverWanted()"
+                  (change)="toggleCover()"
+                />
+                {{ t('books.lookup.field.cover') }}
+              </label>
+            } @else {
+              <span class="lookup-label">{{ t('books.lookup.field.cover') }}</span>
+            }
+            <div class="lookup-cover-side">
+              @if (showsCover()) {
+                <div
+                  class="lookup-covers"
+                  role="radiogroup"
+                  [attr.aria-label]="t('books.lookup.field.cover')"
+                  [attr.aria-busy]="coversLoading()"
+                >
+                  @for (cover of shownCovers(); track cover.key) {
+                    <button
+                      type="button"
+                      role="radio"
+                      class="lookup-cover-tile"
+                      data-testid="lookup-cover-option"
+                      [attr.data-cover]="cover.key"
+                      [attr.data-state]="cover.state"
+                      [attr.aria-checked]="coverWanted() && chosenCover() === cover.key"
+                      [attr.aria-busy]="cover.state === 'loading'"
+                      (click)="pickCover(cover.key)"
+                    >
+                      <span class="lookup-cover-frame">
+                        @if (cover.state === 'loading') {
+                          <span
+                            class="lookup-cover-wait"
+                            data-testid="lookup-cover-loading"
+                            [attr.title]="t('books.lookup.coverLoading')"
+                          >
+                            <span class="btn-spinner" aria-hidden="true"></span>
+                          </span>
+                        }
+                        @if (cover.url; as url) {
+                          <img
+                            class="lookup-cover"
+                            [src]="url"
+                            [attr.alt]="t('books.lookup.coverAlt')"
+                            (error)="markCover(cover.key, 'hidden')"
+                          />
+                        }
+                      </span>
+                      <span class="lookup-cover-note">{{
+                        isPasted(cover)
+                          ? t('books.lookup.pasted')
+                          : cover.otherEdition
+                            ? t('books.lookup.otherEdition')
+                            : t('books.lookup.thisEdition')
+                      }}</span>
+                    </button>
+                  }
+                </div>
+              }
+              <div class="lookup-paste">
+                <a
+                  class="btn lookup-search"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="lookup-search-cover"
+                  [href]="coverSearchUrl()"
+                >
+                  <app-icon name="search" />
+                  {{ t('books.lookup.searchCover') }}
+                </a>
+                <input
+                  #pasteField
+                  class="lookup-paste-field"
+                  data-testid="lookup-paste-cover"
+                  [attr.aria-label]="t('books.lookup.pasteCover')"
+                  [attr.placeholder]="t('books.lookup.pasteCover')"
+                  (paste)="pasteCover($event)"
+                  (drop)="dropCover($event)"
+                  (dragover)="$event.preventDefault()"
+                  (keydown.enter)="submitLink($event)"
+                />
+              </div>
+              @switch (pasteState()) {
+                @case ('loading') {
+                  <p class="lookup-paste-note" role="status" data-testid="lookup-paste-loading">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    {{ t('books.lookup.pasteLoading') }}
+                  </p>
+                }
+                @case ('failed') {
+                  <p
+                    class="lookup-paste-note err-msg"
+                    role="alert"
+                    data-testid="lookup-paste-failed"
+                  >
+                    {{ t('books.lookup.pasteFailed') }}
+                  </p>
+                }
+                @default {
+                  <p class="lookup-paste-note hint">{{ t('books.lookup.pasteHint') }}</p>
+                }
+              }
+            </div>
+          </div>
         }
       }
 

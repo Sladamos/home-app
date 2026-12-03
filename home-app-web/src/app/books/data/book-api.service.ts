@@ -75,6 +75,10 @@ export class BookApiService {
     return this.http.get(this.lookupCoverUrl(isbn, cover), { responseType: 'blob' });
   }
 
+  linkedCover(link: string): Observable<Blob> {
+    return this.http.get(`${BOOKS}/linked-covers`, { params: { link }, responseType: 'blob' });
+  }
+
   renameGenre(id: string, name: string): Observable<void> {
     return this.http.patch<void>(`${GENRES}/${id}`, { name });
   }

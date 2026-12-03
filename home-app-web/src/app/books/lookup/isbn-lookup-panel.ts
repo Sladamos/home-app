@@ -3,12 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   OnInit,
   computed,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -48,7 +50,13 @@ interface LoadedCover {
   picture: CoverPicture | null;
 }
 
+type PasteState = 'idle' | 'loading' | 'failed';
+
 const COVERS_AT_ONCE = 2;
+const PASTED = 'pasted';
+const WEB_LINK = /^https?:\/\/\S+$/i;
+const PICTURE_DATA = /^data:image\/[a-z+.-]+;base64,/i;
+const IMAGE_SEARCH = 'https://www.google.com/search?tbm=isch&q=';
 
 @Component({
   selector: 'app-isbn-lookup-panel',
@@ -69,6 +77,7 @@ export class IsbnLookupPanel implements OnInit {
   private readonly bookSeriesService = inject(BookSeriesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly coverFingerprints = new Map<string, CoverFingerprint>();
+  private readonly pasteField = viewChild<ElementRef<HTMLInputElement>>('pasteField');
 
   protected readonly state = signal<LookupState>('loading');
   protected readonly lookup = signal<BookLookup | null>(null);
@@ -79,6 +88,20 @@ export class IsbnLookupPanel implements OnInit {
   protected readonly coverWanted = signal(false);
   protected readonly applying = signal(false);
   protected readonly problem = signal<string | null>(null);
+  protected readonly pasteState = signal<PasteState>('idle');
+  protected readonly coverSearchUrl = computed(() => {
+    const draft = this.draft();
+    const proposal = this.lookup()?.proposal ?? {};
+    const words = [
+      draft.title.trim() || proposal.titles?.[0],
+      draft.authors.trim() || proposal.authors?.[0],
+      draft.publisher.trim() || proposal.publishers?.[0],
+      draft.series.name.trim() || proposal.series?.name,
+      this.translocoService.translate('books.lookup.coverWord'),
+    ];
+    const query = words.filter((word) => word && word.trim()).join(' ');
+    return IMAGE_SEARCH + encodeURIComponent(query);
+  });
   protected readonly isbn = computed(() => this.draft().isbn.trim());
   protected readonly shownCovers = computed(() =>
     this.covers().filter((cover) => cover.state !== 'hidden'),
@@ -219,6 +242,93 @@ export class IsbnLookupPanel implements OnInit {
     this.genres.update((genres) =>
       genres.map((genre, at) => (at === index ? { ...genre, chosen: !genre.chosen } : genre)),
     );
+  }
+
+  protected pasteCover(event: ClipboardEvent): void {
+    const picture = Array.from(event.clipboardData?.files ?? []).find((file) =>
+      file.type.startsWith('image/'),
+    );
+    if (picture) {
+      event.preventDefault();
+      this.usePastedPicture(picture);
+      return;
+    }
+    const text = event.clipboardData?.getData('text/plain').trim() ?? '';
+    if (WEB_LINK.test(text) || PICTURE_DATA.test(text)) {
+      event.preventDefault();
+      this.useLink(text);
+    }
+  }
+
+  protected dropCover(event: DragEvent): void {
+    event.preventDefault();
+    const picture = Array.from(event.dataTransfer?.files ?? []).find((file) =>
+      file.type.startsWith('image/'),
+    );
+    if (picture) {
+      this.usePastedPicture(picture);
+      return;
+    }
+    const link = event.dataTransfer?.getData('text/uri-list').split(/\r?\n/)[0]?.trim() ?? '';
+    if (link) {
+      this.useLink(link);
+    }
+  }
+
+  protected submitLink(event: Event): void {
+    event.preventDefault();
+    const field = event.target as HTMLInputElement;
+    this.useLink(field.value.trim());
+  }
+
+  private useLink(link: string): void {
+    if (PICTURE_DATA.test(link)) {
+      fetch(link)
+        .then((answer) => answer.blob())
+        .then((picture) => this.usePastedPicture(picture))
+        .catch(() => this.pasteState.set('failed'));
+      return;
+    }
+    if (!WEB_LINK.test(link)) {
+      this.pasteState.set('failed');
+      return;
+    }
+    this.pasteState.set('loading');
+    this.bookApiService
+      .linkedCover(link)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (picture) => this.usePastedPicture(picture),
+        error: () => this.pasteState.set('failed'),
+      });
+  }
+
+  private usePastedPicture(picture: Blob): void {
+    const url = URL.createObjectURL(picture);
+    const pasted: CoverTile = {
+      key: PASTED,
+      otherEdition: false,
+      state: 'ready',
+      file: picture,
+      url,
+    };
+    this.covers.update((covers) => {
+      covers
+        .filter((cover) => cover.key === PASTED && cover.url)
+        .forEach((cover) => URL.revokeObjectURL(cover.url ?? ''));
+      return [pasted, ...covers.filter((cover) => cover.key !== PASTED)];
+    });
+    this.chosenCover.set(PASTED);
+    this.coverWanted.set(true);
+    this.pasteState.set('idle');
+    const field = this.pasteField();
+    if (field) {
+      field.nativeElement.value = '';
+    }
+  }
+
+  protected isPasted(cover: CoverTile): boolean {
+    return cover.key === PASTED;
   }
 
   protected toggleCover(): void {
