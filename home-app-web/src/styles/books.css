@@ -2569,6 +2569,10 @@ a.chip {
   gap: 12px;
   min-width: 0;
 }
+app-cover-paste {
+  display: grid;
+  gap: 10px;
+}
 .lookup-paste {
   display: flex;
   flex-wrap: wrap;
