@@ -50,8 +50,13 @@ hamster in the system tray: click it to open the library again, or choose "Close
 stop it cleanly (a tray balloon explains this on every start). Starting it a second time only opens the browser. Data, covers, backups and
 logs stay in `%LOCALAPPDATA%`.
 
-Pushing a tag `vX.Y.Z` builds the app on a Windows runner and attaches
+To release a new version, open **Actions → Release → Run workflow** on GitHub, keep the
+branch `main`, type the version (for example `1.2.0`) and run it. The workflow refuses a
+malformed version, a branch other than `main` and a version that is already released; it
+builds the app on a Windows runner, creates the tag `vX.Y.Z` and attaches
 `HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the merged pull requests.
+Running it with an empty version makes a test build whose zip is kept as a workflow artifact.
+Pushing a tag `vX.Y.Z` by hand still works the same way.
 
 ## Configuration
 
