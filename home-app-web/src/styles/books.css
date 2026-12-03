@@ -2397,8 +2397,7 @@ a.chip {
   gap: 10px;
   color: var(--muted);
 }
-.lookup-wait .btn-spinner,
-.lookup-cover-wait .btn-spinner {
+.lookup-wait .btn-spinner {
   opacity: 1;
 }
 .lookup-sources {
@@ -2613,14 +2612,6 @@ a.chip {
   border-radius: 6px;
   background: var(--surface-2);
   overflow: hidden;
-}
-.lookup-cover-wait {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--accent-strong);
-  font-size: 22px;
 }
 .lookup-cover {
   width: 100%;

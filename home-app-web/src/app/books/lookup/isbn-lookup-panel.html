@@ -179,7 +179,6 @@
                   class="lookup-covers"
                   role="radiogroup"
                   [attr.aria-label]="t('books.lookup.field.cover')"
-                  [attr.aria-busy]="coversLoading()"
                 >
                   @for (cover of shownCovers(); track cover.key) {
                     <button
@@ -188,21 +187,10 @@
                       class="lookup-cover-tile"
                       data-testid="lookup-cover-option"
                       [attr.data-cover]="cover.key"
-                      [attr.data-state]="cover.state"
                       [attr.aria-checked]="coverWanted() && chosenCover() === cover.key"
-                      [attr.aria-busy]="cover.state === 'loading'"
                       (click)="pickCover(cover.key)"
                     >
                       <span class="lookup-cover-frame">
-                        @if (cover.state === 'loading') {
-                          <span
-                            class="lookup-cover-wait"
-                            data-testid="lookup-cover-loading"
-                            [attr.title]="t('books.lookup.coverLoading')"
-                          >
-                            <span class="btn-spinner" aria-hidden="true"></span>
-                          </span>
-                        }
                         @if (cover.url; as url) {
                           <img
                             class="lookup-cover"
@@ -222,6 +210,12 @@
                     </button>
                   }
                 </div>
+              }
+              @if (coversLoading()) {
+                <p class="lookup-wait" role="status" data-testid="lookup-cover-loading">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  {{ t('books.lookup.coversSearching') }}
+                </p>
               }
               <div class="lookup-paste">
                 <a
