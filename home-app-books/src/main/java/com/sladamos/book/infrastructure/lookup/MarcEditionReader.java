@@ -6,6 +6,7 @@ import com.sladamos.book.domain.details.Binding;
 import com.sladamos.book.domain.details.Isbn;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,9 +49,12 @@ public class MarcEditionReader {
 
     private final LanguageCodes languageCodes;
 
-    public MarcEditionReader(PersonNames personNames, LanguageCodes languageCodes) {
+    private final VolumeNumbers volumeNumbers;
+
+    public MarcEditionReader(PersonNames personNames, LanguageCodes languageCodes, VolumeNumbers volumeNumbers) {
         this.personNames = personNames;
         this.languageCodes = languageCodes;
+        this.volumeNumbers = volumeNumbers;
     }
 
     public Optional<MarcRecord> recordOf(List<MarcRecord> marcRecords, Isbn isbn) {
@@ -62,6 +66,7 @@ public class MarcEditionReader {
     public FoundEditionBuilder editionOf(MarcRecord marcRecord, Isbn isbn) {
         FoundEditionBuilder builder = new FoundEditionBuilder();
         titleOf(marcRecord).ifPresent(builder::title);
+        volumeOf(marcRecord).ifPresent(builder::volume);
         authorsOf(marcRecord).forEach(builder::author);
         publisherOf(marcRecord).ifPresent(builder::publisher);
         yearOf(marcRecord).ifPresent(builder::publicationYear);
@@ -102,12 +107,26 @@ public class MarcEditionReader {
         return value.replaceAll("[^0-9Xx]", "").toUpperCase(Locale.ROOT);
     }
 
+    private Optional<Integer> volumeOf(MarcRecord marcRecord) {
+        return marcRecord.field("245").stream()
+                .flatMap(field -> field.all("n").stream())
+                .flatMap(part -> volumeNumbers.volumeOf(part).stream())
+                .findFirst();
+    }
+
+    private boolean isTitlePart(Map.Entry<String, String> subfield) {
+        if (subfield.getKey().equals("n")) {
+            return volumeNumbers.volumeOf(subfield.getValue()).isEmpty();
+        }
+        return List.of("a", "p").contains(subfield.getKey());
+    }
+
     private Optional<String> titleOf(MarcRecord marcRecord) {
         return marcRecord
                 .field("245")
                 .map(field -> {
                     String parts = field.subfields().stream()
-                            .filter(subfield -> List.of("a", "n", "p").contains(subfield.getKey()))
+                            .filter(this::isTitlePart)
                             .map(subfield -> cleaned(subfield.getValue()))
                             .filter(part -> !part.isEmpty())
                             .collect(Collectors.joining(". "));

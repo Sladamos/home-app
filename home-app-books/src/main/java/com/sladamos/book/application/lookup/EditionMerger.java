@@ -31,6 +31,7 @@ public class EditionMerger {
                 .toList();
         return new EditionProposal(
                 distinctTexts(editions, FoundEdition::title),
+                first(editions, FoundEdition::volume).orElse(null),
                 first(editions, edition -> edition.authors().isEmpty() ? null : edition.authors())
                         .orElse(List.of()),
                 distinctTexts(editions, FoundEdition::publisher),

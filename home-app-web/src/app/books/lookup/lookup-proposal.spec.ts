@@ -102,4 +102,15 @@ describe('lookup proposal', () => {
 
     expect(applied).toEqual(draft);
   });
+
+  it('puts the volume found in the title into the volume of the book', () => {
+    const proposal: EditionProposal = { titles: ['Potop'], volume: 1, covers: [] };
+    const rows = lookupRowsOf(draftWith({}), proposal);
+
+    const applied = appliedLookup(draftWith({}), { rows, genres: [], photo: null }, () => '');
+
+    expect(rows.map((row) => row.field)).toEqual(['title', 'volume']);
+    expect(applied.title).toBe('Potop');
+    expect(applied.volumeNumber).toBe('1');
+  });
 });

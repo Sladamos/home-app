@@ -35,6 +35,7 @@ class IsbnLookupControllerTest {
         registry.add("books.lookup.open-library-url", () -> STUB.url("openlibrary"));
         registry.add("books.lookup.open-library-covers-url", () -> STUB.url("covers"));
         registry.add("books.lookup.wikidata-url", () -> STUB.url("wikidata"));
+        registry.add("books.lookup.internet-archive-url", () -> STUB.url("ia"));
         registry.add("books.lookup.gap-between-calls", () -> "0s");
         registry.add("books.lookup.timeout", () -> "3s");
     }
@@ -106,12 +107,17 @@ class IsbnLookupControllerTest {
                 .andExpect(jsonPath("$.proposal.titles").value(contains("Folwark zwierzęcy")))
                 .andExpect(jsonPath("$.proposal.description").value(startsWith("Odrzucana przez")))
                 .andExpect(jsonPath("$.proposal.covers[*].key")
-                        .value(contains("publisher", "other-13964639", "other-13964622", "other-12106581")))
+                        .value(contains(
+                                "publisher",
+                                "other-ol-13964639",
+                                "other-ol-13964622",
+                                "other-ol-12106581",
+                                "other-ol-13315281")))
                 .andExpect(jsonPath("$.proposal.covers[0].otherEdition").value(false))
                 .andExpect(jsonPath("$.proposal.covers[1].otherEdition").value(true));
         mockMvc.perform(get("/api/books/isbn-lookups/9788311161467/covers/publisher"))
                 .andExpect(status().isOk());
-        mockMvc.perform(get("/api/books/isbn-lookups/9788311161467/covers/other-13964639"))
+        mockMvc.perform(get("/api/books/isbn-lookups/9788311161467/covers/other-ol-13964639"))
                 .andExpect(status().isOk());
     }
 
@@ -144,5 +150,25 @@ class IsbnLookupControllerTest {
                 .andExpect(jsonPath("$.proposal.titles").value(contains("Crime and punishment")))
                 .andExpect(jsonPath("$.proposal.language").value("en"))
                 .andExpect(jsonPath("$.proposal.genres").value(hasItem("Psychologiczna")));
+    }
+
+    @Test
+    void shouldSeparateTheVolumeFromTheTitleAndOfferCoversFromTheInternetArchive() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/978-83-08-06017-9"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.titles").value(contains("Potop")))
+                .andExpect(jsonPath("$.proposal.volume").value(1))
+                .andExpect(jsonPath("$.proposal.series.name").value("Wielka kolekcja"))
+                .andExpect(jsonPath("$.proposal.series.part").value(3))
+                .andExpect(jsonPath("$.proposal.covers[*].key")
+                        .value(contains(
+                                "other-ia-potop0000sien",
+                                "other-ia-bwb_P8-BGU-123",
+                                "other-ia-potop0002henr",
+                                "other-ia-potop0003henr")));
+        mockMvc.perform(get("/api/books/isbn-lookups/9788308060179/covers/other-ia-potop0000sien"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/books/isbn-lookups/9788308060179/covers/other-ia-..%2F..%2Fetc"))
+                .andExpect(status().isNotFound());
     }
 }

@@ -4,6 +4,7 @@ import { genreKeyOf, lookalikeOf, storedGenreOf } from '../genres/genre-match';
 
 export type LookupField =
   | 'title'
+  | 'volume'
   | 'authors'
   | 'publisher'
   | 'publicationYear'
@@ -37,6 +38,7 @@ export interface LookupChoices {
 export function lookupRowsOf(draft: BookDraft, proposal: EditionProposal): LookupRow[] {
   const rows: (LookupRow | null)[] = [
     rowOf('title', draft.title, proposal.titles ?? []),
+    rowOf('volume', draft.volumeNumber, proposal.volume ? [String(proposal.volume)] : []),
     rowOf('authors', draft.authors, authorsOf(proposal)),
     rowOf('publisher', draft.publisher, proposal.publishers ?? []),
     rowOf('publicationYear', draft.publicationYear, numbersOf(proposal.publicationYears)),
@@ -98,6 +100,8 @@ function withRow(
   switch (row.field) {
     case 'authors':
       return { ...draft, authorship: 'NAMED', authors: value };
+    case 'volume':
+      return { ...draft, volumeNumber: value };
     case 'publicationDate':
       return { ...draft, publicationDate: value, publicationYear: value.slice(0, 4) };
     case 'binding':

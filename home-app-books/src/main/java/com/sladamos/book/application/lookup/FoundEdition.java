@@ -6,6 +6,7 @@ import java.util.List;
 
 public record FoundEdition(
         String title,
+        Integer volume,
         List<String> authors,
         String publisher,
         Integer publicationYear,

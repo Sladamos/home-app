@@ -553,6 +553,7 @@
         "FAILED": "not answering"
       },
       "field": {
+        "volume": "Volume",
         "title": "Title",
         "authors": "Authors",
         "publisher": "Publisher",

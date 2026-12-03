@@ -553,6 +553,7 @@
         "FAILED": "nie odpowiada"
       },
       "field": {
+        "volume": "Tom",
         "title": "Tytuł",
         "authors": "Autorzy",
         "publisher": "Wydawnictwo",

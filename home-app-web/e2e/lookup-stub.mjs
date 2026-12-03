@@ -25,6 +25,12 @@ function fileFor(url) {
   if (url.pathname.startsWith('/bn/')) {
     return sample(`bn-${isbn}.json`) ?? sample('bn-nothing.json');
   }
+  if (url.pathname.endsWith('/advancedsearch.php')) {
+    return sample(query.includes('title:(Potop)') ? 'ia-search-potop.json' : 'ia-nothing.json');
+  }
+  if (url.pathname.startsWith('/ia/')) {
+    return sample(sampleCover);
+  }
   if (url.pathname.startsWith('/loc')) {
     return sample(`loc-${isbn}.xml`) ?? sample('loc-nothing.xml');
   }

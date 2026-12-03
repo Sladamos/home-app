@@ -33,6 +33,10 @@ public class LookupStubServer {
                 "/openlibrary",
                 exchange -> answer(
                         exchange, openLibraryFile(exchange.getRequestURI().getPath(), queryOf(exchange))));
+        server.createContext(
+                "/ia",
+                exchange -> answer(
+                        exchange, internetArchiveFile(exchange.getRequestURI().getPath(), queryOf(exchange))));
         server.createContext("/elibri", exchange -> answer(exchange, Optional.of(SAMPLE_COVER)));
         server.createContext(
                 "/covers",
@@ -59,6 +63,13 @@ public class LookupStubServer {
 
     private Optional<String> libraryOfCongressFile(String query) {
         return Optional.of(existing("loc-" + isbnIn(query) + ".xml").orElse("loc-nothing.xml"));
+    }
+
+    private Optional<String> internetArchiveFile(String path, String query) {
+        if (path.endsWith("/advancedsearch.php")) {
+            return Optional.of(query.contains("title:(Potop)") ? "ia-search-potop.json" : "ia-nothing.json");
+        }
+        return Optional.of(SAMPLE_COVER);
     }
 
     private Optional<String> eIsbnFile(String query) {

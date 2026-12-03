@@ -18,6 +18,10 @@ public class OpenLibraryOtherEditionCovers implements OtherEditionCovers {
 
     private static final String POLISH = "pol";
 
+    private static final String KEY_PREFIX = "ol-";
+
+    private static final String COVER_ID = "ol-[0-9]{1,12}";
+
     private static final int SEARCHED_WORKS = 10;
 
     private final LookupHttpClient lookupHttpClient;
@@ -44,8 +48,14 @@ public class OpenLibraryOtherEditionCovers implements OtherEditionCovers {
     }
 
     @Override
+    public boolean knows(String coverId) {
+        return coverId.matches(COVER_ID);
+    }
+
+    @Override
     public Optional<FoundCover> coverOf(String coverId) {
-        URI uri = URI.create(lookupProperties.openLibraryCoversUrl() + "/b/id/" + coverId + "-L.jpg?default=false");
+        String number = coverId.substring(KEY_PREFIX.length());
+        URI uri = URI.create(lookupProperties.openLibraryCoversUrl() + "/b/id/" + number + "-L.jpg?default=false");
         return lookupHttpClient.image(uri);
     }
 
@@ -56,7 +66,7 @@ public class OpenLibraryOtherEditionCovers implements OtherEditionCovers {
             JsonNode cover = work.path("cover_i");
             if (cover.isIntegralNumber()) {
                 List<String> target = isPolish(work) ? polish : others;
-                target.add(cover.asString());
+                target.add(KEY_PREFIX + cover.asString());
             }
         }
         polish.addAll(others);

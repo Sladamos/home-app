@@ -241,6 +241,7 @@ export type CoverOption = {
 
 export type EditionProposal = {
   titles?: Array<string>;
+  volume?: number;
   authors?: Array<string>;
   publishers?: Array<string>;
   publicationYears?: Array<number>;

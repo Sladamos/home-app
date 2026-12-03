@@ -11,5 +11,6 @@ public record LookupProperties(
         String openLibraryUrl,
         String openLibraryCoversUrl,
         String wikidataUrl,
+        String internetArchiveUrl,
         Duration timeout,
         Duration gapBetweenCalls) {}

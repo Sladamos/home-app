@@ -111,4 +111,27 @@ test.describe('book data from the internet', () => {
     await expect(dialog.getByTestId('field-language')).toHaveValue('en');
     await expect(dialog.getByTestId('field-genres')).toHaveValue(/Historyczna/);
   });
+
+  test('puts the volume apart from the title and finds covers in the Internet Archive', async ({
+    page,
+  }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-isbn').fill('978-83-08-06017-9');
+
+    await dialog.getByTestId('isbn-lookup').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    await expect(panel.locator('[data-field="volume"]').getByTestId('lookup-value')).toHaveValue(
+      '1',
+    );
+    await expect(panel.getByTestId('lookup-cover-loading')).toHaveCount(0);
+    await expect(panel.getByTestId('lookup-cover-option').first()).toContainText('Inne wydanie');
+    await panel.getByTestId('lookup-apply').click();
+
+    await expect(panel).toBeHidden();
+    await expect(dialog.getByTestId('field-title')).toHaveValue('Potop');
+    await expect(dialog.getByLabel('Numer tomu')).toHaveValue('1');
+  });
 });

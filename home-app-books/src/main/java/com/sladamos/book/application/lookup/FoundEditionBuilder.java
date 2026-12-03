@@ -9,6 +9,8 @@ public class FoundEditionBuilder {
 
     private String title;
 
+    private Integer volume;
+
     private final List<String> authors = new ArrayList<>();
 
     private String publisher;
@@ -33,6 +35,11 @@ public class FoundEditionBuilder {
 
     public FoundEditionBuilder title(String title) {
         this.title = title;
+        return this;
+    }
+
+    public FoundEditionBuilder volume(Integer volume) {
+        this.volume = volume;
         return this;
     }
 
@@ -96,6 +103,7 @@ public class FoundEditionBuilder {
     public FoundEdition build() {
         return new FoundEdition(
                 title,
+                volume,
                 authors,
                 publisher,
                 publicationYear,

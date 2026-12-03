@@ -29,6 +29,7 @@ const backend = spawn(
     `--books.lookup.open-library-url=${stubUrl}/openlibrary`,
     `--books.lookup.open-library-covers-url=${stubUrl}/covers`,
     `--books.lookup.wikidata-url=${stubUrl}/wikidata`,
+    `--books.lookup.internet-archive-url=${stubUrl}/ia`,
     '--books.lookup.gap-between-calls=0s',
   ],
   { stdio: 'inherit' },

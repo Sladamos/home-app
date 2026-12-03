@@ -6,6 +6,7 @@ import java.util.List;
 
 public record EditionProposal(
         List<String> titles,
+        Integer volume,
         List<String> authors,
         List<String> publishers,
         List<Integer> publicationYears,

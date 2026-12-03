@@ -24,9 +24,7 @@ public class CoverFinder {
 
     private static final String OTHER_EDITION_PREFIX = "other-";
 
-    private static final String COVER_ID = "\\d{1,12}";
-
-    private static final int MAX_OTHER_EDITIONS = 3;
+    private static final int MAX_OTHER_EDITIONS = 6;
 
     private static final Duration WAIT = Duration.ofSeconds(6);
 
@@ -34,7 +32,7 @@ public class CoverFinder {
 
     private final LinkedCovers linkedCovers;
 
-    private final OtherEditionCovers otherEditionCovers;
+    private final List<OtherEditionCovers> otherEditionCovers;
 
     private final BoundedWait boundedWait;
 
@@ -43,12 +41,12 @@ public class CoverFinder {
     public CoverFinder(
             CoverSource coverSource,
             LinkedCovers linkedCovers,
-            OtherEditionCovers otherEditionCovers,
+            List<OtherEditionCovers> otherEditionCovers,
             BoundedWait boundedWait,
             Clock clock) {
         this.coverSource = coverSource;
         this.linkedCovers = linkedCovers;
-        this.otherEditionCovers = otherEditionCovers;
+        this.otherEditionCovers = List.copyOf(otherEditionCovers);
         this.boundedWait = boundedWait;
         this.clock = clock;
     }
@@ -63,8 +61,10 @@ public class CoverFinder {
         try {
             Future<Optional<FoundCover>> publisherCover = executor.submit(() -> link.flatMap(linkedCovers::download));
             Future<Optional<FoundCover>> libraryCover = executor.submit(() -> coverSource.coverOf(isbn));
-            Future<List<String>> otherEditions = executor.submit(() ->
-                    editionTitle.title().isBlank() ? List.<String>of() : otherEditionCovers.coverIdsOf(editionTitle));
+            List<Future<List<String>>> otherEditions = otherEditionCovers.stream()
+                    .map(covers -> executor.submit(
+                            () -> editionTitle.title().isBlank() ? List.<String>of() : covers.coverIdsOf(editionTitle)))
+                    .toList();
             Map<String, FoundCover> images = new HashMap<>();
             boundedWait
                     .resultOf(publisherCover, deadline, new WaitFallback<>("Publisher cover", Optional.empty()))
@@ -72,8 +72,10 @@ public class CoverFinder {
             boundedWait
                     .resultOf(libraryCover, deadline, new WaitFallback<>("Open Library cover", Optional.empty()))
                     .ifPresent(cover -> images.put(LIBRARY_COVER, cover));
-            List<String> otherIds = boundedWait.resultOf(
-                    otherEditions, deadline, new WaitFallback<>("Covers of other editions", List.of()));
+            List<List<String>> otherIds = otherEditions.stream()
+                    .map(future -> boundedWait.resultOf(
+                            future, deadline, new WaitFallback<>("Covers of other editions", List.<String>of())))
+                    .toList();
             return new FoundCovers(optionsOf(images, otherIds), images);
         } finally {
             executor.shutdownNow();
@@ -81,17 +83,37 @@ public class CoverFinder {
     }
 
     public boolean isOtherEdition(String key) {
-        return key.startsWith(OTHER_EDITION_PREFIX)
-                && key.substring(OTHER_EDITION_PREFIX.length()).matches(COVER_ID);
+        return coversKnowing(key).isPresent();
     }
 
     public Optional<FoundCover> otherEditionCover(String key) {
-        return isOtherEdition(key)
-                ? otherEditionCovers.coverOf(key.substring(OTHER_EDITION_PREFIX.length()))
-                : Optional.empty();
+        return coversKnowing(key).flatMap(covers -> covers.coverOf(key.substring(OTHER_EDITION_PREFIX.length())));
     }
 
-    private List<CoverOption> optionsOf(Map<String, FoundCover> images, List<String> otherIds) {
+    private Optional<OtherEditionCovers> coversKnowing(String key) {
+        if (!key.startsWith(OTHER_EDITION_PREFIX)) {
+            return Optional.empty();
+        }
+        String coverId = key.substring(OTHER_EDITION_PREFIX.length());
+        return otherEditionCovers.stream()
+                .filter(covers -> covers.knows(coverId))
+                .findFirst();
+    }
+
+    private List<String> interleaved(List<List<String>> idsBySource) {
+        List<String> ids = new ArrayList<>();
+        int longest = idsBySource.stream().mapToInt(List::size).max().orElse(0);
+        for (int index = 0; index < longest; index++) {
+            for (List<String> sourceIds : idsBySource) {
+                if (index < sourceIds.size()) {
+                    ids.add(sourceIds.get(index));
+                }
+            }
+        }
+        return ids;
+    }
+
+    private List<CoverOption> optionsOf(Map<String, FoundCover> images, List<List<String>> otherIds) {
         List<CoverOption> options = new ArrayList<>();
         if (images.containsKey(PUBLISHER_COVER)) {
             options.add(new CoverOption(PUBLISHER_COVER, false));
@@ -99,7 +121,7 @@ public class CoverFinder {
         if (images.containsKey(LIBRARY_COVER)) {
             options.add(new CoverOption(LIBRARY_COVER, false));
         }
-        otherIds.stream()
+        interleaved(otherIds).stream()
                 .distinct()
                 .limit(MAX_OTHER_EDITIONS)
                 .forEach(id -> options.add(new CoverOption(OTHER_EDITION_PREFIX + id, true)));

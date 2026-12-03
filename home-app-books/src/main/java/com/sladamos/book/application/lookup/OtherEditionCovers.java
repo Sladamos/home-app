@@ -7,5 +7,7 @@ public interface OtherEditionCovers {
 
     List<String> coverIdsOf(EditionTitle editionTitle);
 
+    boolean knows(String coverId);
+
     Optional<FoundCover> coverOf(String coverId);
 }
