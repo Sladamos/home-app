@@ -22,8 +22,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -32,8 +32,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -87,8 +87,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -97,8 +97,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -162,8 +162,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -172,8 +172,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -219,8 +219,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -229,8 +229,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -267,8 +267,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -277,8 +277,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -325,8 +325,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -335,8 +335,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -403,8 +403,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -413,8 +413,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -451,8 +451,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -461,8 +461,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -501,8 +501,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -511,8 +511,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -566,8 +566,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -576,8 +576,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -641,8 +641,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -651,8 +651,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -708,8 +708,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -718,8 +718,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -766,8 +766,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -776,8 +776,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -828,8 +828,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -838,8 +838,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -916,8 +916,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "The file is not a backup nor a spreadsheet of books",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -926,8 +926,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup nor a spreadsheet of books",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -983,8 +983,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Another genre already has this name; merge them instead",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -993,8 +993,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Another genre already has this name; merge them instead",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1044,7 +1044,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN" ]
+            "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN", "MULTICOLOR" ]
           }
         }, {
           "name" : "binding",
@@ -1095,8 +1095,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1105,8 +1105,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1143,8 +1143,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "bookTrash",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1153,8 +1153,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1192,8 +1192,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "emptyBookTrash",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1202,8 +1202,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1233,8 +1233,8 @@
         "tags" : [ "Books" ],
         "operationId" : "bookShelves",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1243,8 +1243,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1281,8 +1281,8 @@
         "tags" : [ "Book series" ],
         "operationId" : "allSeries",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1291,8 +1291,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1340,8 +1340,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "The address is not a public web address of a picture or the picture could not be fetched",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1350,8 +1350,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "The address is not a public web address of a picture or the picture could not be fetched",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1419,8 +1419,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1429,8 +1429,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1475,8 +1475,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1485,8 +1485,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1538,8 +1538,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "There is no such cover",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1548,8 +1548,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "There is no such cover",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1587,8 +1587,8 @@
         "tags" : [ "Book genres" ],
         "operationId" : "genres",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1597,8 +1597,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1647,8 +1647,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1657,8 +1657,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1705,8 +1705,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1715,8 +1715,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {

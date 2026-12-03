@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DEFAULT_COVER_COLOR, isLightColor } from '../data/book-models';
+import { DEFAULT_COVER_COLOR, isLightColor, isMulticolor } from '../data/book-models';
 
 @Component({
   selector: 'app-book-cover',
@@ -9,6 +9,7 @@ import { DEFAULT_COVER_COLOR, isLightColor } from '../data/book-models';
       data-testid="book-cover"
       [class.photo]="!!photoUrl()"
       [class.light]="lightCover()"
+      [class.pearl]="pearlCover()"
       [style.--c]="shownColor()"
     >
       @if (photoUrl(); as url) {
@@ -35,6 +36,9 @@ export class BookCover {
   readonly photoUrl = input<string | null>(null);
 
   protected readonly shownColor = computed(() => this.color() ?? DEFAULT_COVER_COLOR);
+  protected readonly pearlCover = computed(
+    () => !this.photoUrl() && isMulticolor(this.shownColor()),
+  );
   protected readonly lightCover = computed(
     () => !this.photoUrl() && isLightColor(this.shownColor()),
   );

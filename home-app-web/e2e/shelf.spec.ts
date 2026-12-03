@@ -52,6 +52,19 @@ test.describe('shelf', () => {
     await expect(library.card(prefix)).toHaveCount(3);
   });
 
+  test('finds multicoloured books by their own colour', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Perła');
+    await seedBook(request, { title: `${prefix} kolorowa`, coverColor: '#c4b5fd' });
+    await seedBook(request, { title: `${prefix} fioletowa`, coverColor: '#6d28d9' });
+    await library.open();
+
+    await library.search(prefix);
+    await page.getByTestId('filter-color').selectOption('MULTICOLOR');
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(library.card(prefix)).toContainText('kolorowa');
+  });
+
   test('says what found nothing and offers to clear the search', async ({ page }) => {
     const library = new LibraryPage(page);
     await library.open();

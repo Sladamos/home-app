@@ -467,7 +467,8 @@
       "DARK_GREEN": "Dark green",
       "GREEN": "Green",
       "LIGHT_GREEN": "Light green",
-      "custom": "Custom"
+      "custom": "Custom",
+      "MULTICOLOR": "Multicoloured"
     },
     "series": {
       "slot": {

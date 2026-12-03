@@ -916,7 +916,8 @@ export type BookShelfData = {
       | 'TURQUOISE'
       | 'DARK_GREEN'
       | 'GREEN'
-      | 'LIGHT_GREEN';
+      | 'LIGHT_GREEN'
+      | 'MULTICOLOR';
     binding?: 'PAPERBACK' | 'HARDCOVER';
     language?: string;
     series?: string;

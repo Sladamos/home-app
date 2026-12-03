@@ -285,6 +285,24 @@
 .cover.light {
   color: #2a2140;
 }
+.cover.pearl,
+.swatch.pearl {
+  background: linear-gradient(160deg, #f3ecff 0%, #d9cbfb 35%, #efe6ff 60%, #c4b5fd 100%);
+}
+.cover.pearl {
+  color: #3b1f72;
+}
+.cover.pearl::after,
+.swatch.pearl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, #fff0 28%, #ffffff8c 40%, #fff0 52%),
+    linear-gradient(115deg, #fff0 58%, #ffffff40 64%, #fff0 70%);
+}
 @container (max-width: 140px) {
   .cover .ct {
     font-size: max(11cqi, 10px);

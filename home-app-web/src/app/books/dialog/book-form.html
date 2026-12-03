@@ -98,6 +98,7 @@
                 type="button"
                 class="swatch"
                 [class.light]="isLightColor(paletteHex[color])"
+                [class.pearl]="color === 'MULTICOLOR'"
                 [style.--c]="paletteHex[color]"
                 [attr.aria-pressed]="draft().color === paletteHex[color]"
                 [attr.data-color]="color"
