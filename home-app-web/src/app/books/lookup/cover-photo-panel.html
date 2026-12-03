@@ -1,0 +1,41 @@
+<ng-container *transloco="let t">
+  <div class="lookup-scrim">
+    <div
+      class="lookup-box photo-box"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="photo-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      data-testid="photo-sources"
+      (keydown.escape)="close($event)"
+    >
+      <div class="lookup-head">
+        <h3 id="photo-title">{{ t('books.form.photoTitle') }}</h3>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="t('app.close')"
+          [attr.title]="t('app.close')"
+          (click)="close($event)"
+        >
+          <app-icon name="close" />
+        </button>
+      </div>
+      <label class="btn photo-btn" for="book-photo">
+        <app-icon name="upload" />
+        {{ t('books.form.photoFromDisk') }}
+      </label>
+      <input
+        id="book-photo"
+        type="file"
+        accept="image/*"
+        hidden
+        data-testid="field-photo"
+        (change)="chooseFile($event)"
+      />
+      <p class="photo-or">{{ t('books.form.photoOr') }}</p>
+      <app-cover-paste [searchWords]="searchWords()" (picked)="picked.emit($event)" />
+    </div>
+  </div>
+</ng-container>

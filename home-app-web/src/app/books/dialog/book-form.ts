@@ -41,7 +41,7 @@ import {
 } from './book-draft';
 import { GenreField } from '../genres/genre-field';
 import { DateField } from './date-field';
-import { CoverPaste } from '../lookup/cover-paste';
+import { CoverPhotoPanel } from '../lookup/cover-photo-panel';
 import { IsbnCandidatesPanel } from '../lookup/isbn-candidates-panel';
 import { IsbnLookupPanel } from '../lookup/isbn-lookup-panel';
 
@@ -70,7 +70,7 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
   imports: [
     AppIcon,
     BookCover,
-    CoverPaste,
+    CoverPhotoPanel,
     DateField,
     GenreField,
     IsbnCandidatesPanel,
@@ -248,15 +248,12 @@ export class BookForm implements OnInit {
     this.draft.update((draft) => ({ ...draft, copy: { ...draft.copy, since } }));
   }
 
-  protected togglePhotoSources(): void {
-    this.choosingPhoto.update((choosing) => !choosing);
+  protected openPhotoSources(): void {
+    this.choosingPhoto.set(true);
   }
 
-  protected choosePhoto(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (file) {
-      this.usePhoto(file);
-    }
+  protected closePhotoSources(): void {
+    this.choosingPhoto.set(false);
   }
 
   protected usePhoto(file: Blob): void {

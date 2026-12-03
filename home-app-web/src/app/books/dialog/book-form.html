@@ -130,9 +130,8 @@
               type="button"
               class="btn"
               data-testid="photo-sources-open"
-              aria-controls="photo-sources"
-              [attr.aria-expanded]="choosingPhoto()"
-              (click)="togglePhotoSources()"
+              aria-haspopup="dialog"
+              (click)="openPhotoSources()"
             >
               <app-icon name="image" />
               {{ photoUrl() ? t('books.form.changePhoto') : t('books.form.uploadPhoto') }}
@@ -143,23 +142,6 @@
               </button>
             }
           </div>
-          <input
-            id="book-photo"
-            type="file"
-            accept="image/*"
-            hidden
-            data-testid="field-photo"
-            (change)="choosePhoto($event)"
-          />
-          @if (choosingPhoto()) {
-            <div class="photo-sources" id="photo-sources" data-testid="photo-sources">
-              <label class="btn photo-btn" for="book-photo">
-                <app-icon name="upload" />
-                {{ t('books.form.photoFromDisk') }}
-              </label>
-              <app-cover-paste [searchWords]="photoSearchWords()" (picked)="usePhoto($event)" />
-            </div>
-          }
         </div>
       </div>
     </div>
@@ -466,6 +448,14 @@
       </div>
     }
   </form>
+
+  @if (choosingPhoto()) {
+    <app-cover-photo-panel
+      [searchWords]="photoSearchWords()"
+      (picked)="usePhoto($event)"
+      (closed)="closePhotoSources()"
+    />
+  }
 
   @if (candidatesOpen()) {
     <app-isbn-candidates-panel

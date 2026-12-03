@@ -356,7 +356,9 @@
       "volumeOf": "z",
       "volumeCount": "Liczba tomów",
       "volumeHint": "gdy książka wyszła w kilku tomach",
-      "photoFromDisk": "Wybierz z dysku"
+      "photoFromDisk": "Wybierz z dysku",
+      "photoTitle": "Zdjęcie okładki",
+      "photoOr": "albo znajdź ją w internecie:"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",
