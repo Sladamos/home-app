@@ -1048,7 +1048,7 @@ export type AllSeriesResponses = {
 
 export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
 
-export type CoverData = {
+export type LinkedCoverData = {
   body?: never;
   path?: never;
   query: {
@@ -1057,7 +1057,7 @@ export type CoverData = {
   url: '/api/books/linked-covers';
 };
 
-export type CoverErrors = {
+export type LinkedCoverErrors = {
   /**
    * Bad Request
    */
@@ -1072,16 +1072,16 @@ export type CoverErrors = {
   422: ProblemDetail;
 };
 
-export type CoverError = CoverErrors[keyof CoverErrors];
+export type LinkedCoverError = LinkedCoverErrors[keyof LinkedCoverErrors];
 
-export type CoverResponses = {
+export type LinkedCoverResponses = {
   /**
    * The picture at a web address the user pasted as a cover
    */
   200: string;
 };
 
-export type CoverResponse = CoverResponses[keyof CoverResponses];
+export type LinkedCoverResponse = LinkedCoverResponses[keyof LinkedCoverResponses];
 
 export type LookUpData = {
   body?: never;
@@ -1111,14 +1111,14 @@ export type LookUpError = LookUpErrors[keyof LookUpErrors];
 
 export type LookUpResponses = {
   /**
-   * What the National Library, e-ISBN, Wikidata and Open Library know about the edition; a source that does not answer is reported as FAILED
+   * What e-ISBN, the National Library, the Library of Congress, Wikidata and Open Library know about the edition; a source that does not answer is reported as FAILED
    */
   200: BookLookup;
 };
 
 export type LookUpResponse = LookUpResponses[keyof LookUpResponses];
 
-export type Cover1Data = {
+export type LookupCoverData = {
   body?: never;
   path: {
     isbn: string;
@@ -1128,7 +1128,7 @@ export type Cover1Data = {
   url: '/api/books/isbn-lookups/{isbn}/covers/{cover}';
 };
 
-export type Cover1Errors = {
+export type LookupCoverErrors = {
   /**
    * Bad Request
    */
@@ -1143,16 +1143,16 @@ export type Cover1Errors = {
   422: ProblemDetail;
 };
 
-export type Cover1Error = Cover1Errors[keyof Cover1Errors];
+export type LookupCoverError = LookupCoverErrors[keyof LookupCoverErrors];
 
-export type Cover1Responses = {
+export type LookupCoverResponses = {
   /**
    * One of the covers offered in the lookup: of the edition or of another edition
    */
   200: string;
 };
 
-export type Cover1Response = Cover1Responses[keyof Cover1Responses];
+export type LookupCoverResponse = LookupCoverResponses[keyof LookupCoverResponses];
 
 export type GenresData = {
   body?: never;

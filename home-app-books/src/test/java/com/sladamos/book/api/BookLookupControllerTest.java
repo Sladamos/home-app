@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class IsbnLookupControllerTest {
+class BookLookupControllerTest {
 
     private static final LookupStubServer STUB = new LookupStubServer();
 
