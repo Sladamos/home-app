@@ -136,8 +136,12 @@
   padding: 2px 8px;
   border-radius: 999px;
 }
-.side button:hover {
+.side button:hover:not(:disabled) {
   background: var(--chip);
+}
+.side button:disabled,
+.chip:disabled {
+  opacity: 0.55;
 }
 .side button[aria-pressed='true'] {
   background: var(--side-active);

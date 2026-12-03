@@ -20,6 +20,7 @@ class SinglePageTest {
     private static final String WEB_CLIENT = "HomeApp web client";
     private static final int OK = 200;
     private static final int NOT_FOUND = 404;
+    private static final String CHECK_FOR_NEWER_VERSION = "no-cache";
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
@@ -53,6 +54,20 @@ class SinglePageTest {
 
         assertThat(response.statusCode()).isEqualTo(OK);
         assertThat(response.body()).doesNotContain(WEB_CLIENT);
+    }
+
+    @Test
+    void asksTheBrowserToCheckForANewerPageAfterAnUpdate() throws Exception {
+        HttpResponse<String> response = get("/books");
+
+        assertThat(response.headers().firstValue("Cache-Control")).hasValue(CHECK_FOR_NEWER_VERSION);
+    }
+
+    @Test
+    void asksTheBrowserToCheckForNewerFilesAfterAnUpdate() throws Exception {
+        HttpResponse<String> response = get("/main.js");
+
+        assertThat(response.headers().firstValue("Cache-Control")).hasValue(CHECK_FOR_NEWER_VERSION);
     }
 
     @Test
