@@ -24,6 +24,7 @@ const backend = spawn(
     `--books.backup.directory=${data}/backup`,
     `--logging.file.name=${data}/books.log`,
     `--books.lookup.national-library-url=${stubUrl}/bn`,
+    `--books.lookup.library-of-congress-url=${stubUrl}/loc`,
     `--books.lookup.e-isbn-url=${stubUrl}/eisbn`,
     `--books.lookup.open-library-url=${stubUrl}/openlibrary`,
     `--books.lookup.open-library-covers-url=${stubUrl}/covers`,

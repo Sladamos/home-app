@@ -6,6 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("books.lookup")
 public record LookupProperties(
         String nationalLibraryUrl,
+        String libraryOfCongressUrl,
         String eIsbnUrl,
         String openLibraryUrl,
         String openLibraryCoversUrl,

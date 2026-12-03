@@ -39,4 +39,13 @@ class LookupHelpersTest {
         assertThat(languageCodes.twoLetterCodeOf("EN")).contains("en");
         assertThat(languageCodes.twoLetterCodeOf("xyz")).isEmpty();
     }
+
+    @Test
+    void shouldCapitaliseAnEnglishCatalogueTitle() {
+        EnglishTitles englishTitles = new EnglishTitles();
+
+        assertThat(englishTitles.titleCased("The night watchman")).isEqualTo("The Night Watchman");
+        assertThat(englishTitles.titleCased("A tale of two cities")).isEqualTo("A Tale of Two Cities");
+        assertThat(englishTitles.titleCased("iPhone for the rest of us")).isEqualTo("iPhone for the Rest of Us");
+    }
 }

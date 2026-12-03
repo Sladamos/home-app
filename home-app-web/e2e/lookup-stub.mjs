@@ -25,6 +25,12 @@ function fileFor(url) {
   if (url.pathname.startsWith('/bn/')) {
     return sample(`bn-${isbn}.json`) ?? sample('bn-nothing.json');
   }
+  if (url.pathname.startsWith('/loc')) {
+    return sample(`loc-${isbn}.xml`) ?? sample('loc-nothing.xml');
+  }
+  if (url.pathname.startsWith('/openlibrary/') && query.includes('jscmd=details')) {
+    return sample(`ol-details-${isbn}.json`) ?? sample('ol-nothing.json');
+  }
   if (url.pathname.startsWith('/eisbn/')) {
     return sample(`eisbn-${isbn}.xml`) ?? sample('eisbn-empty.xml');
   }

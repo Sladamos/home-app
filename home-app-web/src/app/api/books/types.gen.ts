@@ -260,7 +260,7 @@ export type FoundSeries = {
 };
 
 export type SourceResult = {
-  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'WIKIDATA' | 'OPEN_LIBRARY';
+  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'LIBRARY_OF_CONGRESS' | 'WIKIDATA' | 'OPEN_LIBRARY';
   status?: 'FOUND' | 'NOT_FOUND' | 'FAILED';
 };
 

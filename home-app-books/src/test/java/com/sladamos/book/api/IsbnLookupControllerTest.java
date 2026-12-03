@@ -2,6 +2,7 @@ package com.sladamos.book.api;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -29,6 +30,7 @@ class IsbnLookupControllerTest {
     @DynamicPropertySource
     static void lookupSources(DynamicPropertyRegistry registry) {
         registry.add("books.lookup.national-library-url", () -> STUB.url("bn"));
+        registry.add("books.lookup.library-of-congress-url", () -> STUB.url("loc"));
         registry.add("books.lookup.e-isbn-url", () -> STUB.url("eisbn"));
         registry.add("books.lookup.open-library-url", () -> STUB.url("openlibrary"));
         registry.add("books.lookup.open-library-covers-url", () -> STUB.url("covers"));
@@ -53,6 +55,8 @@ class IsbnLookupControllerTest {
                 .andExpect(jsonPath("$.proposal.publishers").value(contains("SuperNowa")))
                 .andExpect(jsonPath("$.proposal.publicationYears").value(contains(2013)))
                 .andExpect(jsonPath("$.proposal.pageCounts").value(contains(404)))
+                .andExpect(jsonPath("$.sources[?(@.source == 'LIBRARY_OF_CONGRESS')].status")
+                        .value("NOT_FOUND"))
                 .andExpect(jsonPath("$.proposal.language").value("pl"))
                 .andExpect(jsonPath("$.proposal.series.name").value("Wiedźmin"))
                 .andExpect(jsonPath("$.proposal.series.part").value(8))
@@ -114,5 +118,31 @@ class IsbnLookupControllerTest {
     @Test
     void shouldRefuseAnInvalidIsbn() throws Exception {
         mockMvc.perform(get("/api/books/isbn-lookups/9788375780599")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldDescribeAnEnglishBookFromTheLibraryOfCongressInPolishGenres() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9780062671189"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sources[?(@.source == 'LIBRARY_OF_CONGRESS')].status")
+                        .value("FOUND"))
+                .andExpect(jsonPath("$.proposal.titles").value(contains("The Night Watchman")))
+                .andExpect(jsonPath("$.proposal.authors").value(contains("Louise Erdrich")))
+                .andExpect(jsonPath("$.proposal.publishers[0]").value("Harper, an imprint of HarperCollinsPublishers"))
+                .andExpect(jsonPath("$.proposal.publicationYears").value(contains(2020)))
+                .andExpect(jsonPath("$.proposal.pageCounts").value(contains(451)))
+                .andExpect(jsonPath("$.proposal.language").value("en"))
+                .andExpect(jsonPath("$.proposal.binding").value("HARDCOVER"))
+                .andExpect(jsonPath("$.proposal.genres").value(contains("Historyczna")))
+                .andExpect(jsonPath("$.proposal.description").value(startsWith("Based on the extraordinary life")));
+    }
+
+    @Test
+    void shouldTakeTheLanguageOfAnEditionOnlyOpenLibraryKnows() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9780140449136"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.titles").value(contains("Crime and punishment")))
+                .andExpect(jsonPath("$.proposal.language").value("en"))
+                .andExpect(jsonPath("$.proposal.genres").value(hasItem("Psychologiczna")));
     }
 }

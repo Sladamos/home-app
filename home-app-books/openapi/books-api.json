@@ -2296,7 +2296,7 @@
         "properties" : {
           "source" : {
             "type" : "string",
-            "enum" : [ "E_ISBN", "NATIONAL_LIBRARY", "WIKIDATA", "OPEN_LIBRARY" ]
+            "enum" : [ "E_ISBN", "NATIONAL_LIBRARY", "LIBRARY_OF_CONGRESS", "WIKIDATA", "OPEN_LIBRARY" ]
           },
           "status" : {
             "type" : "string",

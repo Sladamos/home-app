@@ -27,6 +27,7 @@ public class LookupStubServer {
             throw new UncheckedIOException(exception);
         }
         server.createContext("/bn", exchange -> answer(exchange, nationalLibraryFile(queryOf(exchange))));
+        server.createContext("/loc", exchange -> answer(exchange, libraryOfCongressFile(queryOf(exchange))));
         server.createContext("/eisbn", exchange -> answer(exchange, eIsbnFile(queryOf(exchange))));
         server.createContext(
                 "/openlibrary",
@@ -56,6 +57,10 @@ public class LookupStubServer {
         return Optional.of(existing("bn-" + isbnIn(query) + ".json").orElse("bn-nothing.json"));
     }
 
+    private Optional<String> libraryOfCongressFile(String query) {
+        return Optional.of(existing("loc-" + isbnIn(query) + ".xml").orElse("loc-nothing.xml"));
+    }
+
     private Optional<String> eIsbnFile(String query) {
         return Optional.of(existing("eisbn-" + isbnIn(query) + ".xml").orElse("eisbn-empty.xml"));
     }
@@ -63,6 +68,9 @@ public class LookupStubServer {
     private Optional<String> openLibraryFile(String path, String query) {
         if (path.endsWith("/search.json")) {
             return Optional.of(query.contains("title=Folwark") ? "ol-search-folwark.json" : "ol-nothing.json");
+        }
+        if (query.contains("jscmd=details")) {
+            return Optional.of(existing("ol-details-" + isbnIn(query) + ".json").orElse("ol-nothing.json"));
         }
         return Optional.of(existing("ol-" + isbnIn(query) + ".json").orElse("ol-nothing.json"));
     }

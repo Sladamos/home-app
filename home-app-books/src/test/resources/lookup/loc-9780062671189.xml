@@ -1,0 +1,335 @@
+<?xml version="1.0"?>
+<zs:searchRetrieveResponse xmlns:zs="http://www.loc.gov/zing/srw/"><zs:version>1.1</zs:version><zs:numberOfRecords>1</zs:numberOfRecords><zs:records><zs:record><zs:recordSchema>marcxml</zs:recordSchema><zs:recordPacking>xml</zs:recordPacking><zs:recordData><record xmlns="http://www.loc.gov/MARC21/slim">
+  <leader>06306cam a2200769 i 4500</leader>
+  <controlfield tag="001">22314344</controlfield>
+  <controlfield tag="005">20250607111631.8</controlfield>
+  <controlfield tag="008">211117s2020    nyu           000 1 eng d</controlfield>
+  <datafield tag="035" ind1=" " ind2=" ">
+    <subfield code="a">22314344</subfield>
+  </datafield>
+  <datafield tag="906" ind1=" " ind2=" ">
+    <subfield code="a">7</subfield>
+    <subfield code="b">cbc</subfield>
+    <subfield code="c">copycat</subfield>
+    <subfield code="d">2</subfield>
+    <subfield code="e">ncip</subfield>
+    <subfield code="f">20</subfield>
+    <subfield code="g">y-gencatlg</subfield>
+  </datafield>
+  <datafield tag="925" ind1="0" ind2=" ">
+    <subfield code="a">acquire</subfield>
+    <subfield code="b">1 shelf copy</subfield>
+    <subfield code="x">policy default</subfield>
+  </datafield>
+  <datafield tag="955" ind1=" " ind2=" ">
+    <subfield code="b">rn06 2021-11-17 z-processor to USPRLL</subfield>
+    <subfield code="a">xk18 2021-11-24 distribution to copycat</subfield>
+    <subfield code="i">xk34 2023-03-08 (OT) to CMD</subfield>
+  </datafield>
+  <datafield tag="010" ind1=" " ind2=" ">
+    <subfield code="a">  2021275286</subfield>
+  </datafield>
+  <datafield tag="020" ind1=" " ind2=" ">
+    <subfield code="a">9780062671189</subfield>
+    <subfield code="q">(hardcover)</subfield>
+  </datafield>
+  <datafield tag="035" ind1=" " ind2=" ">
+    <subfield code="a">(OCoLC)1140871377</subfield>
+  </datafield>
+  <datafield tag="040" ind1=" " ind2=" ">
+    <subfield code="a">NjBwBT</subfield>
+    <subfield code="b">eng</subfield>
+    <subfield code="c">FMG</subfield>
+    <subfield code="e">rda</subfield>
+    <subfield code="d">FMG</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">FM0</subfield>
+    <subfield code="d">JNE</subfield>
+    <subfield code="d">UAP</subfield>
+    <subfield code="d">YDX</subfield>
+    <subfield code="d">SSH</subfield>
+    <subfield code="d">EHK</subfield>
+    <subfield code="d">JTH</subfield>
+    <subfield code="d">TCH</subfield>
+    <subfield code="d">NZAUC</subfield>
+    <subfield code="d">VP@</subfield>
+    <subfield code="d">OCLCF</subfield>
+    <subfield code="d">ERASA</subfield>
+    <subfield code="d">BDX</subfield>
+    <subfield code="d">PUM</subfield>
+    <subfield code="d">UAB</subfield>
+    <subfield code="d">CNCAR</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">Z#6</subfield>
+    <subfield code="d">MNX</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">CSG</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">OCLCQ</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">HIR</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">P2Q</subfield>
+    <subfield code="d">TXKIL</subfield>
+    <subfield code="d">MNM</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">RBN</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">TXSVP</subfield>
+    <subfield code="d">ORE</subfield>
+    <subfield code="d">IL4J6</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">OCL</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">ZCU</subfield>
+    <subfield code="d">OCLCO</subfield>
+    <subfield code="d">GYG</subfield>
+    <subfield code="d">ZP2</subfield>
+    <subfield code="d">UND</subfield>
+    <subfield code="d">MHA</subfield>
+    <subfield code="d">CIA</subfield>
+    <subfield code="d">WKM</subfield>
+    <subfield code="d">DLC</subfield>
+    <subfield code="d">DLC</subfield>
+  </datafield>
+  <datafield tag="042" ind1=" " ind2=" ">
+    <subfield code="a">lccopycat</subfield>
+  </datafield>
+  <datafield tag="043" ind1=" " ind2=" ">
+    <subfield code="a">n-us-nd</subfield>
+  </datafield>
+  <datafield tag="050" ind1="0" ind2="0">
+    <subfield code="a">PS3555.R42</subfield>
+    <subfield code="b">N54 2020</subfield>
+  </datafield>
+  <datafield tag="082" ind1="0" ind2="4">
+    <subfield code="a">813/.54</subfield>
+    <subfield code="2">23</subfield>
+  </datafield>
+  <datafield tag="084" ind1=" " ind2=" ">
+    <subfield code="a">FIC059000</subfield>
+    <subfield code="a">FIC051000</subfield>
+    <subfield code="2">bisacsh</subfield>
+  </datafield>
+  <datafield tag="100" ind1="1" ind2=" ">
+    <subfield code="a">Erdrich, Louise,</subfield>
+    <subfield code="e">author.</subfield>
+  </datafield>
+  <datafield tag="245" ind1="1" ind2="4">
+    <subfield code="a">The night watchman :</subfield>
+    <subfield code="b">a novel /</subfield>
+    <subfield code="c">Louise Erdrich.</subfield>
+  </datafield>
+  <datafield tag="250" ind1=" " ind2=" ">
+    <subfield code="a">First edition.</subfield>
+  </datafield>
+  <datafield tag="264" ind1=" " ind2="1">
+    <subfield code="a">New York, NY :</subfield>
+    <subfield code="b">Harper, an imprint of HarperCollinsPublishers,</subfield>
+    <subfield code="c">[2020]</subfield>
+  </datafield>
+  <datafield tag="300" ind1=" " ind2=" ">
+    <subfield code="a">451 pages ;</subfield>
+    <subfield code="c">24 cm</subfield>
+  </datafield>
+  <datafield tag="336" ind1=" " ind2=" ">
+    <subfield code="a">text</subfield>
+    <subfield code="b">txt</subfield>
+    <subfield code="2">rdacontent</subfield>
+  </datafield>
+  <datafield tag="337" ind1=" " ind2=" ">
+    <subfield code="a">unmediated</subfield>
+    <subfield code="b">n</subfield>
+    <subfield code="2">rdamedia</subfield>
+  </datafield>
+  <datafield tag="338" ind1=" " ind2=" ">
+    <subfield code="a">volume</subfield>
+    <subfield code="b">nc</subfield>
+    <subfield code="2">rdacarrier</subfield>
+  </datafield>
+  <datafield tag="386" ind1=" " ind2=" ">
+    <subfield code="m">National/regional group:</subfield>
+    <subfield code="n">nat</subfield>
+    <subfield code="a">Minnesotans</subfield>
+    <subfield code="2">lcdgt</subfield>
+  </datafield>
+  <datafield tag="386" ind1=" " ind2=" ">
+    <subfield code="m">Occupation/field of activity group:</subfield>
+    <subfield code="n">occ</subfield>
+    <subfield code="a">Businesspeople.</subfield>
+    <subfield code="2">lcdgt</subfield>
+  </datafield>
+  <datafield tag="386" ind1=" " ind2=" ">
+    <subfield code="m">Gender group:</subfield>
+    <subfield code="n">gdr</subfield>
+    <subfield code="a">Women</subfield>
+    <subfield code="2">lcdgt</subfield>
+  </datafield>
+  <datafield tag="510" ind1="1" ind2=" ">
+    <subfield code="a">Indexed in the Native American Artists Resource Collection Online, Billie Jane Baguley Library and Archives, Heard Museum, Phoenix, Arizona, at the artist name level (April 10, 2021)</subfield>
+    <subfield code="u">http://5019.sydneyplus.com/Heard_Museum_ArgusNET_Final/Portal.aspx</subfield>
+  </datafield>
+  <datafield tag="520" ind1=" " ind2=" ">
+    <subfield code="a">Based on the extraordinary life of Louis Erdrich's grandfather Patrick Gourneau, who worked as a night watchman and carried the fight against Native dispossession from rural North Dakota all the way to Washington, with lightness and gravity, and unfolds with the elegant prose, sly humor, and depth of feeling of a literary master. Thomas Wazhashk is the night watchman at the jewel-bearing plant, the first factory located near the Turtle Mountain Reservation in rural North Dakota. He is also a Chippewa council member who is trying to understand the consequences of a new "emancipation" bill on its way to the floor of the United States Congress. It is 1953 and he and the other council members know the bill isn't about freedom: Congress is fed up with Indians. The bill is a "termination" that threatens the rights of Native Americans to their land and their very identity. How can the government abandon treaties made in good faith with Native Americans "for as long as the grasses shall grow, and the rivers run"? Since graduating from high school, Pixie Paranteau has insisted that everyone call her Patrice. She makes jewel bearings at the plant, a job that pays barely enough to support her mother and younger brother. Patrice's alcoholic father returns home sporadically to terrorize his wife and children, and to bully Patrice for money. But Patrice needs every penny to follow her beloved older sister, Vera, who moved to the big city of Minneapolis. Vera may have disappeared; she hasn't been in touch in months and is rumored to have had a baby. Determined to find Vera and her child, Patrice makes a fateful trip to Minnesota that introduces her to unexpected forms of exploitation and violence and endangers her life. Thomas and Patrice live in a reservation community. We also come to know young Chippewa boxer Wood Mountain and his mother, Juggie Blue, and Patrice's best friend, Valentine, as well as Hay Stack Barnes, the white high school math teacher and boxing coach who is hopelessly in love with Patrice. In The Night Watchman, Louise Erdrich creates a fictional world populated with memorable characters who are forced to grapple with the worst and best impulses of human nature. Illuminating the loves and lives, the desires and ambitions, of these characters with compassion, wit, and intelligence, The Night Watchman is a majestic work of fiction from one of the most acclaimed writers of our time. --</subfield>
+    <subfield code="c">From dust jacket.</subfield>
+  </datafield>
+  <datafield tag="586" ind1=" " ind2=" ">
+    <subfield code="a">Pulitzer Prize in Letters Fiction Winner, 2021</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="0">
+    <subfield code="a">Indians of North America</subfield>
+    <subfield code="z">North Dakota</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="0">
+    <subfield code="a">Ojibwa Indians</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="0">
+    <subfield code="a">Indians of North America</subfield>
+    <subfield code="x">Government relations</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="0">
+    <subfield code="a">Indian termination policy</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="0">
+    <subfield code="a">Dysfunctional families</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="0">
+    <subfield code="a">Missing persons</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">FICTION</subfield>
+    <subfield code="x">Literary.</subfield>
+    <subfield code="2">bisacsh</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">FICTION</subfield>
+    <subfield code="x">Native American &amp; Aboriginal.</subfield>
+    <subfield code="2">bisacsh</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">FICTION</subfield>
+    <subfield code="x">Cultural Heritage.</subfield>
+    <subfield code="2">bisacsh</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Dysfunctional families.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01728523</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Employees.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst00909111</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Indian termination policy.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst00969221</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Indians of North America.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst00969633</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Indians of North America</subfield>
+    <subfield code="x">Government relations.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst00969761</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Missing persons.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01023702</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Ojibwa Indians.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01045067</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Native Americans</subfield>
+    <subfield code="z">North America</subfield>
+    <subfield code="v">Fiction.</subfield>
+    <subfield code="2">sears</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Native Americans</subfield>
+    <subfield code="x">Government relations</subfield>
+    <subfield code="v">Fiction.</subfield>
+    <subfield code="2">sears</subfield>
+  </datafield>
+  <datafield tag="650" ind1=" " ind2="7">
+    <subfield code="a">Ojibwa Indians</subfield>
+    <subfield code="v">Fiction.</subfield>
+    <subfield code="2">sears</subfield>
+  </datafield>
+  <datafield tag="651" ind1=" " ind2="0">
+    <subfield code="a">Turtle Mountain Band of Chippewa Indians of North Dakota</subfield>
+    <subfield code="x">Officials and employees</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="651" ind1=" " ind2="0">
+    <subfield code="a">Turtle Mountain Indian Reservation (N.D.)</subfield>
+    <subfield code="v">Fiction.</subfield>
+  </datafield>
+  <datafield tag="651" ind1=" " ind2="7">
+    <subfield code="a">North Dakota.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01205582</subfield>
+  </datafield>
+  <datafield tag="651" ind1=" " ind2="7">
+    <subfield code="a">North Dakota</subfield>
+    <subfield code="z">Turtle Mountain Indian Reservation.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01244408</subfield>
+  </datafield>
+  <datafield tag="651" ind1=" " ind2="7">
+    <subfield code="a">Turtle Mountain Band of Chippewa Indians of North Dakota.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01715419</subfield>
+  </datafield>
+  <datafield tag="651" ind1=" " ind2="7">
+    <subfield code="a">Turtle Mountain Indian Reservation (N.D.)</subfield>
+    <subfield code="v">Fiction.</subfield>
+    <subfield code="2">nli</subfield>
+  </datafield>
+  <datafield tag="651" ind1=" " ind2="7">
+    <subfield code="a">North Dakota</subfield>
+    <subfield code="v">Fiction.</subfield>
+    <subfield code="2">sears</subfield>
+  </datafield>
+  <datafield tag="655" ind1=" " ind2="7">
+    <subfield code="a">Novels.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01921742</subfield>
+  </datafield>
+  <datafield tag="655" ind1=" " ind2="7">
+    <subfield code="a">Fiction.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01423787</subfield>
+  </datafield>
+  <datafield tag="655" ind1=" " ind2="7">
+    <subfield code="a">Historical fiction.</subfield>
+    <subfield code="2">fast</subfield>
+    <subfield code="0">(OCoLC)fst01726640</subfield>
+  </datafield>
+  <datafield tag="655" ind1=" " ind2="7">
+    <subfield code="a">Historical fiction.</subfield>
+    <subfield code="2">gsafd</subfield>
+  </datafield>
+  <datafield tag="655" ind1=" " ind2="7">
+    <subfield code="a">Historical fiction.</subfield>
+    <subfield code="2">lcgft</subfield>
+  </datafield>
+  <datafield tag="655" ind1=" " ind2="7">
+    <subfield code="a">Novels.</subfield>
+    <subfield code="2">lcgft</subfield>
+  </datafield>
+</record></zs:recordData><zs:recordPosition>1</zs:recordPosition></zs:record></zs:records><zs:echoedSearchRetrieveRequest><zs:version>1.1</zs:version><zs:query>bath.isbn=9780062671189</zs:query><zs:maximumRecords>1</zs:maximumRecords><zs:recordPacking>xml</zs:recordPacking><zs:recordSchema>marcxml</zs:recordSchema></zs:echoedSearchRetrieveRequest></zs:searchRetrieveResponse>

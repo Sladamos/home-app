@@ -6,10 +6,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
+import org.w3c.dom.Element;
 import tools.jackson.databind.JsonNode;
 
 @Component
 public class MarcRecordReader {
+
+    private final XmlDocuments xmlDocuments;
+
+    public MarcRecordReader(XmlDocuments xmlDocuments) {
+        this.xmlDocuments = xmlDocuments;
+    }
 
     public MarcRecord read(JsonNode marc) {
         Map<String, String> controlFields = new HashMap<>();
@@ -25,6 +32,24 @@ public class MarcRecordReader {
                             .add(fieldOf(value));
                 }
             }
+        }
+        return new MarcRecord(controlFields, dataFields);
+    }
+
+    public MarcRecord readXml(Element marc) {
+        Map<String, String> controlFields = new HashMap<>();
+        Map<String, List<MarcField>> dataFields = new HashMap<>();
+        for (Element field : xmlDocuments.children(marc, "controlfield")) {
+            controlFields.put(field.getAttribute("tag"), field.getTextContent());
+        }
+        for (Element field : xmlDocuments.children(marc, "datafield")) {
+            List<Map.Entry<String, String>> subfields = new ArrayList<>();
+            for (Element subfield : xmlDocuments.children(field, "subfield")) {
+                subfields.add(new AbstractMap.SimpleEntry<>(subfield.getAttribute("code"), subfield.getTextContent()));
+            }
+            dataFields
+                    .computeIfAbsent(field.getAttribute("tag"), tag -> new ArrayList<>())
+                    .add(new MarcField(subfields));
         }
         return new MarcRecord(controlFields, dataFields);
     }

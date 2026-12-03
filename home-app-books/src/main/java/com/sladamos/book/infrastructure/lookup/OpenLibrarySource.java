@@ -25,11 +25,17 @@ public class OpenLibrarySource implements BookDataSource {
 
     private final ObjectMapper objectMapper;
 
+    private final LanguageCodes languageCodes;
+
     public OpenLibrarySource(
-            LookupHttpClient lookupHttpClient, LookupProperties lookupProperties, ObjectMapper objectMapper) {
+            LookupHttpClient lookupHttpClient,
+            LookupProperties lookupProperties,
+            ObjectMapper objectMapper,
+            LanguageCodes languageCodes) {
         this.lookupHttpClient = lookupHttpClient;
         this.lookupProperties = lookupProperties;
         this.objectMapper = objectMapper;
+        this.languageCodes = languageCodes;
     }
 
     @Override
@@ -40,15 +46,33 @@ public class OpenLibrarySource implements BookDataSource {
     @Override
     public Optional<FoundEdition> find(Isbn isbn) {
         String key = "ISBN:" + isbn.digits();
-        URI uri = URI.create(lookupProperties.openLibraryUrl() + "/api/books?format=json&jscmd=data&bibkeys=" + key);
-        Optional<String> body = lookupHttpClient.text(uri, "application/json");
-        return body.map(objectMapper::readTree)
-                .map(answer -> answer.path(key))
-                .filter(book -> !book.isMissingNode())
-                .map(this::editionOf);
+        Optional<FoundEditionBuilder> found = bookOf(key, "data").map(this::editionOf);
+        return found.map(builder -> {
+            bookOf(key, "details").flatMap(this::languageOf).ifPresent(builder::language);
+            return builder.build();
+        });
     }
 
-    private FoundEdition editionOf(JsonNode book) {
+    private Optional<JsonNode> bookOf(String key, String view) {
+        URI uri = URI.create(
+                lookupProperties.openLibraryUrl() + "/api/books?format=json&jscmd=" + view + "&bibkeys=" + key);
+        Optional<String> body = lookupHttpClient.text(uri, "application/json");
+        return body.map(objectMapper::readTree).map(answer -> answer.path(key)).filter(book -> !book.isMissingNode());
+    }
+
+    private Optional<String> languageOf(JsonNode book) {
+        for (JsonNode language : book.path("details").path("languages")) {
+            Optional<String> code = textOf(language.path("key"))
+                    .map(key -> key.substring(key.lastIndexOf('/') + 1))
+                    .flatMap(languageCodes::twoLetterCodeOf);
+            if (code.isPresent()) {
+                return code;
+            }
+        }
+        return Optional.empty();
+    }
+
+    private FoundEditionBuilder editionOf(JsonNode book) {
         FoundEditionBuilder builder = new FoundEditionBuilder();
         textOf(book.path("title")).ifPresent(builder::title);
         for (JsonNode author : book.path("authors")) {
@@ -67,7 +91,7 @@ public class OpenLibrarySource implements BookDataSource {
                     .map(name -> new FoundGenre(name, false))
                     .ifPresent(builder::genre);
         }
-        return builder.build();
+        return builder;
     }
 
     private Optional<String> textOf(JsonNode node) {

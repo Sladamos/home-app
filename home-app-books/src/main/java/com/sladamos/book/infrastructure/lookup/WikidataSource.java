@@ -33,18 +33,19 @@ public class WikidataSource implements BookDataSource {
 
     private static final String DETAILS_QUERY =
             """
-            SELECT ?title ?authorLabel ?publisherLabel ?date ?pages ?seriesLabel ?ordinal ?genreLabel WHERE {
+            SELECT ?title ?authorLabel ?publisherLabel ?date ?pages ?languageCode ?seriesLabel ?ordinal ?genreName WHERE {
               VALUES ?edition { wd:%s }
               OPTIONAL { ?edition wdt:P1476 ?title }
               OPTIONAL { ?edition wdt:P123 ?publisher }
               OPTIONAL { ?edition wdt:P577 ?date }
               OPTIONAL { ?edition wdt:P1104 ?pages }
+              OPTIONAL { ?edition wdt:P407 ?language . ?language wdt:P218 ?languageCode }
               OPTIONAL { ?edition wdt:P629 ?work }
               OPTIONAL { ?work wdt:P50 ?author }
               OPTIONAL { ?work p:P179 ?placement . ?placement ps:P179 ?series .
                          OPTIONAL { ?placement pq:P1545 ?ordinal } }
-              OPTIONAL { ?work wdt:P136 ?genre }
-              SERVICE wikibase:label { bd:serviceParam wikibase:language "pl". }
+              OPTIONAL { ?work wdt:P136 ?genre . ?genre rdfs:label ?genreName FILTER(lang(?genreName) = "pl") }
+              SERVICE wikibase:label { bd:serviceParam wikibase:language "pl,mul,en". }
             } LIMIT 100
             """;
 
@@ -118,6 +119,7 @@ public class WikidataSource implements BookDataSource {
                 .filter(pages -> pages.matches("\\d+"))
                 .map(Integer::valueOf)
                 .ifPresent(builder::pageCount);
+        first(rows, "languageCode").ifPresent(builder::language);
         first(rows, "seriesLabel")
                 .filter(this::isLabel)
                 .map(name -> new FoundSeries(
@@ -127,7 +129,7 @@ public class WikidataSource implements BookDataSource {
                                 .map(Integer::valueOf)
                                 .orElse(null)))
                 .ifPresent(builder::series);
-        labels(rows, "genreLabel").stream()
+        labels(rows, "genreName").stream()
                 .map(genre -> new FoundGenre(genre, true))
                 .forEach(builder::genre);
         return builder.build();

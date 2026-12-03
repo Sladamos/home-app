@@ -543,6 +543,7 @@
       "source": {
         "E_ISBN": "e-ISBN",
         "NATIONAL_LIBRARY": "Biblioteka Narodowa",
+        "LIBRARY_OF_CONGRESS": "Biblioteka Kongresu USA",
         "WIKIDATA": "Wikidata",
         "OPEN_LIBRARY": "Open Library"
       },

@@ -47,6 +47,15 @@ public class XmlDocuments {
         return children;
     }
 
+    public List<Element> descendants(Element parent, String name) {
+        List<Element> found = new ArrayList<>();
+        NodeList nodes = parent.getElementsByTagName(name);
+        for (int index = 0; index < nodes.getLength(); index++) {
+            found.add((Element) nodes.item(index));
+        }
+        return found;
+    }
+
     public Optional<Element> child(Element parent, String name) {
         return children(parent, name).stream().findFirst();
     }

@@ -89,4 +89,26 @@ test.describe('book data from the internet', () => {
     await expect(dialog.getByTestId('field-title')).toHaveValue('Folwark zwierzęcy');
     await expect(dialog.getByRole('button', { name: 'Usuń zdjęcie' })).toBeVisible();
   });
+
+  test('fills an English book with Polish genres and its language', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-isbn').fill('978-0-06-267118-9');
+
+    await dialog.getByTestId('isbn-lookup').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    await expect(panel.getByTestId('lookup-sources')).toContainText(
+      'Biblioteka Kongresu USA: znaleziono',
+    );
+    await expect(panel.getByTestId('lookup-genre')).toContainText(['Historyczna']);
+    await panel.getByTestId('lookup-apply').click();
+
+    await expect(panel).toBeHidden();
+    await expect(dialog.getByTestId('field-title')).toHaveValue('The Night Watchman');
+    await expect(dialog.getByTestId('field-authors')).toHaveValue('Louise Erdrich');
+    await expect(dialog.getByTestId('field-language')).toHaveValue('en');
+    await expect(dialog.getByTestId('field-genres')).toHaveValue(/Historyczna/);
+  });
 });
