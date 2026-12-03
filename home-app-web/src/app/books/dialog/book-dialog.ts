@@ -50,7 +50,7 @@ import { BookForm } from './book-form';
                 @if (step.purpose.kind === 'series') {
                   <span>{{ t('books.walk.series', { series: step.purpose.seriesName }) }}</span>
                 } @else {
-                  <span>{{ t('books.walk.isbn') }}</span>
+                  <span>{{ t('books.walk.loaded') }}</span>
                 }
                 @if (editor.loaded() && !editor.draft().isbn.trim()) {
                   <span class="walk-note" data-testid="book-walk-no-isbn">{{

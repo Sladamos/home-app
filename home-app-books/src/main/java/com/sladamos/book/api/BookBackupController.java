@@ -84,15 +84,15 @@ public class BookBackupController {
             responseCode = "200",
             description = "Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced;"
                     + " spreadsheet rows without an ID become new books, the same row again replaces its book;"
-                    + " lists the loaded books that have no ISBN, in the order of the file")
+                    + " lists the loaded books in the order of the file and whether they have an ISBN")
     @ApiResponse(responseCode = "422", description = "The file is not a backup nor a spreadsheet of books")
     public BookBackupRestoreResponse restoreBookBackup(@RequestBody byte[] file) {
         RestoreLibraryCommand command = new RestoreLibraryCommand(file);
         RestoredLibrary restoredLibrary = libraryBackupService.restore(command);
-        List<BookWithoutIsbnResponse> booksWithoutIsbn = restoredLibrary.booksWithoutIsbn().stream()
-                .map(book -> new BookWithoutIsbnResponse(
-                        book.id().value(), book.title().value()))
+        List<RestoredBookResponse> books = restoredLibrary.books().stream()
+                .map(book ->
+                        new RestoredBookResponse(book.id().value(), book.title().value(), book.hasIsbn()))
                 .toList();
-        return new BookBackupRestoreResponse(restoredLibrary.books(), booksWithoutIsbn);
+        return new BookBackupRestoreResponse(books.size(), books);
     }
 }

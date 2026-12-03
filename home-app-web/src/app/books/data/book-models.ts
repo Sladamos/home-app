@@ -1,7 +1,7 @@
 import {
   AuthorsView,
   BookBackupRestoreResponse,
-  BookWithoutIsbnResponse,
+  RestoredBookResponse,
   BookShelfPage,
   BookShelvesView,
   BookSummary,
@@ -40,7 +40,7 @@ export const BOOK_BACKUP_FORMATS: readonly BookBackupFormat[] = ['ZIP', 'XLSX', 
 export type {
   AuthorsView,
   BookBackupRestoreResponse,
-  BookWithoutIsbnResponse,
+  RestoredBookResponse,
   IsbnCandidate,
   IsbnCandidates,
   BookLookup,

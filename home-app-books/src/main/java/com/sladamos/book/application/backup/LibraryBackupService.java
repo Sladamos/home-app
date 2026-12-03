@@ -62,12 +62,12 @@ public class LibraryBackupService {
         library.series().forEach(series -> restoredSeries.put(series.id(), restore(series)));
         RestoredPlaces places = new RestoredPlaces(restoredSeries, library.withCovers());
         library.books().forEach(book -> restore(book, places));
-        List<BookWithoutIsbn> booksWithoutIsbn = library.books().stream()
+        List<RestoredBook> restoredBooks = library.books().stream()
                 .map(BackedUpBook::book)
-                .filter(book -> book.details().edition().isbn() == null)
-                .map(book -> new BookWithoutIsbn(book.id(), book.title()))
+                .map(book -> new RestoredBook(
+                        book.id(), book.title(), book.details().edition().isbn() != null))
                 .toList();
-        return new RestoredLibrary(library.books().size(), booksWithoutIsbn);
+        return new RestoredLibrary(restoredBooks);
     }
 
     private BackupFormat formatOf(LibraryFileFormat format) {

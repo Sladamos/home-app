@@ -71,7 +71,8 @@
         "title": "Load the backup?",
         "text": "Books from the backup or sheet (Excel, CSV) replace their current versions and new ones are added. Other books stay as they are.",
         "ok": "Load backup",
-        "findIsbn": "Then look for the ISBN of books that have none"
+        "findIsbn": "Then look for the ISBN of books that have none",
+        "lookUp": "Then fetch data from the internet for books that have an ISBN"
       },
       "working": {
         "downloading": "Preparing the file…",
@@ -598,8 +599,8 @@
       "saveFinish": "Save and finish",
       "done": "You went through the whole series “{{series}}”.",
       "saveAbove": "– save them with the button at the top",
-      "isbn": "Finding the ISBN of loaded books",
-      "isbnDone": "Loaded books gone through: {{count}}."
+      "loaded": "Going through the loaded books",
+      "loadedDone": "Loaded books gone through: {{count}}."
     },
     "candidates": {
       "button": "Find ISBN",

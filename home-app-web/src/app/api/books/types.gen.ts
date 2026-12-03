@@ -150,12 +150,13 @@ export type SeriesOrderRequest = {
 
 export type BookBackupRestoreResponse = {
   restoredBooks?: number;
-  booksWithoutIsbn?: Array<BookWithoutIsbnResponse>;
+  books?: Array<RestoredBookResponse>;
 };
 
-export type BookWithoutIsbnResponse = {
+export type RestoredBookResponse = {
   id?: string;
   title?: string;
+  hasIsbn?: boolean;
 };
 
 export type PatchBookRequest = {
@@ -832,7 +833,7 @@ export type RestoreBookBackupError = RestoreBookBackupErrors[keyof RestoreBookBa
 
 export type RestoreBookBackupResponses = {
   /**
-   * Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book; lists the loaded books that have no ISBN, in the order of the file
+   * Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book; lists the loaded books in the order of the file and whether they have an ISBN
    */
   200: BookBackupRestoreResponse;
 };

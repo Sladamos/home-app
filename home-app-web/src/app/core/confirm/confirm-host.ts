@@ -22,13 +22,13 @@ import { ConfirmService } from './confirm.service';
           >
             <h2 id="confirm-title">{{ t(question.titleKey, question.params) }}</h2>
             <p id="confirm-text">{{ t(question.textKey, question.params) }}</p>
-            @if (question.option; as option) {
+            @for (option of question.options ?? []; track option.id) {
               <label class="check">
                 <input
                   type="checkbox"
-                  data-testid="confirm-option"
-                  [checked]="confirmService.optionChecked()"
-                  (change)="confirmService.toggleOption()"
+                  [attr.data-testid]="'confirm-option-' + option.id"
+                  [checked]="confirmService.checkedOptions().has(option.id)"
+                  (change)="confirmService.toggleOption(option.id)"
                 />
                 {{ t(option.labelKey) }}
               </label>

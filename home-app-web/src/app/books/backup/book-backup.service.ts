@@ -7,12 +7,16 @@ import {
   BookBackupFormat,
   BookBackupLanguage,
   BookBackupRestoreResponse,
+  RestoredBookResponse,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookWalkBook, BookWalkService } from '../walk/book-walk.service';
 
 export type BackupWork = 'downloading' | 'restoring';
+
+const FIND_ISBN = 'findIsbn';
+const LOOK_UP = 'lookUp';
 
 @Injectable({ providedIn: 'root' })
 export class BookBackupService {
@@ -43,8 +47,11 @@ export class BookBackupService {
       cancelKey: 'app.cancel',
       confirmKey: 'books.backup.confirm.ok',
       danger: true,
-      option: { labelKey: 'books.backup.confirm.findIsbn', checked: true },
-      onConfirm: (findIsbn) => this.upload(file, findIsbn),
+      options: [
+        { id: FIND_ISBN, labelKey: 'books.backup.confirm.findIsbn', checked: true },
+        { id: LOOK_UP, labelKey: 'books.backup.confirm.lookUp', checked: false },
+      ],
+      onConfirm: (checkedOptions) => this.upload(file, checkedOptions),
     });
   }
 
@@ -53,28 +60,29 @@ export class BookBackupService {
     return activeLanguage === 'pl' ? 'PL' : 'EN';
   }
 
-  private upload(file: Blob, findIsbn: boolean): void {
+  private upload(file: Blob, checkedOptions: ReadonlySet<string>): void {
     this.work.set('restoring');
     this.bookApiService.restoreBackup(file).subscribe({
-      next: (restored) => this.restored(restored, findIsbn),
+      next: (restored) => this.restored(restored, checkedOptions),
       error: (error: unknown) => this.fail(error),
     });
   }
 
-  private restored(restored: BookBackupRestoreResponse, findIsbn: boolean): void {
+  private restored(restored: BookBackupRestoreResponse, checkedOptions: ReadonlySet<string>): void {
     this.work.set(null);
     this.shelfService.refresh();
     this.toastService.show({
       messageKey: 'books.backup.restored',
       params: { count: restored.restoredBooks ?? 0 },
     });
-    const booksWithoutIsbn: BookWalkBook[] = (restored.booksWithoutIsbn ?? []).map((book) => ({
-      id: book.id ?? '',
-      title: book.title ?? '',
-    }));
-    if (findIsbn) {
-      this.bookWalkService.start({ kind: 'isbn' }, booksWithoutIsbn);
-    }
+    const booksToWalk: BookWalkBook[] = (restored.books ?? [])
+      .filter((book) => this.walksThrough(book, checkedOptions))
+      .map((book) => ({ id: book.id ?? '', title: book.title ?? '' }));
+    this.bookWalkService.start({ kind: 'loaded' }, booksToWalk);
+  }
+
+  private walksThrough(book: RestoredBookResponse, checkedOptions: ReadonlySet<string>): boolean {
+    return book.hasIsbn ? checkedOptions.has(LOOK_UP) : checkedOptions.has(FIND_ISBN);
   }
 
   private save(backup: BookBackupFile): void {

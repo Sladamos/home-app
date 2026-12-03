@@ -44,6 +44,7 @@ test.describe('backup', () => {
     await library.open();
 
     await page.getByTestId('backup-file').setInputFiles(sheet);
+    await library.confirm().getByTestId('confirm-option-findIsbn').uncheck();
     await library.confirm().getByRole('button', { name: 'Wczytaj kopię' }).click();
     await expect(library.toast()).toContainText('Wczytano książki z kopii: 1.');
 
@@ -65,11 +66,12 @@ test.describe('backup', () => {
     await library.open();
 
     await page.getByTestId('backup-file').setInputFiles(sheet);
-    await expect(library.confirm().getByTestId('confirm-option')).toBeChecked();
+    await expect(library.confirm().getByTestId('confirm-option-findIsbn')).toBeChecked();
+    await expect(library.confirm().getByTestId('confirm-option-lookUp')).not.toBeChecked();
     await library.confirm().getByRole('button', { name: 'Wczytaj kopię' }).click();
 
     const dialog = page.getByTestId('book-dialog');
-    await expect(dialog.getByTestId('book-walk')).toContainText('Szukasz ISBN wczytanych książek');
+    await expect(dialog.getByTestId('book-walk')).toContainText('Przeglądasz wczytane książki');
     const candidates = page.getByTestId('isbn-candidates');
     const best = candidates.getByTestId('isbn-candidate').first();
     await expect(best).toContainText('Pasuje wydawnictwo i rok');
@@ -86,5 +88,43 @@ test.describe('backup', () => {
     await library.search(title);
     await library.card(title).click();
     await expect(dialog).toContainText('9788310127907');
+  });
+
+  test('loads a sheet and fetches the data of its book that has an ISBN', async ({
+    page,
+  }, testInfo) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Sezon burz');
+    const sheet = testInfo.outputPath('with-isbn.csv');
+    writeFileSync(sheet, `Tytuł;Autor;ISBN\n${title};Andrzej Sapkowski;9788375780598\n`, 'utf-8');
+    await library.open();
+
+    await page.getByTestId('backup-file').setInputFiles(sheet);
+    await library.confirm().getByTestId('confirm-option-findIsbn').uncheck();
+    await library.confirm().getByTestId('confirm-option-lookUp').check();
+    await library.confirm().getByRole('button', { name: 'Wczytaj kopię' }).click();
+
+    const dialog = page.getByTestId('book-dialog');
+    await expect(dialog.getByTestId('book-walk')).toContainText('Książka 1 z 1');
+    await expect(page.getByTestId('isbn-lookup-panel').getByTestId('lookup-sources')).toContainText(
+      'Biblioteka Narodowa: znaleziono',
+    );
+  });
+
+  test('loads a sheet without going through its books when nothing is checked', async ({
+    page,
+  }, testInfo) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Bez przeglądania');
+    const sheet = testInfo.outputPath('plain.csv');
+    writeFileSync(sheet, `Tytuł;Autor\n${title};Jan Nowak\n`, 'utf-8');
+    await library.open();
+
+    await page.getByTestId('backup-file').setInputFiles(sheet);
+    await library.confirm().getByTestId('confirm-option-findIsbn').uncheck();
+    await library.confirm().getByRole('button', { name: 'Wczytaj kopię' }).click();
+
+    await expect(library.toast()).toContainText('Wczytano książki z kopii: 1.');
+    await expect(page.getByTestId('book-dialog')).toBeHidden();
   });
 });

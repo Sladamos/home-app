@@ -70,8 +70,8 @@ class BookBackupControllerTest {
             mockMvc.perform(put("/api/books/backup").contentType(ZIP).content(backup))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.restoredBooks").value(greaterThan(0)))
-                    .andExpect(jsonPath("$.booksWithoutIsbn[?(@.id == '" + id + "')].title")
-                            .value("Original title"));
+                    .andExpect(
+                            jsonPath("$.books[?(@.id == '" + id + "')].hasIsbn").value(false));
         }
 
         bookApiClient.book(id).andExpect(jsonPath("$.title").value("Original title"));
@@ -120,7 +120,8 @@ class BookBackupControllerTest {
             mockMvc.perform(put("/api/books/backup").contentType("text/csv").content(sheet))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.restoredBooks").value(1))
-                    .andExpect(jsonPath("$.booksWithoutIsbn[0].title").value(title));
+                    .andExpect(jsonPath("$.books[0].title").value(title))
+                    .andExpect(jsonPath("$.books[0].hasIsbn").value(false));
         }
 
         mockMvc.perform(get("/api/books").param("search", title))

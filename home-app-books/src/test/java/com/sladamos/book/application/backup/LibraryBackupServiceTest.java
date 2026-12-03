@@ -127,8 +127,7 @@ class LibraryBackupServiceTest {
         RestoredLibrary restored = libraryBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 
         Book restoredBook = bookRepository.get(book.id());
-        assertThat(restored.books()).isOne();
-        assertThat(restored.booksWithoutIsbn()).containsExactly(new BookWithoutIsbn(book.id(), new Title("Diuna")));
+        assertThat(restored.books()).containsExactly(new RestoredBook(book.id(), new Title("Diuna"), false));
         assertThat(restoredBook.title()).isEqualTo(new Title("Diuna"));
         assertThat(restoredBook.rating()).contains(new Rating(5));
         assertThat(coverStorage.load(currentCover, CoverVariant.FULL)).isEmpty();

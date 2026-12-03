@@ -71,7 +71,8 @@
         "title": "Wczytać kopię zapasową?",
         "text": "Książki z kopii albo arkusza (Excel, CSV) zastąpią swoje obecne wersje, a nowe zostaną dodane. Pozostałe książki zostaną bez zmian.",
         "ok": "Wczytaj kopię",
-        "findIsbn": "Potem poszukaj ISBN dla książek, które go nie mają"
+        "findIsbn": "Potem poszukaj ISBN dla książek, które go nie mają",
+        "lookUp": "Potem pobierz dane z internetu dla książek, które mają ISBN"
       },
       "working": {
         "downloading": "Przygotowuję plik…",
@@ -598,8 +599,8 @@
       "saveFinish": "Zapisz i zakończ",
       "done": "Przejrzano całą serię „{{series}}”.",
       "saveAbove": "– zapiszesz je przyciskiem na górze okna",
-      "isbn": "Szukasz ISBN wczytanych książek",
-      "isbnDone": "Przejrzano wczytane książki: {{count}}."
+      "loaded": "Przeglądasz wczytane książki",
+      "loadedDone": "Przejrzano wczytane książki: {{count}}."
     },
     "candidates": {
       "button": "Znajdź ISBN",
