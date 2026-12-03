@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
+  BookLookup,
   BookShelfPage,
   BookShelfQuery,
   BookShelvesView,
@@ -17,6 +18,7 @@ import {
 const BOOKS = '/api/books';
 const SERIES = `${BOOKS}/series`;
 const GENRES = `${BOOKS}/genres`;
+const ISBN_LOOKUPS = `${BOOKS}/isbn-lookups`;
 export const SHELF_PAGE_SIZE = 12;
 const WHOLE_SERIES_SIZE = 100;
 
@@ -59,6 +61,18 @@ export class BookApiService {
 
   genres(): Observable<GenreView[]> {
     return this.http.get<GenreView[]>(GENRES);
+  }
+
+  lookUpIsbn(isbn: string): Observable<BookLookup> {
+    return this.http.get<BookLookup>(`${ISBN_LOOKUPS}/${encodeURIComponent(isbn.trim())}`);
+  }
+
+  lookupCoverUrl(isbn: string): string {
+    return `${ISBN_LOOKUPS}/${encodeURIComponent(isbn.trim())}/cover`;
+  }
+
+  lookupCover(isbn: string): Observable<Blob> {
+    return this.http.get(this.lookupCoverUrl(isbn), { responseType: 'blob' });
   }
 
   renameGenre(id: string, name: string): Observable<void> {

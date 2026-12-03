@@ -1,0 +1,149 @@
+# Source genre term | genre in the library (empty = skip the term)
+# Keys are compared like genres: case, spaces, hyphens, dots and Polish letters do not matter.
+
+# Forms and other terms that say nothing about the genre
+Powieść |
+Powieści |
+Proza |
+Książki |
+Literatura |
+Literatura polska |
+Literatura piękna polska |
+Opowiadanie |
+Publikacja |
+Publikacje |
+Fiction |
+Novel |
+Novels |
+Literature |
+English literature |
+American literature |
+Polish literature |
+Large type books |
+Accessible book |
+Protected DAISY |
+In library |
+Lending library |
+Open Library Staff Picks |
+Translations into Polish |
+Translations into English |
+nyt:hardcover-fiction |
+New York Times bestseller |
+Juvenile works |
+Readers |
+Text |
+Fictional works |
+literary work |
+utwór literacki |
+dzieło literackie |
+powieść |
+książka |
+
+# Polish terms of the National Library (DBN) and Wikidata
+Powieść fantastyczna | Fantasy
+Fantastyka | Fantasy
+Fantasy | Fantasy
+Literatura fantastyczna | Fantasy
+Fantastyka naukowa | Science Fiction
+Science fiction | Science Fiction
+Powieść fantastycznonaukowa | Science Fiction
+Fantastyka socjologiczna | Fantastyka socjologiczna
+Dystopia | Dystopia
+Antyutopia | Antyutopia
+Kryminał | Kryminał
+Powieść kryminalna | Kryminał
+Powieść detektywistyczna | Kryminał
+Literatura kryminalna | Kryminał
+Thriller | Thriller
+Powieść sensacyjna | Sensacja
+Sensacja | Sensacja
+Horror | Horror
+Powieść grozy | Horror
+Literatura grozy | Horror
+Romans | Romans
+Powieść obyczajowa | Obyczajowa
+Literatura obyczajowa | Obyczajowa
+Powieść historyczna | Historyczna
+Literatura historyczna | Historyczna
+Powieść przygodowa | Przygodowa
+Literatura przygodowa | Przygodowa
+Literatura młodzieżowa | Młodzieżowa
+Powieść młodzieżowa | Młodzieżowa
+Literatura dziecięca | Dla dzieci
+Książki dla dzieci | Dla dzieci
+Opowiadania i nowele | Opowiadania
+Opowiadania | Opowiadania
+Nowele | Opowiadania
+Satyra | Satyra
+Humor | Humor
+Powieść humorystyczna | Humor
+Poezja | Poezja
+Wiersze | Poezja
+Dramat | Dramat
+Baśnie | Baśnie
+Bajki | Baśnie
+Biografia | Biografia
+Biografie | Biografia
+Autobiografia | Biografia
+Wspomnienia | Wspomnienia
+Pamiętniki | Wspomnienia
+Reportaż | Reportaż
+Reportaże | Reportaż
+Literatura faktu | Literatura faktu
+Poradnik | Poradnik
+Poradniki | Poradnik
+Klasyka | Klasyka
+Literatura piękna | Literatura piękna
+Powieść psychologiczna | Psychologiczna
+Powieść wojenna | Wojenna
+Powieść polityczna | Polityczna
+Powieść filozoficzna | Filozoficzna
+Powieść epistolarna | Epistolarna
+Epopeja | Epopeja
+
+# English subjects of Open Library
+Fantasy fiction | Fantasy
+Juvenile fantasy | Fantasy
+Fantasy literature | Fantasy
+High fantasy | Fantasy
+Epic fantasy | Fantasy
+Magic | Fantasy
+Science fiction | Science Fiction
+Space opera | Science Fiction
+Dystopias | Dystopia
+Dystopian fiction | Dystopia
+Detective and mystery stories | Kryminał
+Mystery fiction | Kryminał
+Crime fiction | Kryminał
+Mystery and detective stories | Kryminał
+Thrillers | Thriller
+Thriller fiction | Thriller
+Suspense fiction | Thriller
+Horror fiction | Horror
+Horror tales | Horror
+Horror stories | Horror
+Romance fiction | Romans
+Love stories | Romans
+Historical fiction | Historyczna
+Adventure stories | Przygodowa
+Adventure fiction | Przygodowa
+Young adult fiction | Młodzieżowa
+Juvenile fiction | Młodzieżowa
+Children's fiction | Dla dzieci
+Children's stories | Dla dzieci
+Short stories | Opowiadania
+Satire | Satyra
+Humorous stories | Humor
+Humorous fiction | Humor
+Poetry | Poezja
+Drama | Dramat
+Fairy tales | Baśnie
+Biography | Biografia
+Autobiography | Biografia
+Memoirs | Wspomnienia
+Classic literature | Klasyka
+Classics | Klasyka
+Psychological fiction | Psychologiczna
+War stories | Wojenna
+Political fiction | Polityczna
+Domestic fiction | Obyczajowa

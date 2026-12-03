@@ -1,0 +1,98 @@
+package com.sladamos.book.api;
+
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class IsbnLookupControllerTest {
+
+    private static final LookupStubServer STUB = new LookupStubServer();
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @DynamicPropertySource
+    static void lookupSources(DynamicPropertyRegistry registry) {
+        registry.add("books.lookup.national-library-url", () -> STUB.url("bn"));
+        registry.add("books.lookup.e-isbn-url", () -> STUB.url("eisbn"));
+        registry.add("books.lookup.open-library-url", () -> STUB.url("openlibrary"));
+        registry.add("books.lookup.open-library-covers-url", () -> STUB.url("covers"));
+        registry.add("books.lookup.wikidata-url", () -> STUB.url("wikidata"));
+        registry.add("books.lookup.gap-between-calls", () -> "0s");
+        registry.add("books.lookup.timeout", () -> "3s");
+    }
+
+    @Test
+    void shouldProposeAPolishEditionFromTheSourcesThatKnowIt() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/978-83-7578-059-8"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sources[?(@.source == 'NATIONAL_LIBRARY')].status")
+                        .value("FOUND"))
+                .andExpect(jsonPath("$.sources[?(@.source == 'E_ISBN')].status").value("NOT_FOUND"))
+                .andExpect(
+                        jsonPath("$.sources[?(@.source == 'WIKIDATA')].status").value("FOUND"))
+                .andExpect(jsonPath("$.sources[?(@.source == 'OPEN_LIBRARY')].status")
+                        .value("FOUND"))
+                .andExpect(jsonPath("$.proposal.titles").value(contains("Sezon burz")))
+                .andExpect(jsonPath("$.proposal.authors").value(contains("Andrzej Sapkowski")))
+                .andExpect(jsonPath("$.proposal.publishers").value(contains("SuperNowa")))
+                .andExpect(jsonPath("$.proposal.publicationYears").value(contains(2013)))
+                .andExpect(jsonPath("$.proposal.pageCounts").value(contains(404)))
+                .andExpect(jsonPath("$.proposal.language").value("pl"))
+                .andExpect(jsonPath("$.proposal.series.name").value("Wiedźmin"))
+                .andExpect(jsonPath("$.proposal.series.part").value(8))
+                .andExpect(jsonPath("$.proposal.genres").value(contains("Fantasy")))
+                .andExpect(jsonPath("$.proposal.cover").value(true));
+    }
+
+    @Test
+    void shouldTakeBindingDateAndImprintFromEIsbn() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9788378649236"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.titles[0]").value("Czego pragniesz Ty, Jezu..."))
+                .andExpect(jsonPath("$.proposal.authors").value(contains("Francisco Fernández-Carvajal")))
+                .andExpect(jsonPath("$.proposal.publishers[0]").value("Wydawnictwo AA"))
+                .andExpect(jsonPath("$.proposal.publicationDate").value("2023-02-10"))
+                .andExpect(jsonPath("$.proposal.pageCounts").value(contains(211)))
+                .andExpect(jsonPath("$.proposal.binding").value("PAPERBACK"))
+                .andExpect(jsonPath("$.proposal.cover").value(false));
+    }
+
+    @Test
+    void shouldReportASourceThatDoesNotAnswerAndKeepTheOthers() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/" + LookupStubServer.FAILING_ISBN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sources[?(@.source == 'NATIONAL_LIBRARY')].status")
+                        .value("FAILED"))
+                .andExpect(jsonPath("$.sources[?(@.source == 'OPEN_LIBRARY')].status")
+                        .value("NOT_FOUND"))
+                .andExpect(jsonPath("$.proposal.titles").value(empty()));
+    }
+
+    @Test
+    void shouldServeTheCoverFoundOnTheInternet() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9788375780598/cover"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG));
+        mockMvc.perform(get("/api/books/isbn-lookups/9788378649236/cover")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldRefuseAnInvalidIsbn() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9788375780599")).andExpect(status().isBadRequest());
+    }
+}

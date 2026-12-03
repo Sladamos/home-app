@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+import { LibraryPage, uniqueTitle } from './library';
+
+test.describe('book data from the internet', () => {
+  test('fills a new book with the chosen and corrected data', async ({ page }) => {
+    const title = uniqueTitle('Sezon burz');
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill('Sezon');
+    await dialog.getByTestId('field-isbn').fill('978-83-7578-059-8');
+
+    await dialog.getByTestId('isbn-lookup').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    await expect(panel.getByTestId('lookup-sources')).toContainText(
+      'Biblioteka Narodowa: znaleziono',
+    );
+    const titleRow = panel.locator('[data-field="title"]');
+    await expect(titleRow.getByTestId('lookup-choose')).not.toBeChecked();
+    await expect(
+      panel.locator('[data-field="authors"]').getByTestId('lookup-choose'),
+    ).toBeChecked();
+    await titleRow.getByTestId('lookup-value').fill(title);
+    await expect(titleRow.getByTestId('lookup-choose')).toBeChecked();
+    await panel.locator('[data-field="pages"]').getByTestId('lookup-choose').uncheck();
+    await panel.getByTestId('lookup-apply').click();
+
+    await expect(panel).toBeHidden();
+    await expect(dialog.getByTestId('field-title')).toHaveValue(title);
+    await expect(dialog.getByTestId('field-authors')).toHaveValue('Andrzej Sapkowski');
+    await expect(dialog.getByTestId('field-pages')).toHaveValue('');
+    await expect(dialog.getByTestId('field-series')).toHaveValue('Wiedźmin');
+    await expect(dialog.getByTestId('field-series-part')).toHaveValue('8');
+    await expect(dialog.getByTestId('field-genres')).toHaveValue(/Fantasy/);
+    await expect(dialog.getByRole('button', { name: 'Usuń zdjęcie' })).toBeVisible();
+    await dialog.getByTestId('add-book').click();
+    await expect(dialog).toBeHidden();
+
+    const details = await library.openBook(title);
+    await expect(details).toContainText('SuperNowa');
+    await expect(details.getByTestId('details-series')).toContainText('Wiedźmin');
+  });
+
+  test('says so when no source knows the ISBN and keeps the form open', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await expect(dialog.getByTestId('isbn-lookup')).toBeDisabled();
+    await dialog.getByTestId('field-isbn').fill('978-0-306-40615-7');
+
+    await dialog.getByTestId('isbn-lookup').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    await expect(panel.getByTestId('lookup-nothing')).toBeVisible();
+    await expect(panel.getByTestId('lookup-apply')).toBeDisabled();
+    await page.keyboard.press('Escape');
+
+    await expect(panel).toBeHidden();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByTestId('field-isbn')).toHaveValue('978-0-306-40615-7');
+  });
+});

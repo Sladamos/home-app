@@ -229,6 +229,36 @@ export type ShelfCount = {
   books?: number;
 };
 
+export type BookLookup = {
+  sources?: Array<SourceResult>;
+  proposal?: EditionProposal;
+};
+
+export type EditionProposal = {
+  titles?: Array<string>;
+  authors?: Array<string>;
+  publishers?: Array<string>;
+  publicationYears?: Array<number>;
+  publicationDate?: string;
+  pageCounts?: Array<number>;
+  language?: string;
+  binding?: 'PAPERBACK' | 'HARDCOVER';
+  series?: FoundSeries;
+  genres?: Array<string>;
+  description?: string;
+  cover?: boolean;
+};
+
+export type FoundSeries = {
+  name?: string;
+  part?: number;
+};
+
+export type SourceResult = {
+  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'WIKIDATA' | 'OPEN_LIBRARY';
+  status?: 'FOUND' | 'NOT_FOUND' | 'FAILED';
+};
+
 export type GenreView = {
   id?: string;
   name?: string;
@@ -1011,6 +1041,76 @@ export type AllSeriesResponses = {
 };
 
 export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
+
+export type LookUpData = {
+  body?: never;
+  path: {
+    isbn: string;
+  };
+  query?: never;
+  url: '/api/books/isbn-lookups/{isbn}';
+};
+
+export type LookUpErrors = {
+  /**
+   * The ISBN is not valid
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type LookUpError = LookUpErrors[keyof LookUpErrors];
+
+export type LookUpResponses = {
+  /**
+   * What the National Library, e-ISBN, Wikidata and Open Library know about the edition; a source that does not answer is reported as FAILED
+   */
+  200: BookLookup;
+};
+
+export type LookUpResponse = LookUpResponses[keyof LookUpResponses];
+
+export type CoverData = {
+  body?: never;
+  path: {
+    isbn: string;
+  };
+  query?: never;
+  url: '/api/books/isbn-lookups/{isbn}/cover';
+};
+
+export type CoverErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * No cover of the edition was found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type CoverError = CoverErrors[keyof CoverErrors];
+
+export type CoverResponses = {
+  /**
+   * Cover of the edition found on the internet
+   */
+  200: string;
+};
+
+export type CoverResponse = CoverResponses[keyof CoverResponses];
 
 export type GenresData = {
   body?: never;

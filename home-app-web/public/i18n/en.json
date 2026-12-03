@@ -520,6 +520,48 @@
           "text": "Genres show up here once you give them to a book."
         }
       }
+    },
+    "lookup": {
+      "button": "Fetch data",
+      "buttonHint": "Looks up this edition on the internet",
+      "needIsbn": "Enter a valid ISBN to fetch data from the internet.",
+      "title": "Data from the internet",
+      "isbn": "ISBN {{isbn}}",
+      "searching": "Searching the National Library of Poland, e-ISBN, Wikidata and Open Library…",
+      "failed": "Could not fetch the data. Try again in a moment.",
+      "nothing": "No source knows this ISBN. Check the number or fill in the data yourself.",
+      "same": "The data from the internet matches the form.",
+      "empty": "empty",
+      "other": "Other:",
+      "part": "Volume",
+      "coverAlt": "Cover found on the internet",
+      "coverFailed": "Could not fetch the cover. Untick it or try again.",
+      "apply": "Fill in chosen ({{count}})",
+      "source": {
+        "E_ISBN": "e-ISBN",
+        "NATIONAL_LIBRARY": "National Library of Poland",
+        "WIKIDATA": "Wikidata",
+        "OPEN_LIBRARY": "Open Library"
+      },
+      "status": {
+        "FOUND": "found",
+        "NOT_FOUND": "nothing",
+        "FAILED": "not answering"
+      },
+      "field": {
+        "title": "Title",
+        "authors": "Authors",
+        "publisher": "Publisher",
+        "publicationYear": "Publication year",
+        "publicationDate": "Publication date",
+        "pages": "Pages",
+        "language": "Language",
+        "binding": "Binding",
+        "series": "Series",
+        "description": "Description",
+        "genres": "Genres",
+        "cover": "Cover"
+      }
     }
   },
   "book": {

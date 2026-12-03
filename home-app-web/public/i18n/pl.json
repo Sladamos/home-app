@@ -520,6 +520,48 @@
           "text": "Gatunki pojawią się tutaj, gdy wpiszesz je przy książce."
         }
       }
+    },
+    "lookup": {
+      "button": "Pobierz dane",
+      "buttonHint": "Szuka danych tego wydania w internecie",
+      "needIsbn": "Wpisz poprawny ISBN, żeby pobrać dane z internetu.",
+      "title": "Dane z internetu",
+      "isbn": "ISBN {{isbn}}",
+      "searching": "Szukam w Bibliotece Narodowej, e-ISBN, Wikidata i Open Library…",
+      "failed": "Nie udało się pobrać danych. Spróbuj ponownie za chwilę.",
+      "nothing": "Żadne źródło nie zna tego ISBN. Sprawdź numer albo uzupełnij dane ręcznie.",
+      "same": "Dane z internetu zgadzają się z formularzem.",
+      "empty": "puste",
+      "other": "Inne:",
+      "part": "Tom",
+      "coverAlt": "Okładka znaleziona w internecie",
+      "coverFailed": "Nie udało się pobrać okładki. Odznacz ją albo spróbuj ponownie.",
+      "apply": "Wstaw zaznaczone ({{count}})",
+      "source": {
+        "E_ISBN": "e-ISBN",
+        "NATIONAL_LIBRARY": "Biblioteka Narodowa",
+        "WIKIDATA": "Wikidata",
+        "OPEN_LIBRARY": "Open Library"
+      },
+      "status": {
+        "FOUND": "znaleziono",
+        "NOT_FOUND": "brak",
+        "FAILED": "nie odpowiada"
+      },
+      "field": {
+        "title": "Tytuł",
+        "authors": "Autorzy",
+        "publisher": "Wydawnictwo",
+        "publicationYear": "Rok wydania",
+        "publicationDate": "Data wydania",
+        "pages": "Strony",
+        "language": "Język",
+        "binding": "Oprawa",
+        "series": "Seria",
+        "description": "Opis",
+        "genres": "Gatunki",
+        "cover": "Okładka"
+      }
     }
   },
   "book": {

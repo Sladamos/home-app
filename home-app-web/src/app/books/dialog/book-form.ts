@@ -6,6 +6,7 @@ import {
   input,
   model,
   output,
+  signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ClockService } from '../../core/clock.service';
@@ -33,11 +34,13 @@ import {
   DraftPart,
   SeriesDraft,
   inSeries,
+  isbnValid,
   numberedSlot,
   splitList,
 } from './book-draft';
 import { GenreField } from '../genres/genre-field';
 import { DateField } from './date-field';
+import { IsbnLookupPanel } from '../lookup/isbn-lookup-panel';
 
 export type BookFormMode = 'new' | 'edit';
 export type DraftTextField =
@@ -61,7 +64,7 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
 
 @Component({
   selector: 'app-book-form',
-  imports: [AppIcon, BookCover, DateField, GenreField, TranslocoDirective],
+  imports: [AppIcon, BookCover, DateField, GenreField, IsbnLookupPanel, TranslocoDirective],
   templateUrl: './book-form.html',
   styles: `
     :host {
@@ -100,6 +103,8 @@ export class BookForm {
     const chosen = this.draft().language;
     return chosen && !LANGUAGES.includes(chosen) ? [...LANGUAGES, chosen] : LANGUAGES;
   });
+  protected readonly lookupOpen = signal(false);
+  protected readonly canLookUp = computed(() => isbnValid(this.draft().isbn));
   protected readonly publicationStartMonth = computed(() => {
     const year = this.draft().publicationYear.trim();
     return /^\d{4}$/.test(year) ? `${year}-01` : null;
@@ -228,6 +233,21 @@ export class BookForm {
   protected photoUrl(): string | null {
     const photo = this.draft().photo;
     return photo.kind === 'none' ? null : photo.url;
+  }
+
+  protected openLookup(): void {
+    if (this.canLookUp()) {
+      this.lookupOpen.set(true);
+    }
+  }
+
+  protected applyLookup(draft: BookDraft): void {
+    this.draft.set(draft);
+    this.lookupOpen.set(false);
+  }
+
+  protected closeLookup(): void {
+    this.lookupOpen.set(false);
   }
 
   protected submit(event: Event): void {

@@ -1276,6 +1276,119 @@
         }
       }
     },
+    "/api/books/isbn-lookups/{isbn}" : {
+      "get" : {
+        "tags" : [ "Book data from the internet" ],
+        "operationId" : "lookUp",
+        "parameters" : [ {
+          "name" : "isbn",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "The ISBN is not valid",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "What the National Library, e-ISBN, Wikidata and Open Library know about the edition; a source that does not answer is reported as FAILED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookLookup"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books/isbn-lookups/{isbn}/cover" : {
+      "get" : {
+        "tags" : [ "Book data from the internet" ],
+        "operationId" : "cover",
+        "parameters" : [ {
+          "name" : "isbn",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "No cover of the edition was found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Cover of the edition found on the internet",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/books/genres" : {
       "get" : {
         "tags" : [ "Book genres" ],
@@ -2065,6 +2178,108 @@
           "books" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "BookLookup" : {
+        "type" : "object",
+        "properties" : {
+          "sources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SourceResult"
+            }
+          },
+          "proposal" : {
+            "$ref" : "#/components/schemas/EditionProposal"
+          }
+        }
+      },
+      "EditionProposal" : {
+        "type" : "object",
+        "properties" : {
+          "titles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "authors" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "publishers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "publicationYears" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "publicationDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "pageCounts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "binding" : {
+            "type" : "string",
+            "enum" : [ "PAPERBACK", "HARDCOVER" ]
+          },
+          "series" : {
+            "$ref" : "#/components/schemas/FoundSeries"
+          },
+          "genres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "cover" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "FoundSeries" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "part" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SourceResult" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string",
+            "enum" : [ "E_ISBN", "NATIONAL_LIBRARY", "WIKIDATA", "OPEN_LIBRARY" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "FOUND", "NOT_FOUND", "FAILED" ]
           }
         }
       },
