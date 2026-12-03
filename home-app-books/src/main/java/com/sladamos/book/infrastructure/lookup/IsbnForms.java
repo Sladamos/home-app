@@ -1,13 +1,18 @@
 package com.sladamos.book.infrastructure.lookup;
 
 import com.sladamos.book.domain.details.Isbn;
+import com.sladamos.book.domain.exception.InvalidValueException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 @Component
 public class IsbnForms {
+
+    private static final Pattern WRITTEN_ISBN = Pattern.compile("[0-9][0-9-]{8,15}[0-9Xx]");
 
     private static final String BOOKLAND = "978";
 
@@ -19,6 +24,17 @@ public class IsbnForms {
 
     private static final int MAX_PUBLISHER = 7;
 
+    public Optional<Isbn> isbnIn(String text) {
+        Matcher written = WRITTEN_ISBN.matcher(text);
+        while (written.find()) {
+            Optional<Isbn> isbn = validIsbn(written.group());
+            if (isbn.isPresent()) {
+                return isbn;
+            }
+        }
+        return Optional.empty();
+    }
+
     public List<String> hyphenatedForms(Isbn isbn) {
         List<String> forms = new ArrayList<>();
         Optional<String> isbn13 = isbn13Of(isbn.digits());
@@ -26,6 +42,14 @@ public class IsbnForms {
         isbn13.ifPresent(digits -> forms.addAll(hyphenated(digits.substring(0, 3) + "-", digits.substring(3))));
         isbn10.ifPresent(digits -> forms.addAll(hyphenated("", digits)));
         return forms;
+    }
+
+    private Optional<Isbn> validIsbn(String written) {
+        try {
+            return Optional.of(new Isbn(written));
+        } catch (InvalidValueException exception) {
+            return Optional.empty();
+        }
     }
 
     private List<String> hyphenated(String prefix, String digits) {

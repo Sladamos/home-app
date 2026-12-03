@@ -1,6 +1,7 @@
 package com.sladamos.book.application.backup;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
@@ -13,6 +14,7 @@ import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.series.InMemorySeriesRepository;
 import com.sladamos.book.domain.series.Series;
 import com.sladamos.book.domain.series.SeriesId;
@@ -20,9 +22,7 @@ import com.sladamos.book.domain.series.SeriesName;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
 import com.sladamos.book.domain.series.SeriesSlot;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 import java.util.Set;
@@ -37,25 +37,56 @@ class LibraryBackupServiceTest {
 
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
 
-    private final RememberingBackupFormat backupFormat = new RememberingBackupFormat();
+    private final RememberingBackupFormat backupFormat = new RememberingBackupFormat(LibraryFileFormat.ZIP);
 
-    private final LibraryBackupService libraryBackupService =
-            new LibraryBackupService(bookRepository, seriesRepository, coverStorage, backupFormat);
+    private final RememberingBackupFormat spreadsheetFormat = new RememberingBackupFormat(LibraryFileFormat.XLSX);
+
+    private final LibraryBackupService libraryBackupService = new LibraryBackupService(
+            bookRepository, seriesRepository, coverStorage, List.of(backupFormat, spreadsheetFormat));
+
+    private static final ExportLibraryCommand ZIP_EXPORT =
+            new ExportLibraryCommand(LibraryFileFormat.ZIP, TableLanguage.EN);
+
+    private static final ExportLibraryCommand SPREADSHEET_EXPORT =
+            new ExportLibraryCommand(LibraryFileFormat.XLSX, TableLanguage.PL);
+
+    private static final byte[] ZIP_FILE = {1};
+
+    private static final byte[] SPREADSHEET_FILE = {2};
 
     private static class RememberingBackupFormat implements BackupFormat {
+
+        private final LibraryFileFormat format;
 
         private BackedUpLibrary library;
 
         private List<BackedUpBook> books;
 
-        @Override
-        public void write(BackedUpLibrary library, OutputStream output) {
-            this.library = library;
-            this.books = library.books();
+        private TableLanguage language;
+
+        RememberingBackupFormat(LibraryFileFormat format) {
+            this.format = format;
         }
 
         @Override
-        public BackedUpLibrary read(InputStream input) {
+        public LibraryFileFormat format() {
+            return format;
+        }
+
+        @Override
+        public boolean reads(byte[] file) {
+            return file.length == 1 && file[0] == (format == LibraryFileFormat.ZIP ? 1 : 2);
+        }
+
+        @Override
+        public void write(LibraryExport export, OutputStream output) {
+            this.library = export.library();
+            this.books = export.library().books();
+            this.language = export.language();
+        }
+
+        @Override
+        public BackedUpLibrary read(byte[] file) {
             return library;
         }
     }
@@ -74,7 +105,7 @@ class LibraryBackupServiceTest {
         withCover.changeCover(coverStorage.store(new byte[] {1, 2, 3}));
         Book withoutCover = storedBook("Mesjasz Diuny");
 
-        libraryBackupService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(ZIP_EXPORT, new ByteArrayOutputStream());
 
         assertThat(backupFormat.books)
                 .extracting(BackedUpBook::book)
@@ -88,15 +119,15 @@ class LibraryBackupServiceTest {
         Book book = storedBook("Diuna");
         book.changeCover(coverStorage.store(new byte[] {1}));
         book.rate(new Rating(5));
-        libraryBackupService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(ZIP_EXPORT, new ByteArrayOutputStream());
         CoverId currentCover = coverStorage.store(new byte[] {9});
         book.changeCover(currentCover);
         book.retitle(new Title("Zmieniony tytuł"));
 
-        int restored = libraryBackupService.restore(new RestoreLibraryCommand(new ByteArrayInputStream(new byte[0])));
+        RestoredLibrary restored = libraryBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 
         Book restoredBook = bookRepository.get(book.id());
-        assertThat(restored).isOne();
+        assertThat(restored.books()).containsExactly(new RestoredBook(book.id(), new Title("Diuna"), false));
         assertThat(restoredBook.title()).isEqualTo(new Title("Diuna"));
         assertThat(restoredBook.rating()).contains(new Rating(5));
         assertThat(coverStorage.load(currentCover, CoverVariant.FULL)).isEmpty();
@@ -107,10 +138,10 @@ class LibraryBackupServiceTest {
     @Test
     void shouldRestoreBooksMissingFromTheLibrary() {
         Book book = storedBook("Diuna");
-        libraryBackupService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(ZIP_EXPORT, new ByteArrayOutputStream());
         bookRepository.remove(book);
 
-        libraryBackupService.restore(new RestoreLibraryCommand(new ByteArrayInputStream(new byte[0])));
+        libraryBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 
         assertThat(bookRepository.findById(book.id())).isPresent();
         assertThat(bookRepository.get(book.id()).cover()).isEmpty();
@@ -123,14 +154,14 @@ class LibraryBackupServiceTest {
         seriesRepository.save(backedUpSeries);
         Book book = storedBook("Diuna");
         book.placeInSeries(new SeriesPlacement(backedUpSeries.id(), new SeriesPosition(SeriesSlot.PART, 1)));
-        libraryBackupService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(ZIP_EXPORT, new ByteArrayOutputStream());
         InMemorySeriesRepository otherLibrary = new InMemorySeriesRepository();
         Series sameName = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("DIUNA"), Set.of());
         otherLibrary.save(sameName);
         LibraryBackupService otherBackupService =
-                new LibraryBackupService(bookRepository, otherLibrary, coverStorage, backupFormat);
+                new LibraryBackupService(bookRepository, otherLibrary, coverStorage, List.of(backupFormat));
 
-        otherBackupService.restore(new RestoreLibraryCommand(new ByteArrayInputStream(new byte[0])));
+        otherBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 
         assertThat(otherLibrary.all()).containsExactly(sameName);
         assertThat(bookRepository.get(book.id()).series())
@@ -142,11 +173,50 @@ class LibraryBackupServiceTest {
     void shouldExportAndRestoreSeries() {
         Series dune = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("Diuna"), Set.of(new Genre("SF")));
         seriesRepository.save(dune);
-        libraryBackupService.export(new ByteArrayOutputStream());
+        libraryBackupService.export(ZIP_EXPORT, new ByteArrayOutputStream());
         seriesRepository.save(new Series(dune.id(), new SeriesName("Zmieniona"), Set.of()));
 
-        libraryBackupService.restore(new RestoreLibraryCommand(new ByteArrayInputStream(new byte[0])));
+        libraryBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 
         assertThat(seriesRepository.get(dune.id()).name()).isEqualTo(new SeriesName("Diuna"));
+    }
+
+    @Test
+    void shouldExportASpreadsheetWithoutCoversInTheChosenLanguage() {
+        Book withCover = storedBook("Diuna");
+        withCover.changeCover(coverStorage.store(new byte[] {1, 2, 3}));
+
+        libraryBackupService.export(SPREADSHEET_EXPORT, new ByteArrayOutputStream());
+
+        assertThat(spreadsheetFormat.books).singleElement().satisfies(book -> assertThat(book.cover())
+                .isNull());
+        assertThat(spreadsheetFormat.library.withCovers()).isFalse();
+        assertThat(spreadsheetFormat.language).isEqualTo(TableLanguage.PL);
+        assertThat(backupFormat.library).isNull();
+    }
+
+    @Test
+    void shouldKeepTheCoverWhenASpreadsheetReplacesABook() {
+        Book book = storedBook("Diuna");
+        libraryBackupService.export(SPREADSHEET_EXPORT, new ByteArrayOutputStream());
+        CoverId currentCover = coverStorage.store(new byte[] {9});
+        book.changeCover(currentCover);
+        book.retitle(new Title("Zmieniony tytuł"));
+
+        libraryBackupService.restore(new RestoreLibraryCommand(SPREADSHEET_FILE));
+
+        Book restoredBook = bookRepository.get(book.id());
+        assertThat(restoredBook.title()).isEqualTo(new Title("Diuna"));
+        assertThat(restoredBook.cover()).contains(currentCover);
+        assertThat(coverStorage.load(currentCover, CoverVariant.FULL)).isPresent();
+    }
+
+    @Test
+    void shouldRefuseAFileThatNoFormatReads() {
+        RestoreLibraryCommand command = new RestoreLibraryCommand(new byte[] {7, 7});
+
+        assertThatThrownBy(() -> libraryBackupService.restore(command))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessageContaining("book.backup.format");
     }
 }

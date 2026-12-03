@@ -55,17 +55,30 @@
       "reading": "Czytanie",
       "tidy": "Porządki",
       "trash": "Kosz",
-      "genres": "Gatunki"
+      "genres": "Gatunki",
+      "missingIsbn": "Uzupełnij ISBN",
+      "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania."
     },
     "backup": {
       "download": "Pobierz kopię",
       "restore": "Wczytaj kopię",
+      "formats": {
+        "ZIP": "Ze zdjęciami (.zip)",
+        "XLSX": "Arkusz Excel (.xlsx)",
+        "CSV": "Arkusz CSV (.csv)"
+      },
       "downloaded": "Kopia zapasowa jest w pobranych plikach.",
       "restored": "Wczytano książki z kopii: {{count}}.",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Książki z pliku zastąpią swoje obecne wersje. Pozostałe książki zostaną bez zmian.",
-        "ok": "Wczytaj kopię"
+        "text": "Książki z kopii albo arkusza (Excel, CSV) zastąpią swoje obecne wersje, a nowe zostaną dodane. Pozostałe książki zostaną bez zmian.",
+        "ok": "Wczytaj kopię",
+        "findIsbn": "Potem poszukaj ISBN dla książek, które go nie mają",
+        "lookUp": "Potem pobierz dane z internetu dla książek, które mają ISBN"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "restoring": "Wczytuję kopię… To może chwilę potrwać."
       }
     },
     "hero": {
@@ -532,7 +545,6 @@
       "empty": "puste",
       "other": "Inne:",
       "part": "Tom",
-      "coverLoading": "Ładuję okładkę…",
       "thisEdition": "To wydanie",
       "otherEdition": "Inne wydanie",
       "pasted": "Wklejona",
@@ -571,7 +583,8 @@
         "description": "Opis",
         "genres": "Gatunki",
         "cover": "Okładka"
-      }
+      },
+      "coversSearching": "Szukam okładek…"
     },
     "walk": {
       "start": "Uzupełnij serię z internetu",
@@ -579,7 +592,7 @@
       "label": "Uzupełnianie serii",
       "progress": "Książka {{number}} z {{count}}",
       "series": "Uzupełniasz serię „{{series}}”",
-      "noIsbn": "Ta książka nie ma ISBN. Wpisz go i kliknij „Pobierz dane” albo ją pomiń.",
+      "noIsbn": "Ta książka nie ma ISBN. Kliknij „Znajdź ISBN”, wpisz go sam albo ją pomiń.",
       "stop": "Zakończ",
       "skip": "Pomiń",
       "next": "Dalej",
@@ -587,7 +600,25 @@
       "saveNext": "Zapisz i dalej",
       "saveFinish": "Zapisz i zakończ",
       "done": "Przejrzano całą serię „{{series}}”.",
-      "saveAbove": "– zapiszesz je przyciskiem na górze okna"
+      "saveAbove": "– zapiszesz je przyciskiem na górze okna",
+      "loaded": "Przeglądasz wczytane książki",
+      "loadedDone": "Przejrzano wczytane książki: {{count}}.",
+      "missingIsbn": "Uzupełniasz brakujące ISBN",
+      "missingIsbnDone": "Przejrzano książki bez ISBN: {{count}}."
+    },
+    "candidates": {
+      "button": "Znajdź ISBN",
+      "buttonHint": "Szuka wydań tej książki po tytule i autorze w Bibliotece Narodowej i Open Library.",
+      "title": "Które to wydanie?",
+      "book": "„{{title}}”",
+      "searching": "Szukam wydań po tytule i autorze…",
+      "hint": "Najpierw wydania od tego samego wydawnictwa i z tego samego roku. Kliknij swoje – pobiorę jego dane.",
+      "nothing": "Nie znalazłem wydań z ISBN. Wpisz go sam albo pomiń książkę.",
+      "noPublisher": "wydawnictwo nieznane",
+      "noYear": "rok nieznany",
+      "best": "Pasuje wydawnictwo i rok",
+      "none": "Żadne nie pasuje",
+      "isbn": "ISBN {{isbn}}"
     }
   },
   "book": {
@@ -597,7 +628,7 @@
       "unnamedWithNames": "Przy „Autor nieznany” i „Praca zbiorowa” nie podaje się nazwisk."
     },
     "backup": {
-      "format": "Ten plik nie jest kopią zapasową biblioteki."
+      "format": "Tego pliku nie da się wczytać. Wybierz kopię .zip albo arkusz .xlsx lub .csv z kolumną „Tytuł”."
     },
     "copy": {
       "acquire": {

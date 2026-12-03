@@ -7,6 +7,7 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.cover.CoverVariant;
 import com.sladamos.book.domain.details.BookDetails;
+import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.series.Series;
 import com.sladamos.book.domain.series.SeriesId;
 import com.sladamos.book.domain.series.SeriesPlacement;
@@ -26,41 +27,63 @@ public class LibraryBackupService {
     private final BookRepository bookRepository;
     private final SeriesRepository seriesRepository;
     private final CoverStorage coverStorage;
-    private final BackupFormat backupFormat;
+    private final List<BackupFormat> backupFormats;
 
     public LibraryBackupService(
             BookRepository bookRepository,
             SeriesRepository seriesRepository,
             CoverStorage coverStorage,
-            BackupFormat backupFormat) {
+            List<BackupFormat> backupFormats) {
         this.bookRepository = bookRepository;
         this.seriesRepository = seriesRepository;
         this.coverStorage = coverStorage;
-        this.backupFormat = backupFormat;
+        this.backupFormats = List.copyOf(backupFormats);
     }
 
     @Transactional(readOnly = true)
-    public void export(OutputStream output) {
+    public void export(ExportLibraryCommand command, OutputStream output) {
+        BackupFormat backupFormat = formatOf(command.format());
+        boolean withCovers = command.format() == LibraryFileFormat.ZIP;
         List<Book> library = bookRepository.all();
-        List<BackedUpBook> books = library.stream().map(this::backedUp).toList();
+        List<BackedUpBook> books =
+                library.stream().map(book -> backedUp(book, withCovers)).toList();
         List<Series> series = seriesRepository.all();
-        BackedUpLibrary backedUpLibrary = new BackedUpLibrary(series, books);
-        backupFormat.write(backedUpLibrary, output);
+        BackedUpLibrary backedUpLibrary = new BackedUpLibrary(series, books, withCovers);
+        backupFormat.write(new LibraryExport(backedUpLibrary, command.language()), output);
     }
 
-    public int restore(RestoreLibraryCommand command) {
-        BackedUpLibrary library = backupFormat.read(command.archive());
+    public RestoredLibrary restore(RestoreLibraryCommand command) {
+        BackupFormat backupFormat = backupFormats.stream()
+                .filter(format -> format.reads(command.file()))
+                .findFirst()
+                .orElseThrow(() -> new InvalidValueException("book.backup.format"));
+        BackedUpLibrary library = backupFormat.read(command.file());
         Map<SeriesId, SeriesId> restoredSeries = new HashMap<>();
         library.series().forEach(series -> restoredSeries.put(series.id(), restore(series)));
-        library.books().forEach(book -> restore(book, restoredSeries));
-        return library.books().size();
+        RestoredPlaces places = new RestoredPlaces(restoredSeries, library.withCovers());
+        library.books().forEach(book -> restore(book, places));
+        List<RestoredBook> restoredBooks = library.books().stream()
+                .map(BackedUpBook::book)
+                .map(book -> new RestoredBook(
+                        book.id(), book.title(), book.details().edition().isbn() != null))
+                .toList();
+        return new RestoredLibrary(restoredBooks);
     }
 
-    private BackedUpBook backedUp(Book book) {
+    private BackupFormat formatOf(LibraryFileFormat format) {
+        return backupFormats.stream()
+                .filter(candidate -> candidate.format() == format)
+                .findFirst()
+                .orElseThrow(() -> new InvalidValueException("book.backup.format"));
+    }
+
+    private BackedUpBook backedUp(Book book, boolean withCovers) {
         BookSnapshot snapshot = book.snapshot();
-        byte[] cover = book.cover()
-                .flatMap(coverId -> coverStorage.load(coverId, CoverVariant.FULL))
-                .orElse(null);
+        byte[] cover = withCovers
+                ? book.cover()
+                        .flatMap(coverId -> coverStorage.load(coverId, CoverVariant.FULL))
+                        .orElse(null)
+                : null;
         return new BackedUpBook(snapshot, cover);
     }
 
@@ -75,15 +98,18 @@ public class LibraryBackupService {
         return backedUp.id();
     }
 
-    private void restore(BackedUpBook backedUp, Map<SeriesId, SeriesId> restoredSeries) {
-        BookSnapshot snapshot = withRestoredSeries(backedUp.book(), restoredSeries);
-        Optional<Book> existing = bookRepository.findById(snapshot.id());
-        existing.flatMap(Book::cover).ifPresent(coverStorage::remove);
-        CoverId cover =
-                Optional.ofNullable(backedUp.cover()).map(coverStorage::store).orElse(null);
+    private void restore(BackedUpBook backedUp, RestoredPlaces places) {
+        BookSnapshot snapshot = withRestoredSeries(backedUp.book(), places.series());
+        Optional<CoverId> existingCover = bookRepository.findById(snapshot.id()).flatMap(Book::cover);
+        CoverId cover = places.withCovers() ? replacedCover(existingCover, backedUp) : existingCover.orElse(null);
         BookSnapshot restoredState = snapshot.withCover(cover);
         Book restored = new Book(restoredState);
         bookRepository.save(restored);
+    }
+
+    private CoverId replacedCover(Optional<CoverId> existingCover, BackedUpBook backedUp) {
+        existingCover.ifPresent(coverStorage::remove);
+        return Optional.ofNullable(backedUp.cover()).map(coverStorage::store).orElse(null);
     }
 
     private BookSnapshot withRestoredSeries(BookSnapshot snapshot, Map<SeriesId, SeriesId> restoredSeries) {
@@ -97,4 +123,6 @@ public class LibraryBackupService {
         BookDetails restoredDetails = details.withSeries(restoredPlacement);
         return snapshot.withDetails(restoredDetails);
     }
+
+    private record RestoredPlaces(Map<SeriesId, SeriesId> series, boolean withCovers) {}
 }

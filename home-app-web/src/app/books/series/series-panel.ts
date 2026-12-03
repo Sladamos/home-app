@@ -18,7 +18,7 @@ import { BookCard } from '../shelf/book-card';
 import { GenreField } from '../genres/genre-field';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookSeriesService } from './book-series.service';
-import { SeriesWalkService } from './series-walk.service';
+import { BookWalkService } from '../walk/book-walk.service';
 import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
 
 @Component({
@@ -126,7 +126,7 @@ export class SeriesPanel {
   protected readonly bookDialogService = inject(BookDialogService);
   private readonly bookApiService = inject(BookApiService);
   private readonly bookSeriesService = inject(BookSeriesService);
-  private readonly seriesWalkService = inject(SeriesWalkService);
+  private readonly bookWalkService = inject(BookWalkService);
 
   protected readonly books = computed(() =>
     this.shelfService.loadedSeries() === this.seriesId()
@@ -222,7 +222,8 @@ export class SeriesPanel {
 
   protected fillInFromInternet(): void {
     const books = this.books().map((book) => ({ id: book.id ?? '', title: book.title ?? '' }));
-    this.seriesWalkService.start(this.series()?.name ?? '', books);
+    const seriesName = this.series()?.name ?? '';
+    this.bookWalkService.start({ kind: 'series', seriesName }, books);
   }
 
   protected addPart(): void {

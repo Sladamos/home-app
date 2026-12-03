@@ -1,5 +1,7 @@
 import {
   AuthorsView,
+  BookBackupRestoreResponse,
+  RestoredBookResponse,
   BookShelfPage,
   BookShelvesView,
   BookSummary,
@@ -7,9 +9,13 @@ import {
   BookView,
   CopyView,
   DetailsView,
+  DownloadBookBackupData,
   EditionProposal,
   EditionView,
   GenreView,
+  IsbnCandidate,
+  IsbnCandidates,
+  IsbnCandidatesData,
   PatchBookRequest,
   PutBookRequest,
   ReadingView,
@@ -21,8 +27,22 @@ import {
   TrashedBook,
 } from '../../api/books';
 
+type BookBackupQuery = NonNullable<DownloadBookBackupData['query']>;
+
+export type BookBackupFormat = NonNullable<BookBackupQuery['format']>;
+
+export type BookBackupLanguage = NonNullable<BookBackupQuery['language']>;
+
+export type IsbnCandidatesQuery = NonNullable<IsbnCandidatesData['query']>;
+
+export const BOOK_BACKUP_FORMATS: readonly BookBackupFormat[] = ['ZIP', 'XLSX', 'CSV'];
+
 export type {
   AuthorsView,
+  BookBackupRestoreResponse,
+  RestoredBookResponse,
+  IsbnCandidate,
+  IsbnCandidates,
   BookLookup,
   BookShelfPage,
   BookShelvesView,

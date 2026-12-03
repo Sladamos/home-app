@@ -8,7 +8,7 @@ import { BookApiService } from '../data/book-api.service';
 import { BookView, DEFAULT_COVER_COLOR } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookSeriesService } from '../series/book-series.service';
-import { SeriesWalkService } from '../series/series-walk.service';
+import { BookWalkService } from '../walk/book-walk.service';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
 import {
@@ -37,7 +37,7 @@ export class BookEditorService {
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
   private readonly bookSeriesService = inject(BookSeriesService);
-  private readonly seriesWalkService = inject(SeriesWalkService);
+  private readonly bookWalkService = inject(BookWalkService);
   private bookId = '';
 
   readonly view = signal<BookEditorView>('details');
@@ -79,11 +79,11 @@ export class BookEditorService {
       this.save();
       return;
     }
-    this.seriesWalkService.next();
+    this.bookWalkService.next();
   }
 
   skip(): void {
-    this.leave(() => this.seriesWalkService.next());
+    this.leave(() => this.bookWalkService.next());
   }
 
   changeDraft(draft: BookDraft): void {
@@ -267,7 +267,7 @@ export class BookEditorService {
 
   private acceptOpened(bookId: string, book: BookView): void {
     this.accept(book);
-    if (this.seriesWalkService.isWalking(bookId)) {
+    if (this.bookWalkService.isWalking(bookId)) {
       this.lookUpAtStart.set(true);
       this.view.set('form');
     }
@@ -290,8 +290,8 @@ export class BookEditorService {
       messageKey: 'books.toast.saved',
       params: { title: book.title ?? '' },
     });
-    if (this.seriesWalkService.isWalking(this.bookId)) {
-      this.seriesWalkService.next();
+    if (this.bookWalkService.isWalking(this.bookId)) {
+      this.bookWalkService.next();
     }
   }
 

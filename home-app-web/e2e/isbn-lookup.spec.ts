@@ -64,7 +64,7 @@ test.describe('book data from the internet', () => {
 
     await page.getByTestId('series-walk-start').click();
     const dialog = page.getByTestId('book-dialog');
-    const walk = dialog.getByTestId('series-walk');
+    const walk = dialog.getByTestId('book-walk');
     await expect(walk).toContainText('Książka 1 z 2');
     const panel = page.getByTestId('isbn-lookup-panel');
     await expect(panel.getByTestId('lookup-sources')).toContainText(
@@ -74,13 +74,16 @@ test.describe('book data from the internet', () => {
     await panel.getByTestId('lookup-apply').click();
     await expect(panel).toBeHidden();
     await expect(dialog.locator('#book-publisher')).toHaveValue('SuperNowa');
-    await walk.getByTestId('series-walk-next').click();
+    await walk.getByTestId('book-walk-next').click();
 
     await expect(walk).toContainText('Książka 2 z 2');
     await expect(dialog).toContainText(withoutIsbn);
-    await expect(walk.getByTestId('series-walk-no-isbn')).toBeVisible();
+    await expect(walk.getByTestId('book-walk-no-isbn')).toBeVisible();
     await expect(panel).toBeHidden();
-    await walk.getByTestId('series-walk-next').click();
+    const candidates = page.getByTestId('isbn-candidates');
+    await expect(candidates.getByTestId('candidates-nothing')).toBeVisible();
+    await candidates.getByTestId('candidates-close').click();
+    await walk.getByTestId('book-walk-next').click();
 
     await expect(dialog).toBeHidden();
     await expect(page.getByText(`Przejrzano całą serię „${name}”.`)).toBeVisible();
@@ -235,5 +238,21 @@ test.describe('book data from the internet', () => {
       'data-cover',
       'pasted',
     );
+  });
+
+  test('goes through the books without an ISBN from the side menu', async ({ page, request }) => {
+    await seedBook(request, { title: uniqueTitle('Bez numeru') });
+    const library = new LibraryPage(page);
+    await library.open();
+
+    await page.getByTestId('missing-isbn').click();
+
+    const walk = page.getByTestId('book-dialog').getByTestId('book-walk');
+    await expect(walk).toContainText('Uzupełniasz brakujące ISBN');
+    await expect(walk).toContainText(/Książka 1 z \d+/);
+    await expect(page.getByTestId('isbn-candidates')).toBeVisible();
+    await page.getByTestId('candidates-close').click();
+    await walk.getByTestId('book-walk-stop').click();
+    await expect(walk).toBeHidden();
   });
 });

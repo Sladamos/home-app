@@ -1,11 +1,14 @@
 package com.sladamos.book.application.backup;
 
-import java.io.InputStream;
 import java.io.OutputStream;
 
 public interface BackupFormat {
 
-    void write(BackedUpLibrary library, OutputStream output);
+    LibraryFileFormat format();
 
-    BackedUpLibrary read(InputStream input);
+    boolean reads(byte[] file);
+
+    void write(LibraryExport export, OutputStream output);
+
+    BackedUpLibrary read(byte[] file);
 }

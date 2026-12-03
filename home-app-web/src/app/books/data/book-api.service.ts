@@ -3,12 +3,17 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
+  BookBackupFormat,
+  BookBackupLanguage,
+  BookBackupRestoreResponse,
   BookLookup,
   BookShelfPage,
   BookShelfQuery,
   BookShelvesView,
   BookView,
   GenreView,
+  IsbnCandidates,
+  IsbnCandidatesQuery,
   PatchBookRequest,
   PutBookRequest,
   SeriesView,
@@ -25,6 +30,11 @@ const WHOLE_SERIES_SIZE = 100;
 export interface SeriesChange {
   readonly name?: string;
   readonly mainGenres?: string[];
+}
+
+export interface BookBackupRequest {
+  format: BookBackupFormat;
+  language: BookBackupLanguage;
 }
 
 export interface BookBackupFile {
@@ -61,6 +71,16 @@ export class BookApiService {
 
   genres(): Observable<GenreView[]> {
     return this.http.get<GenreView[]>(GENRES);
+  }
+
+  isbnCandidates(query: IsbnCandidatesQuery): Observable<IsbnCandidates> {
+    let params = new HttpParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined && value !== '') {
+        params = params.set(name, value);
+      }
+    }
+    return this.http.get<IsbnCandidates>(ISBN_LOOKUPS, { params });
   }
 
   lookUpIsbn(isbn: string): Observable<BookLookup> {
@@ -157,21 +177,22 @@ export class BookApiService {
     return `${BOOKS}/covers/${coverId}/full`;
   }
 
-  downloadBackup(): Observable<BookBackupFile> {
-    return this.http.get(`${BOOKS}/backup`, { observe: 'response', responseType: 'blob' }).pipe(
-      map((response) => ({
-        name: this.fileNameOf(response.headers.get('Content-Disposition')),
-        content: response.body ?? new Blob(),
-      })),
-    );
+  downloadBackup(request: BookBackupRequest): Observable<BookBackupFile> {
+    const params = new HttpParams().set('format', request.format).set('language', request.language);
+    return this.http
+      .get(`${BOOKS}/backup`, { params, observe: 'response', responseType: 'blob' })
+      .pipe(
+        map((response) => ({
+          name: this.fileNameOf(response.headers.get('Content-Disposition')),
+          content: response.body ?? new Blob(),
+        })),
+      );
   }
 
-  restoreBackup(archive: Blob): Observable<number> {
-    return this.http
-      .put<{ restoredBooks?: number }>(`${BOOKS}/backup`, archive, {
-        headers: { 'Content-Type': 'application/zip' },
-      })
-      .pipe(map((response) => response.restoredBooks ?? 0));
+  restoreBackup(file: Blob): Observable<BookBackupRestoreResponse> {
+    return this.http.put<BookBackupRestoreResponse>(`${BOOKS}/backup`, file, {
+      headers: { 'Content-Type': 'application/octet-stream' },
+    });
   }
 
   private fileNameOf(contentDisposition: string | null): string {

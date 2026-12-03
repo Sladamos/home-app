@@ -39,6 +39,16 @@
       >
         {{ t('books.side.genres') }}
       </a>
+      @if (shelfService.booksWithoutIsbn().length) {
+        <button
+          type="button"
+          class="chip"
+          data-testid="chip-missing-isbn"
+          (click)="completeMissingIsbns()"
+        >
+          {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
+        </button>
+      }
     </div>
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
@@ -81,15 +91,42 @@
         >
           {{ t('books.side.genres') }}
         </button>
+        @if (shelfService.booksWithoutIsbn().length) {
+          <button
+            type="button"
+            data-testid="missing-isbn"
+            [attr.title]="t('books.side.missingIsbnHint')"
+            (click)="completeMissingIsbns()"
+          >
+            {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
+          </button>
+        }
         <button
           type="button"
           class="side-action"
           data-testid="backup-download"
+          aria-controls="backup-formats"
+          [attr.aria-expanded]="choosingBackupFormat()"
           [disabled]="bookBackupService.busy()"
-          (click)="bookBackupService.download()"
+          (click)="toggleBackupFormats()"
         >
           {{ t('books.backup.download') }} <app-icon name="download" />
         </button>
+        @if (choosingBackupFormat()) {
+          <div class="backup-formats" id="backup-formats">
+            @for (format of backupFormats; track format) {
+              <button
+                type="button"
+                class="side-action backup-format"
+                [attr.data-testid]="'backup-download-' + format"
+                [disabled]="bookBackupService.busy()"
+                (click)="downloadBackup(format)"
+              >
+                {{ t('books.backup.formats.' + format) }}
+              </button>
+            }
+          </div>
+        }
         <label class="side-action side-label" for="backup-file" data-testid="backup-restore">
           {{ t('books.backup.restore') }} <app-icon name="upload" />
         </label>
@@ -97,8 +134,9 @@
           id="backup-file"
           class="backup-input"
           type="file"
-          accept=".zip,application/zip"
+          accept=".zip,.xlsx,.csv"
           data-testid="backup-file"
+          [disabled]="bookBackupService.busy()"
           (change)="restoreBackup($event)"
         />
       </aside>
@@ -108,6 +146,12 @@
     </div>
   }
 
+  @if (bookBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      <span class="btn-spinner" aria-hidden="true"></span>
+      {{ t('books.backup.working.' + work) }}
+    </div>
+  }
   @if (bookDialogService.current(); as opened) {
     @if (opened.kind === 'book') {
       <app-book-dialog [bookId]="opened.bookId" />

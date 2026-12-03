@@ -1,0 +1,98 @@
+<ng-container *transloco="let t">
+  <div class="lookup-scrim">
+    <div
+      class="lookup-box"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="candidates-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      data-testid="isbn-candidates"
+      (keydown.escape)="close($event)"
+    >
+      <div class="lookup-head">
+        <div>
+          <h3 id="candidates-title">{{ t('books.candidates.title') }}</h3>
+          <span class="hint">{{ t('books.candidates.book', { title: draft().title }) }}</span>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="t('app.close')"
+          [attr.title]="t('app.close')"
+          (click)="close($event)"
+        >
+          <app-icon name="close" />
+        </button>
+      </div>
+
+      @switch (state()) {
+        @case ('loading') {
+          <p class="lookup-wait" role="status" data-testid="candidates-loading">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            {{ t('books.candidates.searching') }}
+          </p>
+        }
+        @case ('failed') {
+          <p class="lookup-message err-msg" role="alert">{{ t('books.lookup.failed') }}</p>
+        }
+        @default {
+          <ul class="lookup-sources">
+            @for (source of sources(); track source.source) {
+              <li [attr.data-status]="source.status">
+                {{ t('books.lookup.source.' + source.source) }}:
+                {{ t('books.lookup.status.' + source.status) }}
+              </li>
+            }
+          </ul>
+          @if (candidates().length === 0) {
+            <p class="lookup-message" data-testid="candidates-nothing">
+              {{ t('books.candidates.nothing') }}
+            </p>
+          } @else {
+            <p class="hint">{{ t('books.candidates.hint') }}</p>
+            <ul class="candidate-list">
+              @for (candidate of candidates(); track candidate.isbn) {
+                <li>
+                  <button
+                    type="button"
+                    class="candidate"
+                    data-testid="isbn-candidate"
+                    (click)="choose(candidate.isbn)"
+                  >
+                    <span class="candidate-title">{{ candidate.title }}</span>
+                    @if (candidate.authors?.length) {
+                      <span class="candidate-authors">{{ candidate.authors?.join(', ') }}</span>
+                    }
+                    <span class="candidate-edition">
+                      <span [class.match]="candidate.samePublisher">{{
+                        candidate.publisher || t('books.candidates.noPublisher')
+                      }}</span>
+                      ·
+                      <span [class.match]="candidate.sameYear">{{
+                        candidate.year ?? t('books.candidates.noYear')
+                      }}</span>
+                      ·
+                      <span class="candidate-isbn">{{
+                        t('books.candidates.isbn', { isbn: candidate.isbn })
+                      }}</span>
+                    </span>
+                    @if (candidate.samePublisher && candidate.sameYear) {
+                      <span class="candidate-badge">{{ t('books.candidates.best') }}</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+
+      <div class="d-actions">
+        <button type="button" class="btn" data-testid="candidates-close" (click)="close($event)">
+          {{ t('books.candidates.none') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-container>

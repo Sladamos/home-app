@@ -86,6 +86,12 @@ public class MarcEditionReader {
         return builder;
     }
 
+    public List<String> writtenIsbnsOf(MarcRecord marcRecord) {
+        return marcRecord.fields("020").stream()
+                .flatMap(field -> field.first("a").stream())
+                .toList();
+    }
+
     public List<String> genreTermsOf(MarcRecord marcRecord) {
         return marcRecord.fields("655").stream()
                 .flatMap(field -> field.first("a").stream())

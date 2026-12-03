@@ -806,6 +806,27 @@
       "get" : {
         "tags" : [ "Book backup" ],
         "operationId" : "downloadBookBackup",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "description" : "File format; ZIP when not given",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ZIP",
+            "enum" : [ "ZIP", "XLSX", "CSV" ]
+          }
+        }, {
+          "name" : "language",
+          "in" : "query",
+          "description" : "Language of spreadsheet headers and words; EN when not given",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "EN",
+            "enum" : [ "PL", "EN" ]
+          }
+        } ],
         "responses" : {
           "404" : {
             "description" : "Not Found",
@@ -838,9 +859,21 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "The whole library: ZIP with covers to restore everything, or a spreadsheet (XLSX, CSV) to read and edit; trashed books are left out of spreadsheets",
             "content" : {
               "application/zip" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              },
+              "text/csv" : {
                 "schema" : {
                   "type" : "string",
                   "format" : "byte"
@@ -856,6 +889,24 @@
         "requestBody" : {
           "content" : {
             "application/zip" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            },
+            "text/csv" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            },
+            "application/octet-stream" : {
               "schema" : {
                 "type" : "string",
                 "format" : "byte"
@@ -876,7 +927,7 @@
             }
           },
           "422" : {
-            "description" : "Unprocessable Content",
+            "description" : "The file is not a backup nor a spreadsheet of books",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -896,7 +947,7 @@
             }
           },
           "200" : {
-            "description" : "OK",
+            "description" : "Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book; lists the loaded books in the order of the file and whether they have an ISBN",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -1326,6 +1377,84 @@
                 "schema" : {
                   "type" : "string",
                   "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books/isbn-lookups" : {
+      "get" : {
+        "tags" : [ "Book data from the internet" ],
+        "operationId" : "isbnCandidates",
+        "parameters" : [ {
+          "name" : "title",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "author",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "publisher",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "The title is missing",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Editions with an ISBN that the National Library and Open Library find by title and author, the ones from the same publisher and year first; a source that does not answer is FAILED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IsbnCandidates"
                 }
               }
             }
@@ -2046,6 +2175,27 @@
           "restoredBooks" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "books" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RestoredBookResponse"
+            }
+          }
+        }
+      },
+      "RestoredBookResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "hasIsbn" : {
+            "type" : "boolean"
           }
         }
       },
@@ -2211,6 +2361,18 @@
           }
         }
       },
+      "BookReference" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
       "BookShelvesView" : {
         "type" : "object",
         "properties" : {
@@ -2229,6 +2391,12 @@
           "trashedBooks" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "booksWithoutIsbn" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookReference"
+            }
           }
         }
       },
@@ -2242,6 +2410,66 @@
           "books" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "IsbnCandidate" : {
+        "type" : "object",
+        "properties" : {
+          "isbn" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "authors" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "samePublisher" : {
+            "type" : "boolean"
+          },
+          "sameYear" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "IsbnCandidates" : {
+        "type" : "object",
+        "properties" : {
+          "sources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SourceResult"
+            }
+          },
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IsbnCandidate"
+            }
+          }
+        }
+      },
+      "SourceResult" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string",
+            "enum" : [ "E_ISBN", "NATIONAL_LIBRARY", "LIBRARY_OF_CONGRESS", "WIKIDATA", "OPEN_LIBRARY" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "FOUND", "NOT_FOUND", "FAILED" ]
           }
         }
       },
@@ -2349,19 +2577,6 @@
           "part" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "SourceResult" : {
-        "type" : "object",
-        "properties" : {
-          "source" : {
-            "type" : "string",
-            "enum" : [ "E_ISBN", "NATIONAL_LIBRARY", "LIBRARY_OF_CONGRESS", "WIKIDATA", "OPEN_LIBRARY" ]
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "FOUND", "NOT_FOUND", "FAILED" ]
           }
         }
       },

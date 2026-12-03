@@ -1,15 +1,29 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppIcon } from '../shared/app-icon';
 import { BookBackupService } from './backup/book-backup.service';
-import { BookShelf, COPY_SHELVES, READING_SHELVES } from './data/book-models';
+import {
+  BOOK_BACKUP_FORMATS,
+  BookBackupFormat,
+  BookShelf,
+  COPY_SHELVES,
+  READING_SHELVES,
+} from './data/book-models';
 import { BookDialog } from './dialog/book-dialog';
 import { BookDialogService } from './dialog/book-dialog.service';
 import { NewBookDialog } from './dialog/new-book-dialog';
 import { ShelfService } from './shelf/shelf.service';
+import { BookWalkService } from './walk/book-walk.service';
 
 const SPINE_COLORS = [
   '#6d28d9',
@@ -45,7 +59,11 @@ export class BooksLayout implements OnInit {
   protected readonly shelfService = inject(ShelfService);
   protected readonly bookDialogService = inject(BookDialogService);
   protected readonly bookBackupService = inject(BookBackupService);
+  private readonly bookWalkService = inject(BookWalkService);
   private readonly router = inject(Router);
+
+  protected readonly backupFormats = BOOK_BACKUP_FORMATS;
+  protected readonly choosingBackupFormat = signal(false);
 
   protected readonly copyShelves = COPY_SHELVES;
   protected readonly readingShelves = READING_SHELVES;
@@ -85,12 +103,29 @@ export class BooksLayout implements OnInit {
     void this.router.navigateByUrl('/books/genres');
   }
 
+  protected completeMissingIsbns(): void {
+    const books = this.shelfService.booksWithoutIsbn().map((book) => ({
+      id: book.id ?? '',
+      title: book.title ?? '',
+    }));
+    this.bookWalkService.start({ kind: 'missingIsbn' }, books);
+  }
+
+  protected toggleBackupFormats(): void {
+    this.choosingBackupFormat.update((choosing) => !choosing);
+  }
+
+  protected downloadBackup(format: BookBackupFormat): void {
+    this.choosingBackupFormat.set(false);
+    this.bookBackupService.download(format);
+  }
+
   protected restoreBackup(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const archive = input.files?.[0];
+    const file = input.files?.[0];
     input.value = '';
-    if (archive) {
-      this.bookBackupService.restore(archive);
+    if (file) {
+      this.bookBackupService.restore(file);
     }
   }
 }

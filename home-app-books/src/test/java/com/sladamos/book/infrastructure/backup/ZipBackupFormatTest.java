@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.BackedUpLibrary;
+import com.sladamos.book.application.backup.LibraryExport;
+import com.sladamos.book.application.backup.LibraryFileFormat;
+import com.sladamos.book.application.backup.TableLanguage;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.CopyDate;
@@ -41,7 +44,6 @@ import com.sladamos.book.domain.series.SeriesSlot;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -65,8 +67,8 @@ class ZipBackupFormatTest {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
-    private final ZipBackupFormat zipBackupFormat =
-            new ZipBackupFormat(JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), clock);
+    private final ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
+            JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), new ZipEntryNames(), clock);
 
     private BookSnapshot fullBook() {
         return new BookSnapshot(
@@ -109,7 +111,7 @@ class ZipBackupFormatTest {
 
     private byte[] written(List<BackedUpBook> books) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        zipBackupFormat.write(new BackedUpLibrary(List.of(), books), output);
+        zipBackupFormat.write(new LibraryExport(new BackedUpLibrary(List.of(), books, true), TableLanguage.EN), output);
         return output.toByteArray();
     }
 
@@ -129,8 +131,7 @@ class ZipBackupFormatTest {
         BookSnapshot minimal = minimalBook();
         List<BackedUpBook> books = List.of(new BackedUpBook(full, new byte[] {1, 2}), new BackedUpBook(minimal, null));
 
-        List<BackedUpBook> restored =
-                zipBackupFormat.read(new ByteArrayInputStream(written(books))).books();
+        List<BackedUpBook> restored = zipBackupFormat.read(written(books)).books();
 
         assertThat(restored).extracting(BackedUpBook::book).containsExactly(full, minimal);
         assertThat(restored.get(0).cover()).containsExactly(1, 2);
@@ -173,7 +174,7 @@ class ZipBackupFormatTest {
     void shouldRejectUnknownFormat(String json) throws IOException {
         byte[] zip = zipWith("books.json", json);
 
-        assertThatThrownBy(() -> zipBackupFormat.read(new ByteArrayInputStream(zip)))
+        assertThatThrownBy(() -> zipBackupFormat.read(zip))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
     }
@@ -188,8 +189,7 @@ class ZipBackupFormatTest {
                 """;
         byte[] zip = zipWith("books.json", json);
 
-        List<BackedUpBook> books =
-                zipBackupFormat.read(new ByteArrayInputStream(zip)).books();
+        List<BackedUpBook> books = zipBackupFormat.read(zip).books();
 
         assertThat(books).singleElement().satisfies(book -> {
             assertThat(book.book().details().coverColor()).isEqualTo(CoverColor.DEFAULT);
@@ -209,8 +209,7 @@ class ZipBackupFormatTest {
                 """;
         byte[] zip = zipWith("books.json", json);
 
-        List<BackedUpBook> books =
-                zipBackupFormat.read(new ByteArrayInputStream(zip)).books();
+        List<BackedUpBook> books = zipBackupFormat.read(zip).books();
 
         assertThat(books).singleElement().satisfies(book -> assertThat(
                         book.book().details().coverColor())
@@ -221,34 +220,26 @@ class ZipBackupFormatTest {
     void shouldRejectArchiveWithoutBooks() throws IOException {
         byte[] zip = zipWith("other.txt", "hello");
 
-        assertThatThrownBy(() -> zipBackupFormat.read(new ByteArrayInputStream(zip)))
+        assertThatThrownBy(() -> zipBackupFormat.read(zip))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
-        assertThatThrownBy(() -> zipBackupFormat.read(new ByteArrayInputStream("not a zip".getBytes())))
+        assertThatThrownBy(() -> zipBackupFormat.read("not a zip".getBytes()))
                 .isInstanceOf(InvalidValueException.class)
                 .hasMessage("book.backup.format");
     }
 
     @Test
     void shouldReportBrokenStreams() {
-        InputStream brokenInput = new InputStream() {
-            @Override
-            public int read() throws IOException {
-                throw new IOException("disk unplugged");
-            }
-        };
         OutputStream brokenOutput = new OutputStream() {
             @Override
             public void write(int value) throws IOException {
                 throw new IOException("disk full");
             }
         };
-        BackedUpLibrary noBooks = new BackedUpLibrary(List.of(), List.of());
+        BackedUpLibrary noBooks = new BackedUpLibrary(List.of(), List.of(), true);
 
-        assertThatThrownBy(() -> zipBackupFormat.read(brokenInput))
-                .isInstanceOf(InvalidValueException.class)
-                .hasMessage("book.backup.format");
-        assertThatThrownBy(() -> zipBackupFormat.write(noBooks, brokenOutput)).isInstanceOf(UncheckedIOException.class);
+        assertThatThrownBy(() -> zipBackupFormat.write(new LibraryExport(noBooks, TableLanguage.EN), brokenOutput))
+                .isInstanceOf(UncheckedIOException.class);
     }
 
     @Test
@@ -258,11 +249,11 @@ class ZipBackupFormatTest {
         SeriesPlacement placement = new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.EXTRA_AFTER_PART, 2));
         BookSnapshot full = fullBook();
         BookSnapshot placed = full.withDetails(full.details().withSeries(placement));
-        BackedUpLibrary library = new BackedUpLibrary(List.of(dune), List.of(new BackedUpBook(placed, null)));
+        BackedUpLibrary library = new BackedUpLibrary(List.of(dune), List.of(new BackedUpBook(placed, null)), true);
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        zipBackupFormat.write(library, output);
+        zipBackupFormat.write(new LibraryExport(library, TableLanguage.EN), output);
 
-        BackedUpLibrary restored = zipBackupFormat.read(new ByteArrayInputStream(output.toByteArray()));
+        BackedUpLibrary restored = zipBackupFormat.read(output.toByteArray());
 
         assertThat(restored.series()).singleElement().satisfies(series -> {
             assertThat(series.id()).isEqualTo(dune.id());
@@ -270,5 +261,15 @@ class ZipBackupFormatTest {
             assertThat(series.mainGenres()).isEqualTo(dune.mainGenres());
         });
         assertThat(restored.books()).extracting(BackedUpBook::book).containsExactly(placed);
+    }
+
+    @Test
+    void shouldReadOnlyAZipWithABooksEntry() {
+        byte[] backup = written(List.of());
+
+        assertThat(zipBackupFormat.reads(backup)).isTrue();
+        assertThat(zipBackupFormat.reads("Tytuł;Autor".getBytes(StandardCharsets.UTF_8)))
+                .isFalse();
+        assertThat(zipBackupFormat.format()).isEqualTo(LibraryFileFormat.ZIP);
     }
 }

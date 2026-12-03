@@ -250,16 +250,28 @@
             [value]="draft().isbn"
             (input)="changeText('isbn', $event)"
           />
-          <button
-            type="button"
-            class="btn lookup-btn"
-            data-testid="isbn-lookup"
-            [disabled]="!canLookUp()"
-            [attr.title]="canLookUp() ? t('books.lookup.buttonHint') : t('books.lookup.needIsbn')"
-            (click)="openLookup()"
-          >
-            <app-icon name="search" />{{ t('books.lookup.button') }}
-          </button>
+          @if (canFindIsbn()) {
+            <button
+              type="button"
+              class="btn lookup-btn"
+              data-testid="isbn-find"
+              [attr.title]="t('books.candidates.buttonHint')"
+              (click)="openCandidates()"
+            >
+              <app-icon name="search" />{{ t('books.candidates.button') }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn lookup-btn"
+              data-testid="isbn-lookup"
+              [disabled]="!canLookUp()"
+              [attr.title]="canLookUp() ? t('books.lookup.buttonHint') : t('books.lookup.needIsbn')"
+              (click)="openLookup()"
+            >
+              <app-icon name="search" />{{ t('books.lookup.button') }}
+            </button>
+          }
         </div>
         @if (errorOf('isbn'); as error) {
           <span class="msg">{{ t(error) }}</span>
@@ -440,6 +452,14 @@
       </div>
     }
   </form>
+
+  @if (candidatesOpen()) {
+    <app-isbn-candidates-panel
+      [draft]="draft()"
+      (chosen)="chooseCandidate($event)"
+      (closed)="closeCandidates()"
+    />
+  }
 
   @if (lookupOpen()) {
     <app-isbn-lookup-panel

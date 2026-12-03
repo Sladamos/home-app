@@ -3,12 +3,12 @@ import { ConfirmQuestion, ConfirmService } from './confirm.service';
 
 describe('ConfirmService', () => {
   let confirmService: ConfirmService;
-  let onConfirm: ReturnType<typeof vi.fn<() => void>>;
+  let onConfirm: ReturnType<typeof vi.fn<(checkedOptions: ReadonlySet<string>) => void>>;
   let question: ConfirmQuestion;
 
   beforeEach(() => {
     confirmService = TestBed.inject(ConfirmService);
-    onConfirm = vi.fn<() => void>();
+    onConfirm = vi.fn<(checkedOptions: ReadonlySet<string>) => void>();
     question = {
       titleKey: 'books.discard.title',
       textKey: 'books.discard.text',
@@ -28,6 +28,23 @@ describe('ConfirmService', () => {
 
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(confirmService.current()).toBeNull();
+  });
+
+  it('tells the action which options were left checked', () => {
+    confirmService.ask({
+      ...question,
+      options: [
+        { id: 'first', labelKey: 'books.backup.confirm.findIsbn', checked: true },
+        { id: 'second', labelKey: 'books.backup.confirm.lookUp', checked: false },
+      ],
+    });
+    expect(confirmService.checkedOptions()).toEqual(new Set(['first']));
+
+    confirmService.toggleOption('first');
+    confirmService.toggleOption('second');
+    confirmService.confirm();
+
+    expect(onConfirm).toHaveBeenCalledWith(new Set(['second']));
   });
 
   it('drops the action when cancelled', () => {

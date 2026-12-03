@@ -1,14 +1,19 @@
 package com.sladamos.book.api;
 
+import com.sladamos.book.api.request.IsbnCandidatesRequest;
 import com.sladamos.book.application.lookup.BookLookup;
 import com.sladamos.book.application.lookup.BookLookupService;
 import com.sladamos.book.application.lookup.FoundCover;
+import com.sladamos.book.application.lookup.IsbnCandidateService;
+import com.sladamos.book.application.lookup.IsbnCandidates;
+import com.sladamos.book.application.lookup.IsbnCandidatesQuery;
 import com.sladamos.book.application.lookup.LinkedCoverService;
 import com.sladamos.book.domain.details.Isbn;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Duration;
 import java.util.Optional;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,9 +34,30 @@ public class BookLookupController {
 
     private final LinkedCoverService linkedCoverService;
 
-    public BookLookupController(BookLookupService bookLookupService, LinkedCoverService linkedCoverService) {
+    private final IsbnCandidateService isbnCandidateService;
+
+    private final BookLookupRequestMapper bookLookupRequestMapper;
+
+    public BookLookupController(
+            BookLookupService bookLookupService,
+            LinkedCoverService linkedCoverService,
+            IsbnCandidateService isbnCandidateService,
+            BookLookupRequestMapper bookLookupRequestMapper) {
         this.bookLookupService = bookLookupService;
         this.linkedCoverService = linkedCoverService;
+        this.isbnCandidateService = isbnCandidateService;
+        this.bookLookupRequestMapper = bookLookupRequestMapper;
+    }
+
+    @GetMapping(path = "/isbn-lookups", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ApiResponse(
+            responseCode = "200",
+            description = "Editions with an ISBN that the National Library and Open Library find by title and author,"
+                    + " the ones from the same publisher and year first; a source that does not answer is FAILED")
+    @ApiResponse(responseCode = "400", description = "The title is missing")
+    public IsbnCandidates isbnCandidates(@ParameterObject IsbnCandidatesRequest request) {
+        IsbnCandidatesQuery query = bookLookupRequestMapper.isbnCandidatesQuery(request);
+        return isbnCandidateService.candidatesFor(query);
     }
 
     @GetMapping(path = "/isbn-lookups/{isbn}", produces = MediaType.APPLICATION_JSON_VALUE)

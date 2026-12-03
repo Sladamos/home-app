@@ -1,3 +1,5 @@
 package com.sladamos.book.api;
 
-public record BookBackupRestoreResponse(int restoredBooks) {}
+import java.util.List;
+
+public record BookBackupRestoreResponse(int restoredBooks, List<RestoredBookResponse> books) {}

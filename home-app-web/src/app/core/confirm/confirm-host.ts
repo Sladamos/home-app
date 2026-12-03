@@ -22,6 +22,17 @@ import { ConfirmService } from './confirm.service';
           >
             <h2 id="confirm-title">{{ t(question.titleKey, question.params) }}</h2>
             <p id="confirm-text">{{ t(question.textKey, question.params) }}</p>
+            @for (option of question.options ?? []; track option.id) {
+              <label class="check">
+                <input
+                  type="checkbox"
+                  [attr.data-testid]="'confirm-option-' + option.id"
+                  [checked]="confirmService.checkedOptions().has(option.id)"
+                  (change)="confirmService.toggleOption(option.id)"
+                />
+                {{ t(option.labelKey) }}
+              </label>
+            }
             <div class="d-actions">
               <button type="button" class="btn" (click)="confirmService.cancel()">
                 {{ t(question.cancelKey) }}

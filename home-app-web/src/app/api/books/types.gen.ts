@@ -150,6 +150,13 @@ export type SeriesOrderRequest = {
 
 export type BookBackupRestoreResponse = {
   restoredBooks?: number;
+  books?: Array<RestoredBookResponse>;
+};
+
+export type RestoredBookResponse = {
+  id?: string;
+  title?: string;
+  hasIsbn?: boolean;
 };
 
 export type PatchBookRequest = {
@@ -209,10 +216,16 @@ export type TrashedBook = {
   trash?: TrashView;
 };
 
+export type BookReference = {
+  id?: string;
+  title?: string;
+};
+
 export type BookShelvesView = {
   shelves?: Array<ShelfCount>;
   currentlyReading?: Array<BookSummary>;
   trashedBooks?: number;
+  booksWithoutIsbn?: Array<BookReference>;
 };
 
 export type ShelfCount = {
@@ -227,6 +240,26 @@ export type ShelfCount = {
     | 'FINISHED'
     | 'FAVORITE';
   books?: number;
+};
+
+export type IsbnCandidate = {
+  isbn?: string;
+  title?: string;
+  authors?: Array<string>;
+  publisher?: string;
+  year?: number;
+  samePublisher?: boolean;
+  sameYear?: boolean;
+};
+
+export type IsbnCandidates = {
+  sources?: Array<SourceResult>;
+  candidates?: Array<IsbnCandidate>;
+};
+
+export type SourceResult = {
+  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'LIBRARY_OF_CONGRESS' | 'WIKIDATA' | 'OPEN_LIBRARY';
+  status?: 'FOUND' | 'NOT_FOUND' | 'FAILED';
 };
 
 export type BookLookup = {
@@ -258,11 +291,6 @@ export type EditionProposal = {
 export type FoundSeries = {
   name?: string;
   part?: number;
-};
-
-export type SourceResult = {
-  source?: 'E_ISBN' | 'NATIONAL_LIBRARY' | 'LIBRARY_OF_CONGRESS' | 'WIKIDATA' | 'OPEN_LIBRARY';
-  status?: 'FOUND' | 'NOT_FOUND' | 'FAILED';
 };
 
 export type GenreView = {
@@ -745,7 +773,16 @@ export type MergeGenreResponse = MergeGenreResponses[keyof MergeGenreResponses];
 export type DownloadBookBackupData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    /**
+     * File format; ZIP when not given
+     */
+    format?: 'ZIP' | 'XLSX' | 'CSV';
+    /**
+     * Language of spreadsheet headers and words; EN when not given
+     */
+    language?: 'PL' | 'EN';
+  };
   url: '/api/books/backup';
 };
 
@@ -768,7 +805,7 @@ export type DownloadBookBackupError = DownloadBookBackupErrors[keyof DownloadBoo
 
 export type DownloadBookBackupResponses = {
   /**
-   * OK
+   * The whole library: ZIP with covers to restore everything, or a spreadsheet (XLSX, CSV) to read and edit; trashed books are left out of spreadsheets
    */
   200: string;
 };
@@ -793,7 +830,7 @@ export type RestoreBookBackupErrors = {
    */
   404: ProblemDetail;
   /**
-   * Unprocessable Content
+   * The file is not a backup nor a spreadsheet of books
    */
   422: ProblemDetail;
 };
@@ -802,7 +839,7 @@ export type RestoreBookBackupError = RestoreBookBackupErrors[keyof RestoreBookBa
 
 export type RestoreBookBackupResponses = {
   /**
-   * OK
+   * Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book; lists the loaded books in the order of the file and whether they have an ISBN
    */
   200: BookBackupRestoreResponse;
 };
@@ -1082,6 +1119,44 @@ export type LinkedCoverResponses = {
 };
 
 export type LinkedCoverResponse = LinkedCoverResponses[keyof LinkedCoverResponses];
+
+export type IsbnCandidatesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    title?: string;
+    author?: string;
+    publisher?: string;
+    year?: number;
+  };
+  url: '/api/books/isbn-lookups';
+};
+
+export type IsbnCandidatesErrors = {
+  /**
+   * The title is missing
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type IsbnCandidatesError = IsbnCandidatesErrors[keyof IsbnCandidatesErrors];
+
+export type IsbnCandidatesResponses = {
+  /**
+   * Editions with an ISBN that the National Library and Open Library find by title and author, the ones from the same publisher and year first; a source that does not answer is FAILED
+   */
+  200: IsbnCandidates;
+};
+
+export type IsbnCandidatesResponse = IsbnCandidatesResponses[keyof IsbnCandidatesResponses];
 
 export type LookUpData = {
   body?: never;

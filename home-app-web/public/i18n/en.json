@@ -55,17 +55,30 @@
       "reading": "Reading",
       "tidy": "Tidying up",
       "trash": "Trash",
-      "genres": "Genres"
+      "genres": "Genres",
+      "missingIsbn": "Complete ISBNs",
+      "missingIsbnHint": "Go through the books without an ISBN and find their editions."
     },
     "backup": {
       "download": "Download backup",
       "restore": "Load backup",
+      "formats": {
+        "ZIP": "With photos (.zip)",
+        "XLSX": "Excel sheet (.xlsx)",
+        "CSV": "CSV sheet (.csv)"
+      },
       "downloaded": "The backup is in your downloads.",
       "restored": "Books loaded from the backup: {{count}}.",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Books from the file replace their current versions. Other books stay as they are.",
-        "ok": "Load backup"
+        "text": "Books from the backup or sheet (Excel, CSV) replace their current versions and new ones are added. Other books stay as they are.",
+        "ok": "Load backup",
+        "findIsbn": "Then look for the ISBN of books that have none",
+        "lookUp": "Then fetch data from the internet for books that have an ISBN"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "restoring": "Loading the backup… This may take a while."
       }
     },
     "hero": {
@@ -532,7 +545,6 @@
       "empty": "empty",
       "other": "Other:",
       "part": "Volume",
-      "coverLoading": "Loading the cover…",
       "thisEdition": "This edition",
       "otherEdition": "Other edition",
       "pasted": "Pasted",
@@ -571,7 +583,8 @@
         "description": "Description",
         "genres": "Genres",
         "cover": "Cover"
-      }
+      },
+      "coversSearching": "Looking for covers…"
     },
     "walk": {
       "start": "Fill in the series from the Internet",
@@ -579,7 +592,7 @@
       "label": "Filling in the series",
       "progress": "Book {{number}} of {{count}}",
       "series": "Filling in the series “{{series}}”",
-      "noIsbn": "This book has no ISBN. Type it in and click “Fetch data”, or skip it.",
+      "noIsbn": "This book has no ISBN. Click \"Find ISBN\", type it in or skip the book.",
       "stop": "Stop",
       "skip": "Skip",
       "next": "Next",
@@ -587,7 +600,25 @@
       "saveNext": "Save and next",
       "saveFinish": "Save and finish",
       "done": "You went through the whole series “{{series}}”.",
-      "saveAbove": "– save them with the button at the top"
+      "saveAbove": "– save them with the button at the top",
+      "loaded": "Going through the loaded books",
+      "loadedDone": "Loaded books gone through: {{count}}.",
+      "missingIsbn": "Completing missing ISBNs",
+      "missingIsbnDone": "Books without an ISBN gone through: {{count}}."
+    },
+    "candidates": {
+      "button": "Find ISBN",
+      "buttonHint": "Looks for editions of this book by title and author in the Polish National Library and Open Library.",
+      "title": "Which edition is it?",
+      "book": "\"{{title}}\"",
+      "searching": "Looking for editions by title and author…",
+      "hint": "Editions from the same publisher and year come first. Click yours to fetch its data.",
+      "nothing": "No edition with an ISBN found. Type it in or skip the book.",
+      "noPublisher": "publisher unknown",
+      "noYear": "year unknown",
+      "best": "Same publisher and year",
+      "none": "None of these",
+      "isbn": "ISBN {{isbn}}"
     }
   },
   "book": {
@@ -597,7 +628,7 @@
       "unnamedWithNames": "Unknown author and collective work take no names."
     },
     "backup": {
-      "format": "This file is not a library backup."
+      "format": "This file cannot be loaded. Choose a .zip backup or an .xlsx or .csv sheet with a \"Title\" column."
     },
     "copy": {
       "acquire": {

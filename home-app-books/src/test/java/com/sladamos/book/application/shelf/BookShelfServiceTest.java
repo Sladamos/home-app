@@ -32,6 +32,7 @@ class BookShelfServiceTest {
             .colored("#b3262d")
             .bound(Binding.HARDCOVER)
             .writtenIn("pl")
+            .withIsbn("9788375780598")
             .addedOnDay(1)
             .build();
     private final BookSummary lalka = book("Lalka", "Bolesław Prus", CopyStatus.LENT_TO, ReadingStatus.NOT_READ)
@@ -172,6 +173,12 @@ class BookShelfServiceTest {
                         new ShelfCount(BookShelf.FAVORITE, 2));
         assertThat(shelves.currentlyReading()).containsExactly(diuna, emancypantki);
         assertThat(shelves.trashedBooks()).isEqualTo(1);
+        assertThat(shelves.booksWithoutIsbn())
+                .containsExactly(
+                        new BookReference(diuna.id(), "Diuna"),
+                        new BookReference(emancypantki.id(), "Emancypantki"),
+                        new BookReference(lalka.id(), "Lalka"),
+                        new BookReference(lodz.id(), "Łódź"));
     }
 
     @Test
@@ -327,6 +334,7 @@ class BookShelfServiceTest {
         private Instant added = Instant.EPOCH;
         private SeriesPlacementView series;
         private Integer volume;
+        private String isbn;
 
         private SummaryBuilder(String title, String author, CopyStatus copy, ReadingStatus reading) {
             this.title = title;
@@ -361,6 +369,11 @@ class BookShelfServiceTest {
             return this;
         }
 
+        private SummaryBuilder withIsbn(String editionIsbn) {
+            this.isbn = editionIsbn;
+            return this;
+        }
+
         private SummaryBuilder favorite() {
             this.favorite = true;
             return this;
@@ -373,7 +386,7 @@ class BookShelfServiceTest {
 
         private BookSummary build() {
             EditionView edition = new EditionView(
-                    null, null, null, null, binding, language, null, false, volume, volume == null ? null : 2);
+                    isbn, null, null, null, binding, language, null, false, volume, volume == null ? null : 2);
             DetailsView details = new DetailsView(List.of(), null, rating, favorite, color, edition, series);
             AuthorsView authors = author.isEmpty()
                     ? new AuthorsView(Authorship.UNKNOWN, List.of())

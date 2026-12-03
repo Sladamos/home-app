@@ -104,7 +104,7 @@ export class IsbnLookupPanel implements OnInit {
   });
   protected readonly isbn = computed(() => this.draft().isbn.trim());
   protected readonly shownCovers = computed(() =>
-    this.covers().filter((cover) => cover.state !== 'hidden'),
+    this.covers().filter((cover) => cover.state === 'ready'),
   );
   protected readonly coversLoading = computed(() =>
     this.covers().some((cover) => cover.state === 'loading'),
@@ -214,6 +214,9 @@ export class IsbnLookupPanel implements OnInit {
     this.covers.update((covers) =>
       covers.map((cover) => (cover.key === key ? { ...cover, state: 'ready', file, url } : cover)),
     );
+    if (this.chosenCover() === null) {
+      this.chosenCover.set(key);
+    }
   }
 
   protected toggleRow(index: number): void {
