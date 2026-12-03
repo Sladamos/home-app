@@ -11,7 +11,7 @@ public class HomeAppLauncher {
         TrayDesktopShell trayDesktopShell = new TrayDesktopShell(homeAppFolder);
         DesktopStart desktopStart = new DesktopStart(instanceRegistry, trayDesktopShell);
         try {
-            desktopStart.launch(new SpringApplicationStarter(args));
+            desktopStart.launch(new SpringApplicationStarter(args, homeAppFolder));
         } catch (RuntimeException startFailure) {
             System.exit(START_FAILED);
         }

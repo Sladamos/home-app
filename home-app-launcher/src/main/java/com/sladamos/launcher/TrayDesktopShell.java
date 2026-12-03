@@ -75,7 +75,7 @@ public class TrayDesktopShell implements DesktopShell {
     }
 
     private void showLogs() {
-        Path logFolder = homeAppFolder.booksLogFolder();
+        Path logFolder = homeAppFolder.logFolder();
         try {
             Files.createDirectories(logFolder);
             Desktop.getDesktop().open(logFolder.toFile());
