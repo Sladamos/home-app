@@ -144,7 +144,7 @@
         }
       </dl>
       @if (draft().description) {
-        <p class="desc" [class.open]="descriptionOpen()">{{ draft().description }}</p>
+        <p #description class="desc" [class.open]="descriptionOpen()">{{ draft().description }}</p>
         @if (longDescription()) {
           <button type="button" class="link-btn" (click)="descriptionOpen.set(!descriptionOpen())">
             {{

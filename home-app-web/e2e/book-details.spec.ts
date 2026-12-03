@@ -154,4 +154,24 @@ test.describe('book details', () => {
     await expect(dialog.getByRole('heading', { name: `${title} (1)` })).toBeVisible();
     await expect(library.toast()).toContainText(`Dodano duplikat „${title} (1)”.`);
   });
+
+  test('offers the whole description only when it does not fit', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const shortTitle = uniqueTitle('Krótki opis');
+    const longTitle = uniqueTitle('Długi opis');
+    const sentence = 'Opowieść o podróży przez gwiazdy, pełna przygód i nieoczekiwanych spotkań. ';
+    await seedBook(request, { title: shortTitle, description: sentence });
+    await seedBook(request, { title: longTitle, description: sentence.repeat(3).trim() });
+    await library.open();
+
+    const shortDialog = await library.openBook(shortTitle);
+    await expect(shortDialog.getByText('Opowieść o podróży')).toBeVisible();
+    await expect(shortDialog.getByRole('button', { name: 'Pokaż cały opis' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const longDialog = await library.openBook(longTitle);
+    await longDialog.getByRole('button', { name: 'Pokaż cały opis' }).click();
+    await expect(longDialog.getByRole('button', { name: 'Zwiń opis' })).toBeVisible();
+  });
 });

@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
@@ -18,7 +28,6 @@ import { canAddNextVolume, splitList } from './book-draft';
 import { BookEditorService } from './book-editor.service';
 import { DateField } from './date-field';
 
-const LONG_DESCRIPTION = 160;
 const RATINGS = [1, 2, 3, 4, 5];
 
 @Component({
@@ -42,6 +51,8 @@ export class BookDetails {
   protected readonly ratings = RATINGS;
   protected readonly readingStatuses = READING_STATUSES;
   protected readonly descriptionOpen = signal(false);
+  protected readonly descriptionClipped = signal(false);
+  private readonly description = viewChild<ElementRef<HTMLElement>>('description');
 
   protected readonly draft = this.editor.draft;
   protected readonly authors = computed(() => splitList(this.draft().authors));
@@ -74,8 +85,35 @@ export class BookDetails {
     this.bookDialogService.close();
   }
   protected readonly longDescription = computed(
-    () => this.draft().description.length > LONG_DESCRIPTION,
+    () => this.descriptionOpen() || this.descriptionClipped(),
   );
+
+  constructor() {
+    effect((onCleanup) => {
+      const paragraph = this.description()?.nativeElement;
+      if (!paragraph) {
+        this.descriptionClipped.set(false);
+        return;
+      }
+      const watcher = new ResizeObserver(() => this.measureDescription(paragraph));
+      watcher.observe(paragraph);
+      onCleanup(() => watcher.disconnect());
+    });
+    afterRenderEffect(() => {
+      this.draft();
+      this.descriptionOpen();
+      const paragraph = this.description()?.nativeElement;
+      if (paragraph) {
+        this.measureDescription(paragraph);
+      }
+    });
+  }
+
+  private measureDescription(paragraph: HTMLElement): void {
+    if (!this.descriptionOpen()) {
+      this.descriptionClipped.set(paragraph.scrollHeight > paragraph.clientHeight + 1);
+    }
+  }
   protected readonly copyStatuses = computed(() => {
     const saved = this.editor.saved().copy.status;
     return COPY_STATUSES.filter((status) => status !== 'WISHLIST' || saved === 'WISHLIST');
