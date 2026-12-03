@@ -3,6 +3,7 @@ import { CdkScrollable } from '@angular/cdk/scrolling';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -10,6 +11,8 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ConfirmService } from '../../core/confirm/confirm.service';
+import { AppIcon } from '../../shared/app-icon';
+import { SeriesWalkService } from '../series/series-walk.service';
 import { BookDetails } from './book-details';
 import { BookDraft } from './book-draft';
 import { BookEditorService } from './book-editor.service';
@@ -17,7 +20,7 @@ import { BookForm } from './book-form';
 
 @Component({
   selector: 'app-book-dialog',
-  imports: [A11yModule, BookDetails, BookForm, CdkScrollable, TranslocoDirective],
+  imports: [A11yModule, AppIcon, BookDetails, BookForm, CdkScrollable, TranslocoDirective],
   providers: [BookEditorService],
   template: `
     <ng-container *transloco="let t">
@@ -33,6 +36,58 @@ import { BookForm } from './book-form';
           cdkTrapFocus
           [cdkTrapFocusAutoCapture]="true"
         >
+          @if (walkStep(); as step) {
+            <div
+              class="walk-bar"
+              data-testid="series-walk"
+              role="group"
+              [attr.aria-label]="t('books.walk.label')"
+            >
+              <div class="walk-text">
+                <strong>{{
+                  t('books.walk.progress', { number: step.number, count: step.count })
+                }}</strong>
+                <span>{{ t('books.walk.series', { series: step.seriesName }) }}</span>
+                @if (editor.loaded() && !editor.draft().isbn.trim()) {
+                  <span class="walk-note" data-testid="series-walk-no-isbn">{{
+                    t('books.walk.noIsbn')
+                  }}</span>
+                }
+                @if (editor.saveProblem(); as problem) {
+                  <span class="note save-err" role="alert">{{ t(problem) }}</span>
+                }
+              </div>
+              <div class="walk-actions">
+                <button
+                  type="button"
+                  class="btn text"
+                  data-testid="series-walk-stop"
+                  (click)="walk.stop()"
+                >
+                  {{ t('books.walk.stop') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  data-testid="series-walk-skip"
+                  [disabled]="editor.saving()"
+                  (click)="editor.skip()"
+                >
+                  {{ t('books.walk.skip') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn primary"
+                  data-testid="series-walk-next"
+                  [disabled]="editor.saving() || !editor.loaded()"
+                  (click)="editor.saveAndGoOn()"
+                >
+                  {{ t(walkNextKey()) }}
+                  <app-icon name="next" />
+                </button>
+              </div>
+            </div>
+          }
           @if (editor.loaded()) {
             @if (editor.view() === 'details') {
               <app-book-details />
@@ -42,6 +97,9 @@ import { BookForm } from './book-form';
                 [draft]="editor.draft()"
                 [errors]="editor.showFieldErrors() ? editor.fieldErrors() : {}"
                 [changed]="editor.changed()"
+                [lookUpAtStart]="editor.lookUpAtStart()"
+                [walking]="!!walkStep()"
+                (lookupStarted)="editor.lookUpAtStart.set(false)"
                 (draftChange)="changeDraft($event)"
                 (submitted)="editor.showDetails()"
                 (cancelled)="editor.showDetails()"
@@ -68,9 +126,22 @@ import { BookForm } from './book-form';
 })
 export class BookDialog {
   protected readonly editor = inject(BookEditorService);
+  protected readonly walk = inject(SeriesWalkService);
   private readonly confirmService = inject(ConfirmService);
 
   readonly bookId = input.required<string>();
+
+  protected readonly walkStep = computed(() => {
+    const step = this.walk.step();
+    return step?.book.id === this.bookId() ? step : null;
+  });
+  protected readonly walkNextKey = computed(() => {
+    const last = this.walkStep()?.last ?? false;
+    if (this.editor.dirty()) {
+      return last ? 'books.walk.saveFinish' : 'books.walk.saveNext';
+    }
+    return last ? 'books.walk.finish' : 'books.walk.next';
+  });
 
   constructor() {
     effect(() => {

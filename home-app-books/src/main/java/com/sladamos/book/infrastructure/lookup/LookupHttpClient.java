@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,6 +25,8 @@ public class LookupHttpClient {
 
     private static final int FIRST_ERROR = 300;
 
+    private static final Set<Integer> SLOW_DOWN_ANSWERS = Set.of(429, 503);
+
     private static final int SMALLEST_COVER = 1000;
 
     private final HttpClient httpClient;
@@ -32,11 +35,14 @@ public class LookupHttpClient {
 
     private final Clock clock;
 
+    private final HostRestPeriods hostRestPeriods;
+
     private final Map<String, Instant> nextFreeTurns = new HashMap<>();
 
-    public LookupHttpClient(LookupProperties lookupProperties, Clock clock) {
+    public LookupHttpClient(LookupProperties lookupProperties, Clock clock, HostRestPeriods hostRestPeriods) {
         this.lookupProperties = lookupProperties;
         this.clock = clock;
+        this.hostRestPeriods = hostRestPeriods;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(lookupProperties.timeout())
                 .followRedirects(HttpClient.Redirect.NORMAL)
@@ -60,6 +66,9 @@ public class LookupHttpClient {
     }
 
     private Optional<HttpResponse<byte[]>> send(URI uri, String accept) {
+        if (hostRestPeriods.isResting(uri.getHost())) {
+            throw new LookupFailedException(uri.getHost() + " asked us to slow down");
+        }
         waitForTurn(uri.getHost());
         HttpRequest request = HttpRequest.newBuilder(uri)
                 .timeout(lookupProperties.timeout())
@@ -70,6 +79,9 @@ public class LookupHttpClient {
         HttpResponse<byte[]> response = sent(request);
         if (response.statusCode() == NOT_FOUND) {
             return Optional.empty();
+        }
+        if (SLOW_DOWN_ANSWERS.contains(response.statusCode())) {
+            hostRestPeriods.rest(uri.getHost(), response.headers().firstValue("Retry-After"));
         }
         if (response.statusCode() >= FIRST_ERROR) {
             throw new LookupFailedException(uri.getHost() + " answered " + response.statusCode());

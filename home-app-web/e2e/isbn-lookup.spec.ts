@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { LibraryPage, uniqueTitle } from './library';
+import { LibraryPage, seedBook, seedSeries, uniqueTitle } from './library';
 
 test.describe('book data from the internet', () => {
   test('fills a new book with the chosen and corrected data', async ({ page }) => {
@@ -41,6 +41,51 @@ test.describe('book data from the internet', () => {
     const details = await library.openBook(title);
     await expect(details).toContainText('SuperNowa');
     await expect(details.getByTestId('details-series')).toContainText('Wiedźmin');
+  });
+
+  test('goes through a whole series book by book', async ({ page, request }) => {
+    const name = uniqueTitle('Wiedźmin');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    const withIsbn = uniqueTitle('Sezon');
+    const withoutIsbn = uniqueTitle('Coś bez numeru');
+    await seedBook(request, {
+      title: withIsbn,
+      isbn: '9788375780598',
+      series: { id: seriesId, slot: 'PART', part: 1 },
+    });
+    await seedBook(request, {
+      title: withoutIsbn,
+      series: { id: seriesId, slot: 'PART', part: 2 },
+    });
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    await expect(page.getByTestId('book-card')).toHaveCount(2);
+
+    await page.getByTestId('series-walk-start').click();
+    const dialog = page.getByTestId('book-dialog');
+    const walk = dialog.getByTestId('series-walk');
+    await expect(walk).toContainText('Książka 1 z 2');
+    const panel = page.getByTestId('isbn-lookup-panel');
+    await expect(panel.getByTestId('lookup-sources')).toContainText(
+      'Biblioteka Narodowa: znaleziono',
+    );
+    await panel.locator('[data-field="series"]').getByTestId('lookup-choose').uncheck();
+    await panel.getByTestId('lookup-apply').click();
+    await expect(panel).toBeHidden();
+    await expect(dialog.locator('#book-publisher')).toHaveValue('SuperNowa');
+    await walk.getByTestId('series-walk-next').click();
+
+    await expect(walk).toContainText('Książka 2 z 2');
+    await expect(dialog).toContainText(withoutIsbn);
+    await expect(walk.getByTestId('series-walk-no-isbn')).toBeVisible();
+    await expect(panel).toBeHidden();
+    await walk.getByTestId('series-walk-next').click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(`Przejrzano całą serię „${name}”.`)).toBeVisible();
+    const details = await library.openBook(withIsbn);
+    await expect(details).toContainText('SuperNowa');
   });
 
   test('says so when no source knows the ISBN and keeps the form open', async ({ page }) => {

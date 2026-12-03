@@ -572,6 +572,22 @@
         "genres": "Gatunki",
         "cover": "Okładka"
       }
+    },
+    "walk": {
+      "start": "Uzupełnij serię z internetu",
+      "startHint": "Otworzy po kolei każdą książkę serii z danymi znalezionymi po ISBN. Ty wybierasz, co wziąć.",
+      "label": "Uzupełnianie serii",
+      "progress": "Książka {{number}} z {{count}}",
+      "series": "Uzupełniasz serię „{{series}}”",
+      "noIsbn": "Ta książka nie ma ISBN. Wpisz go i kliknij „Pobierz dane” albo ją pomiń.",
+      "stop": "Zakończ",
+      "skip": "Pomiń",
+      "next": "Dalej",
+      "finish": "Koniec",
+      "saveNext": "Zapisz i dalej",
+      "saveFinish": "Zapisz i zakończ",
+      "done": "Przejrzano całą serię „{{series}}”.",
+      "saveAbove": "– zapiszesz je przyciskiem na górze okna"
     }
   },
   "book": {

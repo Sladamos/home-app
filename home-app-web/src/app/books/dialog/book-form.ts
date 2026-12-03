@@ -5,6 +5,7 @@ import {
   inject,
   input,
   model,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -73,15 +74,18 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BookForm {
+export class BookForm implements OnInit {
   readonly draft = model.required<BookDraft>();
   readonly mode = input.required<BookFormMode>();
   readonly errors = input<DraftErrors>({});
   readonly changed = input<DraftPart[]>([]);
   readonly saving = input(false);
   readonly problem = input<string | null>(null);
+  readonly lookUpAtStart = input(false);
+  readonly walking = input(false);
   readonly submitted = output();
   readonly cancelled = output();
+  readonly lookupStarted = output();
 
   private readonly clockService = inject(ClockService);
   protected readonly localFormatService = inject(LocalFormatService);
@@ -233,6 +237,13 @@ export class BookForm {
   protected photoUrl(): string | null {
     const photo = this.draft().photo;
     return photo.kind === 'none' ? null : photo.url;
+  }
+
+  ngOnInit(): void {
+    if (this.lookUpAtStart() && this.canLookUp()) {
+      this.lookupOpen.set(true);
+      this.lookupStarted.emit();
+    }
   }
 
   protected openLookup(): void {

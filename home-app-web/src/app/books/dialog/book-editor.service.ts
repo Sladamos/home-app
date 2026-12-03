@@ -8,6 +8,7 @@ import { BookApiService } from '../data/book-api.service';
 import { BookView, DEFAULT_COVER_COLOR } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookSeriesService } from '../series/book-series.service';
+import { SeriesWalkService } from '../series/series-walk.service';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
 import {
@@ -36,6 +37,7 @@ export class BookEditorService {
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
   private readonly bookSeriesService = inject(BookSeriesService);
+  private readonly seriesWalkService = inject(SeriesWalkService);
   private bookId = '';
 
   readonly view = signal<BookEditorView>('details');
@@ -45,6 +47,7 @@ export class BookEditorService {
   readonly draft = signal<BookDraft>(emptyDraft(DEFAULT_COVER_COLOR));
   readonly saving = signal(false);
   readonly duplicating = signal(false);
+  readonly lookUpAtStart = signal(false);
   readonly saveProblem = signal<string | null>(null);
   readonly showFieldErrors = signal(false);
   readonly copyEditing = signal(false);
@@ -66,9 +69,21 @@ export class BookEditorService {
     this.loadProblem.set(null);
     this.view.set('details');
     this.bookApiService.book(bookId).subscribe({
-      next: (book) => this.accept(book),
+      next: (book) => this.acceptOpened(bookId, book),
       error: (error: unknown) => this.loadProblem.set(messageKeyOf(error)),
     });
+  }
+
+  saveAndGoOn(): void {
+    if (this.dirty()) {
+      this.save();
+      return;
+    }
+    this.seriesWalkService.next();
+  }
+
+  skip(): void {
+    this.leave(() => this.seriesWalkService.next());
   }
 
   changeDraft(draft: BookDraft): void {
@@ -250,6 +265,14 @@ export class BookEditorService {
     return photo.kind === 'none' ? this.bookApiService.removeCover(this.bookId) : of(null);
   }
 
+  private acceptOpened(bookId: string, book: BookView): void {
+    this.accept(book);
+    if (this.seriesWalkService.isWalking(bookId)) {
+      this.lookUpAtStart.set(true);
+      this.view.set('form');
+    }
+  }
+
   private accept(book: BookView): void {
     const draft = draftOf(book, (coverId) => this.bookApiService.fullCoverUrl(coverId));
     this.saved.set(draft);
@@ -267,6 +290,9 @@ export class BookEditorService {
       messageKey: 'books.toast.saved',
       params: { title: book.title ?? '' },
     });
+    if (this.seriesWalkService.isWalking(this.bookId)) {
+      this.seriesWalkService.next();
+    }
   }
 
   private saveFailed(error: unknown): void {

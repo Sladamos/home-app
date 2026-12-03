@@ -18,6 +18,7 @@ import { BookCard } from '../shelf/book-card';
 import { GenreField } from '../genres/genre-field';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookSeriesService } from './book-series.service';
+import { SeriesWalkService } from './series-walk.service';
 import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
 
 @Component({
@@ -69,6 +70,17 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
           <button type="button" class="btn" data-testid="series-add-part" (click)="addPart()">
             <app-icon name="plus" />{{ t('books.series.nextPart') }}
           </button>
+          @if (books().length) {
+            <button
+              type="button"
+              class="btn"
+              data-testid="series-walk-start"
+              [attr.title]="t('books.walk.startHint')"
+              (click)="fillInFromInternet()"
+            >
+              <app-icon name="search" />{{ t('books.walk.start') }}
+            </button>
+          }
           @if (parts().length > 1) {
             <p class="hint series-order-hint">{{ t('books.series.dragHint') }}</p>
           }
@@ -114,6 +126,7 @@ export class SeriesPanel {
   protected readonly bookDialogService = inject(BookDialogService);
   private readonly bookApiService = inject(BookApiService);
   private readonly bookSeriesService = inject(BookSeriesService);
+  private readonly seriesWalkService = inject(SeriesWalkService);
 
   protected readonly books = computed(() =>
     this.shelfService.loadedSeries() === this.seriesId()
@@ -205,6 +218,11 @@ export class SeriesPanel {
     if (from >= 0 && to >= 0 && to < this.parts().length) {
       this.move(from, to);
     }
+  }
+
+  protected fillInFromInternet(): void {
+    const books = this.books().map((book) => ({ id: book.id ?? '', title: book.title ?? '' }));
+    this.seriesWalkService.start(this.series()?.name ?? '', books);
   }
 
   protected addPart(): void {

@@ -411,13 +411,66 @@
   color: var(--text);
   border-radius: var(--r-dialog);
   box-shadow: var(--shadow);
-  padding: 30px;
+  --dialog-pad-y: 30px;
+  --dialog-pad-x: 30px;
+  padding: var(--dialog-pad-y) var(--dialog-pad-x);
   display: grid;
   gap: 22px;
   border: 1px solid var(--soft-line);
 }
 .dialog.narrow {
   width: min(720px, 100%);
+}
+.walk-bar {
+  position: sticky;
+  top: calc(-1 * var(--dialog-pad-y));
+  z-index: 3;
+  margin: calc(-1 * var(--dialog-pad-y)) calc(-1 * var(--dialog-pad-x)) 0;
+  padding: 14px var(--dialog-pad-x);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-bottom: 1px solid var(--soft-line);
+}
+.walk-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.walk-text span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.walk-text .walk-note {
+  color: var(--text);
+}
+.walk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .walk-bar {
+    padding-block: 10px;
+  }
+  .walk-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .walk-actions .btn {
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 10px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .walk-actions .btn app-icon {
+    display: none;
+  }
 }
 .d-head {
   display: flex;
@@ -1545,7 +1598,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .dialog {
-    padding: 20px;
+    --dialog-pad-y: 20px;
+    --dialog-pad-x: 20px;
   }
   .sort {
     min-width: 0;
@@ -1555,7 +1609,8 @@
 .dialog {
   width: min(1040px, 100%);
   max-height: calc(100vh - 32px);
-  padding: 26px 28px;
+  --dialog-pad-y: 26px;
+  --dialog-pad-x: 28px;
   gap: 18px;
 }
 .dialog.narrow {
@@ -1648,7 +1703,8 @@
 }
 @media (max-height: 860px) {
   .dialog {
-    padding: 20px 24px;
+    --dialog-pad-y: 20px;
+    --dialog-pad-x: 24px;
     gap: 14px;
   }
   .d-head h2 {

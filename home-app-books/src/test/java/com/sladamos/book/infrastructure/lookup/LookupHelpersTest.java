@@ -55,7 +55,8 @@ class LookupHelpersTest {
     void shouldNotFetchAPastedLinkThatPointsIntoTheLocalNetwork() {
         LookupProperties lookupProperties =
                 new LookupProperties("", "", "", "", "", "", "", Duration.ofSeconds(1), Duration.ZERO, false);
-        LookupHttpClient lookupHttpClient = new LookupHttpClient(lookupProperties, Clock.systemUTC());
+        LookupHttpClient lookupHttpClient =
+                new LookupHttpClient(lookupProperties, Clock.systemUTC(), new HostRestPeriods(Clock.systemUTC()));
         PublisherCovers publisherCovers = new PublisherCovers(lookupHttpClient, lookupProperties);
 
         assertThat(publisherCovers.download("http://127.0.0.1:8080/api/books")).isEmpty();

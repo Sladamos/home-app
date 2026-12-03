@@ -419,7 +419,7 @@
             @for (part of changed(); track part; let lastPart = $last) {
               {{ t('books.change.' + part) }}{{ lastPart ? '' : ',' }}
             }
-            {{ t('books.form.saveInDetails') }}
+            {{ t(walking() ? 'books.walk.saveAbove' : 'books.form.saveInDetails') }}
           } @else {
             {{ t('books.form.noChanges') }}
           }

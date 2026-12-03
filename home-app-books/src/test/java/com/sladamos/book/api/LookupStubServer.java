@@ -114,7 +114,7 @@ public class LookupStubServer {
 
     private void answer(HttpExchange exchange, Optional<String> file) throws IOException {
         if (file.filter("FAIL"::equals).isPresent()) {
-            exchange.sendResponseHeaders(503, -1);
+            exchange.sendResponseHeaders(500, -1);
             exchange.close();
             return;
         }

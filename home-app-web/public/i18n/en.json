@@ -572,6 +572,22 @@
         "genres": "Genres",
         "cover": "Cover"
       }
+    },
+    "walk": {
+      "start": "Fill in the series from the Internet",
+      "startHint": "Opens every book of the series in turn with the data found by its ISBN. You choose what to take.",
+      "label": "Filling in the series",
+      "progress": "Book {{number}} of {{count}}",
+      "series": "Filling in the series “{{series}}”",
+      "noIsbn": "This book has no ISBN. Type it in and click “Fetch data”, or skip it.",
+      "stop": "Stop",
+      "skip": "Skip",
+      "next": "Next",
+      "finish": "Finish",
+      "saveNext": "Save and next",
+      "saveFinish": "Save and finish",
+      "done": "You went through the whole series “{{series}}”.",
+      "saveAbove": "– save them with the button at the top"
     }
   },
   "book": {
