@@ -355,7 +355,8 @@
       "volumeNumber": "Volume number",
       "volumeOf": "of",
       "volumeCount": "Number of volumes",
-      "volumeHint": "when the book came out in several volumes"
+      "volumeHint": "when the book came out in several volumes",
+      "photoFromDisk": "Choose from disk"
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",

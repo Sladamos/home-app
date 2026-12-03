@@ -104,7 +104,7 @@ test.describe('adding a book', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test('uploads a cover photo shown on the card', async ({ page }) => {
+  test('uploads a cover photo shown on the card and keeps its colour', async ({ page }) => {
     const library = new LibraryPage(page);
     const title = uniqueTitle('Okładka');
     await library.open();
@@ -114,12 +114,43 @@ test.describe('adding a book', () => {
     await dialog.getByTestId('field-title').fill(title);
     await dialog.getByTestId('field-authors').fill('Bruno Schulz');
     await expect(dialog.getByTestId('cover-colors')).toBeVisible();
+    await dialog.getByTestId('photo-sources-open').click();
     await dialog.getByTestId('field-photo').setInputFiles('e2e/fixtures/cover.png');
     await expect(dialog.locator('.cover img')).toBeVisible();
-    await expect(dialog.getByTestId('cover-colors')).toBeHidden();
-    await expect(dialog.getByTestId('custom-color')).toBeHidden();
+    await expect(dialog.getByTestId('photo-sources')).toBeHidden();
+    await dialog.getByTestId('cover-colors').locator('[data-color="GREEN"]').click();
     await dialog.getByTestId('add-book').click();
 
+    await library.search(title);
+    await expect(library.card(title).locator('.cover img')).toBeVisible();
+    await library.card(title).click();
+    await expect(page.getByTestId('book-dialog').getByTestId('details-color')).toHaveText(
+      'Zielony',
+    );
+  });
+
+  test('takes a cover photo found in Google and pasted as a link', async ({ page }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Wklejona');
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill(title);
+    await dialog.getByTestId('field-authors').fill('Andrzej Sapkowski');
+    await dialog.getByTestId('photo-sources-open').click();
+    const sources = dialog.getByTestId('photo-sources');
+    await expect(sources.getByTestId('lookup-search-cover')).toHaveAttribute(
+      'href',
+      /google\.com\/search\?tbm=isch&q=Wklejona/,
+    );
+    const paste = sources.getByTestId('lookup-paste-cover');
+    await paste.fill('http://localhost:8091/elibri/potop-wielka-kolekcja.jpg');
+    await paste.press('Enter');
+
+    await expect(dialog.locator('.cover img')).toBeVisible();
+    await expect(sources).toBeHidden();
+    await dialog.getByTestId('add-book').click();
     await library.search(title);
     await expect(library.card(title).locator('.cover img')).toBeVisible();
   });

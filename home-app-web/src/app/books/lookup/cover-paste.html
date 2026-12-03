@@ -1,0 +1,41 @@
+<ng-container *transloco="let t">
+  <div class="lookup-paste">
+    <a
+      class="btn lookup-search"
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid="lookup-search-cover"
+      [href]="searchUrl()"
+    >
+      <app-icon name="search" />
+      {{ t('books.lookup.searchCover') }}
+    </a>
+    <input
+      #pasteField
+      class="lookup-paste-field"
+      data-testid="lookup-paste-cover"
+      [attr.aria-label]="t('books.lookup.pasteCover')"
+      [attr.placeholder]="t('books.lookup.pasteCover')"
+      (paste)="pasteCover($event)"
+      (drop)="dropCover($event)"
+      (dragover)="$event.preventDefault()"
+      (keydown.enter)="submitLink($event)"
+    />
+  </div>
+  @switch (pasteState()) {
+    @case ('loading') {
+      <p class="lookup-paste-note" role="status" data-testid="lookup-paste-loading">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        {{ t('books.lookup.pasteLoading') }}
+      </p>
+    }
+    @case ('failed') {
+      <p class="lookup-paste-note err-msg" role="alert" data-testid="lookup-paste-failed">
+        {{ t('books.lookup.pasteFailed') }}
+      </p>
+    }
+    @default {
+      <p class="lookup-paste-note hint">{{ t('books.lookup.pasteHint') }}</p>
+    }
+  }
+</ng-container>

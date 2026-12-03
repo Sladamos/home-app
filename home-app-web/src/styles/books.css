@@ -1671,7 +1671,7 @@
 }
 .form .cover-field {
   grid-column: 1;
-  grid-row: 1 / span 6;
+  grid-row: 1 / span 8;
   align-content: start;
 }
 .form > .d-footer,
@@ -1894,6 +1894,28 @@
 }
 .photo-btn {
   cursor: pointer;
+  align-self: flex-start;
+}
+.photo-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.photo-sources .btn {
+  max-width: 100%;
+  white-space: normal;
+  justify-content: flex-start;
+}
+.photo-sources .lookup-paste {
+  flex-direction: column;
+}
+.photo-sources .lookup-search {
+  align-self: flex-start;
+}
+.photo-sources .lookup-paste-field {
+  flex: none;
+  width: 100%;
 }
 .form-problem {
   margin-right: auto;

@@ -355,7 +355,8 @@
       "volumeNumber": "Numer tomu",
       "volumeOf": "z",
       "volumeCount": "Liczba tomów",
-      "volumeHint": "gdy książka wyszła w kilku tomach"
+      "volumeHint": "gdy książka wyszła w kilku tomach",
+      "photoFromDisk": "Wybierz z dysku"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",

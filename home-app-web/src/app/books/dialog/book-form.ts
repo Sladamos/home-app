@@ -41,6 +41,7 @@ import {
 } from './book-draft';
 import { GenreField } from '../genres/genre-field';
 import { DateField } from './date-field';
+import { CoverPaste } from '../lookup/cover-paste';
 import { IsbnCandidatesPanel } from '../lookup/isbn-candidates-panel';
 import { IsbnLookupPanel } from '../lookup/isbn-lookup-panel';
 
@@ -69,6 +70,7 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
   imports: [
     AppIcon,
     BookCover,
+    CoverPaste,
     DateField,
     GenreField,
     IsbnCandidatesPanel,
@@ -119,6 +121,16 @@ export class BookForm implements OnInit {
   protected readonly lookupOpen = signal(false);
   protected readonly canLookUp = computed(() => isbnValid(this.draft().isbn));
   protected readonly candidatesOpen = signal(false);
+  protected readonly choosingPhoto = signal(false);
+  protected readonly photoSearchWords = computed(() => {
+    const draft = this.draft();
+    return [
+      draft.title.trim(),
+      this.firstAuthor(),
+      draft.publisher.trim(),
+      draft.series.name.trim(),
+    ];
+  });
   protected readonly canFindIsbn = computed(() => {
     const draft = this.draft();
     return !draft.isbn.trim() && !!draft.title.trim();
@@ -236,12 +248,21 @@ export class BookForm implements OnInit {
     this.draft.update((draft) => ({ ...draft, copy: { ...draft.copy, since } }));
   }
 
+  protected togglePhotoSources(): void {
+    this.choosingPhoto.update((choosing) => !choosing);
+  }
+
   protected choosePhoto(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      this.draft.update((draft) => ({ ...draft, photo: { kind: 'chosen', file, url } }));
+      this.usePhoto(file);
     }
+  }
+
+  protected usePhoto(file: Blob): void {
+    const url = URL.createObjectURL(file);
+    this.draft.update((draft) => ({ ...draft, photo: { kind: 'chosen', file, url } }));
+    this.choosingPhoto.set(false);
   }
 
   protected removePhoto(): void {
