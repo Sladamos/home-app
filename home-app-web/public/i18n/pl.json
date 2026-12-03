@@ -476,12 +476,10 @@
       "mainGenres": "Główne gatunki serii",
       "genresHint": "Zmiana gatunków serii podmienia stare gatunki serii we wszystkich jej książkach.",
       "save": "Zapisz serię",
-      "order": "Kolejność części",
-      "partNo": "Część {{part}}",
       "close": "Zamknij serię",
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
-      "dragHint": "Przeciągnij część na liście albo okładkę na inne miejsce. Z klawiatury: Alt + ↑ / ↓."
+      "dragHint": "Kolejność części zmienisz, przeciągając okładki. Z klawiatury: Alt + ← / →."
     },
     "genres": {
       "newGenre": "„{{typed}}” to nowy gatunek.",

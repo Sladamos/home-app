@@ -476,12 +476,10 @@
       "mainGenres": "Main genres of the series",
       "genresHint": "Changing the series genres swaps the old series genres in all its books.",
       "save": "Save series",
-      "order": "Order of parts",
-      "partNo": "Part {{part}}",
       "close": "Close series",
       "volumeShort": "vol. {{number}}/{{count}}",
       "stack": "Series · {{finished}} of {{books}} read",
-      "dragHint": "Drag a part in the list or a cover to another place. With the keyboard: Alt + ↑ / ↓."
+      "dragHint": "Drag the covers to change the order of the parts. With the keyboard: Alt + ← / →."
     },
     "genres": {
       "newGenre": "“{{typed}}” is a new genre.",

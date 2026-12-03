@@ -5,8 +5,20 @@
       <button type="button" class="btn ghost" data-testid="edit" (click)="editor.showForm()">
         <app-icon name="edit" />{{ t('books.details.edit') }}
       </button>
-      <button type="button" class="btn ghost" data-testid="duplicate" (click)="editor.duplicate()">
-        <app-icon name="copy" />{{ t('books.details.duplicate') }}
+      <button
+        type="button"
+        class="btn ghost"
+        data-testid="duplicate"
+        [disabled]="editor.duplicating()"
+        [attr.aria-busy]="editor.duplicating()"
+        (click)="editor.duplicate()"
+      >
+        @if (editor.duplicating()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+        } @else {
+          <app-icon name="copy" />
+        }
+        {{ t('books.details.duplicate') }}
       </button>
       <button
         type="button"

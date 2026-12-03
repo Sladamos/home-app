@@ -44,6 +44,7 @@ export class BookEditorService {
   readonly saved = signal<BookDraft>(emptyDraft(DEFAULT_COVER_COLOR));
   readonly draft = signal<BookDraft>(emptyDraft(DEFAULT_COVER_COLOR));
   readonly saving = signal(false);
+  readonly duplicating = signal(false);
   readonly saveProblem = signal<string | null>(null);
   readonly showFieldErrors = signal(false);
   readonly copyEditing = signal(false);
@@ -154,9 +155,14 @@ export class BookEditorService {
 
   duplicate(): void {
     this.leave(() => {
+      if (this.duplicating()) {
+        return;
+      }
       const duplicateId = crypto.randomUUID();
+      this.duplicating.set(true);
       this.bookApiService.duplicateBook(duplicateId, this.bookId).subscribe({
         next: (duplicate) => {
+          this.duplicating.set(false);
           this.shelfService.refresh();
           this.toastService.show({
             messageKey: 'books.toast.duplicated',
@@ -164,7 +170,10 @@ export class BookEditorService {
           });
           this.bookDialogService.openBook(duplicateId);
         },
-        error: (error: unknown) => this.saveProblem.set(messageKeyOf(error)),
+        error: (error: unknown) => {
+          this.duplicating.set(false);
+          this.saveProblem.set(messageKeyOf(error));
+        },
       });
     });
   }

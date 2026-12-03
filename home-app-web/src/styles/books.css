@@ -2047,6 +2047,7 @@ a.chip {
   gap: 4px;
 }
 .series-panel {
+  position: relative;
   margin: 0 0 18px;
   padding: 16px 18px;
   border: 1px solid var(--line);
@@ -2062,40 +2063,20 @@ a.chip {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.series-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
 .series-edit {
+  padding-right: 48px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: 12px;
 }
-.series-parts {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.series-parts li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  cursor: grab;
-}
-.series-parts li.dragging,
 .drag-cover.dragging {
   opacity: 0.45;
-}
-.series-parts li.drop-here {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-.series-parts li:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 .drag-cover {
   display: flex;
@@ -2110,26 +2091,15 @@ a.chip {
   outline: 3px dashed var(--accent);
   outline-offset: 6px;
 }
-.series-parts .grip {
-  color: var(--muted);
-  letter-spacing: -2px;
-}
-.series-parts .part-no {
-  flex: 0 0 auto;
-  font-weight: 600;
-}
-.series-parts .part-titles {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .series-panel-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 8px 16px;
   margin-top: 14px;
+}
+.series-panel .series-order-hint {
+  margin: 0;
 }
 @media (max-width: 760px) {
   .series-edit {
