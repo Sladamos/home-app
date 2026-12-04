@@ -21,6 +21,9 @@ permissions:
 jobs:
   desktop:
     runs-on: windows-latest
+    env:
+      CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
+      CODE_SIGNING_THUMBPRINT: DDCD336027AADDD43E96FB88C154B099B268ACDD
 
     steps:
       - name: Checkout repository
@@ -90,6 +93,30 @@ jobs:
       - name: Build HomeApp and its installer for Windows
         shell: bash
         run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ steps.version.outputs.number }} -Ddesktop.installer.skip=false
+
+      - name: Sign the installer
+        if: env.CODE_SIGNING_AVAILABLE == 'true'
+        shell: pwsh
+        env:
+          CODE_SIGNING_PFX: ${{ secrets.CODE_SIGNING_PFX }}
+          CODE_SIGNING_PASSWORD: ${{ secrets.CODE_SIGNING_PASSWORD }}
+          INSTALLER: home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'homeapp-signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CODE_SIGNING_PFX))
+          try {
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+              Sort-Object FullName -Descending | Select-Object -First 1
+            & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:CODE_SIGNING_PASSWORD /d HomeApp `
+              /du https://github.com/Sladamos/home-app /tr http://timestamp.digicert.com /td SHA256 $env:INSTALLER
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed with $LASTEXITCODE" }
+          } finally {
+            Remove-Item $pfx -Force
+          }
+          $signer = (Get-AuthenticodeSignature $env:INSTALLER).SignerCertificate
+          if ($null -eq $signer -or $signer.Thumbprint -ne $env:CODE_SIGNING_THUMBPRINT) {
+            throw "The installer is not signed with the HomeApp certificate"
+          }
 
       - name: Pack HomeApp into a zip
         shell: pwsh

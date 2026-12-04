@@ -32,7 +32,11 @@ a library on this computer and one in the cloud. Distribution stays free (no cod
 - On a computer without `HomeApp\config` and `HomeApp\data` a first-start window asks where
   the library lives: local, chosen configuration files, or Supabase settings typed in. Nothing
   is saved until the database and the cover storage answer.
-- The installer and the downloads are not signed; SmartScreen asks once per downloaded file.
+- The installer is signed with a self-signed code signing certificate "Sladamos" (end entity,
+  code signing only, 10 years). Its private key is only in the repository secrets; the public
+  part is in `docs/signing`. Each computer trusts it once (Root and TrustedPublisher), so the
+  administrator prompt names HomeApp and its publisher. Without that, Windows shows an unknown
+  publisher; a paid certificate is not needed for two home computers.
 
 ## Consequences
 
@@ -43,7 +47,10 @@ a library on this computer and one in the cloud. Distribution stays free (no cod
 - No costs.
 
 ### Negative / trade-offs
-- SmartScreen shows "Windows protected your PC" for the unsigned installer.
+- SmartScreen still shows "Windows protected your PC" for an installer downloaded in a browser;
+  updates downloaded by HomeApp do not carry the download mark.
+- Anyone who can read the repository secrets can sign code that the trusting computers accept
+  as "Sladamos"; a leaked key means a new certificate and trusting it again.
 - Installing and every update ask for administrator rights (UAC).
 - The class data archive in the program folder cannot be rewritten by HomeApp; when it does
   not match, HomeApp starts without it (slower, still correct).

@@ -68,6 +68,19 @@ administrator rights), with shortcuts in the Start menu and on the desktop. A ne
 `%LOCALAPPDATA%\HomeApp` stay. Uninstall it from **Settings → Apps**. The installer is not signed,
 so Windows SmartScreen asks once: choose **More info → Run anyway**.
 
+The installer is signed with HomeApp's own certificate (`docs/signing/HomeApp-Sladamos.cer`,
+publisher "Sladamos"). Trust it once on each computer, in PowerShell run as administrator from
+the repository folder, so that Windows asks for permission in a blue window naming HomeApp and
+its publisher instead of a yellow one with a file path:
+
+```powershell
+Import-Certificate -FilePath docs\signing\HomeApp-Sladamos.cer -CertStoreLocation Cert:\LocalMachine\Root
+Import-Certificate -FilePath docs\signing\HomeApp-Sladamos.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher
+```
+
+The certificate signs code only and cannot issue other certificates; its private key lives only
+in the repository secrets `CODE_SIGNING_PFX` and `CODE_SIGNING_PASSWORD`.
+
 On the first start on a computer without HomeApp the hamster asks where the library should
 live: on this computer, or in the cloud by choosing ready configuration files or typing the
 Supabase settings. It checks the database and the cover storage before it saves anything.
