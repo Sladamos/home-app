@@ -6,6 +6,8 @@ import com.sladamos.book.domain.duplication.BookDuplicationService;
 import com.sladamos.book.infrastructure.cover.S3StorageProperties;
 import com.sladamos.book.infrastructure.lookup.LookupProperties;
 import java.time.Clock;
+import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,8 +19,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 public class BookApplicationConfiguration {
 
     @Bean
-    public Clock clock() {
-        return Clock.systemDefaultZone();
+    public Clock clock(@Value("${books.clock.offset}") Duration offset) {
+        Clock systemClock = Clock.systemDefaultZone();
+        return Clock.offset(systemClock, offset);
     }
 
     @Bean

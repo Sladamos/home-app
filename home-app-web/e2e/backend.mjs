@@ -1,0 +1,96 @@
+import { spawn } from 'node:child_process';
+import { join, resolve } from 'node:path';
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+
+const BACKEND_JAR = resolve('../home-app-books/target/home-app-books-1.0-exec.jar');
+const POSTGRES_IMAGE = 'postgres:17-alpine';
+const HEALTH_TRIES = 240;
+const HEALTH_PAUSE_MS = 500;
+
+export function inMemoryDatabase() {
+  return { url: 'jdbc:h2:mem:e2e;MODE=PostgreSQL;DB_CLOSE_DELAY=-1', username: 'sa', password: '' };
+}
+
+export function fileDatabase(folder) {
+  return { url: `jdbc:h2:file:${folder}/library;MODE=PostgreSQL`, username: 'sa', password: '' };
+}
+
+export async function postgresDatabase() {
+  const container = await new PostgreSqlContainer(POSTGRES_IMAGE).start();
+  return {
+    url: `jdbc:postgresql://${container.getHost()}:${container.getPort()}/${container.getDatabase()}`,
+    username: container.getUsername(),
+    password: container.getPassword(),
+    driver: 'org.postgresql.Driver',
+    stop: () => container.stop(),
+  };
+}
+
+export function startBackend({ port, database, dataFolder, clockOffset = '0s', lookupUrl }) {
+  const javaHome = process.env.JAVA_HOME;
+  const java = javaHome ? join(javaHome, 'bin', 'java') : 'java';
+  const backend = spawn(
+    java,
+    [
+      '-jar',
+      BACKEND_JAR,
+      `--server.port=${port}`,
+      `--spring.datasource.url=${database.url}`,
+      `--spring.datasource.username=${database.username}`,
+      `--spring.datasource.password=${database.password}`,
+      ...(database.driver ? [`--spring.datasource.driver-class-name=${database.driver}`] : []),
+      `--books.clock.offset=${clockOffset}`,
+      '--management.endpoints.web.exposure.include=health,shutdown',
+      '--management.endpoint.shutdown.access=unrestricted',
+      '--books.covers.storage=local',
+      `--books.covers.directory=${dataFolder}/covers`,
+      `--books.backup.directory=${dataFolder}/backup`,
+      `--logging.file.name=${dataFolder}/books.log`,
+      ...(lookupUrl ? lookupArguments(lookupUrl) : []),
+    ],
+    { stdio: 'inherit', env: { ...process.env, LOCALAPPDATA: dataFolder } },
+  );
+  const exited = new Promise((done) => backend.on('exit', (code) => done(code ?? 0)));
+  return {
+    exited,
+    ready: () => waitUntilHealthy(port, exited),
+    stop: async () => {
+      const shutdown = await fetch(`http://localhost:${port}/actuator/shutdown`, {
+        method: 'POST',
+      }).catch(() => null);
+      if (!shutdown?.ok) {
+        backend.kill();
+      }
+      await exited;
+    },
+  };
+}
+
+function lookupArguments(lookupUrl) {
+  return [
+    `--books.lookup.national-library-url=${lookupUrl}/bn`,
+    `--books.lookup.library-of-congress-url=${lookupUrl}/loc`,
+    `--books.lookup.e-isbn-url=${lookupUrl}/eisbn`,
+    `--books.lookup.open-library-url=${lookupUrl}/openlibrary`,
+    `--books.lookup.open-library-covers-url=${lookupUrl}/covers`,
+    `--books.lookup.wikidata-url=${lookupUrl}/wikidata`,
+    `--books.lookup.internet-archive-url=${lookupUrl}/ia`,
+    '--books.lookup.gap-between-calls=0s',
+    '--books.lookup.allow-local-links=true',
+  ];
+}
+
+async function waitUntilHealthy(port, exited) {
+  let stopped = false;
+  exited.then(() => (stopped = true));
+  for (let attempt = 0; attempt < HEALTH_TRIES && !stopped; attempt++) {
+    const healthy = await fetch(`http://localhost:${port}/actuator/health`)
+      .then((response) => response.ok)
+      .catch(() => false);
+    if (healthy) {
+      return;
+    }
+    await new Promise((pause) => setTimeout(pause, HEALTH_PAUSE_MS));
+  }
+  throw new Error(`The backend on port ${port} did not become healthy`);
+}
