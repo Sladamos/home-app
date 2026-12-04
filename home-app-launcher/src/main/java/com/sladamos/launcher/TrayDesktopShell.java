@@ -1,5 +1,8 @@
 package com.sladamos.launcher;
 
+import com.sladamos.launcher.update.AppVersion;
+import com.sladamos.launcher.update.UpdateNotice;
+import com.sladamos.launcher.update.Updates;
 import java.awt.AWTException;
 import java.awt.Desktop;
 import java.awt.Image;
@@ -14,6 +17,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.IntStream;
@@ -26,6 +30,7 @@ public class TrayDesktopShell implements DesktopShell {
     private static final Logger log = LoggerFactory.getLogger(TrayDesktopShell.class);
     private static final int SPLASH_STATUS_COUNT = 5;
     private static final String OPEN_GLYPH = "";
+    private static final String UPDATE_GLYPH = "";
     private static final String CLOSE_GLYPH = "";
 
     private static final URI SUPABASE_DASHBOARD = URI.create("https://supabase.com/dashboard/projects");
@@ -33,9 +38,11 @@ public class TrayDesktopShell implements DesktopShell {
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
     private final StartupSplash startupSplash = new StartupSplash();
     private final HomeAppFolder homeAppFolder;
+    private final Updates updates;
 
-    public TrayDesktopShell(HomeAppFolder homeAppFolder) {
+    public TrayDesktopShell(HomeAppFolder homeAppFolder, Updates updates) {
         this.homeAppFolder = homeAppFolder;
+        this.updates = updates;
     }
 
     @Override
@@ -48,6 +55,7 @@ public class TrayDesktopShell implements DesktopShell {
     public void welcome(RunningApplication runningApplication) {
         showTray(runningApplication);
         open(runningApplication.address());
+        updates.offerWhenNewer(runningApplication);
     }
 
     @Override
@@ -122,9 +130,9 @@ public class TrayDesktopShell implements DesktopShell {
 
     private void addTrayIcon(RunningApplication runningApplication) {
         Image hamster = hamsterIcon();
-        TrayMenu trayMenu = trayMenu(hamster, runningApplication);
         TrayIcon trayIcon = new TrayIcon(hamster, texts.getString("tray.tooltip"));
         trayIcon.setImageAutoSize(true);
+        TrayMenu trayMenu = trayMenu(new TrayMenuParts(hamster, trayIcon), runningApplication);
         trayIcon.addMouseListener(new TrayIconClicks(trayMenu, runningApplication));
         try {
             SystemTray.getSystemTray().add(trayIcon);
@@ -139,19 +147,52 @@ public class TrayDesktopShell implements DesktopShell {
                 texts.getString("tray.hint.title"), texts.getString("tray.hint.text"), TrayIcon.MessageType.INFO);
     }
 
-    private TrayMenu trayMenu(Image hamster, RunningApplication runningApplication) {
-        TrayMenuHeader menuHeader =
-                new TrayMenuHeader(hamster, texts.getString("tray.tooltip"), texts.getString("tray.menu.subtitle"));
+    private TrayMenu trayMenu(TrayMenuParts trayMenuParts, RunningApplication runningApplication) {
+        TrayMenuHeader menuHeader = new TrayMenuHeader(
+                trayMenuParts.hamster(), texts.getString("tray.tooltip"), texts.getString("tray.menu.subtitle"));
         TrayMenuItem openItem =
                 new TrayMenuItem(OPEN_GLYPH, texts.getString("tray.open"), () -> open(runningApplication.address()));
         TrayMenuItem closeItem =
                 new TrayMenuItem(CLOSE_GLYPH, texts.getString("tray.close"), runningApplication::close);
-        return new TrayMenu(menuHeader, List.of(openItem, closeItem));
+        if (!updates.available()) {
+            return new TrayMenu(menuHeader, List.of(openItem, closeItem));
+        }
+        UpdateNotice updateNotice = new TrayUpdateNotice(trayMenuParts.trayIcon());
+        TrayMenuItem updateItem = new TrayMenuItem(
+                UPDATE_GLYPH,
+                texts.getString("tray.updates"),
+                () -> updates.checkOnRequest(runningApplication, updateNotice));
+        return new TrayMenu(menuHeader, List.of(openItem, updateItem, closeItem));
     }
 
     private Image hamsterIcon() {
         URL iconLocation = getClass().getResource("/hamster.png");
         return Toolkit.getDefaultToolkit().getImage(iconLocation);
+    }
+
+    private record TrayMenuParts(Image hamster, TrayIcon trayIcon) {}
+
+    private class TrayUpdateNotice implements UpdateNotice {
+
+        private final TrayIcon trayIcon;
+
+        private TrayUpdateNotice(TrayIcon trayIcon) {
+            this.trayIcon = trayIcon;
+        }
+
+        @Override
+        public void upToDate(AppVersion installedVersion) {
+            String text = MessageFormat.format(texts.getString("update.upToDate.text"), installedVersion.text());
+            trayIcon.displayMessage(texts.getString("update.upToDate.title"), text, TrayIcon.MessageType.INFO);
+        }
+
+        @Override
+        public void checkFailed() {
+            trayIcon.displayMessage(
+                    texts.getString("update.checkFailed.title"),
+                    texts.getString("update.checkFailed.text"),
+                    TrayIcon.MessageType.WARNING);
+        }
     }
 
     private class TrayIconClicks implements MouseListener {

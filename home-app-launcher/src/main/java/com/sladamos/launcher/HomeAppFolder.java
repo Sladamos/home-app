@@ -15,4 +15,16 @@ public record HomeAppFolder(Path path) {
     public Path logFolder() {
         return path.resolve("logs");
     }
+
+    public Path configFolder() {
+        return path.resolve("config");
+    }
+
+    public Path dataFolder() {
+        return path.resolve("data");
+    }
+
+    public Path updatesFolder() {
+        return path.resolve("updates");
+    }
 }

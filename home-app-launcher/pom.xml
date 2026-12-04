@@ -23,6 +23,9 @@
 		<desktop.runtime>${project.build.directory}/desktop-runtime</desktop.runtime>
 		<desktop.runtime.modules>java.base,java.compiler,java.datatransfer,java.xml,java.prefs,java.desktop,java.instrument,java.logging,java.management,java.security.sasl,java.naming,java.rmi,java.management.rmi,java.net.http,java.scripting,java.security.jgss,java.smartcardio,java.transaction.xa,java.sql,java.sql.rowset,java.xml.crypto,jdk.accessibility,jdk.charsets,jdk.zipfs,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.crypto.mscapi,jdk.dynalink,jdk.httpserver,jdk.jfr,jdk.jsobject,jdk.localedata,jdk.management,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.random,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom</desktop.runtime.modules>
 		<desktop.training>${project.build.directory}/cds-training</desktop.training>
+		<desktop.installer.skip>true</desktop.installer.skip>
+		<desktop.install.dir>Programs\HomeApp</desktop.install.dir>
+		<desktop.upgrade.uuid>010467ba-2f00-44f6-9980-54cddac8bf7c</desktop.upgrade.uuid>
 	</properties>
 
 	<dependencies>
@@ -40,6 +43,16 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -132,6 +145,9 @@
 										<fileset>
 											<directory>${project.build.directory}/desktop</directory>
 										</fileset>
+										<fileset>
+											<directory>${project.build.directory}/installer</directory>
+										</fileset>
 									</filesets>
 								</configuration>
 							</execution>
@@ -152,6 +168,21 @@
 									<resources>
 										<resource>
 											<directory>${web.directory}/dist/home-app-web/browser</directory>
+										</resource>
+									</resources>
+								</configuration>
+							</execution>
+							<execution>
+								<id>copy-training-config</id>
+								<goals>
+									<goal>copy-resources</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<outputDirectory>${desktop.training}/HomeApp/config</outputDirectory>
+									<resources>
+										<resource>
+											<directory>${project.basedir}/src/main/packaging/training-config</directory>
 										</resource>
 									</resources>
 								</configuration>
@@ -270,6 +301,42 @@
 										<LOCALAPPDATA>${desktop.training}</LOCALAPPDATA>
 										<JAVA_TOOL_OPTIONS>-Dspring.context.exit=onRefresh</JAVA_TOOL_OPTIONS>
 									</environmentVariables>
+								</configuration>
+							</execution>
+							<execution>
+								<id>jpackage-installer</id>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<skip>${desktop.installer.skip}</skip>
+									<executable>${java.home}/bin/jpackage</executable>
+									<arguments>
+										<argument>--type</argument>
+										<argument>msi</argument>
+										<argument>--app-image</argument>
+										<argument>${project.build.directory}/desktop/${desktop.app.name}</argument>
+										<argument>--name</argument>
+										<argument>${desktop.app.name}</argument>
+										<argument>--app-version</argument>
+										<argument>${desktop.app.version}</argument>
+										<argument>--vendor</argument>
+										<argument>Sladamos</argument>
+										<argument>--description</argument>
+										<argument>HomeApp</argument>
+										<argument>--win-per-user-install</argument>
+										<argument>--win-menu</argument>
+										<argument>--win-menu-group</argument>
+										<argument>${desktop.app.name}</argument>
+										<argument>--win-shortcut</argument>
+										<argument>--win-upgrade-uuid</argument>
+										<argument>${desktop.upgrade.uuid}</argument>
+										<argument>--install-dir</argument>
+										<argument>${desktop.install.dir}</argument>
+										<argument>--dest</argument>
+										<argument>${project.build.directory}/installer</argument>
+									</arguments>
 								</configuration>
 							</execution>
 						</executions>

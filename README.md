@@ -54,9 +54,29 @@ To release a new version, open **Actions → Release → Run workflow** on GitHu
 branch `main`, type the version (for example `1.2.0`) and run it. The workflow refuses a
 malformed version, a branch other than `main` and a version that is already released; it
 builds the app on a Windows runner, creates the tag `vX.Y.Z` and attaches
-`HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the merged pull requests.
-Running it with an empty version makes a test build whose zip is kept as a workflow artifact.
+`HomeApp-X.Y.Z.msi` and `HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the
+merged pull requests. Running it with an empty version makes a test build whose files are kept
+as a workflow artifact.
 Pushing a tag `vX.Y.Z` by hand still works the same way.
+
+### Installing and updating
+
+`HomeApp-X.Y.Z.msi` installs HomeApp for the current Windows user only (no administrator
+rights) into `%LOCALAPPDATA%\Programs\HomeApp`, with shortcuts in the Start menu and on the
+desktop. A newer installer replaces the older version; the library, covers and settings in
+`%LOCALAPPDATA%\HomeApp` stay. Uninstall it from **Settings → Apps**. The installer is not signed,
+so Windows SmartScreen asks once: choose **More info → Run anyway**.
+
+On the first start on a computer without HomeApp the hamster asks where the library should
+live: on this computer, or in the cloud by choosing ready configuration files or typing the
+Supabase settings. It checks the database and the cover storage before it saves anything.
+
+An installed HomeApp asks GitHub for the latest release after it starts (nothing about the
+person is sent). When a newer version exists it asks before doing anything; on **Install** it
+downloads the installer, checks its SHA-256 against the one GitHub publishes, closes itself,
+runs the installer and starts the new version. The hamster menu has **Check for updates** too.
+Building the installer locally needs WiX Toolset 3.14 on the `PATH` and
+`-Ddesktop.installer.skip=false`.
 
 ## Configuration
 

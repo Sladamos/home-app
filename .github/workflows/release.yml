@@ -62,9 +62,22 @@ jobs:
           echo "number=$version" >> "$GITHUB_OUTPUT"
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build HomeApp for Windows
+      - name: Install WiX Toolset 3.14 for the installer
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'wix314-binaries.zip'
+          Invoke-WebRequest -Uri 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip' -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') {
+            throw "The WiX download does not match the expected checksum: $hash"
+          }
+          $wix = Join-Path $env:RUNNER_TEMP 'wix'
+          Expand-Archive -Path $zip -DestinationPath $wix
+          Add-Content -Path $env:GITHUB_PATH -Value $wix
+
+      - name: Build HomeApp and its installer for Windows
         shell: bash
-        run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ steps.version.outputs.number }}
+        run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ steps.version.outputs.number }} -Ddesktop.installer.skip=false
 
       - name: Pack HomeApp into a zip
         shell: pwsh
@@ -75,7 +88,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: HomeApp-${{ steps.version.outputs.number }}-windows
-          path: HomeApp-${{ steps.version.outputs.number }}-windows.zip
+          path: |
+            HomeApp-${{ steps.version.outputs.number }}-windows.zip
+            home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
 
       - name: Publish the GitHub release
         if: steps.version.outputs.publish == 'true'
@@ -83,5 +98,7 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.number }}
           target_commitish: ${{ github.sha }}
-          files: HomeApp-${{ steps.version.outputs.number }}-windows.zip
+          files: |
+            HomeApp-${{ steps.version.outputs.number }}-windows.zip
+            home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
           generate_release_notes: true
