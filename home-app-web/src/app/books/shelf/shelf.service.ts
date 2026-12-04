@@ -22,6 +22,7 @@ export class ShelfService {
   private readonly confirmService = inject(ConfirmService);
   private readonly unsavedSeries = signal<string | null>(null);
   private readonly discardedSeries = signal(0);
+  readonly hasUnsavedSeries = computed(() => this.unsavedSeries() !== null);
   private pageRequest: Subscription | null = null;
 
   readonly seriesDiscards = this.discardedSeries.asReadonly();
@@ -64,22 +65,22 @@ export class ShelfService {
     return counts.find((count) => count.shelf === shelf)?.books ?? 0;
   }
 
-  choose(shelf: BookShelf): void {
-    this.afterLeavingSeries(() => {
+  choose(shelf: BookShelf): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
       this.shelf.set(shelf);
       this.reloadBooks();
     });
   }
 
-  changeSearch(search: string): void {
-    this.afterLeavingSeries(() => {
+  changeSearch(search: string): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
       this.search.set(search);
       this.reloadBooks();
     });
   }
 
-  changeSort(sort: BookShelfSort): void {
-    this.afterLeavingSeries(() => {
+  changeSort(sort: BookShelfSort): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
       this.sort.set(sort);
       this.reloadBooks();
     });
@@ -89,15 +90,15 @@ export class ShelfService {
     this.entries.set(books.map((book) => ({ book })));
   }
 
-  changeFilters(change: Partial<BookShelfFilters>): void {
-    this.afterLeavingSeries(() => {
+  changeFilters(change: Partial<BookShelfFilters>): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
       this.filters.update((filters) => ({ ...filters, ...change }));
       this.reloadBooks();
     });
   }
 
-  clearFilters(): void {
-    this.afterLeavingSeries(() => {
+  clearFilters(): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
       this.filters.set(NO_SHELF_FILTERS);
       this.reloadBooks();
     });
@@ -129,12 +130,17 @@ export class ShelfService {
     );
   }
 
-  private afterLeavingSeries(then: () => void): void {
+  private afterLeavingSeries(then: () => void): Promise<boolean> {
     if (this.unsavedSeries() === null) {
       then();
-      return;
+      return Promise.resolve(true);
     }
-    this.leaveSeries().then((left) => left && then());
+    return this.leaveSeries().then((left) => {
+      if (left) {
+        then();
+      }
+      return left;
+    });
   }
 
   private discardSeriesChanges(): void {

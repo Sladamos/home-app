@@ -191,6 +191,16 @@ test.describe('book series', () => {
     await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
     await expect(panel).toBeVisible();
 
+    await page.getByTestId('sort').selectOption('RATING');
+    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
+    await expect(page.getByTestId('sort')).toHaveValue('TITLE');
+
+    await page.getByTestId('search').pressSequentially('x');
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
+    await expect(page.getByTestId('search')).toHaveValue('');
+    await expect(panel.getByTestId('series-name')).toHaveValue(`${name} zmieniona`);
+
     await panel.getByTestId('series-close').click();
     await confirm.getByRole('button', { name: 'Porzuć zmiany' }).click();
     await expect(panel).toBeHidden();
