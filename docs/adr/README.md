@@ -39,3 +39,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0014](0014-acceptance-tests-check-behaviour-not-looks.md) | Acceptance tests check behaviour, not looks | Accepted |
 | [0015](0015-cloud-credentials-outside-the-application.md) | Cloud credentials outside the application | Accepted |
 | [0016](0016-desktop-app-as-one-process-with-tray.md) | Desktop app as one process with a tray icon | Accepted |
+| [0017](0017-installer-into-program-files-and-updates-that-ask.md) | Installer into Program Files and updates that ask first | Accepted |

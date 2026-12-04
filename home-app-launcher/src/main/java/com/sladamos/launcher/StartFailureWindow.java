@@ -5,11 +5,9 @@ import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Insets;
 import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -18,12 +16,12 @@ import javax.swing.SwingConstants;
 public class StartFailureWindow {
 
     private static final String ERROR_GLYPH = "";
-    private static final int TEXT_WIDTH = 320;
     private static final int CORNER = 18;
     private static final float GLYPH_SIZE = 26f;
-    private static final Insets BUTTON_PADDING = new Insets(8, 18, 8, 18);
 
     private final JDialog dialog = new JDialog((Dialog) null, true);
+    private final DesktopButtons desktopButtons = new DesktopButtons();
+    private final HamsterImage hamsterImage = new HamsterImage();
     private FailureAnswer chosenAnswer = FailureAnswer.CLOSE;
 
     public StartFailureWindow(StartFailureView view) {
@@ -35,7 +33,7 @@ public class StartFailureWindow {
         glyph.setBorder(BorderFactory.createEmptyBorder(2, 0, 0, 16));
         JLabel title = label(texts.title(), DesktopPalette.TITLE_FONT);
         title.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
-        JLabel body = label(wrapped(texts.body()), DesktopPalette.BODY_FONT);
+        JLabel body = label(desktopButtons.wrapped(texts.body()), DesktopPalette.BODY_FONT);
         body.setForeground(DesktopPalette.MUTED);
         JPanel message = new JPanel(new BorderLayout());
         message.setOpaque(false);
@@ -46,14 +44,14 @@ public class StartFailureWindow {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         buttons.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
-        HighlightColors quiet = new HighlightColors(DesktopPalette.QUIET_HOVER, DesktopPalette.OUTLINE);
-        HighlightColors accent = new HighlightColors(DesktopPalette.ACCENT, DesktopPalette.ACCENT_HOVER);
-        view.helps().forEach(help -> buttons.add(button(help.label(), quiet, help.onClick())));
+        view.helps()
+                .forEach(
+                        help -> buttons.add(desktopButtons.button(help.label(), DesktopButtons.QUIET, help.onClick())));
         List<AnswerButton> answers = view.answers();
         AnswerButton mainAnswer = answers.getLast();
         answers.forEach(answer -> {
-            HighlightColors colors = answer.equals(mainAnswer) ? accent : quiet;
-            buttons.add(button(answer.label(), colors, () -> choose(answer.answer())));
+            HighlightColors colors = answer.equals(mainAnswer) ? DesktopButtons.ACCENT : DesktopButtons.QUIET;
+            buttons.add(desktopButtons.button(answer.label(), colors, () -> choose(answer.answer())));
         });
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(DesktopPalette.SURFACE);
@@ -63,6 +61,7 @@ public class StartFailureWindow {
         content.add(glyph, BorderLayout.WEST);
         content.add(message, BorderLayout.CENTER);
         content.add(buttons, BorderLayout.SOUTH);
+        dialog.setIconImage(hamsterImage.full());
         dialog.setUndecorated(true);
         dialog.setTitle(texts.title());
         dialog.setContentPane(content);
@@ -83,24 +82,7 @@ public class StartFailureWindow {
         dialog.dispose();
     }
 
-    private JComponent button(String text, HighlightColors colors, Runnable onClick) {
-        HighlightBorder highlightBorder = new HighlightBorder(BUTTON_PADDING, colors);
-        ClickableArea clickableArea = new ClickableArea(highlightBorder, onClick);
-        JPanel button = clickableArea.panel();
-        button.setLayout(new BorderLayout());
-        button.add(label(text, DesktopPalette.ITEM_FONT), BorderLayout.CENTER);
-        return button;
-    }
-
-    private String wrapped(String text) {
-        String lines = text.replace("\n", "<br>");
-        return "<html><div style='width:" + TEXT_WIDTH + "px'>" + lines + "</div></html>";
-    }
-
     private JLabel label(String text, Font font) {
-        JLabel label = new JLabel(text);
-        label.setFont(font);
-        label.setForeground(DesktopPalette.TEXT);
-        return label;
+        return desktopButtons.label(text, font);
     }
 }

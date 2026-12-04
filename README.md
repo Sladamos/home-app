@@ -54,9 +54,44 @@ To release a new version, open **Actions → Release → Run workflow** on GitHu
 branch `main`, type the version (for example `1.2.0`) and run it. The workflow refuses a
 malformed version, a branch other than `main` and a version that is already released; it
 builds the app on a Windows runner, creates the tag `vX.Y.Z` and attaches
-`HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the merged pull requests.
-Running it with an empty version makes a test build whose zip is kept as a workflow artifact.
+`HomeApp-X.Y.Z.msi` and `HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the
+merged pull requests. Running it with an empty version makes a test build `0.0.N` whose files are kept
+as a workflow artifact; with **Publish a test build** ticked it is also published as a
+pre-release from any branch. Installed test builds update to the newest release or pre-release
+with an installer; installed real versions see real releases only.
 Pushing a tag `vX.Y.Z` by hand still works the same way.
+
+### Installing and updating
+
+`HomeApp-X.Y.Z.msi` installs HomeApp into `C:\Program Files\HomeApp` (Windows asks for
+administrator rights), with shortcuts in the Start menu and on the desktop. A newer installer replaces the older version; the library, covers and settings in
+`%LOCALAPPDATA%\HomeApp` stay. Uninstall it from **Settings → Apps**. The installer is not signed,
+so Windows SmartScreen asks once: choose **More info → Run anyway**.
+
+The installer is signed with HomeApp's own certificate (`docs/signing/HomeApp-Sladamos.cer`,
+publisher "Sladamos"). Trust it once on each computer, in PowerShell run as administrator from
+the repository folder, so that Windows asks for permission in a blue window naming HomeApp and
+its publisher instead of a yellow one with a file path:
+
+```powershell
+Import-Certificate -FilePath docs\signing\HomeApp-Sladamos.cer -CertStoreLocation Cert:\LocalMachine\Root
+Import-Certificate -FilePath docs\signing\HomeApp-Sladamos.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher
+```
+
+The certificate signs code only and cannot issue other certificates; its private key lives only
+in the repository secrets `CODE_SIGNING_PFX` and `CODE_SIGNING_PASSWORD`.
+
+On the first start on a computer without HomeApp the hamster asks where the library should
+live: on this computer, or in the cloud by choosing ready configuration files or typing the
+Supabase settings. It checks the database and the cover storage before it saves anything.
+
+An installed HomeApp asks GitHub for the latest release after it starts (nothing about the
+person is sent). When a newer version exists it asks before doing anything; on **Install** it
+downloads the installer, checks its SHA-256 against the one GitHub publishes and that it is signed by the HomeApp
+certificate (an installer signed by anyone else is deleted and not run). On **Install now** it
+lets the installer come to the front, closes itself, runs the installer and starts the new version. The hamster menu has **Check for updates** too.
+Building the installer locally needs WiX Toolset 3.14 on the `PATH` and
+`-Ddesktop.installer.skip=false`.
 
 ## Configuration
 

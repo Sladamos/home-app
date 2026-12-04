@@ -9,6 +9,11 @@ on:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
         required: false
         default: ''
+      test_release:
+        description: 'Publish a test build (empty version) as a pre-release that installed test builds update to'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -16,6 +21,9 @@ permissions:
 jobs:
   desktop:
     runs-on: windows-latest
+    env:
+      CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
+      CODE_SIGNING_THUMBPRINT: DDCD336027AADDD43E96FB88C154B099B268ACDD
 
     steps:
       - name: Checkout repository
@@ -35,7 +43,9 @@ jobs:
         shell: bash
         env:
           REQUESTED_VERSION: ${{ inputs.version }}
+          TEST_RELEASE: ${{ inputs.test_release }}
         run: |
+          echo "prerelease=false" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
             echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -43,7 +53,12 @@ jobs:
           fi
           if [[ -z "$REQUESTED_VERSION" ]]; then
             echo "number=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-            echo "publish=false" >> "$GITHUB_OUTPUT"
+            if [[ "$TEST_RELEASE" == "true" ]]; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+              echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
           version="${REQUESTED_VERSION#v}"
@@ -62,9 +77,46 @@ jobs:
           echo "number=$version" >> "$GITHUB_OUTPUT"
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build HomeApp for Windows
+      - name: Install WiX Toolset 3.14 for the installer
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'wix314-binaries.zip'
+          Invoke-WebRequest -Uri 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip' -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') {
+            throw "The WiX download does not match the expected checksum: $hash"
+          }
+          $wix = Join-Path $env:RUNNER_TEMP 'wix'
+          Expand-Archive -Path $zip -DestinationPath $wix
+          Add-Content -Path $env:GITHUB_PATH -Value $wix
+
+      - name: Build HomeApp and its installer for Windows
         shell: bash
-        run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ steps.version.outputs.number }}
+        run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ steps.version.outputs.number }} -Ddesktop.installer.skip=false
+
+      - name: Sign the installer
+        if: env.CODE_SIGNING_AVAILABLE == 'true'
+        shell: pwsh
+        env:
+          CODE_SIGNING_PFX: ${{ secrets.CODE_SIGNING_PFX }}
+          CODE_SIGNING_PASSWORD: ${{ secrets.CODE_SIGNING_PASSWORD }}
+          INSTALLER: home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'homeapp-signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CODE_SIGNING_PFX))
+          try {
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+              Sort-Object FullName -Descending | Select-Object -First 1
+            & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:CODE_SIGNING_PASSWORD /d HomeApp `
+              /du https://github.com/Sladamos/home-app /tr http://timestamp.digicert.com /td SHA256 $env:INSTALLER
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed with $LASTEXITCODE" }
+          } finally {
+            Remove-Item $pfx -Force
+          }
+          $signer = (Get-AuthenticodeSignature $env:INSTALLER).SignerCertificate
+          if ($null -eq $signer -or $signer.Thumbprint -ne $env:CODE_SIGNING_THUMBPRINT) {
+            throw "The installer is not signed with the HomeApp certificate"
+          }
 
       - name: Pack HomeApp into a zip
         shell: pwsh
@@ -75,7 +127,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: HomeApp-${{ steps.version.outputs.number }}-windows
-          path: HomeApp-${{ steps.version.outputs.number }}-windows.zip
+          path: |
+            HomeApp-${{ steps.version.outputs.number }}-windows.zip
+            home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
 
       - name: Publish the GitHub release
         if: steps.version.outputs.publish == 'true'
@@ -83,5 +137,9 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.number }}
           target_commitish: ${{ github.sha }}
-          files: HomeApp-${{ steps.version.outputs.number }}-windows.zip
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
+          make_latest: ${{ steps.version.outputs.prerelease == 'true' && 'false' || 'true' }}
+          files: |
+            HomeApp-${{ steps.version.outputs.number }}-windows.zip
+            home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
           generate_release_notes: true
