@@ -31,6 +31,9 @@ a library on this computer and one in the cloud. Distribution stays free (no cod
   from GitHub only proves the download is complete: it comes from the same place as the file,
   so a taken-over GitHub account could publish both. An installer signed by anyone else, not
   signed, changed or signed by a certificate the computer does not trust is deleted and not run.
+- After the download HomeApp asks once more (**Install now**). That click puts HomeApp in front,
+  so it may call `AllowSetForegroundWindow` (through JNA) before closing; otherwise Windows keeps
+  the administrator prompt of the installer, started by a hidden script, flashing in the taskbar.
 - The downloaded installer is used only when its SHA-256 equals the `digest` GitHub publishes
   for the asset. A small script waits until HomeApp has closed, runs
   `msiexec /i … /passive /norestart` and starts the installed HomeApp again.

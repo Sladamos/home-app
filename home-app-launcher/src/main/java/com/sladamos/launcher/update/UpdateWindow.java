@@ -84,8 +84,18 @@ public class UpdateWindow {
         }
     }
 
+    public void ready(AppVersion version, Runnable installNow) {
+        body.setText(desktopButtons.wrapped(MessageFormat.format(texts.getString("update.ready"), version.text())));
+        buttons.removeAll();
+        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, dialog::dispose));
+        buttons.add(desktopButtons.button(texts.getString("update.installNow"), DesktopButtons.ACCENT, installNow));
+        showResized();
+    }
+
     public void installing() {
         body.setText(desktopButtons.wrapped(texts.getString("update.installing")));
+        buttons.removeAll();
+        showResized();
     }
 
     public void failed() {

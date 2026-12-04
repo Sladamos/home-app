@@ -88,8 +88,8 @@ Supabase settings. It checks the database and the cover storage before it saves 
 An installed HomeApp asks GitHub for the latest release after it starts (nothing about the
 person is sent). When a newer version exists it asks before doing anything; on **Install** it
 downloads the installer, checks its SHA-256 against the one GitHub publishes and that it is signed by the HomeApp
-certificate (an installer signed by anyone else is deleted and not run), closes itself,
-runs the installer and starts the new version. The hamster menu has **Check for updates** too.
+certificate (an installer signed by anyone else is deleted and not run). On **Install now** it
+lets the installer come to the front, closes itself, runs the installer and starts the new version. The hamster menu has **Check for updates** too.
 Building the installer locally needs WiX Toolset 3.14 on the `PATH` and
 `-Ddesktop.installer.skip=false`.
 

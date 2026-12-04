@@ -16,6 +16,7 @@ public class GitHubUpdates implements Updates {
 
     private final UpdateCheck updateCheck;
     private final UpdateInstallation updateInstallation;
+    private final ForegroundHandover foregroundHandover = new ForegroundHandover();
 
     public GitHubUpdates(UpdateCheck updateCheck, UpdateInstallation updateInstallation) {
         this.updateCheck = updateCheck;
@@ -69,14 +70,30 @@ public class GitHubUpdates implements Updates {
             try {
                 ReleaseInstaller installer = offeredUpdate.release().installer();
                 Path downloaded = updateInstallation.download(installer, new ChangedPercent(windowProgress));
-                SwingUtilities.invokeLater(updateWindow::installing);
-                updateInstallation.startAfterThisProgramEnds(downloaded);
+                DownloadedUpdate downloadedUpdate = new DownloadedUpdate(downloaded, offeredUpdate);
+                AppVersion version = offeredUpdate.release().version();
+                SwingUtilities.invokeLater(
+                        () -> updateWindow.ready(version, () -> installNow(updateWindow, downloadedUpdate)));
+            } catch (UpdateFailedException exception) {
+                log.warn("Could not download the newer HomeApp", exception);
+                SwingUtilities.invokeLater(updateWindow::failed);
+            }
+        });
+    }
+
+    private void installNow(UpdateWindow updateWindow, DownloadedUpdate downloadedUpdate) {
+        updateWindow.installing();
+        foregroundHandover.allowNextProgramToComeToFront();
+        Thread.ofVirtual().name("update-install").start(() -> {
+            try {
+                updateInstallation.startAfterThisProgramEnds(downloadedUpdate.installer());
+                OfferedUpdate offeredUpdate = downloadedUpdate.offeredUpdate();
                 log.info(
                         "Closing HomeApp to install version {}",
                         offeredUpdate.release().version().text());
                 offeredUpdate.runningApplication().close();
             } catch (UpdateFailedException exception) {
-                log.warn("Could not install the newer HomeApp", exception);
+                log.warn("Could not start the installer of the newer HomeApp", exception);
                 SwingUtilities.invokeLater(updateWindow::failed);
             }
         });
@@ -91,6 +108,8 @@ public class GitHubUpdates implements Updates {
     }
 
     private record OfferedUpdate(PublishedRelease release, RunningApplication runningApplication) {}
+
+    private record DownloadedUpdate(Path installer, OfferedUpdate offeredUpdate) {}
 
     private class WindowChoices implements UpdateChoices {
 
