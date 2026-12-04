@@ -23,4 +23,38 @@ public record FoundEdition(
         authors = List.copyOf(authors);
         genres = List.copyOf(genres);
     }
+
+    public FoundEdition retitled(String newTitle) {
+        return new FoundEdition(
+                newTitle,
+                volume,
+                authors,
+                publisher,
+                publicationYear,
+                publicationDate,
+                pageCount,
+                language,
+                binding,
+                series,
+                genres,
+                description,
+                coverLink);
+    }
+
+    public FoundEdition partOf(FoundSeries newSeries, String newTitle) {
+        return new FoundEdition(
+                newTitle,
+                null,
+                authors,
+                publisher,
+                publicationYear,
+                publicationDate,
+                pageCount,
+                language,
+                binding,
+                newSeries,
+                genres,
+                description,
+                coverLink);
+    }
 }

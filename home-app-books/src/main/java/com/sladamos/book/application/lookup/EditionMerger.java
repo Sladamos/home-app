@@ -19,16 +19,20 @@ public class EditionMerger {
     private static final String TAGS = "<[^>]*>";
 
     private final GenreTranslationService genreTranslationService;
+    private final KnownSeriesNames knownSeriesNames;
+    private final SeriesInTitles seriesInTitles = new SeriesInTitles();
 
-    public EditionMerger(GenreTranslationService genreTranslationService) {
+    public EditionMerger(GenreTranslationService genreTranslationService, KnownSeriesNames knownSeriesNames) {
         this.genreTranslationService = genreTranslationService;
+        this.knownSeriesNames = knownSeriesNames;
     }
 
     public EditionProposal merge(List<SourceEdition> found, List<CoverOption> covers) {
-        List<FoundEdition> editions = found.stream()
+        List<FoundEdition> sorted = found.stream()
                 .sorted(Comparator.comparing(SourceEdition::source))
                 .map(SourceEdition::edition)
                 .toList();
+        List<FoundEdition> editions = seriesInTitles.separated(sorted);
         return new EditionProposal(
                 distinctTexts(editions, FoundEdition::title),
                 first(editions, FoundEdition::volume).orElse(null),
@@ -111,7 +115,8 @@ public class EditionMerger {
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElse(null);
-        return new FoundSeries(chosen.name(), part);
+        FoundSeries merged = new FoundSeries(chosen.name(), part);
+        return knownSeriesNames.named(merged);
     }
 
     private String shortened(String description) {
