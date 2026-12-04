@@ -37,7 +37,7 @@ class HomeAppFolderLocatorTest {
 
         assertThat(installedApplication)
                 .isEqualTo(Path.of("C:/Users/reader/AppData/Local", "HomeApp Program", "HomeApp.exe"));
-        assertThat(installedApplication).doesNotStartWith(homeAppFolder.path());
+        assertThat(installedApplication.startsWith(homeAppFolder.path())).isFalse();
     }
 
     @Test
