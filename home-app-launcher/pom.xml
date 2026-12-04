@@ -331,8 +331,6 @@
 										<argument>Sladamos</argument>
 										<argument>--description</argument>
 										<argument>HomeApp</argument>
-										<argument>--icon</argument>
-										<argument>${project.basedir}/src/main/packaging/hamster.ico</argument>
 										<argument>--win-menu</argument>
 										<argument>--win-menu-group</argument>
 										<argument>${desktop.app.name}</argument>

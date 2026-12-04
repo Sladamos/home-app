@@ -2,22 +2,20 @@ package com.sladamos.launcher.setup;
 
 import com.sladamos.launcher.DesktopButtons;
 import com.sladamos.launcher.DesktopPalette;
+import com.sladamos.launcher.HamsterImage;
 import com.sladamos.launcher.HighlightColors;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FileDialog;
-import java.awt.Image;
 import java.awt.Point;
-import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.awt.geom.RoundRectangle2D;
 import java.io.File;
 import java.io.UncheckedIOException;
-import java.net.URL;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -46,6 +44,7 @@ public class SetupWindow {
 
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
     private final DesktopButtons desktopButtons = new DesktopButtons();
+    private final HamsterImage hamsterImage = new HamsterImage();
     private final SetupLook setupLook = new SetupLook();
     private final ChosenConfigReader chosenConfigReader = new ChosenConfigReader();
     private final QuestionWindow questionWindow = new QuestionWindow(texts);
@@ -73,7 +72,7 @@ public class SetupWindow {
         this.filesPage = filesPage();
         this.formPage = formPage();
         cloudForm.onEnter(event -> saveForm());
-        JLabel logo = new JLabel(new ImageIcon(hamster()));
+        JLabel logo = new JLabel(new ImageIcon(hamsterImage.scaledTo(LOGO_SIZE)));
         JLabel name = desktopButtons.label(texts.getString("setup.welcome"), DesktopPalette.ITEM_FONT);
         name.setForeground(DesktopPalette.MUTED);
         name.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
@@ -90,7 +89,7 @@ public class SetupWindow {
         content.add(pageHolder, BorderLayout.CENTER);
         dialog.setUndecorated(true);
         dialog.setTitle(texts.getString("setup.title"));
-        dialog.setIconImage(hamster());
+        dialog.setIconImage(hamsterImage.full());
         dialog.setContentPane(content);
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         dialog.addWindowListener(new CloseAsks());
@@ -291,12 +290,6 @@ public class SetupWindow {
 
     private JComponent button(String textKey, HighlightColors colors, Runnable onClick) {
         return desktopButtons.button(texts.getString(textKey), colors, onClick);
-    }
-
-    private Image hamster() {
-        URL iconLocation = getClass().getResource("/hamster.png");
-        Image image = Toolkit.getDefaultToolkit().getImage(iconLocation);
-        return image.getScaledInstance(LOGO_SIZE, LOGO_SIZE, Image.SCALE_SMOOTH);
     }
 
     private record PendingSave(CloudSettings cloudSettings, JLabel status) {}

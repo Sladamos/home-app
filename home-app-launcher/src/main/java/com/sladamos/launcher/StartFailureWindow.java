@@ -21,6 +21,7 @@ public class StartFailureWindow {
 
     private final JDialog dialog = new JDialog((Dialog) null, true);
     private final DesktopButtons desktopButtons = new DesktopButtons();
+    private final HamsterImage hamsterImage = new HamsterImage();
     private FailureAnswer chosenAnswer = FailureAnswer.CLOSE;
 
     public StartFailureWindow(StartFailureView view) {
@@ -60,6 +61,7 @@ public class StartFailureWindow {
         content.add(glyph, BorderLayout.WEST);
         content.add(message, BorderLayout.CENTER);
         content.add(buttons, BorderLayout.SOUTH);
+        dialog.setIconImage(hamsterImage.full());
         dialog.setUndecorated(true);
         dialog.setTitle(texts.title());
         dialog.setContentPane(content);

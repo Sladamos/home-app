@@ -2,14 +2,12 @@ package com.sladamos.launcher.update;
 
 import com.sladamos.launcher.DesktopButtons;
 import com.sladamos.launcher.DesktopPalette;
+import com.sladamos.launcher.HamsterImage;
 import java.awt.BorderLayout;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.Image;
-import java.awt.Toolkit;
 import java.awt.geom.RoundRectangle2D;
-import java.net.URL;
 import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
@@ -26,6 +24,7 @@ public class UpdateWindow {
 
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
     private final DesktopButtons desktopButtons = new DesktopButtons();
+    private final HamsterImage hamsterImage = new HamsterImage();
     private final JDialog dialog = new JDialog((Dialog) null, false);
     private final JLabel title = desktopButtons.label("", DesktopPalette.TITLE_FONT);
     private final JLabel body = desktopButtons.label("", DesktopPalette.BODY_FONT);
@@ -33,7 +32,7 @@ public class UpdateWindow {
     private int shownPercent = -1;
 
     public UpdateWindow() {
-        JLabel logo = new JLabel(new ImageIcon(hamster()));
+        JLabel logo = new JLabel(new ImageIcon(hamsterImage.scaledTo(LOGO_SIZE)));
         logo.setVerticalAlignment(SwingConstants.TOP);
         logo.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 16));
         title.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
@@ -52,6 +51,7 @@ public class UpdateWindow {
         content.add(logo, BorderLayout.WEST);
         content.add(message, BorderLayout.CENTER);
         content.add(buttons, BorderLayout.SOUTH);
+        dialog.setIconImage(hamsterImage.full());
         dialog.setUndecorated(true);
         dialog.setContentPane(content);
     }
@@ -120,11 +120,5 @@ public class UpdateWindow {
             dialog.setVisible(true);
         }
         dialog.toFront();
-    }
-
-    private Image hamster() {
-        URL iconLocation = getClass().getResource("/hamster.png");
-        Image image = Toolkit.getDefaultToolkit().getImage(iconLocation);
-        return image.getScaledInstance(LOGO_SIZE, LOGO_SIZE, Image.SCALE_SMOOTH);
     }
 }
