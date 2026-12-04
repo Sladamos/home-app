@@ -8,6 +8,9 @@ public record Genre(String value) {
         if (value == null || new GenreKey(value).isEmpty()) {
             throw new InvalidValueException("book.validation.genre");
         }
+        if (value.contains(",")) {
+            throw new InvalidValueException("book.validation.genreComma");
+        }
         value = value.strip();
     }
 

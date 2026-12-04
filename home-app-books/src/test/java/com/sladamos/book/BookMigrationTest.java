@@ -86,11 +86,17 @@ class BookMigrationTest {
                 genreOf("Shelf", "Sci-Fi"),
                 genreOf("Shelf", "Sci Fi"),
                 genreOf("Wished", "Sci-Fi"),
-                genreOf("Reading", "Sci-Fi"));
+                genreOf("Reading", "Sci-Fi"),
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Kryminał, Thriller')",
+                "INSERT INTO genre (id, name) VALUES (RANDOM_UUID(), 'Fantasy, Sci-Fi')",
+                genreOf("Lent", "Kryminał, Thriller"),
+                genreOf("Reading", "Kryminał, Thriller"),
+                genreOf("Wished", "Fantasy, Sci-Fi"));
         flywayUpTo("11").migrate();
         execute(
                 "INSERT INTO series (id, name, name_key) VALUES (RANDOM_UUID(), 'Diuna', 'diuna')",
-                "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE g.name = 'SCIFI'");
+                "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE g.name = 'SCIFI'",
+                "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE g.name = 'Fantasy, Sci-Fi'");
         flywayUpTo("latest").migrate();
     }
 
@@ -145,7 +151,13 @@ class BookMigrationTest {
     void shouldComputeNameKeysOfAuthorsAndGenres() throws SQLException {
         assertThat(query("SELECT name_key FROM author")).containsExactly("j.k. rowling");
         assertThat(query("SELECT name, name_key FROM genre ORDER BY name"))
-                .containsExactly("Młodzieżowa|mlodziezowa", "Sci-Fi|scifi", "Science Fiction|sciencefiction");
+                .containsExactly(
+                        "Fantasy|fantasy",
+                        "Kryminał|kryminal",
+                        "Młodzieżowa|mlodziezowa",
+                        "Sci-Fi|scifi",
+                        "Science Fiction|sciencefiction",
+                        "Thriller|thriller");
     }
 
     @Test
@@ -156,7 +168,27 @@ class BookMigrationTest {
         assertThat(query("SELECT b.title FROM book_genre bg JOIN book b ON b.id = bg.book_id"
                         + " JOIN genre g ON g.id = bg.genre_id WHERE g.name = 'Młodzieżowa' ORDER BY b.title"))
                 .containsExactly("Finished", "Lent");
-        assertThat(query("SELECT g.name FROM series_genre sg JOIN genre g ON g.id = sg.genre_id"))
+        assertThat(query("SELECT g.name FROM series_genre sg JOIN genre g ON g.id = sg.genre_id"
+                        + " WHERE g.name LIKE 'Sci%'"))
                 .containsExactly("Sci-Fi");
+    }
+
+    @Test
+    void shouldSplitGenresWrittenWithACommaIntoSeparateGenres() throws SQLException {
+        assertThat(query("SELECT b.title, g.name FROM book_genre bg JOIN book b ON b.id = bg.book_id"
+                        + " JOIN genre g ON g.id = bg.genre_id WHERE b.title IN ('Lent', 'Reading', 'Wished')"
+                        + " ORDER BY b.title, g.name"))
+                .containsExactly(
+                        "Lent|Kryminał",
+                        "Lent|Młodzieżowa",
+                        "Lent|Thriller",
+                        "Reading|Kryminał",
+                        "Reading|Sci-Fi",
+                        "Reading|Thriller",
+                        "Wished|Fantasy",
+                        "Wished|Sci-Fi");
+        assertThat(query("SELECT g.name FROM series_genre sg JOIN genre g ON g.id = sg.genre_id ORDER BY g.name"))
+                .containsExactly("Fantasy", "Sci-Fi");
+        assertThat(query("SELECT name FROM genre WHERE name LIKE '%,%'")).isEmpty();
     }
 }

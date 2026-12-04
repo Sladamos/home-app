@@ -55,6 +55,13 @@ class GenreTest {
     }
 
     @Test
+    void shouldRejectANameWithACommaThatSeparatesGenres() {
+        assertThatThrownBy(() -> new Genre("Kryminał, Thriller"))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.genreComma");
+    }
+
+    @Test
     void shouldNotEqualOtherTypes() {
         assertThat(new Genre("Science Fiction")).isNotEqualTo("Science Fiction");
     }

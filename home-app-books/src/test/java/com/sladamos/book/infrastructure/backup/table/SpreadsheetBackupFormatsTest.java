@@ -189,6 +189,18 @@ class SpreadsheetBackupFormatsTest {
     }
 
     @Test
+    void shouldReadGenresSeparatedWithCommasAsSeparateGenres() {
+        String text = "Tytuł;Autor;Gatunek\nZbrodnia;Kowalski, Jan;\"Kryminał, Thriller; Baśń\"\n";
+        byte[] file = text.getBytes(StandardCharsets.UTF_8);
+
+        BookSnapshot book = csvFormat.read(file).books().getFirst().book();
+
+        assertThat(book.authors().names()).containsExactly(new AuthorName("Kowalski, Jan"));
+        assertThat(book.details().genres())
+                .containsExactlyInAnyOrder(new Genre("Kryminał"), new Genre("Thriller"), new Genre("Baśń"));
+    }
+
+    @Test
     void shouldRefuseASheetWithoutATitleColumn() {
         byte[] file = "Imię;Nazwisko\nJan;Kowalski\n".getBytes(StandardCharsets.UTF_8);
 

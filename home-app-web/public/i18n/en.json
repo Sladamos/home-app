@@ -699,7 +699,8 @@
       "trashedAt": "Invalid trash date.",
       "volume": "The volume number must be between 1 and the number of volumes (at most 99).",
       "genre": "Enter the genre name.",
-      "genreId": "Invalid genre id."
+      "genreId": "Invalid genre id.",
+      "genreComma": "A genre name cannot contain a comma – commas separate genres."
     },
     "series": {
       "notFound": "There is no such series.",

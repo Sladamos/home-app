@@ -699,7 +699,8 @@
       "trashedAt": "Nieprawidłowa data przeniesienia do kosza.",
       "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99).",
       "genre": "Podaj nazwę gatunku.",
-      "genreId": "Nieprawidłowy identyfikator gatunku."
+      "genreId": "Nieprawidłowy identyfikator gatunku.",
+      "genreComma": "Nazwa gatunku nie może mieć przecinka – przecinek oddziela gatunki."
     },
     "series": {
       "notFound": "Nie ma takiej serii.",
