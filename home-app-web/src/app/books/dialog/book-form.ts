@@ -40,6 +40,7 @@ import {
   splitList,
 } from './book-draft';
 import { GenreField } from '../genres/genre-field';
+import { BookState } from './book-state';
 import { DateField } from './date-field';
 import { CoverPhotoPanel } from '../lookup/cover-photo-panel';
 import { IsbnCandidatesPanel } from '../lookup/isbn-candidates-panel';
@@ -70,6 +71,7 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
   imports: [
     AppIcon,
     BookCover,
+    BookState,
     CoverPhotoPanel,
     DateField,
     GenreField,
