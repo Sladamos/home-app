@@ -4,11 +4,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class InstallerSignature {
 
     private static final String INSTALLER_VARIABLE = "HOMEAPP_INSTALLER";
+    private static final String MODULE_PATH_VARIABLE = "PSModulePath";
     private static final String SIGNATURE_SCRIPT = "$signature = Get-AuthenticodeSignature -LiteralPath $env:"
             + INSTALLER_VARIABLE
             + "; Write-Output $signature.Status.ToString(); Write-Output $signature.SignerCertificate.Thumbprint";
@@ -35,9 +37,9 @@ public class InstallerSignature {
         ProcessBuilder processBuilder = new ProcessBuilder(
                         powerShell.toString(), "-NoProfile", "-NonInteractive", "-Command", SIGNATURE_SCRIPT)
                 .redirectErrorStream(true);
-        processBuilder
-                .environment()
-                .put(INSTALLER_VARIABLE, installer.toAbsolutePath().toString());
+        Map<String, String> environment = processBuilder.environment();
+        environment.keySet().removeIf(variable -> variable.equalsIgnoreCase(MODULE_PATH_VARIABLE));
+        environment.put(INSTALLER_VARIABLE, installer.toAbsolutePath().toString());
         try {
             Process process = processBuilder.start();
             String output = outputOf(process);
