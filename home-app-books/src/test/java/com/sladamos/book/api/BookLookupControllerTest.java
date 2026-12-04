@@ -173,6 +173,14 @@ class BookLookupControllerTest {
     }
 
     @Test
+    void shouldTakeTheVolumeOutOfATitleOpenLibraryWritesWithIt() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9788374802291"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.titles").value(contains("Dziedzictwo")))
+                .andExpect(jsonPath("$.proposal.volume").value(2));
+    }
+
+    @Test
     void shouldFetchAPicturePastedAsALinkAndRefuseOtherAddresses() throws Exception {
         mockMvc.perform(get("/api/books/linked-covers").param("link", STUB.url("elibri") + "/cover.jpg"))
                 .andExpect(status().isOk())
