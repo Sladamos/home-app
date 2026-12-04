@@ -64,6 +64,7 @@ public class GitHubUpdates implements Updates {
     private void install(UpdateWindow updateWindow, OfferedUpdate offeredUpdate) {
         DownloadProgress windowProgress =
                 percent -> SwingUtilities.invokeLater(() -> updateWindow.downloading(percent));
+        updateWindow.downloading(0);
         Thread.ofVirtual().name("update-download").start(() -> {
             try {
                 ReleaseInstaller installer = offeredUpdate.release().installer();
