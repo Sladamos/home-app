@@ -28,7 +28,15 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
     <ng-container *transloco="let t">
       <section class="series-panel" data-testid="series-panel">
         <div class="series-edit">
-          <div class="f">
+          <button
+            type="button"
+            class="btn series-back"
+            data-testid="series-close"
+            (click)="shelfService.changeFilters({ series: null })"
+          >
+            <app-icon name="back" />{{ t('books.series.close') }}
+          </button>
+          <div class="f series-name-field">
             <label for="series-name">{{ t('books.series.name') }}</label>
             <input
               id="series-name"
@@ -38,15 +46,22 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
             />
           </div>
           <app-genre-field
+            class="series-genres-field"
             inputId="series-genres"
             testId="series-genres"
             [label]="t('books.series.mainGenres')"
             [value]="genres()"
             (valueChange)="genres.set($event)"
           />
+        </div>
+        <p class="hint series-genres-hint">{{ t('books.series.genresHint') }}</p>
+        @if (problem(); as error) {
+          <p class="note save-err" role="alert">{{ t(error) }}</p>
+        }
+        <div class="series-panel-actions">
           <button
             type="button"
-            class="btn primary"
+            class="btn primary series-save"
             data-testid="series-save"
             [disabled]="!changed() || saving()"
             (click)="save()"
@@ -55,25 +70,16 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
           </button>
           <button
             type="button"
-            class="btn"
-            data-testid="series-close"
-            (click)="shelfService.changeFilters({ series: null })"
+            class="btn series-step"
+            data-testid="series-add-part"
+            (click)="addPart()"
           >
-            <app-icon name="back" />{{ t('books.series.close') }}
-          </button>
-        </div>
-        <p class="hint">{{ t('books.series.genresHint') }}</p>
-        @if (problem(); as error) {
-          <p class="note save-err" role="alert">{{ t(error) }}</p>
-        }
-        <div class="series-panel-actions">
-          <button type="button" class="btn" data-testid="series-add-part" (click)="addPart()">
             <app-icon name="plus" />{{ t('books.series.nextPart') }}
           </button>
           @if (books().length) {
             <button
               type="button"
-              class="btn"
+              class="btn series-step"
               data-testid="series-walk-start"
               [attr.title]="t('books.walk.startHint')"
               (click)="fillInFromInternet()"
