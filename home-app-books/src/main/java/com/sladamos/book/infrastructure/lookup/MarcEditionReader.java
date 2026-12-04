@@ -31,6 +31,12 @@ public class MarcEditionReader {
 
     private static final String AFTER_SLASH = "\\s*/.*$";
 
+    private static final String QUOTES = "[\"„”“«»]";
+
+    private static final String PUBLISHING_HOUSE_SHORT = "(?iu)\\b(?:wydaw|wydawn|wyd)\\.(?=\\s|$)";
+
+    private static final String PUBLISHING_HOUSE = "Wydawnictwo";
+
     private static final int YEAR_START = 7;
 
     private static final int YEAR_END = 11;
@@ -50,8 +56,14 @@ public class MarcEditionReader {
     private final LanguageCodes languageCodes;
 
     private final VolumeNumbers volumeNumbers;
+    private final SeriesNumbering seriesNumbering;
 
-    public MarcEditionReader(PersonNames personNames, LanguageCodes languageCodes, VolumeNumbers volumeNumbers) {
+    public MarcEditionReader(
+            PersonNames personNames,
+            LanguageCodes languageCodes,
+            VolumeNumbers volumeNumbers,
+            SeriesNumbering seriesNumbering) {
+        this.seriesNumbering = seriesNumbering;
         this.personNames = personNames;
         this.languageCodes = languageCodes;
         this.volumeNumbers = volumeNumbers;
@@ -160,7 +172,7 @@ public class MarcEditionReader {
         return Stream.of("264", "260")
                 .flatMap(tag -> marcRecord.fields(tag).stream())
                 .flatMap(field -> field.first("b").stream())
-                .map(this::cleaned)
+                .map(this::publisherName)
                 .filter(publisher -> !publisher.isEmpty())
                 .findFirst();
     }
@@ -213,7 +225,7 @@ public class MarcEditionReader {
         return marcRecord.field("490").flatMap(field -> field.first("a")
                 .map(name -> cleaned(name.replaceAll(AFTER_SLASH, "")))
                 .filter(name -> !name.isEmpty())
-                .map(name -> new FoundSeries(
+                .map(name -> seriesNumbering.seriesOf(
                         name,
                         field.first("v")
                                 .flatMap(volume -> firstNumber(NUMBER, volume))
@@ -223,6 +235,12 @@ public class MarcEditionReader {
     private Optional<Integer> firstNumber(Pattern pattern, String text) {
         Matcher matcher = pattern.matcher(text);
         return matcher.find() ? Optional.of(Integer.valueOf(matcher.group(1))) : Optional.empty();
+    }
+
+    private String publisherName(String text) {
+        String withoutQuotes = text.replaceAll(QUOTES, "");
+        String expanded = withoutQuotes.replaceAll(PUBLISHING_HOUSE_SHORT, PUBLISHING_HOUSE);
+        return cleaned(expanded);
     }
 
     private String cleaned(String text) {

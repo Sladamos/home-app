@@ -2,6 +2,7 @@ package com.sladamos.book.application.lookup;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.book.domain.series.InMemorySeriesRepository;
 import com.sladamos.book.infrastructure.lookup.FileGenreDictionary;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,8 @@ class EditionMergerTest {
     private final GenreTranslationService genreTranslationService =
             new GenreTranslationService(new FileGenreDictionary());
 
-    private final EditionMerger editionMerger = new EditionMerger(genreTranslationService);
+    private final EditionMerger editionMerger =
+            new EditionMerger(genreTranslationService, new KnownSeriesNames(new InMemorySeriesRepository()));
 
     @Test
     void shouldTranslateGenresSkipFormsAndDropUnknownEnglishSubjects() {

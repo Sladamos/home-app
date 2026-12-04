@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ONIXMessage release="3.0"
+    xsi:schemaLocation="http://ns.editeur.org/onix/3.0/reference https://e-isbn.pl/IsbnWeb/schemas/ONIX_BookProduct_3.0_reference.xsd"
+    xmlns:eisbn="http://e-isbn.pl"
+    xmlns="http://ns.editeur.org/onix/3.0/reference" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <Header>
+        <Sender>
+            <SenderName>Serwis e-ISBN</SenderName>
+            <ContactName>Bożena Wojtas, tel. +48226082410</ContactName>
+            <EmailAddress>bnisbn@bn.org.pl</EmailAddress>
+        </Sender>
+        <MessageNumber>4630</MessageNumber>
+        <SentDateTime>20261204T1414+0000</SentDateTime>
+        <MessageNote>API e-ISBN</MessageNote>
+        <DefaultLanguageOfText>pol</DefaultLanguageOfText>
+    </Header>
+    <Product datestamp="20241006">
+        <RecordReference>pl-eisbn-4432704</RecordReference>
+        <NotificationType>03</NotificationType>
+        <RecordSourceType>01</RecordSourceType>
+        <RecordSourceName>Grupa Wydawnicza FOKSAL spółka z o.o.</RecordSourceName>
+        <ProductIdentifier>
+            <ProductIDType>15</ProductIDType>
+            <IDValue>9788328075191</IDValue>
+        </ProductIdentifier>
+        <DescriptiveDetail>
+            <ProductComposition>00</ProductComposition>
+            <ProductForm>BA</ProductForm>
+            <Measure>
+                <MeasureType>01</MeasureType>
+                <Measurement>202</Measurement>
+                <MeasureUnitCode>mm</MeasureUnitCode>
+            </Measure>
+            <Measure>
+                <MeasureType>02</MeasureType>
+                <Measurement>142</Measurement>
+                <MeasureUnitCode>mm</MeasureUnitCode>
+            </Measure>
+            <TitleDetail>
+                <TitleType>01</TitleType>
+                <TitleElement>
+                    <TitleElementLevel>01</TitleElementLevel>
+                    <TitleText>Malamander. Gargantis. Tom 2</TitleText>
+                </TitleElement>
+            </TitleDetail>
+            <Contributor>
+                <SequenceNumber>1</SequenceNumber>
+                <ContributorRole>A01</ContributorRole>
+                <PersonNameInverted>Thomas Taylor</PersonNameInverted>
+            </Contributor>
+            <EditionType>NED</EditionType>
+            <EditionNumber>1</EditionNumber>
+            <Language>
+                <LanguageRole>01</LanguageRole>
+                <LanguageCode>pol</LanguageCode>
+            </Language>
+        </DescriptiveDetail>
+        <CollateralDetail>
+            <TextContent>
+                <TextType>03</TextType>
+                <ContentAudience>00</ContentAudience>
+                <Text>&lt;p&gt; Druga część pełnej przygód serii o mieszkańcach Widmowego Portu - nadmorskiego miasteczka, w którym ożywają legendarne potwory. Herbie i Violet ponownie łączą siły, aby rozwiązać nadprzyrodzoną tajemnicę. Tym razem dotyczy ona Gargantisa - potężnej istoty, która posiada moc wywoływania zabójczych sztormów. Nad Widmowy Port nadciągają niebezpieczne burze, a rybacy podejrzewają, że ich przyczyny nie są naturalne. Ktoś przebudził pradawnego Gargantisa, który spał w podwodnych jaskiniach pod miasteczkiem. Gargantis wydaje się poszukiwać czegoś, co zostało skradzione z jego morskiego leża. Czy przedmiotem jego zainteresowania może być coś, co znajduje się w biurze rzeczy znalezionych hotelu Grand Nautilus prowadzonym przez Herbiego? Z pomocą Violet Parmy chłopiec podejmie się rozwiązania zagadki, co skradziono Gargantisowi i kto dokonał tego czynu. Nie będzie to jednak łatwe w miasteczku pełnym podejrzanych, ukrywających swoje sekrety mieszkańców...&lt;/p&gt;</Text>
+            </TextContent>
+            <SupportingResource>
+                <ResourceContentType>01</ResourceContentType>
+                <ContentAudience>00</ContentAudience>
+                <ResourceMode>03</ResourceMode>
+                <ResourceVersion>
+                    <ResourceForm>01</ResourceForm>
+                    <ResourceLink>https://www.elibri.com.pl/attachments/0eb8c3e908a33e3e2db5/cover/original.jpg</ResourceLink>
+                </ResourceVersion>
+            </SupportingResource>
+        </CollateralDetail>
+        <PublishingDetail>
+            <Imprint>
+                <ImprintName>Fox Games</ImprintName>
+            </Imprint>
+            <Publisher>
+                <PublishingRole>01</PublishingRole>
+                <PublisherName>Grupa Wydawnicza FOKSAL spółka z o.o.</PublisherName>
+            </Publisher>
+            <CityOfPublication>Warszawa</CityOfPublication>
+            <CountryOfPublication>PL</CountryOfPublication>
+            <PublishingStatus>02</PublishingStatus>
+            <PublishingDate>
+                <PublishingDateRole>01</PublishingDateRole>
+                <Date>20210519</Date>
+            </PublishingDate>
+            <PublishingDate>
+                <PublishingDateRole>09</PublishingDateRole>
+                <Date>20210519</Date>
+            </PublishingDate>
+        </PublishingDetail>
+        <ProductSupply>
+            <SupplyDetail>
+                <Supplier>
+                    <SupplierRole>00</SupplierRole>
+                    <SupplierIdentifier>
+                        <SupplierIDType>23</SupplierIDType>
+                        <IDValue>PL5260152465</IDValue>
+                    </SupplierIdentifier>
+                    <SupplierName>Wilga</SupplierName>
+                </Supplier>
+                <ProductAvailability>40</ProductAvailability>
+                <Price>
+                    <PriceType>02</PriceType>
+                    <PriceAmount>36.99</PriceAmount>
+                    <Tax>
+                        <TaxType>01</TaxType>
+                        <TaxRatePercent>5</TaxRatePercent>
+                    </Tax>
+                    <CurrencyCode>PLN</CurrencyCode>
+                </Price>
+            </SupplyDetail>
+        </ProductSupply>
+    </Product>
+</ONIXMessage>

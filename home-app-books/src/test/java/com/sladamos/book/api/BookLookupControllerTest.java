@@ -5,10 +5,12 @@ import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -178,6 +180,40 @@ class BookLookupControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.proposal.titles").value(contains("Dziedzictwo")))
                 .andExpect(jsonPath("$.proposal.volume").value(2));
+    }
+
+    @Test
+    void shouldReadTheSeriesPartWrittenInWordsAndKeepTheTitleApartFromTheSeries() throws Exception {
+        mockMvc.perform(put("/api/books/series/" + UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Dziedzictwo\",\"mainGenres\":[\"Fantasy\"]}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/books/isbn-lookups/9788374801102"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.titles").value(contains("Brisingr")))
+                .andExpect(jsonPath("$.proposal.series.name").value("Dziedzictwo"))
+                .andExpect(jsonPath("$.proposal.series.part").value(3));
+    }
+
+    @Test
+    void shouldTakeTheSeriesOutOfATitleWhenAnotherSourceKnowsTheTitleAlone() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/9788328075191"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.titles").value(contains("Gargantis")))
+                .andExpect(jsonPath("$.proposal.series.name").value("Malamander"))
+                .andExpect(jsonPath("$.proposal.series.part").value(2))
+                .andExpect(jsonPath("$.proposal.volume").doesNotExist());
+    }
+
+    @Test
+    void shouldWritePublishersWithoutQuotesAndShortcuts() throws Exception {
+        mockMvc.perform(get("/api/books/isbn-lookups/8373895191"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.publishers").value(contains("Zielona Sowa")));
+        mockMvc.perform(get("/api/books/isbn-lookups/8308029779"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposal.publishers").value(contains("Wydawnictwo Literackie")));
     }
 
     @Test

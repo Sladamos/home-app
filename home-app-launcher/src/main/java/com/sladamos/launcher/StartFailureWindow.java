@@ -7,6 +7,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Insets;
 import java.awt.geom.RoundRectangle2D;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -23,8 +24,10 @@ public class StartFailureWindow {
     private static final Insets BUTTON_PADDING = new Insets(8, 18, 8, 18);
 
     private final JDialog dialog = new JDialog((Dialog) null, true);
+    private FailureAnswer chosenAnswer = FailureAnswer.CLOSE;
 
-    public StartFailureWindow(StartFailureTexts texts, Runnable showLogs) {
+    public StartFailureWindow(StartFailureView view) {
+        StartFailureTexts texts = view.texts();
         JLabel glyph = new JLabel(ERROR_GLYPH);
         glyph.setFont(new WindowsGlyphs().font(GLYPH_SIZE));
         glyph.setForeground(DesktopPalette.DANGER);
@@ -37,14 +40,21 @@ public class StartFailureWindow {
         JPanel message = new JPanel(new BorderLayout());
         message.setOpaque(false);
         message.add(title, BorderLayout.NORTH);
-        message.add(body, BorderLayout.CENTER);
+        if (texts.hasBody()) {
+            message.add(body, BorderLayout.CENTER);
+        }
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         buttons.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
         HighlightColors quiet = new HighlightColors(DesktopPalette.QUIET_HOVER, DesktopPalette.OUTLINE);
         HighlightColors accent = new HighlightColors(DesktopPalette.ACCENT, DesktopPalette.ACCENT_HOVER);
-        buttons.add(button(texts.showLogs(), quiet, showLogs));
-        buttons.add(button(texts.close(), accent, dialog::dispose));
+        view.helps().forEach(help -> buttons.add(button(help.label(), quiet, help.onClick())));
+        List<AnswerButton> answers = view.answers();
+        AnswerButton mainAnswer = answers.getLast();
+        answers.forEach(answer -> {
+            HighlightColors colors = answer.equals(mainAnswer) ? accent : quiet;
+            buttons.add(button(answer.label(), colors, () -> choose(answer.answer())));
+        });
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(DesktopPalette.SURFACE);
         content.setBorder(BorderFactory.createCompoundBorder(
@@ -58,13 +68,19 @@ public class StartFailureWindow {
         dialog.setContentPane(content);
     }
 
-    public void showAndWait() {
+    public FailureAnswer showAndWait() {
         dialog.pack();
         Dimension size = dialog.getSize();
         dialog.setShape(new RoundRectangle2D.Float(0, 0, size.width, size.height, CORNER, CORNER));
         dialog.setLocationRelativeTo(null);
         dialog.setAlwaysOnTop(true);
         dialog.setVisible(true);
+        return chosenAnswer;
+    }
+
+    private void choose(FailureAnswer answer) {
+        chosenAnswer = answer;
+        dialog.dispose();
     }
 
     private JComponent button(String text, HighlightColors colors, Runnable onClick) {

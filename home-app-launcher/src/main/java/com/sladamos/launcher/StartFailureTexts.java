@@ -1,3 +1,12 @@
 package com.sladamos.launcher;
 
-public record StartFailureTexts(String title, String body, String showLogs, String close) {}
+public record StartFailureTexts(String title, String body) {
+
+    public StartFailureTexts(String title) {
+        this(title, "");
+    }
+
+    public boolean hasBody() {
+        return !body.isBlank();
+    }
+}
