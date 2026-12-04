@@ -28,6 +28,8 @@ public class TrayDesktopShell implements DesktopShell {
     private static final String OPEN_GLYPH = "";
     private static final String CLOSE_GLYPH = "";
 
+    private static final URI SUPABASE_DASHBOARD = URI.create("https://supabase.com/dashboard/projects");
+
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
     private final StartupSplash startupSplash = new StartupSplash();
     private final HomeAppFolder homeAppFolder;
@@ -63,15 +65,36 @@ public class TrayDesktopShell implements DesktopShell {
     }
 
     @Override
-    public void startFailed() {
+    public FailureAnswer startFailed(StartFailureReason reason) {
         startupSplash.close();
-        StartFailureTexts failureTexts = new StartFailureTexts(
-                texts.getString("start.failed.title"),
-                texts.getString("start.failed.text"),
-                texts.getString("start.failed.logs"),
-                texts.getString("start.failed.close"));
-        StartFailureWindow startFailureWindow = new StartFailureWindow(failureTexts, this::showLogs);
-        startFailureWindow.showAndWait();
+        StartFailureView view =
+                switch (reason) {
+                    case CLOUD_UNREACHABLE -> cloudUnreachableView();
+                    case UNKNOWN -> unknownFailureView();
+                };
+        StartFailureWindow startFailureWindow = new StartFailureWindow(view);
+        return startFailureWindow.showAndWait();
+    }
+
+    private StartFailureView cloudUnreachableView() {
+        StartFailureTexts failureTexts =
+                new StartFailureTexts(texts.getString("start.cloud.title"), texts.getString("start.cloud.text"));
+        List<FailureHelp> helps = List.of(
+                new FailureHelp(texts.getString("start.cloud.dashboard"), () -> open(SUPABASE_DASHBOARD)),
+                new FailureHelp(texts.getString("start.failed.logs"), this::showLogs));
+        List<AnswerButton> answers = List.of(
+                new AnswerButton(FailureAnswer.CLOSE, texts.getString("start.failed.close")),
+                new AnswerButton(FailureAnswer.TRY_AGAIN, texts.getString("start.cloud.tryAgain")));
+        return new StartFailureView(failureTexts, helps, answers);
+    }
+
+    private StartFailureView unknownFailureView() {
+        StartFailureTexts failureTexts =
+                new StartFailureTexts(texts.getString("start.failed.title"), texts.getString("start.failed.text"));
+        List<FailureHelp> helps = List.of(new FailureHelp(texts.getString("start.failed.logs"), this::showLogs));
+        List<AnswerButton> answers =
+                List.of(new AnswerButton(FailureAnswer.CLOSE, texts.getString("start.failed.close")));
+        return new StartFailureView(failureTexts, helps, answers);
     }
 
     private void showLogs() {

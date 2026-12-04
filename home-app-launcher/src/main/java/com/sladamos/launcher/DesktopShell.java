@@ -10,5 +10,5 @@ public interface DesktopShell {
 
     void open(URI address);
 
-    void startFailed();
+    FailureAnswer startFailed(StartFailureReason reason);
 }

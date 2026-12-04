@@ -3,6 +3,7 @@ package com.sladamos.launcher;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.net.ConnectException;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ class DesktopStartTest {
         assertThat(desktopShell.startsShown).isEqualTo(1);
         assertThat(applicationStarter.starts).isEqualTo(1);
         assertThat(desktopShell.welcomed).containsExactly(ADDRESS);
-        assertThat(desktopShell.failuresShown).isZero();
+        assertThat(desktopShell.failures).isEmpty();
         assertThat(registry().runningAddress()).contains(ADDRESS);
     }
 
@@ -76,7 +77,32 @@ class DesktopStartTest {
         ApplicationStarter brokenStarter = new FailingApplicationStarter();
 
         assertThatThrownBy(() -> desktopStart.launch(brokenStarter)).isInstanceOf(IllegalStateException.class);
-        assertThat(desktopShell.failuresShown).isEqualTo(1);
+        assertThat(desktopShell.failures).containsExactly(StartFailureReason.UNKNOWN);
+        assertThat(desktopShell.welcomed).isEmpty();
+    }
+
+    @Test
+    void triesAgainWhenThePersonWokeTheCloudUp() {
+        RecordingDesktopShell desktopShell = new RecordingDesktopShell(FailureAnswer.TRY_AGAIN);
+        SleepingCloudStarter applicationStarter = new SleepingCloudStarter();
+        DesktopStart desktopStart = new DesktopStart(registry(), desktopShell);
+
+        desktopStart.launch(applicationStarter);
+
+        assertThat(applicationStarter.starts).isEqualTo(2);
+        assertThat(desktopShell.failures).containsExactly(StartFailureReason.CLOUD_UNREACHABLE);
+        assertThat(desktopShell.startsShown).isEqualTo(2);
+        assertThat(desktopShell.welcomed).containsExactly(ADDRESS);
+    }
+
+    @Test
+    void givesUpWhenThePersonClosesTheWindowOfASleepingCloud() {
+        RecordingDesktopShell desktopShell = new RecordingDesktopShell(FailureAnswer.CLOSE);
+        SleepingCloudStarter applicationStarter = new SleepingCloudStarter();
+        DesktopStart desktopStart = new DesktopStart(registry(), desktopShell);
+
+        assertThatThrownBy(() -> desktopStart.launch(applicationStarter)).isInstanceOf(IllegalStateException.class);
+        assertThat(applicationStarter.starts).isEqualTo(1);
         assertThat(desktopShell.welcomed).isEmpty();
     }
 
@@ -105,6 +131,21 @@ class DesktopStartTest {
         }
     }
 
+    private static class SleepingCloudStarter implements ApplicationStarter {
+
+        private int starts;
+
+        @Override
+        public RunningApplication start() {
+            starts++;
+            if (starts == 1) {
+                ConnectException refused = new ConnectException("Connection refused");
+                throw new IllegalStateException("Failed to initialize the database", refused);
+            }
+            return new FixedRunningApplication();
+        }
+    }
+
     private static class FixedRunningApplication implements RunningApplication {
 
         @Override
@@ -120,8 +161,17 @@ class DesktopStartTest {
 
         private final List<URI> welcomed = new ArrayList<>();
         private final List<URI> opened = new ArrayList<>();
+        private final List<StartFailureReason> failures = new ArrayList<>();
+        private final FailureAnswer answer;
         private int startsShown;
-        private int failuresShown;
+
+        private RecordingDesktopShell() {
+            this(FailureAnswer.CLOSE);
+        }
+
+        private RecordingDesktopShell(FailureAnswer answer) {
+            this.answer = answer;
+        }
 
         @Override
         public void starting() {
@@ -129,8 +179,9 @@ class DesktopStartTest {
         }
 
         @Override
-        public void startFailed() {
-            failuresShown++;
+        public FailureAnswer startFailed(StartFailureReason reason) {
+            failures.add(reason);
+            return answer;
         }
 
         @Override

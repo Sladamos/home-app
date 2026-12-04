@@ -11,6 +11,7 @@ public class DesktopStart {
 
     private final InstanceRegistry instanceRegistry;
     private final DesktopShell desktopShell;
+    private final StartFailureReasons startFailureReasons = new StartFailureReasons();
 
     public DesktopStart(InstanceRegistry instanceRegistry, DesktopShell desktopShell) {
         this.instanceRegistry = instanceRegistry;
@@ -34,8 +35,14 @@ public class DesktopStart {
         try {
             return applicationStarter.start();
         } catch (RuntimeException exception) {
-            desktopShell.startFailed();
-            throw exception;
+            StartFailureReason reason = startFailureReasons.reasonOf(exception);
+            FailureAnswer answer = desktopShell.startFailed(reason);
+            if (answer != FailureAnswer.TRY_AGAIN) {
+                throw exception;
+            }
+            log.info("Trying to start HomeApp again after: {}", reason);
+            desktopShell.starting();
+            return start(applicationStarter);
         }
     }
 
