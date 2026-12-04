@@ -453,6 +453,7 @@
   @if (choosingPhoto()) {
     <app-cover-photo-panel
       [searchWords]="photoSearchWords()"
+      [isbn]="draft().isbn"
       (picked)="usePhoto($event)"
       (closed)="closePhotoSources()"
     />

@@ -2,7 +2,6 @@ import { A11yModule } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   OnInit,
   computed,
   inject,
@@ -10,9 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { catchError, from, mergeMap, of, switchMap } from 'rxjs';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
 import { BookApiService } from '../data/book-api.service';
@@ -21,7 +18,7 @@ import { BookDraft } from '../dialog/book-draft';
 import { BookGenreService } from '../genres/book-genre.service';
 import { BookSeriesService } from '../series/book-series.service';
 import { CoverPaste } from './cover-paste';
-import { CoverFingerprint, CoverPicture, looksTheSame, pictureOf } from './cover-fingerprint';
+import { CoverTile, IsbnCoverTiles, PASTED_COVER } from './isbn-cover-tiles';
 import {
   GenreChoice,
   LookupRow,
@@ -33,29 +30,11 @@ import {
 
 type LookupState = 'loading' | 'ready' | 'failed';
 
-type CoverState = 'loading' | 'ready' | 'hidden';
-
-interface CoverTile {
-  key: string;
-  otherEdition: boolean;
-  state: CoverState;
-  file: Blob | null;
-  url: string | null;
-}
-
-interface LoadedCover {
-  key: string;
-  file: Blob;
-  picture: CoverPicture | null;
-}
-
-const COVERS_AT_ONCE = 2;
-const PASTED = 'pasted';
-
 @Component({
   selector: 'app-isbn-lookup-panel',
   imports: [A11yModule, AppIcon, CoverPaste, TranslocoDirective],
   templateUrl: './isbn-lookup-panel.html',
+  providers: [IsbnCoverTiles],
   host: { '(click)': 'onScrimClick($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -69,15 +48,13 @@ export class IsbnLookupPanel implements OnInit {
   private readonly bookApiService = inject(BookApiService);
   private readonly bookGenreService = inject(BookGenreService);
   private readonly bookSeriesService = inject(BookSeriesService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly coverFingerprints = new Map<string, CoverFingerprint>();
+  private readonly isbnCoverTiles = inject(IsbnCoverTiles);
 
   protected readonly state = signal<LookupState>('loading');
   protected readonly lookup = signal<BookLookup | null>(null);
   protected readonly rows = signal<LookupRow[]>([]);
   protected readonly genres = signal<GenreChoice[]>([]);
-  protected readonly covers = signal<CoverTile[]>([]);
-  protected readonly chosenCover = signal<string | null>(null);
+  protected readonly chosenCover = this.isbnCoverTiles.chosen;
   protected readonly coverWanted = signal(false);
   protected readonly applying = signal(false);
   protected readonly problem = signal<string | null>(null);
@@ -92,17 +69,11 @@ export class IsbnLookupPanel implements OnInit {
     ];
   });
   protected readonly isbn = computed(() => this.draft().isbn.trim());
-  protected readonly shownCovers = computed(() =>
-    this.covers().filter((cover) => cover.state === 'ready'),
+  protected readonly shownCovers = this.isbnCoverTiles.shown;
+  protected readonly coversLoading = this.isbnCoverTiles.loading;
+  protected readonly coverToApply = computed(() =>
+    this.coverWanted() ? this.isbnCoverTiles.chosenTile() : null,
   );
-  protected readonly coversLoading = computed(() =>
-    this.covers().some((cover) => cover.state === 'loading'),
-  );
-  protected readonly coverToApply = computed(() => {
-    const chosen = this.chosenCover();
-    const tile = this.shownCovers().find((cover) => cover.key === chosen);
-    return this.coverWanted() && tile ? tile : null;
-  });
   protected readonly found = computed(
     () => this.lookup()?.sources?.some((source) => source.status === 'FOUND') ?? false,
   );
@@ -113,12 +84,6 @@ export class IsbnLookupPanel implements OnInit {
   protected readonly count = computed(() =>
     chosenCount({ rows: this.rows(), genres: this.genres() }, this.coverToApply() !== null),
   );
-
-  constructor() {
-    this.destroyRef.onDestroy(() =>
-      this.covers().forEach((cover) => cover.url && URL.revokeObjectURL(cover.url)),
-    );
-  }
 
   ngOnInit(): void {
     this.bookGenreService.load();
@@ -134,78 +99,12 @@ export class IsbnLookupPanel implements OnInit {
     this.lookup.set(lookup);
     this.rows.set(lookupRowsOf(draft, proposal));
     this.genres.set(genreChoicesOf(draft, proposal, this.bookGenreService.genres()));
-    const covers: CoverTile[] = (proposal.covers ?? []).map((cover) => ({
-      key: cover.key ?? '',
-      otherEdition: cover.otherEdition ?? false,
-      state: 'loading',
-      file: null,
-      url: null,
-    }));
-    this.covers.set(covers);
-    this.chosenCover.set(covers[0]?.key ?? null);
+    const covers = proposal.covers ?? [];
     this.coverWanted.set(
       draft.photo.kind === 'none' && covers.some((cover) => !cover.otherEdition),
     );
     this.state.set('ready');
-    this.loadCovers(covers.map((cover) => cover.key));
-  }
-
-  private loadCovers(keys: string[]): void {
-    from(keys)
-      .pipe(
-        mergeMap((key) => this.loadedCover(key), COVERS_AT_ONCE),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((loaded) => this.showCover(loaded));
-  }
-
-  private loadedCover(key: string) {
-    return this.bookApiService.lookupCover(this.isbn(), key).pipe(
-      switchMap(async (file) => ({ key, file, picture: await pictureOf(file) })),
-      catchError(() => of({ key, file: null, picture: null })),
-    );
-  }
-
-  private sameCoverAs(fingerprint: CoverFingerprint | null): CoverTile | undefined {
-    if (!fingerprint) {
-      return undefined;
-    }
-    return this.covers().find((cover) => {
-      const shown = this.coverFingerprints.get(cover.key);
-      return cover.state === 'ready' && shown !== undefined && looksTheSame(shown, fingerprint);
-    });
-  }
-
-  private showCover(loaded: LoadedCover | { key: string; file: null }): void {
-    if (!loaded.file) {
-      this.markCover(loaded.key, 'hidden');
-      return;
-    }
-    const tile = this.covers().find((cover) => cover.key === loaded.key);
-    const fingerprint = loaded.picture?.fingerprint ?? null;
-    if (tile?.otherEdition && loaded.picture?.coverShaped === false) {
-      this.markCover(loaded.key, 'hidden');
-      return;
-    }
-    const same = this.sameCoverAs(fingerprint);
-    if (same && (tile?.otherEdition || !same.otherEdition)) {
-      this.markCover(loaded.key, 'hidden');
-      return;
-    }
-    if (same) {
-      this.markCover(same.key, 'hidden');
-    }
-    if (fingerprint) {
-      this.coverFingerprints.set(loaded.key, fingerprint);
-    }
-    const { key, file } = loaded;
-    const url = URL.createObjectURL(file);
-    this.covers.update((covers) =>
-      covers.map((cover) => (cover.key === key ? { ...cover, state: 'ready', file, url } : cover)),
-    );
-    if (this.chosenCover() === null) {
-      this.chosenCover.set(key);
-    }
+    this.isbnCoverTiles.show(this.isbn(), covers);
   }
 
   protected toggleRow(index: number): void {
@@ -237,26 +136,12 @@ export class IsbnLookupPanel implements OnInit {
   }
 
   protected usePastedPicture(picture: Blob): void {
-    const url = URL.createObjectURL(picture);
-    const pasted: CoverTile = {
-      key: PASTED,
-      otherEdition: false,
-      state: 'ready',
-      file: picture,
-      url,
-    };
-    this.covers.update((covers) => {
-      covers
-        .filter((cover) => cover.key === PASTED && cover.url)
-        .forEach((cover) => URL.revokeObjectURL(cover.url ?? ''));
-      return [pasted, ...covers.filter((cover) => cover.key !== PASTED)];
-    });
-    this.chosenCover.set(PASTED);
+    this.isbnCoverTiles.usePasted(picture);
     this.coverWanted.set(true);
   }
 
   protected isPasted(cover: CoverTile): boolean {
-    return cover.key === PASTED;
+    return cover.key === PASTED_COVER;
   }
 
   protected toggleCover(): void {
@@ -268,13 +153,8 @@ export class IsbnLookupPanel implements OnInit {
     this.coverWanted.set(true);
   }
 
-  protected markCover(key: string, state: CoverState): void {
-    this.covers.update((covers) =>
-      covers.map((cover) => (cover.key === key ? { ...cover, state } : cover)),
-    );
-    if (state === 'hidden' && this.chosenCover() === key) {
-      this.chosenCover.set(this.shownCovers()[0]?.key ?? null);
-    }
+  protected hideCover(key: string): void {
+    this.isbnCoverTiles.hide(key);
   }
 
   protected shownValue(row: LookupRow, value: string): string {
@@ -295,23 +175,19 @@ export class IsbnLookupPanel implements OnInit {
       return;
     }
     const cover = this.coverToApply();
-    if (cover?.file) {
-      this.finish({ kind: 'chosen', file: cover.file, url: URL.createObjectURL(cover.file) });
+    if (!cover) {
+      this.finish(null);
       return;
     }
-    if (cover) {
-      this.applying.set(true);
-      this.problem.set(null);
-      this.bookApiService.lookupCover(this.isbn(), cover.key).subscribe({
-        next: (file) => this.finish({ kind: 'chosen', file, url: URL.createObjectURL(file) }),
-        error: () => {
-          this.applying.set(false);
-          this.problem.set('books.lookup.coverFailed');
-        },
-      });
-      return;
-    }
-    this.finish(null);
+    this.applying.set(true);
+    this.problem.set(null);
+    this.isbnCoverTiles.fileOf(cover).subscribe({
+      next: (file) => this.finish({ kind: 'chosen', file, url: URL.createObjectURL(file) }),
+      error: () => {
+        this.applying.set(false);
+        this.problem.set('books.lookup.coverFailed');
+      },
+    });
   }
 
   private finish(photo: { kind: 'chosen'; file: Blob; url: string } | null): void {

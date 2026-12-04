@@ -196,7 +196,7 @@
                             class="lookup-cover"
                             [src]="url"
                             [attr.alt]="t('books.lookup.coverAlt')"
-                            (error)="markCover(cover.key, 'hidden')"
+                            (error)="hideCover(cover.key)"
                           />
                         }
                       </span>

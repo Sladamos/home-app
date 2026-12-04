@@ -358,7 +358,10 @@
       "volumeHint": "when the book came out in several volumes",
       "photoFromDisk": "Choose from disk",
       "photoTitle": "Cover photo",
-      "photoOr": "or find it on the Internet:"
+      "photoOr": "or find it on the Internet:",
+      "photoByIsbn": "Search covers by ISBN",
+      "photoByIsbnNothing": "No cover found for this ISBN. Choose a photo from disk or paste one below.",
+      "photoByIsbnFailed": "Could not search for covers. Try again."
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
