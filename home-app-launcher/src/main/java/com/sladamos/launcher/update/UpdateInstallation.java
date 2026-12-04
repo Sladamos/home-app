@@ -16,6 +16,10 @@ public class UpdateInstallation {
         return signedInstallerDownload.download(installer, downloadProgress);
     }
 
+    public void removeInstallersUpTo(AppVersion installedVersion) {
+        signedInstallerDownload.removeInstallersUpTo(installedVersion);
+    }
+
     public void startAfterThisProgramEnds(Path installer) {
         installerStart.startAfterThisProgramEnds(installer);
     }

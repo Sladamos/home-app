@@ -76,6 +76,77 @@ class InstallerDownloadTest {
     }
 
     @Test
+    void usesTheInstallerDownloadedEarlierWithoutAskingGitHubAgain() throws Exception {
+        Path downloadedEarlier = Files.write(updatesFolder.resolve("HomeApp-1.4.0.msi"), installerBytes);
+        URI gone = stubServer.answering(INSTALLER, new StubAnswer(404, new byte[0]));
+        ReleaseInstaller installer =
+                new ReleaseInstaller("HomeApp-1.4.0.msi", gone, installerBytes.length, sha256Of(installerBytes));
+
+        Path saved = installerDownload().download(installer, percents::add);
+
+        assertThat(saved).isEqualTo(downloadedEarlier);
+        assertThat(percents).containsExactly(100);
+    }
+
+    @Test
+    void downloadsAgainWhenTheEarlierInstallerIsNotThePublishedOne() throws Exception {
+        Files.writeString(updatesFolder.resolve("HomeApp-1.4.0.msi"), "broken earlier download");
+        URI download = stubServer.answering(INSTALLER, new StubAnswer(200, installerBytes));
+        ReleaseInstaller installer =
+                new ReleaseInstaller("HomeApp-1.4.0.msi", download, installerBytes.length, sha256Of(installerBytes));
+
+        Path saved = installerDownload().download(installer, percents::add);
+
+        assertThat(Files.readAllBytes(saved)).isEqualTo(installerBytes);
+    }
+
+    @Test
+    void stopsAndLeavesNothingWhenTheDownloadIsCancelled() throws Exception {
+        URI download = stubServer.answering(INSTALLER, new StubAnswer(200, installerBytes));
+        ReleaseInstaller installer =
+                new ReleaseInstaller("HomeApp-1.4.0.msi", download, installerBytes.length, sha256Of(installerBytes));
+        CancellableProgress cancellableProgress = new CancellableProgress(percents::add);
+        cancellableProgress.cancel();
+
+        assertThatThrownBy(() -> installerDownload().download(installer, cancellableProgress))
+                .isInstanceOf(DownloadCancelledException.class);
+        assertThat(percents).isEmpty();
+        try (var leftovers = Files.list(updatesFolder)) {
+            assertThat(leftovers).isEmpty();
+        }
+    }
+
+    @Test
+    void removesTheInstallersOfTheInstalledAndOlderVersionsAndUnfinishedDownloads() throws IOException {
+        for (String name : List.of(
+                "HomeApp-0.0.13.msi",
+                "HomeApp-0.0.14.msi",
+                "HomeApp-0.0.15.msi",
+                "HomeApp-0.0.16.msi.part",
+                "install-update.cmd",
+                "notes.txt")) {
+            Files.writeString(updatesFolder.resolve(name), name);
+        }
+
+        installerDownload().removeInstallersUpTo(new AppVersion(0, 0, 14));
+
+        try (var left = Files.list(updatesFolder)) {
+            assertThat(left.map(file -> file.getFileName().toString()))
+                    .containsExactlyInAnyOrder("HomeApp-0.0.15.msi", "install-update.cmd", "notes.txt");
+        }
+    }
+
+    @Test
+    void removesNothingWhenNoUpdateWasEverDownloaded() {
+        InstallerDownload installerDownload =
+                new InstallerDownload(HttpClient.newHttpClient(), updatesFolder.resolve("updates"));
+
+        installerDownload.removeInstallersUpTo(new AppVersion(1, 4, 0));
+
+        assertThat(updatesFolder.resolve("updates")).doesNotExist();
+    }
+
+    @Test
     void tellsWhenTheInstallerIsGone() throws NoSuchAlgorithmException {
         URI download = stubServer
                 .answering("/elsewhere", new StubAnswer(200, new byte[0]))

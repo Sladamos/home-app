@@ -32,6 +32,8 @@ public class GitHubUpdates implements Updates {
     public void offerWhenNewer(RunningApplication runningApplication) {
         Thread.ofVirtual().name("update-check").start(() -> {
             try {
+                AppVersion installedVersion = updateCheck.installedVersion();
+                updateInstallation.removeInstallersUpTo(installedVersion);
                 Optional<PublishedRelease> newerRelease = updateCheck.newerRelease();
                 newerRelease.ifPresent(release -> SwingUtilities.invokeLater(() -> offer(release, runningApplication)));
             } catch (UpdateFailedException exception) {
@@ -65,15 +67,21 @@ public class GitHubUpdates implements Updates {
     private void install(UpdateWindow updateWindow, OfferedUpdate offeredUpdate) {
         DownloadProgress windowProgress =
                 percent -> SwingUtilities.invokeLater(() -> updateWindow.downloading(percent));
-        updateWindow.downloading(0);
+        CancellableProgress cancellableProgress = new CancellableProgress(new ChangedPercent(windowProgress));
+        updateWindow.startDownload(cancellableProgress::cancel);
         Thread.ofVirtual().name("update-download").start(() -> {
             try {
                 ReleaseInstaller installer = offeredUpdate.release().installer();
-                Path downloaded = updateInstallation.download(installer, new ChangedPercent(windowProgress));
+                Path downloaded = updateInstallation.download(installer, cancellableProgress);
+                if (cancellableProgress.cancelled()) {
+                    return;
+                }
                 DownloadedUpdate downloadedUpdate = new DownloadedUpdate(downloaded, offeredUpdate);
                 AppVersion version = offeredUpdate.release().version();
                 SwingUtilities.invokeLater(
                         () -> updateWindow.ready(version, () -> installNow(updateWindow, downloadedUpdate)));
+            } catch (DownloadCancelledException exception) {
+                log.info("The update download was cancelled: {}", exception.getMessage());
             } catch (UpdateFailedException exception) {
                 log.warn("Could not download the newer HomeApp", exception);
                 SwingUtilities.invokeLater(updateWindow::failed);

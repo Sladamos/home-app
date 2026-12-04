@@ -71,17 +71,23 @@ public class UpdateWindow {
         showResized();
     }
 
+    public void startDownload(Runnable cancel) {
+        shownPercent = 0;
+        body.setText(desktopButtons.wrapped(MessageFormat.format(texts.getString("update.downloading"), 0)));
+        buttons.removeAll();
+        buttons.add(desktopButtons.button(texts.getString("update.cancel"), DesktopButtons.QUIET, () -> {
+            cancel.run();
+            dialog.dispose();
+        }));
+        showResized();
+    }
+
     public void downloading(int percent) {
         if (percent == shownPercent) {
             return;
         }
-        boolean firstProgress = shownPercent < 0;
         shownPercent = percent;
         body.setText(desktopButtons.wrapped(MessageFormat.format(texts.getString("update.downloading"), percent)));
-        if (firstProgress) {
-            buttons.removeAll();
-            showResized();
-        }
     }
 
     public void ready(AppVersion version, Runnable installNow) {

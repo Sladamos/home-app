@@ -12,6 +12,13 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class InstallerDownload {
 
@@ -21,8 +28,12 @@ public class InstallerDownload {
     private static final int OK = 200;
     private static final int ALL = 100;
 
+    private static final Logger log = LoggerFactory.getLogger(InstallerDownload.class);
+    private static final Pattern INSTALLER_NAME = Pattern.compile("^HomeApp-(.+)\\.msi$");
+
     private final HttpClient httpClient;
     private final Path updatesFolder;
+    private final AppVersionReader appVersionReader = new AppVersionReader();
 
     public InstallerDownload(HttpClient httpClient, Path updatesFolder) {
         this.httpClient = httpClient;
@@ -33,19 +44,90 @@ public class InstallerDownload {
         Path target = updatesFolder.resolve(installer.name());
         Path partial = updatesFolder.resolve(installer.name() + PARTIAL);
         try {
-            Files.createDirectories(updatesFolder);
-            InputStream body = bodyOf(installer);
-            InstallerTransfer transfer = new InstallerTransfer(body, installer, partial);
-            String sha256 = saved(transfer, downloadProgress);
-            if (!sha256.equalsIgnoreCase(installer.sha256())) {
-                Files.deleteIfExists(partial);
-                throw new UpdateFailedException("The downloaded " + installer.name() + " is not the published one");
+            if (isAlreadyDownloaded(installer, target)) {
+                downloadProgress.downloaded(ALL);
+                return target;
             }
+            Files.createDirectories(updatesFolder);
+            savePublished(installer, partial, downloadProgress);
             Files.move(partial, target, StandardCopyOption.REPLACE_EXISTING);
             return target;
         } catch (IOException exception) {
+            deletePartial(partial);
             throw new UpdateFailedException("Could not download " + installer.download(), exception);
+        } catch (RuntimeException exception) {
+            deletePartial(partial);
+            throw exception;
         }
+    }
+
+    public void removeInstallersUpTo(AppVersion installedVersion) {
+        if (!Files.isDirectory(updatesFolder)) {
+            return;
+        }
+        try (Stream<Path> files = Files.list(updatesFolder)) {
+            List<Path> oldInstallers =
+                    files.filter(file -> isOldInstaller(file, installedVersion)).toList();
+            for (Path oldInstaller : oldInstallers) {
+                Files.deleteIfExists(oldInstaller);
+            }
+        } catch (IOException exception) {
+            log.warn("Could not remove the old installers from {}", updatesFolder, exception);
+        }
+    }
+
+    private boolean isOldInstaller(Path file, AppVersion installedVersion) {
+        String name = file.getFileName().toString();
+        if (name.endsWith(PARTIAL)) {
+            return true;
+        }
+        Matcher installerName = INSTALLER_NAME.matcher(name);
+        if (!installerName.matches()) {
+            return false;
+        }
+        Optional<AppVersion> installerVersion = appVersionReader.read(installerName.group(1));
+        return installerVersion
+                .filter(version -> !version.isNewerThan(installedVersion))
+                .isPresent();
+    }
+
+    private boolean isAlreadyDownloaded(ReleaseInstaller installer, Path target) throws IOException {
+        if (!Files.isRegularFile(target)) {
+            return false;
+        }
+        String sha256 = sha256Of(target);
+        return sha256.equalsIgnoreCase(installer.sha256());
+    }
+
+    private void savePublished(ReleaseInstaller installer, Path partial, DownloadProgress downloadProgress)
+            throws IOException {
+        InputStream body = bodyOf(installer);
+        InstallerTransfer transfer = new InstallerTransfer(body, installer, partial);
+        String sha256 = saved(transfer, downloadProgress);
+        if (!sha256.equalsIgnoreCase(installer.sha256())) {
+            throw new UpdateFailedException("The downloaded " + installer.name() + " is not the published one");
+        }
+    }
+
+    private void deletePartial(Path partial) {
+        try {
+            Files.deleteIfExists(partial);
+        } catch (IOException exception) {
+            log.warn("Could not delete the unfinished download {}", partial, exception);
+        }
+    }
+
+    private String sha256Of(Path file) throws IOException {
+        MessageDigest digest = sha256();
+        byte[] buffer = new byte[BUFFER_SIZE];
+        try (InputStream input = Files.newInputStream(file)) {
+            int read = input.read(buffer);
+            while (read >= 0) {
+                digest.update(buffer, 0, read);
+                read = input.read(buffer);
+            }
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     private InputStream bodyOf(ReleaseInstaller installer) throws IOException {

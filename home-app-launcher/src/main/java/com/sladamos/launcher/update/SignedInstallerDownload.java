@@ -25,6 +25,10 @@ public class SignedInstallerDownload {
         }
     }
 
+    public void removeInstallersUpTo(AppVersion installedVersion) {
+        installerDownload.removeInstallersUpTo(installedVersion);
+    }
+
     private void deleteRejected(Path downloaded) {
         try {
             Files.deleteIfExists(downloaded);
