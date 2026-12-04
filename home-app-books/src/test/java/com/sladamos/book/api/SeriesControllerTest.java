@@ -96,7 +96,9 @@ class SeriesControllerTest {
                 .andExpect(jsonPath("$.entries[?(@.series.id == '" + series + "')].series.firstBooks[0].title")
                         .value("Sezon burz"));
         mockMvc.perform(get("/api/books?size=100&search=Krew"))
-                .andExpect(jsonPath("$.entries[0].book.title").value("Krew elfów"));
+                .andExpect(jsonPath("$.entries.length()").value(1))
+                .andExpect(jsonPath("$.entries[0].series.id").value(series.toString()))
+                .andExpect(jsonPath("$.entries[0].series.books").value(3));
     }
 
     @Test

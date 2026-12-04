@@ -56,6 +56,11 @@ export class ShelfService {
     return !!(color || binding || language || series);
   });
   readonly allBooks = computed(() => this.countOf('ALL'));
+  readonly inSeries = computed(() => this.filters().series !== null);
+  readonly booksToCount = computed(() => {
+    const series = this.bookSeriesService.byId(this.filters().series);
+    return series ? series.books : this.allBooks();
+  });
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
   readonly currentlyReading = computed(() => this.overview()?.currentlyReading ?? []);
   readonly booksWithoutIsbn = computed(() => this.overview()?.booksWithoutIsbn ?? []);
@@ -92,7 +97,7 @@ export class ShelfService {
 
   changeFilters(change: Partial<BookShelfFilters>): Promise<boolean> {
     return this.afterLeavingSeries(() => {
-      this.filters.update((filters) => ({ ...filters, ...change }));
+      this.filters.update((filters) => this.filtersAfter(filters, change));
       this.reloadBooks();
     });
   }
@@ -128,6 +133,17 @@ export class ShelfService {
         onCancel: () => resolve(false),
       }),
     );
+  }
+
+  private filtersAfter(
+    filters: BookShelfFilters,
+    change: Partial<BookShelfFilters>,
+  ): BookShelfFilters {
+    if (!change.series) {
+      return { ...filters, ...change };
+    }
+    this.search.set('');
+    return { ...NO_SHELF_FILTERS, series: change.series };
   }
 
   private afterLeavingSeries(then: () => void): Promise<boolean> {

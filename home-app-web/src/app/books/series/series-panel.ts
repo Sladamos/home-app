@@ -89,8 +89,10 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
               <app-icon name="search" />{{ t('books.walk.start') }}
             </button>
           }
-          @if (parts().length > 1) {
-            <p class="hint series-order-hint">{{ t('books.series.dragHint') }}</p>
+          @if (parts().length > 1 || (!canReorder() && (series()?.books ?? 0) > 1)) {
+            <p class="hint series-order-hint" data-testid="series-order-hint">
+              {{ t(canReorder() ? 'books.series.dragHint' : 'books.series.dragHintSearching') }}
+            </p>
           }
         </div>
       </section>
@@ -107,7 +109,7 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
             class="drag-cover"
             tabindex="-1"
             data-testid="series-book"
-            [attr.draggable]="partOf(book) >= 0"
+            [attr.draggable]="canReorder() && partOf(book) >= 0"
             [class.dragging]="dragged() === partOf(book)"
             [class.drop-here]="isDropTarget(partOf(book))"
             (dragstart)="startDrag(partOf(book), $event)"
@@ -146,6 +148,7 @@ export class SeriesPanel {
     Array.from({ length: this.bookSeriesService.byId(this.seriesId())?.books ?? 0 }),
   );
   protected readonly series = computed(() => this.bookSeriesService.byId(this.seriesId()));
+  protected readonly canReorder = computed(() => !this.shelfService.search());
   private readonly savedSeries = computed(() => ({
     series: this.series(),
     discards: this.shelfService.seriesDiscards(),
@@ -287,6 +290,9 @@ export class SeriesPanel {
   }
 
   private move(from: number, to: number): void {
+    if (!this.canReorder()) {
+      return;
+    }
     const newOrder = movedPart(this.parts(), from, to);
     this.shelfService.showInOrder(reorderedBooks(this.books(), newOrder));
     this.orderChanged.set(true);

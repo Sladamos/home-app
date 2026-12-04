@@ -266,7 +266,7 @@ class BookShelfServiceTest {
     }
 
     @Test
-    void shouldStackBooksOfOneSeriesIntoOneEntryUnlessSearchingOrShowingTheSeries() {
+    void shouldStackBooksOfOneSeriesIntoOneEntryUnlessShowingTheSeries() {
         UUID witcher = UUID.randomUUID();
         BookSummary sword = book(
                         "Miecz przeznaczenia", "Andrzej Sapkowski", CopyStatus.ON_SHELF, ReadingStatus.FINISHED)
@@ -282,15 +282,22 @@ class BookShelfServiceTest {
                 .build();
         BookSummary alone = book("Diuna", "Frank Herbert", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
                 .inSeries(UUID.randomUUID(), SeriesSlot.PART, 1, null)
+                .named("Kroniki Diuny")
                 .build();
         BookShelfService stackingService =
                 new BookShelfService(new ShelfBookQueries(List.of(sword, zemsta, lastWish, alone, blood), List.of()));
         BookShelfFilter all = new BookShelfFilter(BookShelf.ALL);
-        BookShelfFilter searched = new BookShelfFilter(BookShelf.ALL, "e", null, null, null, null);
+        BookShelfFilter byBook = new BookShelfFilter(BookShelf.ALL, "krew", null, null, null, null);
+        BookShelfFilter bySeriesName = new BookShelfFilter(BookShelf.ALL, "wiedź", null, null, null, null);
+        BookShelfFilter inSeries = new BookShelfFilter(BookShelf.ALL, "krew", null, null, null, new SeriesId(witcher));
 
         BookShelfPage byTitle = stackingService.page(new BookShelfPageQuery(all, BookShelfSort.TITLE, 0, 12));
         BookShelfPage byRating = stackingService.page(new BookShelfPageQuery(all, BookShelfSort.RATING, 0, 2));
-        BookShelfPage found = stackingService.page(new BookShelfPageQuery(searched, BookShelfSort.TITLE, 0, 12));
+        BookShelfPage foundByBook = stackingService.page(new BookShelfPageQuery(byBook, BookShelfSort.TITLE, 0, 12));
+        BookShelfPage foundBySeriesName =
+                stackingService.page(new BookShelfPageQuery(bySeriesName, BookShelfSort.TITLE, 0, 12));
+        BookShelfPage foundInSeries =
+                stackingService.page(new BookShelfPageQuery(inSeries, BookShelfSort.TITLE, 0, 12));
 
         assertThat(titlesOf(byTitle)).containsExactly("Diuna", "Wiedźmin", "Zemsta");
         assertThat(byTitle.totalBooks()).isEqualTo(5);
@@ -301,9 +308,10 @@ class BookShelfServiceTest {
         assertThat(stack.firstBooks()).containsExactly(lastWish, sword, blood);
         assertThat(titlesOf(byRating)).containsExactly("Wiedźmin", "Zemsta");
         assertThat(byRating.totalPages()).isEqualTo(2);
-        assertThat(titlesOf(found))
-                .contains("Miecz przeznaczenia", "Krew elfów")
-                .doesNotContain("Wiedźmin");
+        assertThat(titlesOf(foundByBook)).containsExactly("Wiedźmin");
+        assertThat(foundByBook.totalBooks()).isEqualTo(3);
+        assertThat(titlesOf(foundBySeriesName)).containsExactly("Wiedźmin");
+        assertThat(titlesOf(foundInSeries)).containsExactly("Krew elfów");
     }
 
     @Test
@@ -366,6 +374,11 @@ class BookShelfServiceTest {
         private SummaryBuilder inSeries(UUID seriesId, SeriesSlot slot, Integer part, Integer volume) {
             this.volume = volume;
             this.series = new SeriesPlacementView(seriesId, "Wiedźmin", slot, part);
+            return this;
+        }
+
+        private SummaryBuilder named(String seriesName) {
+            this.series = new SeriesPlacementView(series.id(), seriesName, series.slot(), series.part());
             return this;
         }
 

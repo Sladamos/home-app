@@ -501,6 +501,7 @@
       "volumeShort": "vol. {{number}}/{{count}}",
       "stack": "Series · {{finished}} of {{books}} read",
       "dragHint": "Drag the covers to change the order of the parts.",
+      "dragHintSearching": "Clear the search to change the order of the parts.",
       "discard": {
         "text": "Changes to the series “{{title}}” are not saved. If you leave now, they will be lost.",
         "back": "Back to the series"

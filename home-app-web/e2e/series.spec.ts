@@ -31,6 +31,7 @@ test.describe('book series', () => {
     await expect(next).toBeHidden();
 
     await library.search(second);
+    await library.showFound(second);
     await expect(library.card(second).getByTestId('card-series')).toHaveText(`${series}, cz. 2`);
   });
 
@@ -191,10 +192,6 @@ test.describe('book series', () => {
     await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
     await expect(panel).toBeVisible();
 
-    await page.getByTestId('sort').selectOption('RATING');
-    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
-    await expect(page.getByTestId('sort')).toHaveValue('TITLE');
-
     await page.getByTestId('search').pressSequentially('x');
     await expect(confirm).toBeVisible();
     await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
@@ -207,5 +204,40 @@ test.describe('book series', () => {
     await page.getByTestId('filter-series').selectOption({ value: seriesId });
     await expect(panel.getByTestId('series-name')).toHaveValue(name);
     await expect(panel.getByTestId('series-save')).toBeDisabled();
+  });
+
+  test('finds a whole series by one of its books and searches inside it', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('Warcraft');
+    const sylvanas = uniqueTitle('Sylwana');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    await seedBook(request, { title: sylvanas, series: { id: seriesId, slot: 'PART', part: 2 } });
+    await seedBook(request, {
+      title: uniqueTitle('Wojna starożytnych'),
+      series: { id: seriesId, slot: 'PART', part: 1 },
+    });
+    await library.open();
+
+    await library.search(sylvanas);
+    const stack = page.getByTestId('series-stack');
+    await expect(stack).toHaveCount(1);
+    await expect(stack).toContainText(name);
+    await expect(stack.getByTestId('series-stack-count')).toContainText('2');
+
+    await stack.click();
+    const panel = page.getByTestId('series-panel');
+    await expect(panel).toBeVisible();
+    await expect(page.getByTestId('search')).toHaveValue('');
+    await expect(page.getByTestId('count')).toContainText('2 z 2');
+    await expect(page.getByTestId('sort')).toBeDisabled();
+    await expect(page.getByTestId('filter-color')).toBeDisabled();
+
+    await library.search(sylvanas);
+    await expect(page.getByTestId('series-book')).toHaveCount(1);
+    await expect(page.getByTestId('count')).toContainText('1 z 2');
+    await expect(panel.getByTestId('series-order-hint')).toContainText('Wyczyść wyszukiwanie');
   });
 });

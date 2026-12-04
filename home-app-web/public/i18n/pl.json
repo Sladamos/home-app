@@ -501,6 +501,7 @@
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
       "dragHint": "Kolejność części zmienisz, przeciągając okładki.",
+      "dragHintSearching": "Wyczyść wyszukiwanie, żeby zmienić kolejność części.",
       "discard": {
         "text": "W serii „{{title}}” nie zapisano zmian. Jeśli teraz wyjdziesz, przepadną.",
         "back": "Wróć do serii"

@@ -85,10 +85,20 @@ export class LibraryPage {
 
   async openBook(title: string): Promise<Locator> {
     await this.search(title);
+    await this.showFound(title);
     await this.card(title).click();
     const dialog = this.page.getByTestId('book-dialog');
     await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
     return dialog;
+  }
+
+  async showFound(title: string): Promise<void> {
+    const seriesStack = this.page.getByTestId('series-stack');
+    await expect(this.card(title).or(seriesStack).first()).toBeVisible();
+    if (await seriesStack.isVisible()) {
+      await seriesStack.click();
+      await expect(this.card(title)).toBeVisible();
+    }
   }
 
   confirm(): Locator {
