@@ -16,8 +16,9 @@ a library on this computer and one in the cloud. Distribution stays free (no cod
 - The release builds `HomeApp-X.Y.Z.msi` with `jpackage --type msi` (WiX Toolset 3.14,
   downloaded on the runner and checked against its SHA-256) next to the zip.
 - The installer is per-user (`--win-per-user-install`, no administrator rights), installs into
-  `%LOCALAPPDATA%\Programs\HomeApp` (never into `%LOCALAPPDATA%\HomeApp`, which holds the
-  library), has no folder choice and keeps one upgrade code, so a newer MSI replaces the older
+  `%LOCALAPPDATA%\HomeApp Program` (never into `%LOCALAPPDATA%\HomeApp`, which holds the
+  library; a nested folder such as `Programs\HomeApp` fails the WiX check ICE64 for per-user
+  installs), has no folder choice and keeps one upgrade code, so a newer MSI replaces the older
   version while the data stays.
 - An installed HomeApp (the launcher knows its version from `jpackage.app-version`) asks the
   GitHub API for the latest release after it starts, and on request from the tray menu. A
