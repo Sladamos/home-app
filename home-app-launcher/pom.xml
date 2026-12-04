@@ -315,6 +315,7 @@
 									<arguments>
 										<argument>--type</argument>
 										<argument>msi</argument>
+										<argument>--verbose</argument>
 										<argument>--app-image</argument>
 										<argument>${project.build.directory}/desktop/${desktop.app.name}</argument>
 										<argument>--name</argument>
