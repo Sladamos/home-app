@@ -62,5 +62,6 @@ class LookupHelpersTest {
         assertThat(publisherCovers.download("http://127.0.0.1:8080/api/books")).isEmpty();
         assertThat(publisherCovers.download("http://192.168.0.1/admin.jpg")).isEmpty();
         assertThat(publisherCovers.download("http://localhost/cover.jpg")).isEmpty();
+        assertThat(publisherCovers.download("http://[fd12:3456::1]/cover.jpg")).isEmpty();
     }
 }
