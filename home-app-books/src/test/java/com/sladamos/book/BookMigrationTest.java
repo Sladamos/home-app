@@ -96,7 +96,12 @@ class BookMigrationTest {
         execute(
                 "INSERT INTO series (id, name, name_key) VALUES (RANDOM_UUID(), 'Diuna', 'diuna')",
                 "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE g.name = 'SCIFI'",
-                "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE g.name = 'Fantasy, Sci-Fi'");
+                "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE g.name = 'Fantasy, Sci-Fi'",
+                "INSERT INTO series (id, name, name_key) VALUES (RANDOM_UUID(), 'Pusta', 'pusta')",
+                "INSERT INTO series_genre SELECT s.id, g.id FROM series s, genre g WHERE s.name = 'Pusta'"
+                        + " AND g.name = 'SCIFI'",
+                "UPDATE book SET series_id = (SELECT id FROM series WHERE name = 'Diuna'), series_slot = 'UNNUMBERED'"
+                        + " WHERE title = 'Shelf'");
         flywayUpTo("latest").migrate();
     }
 
@@ -171,6 +176,14 @@ class BookMigrationTest {
         assertThat(query("SELECT g.name FROM series_genre sg JOIN genre g ON g.id = sg.genre_id"
                         + " WHERE g.name LIKE 'Sci%'"))
                 .containsExactly("Sci-Fi");
+    }
+
+    @Test
+    void shouldRemoveSeriesWithoutBooksAndKeepTheOthers() throws SQLException {
+        assertThat(query("SELECT name FROM series")).containsExactly("Diuna");
+        assertThat(query("SELECT COUNT(*) FROM series_genre sg JOIN series s ON s.id = sg.series_id"
+                        + " WHERE s.name = 'Diuna'"))
+                .containsExactly("2");
     }
 
     @Test

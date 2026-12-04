@@ -3,6 +3,7 @@ package com.sladamos.book.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.book.application.series.EmptySeriesCleanup;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
@@ -13,6 +14,13 @@ import com.sladamos.book.domain.cover.InMemoryCoverStorage;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.series.InMemorySeriesRepository;
+import com.sladamos.book.domain.series.Series;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesName;
+import com.sladamos.book.domain.series.SeriesPlacement;
+import com.sladamos.book.domain.series.SeriesPosition;
+import com.sladamos.book.domain.series.SeriesSlot;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -25,11 +33,13 @@ class BookTrashServiceTest {
 
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
+    private final InMemorySeriesRepository seriesRepository = new InMemorySeriesRepository();
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
     private final BookTrashService bookTrashService = bookTrashServiceAt(clock);
 
     private BookTrashService bookTrashServiceAt(Clock time) {
-        return new BookTrashService(bookRepository, coverStorage, time);
+        return new BookTrashService(
+                bookRepository, coverStorage, time, new EmptySeriesCleanup(seriesRepository, bookRepository));
     }
 
     private BookId storedDune() {
@@ -72,6 +82,22 @@ class BookTrashServiceTest {
         assertThat(bookRepository.size()).isOne();
         assertThat(bookRepository.findById(kept)).isPresent();
         assertThat(coverStorage.size()).isZero();
+    }
+
+    @Test
+    void shouldRemoveTheSeriesOnlyWhenItsLastBookLeavesTheTrashForGood() {
+        Series dune = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("Kroniki Diuny"), Set.of());
+        seriesRepository.save(dune);
+        BookId id = storedDune();
+        Book book = bookRepository.get(id);
+        book.placeInSeries(new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 1)));
+        bookTrashService.moveToTrash(id);
+
+        assertThat(seriesRepository.findById(dune.id())).isPresent();
+
+        bookTrashService.emptyTrash();
+
+        assertThat(seriesRepository.findById(dune.id())).isEmpty();
     }
 
     @Test

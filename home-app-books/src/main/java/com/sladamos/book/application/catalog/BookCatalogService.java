@@ -1,5 +1,6 @@
 package com.sladamos.book.application.catalog;
 
+import com.sladamos.book.application.series.EmptySeriesCleanup;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
@@ -24,16 +25,19 @@ public class BookCatalogService {
     private final CoverStorage coverStorage;
     private final BookDuplicationService bookDuplicationService;
     private final SeriesRepository seriesRepository;
+    private final EmptySeriesCleanup emptySeriesCleanup;
 
     public BookCatalogService(
             BookRepository bookRepository,
             CoverStorage coverStorage,
             BookDuplicationService bookDuplicationService,
-            SeriesRepository seriesRepository) {
+            SeriesRepository seriesRepository,
+            EmptySeriesCleanup emptySeriesCleanup) {
         this.bookRepository = bookRepository;
         this.coverStorage = coverStorage;
         this.bookDuplicationService = bookDuplicationService;
         this.seriesRepository = seriesRepository;
+        this.emptySeriesCleanup = emptySeriesCleanup;
     }
 
     public PutOutcome put(PutBookCommand command) {
@@ -49,6 +53,7 @@ public class BookCatalogService {
 
     public void patch(PatchBookCommand command) {
         Book book = bookRepository.get(command.id());
+        Optional<SeriesId> previousSeries = emptySeriesCleanup.seriesOf(book);
         if (command.title() != null) {
             book.retitle(command.title());
         }
@@ -66,6 +71,7 @@ public class BookCatalogService {
             book.changeReading(command.reading());
         }
         bookRepository.save(book);
+        emptySeriesCleanup.removeIfEmpty(previousSeries);
     }
 
     public void changeCover(BookId id, byte[] image) {
@@ -107,11 +113,13 @@ public class BookCatalogService {
     }
 
     private void replaceCatalogData(Book book, PutBookCommand command) {
+        Optional<SeriesId> previousSeries = emptySeriesCleanup.seriesOf(book);
         book.retitle(command.title());
         book.changeAuthors(command.authors());
         ensureSeriesExists(command.details());
         book.changeDetails(command.details());
         bookRepository.save(book);
+        emptySeriesCleanup.removeIfEmpty(previousSeries);
     }
 
     private void ensureSeriesExists(BookDetails details) {

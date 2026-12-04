@@ -35,4 +35,9 @@ public class InMemorySeriesRepository implements SeriesRepository {
     public void save(Series series) {
         seriesById.put(series.id(), series);
     }
+
+    @Override
+    public void remove(SeriesId id) {
+        seriesById.remove(id);
+    }
 }
