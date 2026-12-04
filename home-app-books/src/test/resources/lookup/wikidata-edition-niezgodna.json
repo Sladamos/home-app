@@ -1,0 +1,13 @@
+{
+  "head" : {
+    "vars" : [ "edition" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "edition" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q115223857"
+      }
+    } ]
+  }
+}

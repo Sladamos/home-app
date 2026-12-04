@@ -1,0 +1,96 @@
+{
+  "head" : {
+    "vars" : [ "title", "authorLabel", "publisherLabel", "date", "pages", "languageCode", "seriesLabel", "ordinal", "genreName" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "title" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Niezgodna"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2012-03-20T00:00:00Z"
+      },
+      "pages" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "352"
+      },
+      "languageCode" : {
+        "type" : "literal",
+        "value" : "pl"
+      },
+      "ordinal" : {
+        "type" : "literal",
+        "value" : "1"
+      },
+      "authorLabel" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Veronica Roth"
+      },
+      "publisherLabel" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Wydawnictwo Amber"
+      },
+      "seriesLabel" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Niezgodna (cykl)"
+      },
+      "genreName" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "dreszczowiec"
+      }
+    }, {
+      "title" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Niezgodna"
+      },
+      "date" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2012-03-20T00:00:00Z"
+      },
+      "pages" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "352"
+      },
+      "languageCode" : {
+        "type" : "literal",
+        "value" : "pl"
+      },
+      "ordinal" : {
+        "type" : "literal",
+        "value" : "1"
+      },
+      "authorLabel" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Veronica Roth"
+      },
+      "publisherLabel" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Wydawnictwo Amber"
+      },
+      "seriesLabel" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "Niezgodna (cykl)"
+      },
+      "genreName" : {
+        "xml:lang" : "pl",
+        "type" : "literal",
+        "value" : "fantastyka naukowa"
+      }
+    } ]
+  }
+}

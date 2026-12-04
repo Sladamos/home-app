@@ -107,6 +107,12 @@ public class LookupStubServer {
         if (query.contains("wd:Q110944992")) {
             return Optional.of("wikidata-details.json");
         }
+        if (query.contains("\"978-83-241-4220-0\"")) {
+            return Optional.of("wikidata-edition-niezgodna.json");
+        }
+        if (query.contains("wd:Q115223857")) {
+            return Optional.of("wikidata-details-niezgodna.json");
+        }
         return Optional.of("wikidata-nothing.json");
     }
 
