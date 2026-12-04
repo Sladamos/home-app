@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { ConfirmService } from '../../core/confirm/confirm.service';
 import { BookApiService } from '../data/book-api.service';
 import {
   BookShelf,
@@ -18,7 +19,12 @@ import { BookSeriesService } from '../series/book-series.service';
 export class ShelfService {
   private readonly bookApiService = inject(BookApiService);
   private readonly bookSeriesService = inject(BookSeriesService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly unsavedSeries = signal<string | null>(null);
+  private readonly discardedSeries = signal(0);
   private pageRequest: Subscription | null = null;
+
+  readonly seriesDiscards = this.discardedSeries.asReadonly();
 
   readonly shelf = signal<BookShelf>('ALL');
   readonly search = signal('');
@@ -59,18 +65,24 @@ export class ShelfService {
   }
 
   choose(shelf: BookShelf): void {
-    this.shelf.set(shelf);
-    this.reloadBooks();
+    this.afterLeavingSeries(() => {
+      this.shelf.set(shelf);
+      this.reloadBooks();
+    });
   }
 
   changeSearch(search: string): void {
-    this.search.set(search);
-    this.reloadBooks();
+    this.afterLeavingSeries(() => {
+      this.search.set(search);
+      this.reloadBooks();
+    });
   }
 
   changeSort(sort: BookShelfSort): void {
-    this.sort.set(sort);
-    this.reloadBooks();
+    this.afterLeavingSeries(() => {
+      this.sort.set(sort);
+      this.reloadBooks();
+    });
   }
 
   showInOrder(books: readonly BookSummary[]): void {
@@ -78,13 +90,56 @@ export class ShelfService {
   }
 
   changeFilters(change: Partial<BookShelfFilters>): void {
-    this.filters.update((filters) => ({ ...filters, ...change }));
-    this.reloadBooks();
+    this.afterLeavingSeries(() => {
+      this.filters.update((filters) => ({ ...filters, ...change }));
+      this.reloadBooks();
+    });
   }
 
   clearFilters(): void {
-    this.filters.set(NO_SHELF_FILTERS);
-    this.reloadBooks();
+    this.afterLeavingSeries(() => {
+      this.filters.set(NO_SHELF_FILTERS);
+      this.reloadBooks();
+    });
+  }
+
+  markUnsavedSeries(name: string | null): void {
+    this.unsavedSeries.set(name);
+  }
+
+  leaveSeries(): Promise<boolean> {
+    const name = this.unsavedSeries();
+    if (name === null) {
+      return Promise.resolve(true);
+    }
+    return new Promise((resolve) =>
+      this.confirmService.ask({
+        titleKey: 'books.discard.title',
+        textKey: 'books.series.discard.text',
+        params: { title: name },
+        cancelKey: 'books.series.discard.back',
+        confirmKey: 'books.discard.ok',
+        danger: true,
+        onConfirm: () => {
+          this.discardSeriesChanges();
+          resolve(true);
+        },
+        onCancel: () => resolve(false),
+      }),
+    );
+  }
+
+  private afterLeavingSeries(then: () => void): void {
+    if (this.unsavedSeries() === null) {
+      then();
+      return;
+    }
+    this.leaveSeries().then((left) => left && then());
+  }
+
+  private discardSeriesChanges(): void {
+    this.unsavedSeries.set(null);
+    this.discardedSeries.update((discards) => discards + 1);
   }
 
   refresh(): void {

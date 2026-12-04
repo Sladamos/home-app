@@ -162,4 +162,40 @@ test.describe('book series', () => {
     const details = page.getByTestId('book-dialog');
     await expect(details).toContainText('Dark fantasy, Klasyka');
   });
+
+  test('asks before leaving a series with unsaved changes', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('Niezapisana');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    await seedBook(request, {
+      title: uniqueTitle('Tom pierwszy'),
+      series: { id: seriesId, slot: 'PART', part: 1 },
+    });
+    await library.open();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    const panel = page.getByTestId('series-panel');
+    const confirm = page.getByTestId('confirm');
+
+    await panel.getByTestId('series-close').click();
+    await expect(panel).toBeHidden();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+
+    await panel.getByTestId('series-name').fill(`${name} zmieniona`);
+    await panel.getByTestId('series-close').click();
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
+    await expect(panel.getByTestId('series-name')).toHaveValue(`${name} zmieniona`);
+
+    await page.getByTestId('shelf-genres').click();
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
+    await expect(panel).toBeVisible();
+
+    await panel.getByTestId('series-close').click();
+    await confirm.getByRole('button', { name: 'Porzuć zmiany' }).click();
+    await expect(panel).toBeHidden();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    await expect(panel.getByTestId('series-name')).toHaveValue(name);
+    await expect(panel.getByTestId('series-save')).toBeDisabled();
+  });
 });

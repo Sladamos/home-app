@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -123,6 +125,7 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
       </div>
     </ng-container>
   `,
+  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeriesPanel {
@@ -143,13 +146,26 @@ export class SeriesPanel {
     Array.from({ length: this.bookSeriesService.byId(this.seriesId())?.books ?? 0 }),
   );
   protected readonly series = computed(() => this.bookSeriesService.byId(this.seriesId()));
-  protected readonly name = linkedSignal(() => this.series()?.name ?? '');
-  protected readonly genres = linkedSignal(() => (this.series()?.mainGenres ?? []).join(', '));
+  private readonly savedSeries = computed(() => ({
+    series: this.series(),
+    discards: this.shelfService.seriesDiscards(),
+  }));
+  protected readonly name = linkedSignal({
+    source: this.savedSeries,
+    computation: ({ series }) => series?.name ?? '',
+  });
+  protected readonly genres = linkedSignal({
+    source: this.savedSeries,
+    computation: ({ series }) => (series?.mainGenres ?? []).join(', '),
+  });
   protected readonly parts = computed(() => partsOf(this.books()));
   protected readonly dragged = signal<number | null>(null);
   protected readonly dropTarget = signal<number | null>(null);
   protected readonly orderChanged = linkedSignal({
-    source: this.seriesId,
+    source: computed(() => ({
+      seriesId: this.seriesId(),
+      discards: this.shelfService.seriesDiscards(),
+    })),
     computation: () => false,
   });
   protected readonly saving = signal(false);
@@ -160,6 +176,20 @@ export class SeriesPanel {
       JSON.stringify(splitList(this.genres())) !== JSON.stringify(series?.mainGenres ?? []);
     return this.name().trim() !== (series?.name ?? '') || genresChanged || this.orderChanged();
   });
+
+  constructor() {
+    effect(() => {
+      const unsaved = this.changed() ? (this.series()?.name ?? '') : null;
+      this.shelfService.markUnsavedSeries(unsaved);
+    });
+    inject(DestroyRef).onDestroy(() => this.shelfService.markUnsavedSeries(null));
+  }
+
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.changed()) {
+      event.preventDefault();
+    }
+  }
 
   protected partOf(book: BookSummary): number {
     return partIndexOf(this.parts(), book);

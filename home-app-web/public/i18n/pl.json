@@ -500,7 +500,11 @@
       "close": "Powrót do książek",
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
-      "dragHint": "Kolejność części zmienisz, przeciągając okładki."
+      "dragHint": "Kolejność części zmienisz, przeciągając okładki.",
+      "discard": {
+        "text": "W serii „{{title}}” nie zapisano zmian. Jeśli teraz wyjdziesz, przepadną.",
+        "back": "Wróć do serii"
+      }
     },
     "genres": {
       "newGenre": "„{{typed}}” to nowy gatunek.",
