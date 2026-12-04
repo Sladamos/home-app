@@ -96,8 +96,17 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
           }
         </div>
       </section>
+      @if (nothingFound(); as search) {
+        <div class="empty" data-testid="series-nothing-found">
+          <strong>{{ t('books.empty.search.title', { search }) }}</strong>
+          <span>{{ t('books.series.searchedInside') }}</span>
+          <button type="button" class="btn" (click)="shelfService.changeSearch('')">
+            {{ t('books.empty.search.clear') }}
+          </button>
+        </div>
+      }
       <div class="grid series-covers" data-testid="series-books">
-        @for (placeholder of books().length ? [] : placeholders(); track $index) {
+        @for (placeholder of loadingBooks() ? placeholders() : []; track $index) {
           <div class="skeleton" aria-hidden="true">
             <div class="sk"></div>
             <div class="ln"></div>
@@ -143,6 +152,12 @@ export class SeriesPanel {
     this.shelfService.loadedSeries() === this.seriesId()
       ? this.shelfService.books().filter((book) => book.details?.series?.id === this.seriesId())
       : [],
+  );
+  protected readonly loadingBooks = computed(
+    () => this.shelfService.loadedSeries() !== this.seriesId() || this.shelfService.loading(),
+  );
+  protected readonly nothingFound = computed(() =>
+    !this.loadingBooks() && this.books().length === 0 ? this.shelfService.search() : '',
   );
   protected readonly placeholders = computed(() =>
     Array.from({ length: this.bookSeriesService.byId(this.seriesId())?.books ?? 0 }),

@@ -239,5 +239,11 @@ test.describe('book series', () => {
     await expect(page.getByTestId('series-book')).toHaveCount(1);
     await expect(page.getByTestId('count')).toContainText('1 z 2');
     await expect(panel.getByTestId('series-order-hint')).toContainText('Wyczyść wyszukiwanie');
+
+    await library.search('nie ma takiej');
+    const nothingFound = page.getByTestId('series-nothing-found');
+    await expect(nothingFound).toContainText('Brak wyników');
+    await nothingFound.getByRole('button', { name: 'Wyczyść wyszukiwanie' }).click();
+    await expect(page.getByTestId('series-book')).toHaveCount(2);
   });
 });
