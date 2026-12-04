@@ -148,13 +148,17 @@ export class SeriesPanel {
   protected readonly parts = computed(() => partsOf(this.books()));
   protected readonly dragged = signal<number | null>(null);
   protected readonly dropTarget = signal<number | null>(null);
+  protected readonly orderChanged = linkedSignal({
+    source: this.seriesId,
+    computation: () => false,
+  });
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
   protected readonly changed = computed(() => {
     const series = this.series();
     const genresChanged =
       JSON.stringify(splitList(this.genres())) !== JSON.stringify(series?.mainGenres ?? []);
-    return this.name().trim() !== (series?.name ?? '') || genresChanged;
+    return this.name().trim() !== (series?.name ?? '') || genresChanged || this.orderChanged();
   });
 
   protected partOf(book: BookSummary): number {
@@ -172,6 +176,7 @@ export class SeriesPanel {
     const change = {
       name: this.name().trim() !== series?.name ? this.name().trim() : undefined,
       mainGenres: genresChanged ? mainGenres : undefined,
+      parts: this.orderChanged() ? this.partIds() : undefined,
     };
     this.saving.set(true);
     this.bookApiService.patchSeries(this.seriesId(), change).subscribe({
@@ -253,19 +258,18 @@ export class SeriesPanel {
 
   private move(from: number, to: number): void {
     const newOrder = movedPart(this.parts(), from, to);
-    const order = newOrder.map((part) => part.books.map((book) => book.id ?? ''));
     this.shelfService.showInOrder(reorderedBooks(this.books(), newOrder));
+    this.orderChanged.set(true);
     this.problem.set(null);
-    this.bookApiService.reorderSeries(this.seriesId(), order).subscribe({
-      error: (error: unknown) => {
-        this.problem.set(messageKeyOf(error));
-        this.shelfService.refresh();
-      },
-    });
+  }
+
+  private partIds(): string[][] {
+    return this.parts().map((part) => part.books.map((book) => book.id ?? ''));
   }
 
   private afterSave(): void {
     this.saving.set(false);
+    this.orderChanged.set(false);
     this.problem.set(null);
     this.shelfService.refresh();
   }

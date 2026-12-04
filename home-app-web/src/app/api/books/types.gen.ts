@@ -144,10 +144,6 @@ export type SeriesView = {
   books?: number;
 };
 
-export type SeriesOrderRequest = {
-  parts?: Array<Array<string>>;
-};
-
 export type BookBackupRestoreResponse = {
   restoredBooks?: number;
   books?: Array<RestoredBookResponse>;
@@ -171,6 +167,7 @@ export type PatchBookRequest = {
 export type PatchSeriesRequest = {
   name?: string;
   mainGenres?: Array<string>;
+  parts?: Array<Array<string>>;
 };
 
 export type PatchGenreRequest = {
@@ -653,7 +650,7 @@ export type PatchSeriesError = PatchSeriesErrors[keyof PatchSeriesErrors];
 
 export type PatchSeriesResponses = {
   /**
-   * Sent parts replaced; changed main genres are swapped in every book of the series
+   * Sent fields replaced; changed main genres are swapped in every book of the series and parts are renumbered in the sent order, extras moving with the part they follow
    */
   200: SeriesView;
 };
@@ -698,41 +695,6 @@ export type PutSeriesResponses = {
 };
 
 export type PutSeriesResponse = PutSeriesResponses[keyof PutSeriesResponses];
-
-export type ReorderSeriesData = {
-  body: SeriesOrderRequest;
-  path: {
-    id: string;
-  };
-  query?: never;
-  url: '/api/books/series/{id}/order';
-};
-
-export type ReorderSeriesErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-};
-
-export type ReorderSeriesError = ReorderSeriesErrors[keyof ReorderSeriesErrors];
-
-export type ReorderSeriesResponses = {
-  /**
-   * Parts renumbered in the given order; extras move with the part they follow
-   */
-  204: void;
-};
-
-export type ReorderSeriesResponse = ReorderSeriesResponses[keyof ReorderSeriesResponses];
 
 export type MergeGenreData = {
   body?: never;

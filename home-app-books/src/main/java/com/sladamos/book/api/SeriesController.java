@@ -2,11 +2,9 @@ package com.sladamos.book.api;
 
 import com.sladamos.book.api.request.PatchSeriesRequest;
 import com.sladamos.book.api.request.PutSeriesRequest;
-import com.sladamos.book.api.request.SeriesOrderRequest;
 import com.sladamos.book.application.catalog.PutOutcome;
 import com.sladamos.book.application.series.PatchSeriesCommand;
 import com.sladamos.book.application.series.PutSeriesCommand;
-import com.sladamos.book.application.series.ReorderSeriesCommand;
 import com.sladamos.book.application.series.SeriesQueries;
 import com.sladamos.book.application.series.SeriesService;
 import com.sladamos.book.application.series.SeriesView;
@@ -25,7 +23,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -72,23 +69,13 @@ public class SeriesController {
     @PatchMapping("/{id}")
     @ApiResponse(
             responseCode = "200",
-            description = "Sent parts replaced; changed main genres are swapped in every book of the series")
+            description = "Sent fields replaced; changed main genres are swapped in every book of the series and parts"
+                    + " are renumbered in the sent order, extras moving with the part they follow")
     public SeriesView patchSeries(@PathVariable UUID id, @RequestBody PatchSeriesRequest request) {
         SeriesId seriesId = new SeriesId(id);
         PatchSeriesCommand command = seriesRequestMapper.patchSeriesCommand(seriesId, request);
         seriesService.patch(command);
         return viewOf(seriesId);
-    }
-
-    @PutMapping("/{id}/order")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @ApiResponse(
-            responseCode = "204",
-            description = "Parts renumbered in the given order; extras move with the part they follow")
-    public void reorderSeries(@PathVariable UUID id, @RequestBody SeriesOrderRequest request) {
-        SeriesId seriesId = new SeriesId(id);
-        ReorderSeriesCommand command = seriesRequestMapper.reorderSeriesCommand(seriesId, request);
-        seriesService.reorder(command);
     }
 
     private SeriesView viewOf(SeriesId id) {

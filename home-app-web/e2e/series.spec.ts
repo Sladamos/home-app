@@ -142,15 +142,22 @@ test.describe('book series', () => {
     await expect(page.getByTestId('book-card').nth(1)).toContainText(lastWish);
     await covers.filter({ hasText: sword }).getByTestId('book-card').press('Alt+ArrowLeft');
     await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
+    await expect(panel.getByTestId('series-save')).toBeEnabled();
     await page.reload();
     await page.getByTestId('filter-series').selectOption({ value: seriesId });
-    await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
+    await expect(page.getByTestId('book-card').nth(1)).toContainText(lastWish);
+    await expect(panel.getByTestId('series-save')).toBeDisabled();
 
+    await covers.filter({ hasText: sword }).dragTo(covers.filter({ hasText: lastWish }));
     const renamed = uniqueTitle('Saga o wiedźminie');
     await panel.getByTestId('series-name').fill(renamed);
     await panel.getByTestId('series-genres').fill('Dark fantasy');
     await panel.getByTestId('series-save').click();
     await expect(library.card(lastWish).getByTestId('card-series')).toHaveText(`${renamed}, cz. 2`);
+    await expect(panel.getByTestId('series-save')).toBeDisabled();
+    await page.reload();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
     await library.card(sword).click();
     const details = page.getByTestId('book-dialog');
     await expect(details).toContainText('Dark fantasy, Klasyka');

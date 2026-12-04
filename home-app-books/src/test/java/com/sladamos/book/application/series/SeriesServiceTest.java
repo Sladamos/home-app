@@ -85,7 +85,7 @@ class SeriesServiceTest {
         Book lastWish = part("Ostatnie życzenie", 1);
         Set<Genre> darkFantasy = Set.of(new Genre("Dark fantasy"));
 
-        seriesService.patch(new PatchSeriesCommand(witcher, null, darkFantasy));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, darkFantasy, null));
 
         assertThat(lastWish.genres()).containsExactlyInAnyOrder(new Genre("Dark fantasy"), new Genre("Klasyka"));
         assertThat(seriesRepository.get(witcher).name()).isEqualTo(new SeriesName("Wiedźmin"));
@@ -95,7 +95,7 @@ class SeriesServiceTest {
     void shouldLeaveBooksAloneWhenOnlyRenaming() {
         Book lastWish = part("Ostatnie życzenie", 1);
 
-        seriesService.patch(new PatchSeriesCommand(witcher, new SeriesName("Saga o wiedźminie"), null));
+        seriesService.patch(new PatchSeriesCommand(witcher, new SeriesName("Saga o wiedźminie"), null, null));
 
         assertThat(seriesRepository.get(witcher).name()).isEqualTo(new SeriesName("Saga o wiedźminie"));
         assertThat(lastWish.genres()).containsExactlyInAnyOrder(new Genre("Fantasy"), new Genre("Klasyka"));
@@ -105,7 +105,7 @@ class SeriesServiceTest {
     void shouldReportMissingSeries() {
         SeriesId missing = new SeriesId(UUID.randomUUID());
 
-        assertThatThrownBy(() -> seriesService.patch(new PatchSeriesCommand(missing, null, null)))
+        assertThatThrownBy(() -> seriesService.patch(new PatchSeriesCommand(missing, null, null, null)))
                 .isInstanceOf(SeriesNotFoundException.class);
     }
 
@@ -118,8 +118,8 @@ class SeriesServiceTest {
         Book atEnd = bookIn("Rozdroże kruków", new SeriesPosition(SeriesSlot.EXTRA_AT_END), null);
         List<List<BookId>> order = List.of(List.of(bloodTwo.id(), bloodOne.id()), List.of(lastWish.id()));
 
-        seriesService.reorder(new ReorderSeriesCommand(witcher, order));
-        seriesService.reorder(new ReorderSeriesCommand(witcher, order));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, order));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, order));
 
         assertThat(positionOf(bloodOne)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
         assertThat(positionOf(bloodTwo)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
@@ -141,7 +141,7 @@ class SeriesServiceTest {
                 List.of(List.of(lastWish.id(), lastWish.id()), List.of(bloodOne.id(), bloodTwo.id()));
 
         for (List<List<BookId>> order : List.of(missing, split, mixed, repeated)) {
-            assertThatThrownBy(() -> seriesService.reorder(new ReorderSeriesCommand(witcher, order)))
+            assertThatThrownBy(() -> seriesService.patch(new PatchSeriesCommand(witcher, null, null, order)))
                     .isInstanceOf(BookRuleViolationException.class)
                     .hasMessage("book.series.order");
         }
@@ -154,7 +154,7 @@ class SeriesServiceTest {
         Book trashed = part("Miecz przeznaczenia", 2);
         trashed.moveToTrash(Instant.parse("2026-11-30T12:00:00Z"));
 
-        seriesService.reorder(new ReorderSeriesCommand(witcher, List.of(List.of(lastWish.id()))));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, List.of(List.of(lastWish.id()))));
 
         assertThat(positionOf(lastWish)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
         assertThat(positionOf(trashed)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 2));
