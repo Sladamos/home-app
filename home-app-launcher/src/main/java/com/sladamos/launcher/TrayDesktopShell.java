@@ -77,8 +77,7 @@ public class TrayDesktopShell implements DesktopShell {
     }
 
     private StartFailureView cloudUnreachableView() {
-        StartFailureTexts failureTexts =
-                new StartFailureTexts(texts.getString("start.cloud.title"), texts.getString("start.cloud.text"));
+        StartFailureTexts failureTexts = new StartFailureTexts(texts.getString("start.cloud.title"));
         List<FailureHelp> helps = List.of(
                 new FailureHelp(texts.getString("start.cloud.dashboard"), () -> open(SUPABASE_DASHBOARD)),
                 new FailureHelp(texts.getString("start.failed.logs"), this::showLogs));

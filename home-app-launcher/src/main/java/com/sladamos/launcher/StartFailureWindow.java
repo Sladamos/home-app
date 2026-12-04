@@ -40,7 +40,9 @@ public class StartFailureWindow {
         JPanel message = new JPanel(new BorderLayout());
         message.setOpaque(false);
         message.add(title, BorderLayout.NORTH);
-        message.add(body, BorderLayout.CENTER);
+        if (texts.hasBody()) {
+            message.add(body, BorderLayout.CENTER);
+        }
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         buttons.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
