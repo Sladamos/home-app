@@ -1,4 +1,4 @@
-# 0017. Per-user installer and updates that ask first
+# 0017. Installer into Program Files and updates that ask first
 
 - Status: Accepted
 - Date: 2026-12-04
@@ -15,10 +15,10 @@ a library on this computer and one in the cloud. Distribution stays free (no cod
 
 - The release builds `HomeApp-X.Y.Z.msi` with `jpackage --type msi` (WiX Toolset 3.14,
   downloaded on the runner and checked against its SHA-256) next to the zip.
-- The installer is per-user (`--win-per-user-install`, no administrator rights), installs into
-  `%LOCALAPPDATA%\HomeApp Program` (never into `%LOCALAPPDATA%\HomeApp`, which holds the
-  library; a nested folder such as `Programs\HomeApp` fails the WiX check ICE64 for per-user
-  installs), has no folder choice and keeps one upgrade code, so a newer MSI replaces the older
+- The installer installs for the whole computer into `C:\Program Files\HomeApp`, where
+  Windows programs belong (the owner rejected a per-user install under `%LOCALAPPDATA%`).
+  The library, covers, settings and logs stay per person in `%LOCALAPPDATA%\HomeApp`. It has
+  no folder choice and keeps one upgrade code, so a newer MSI replaces the older
   version while the data stays.
 - An installed HomeApp (the launcher knows its version from `jpackage.app-version`) asks the
   GitHub API for the latest release after it starts, and on request from the tray menu. A
@@ -35,11 +35,15 @@ a library on this computer and one in the cloud. Distribution stays free (no cod
 
 ### Positive
 - One click updates HomeApp; the person decides when.
+- The program sits in Program Files and cannot be changed by a normal user account.
 - A second person sets up the shared cloud library without editing files.
 - No costs.
 
 ### Negative / trade-offs
 - SmartScreen shows "Windows protected your PC" for the unsigned installer.
+- Installing and every update ask for administrator rights (UAC).
+- The class data archive in the program folder cannot be rewritten by HomeApp; when it does
+  not match, HomeApp starts without it (slower, still correct).
 - Updates depend on GitHub being reachable; without it HomeApp keeps working as it is.
 - The update trusts the GitHub release of this repository; anyone able to publish a release
   there could ship code to every installation.

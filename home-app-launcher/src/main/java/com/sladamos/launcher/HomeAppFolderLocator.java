@@ -7,7 +7,8 @@ public class HomeAppFolderLocator {
 
     private static final String LOCAL_APP_DATA = "LOCALAPPDATA";
     private static final String FOLDER_NAME = "HomeApp";
-    private static final String PROGRAM_FOLDER = "HomeApp Program";
+    private static final String PROGRAM_FILES = "ProgramFiles";
+    private static final String DEFAULT_PROGRAM_FILES = "C:/Program Files";
 
     public HomeAppFolder locate(Map<String, String> environment, String userHome) {
         String baseFolder = environment.getOrDefault(LOCAL_APP_DATA, userHome);
@@ -15,8 +16,8 @@ public class HomeAppFolderLocator {
         return new HomeAppFolder(homeAppPath);
     }
 
-    public Path installedApplication(Map<String, String> environment, String userHome) {
-        String baseFolder = environment.getOrDefault(LOCAL_APP_DATA, userHome);
-        return Path.of(baseFolder, PROGRAM_FOLDER, FOLDER_NAME + ".exe");
+    public Path installedApplication(Map<String, String> environment) {
+        String programFiles = environment.getOrDefault(PROGRAM_FILES, DEFAULT_PROGRAM_FILES);
+        return Path.of(programFiles, FOLDER_NAME, FOLDER_NAME + ".exe");
     }
 }

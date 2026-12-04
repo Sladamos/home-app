@@ -29,15 +29,15 @@ class HomeAppFolderLocatorTest {
     }
 
     @Test
-    void findsTheInstalledProgramOutsideTheFolderWithTheLibrary() {
-        Map<String, String> environment = Map.of("LOCALAPPDATA", "C:/Users/reader/AppData/Local");
+    void findsTheInstalledProgramInProgramFiles() {
+        Map<String, String> environment =
+                Map.of("LOCALAPPDATA", "C:/Users/reader/AppData/Local", "ProgramFiles", "D:/Program Files");
 
-        Path installedApplication = homeAppFolderLocator.installedApplication(environment, "C:/Users/reader");
-        HomeAppFolder homeAppFolder = homeAppFolderLocator.locate(environment, "C:/Users/reader");
+        Path installedApplication = homeAppFolderLocator.installedApplication(environment);
 
-        assertThat(installedApplication)
-                .isEqualTo(Path.of("C:/Users/reader/AppData/Local", "HomeApp Program", "HomeApp.exe"));
-        assertThat(installedApplication.startsWith(homeAppFolder.path())).isFalse();
+        assertThat(installedApplication).isEqualTo(Path.of("D:/Program Files", "HomeApp", "HomeApp.exe"));
+        assertThat(homeAppFolderLocator.installedApplication(Map.of()))
+                .isEqualTo(Path.of("C:/Program Files", "HomeApp", "HomeApp.exe"));
     }
 
     @Test

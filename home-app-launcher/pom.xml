@@ -24,7 +24,6 @@
 		<desktop.runtime.modules>java.base,java.compiler,java.datatransfer,java.xml,java.prefs,java.desktop,java.instrument,java.logging,java.management,java.security.sasl,java.naming,java.rmi,java.management.rmi,java.net.http,java.scripting,java.security.jgss,java.smartcardio,java.transaction.xa,java.sql,java.sql.rowset,java.xml.crypto,jdk.accessibility,jdk.charsets,jdk.zipfs,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.crypto.mscapi,jdk.dynalink,jdk.httpserver,jdk.jfr,jdk.jsobject,jdk.localedata,jdk.management,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.random,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom</desktop.runtime.modules>
 		<desktop.training>${project.build.directory}/cds-training</desktop.training>
 		<desktop.installer.skip>true</desktop.installer.skip>
-		<desktop.install.dir>HomeApp Program</desktop.install.dir>
 		<desktop.upgrade.uuid>010467ba-2f00-44f6-9980-54cddac8bf7c</desktop.upgrade.uuid>
 	</properties>
 
@@ -326,15 +325,12 @@
 										<argument>Sladamos</argument>
 										<argument>--description</argument>
 										<argument>HomeApp</argument>
-										<argument>--win-per-user-install</argument>
 										<argument>--win-menu</argument>
 										<argument>--win-menu-group</argument>
 										<argument>${desktop.app.name}</argument>
 										<argument>--win-shortcut</argument>
 										<argument>--win-upgrade-uuid</argument>
 										<argument>${desktop.upgrade.uuid}</argument>
-										<argument>--install-dir</argument>
-										<argument>${desktop.install.dir}</argument>
 										<argument>--dest</argument>
 										<argument>${project.build.directory}/installer</argument>
 									</arguments>

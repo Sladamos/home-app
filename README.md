@@ -61,9 +61,8 @@ Pushing a tag `vX.Y.Z` by hand still works the same way.
 
 ### Installing and updating
 
-`HomeApp-X.Y.Z.msi` installs HomeApp for the current Windows user only (no administrator
-rights) into `%LOCALAPPDATA%\HomeApp Program`, with shortcuts in the Start menu and on the
-desktop. A newer installer replaces the older version; the library, covers and settings in
+`HomeApp-X.Y.Z.msi` installs HomeApp into `C:\Program Files\HomeApp` (Windows asks for
+administrator rights), with shortcuts in the Start menu and on the desktop. A newer installer replaces the older version; the library, covers and settings in
 `%LOCALAPPDATA%\HomeApp` stay. Uninstall it from **Settings → Apps**. The installer is not signed,
 so Windows SmartScreen asks once: choose **More info → Run anyway**.
 

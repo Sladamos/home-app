@@ -23,7 +23,7 @@ public class HomeAppLauncher {
         Map<String, String> environment = System.getenv();
         String userHome = System.getProperty("user.home");
         HomeAppFolder homeAppFolder = homeAppFolderLocator.locate(environment, userHome);
-        Path installedApplication = homeAppFolderLocator.installedApplication(environment, userHome);
+        Path installedApplication = homeAppFolderLocator.installedApplication(environment);
         UpdatePlaces updatePlaces = new UpdatePlaces(homeAppFolder.updatesFolder(), installedApplication);
         UpdatesAssembly updatesAssembly = new UpdatesAssembly();
         Updates updates = updatesAssembly.updatesFor(System.getProperty(INSTALLED_VERSION, ""), updatePlaces);

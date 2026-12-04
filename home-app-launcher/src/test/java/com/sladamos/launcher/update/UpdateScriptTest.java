@@ -12,7 +12,7 @@ class UpdateScriptTest {
     @Test
     void waitsForHomeAppToCloseThenInstallsAndStartsTheNewVersion() {
         Path installer = Path.of("C:/Users/Michał/AppData/Local/HomeApp/updates/HomeApp-1.4.0.msi");
-        Path application = Path.of("C:/Users/Michał/AppData/Local/HomeApp Program/HomeApp.exe");
+        Path application = Path.of("C:/Program Files/HomeApp/HomeApp.exe");
 
         String script = updateScript.textFor(new UpdateHandover(4242, installer, application));
 
