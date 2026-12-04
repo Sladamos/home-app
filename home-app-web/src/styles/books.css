@@ -285,6 +285,24 @@
 .cover.light {
   color: #2a2140;
 }
+.cover.pearl,
+.swatch.pearl {
+  background: linear-gradient(160deg, #f3ecff 0%, #d9cbfb 35%, #efe6ff 60%, #c4b5fd 100%);
+}
+.cover.pearl {
+  color: #3b1f72;
+}
+.cover.pearl::after,
+.swatch.pearl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, #fff0 28%, #ffffff8c 40%, #fff0 52%),
+    linear-gradient(115deg, #fff0 58%, #ffffff40 64%, #fff0 70%);
+}
 @container (max-width: 140px) {
   .cover .ct {
     font-size: max(11cqi, 10px);
@@ -519,6 +537,8 @@
   margin: 0;
   line-height: 1.6;
   max-width: 65ch;
+  text-align: justify;
+  hyphens: auto;
 }
 .section {
   display: grid;
@@ -2146,9 +2166,33 @@ a.chip {
 }
 .series-edit {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'back back'
+    'name genres';
   align-items: end;
   gap: 12px;
+}
+.series-back {
+  grid-area: back;
+  justify-self: start;
+}
+.series-name-field {
+  grid-area: name;
+}
+.series-genres-field {
+  grid-area: genres;
+}
+@media (min-width: 761px) {
+  .series-panel .series-back {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-color: transparent;
+    box-shadow: var(--primary-glow);
+  }
+  .series-panel .series-back:hover {
+    background: var(--primary-hover);
+  }
 }
 .drag-cover.dragging {
   opacity: 0.45;
@@ -2177,8 +2221,43 @@ a.chip {
   margin: 0;
 }
 @media (max-width: 760px) {
-  .series-edit {
-    grid-template-columns: minmax(0, 1fr);
+  .series-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .series-edit,
+  .series-panel-actions {
+    display: contents;
+  }
+  .series-panel .hint,
+  .series-panel .series-order-hint {
+    margin: 0;
+  }
+  .series-name-field {
+    order: 1;
+  }
+  .series-genres-field {
+    order: 2;
+  }
+  .series-save {
+    order: 3;
+  }
+  .series-back {
+    order: 4;
+  }
+  .series-genres-hint {
+    order: 5;
+  }
+  .series-panel .save-err {
+    order: 6;
+  }
+  .series-step {
+    order: 7;
+    align-self: flex-start;
+  }
+  .series-order-hint {
+    order: 8;
   }
 }
 .pick-col .hint {
@@ -2568,6 +2647,10 @@ a.chip {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+app-cover-paste {
+  display: grid;
+  gap: 10px;
 }
 .lookup-paste {
   display: flex;

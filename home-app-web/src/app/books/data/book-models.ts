@@ -138,6 +138,7 @@ export const PALETTE_HEX = {
   DARK_GREEN: '#1c4d2e',
   GREEN: '#2f8a3e',
   LIGHT_GREEN: '#86bd45',
+  MULTICOLOR: '#c4b5fd',
 } as const;
 export type PaletteColor = keyof typeof PALETTE_HEX;
 export const PALETTE_COLORS = Object.keys(PALETTE_HEX) as PaletteColor[];
@@ -161,6 +162,10 @@ const LIGHT_LUMINANCE = 0.6;
 
 export function paletteColorOf(hex: string): PaletteColor | undefined {
   return PALETTE_COLORS.find((color) => PALETTE_HEX[color] === hex.toLowerCase());
+}
+
+export function isMulticolor(hex: string): boolean {
+  return hex.toLowerCase() === PALETTE_HEX.MULTICOLOR;
 }
 
 export function isLightColor(hex: string): boolean {

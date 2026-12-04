@@ -165,6 +165,7 @@ public class TableWords {
                 Map.entry(PaletteColor.TURQUOISE, List.of("Turkusowy", "Turquoise", "Turkus", "Morski")),
                 Map.entry(PaletteColor.DARK_GREEN, List.of("Ciemny zielony", "Dark green")),
                 Map.entry(PaletteColor.GREEN, List.of("Zielony", "Green")),
-                Map.entry(PaletteColor.LIGHT_GREEN, List.of("Jasny zielony", "Light green")));
+                Map.entry(PaletteColor.LIGHT_GREEN, List.of("Jasny zielony", "Light green")),
+                Map.entry(PaletteColor.MULTICOLOR, List.of("Kolorowa", "Multicoloured", "Kolorowy", "Multicolor")));
     }
 }

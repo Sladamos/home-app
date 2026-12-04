@@ -15,6 +15,7 @@ import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
 import { SHELF_PAGE_SIZE } from '../data/book-api.service';
 import {
+  BookShelfFilters,
   BINDINGS,
   BookShelf,
   BookShelfSort,
@@ -32,6 +33,11 @@ import { ShelfService } from './shelf.service';
 import { WhenVisible } from './when-visible';
 
 const SEARCH_DELAY_MS = 250;
+
+interface ShownField {
+  readonly element: HTMLInputElement | HTMLSelectElement;
+  readonly shown: string;
+}
 const SKELETONS = Array.from({ length: 12 });
 const TO_TOP_FROM_PX = 700;
 
@@ -78,40 +84,92 @@ export class ShelfPage implements OnDestroy {
   }
 
   protected openSeries(seriesId: string | null): void {
-    this.shelfService.changeFilters({ series: seriesId });
-    this.shelfTop()?.nativeElement.scrollIntoView({ block: 'start' });
+    const opening = this.shelfService.changeFilters({ series: seriesId });
+    void opening.then((opened) => {
+      if (opened) {
+        this.shelfTop()?.nativeElement.scrollIntoView({ block: 'start' });
+      }
+    });
   }
 
   protected search(event: Event): void {
-    const text = (event.target as HTMLInputElement).value;
+    const field = event.target as HTMLInputElement;
     this.stopSearchTimer();
-    this.searchTimer = setTimeout(() => this.shelfService.changeSearch(text), SEARCH_DELAY_MS);
+    if (this.shelfService.hasUnsavedSeries()) {
+      this.searchAfterLeavingSeries(field);
+      return;
+    }
+    this.searchTimer = setTimeout(
+      () => this.shelfService.changeSearch(field.value),
+      SEARCH_DELAY_MS,
+    );
   }
 
   protected sort(event: Event): void {
-    this.shelfService.changeSort((event.target as HTMLSelectElement).value as BookShelfSort);
+    const field = { element: event.target as HTMLSelectElement, shown: this.shelfService.sort() };
+    const change = this.shelfService.changeSort(field.element.value as BookShelfSort);
+    this.showAgainWhenStaying(field, change);
   }
 
   protected filterByColor(event: Event): void {
-    const chosen = (event.target as HTMLSelectElement).value;
-    const color = PALETTE_COLORS.find((candidate) => candidate === chosen) ?? null;
-    this.shelfService.changeFilters({ color });
+    const field = event.target as HTMLSelectElement;
+    const color = PALETTE_COLORS.find((candidate) => candidate === field.value) ?? null;
+    this.changeFilter(
+      { element: field, shown: this.shelfService.filters().color ?? '' },
+      { color },
+    );
   }
 
   protected filterByBinding(event: Event): void {
-    const chosen = (event.target as HTMLSelectElement).value;
-    const binding = BINDINGS.find((candidate) => candidate === chosen) ?? null;
-    this.shelfService.changeFilters({ binding });
+    const field = event.target as HTMLSelectElement;
+    const binding = BINDINGS.find((candidate) => candidate === field.value) ?? null;
+    this.changeFilter(
+      { element: field, shown: this.shelfService.filters().binding ?? '' },
+      { binding },
+    );
   }
 
   protected filterByLanguage(event: Event): void {
-    const language = (event.target as HTMLSelectElement).value || null;
-    this.shelfService.changeFilters({ language });
+    const field = event.target as HTMLSelectElement;
+    const language = field.value || null;
+    this.changeFilter(
+      { element: field, shown: this.shelfService.filters().language ?? '' },
+      { language },
+    );
   }
 
   protected filterBySeries(event: Event): void {
-    const series = (event.target as HTMLSelectElement).value || null;
-    this.shelfService.changeFilters({ series });
+    const field = event.target as HTMLSelectElement;
+    const series = field.value || null;
+    this.changeFilter(
+      { element: field, shown: this.shelfService.filters().series ?? '' },
+      { series },
+    );
+  }
+
+  private changeFilter(field: ShownField, change: Partial<BookShelfFilters>): void {
+    const changing = this.shelfService.changeFilters(change);
+    this.showAgainWhenStaying(field, changing);
+  }
+
+  private searchAfterLeavingSeries(field: HTMLInputElement): void {
+    const shown = this.shelfService.search();
+    const leaving = this.shelfService.leaveSeries();
+    void leaving.then((left) => {
+      if (left) {
+        this.shelfService.changeSearch(field.value);
+      } else {
+        field.value = shown;
+      }
+    });
+  }
+
+  private showAgainWhenStaying(field: ShownField, change: Promise<boolean>): void {
+    void change.then((changed) => {
+      if (!changed) {
+        field.element.value = field.shown;
+      }
+    });
   }
 
   protected choose(shelf: BookShelf): void {

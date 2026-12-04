@@ -19,7 +19,8 @@ public enum PaletteColor {
     TURQUOISE("#1f9894"),
     DARK_GREEN("#1c4d2e"),
     GREEN("#2f8a3e"),
-    LIGHT_GREEN("#86bd45");
+    LIGHT_GREEN("#86bd45"),
+    MULTICOLOR("#c4b5fd");
 
     private final String hex;
 

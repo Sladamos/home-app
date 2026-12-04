@@ -3,6 +3,7 @@ package com.sladamos.book.application.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.book.application.series.EmptySeriesCleanup;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
@@ -64,7 +65,11 @@ class BookCatalogServiceTest {
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
     private final InMemorySeriesRepository seriesRepository = new InMemorySeriesRepository();
     private final BookCatalogService bookCatalogService = new BookCatalogService(
-            bookRepository, coverStorage, new BookDuplicationService(bookRepository, coverStorage), seriesRepository);
+            bookRepository,
+            coverStorage,
+            new BookDuplicationService(bookRepository, coverStorage),
+            seriesRepository,
+            new EmptySeriesCleanup(seriesRepository, bookRepository));
     private final Authors herbert = new Authors(Set.of(new AuthorName("Frank Herbert")));
     private final CoverColor darkGreen = PaletteColor.DARK_GREEN.color();
     private final Edition edition = new Edition(
@@ -278,5 +283,27 @@ class BookCatalogServiceTest {
                 .isInstanceOf(BookRuleViolationException.class)
                 .hasMessage("book.series.unknown");
         assertThat(stored(id).series()).contains(firstPart);
+    }
+
+    @Test
+    void shouldRemoveTheSeriesWhenItsLastBookLeavesIt() {
+        Series dune = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("Kroniki Diuny"), Set.of());
+        seriesRepository.save(dune);
+        SeriesPlacement firstPart = new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 1));
+        SeriesPlacement secondPart = new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 2));
+        BookId first = addDune();
+        BookId second = addDune();
+        bookCatalogService.patch(new PatchBookCommand(first, null, null, noDetails.withSeries(firstPart), null, null));
+        bookCatalogService.patch(
+                new PatchBookCommand(second, null, null, noDetails.withSeries(secondPart), null, null));
+
+        bookCatalogService.patch(new PatchBookCommand(first, null, null, noDetails, null, null));
+
+        assertThat(seriesRepository.findById(dune.id())).isPresent();
+
+        bookCatalogService.put(new PutBookCommand(
+                second, new Title("Diuna"), herbert, noDetails, new CopyOnShelf(), new NotRead(), null));
+
+        assertThat(seriesRepository.findById(dune.id())).isEmpty();
     }
 }

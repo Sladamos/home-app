@@ -358,7 +358,11 @@
       "volumeHint": "when the book came out in several volumes",
       "photoFromDisk": "Choose from disk",
       "photoTitle": "Cover photo",
-      "photoOr": "or find it on the Internet:"
+      "photoOr": "or find it on the Internet:",
+      "photoByIsbn": "Search covers by ISBN",
+      "photoByIsbnNothing": "No cover found for this ISBN. Choose a photo from disk or paste one below.",
+      "photoByIsbnFailed": "Could not search for covers. Try again.",
+      "photoByIsbnNeedsIsbn": "Enter the ISBN in the form to search covers by it."
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
@@ -467,7 +471,8 @@
       "DARK_GREEN": "Dark green",
       "GREEN": "Green",
       "LIGHT_GREEN": "Light green",
-      "custom": "Custom"
+      "custom": "Custom",
+      "MULTICOLOR": "Multicoloured"
     },
     "series": {
       "slot": {
@@ -492,10 +497,17 @@
       "mainGenres": "Main genres of the series",
       "genresHint": "Changing the series genres swaps the old series genres in all its books.",
       "save": "Save series",
-      "close": "Back",
+      "close": "Back to books",
       "volumeShort": "vol. {{number}}/{{count}}",
       "stack": "Series · {{finished}} of {{books}} read",
-      "dragHint": "Drag the covers to change the order of the parts. With the keyboard: Alt + ← / →."
+      "dragHint": "Drag the covers to change the order of the parts.",
+      "searchedInside": "I search the titles and authors of the books in this series.",
+      "walkSearching": "Clear the search to fill in the whole series.",
+      "dragHintSearching": "Clear the search to change the order of the parts.",
+      "discard": {
+        "text": "Changes to the series “{{title}}” are not saved. If you leave now, they will be lost.",
+        "back": "Back to the series"
+      }
     },
     "genres": {
       "newGenre": "“{{typed}}” is a new genre.",
@@ -694,7 +706,8 @@
       "trashedAt": "Invalid trash date.",
       "volume": "The volume number must be between 1 and the number of volumes (at most 99).",
       "genre": "Enter the genre name.",
-      "genreId": "Invalid genre id."
+      "genreId": "Invalid genre id.",
+      "genreComma": "A genre name cannot contain a comma – commas separate genres."
     },
     "series": {
       "notFound": "There is no such series.",

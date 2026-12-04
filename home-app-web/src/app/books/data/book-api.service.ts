@@ -30,6 +30,7 @@ const WHOLE_SERIES_SIZE = 100;
 export interface SeriesChange {
   readonly name?: string;
   readonly mainGenres?: string[];
+  readonly parts?: string[][];
 }
 
 export interface BookBackupRequest {
@@ -117,10 +118,6 @@ export class BookApiService {
 
   patchSeries(id: string, change: SeriesChange): Observable<SeriesView> {
     return this.http.patch<SeriesView>(`${SERIES}/${id}`, change);
-  }
-
-  reorderSeries(id: string, parts: string[][]): Observable<void> {
-    return this.http.put<void>(`${SERIES}/${id}/order`, { parts });
   }
 
   shelves(): Observable<BookShelvesView> {

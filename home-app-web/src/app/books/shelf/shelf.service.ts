@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { ConfirmService } from '../../core/confirm/confirm.service';
 import { BookApiService } from '../data/book-api.service';
 import {
   BookShelf,
@@ -18,7 +19,13 @@ import { BookSeriesService } from '../series/book-series.service';
 export class ShelfService {
   private readonly bookApiService = inject(BookApiService);
   private readonly bookSeriesService = inject(BookSeriesService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly unsavedSeries = signal<string | null>(null);
+  private readonly discardedSeries = signal(0);
+  readonly hasUnsavedSeries = computed(() => this.unsavedSeries() !== null);
   private pageRequest: Subscription | null = null;
+
+  readonly seriesDiscards = this.discardedSeries.asReadonly();
 
   readonly shelf = signal<BookShelf>('ALL');
   readonly search = signal('');
@@ -49,6 +56,11 @@ export class ShelfService {
     return !!(color || binding || language || series);
   });
   readonly allBooks = computed(() => this.countOf('ALL'));
+  readonly inSeries = computed(() => this.filters().series !== null);
+  readonly booksToCount = computed(() => {
+    const series = this.bookSeriesService.byId(this.filters().series);
+    return series ? series.books : this.allBooks();
+  });
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
   readonly currentlyReading = computed(() => this.overview()?.currentlyReading ?? []);
   readonly booksWithoutIsbn = computed(() => this.overview()?.booksWithoutIsbn ?? []);
@@ -58,33 +70,98 @@ export class ShelfService {
     return counts.find((count) => count.shelf === shelf)?.books ?? 0;
   }
 
-  choose(shelf: BookShelf): void {
-    this.shelf.set(shelf);
-    this.reloadBooks();
+  choose(shelf: BookShelf): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.shelf.set(shelf);
+      this.reloadBooks();
+    });
   }
 
-  changeSearch(search: string): void {
-    this.search.set(search);
-    this.reloadBooks();
+  changeSearch(search: string): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.search.set(search);
+      this.reloadBooks();
+    });
   }
 
-  changeSort(sort: BookShelfSort): void {
-    this.sort.set(sort);
-    this.reloadBooks();
+  changeSort(sort: BookShelfSort): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.sort.set(sort);
+      this.reloadBooks();
+    });
   }
 
   showInOrder(books: readonly BookSummary[]): void {
     this.entries.set(books.map((book) => ({ book })));
   }
 
-  changeFilters(change: Partial<BookShelfFilters>): void {
-    this.filters.update((filters) => ({ ...filters, ...change }));
-    this.reloadBooks();
+  changeFilters(change: Partial<BookShelfFilters>): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.filters.update((filters) => this.filtersAfter(filters, change));
+      this.reloadBooks();
+    });
   }
 
-  clearFilters(): void {
-    this.filters.set(NO_SHELF_FILTERS);
-    this.reloadBooks();
+  clearFilters(): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.filters.set(NO_SHELF_FILTERS);
+      this.reloadBooks();
+    });
+  }
+
+  markUnsavedSeries(name: string | null): void {
+    this.unsavedSeries.set(name);
+  }
+
+  leaveSeries(): Promise<boolean> {
+    const name = this.unsavedSeries();
+    if (name === null) {
+      return Promise.resolve(true);
+    }
+    return new Promise((resolve) =>
+      this.confirmService.ask({
+        titleKey: 'books.discard.title',
+        textKey: 'books.series.discard.text',
+        params: { title: name },
+        cancelKey: 'books.series.discard.back',
+        confirmKey: 'books.discard.ok',
+        danger: true,
+        onConfirm: () => {
+          this.discardSeriesChanges();
+          resolve(true);
+        },
+        onCancel: () => resolve(false),
+      }),
+    );
+  }
+
+  private filtersAfter(
+    filters: BookShelfFilters,
+    change: Partial<BookShelfFilters>,
+  ): BookShelfFilters {
+    if (!change.series) {
+      return { ...filters, ...change };
+    }
+    this.search.set('');
+    return { ...NO_SHELF_FILTERS, series: change.series };
+  }
+
+  private afterLeavingSeries(then: () => void): Promise<boolean> {
+    if (this.unsavedSeries() === null) {
+      then();
+      return Promise.resolve(true);
+    }
+    return this.leaveSeries().then((left) => {
+      if (left) {
+        then();
+      }
+      return left;
+    });
+  }
+
+  private discardSeriesChanges(): void {
+    this.unsavedSeries.set(null);
+    this.discardedSeries.update((discards) => discards + 1);
   }
 
   refresh(): void {

@@ -12,7 +12,7 @@ public record HomeAppFolder(Path path) {
         return path.resolve("instance.address");
     }
 
-    public Path booksLogFolder() {
-        return path.resolveSibling("HomeAppBooks").resolve("logs");
+    public Path logFolder() {
+        return path.resolve("logs");
     }
 }

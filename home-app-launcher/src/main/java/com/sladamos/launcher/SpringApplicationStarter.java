@@ -15,10 +15,12 @@ public class SpringApplicationStarter implements ApplicationStarter {
             "springdoc.swagger-ui.enabled", "false");
 
     private final String[] arguments;
+    private final HomeAppFolder homeAppFolder;
     private final PortChoice portChoice = new PortChoice(InetAddress.getLoopbackAddress());
 
-    public SpringApplicationStarter(String[] arguments) {
+    public SpringApplicationStarter(String[] arguments, HomeAppFolder homeAppFolder) {
         this.arguments = arguments;
+        this.homeAppFolder = homeAppFolder;
     }
 
     @Override
@@ -27,7 +29,7 @@ public class SpringApplicationStarter implements ApplicationStarter {
         DEVELOPER_TOOLS_OFF.forEach(System::setProperty);
         SpringApplication application = new SpringApplication(Main.class);
         application.setHeadless(false);
-        application.addListeners(new PersistentDatabaseCheck());
+        application.addListeners(new HomeAppBooksFolderMove(homeAppFolder), new PersistentDatabaseCheck());
         application.setDefaultProperties(desktopProperties(port));
         ConfigurableApplicationContext context = application.run(arguments);
         return new SpringRunningApplication(context);

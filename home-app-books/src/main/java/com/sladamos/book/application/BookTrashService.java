@@ -1,12 +1,15 @@
 package com.sladamos.book.application;
 
+import com.sladamos.book.application.series.EmptySeriesCleanup;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverStorage;
+import com.sladamos.book.domain.series.SeriesId;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +20,17 @@ public class BookTrashService {
     private final BookRepository bookRepository;
     private final CoverStorage coverStorage;
     private final Clock clock;
+    private final EmptySeriesCleanup emptySeriesCleanup;
 
-    public BookTrashService(BookRepository bookRepository, CoverStorage coverStorage, Clock clock) {
+    public BookTrashService(
+            BookRepository bookRepository,
+            CoverStorage coverStorage,
+            Clock clock,
+            EmptySeriesCleanup emptySeriesCleanup) {
         this.bookRepository = bookRepository;
         this.coverStorage = coverStorage;
         this.clock = clock;
+        this.emptySeriesCleanup = emptySeriesCleanup;
     }
 
     public void moveToTrash(BookId id) {
@@ -55,7 +64,9 @@ public class BookTrashService {
     }
 
     private void deletePermanently(Book book) {
+        Optional<SeriesId> series = emptySeriesCleanup.seriesOf(book);
         bookRepository.remove(book);
         book.cover().ifPresent(coverStorage::remove);
+        emptySeriesCleanup.removeIfEmpty(series);
     }
 }

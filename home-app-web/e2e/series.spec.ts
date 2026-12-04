@@ -31,6 +31,7 @@ test.describe('book series', () => {
     await expect(next).toBeHidden();
 
     await library.search(second);
+    await library.showFound(second);
     await expect(library.card(second).getByTestId('card-series')).toHaveText(`${series}, cz. 2`);
   });
 
@@ -142,17 +143,108 @@ test.describe('book series', () => {
     await expect(page.getByTestId('book-card').nth(1)).toContainText(lastWish);
     await covers.filter({ hasText: sword }).getByTestId('book-card').press('Alt+ArrowLeft');
     await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
+    await expect(panel.getByTestId('series-save')).toBeEnabled();
     await page.reload();
     await page.getByTestId('filter-series').selectOption({ value: seriesId });
-    await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
+    await expect(page.getByTestId('book-card').nth(1)).toContainText(lastWish);
+    await expect(panel.getByTestId('series-save')).toBeDisabled();
 
+    await covers.filter({ hasText: sword }).dragTo(covers.filter({ hasText: lastWish }));
     const renamed = uniqueTitle('Saga o wiedźminie');
     await panel.getByTestId('series-name').fill(renamed);
     await panel.getByTestId('series-genres').fill('Dark fantasy');
     await panel.getByTestId('series-save').click();
     await expect(library.card(lastWish).getByTestId('card-series')).toHaveText(`${renamed}, cz. 2`);
+    await expect(panel.getByTestId('series-save')).toBeDisabled();
+    await page.reload();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    await expect(page.getByTestId('book-card').nth(1)).toContainText(sword);
     await library.card(sword).click();
     const details = page.getByTestId('book-dialog');
     await expect(details).toContainText('Dark fantasy, Klasyka');
+  });
+
+  test('asks before leaving a series with unsaved changes', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('Niezapisana');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    await seedBook(request, {
+      title: uniqueTitle('Tom pierwszy'),
+      series: { id: seriesId, slot: 'PART', part: 1 },
+    });
+    await library.open();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    const panel = page.getByTestId('series-panel');
+    const confirm = page.getByTestId('confirm');
+
+    await panel.getByTestId('series-close').click();
+    await expect(panel).toBeHidden();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+
+    await panel.getByTestId('series-name').fill(`${name} zmieniona`);
+    await panel.getByTestId('series-close').click();
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
+    await expect(panel.getByTestId('series-name')).toHaveValue(`${name} zmieniona`);
+
+    await page.getByTestId('shelf-genres').click();
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
+    await expect(panel).toBeVisible();
+
+    await page.getByTestId('search').pressSequentially('x');
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
+    await expect(page.getByTestId('search')).toHaveValue('');
+    await expect(panel.getByTestId('series-name')).toHaveValue(`${name} zmieniona`);
+
+    await panel.getByTestId('series-close').click();
+    await confirm.getByRole('button', { name: 'Porzuć zmiany' }).click();
+    await expect(panel).toBeHidden();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    await expect(panel.getByTestId('series-name')).toHaveValue(name);
+    await expect(panel.getByTestId('series-save')).toBeDisabled();
+  });
+
+  test('finds a whole series by one of its books and searches inside it', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('Warcraft');
+    const sylvanas = uniqueTitle('Sylwana');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    await seedBook(request, { title: sylvanas, series: { id: seriesId, slot: 'PART', part: 2 } });
+    await seedBook(request, {
+      title: uniqueTitle('Wojna starożytnych'),
+      series: { id: seriesId, slot: 'PART', part: 1 },
+    });
+    await library.open();
+
+    await library.search(sylvanas);
+    const stack = page.getByTestId('series-stack');
+    await expect(stack).toHaveCount(1);
+    await expect(stack).toContainText(name);
+    await expect(stack.getByTestId('series-stack-count')).toContainText('2');
+
+    await stack.click();
+    const panel = page.getByTestId('series-panel');
+    await expect(panel).toBeVisible();
+    await expect(page.getByTestId('search')).toHaveValue('');
+    await expect(page.getByTestId('count')).toContainText('2 z 2');
+    await expect(page.getByTestId('sort')).toBeDisabled();
+    await expect(page.getByTestId('filter-color')).toBeDisabled();
+
+    await library.search(sylvanas);
+    await expect(page.getByTestId('series-book')).toHaveCount(1);
+    await expect(page.getByTestId('count')).toContainText('1 z 2');
+    await expect(panel.getByTestId('series-order-hint')).toContainText('Wyczyść wyszukiwanie');
+
+    await library.search('nie ma takiej');
+    const nothingFound = page.getByTestId('series-nothing-found');
+    await expect(nothingFound).toContainText('Brak wyników');
+    await expect(panel.getByTestId('series-walk-start')).toBeDisabled();
+    await nothingFound.getByRole('button', { name: 'Wyczyść wyszukiwanie' }).click();
+    await expect(page.getByTestId('series-book')).toHaveCount(2);
   });
 });

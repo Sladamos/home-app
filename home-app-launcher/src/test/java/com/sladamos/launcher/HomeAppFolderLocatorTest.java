@@ -20,6 +20,15 @@ class HomeAppFolderLocatorTest {
     }
 
     @Test
+    void keepsTheLogsNextToTheConfiguration() {
+        Map<String, String> environment = Map.of("LOCALAPPDATA", "C:/Users/reader/AppData/Local");
+
+        HomeAppFolder homeAppFolder = homeAppFolderLocator.locate(environment, "C:/Users/reader");
+
+        assertThat(homeAppFolder.logFolder()).isEqualTo(Path.of("C:/Users/reader/AppData/Local", "HomeApp", "logs"));
+    }
+
+    @Test
     void fallsBackToTheHomeFolderElsewhere() {
         HomeAppFolder homeAppFolder = homeAppFolderLocator.locate(Map.of(), "/home/reader");
 

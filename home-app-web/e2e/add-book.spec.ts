@@ -154,4 +154,30 @@ test.describe('adding a book', () => {
     await library.search(title);
     await expect(library.card(title).locator('.cover img')).toBeVisible();
   });
+
+  test('takes a cover found by the ISBN of the book', async ({ page }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Po numerze');
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill(title);
+    await dialog.getByTestId('field-authors').fill('Andrzej Sapkowski');
+    await dialog.getByTestId('photo-sources-open').click();
+    const sources = dialog.getByTestId('photo-sources');
+    await expect(sources.getByTestId('photo-isbn-search')).toBeDisabled();
+    await sources.getByRole('button', { name: 'Zamknij' }).click();
+
+    await dialog.getByTestId('field-isbn').fill('978-83-7578-059-8');
+    await dialog.getByTestId('photo-sources-open').click();
+    await sources.getByTestId('photo-isbn-search').click();
+    await sources.getByTestId('photo-isbn-cover').first().click();
+
+    await expect(sources).toBeHidden();
+    await expect(dialog.locator('.cover img')).toBeVisible();
+    await dialog.getByTestId('add-book').click();
+    await library.search(title);
+    await expect(library.card(title).locator('.cover img')).toBeVisible();
+  });
 });

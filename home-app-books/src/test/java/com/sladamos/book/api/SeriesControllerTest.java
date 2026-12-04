@@ -96,7 +96,9 @@ class SeriesControllerTest {
                 .andExpect(jsonPath("$.entries[?(@.series.id == '" + series + "')].series.firstBooks[0].title")
                         .value("Sezon burz"));
         mockMvc.perform(get("/api/books?size=100&search=Krew"))
-                .andExpect(jsonPath("$.entries[0].book.title").value("Krew elfów"));
+                .andExpect(jsonPath("$.entries.length()").value(1))
+                .andExpect(jsonPath("$.entries[0].series.id").value(series.toString()))
+                .andExpect(jsonPath("$.entries[0].series.books").value(3));
     }
 
     @Test
@@ -117,19 +119,21 @@ class SeriesControllerTest {
     }
 
     @Test
-    void shouldReorderPartsIdempotently() throws Exception {
+    void shouldSaveGenresAndTheOrderOfPartsTogetherIdempotently() throws Exception {
         UUID series = addWitcher();
         UUID first = addBookInSeries("Ostatnie życzenie", series, "\"slot\":\"PART\",\"part\":1");
         UUID second = addBookInSeries("Miecz przeznaczenia", series, "\"slot\":\"PART\",\"part\":2");
-        String order = "{\"parts\":[[\"" + second + "\"],[\"" + first + "\"]]}";
+        String change = "{\"mainGenres\":[\"Dark fantasy\"],\"parts\":[[\"" + second + "\"],[\"" + first + "\"]]}";
 
-        bookApiClient.putJson(seriesPath(series) + "/order", order).andExpect(status().isNoContent());
-        bookApiClient.putJson(seriesPath(series) + "/order", order).andExpect(status().isNoContent());
+        patchJson(seriesPath(series), change).andExpect(status().isOk());
+        patchJson(seriesPath(series), change).andExpect(status().isOk());
 
-        bookApiClient.book(second).andExpect(jsonPath("$.details.series.part").value(1));
-        bookApiClient.book(first).andExpect(jsonPath("$.details.series.part").value(2));
         bookApiClient
-                .putJson(seriesPath(series) + "/order", "{\"parts\":[[\"" + first + "\"]]}")
+                .book(second)
+                .andExpect(jsonPath("$.details.series.part").value(1))
+                .andExpect(jsonPath("$.details.genres[0]").value("Dark fantasy"));
+        bookApiClient.book(first).andExpect(jsonPath("$.details.series.part").value(2));
+        patchJson(seriesPath(series), "{\"parts\":[[\"" + first + "\"]]}")
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("book.series.order"));
     }

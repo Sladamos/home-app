@@ -26,6 +26,7 @@
       <select
         class="sort"
         data-testid="sort"
+        [disabled]="shelfService.inSeries()"
         [attr.aria-label]="t('books.sort.label')"
         (change)="sort($event)"
       >
@@ -57,7 +58,7 @@
     <app-shelf-hero (chosen)="choose($event)" />
     <p #shelfTop class="count" data-testid="count">
       <strong>{{ t('books.shelf.' + shelfService.shelf()) }}</strong>
-      {{ t('books.count', { shown: shelfService.totalBooks(), all: shelfService.allBooks() }) }}
+      {{ t('books.count', { shown: shelfService.totalBooks(), all: shelfService.booksToCount() }) }}
       @if (shelfService.search()) {
         · {{ t('books.searchFor', { search: shelfService.search() }) }}
       }
@@ -65,6 +66,7 @@
     <div class="shelf-filters" role="group" [attr.aria-label]="t('books.filter.label')">
       <select
         data-testid="filter-color"
+        [disabled]="shelfService.inSeries()"
         [class.active]="!!shelfService.filters().color"
         [attr.aria-label]="t('books.filter.color')"
         (change)="filterByColor($event)"
@@ -80,6 +82,7 @@
       </select>
       <select
         data-testid="filter-binding"
+        [disabled]="shelfService.inSeries()"
         [class.active]="!!shelfService.filters().binding"
         [attr.aria-label]="t('books.filter.binding')"
         (change)="filterByBinding($event)"
@@ -95,6 +98,7 @@
       </select>
       <select
         data-testid="filter-language"
+        [disabled]="shelfService.inSeries()"
         [class.active]="!!shelfService.filters().language"
         [attr.aria-label]="t('books.filter.language')"
         (change)="filterByLanguage($event)"

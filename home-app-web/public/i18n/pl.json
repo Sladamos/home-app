@@ -358,7 +358,11 @@
       "volumeHint": "gdy książka wyszła w kilku tomach",
       "photoFromDisk": "Wybierz z dysku",
       "photoTitle": "Zdjęcie okładki",
-      "photoOr": "albo znajdź ją w internecie:"
+      "photoOr": "albo znajdź ją w internecie:",
+      "photoByIsbn": "Szukaj okładek po ISBN",
+      "photoByIsbnNothing": "Nie znalazłem okładki dla tego ISBN. Wybierz zdjęcie z dysku albo wklej je niżej.",
+      "photoByIsbnFailed": "Nie udało się poszukać okładek. Spróbuj jeszcze raz.",
+      "photoByIsbnNeedsIsbn": "Wpisz ISBN w formularzu, żeby szukać okładek po nim."
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",
@@ -467,7 +471,8 @@
       "DARK_GREEN": "Ciemny zielony",
       "GREEN": "Zielony",
       "LIGHT_GREEN": "Jasny zielony",
-      "custom": "Własny"
+      "custom": "Własny",
+      "MULTICOLOR": "Kolorowa"
     },
     "series": {
       "slot": {
@@ -492,10 +497,17 @@
       "mainGenres": "Główne gatunki serii",
       "genresHint": "Zmiana gatunków serii podmienia stare gatunki serii we wszystkich jej książkach.",
       "save": "Zapisz serię",
-      "close": "Powrót",
+      "close": "Powrót do książek",
       "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
-      "dragHint": "Kolejność części zmienisz, przeciągając okładki. Z klawiatury: Alt + ← / →."
+      "dragHint": "Kolejność części zmienisz, przeciągając okładki.",
+      "searchedInside": "Szukam w tytułach i autorach książek tej serii.",
+      "walkSearching": "Wyczyść wyszukiwanie, żeby uzupełnić całą serię.",
+      "dragHintSearching": "Wyczyść wyszukiwanie, żeby zmienić kolejność części.",
+      "discard": {
+        "text": "W serii „{{title}}” nie zapisano zmian. Jeśli teraz wyjdziesz, przepadną.",
+        "back": "Wróć do serii"
+      }
     },
     "genres": {
       "newGenre": "„{{typed}}” to nowy gatunek.",
@@ -694,7 +706,8 @@
       "trashedAt": "Nieprawidłowa data przeniesienia do kosza.",
       "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99).",
       "genre": "Podaj nazwę gatunku.",
-      "genreId": "Nieprawidłowy identyfikator gatunku."
+      "genreId": "Nieprawidłowy identyfikator gatunku.",
+      "genreComma": "Nazwa gatunku nie może mieć przecinka – przecinek oddziela gatunki."
     },
     "series": {
       "notFound": "Nie ma takiej serii.",

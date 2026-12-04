@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -28,7 +30,15 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
     <ng-container *transloco="let t">
       <section class="series-panel" data-testid="series-panel">
         <div class="series-edit">
-          <div class="f">
+          <button
+            type="button"
+            class="btn series-back"
+            data-testid="series-close"
+            (click)="shelfService.changeFilters({ series: null })"
+          >
+            <app-icon name="back" />{{ t('books.series.close') }}
+          </button>
+          <div class="f series-name-field">
             <label for="series-name">{{ t('books.series.name') }}</label>
             <input
               id="series-name"
@@ -38,15 +48,22 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
             />
           </div>
           <app-genre-field
+            class="series-genres-field"
             inputId="series-genres"
             testId="series-genres"
             [label]="t('books.series.mainGenres')"
             [value]="genres()"
             (valueChange)="genres.set($event)"
           />
+        </div>
+        <p class="hint series-genres-hint">{{ t('books.series.genresHint') }}</p>
+        @if (problem(); as error) {
+          <p class="note save-err" role="alert">{{ t(error) }}</p>
+        }
+        <div class="series-panel-actions">
           <button
             type="button"
-            class="btn primary"
+            class="btn primary series-save"
             data-testid="series-save"
             [disabled]="!changed() || saving()"
             (click)="save()"
@@ -55,39 +72,42 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
           </button>
           <button
             type="button"
-            class="btn"
-            data-testid="series-close"
-            (click)="shelfService.changeFilters({ series: null })"
+            class="btn series-step"
+            data-testid="series-add-part"
+            (click)="addPart()"
           >
-            <app-icon name="back" />{{ t('books.series.close') }}
-          </button>
-        </div>
-        <p class="hint">{{ t('books.series.genresHint') }}</p>
-        @if (problem(); as error) {
-          <p class="note save-err" role="alert">{{ t(error) }}</p>
-        }
-        <div class="series-panel-actions">
-          <button type="button" class="btn" data-testid="series-add-part" (click)="addPart()">
             <app-icon name="plus" />{{ t('books.series.nextPart') }}
           </button>
-          @if (books().length) {
+          @if (series()?.books) {
             <button
               type="button"
-              class="btn"
+              class="btn series-step"
               data-testid="series-walk-start"
-              [attr.title]="t('books.walk.startHint')"
+              [disabled]="!canReorder()"
+              [attr.title]="t(canReorder() ? 'books.walk.startHint' : 'books.series.walkSearching')"
               (click)="fillInFromInternet()"
             >
               <app-icon name="search" />{{ t('books.walk.start') }}
             </button>
           }
-          @if (parts().length > 1) {
-            <p class="hint series-order-hint">{{ t('books.series.dragHint') }}</p>
+          @if ((series()?.books ?? 0) > 1) {
+            <p class="hint series-order-hint" data-testid="series-order-hint">
+              {{ t(canReorder() ? 'books.series.dragHint' : 'books.series.dragHintSearching') }}
+            </p>
           }
         </div>
       </section>
+      @if (nothingFound(); as search) {
+        <div class="empty" data-testid="series-nothing-found">
+          <strong>{{ t('books.empty.search.title', { search }) }}</strong>
+          <span>{{ t('books.series.searchedInside') }}</span>
+          <button type="button" class="btn" (click)="shelfService.changeSearch('')">
+            {{ t('books.empty.search.clear') }}
+          </button>
+        </div>
+      }
       <div class="grid series-covers" data-testid="series-books">
-        @for (placeholder of books().length ? [] : placeholders(); track $index) {
+        @for (placeholder of loadingBooks() ? placeholders() : []; track $index) {
           <div class="skeleton" aria-hidden="true">
             <div class="sk"></div>
             <div class="ln"></div>
@@ -99,7 +119,7 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
             class="drag-cover"
             tabindex="-1"
             data-testid="series-book"
-            [attr.draggable]="partOf(book) >= 0"
+            [attr.draggable]="canReorder() && partOf(book) >= 0"
             [class.dragging]="dragged() === partOf(book)"
             [class.drop-here]="isDropTarget(partOf(book))"
             (dragstart)="startDrag(partOf(book), $event)"
@@ -117,6 +137,7 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
       </div>
     </ng-container>
   `,
+  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeriesPanel {
@@ -133,23 +154,62 @@ export class SeriesPanel {
       ? this.shelfService.books().filter((book) => book.details?.series?.id === this.seriesId())
       : [],
   );
+  protected readonly loadingBooks = computed(
+    () => this.shelfService.loadedSeries() !== this.seriesId(),
+  );
+  protected readonly nothingFound = computed(() => {
+    const searching = this.loadingBooks() || this.shelfService.loading();
+    return !searching && this.books().length === 0 ? this.shelfService.search() : '';
+  });
   protected readonly placeholders = computed(() =>
     Array.from({ length: this.bookSeriesService.byId(this.seriesId())?.books ?? 0 }),
   );
   protected readonly series = computed(() => this.bookSeriesService.byId(this.seriesId()));
-  protected readonly name = linkedSignal(() => this.series()?.name ?? '');
-  protected readonly genres = linkedSignal(() => (this.series()?.mainGenres ?? []).join(', '));
+  protected readonly canReorder = computed(() => !this.shelfService.search());
+  private readonly savedSeries = computed(() => ({
+    series: this.series(),
+    discards: this.shelfService.seriesDiscards(),
+  }));
+  protected readonly name = linkedSignal({
+    source: this.savedSeries,
+    computation: ({ series }) => series?.name ?? '',
+  });
+  protected readonly genres = linkedSignal({
+    source: this.savedSeries,
+    computation: ({ series }) => (series?.mainGenres ?? []).join(', '),
+  });
   protected readonly parts = computed(() => partsOf(this.books()));
   protected readonly dragged = signal<number | null>(null);
   protected readonly dropTarget = signal<number | null>(null);
+  protected readonly orderChanged = linkedSignal({
+    source: computed(() => ({
+      seriesId: this.seriesId(),
+      discards: this.shelfService.seriesDiscards(),
+    })),
+    computation: () => false,
+  });
   protected readonly saving = signal(false);
   protected readonly problem = signal<string | null>(null);
   protected readonly changed = computed(() => {
     const series = this.series();
     const genresChanged =
       JSON.stringify(splitList(this.genres())) !== JSON.stringify(series?.mainGenres ?? []);
-    return this.name().trim() !== (series?.name ?? '') || genresChanged;
+    return this.name().trim() !== (series?.name ?? '') || genresChanged || this.orderChanged();
   });
+
+  constructor() {
+    effect(() => {
+      const unsaved = this.changed() ? (this.series()?.name ?? '') : null;
+      this.shelfService.markUnsavedSeries(unsaved);
+    });
+    inject(DestroyRef).onDestroy(() => this.shelfService.markUnsavedSeries(null));
+  }
+
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.changed()) {
+      event.preventDefault();
+    }
+  }
 
   protected partOf(book: BookSummary): number {
     return partIndexOf(this.parts(), book);
@@ -166,6 +226,7 @@ export class SeriesPanel {
     const change = {
       name: this.name().trim() !== series?.name ? this.name().trim() : undefined,
       mainGenres: genresChanged ? mainGenres : undefined,
+      parts: this.orderChanged() ? this.partIds() : undefined,
     };
     this.saving.set(true);
     this.bookApiService.patchSeries(this.seriesId(), change).subscribe({
@@ -246,20 +307,22 @@ export class SeriesPanel {
   }
 
   private move(from: number, to: number): void {
+    if (!this.canReorder()) {
+      return;
+    }
     const newOrder = movedPart(this.parts(), from, to);
-    const order = newOrder.map((part) => part.books.map((book) => book.id ?? ''));
     this.shelfService.showInOrder(reorderedBooks(this.books(), newOrder));
+    this.orderChanged.set(true);
     this.problem.set(null);
-    this.bookApiService.reorderSeries(this.seriesId(), order).subscribe({
-      error: (error: unknown) => {
-        this.problem.set(messageKeyOf(error));
-        this.shelfService.refresh();
-      },
-    });
+  }
+
+  private partIds(): string[][] {
+    return this.parts().map((part) => part.books.map((book) => book.id ?? ''));
   }
 
   private afterSave(): void {
     this.saving.set(false);
+    this.orderChanged.set(false);
     this.problem.set(null);
     this.shelfService.refresh();
   }

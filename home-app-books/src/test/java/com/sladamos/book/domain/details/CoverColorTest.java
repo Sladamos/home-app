@@ -32,7 +32,8 @@ class CoverColorTest {
         "#0d0d0d, BLACK",
         "#7e2a5a, FUCHSIA",
         "#c8102e, RED",
-        "#a3d96b, LIGHT_GREEN"
+        "#a3d96b, LIGHT_GREEN",
+        "#c4b5fd, MULTICOLOR"
     })
     void shouldFindNearestPaletteShade(String hex, PaletteColor shade) {
         assertThat(new CoverColor(hex).shade()).isEqualTo(shade);

@@ -50,17 +50,21 @@ public class EIsbnSource implements BookDataSource {
 
     private final LanguageCodes languageCodes;
 
+    private final TitleVolumes titleVolumes;
+
     public EIsbnSource(
             LookupHttpClient lookupHttpClient,
             LookupProperties lookupProperties,
             XmlDocuments xmlDocuments,
             PersonNames personNames,
-            LanguageCodes languageCodes) {
+            LanguageCodes languageCodes,
+            TitleVolumes titleVolumes) {
         this.lookupHttpClient = lookupHttpClient;
         this.lookupProperties = lookupProperties;
         this.xmlDocuments = xmlDocuments;
         this.personNames = personNames;
         this.languageCodes = languageCodes;
+        this.titleVolumes = titleVolumes;
     }
 
     @Override
@@ -97,7 +101,8 @@ public class EIsbnSource implements BookDataSource {
                 .flatMap(title -> xmlDocuments.path(title, "TitleElement").stream())
                 .flatMap(element -> xmlDocuments.text(element, "TitleText").stream())
                 .findFirst()
-                .ifPresent(builder::title);
+                .map(titleVolumes::split)
+                .ifPresent(title -> title.describe(builder));
         xmlDocuments.children(detail, "Contributor").stream()
                 .filter(contributor -> xmlDocuments
                         .text(contributor, "ContributorRole")

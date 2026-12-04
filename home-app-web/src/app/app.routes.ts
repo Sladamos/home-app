@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { ShelfService } from './books/shelf/shelf.service';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'books' },
@@ -9,6 +11,7 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () => import('./books/shelf/shelf-page').then((module) => module.ShelfPage),
+        canDeactivate: [() => inject(ShelfService).leaveSeries()],
       },
       {
         path: 'trash',

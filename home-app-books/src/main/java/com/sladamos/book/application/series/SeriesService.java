@@ -49,15 +49,17 @@ public class SeriesService {
     public void patch(PatchSeriesCommand command) {
         Series series = seriesRepository.get(command.id());
         change(series, command.name(), command.mainGenres());
+        if (command.parts() != null) {
+            renumber(series, command.parts());
+        }
     }
 
-    public void reorder(ReorderSeriesCommand command) {
-        Series series = seriesRepository.get(command.series());
+    private void renumber(Series series, List<List<BookId>> parts) {
         List<Book> books = booksOf(series);
         Map<BookId, Integer> partsByBook = books.stream()
                 .filter(book -> book.series().orElseThrow().isPart())
                 .collect(Collectors.toMap(Book::id, this::partOf));
-        Map<Integer, Integer> newParts = newPartNumbers(command.parts(), partsByBook);
+        Map<Integer, Integer> newParts = newPartNumbers(parts, partsByBook);
         for (Book book : books) {
             SeriesPlacement renumbered = book.series().orElseThrow().renumbered(newParts);
             book.placeInSeries(renumbered);

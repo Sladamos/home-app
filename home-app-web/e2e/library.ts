@@ -19,6 +19,7 @@ export interface SeedBook {
   readonly copy?: 'ON_SHELF' | 'WISHLIST';
   readonly rating?: number;
   readonly coverColor?: string;
+  readonly description?: string;
 }
 
 export function uniqueTitle(base: string): string {
@@ -35,6 +36,7 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
         genres: book.genres ?? ['Powieść'],
         series: book.series,
         rating: book.rating,
+        description: book.description,
         coverColor: book.coverColor ?? '#1f9894',
         edition:
           book.volume || book.isbn
@@ -83,10 +85,20 @@ export class LibraryPage {
 
   async openBook(title: string): Promise<Locator> {
     await this.search(title);
+    await this.showFound(title);
     await this.card(title).click();
     const dialog = this.page.getByTestId('book-dialog');
     await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
     return dialog;
+  }
+
+  async showFound(title: string): Promise<void> {
+    const seriesStack = this.page.getByTestId('series-stack');
+    await expect(this.card(title).or(seriesStack).first()).toBeVisible();
+    if (await seriesStack.isVisible()) {
+      await seriesStack.click();
+      await expect(this.card(title)).toBeVisible();
+    }
   }
 
   confirm(): Locator {

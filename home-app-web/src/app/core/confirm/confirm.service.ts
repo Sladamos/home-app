@@ -15,6 +15,7 @@ export interface ConfirmQuestion {
   readonly danger: boolean;
   readonly options?: readonly ConfirmOption[];
   readonly onConfirm: (checkedOptions: ReadonlySet<string>) => void;
+  readonly onCancel?: () => void;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -49,6 +50,8 @@ export class ConfirmService {
   }
 
   cancel(): void {
+    const question = this.asked();
     this.asked.set(null);
+    question?.onCancel?.();
   }
 }

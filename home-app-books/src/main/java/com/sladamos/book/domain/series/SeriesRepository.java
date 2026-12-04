@@ -14,4 +14,6 @@ public interface SeriesRepository {
     List<Series> all();
 
     void save(Series series);
+
+    void remove(SeriesId id);
 }

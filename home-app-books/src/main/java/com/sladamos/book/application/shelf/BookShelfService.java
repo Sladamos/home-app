@@ -19,6 +19,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -36,17 +39,17 @@ public class BookShelfService {
         List<BookSummary> shelf = bookQueries.shelf();
         BookShelfFilter filter = query.filter();
         Comparator<BookSummary> order = filter.series() == null ? orderOf(query.sort()) : seriesOrder();
-        List<BookSummary> matching = shelf.stream()
+        List<BookSummary> filtered = shelf.stream()
                 .filter(book -> belongsTo(book, filter.shelf()))
-                .filter(book -> matchesText(book, filter.text()))
                 .filter(book -> hasColor(book, filter.color()))
                 .filter(book -> hasBinding(book, filter.binding()))
                 .filter(book -> isWrittenIn(book, filter.language()))
                 .filter(book -> isInSeries(book, filter.series()))
-                .sorted(order)
                 .toList();
+        List<BookSummary> matching =
+                matchingText(filtered, filter).stream().sorted(order).toList();
         List<ShelfEntry> entries =
-                stacksSeries(filter) ? seriesStacks().entriesOf(matching, query.sort()) : booksOnly(matching);
+                filter.series() == null ? seriesStacks().entriesOf(matching, query.sort()) : booksOnly(matching);
         int totalBooks = matching.size();
         int totalPages = Math.ceilDiv(entries.size(), query.size());
         List<ShelfEntry> pageEntries = entries.stream()
@@ -56,8 +59,31 @@ public class BookShelfService {
         return new BookShelfPage(pageEntries, query.page(), query.size(), totalBooks, totalPages);
     }
 
-    private boolean stacksSeries(BookShelfFilter filter) {
-        return filter.series() == null && filter.text().isEmpty();
+    private List<BookSummary> matchingText(List<BookSummary> books, BookShelfFilter filter) {
+        String text = filter.text();
+        if (text.isEmpty() || filter.series() != null) {
+            return books.stream().filter(book -> matchesText(book, text)).toList();
+        }
+        Set<UUID> foundSeries = books.stream()
+                .filter(book -> matchesText(book, text) || seriesNameMatches(book, text))
+                .map(this::seriesIdOf)
+                .flatMap(Optional::stream)
+                .collect(Collectors.toSet());
+        return books.stream()
+                .filter(book -> matchesText(book, text)
+                        || seriesIdOf(book).filter(foundSeries::contains).isPresent())
+                .toList();
+    }
+
+    private Optional<UUID> seriesIdOf(BookSummary book) {
+        return Optional.ofNullable(book.details().series()).map(SeriesPlacementView::id);
+    }
+
+    private boolean seriesNameMatches(BookSummary book, String text) {
+        String wanted = text.toLowerCase(POLISH);
+        return Optional.ofNullable(book.details().series())
+                .map(series -> series.name().toLowerCase(POLISH).contains(wanted))
+                .orElse(false);
     }
 
     private SeriesStacks seriesStacks() {

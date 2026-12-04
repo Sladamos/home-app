@@ -13,7 +13,7 @@ class PersistentDatabaseCheckTest {
     @Test
     void startsWithTheLibraryFileOnDisk() {
         MockEnvironment environment = new MockEnvironment()
-                .withProperty("spring.datasource.url", "jdbc:h2:file:C:/Users/reader/HomeAppBooks/data/bookdb");
+                .withProperty("spring.datasource.url", "jdbc:h2:file:C:/Users/reader/HomeApp/data/library");
 
         assertThatCode(() -> persistentDatabaseCheck.verify(environment)).doesNotThrowAnyException();
     }

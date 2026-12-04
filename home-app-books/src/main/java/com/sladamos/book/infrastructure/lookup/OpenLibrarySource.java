@@ -27,15 +27,19 @@ public class OpenLibrarySource implements BookDataSource {
 
     private final LanguageCodes languageCodes;
 
+    private final TitleVolumes titleVolumes;
+
     public OpenLibrarySource(
             LookupHttpClient lookupHttpClient,
             LookupProperties lookupProperties,
             ObjectMapper objectMapper,
-            LanguageCodes languageCodes) {
+            LanguageCodes languageCodes,
+            TitleVolumes titleVolumes) {
         this.lookupHttpClient = lookupHttpClient;
         this.lookupProperties = lookupProperties;
         this.objectMapper = objectMapper;
         this.languageCodes = languageCodes;
+        this.titleVolumes = titleVolumes;
     }
 
     @Override
@@ -74,7 +78,7 @@ public class OpenLibrarySource implements BookDataSource {
 
     private FoundEditionBuilder editionOf(JsonNode book) {
         FoundEditionBuilder builder = new FoundEditionBuilder();
-        textOf(book.path("title")).ifPresent(builder::title);
+        textOf(book.path("title")).map(titleVolumes::split).ifPresent(title -> title.describe(builder));
         for (JsonNode author : book.path("authors")) {
             textOf(author.path("name")).ifPresent(builder::author);
         }

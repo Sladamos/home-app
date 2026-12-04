@@ -48,7 +48,7 @@ port `CoverStorage`: it scales every cover to a 200×300 thumbnail and an
 800×1200 full image and writes them as `thumbnails/{id}.jpg` and
 `covers/{id}.jpg`.
 
-- Local profile: `LocalCoverFiles` writes to `%LOCALAPPDATA%/HomeAppBooks/images`.
+- Local profile: `LocalCoverFiles` writes to `%LOCALAPPDATA%/HomeApp/images` (until 1.3.0: `%LOCALAPPDATA%/HomeAppBooks/images`, moved on the first start).
 - Cloud profile: `S3CoverFiles` speaks the **S3 protocol**, the de facto
   standard API of object storage, with the AWS SDK. The current provider is
   the private Supabase Storage bucket `books`, reached through its

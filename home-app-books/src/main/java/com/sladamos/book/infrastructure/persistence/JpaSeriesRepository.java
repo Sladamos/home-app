@@ -58,6 +58,11 @@ public class JpaSeriesRepository implements SeriesRepository {
         seriesJpaEntityRepository.save(entity);
     }
 
+    @Override
+    public void remove(SeriesId id) {
+        seriesJpaEntityRepository.deleteById(id.value());
+    }
+
     private Series toSeries(SeriesJpaEntity entity) {
         SeriesId id = new SeriesId(entity.getId());
         SeriesName name = new SeriesName(entity.getName());

@@ -34,6 +34,58 @@
         data-testid="field-photo"
         (change)="chooseFile($event)"
       />
+      <button
+        type="button"
+        class="btn photo-btn"
+        data-testid="photo-isbn-search"
+        [disabled]="!isbn().trim() || coversLoading()"
+        [attr.title]="isbn().trim() ? null : t('books.form.photoByIsbnNeedsIsbn')"
+        (click)="searchByIsbn()"
+      >
+        <app-icon name="search" />
+        {{ t('books.form.photoByIsbn') }}
+      </button>
+      @if (foundCovers().length > 0) {
+        <div class="lookup-covers" data-testid="photo-isbn-covers">
+          @for (cover of foundCovers(); track cover.key) {
+            <button
+              type="button"
+              class="lookup-cover-tile"
+              data-testid="photo-isbn-cover"
+              [attr.data-cover]="cover.key"
+              (click)="pickFound(cover)"
+            >
+              <span class="lookup-cover-frame">
+                @if (cover.url; as url) {
+                  <img
+                    class="lookup-cover"
+                    [src]="url"
+                    [attr.alt]="t('books.lookup.coverAlt')"
+                    (error)="hideFound(cover.key)"
+                  />
+                }
+              </span>
+              <span class="lookup-cover-note">{{
+                cover.otherEdition ? t('books.lookup.otherEdition') : t('books.lookup.thisEdition')
+              }}</span>
+            </button>
+          }
+        </div>
+      }
+      @if (coversLoading()) {
+        <p class="lookup-wait" role="status" data-testid="photo-isbn-loading">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          {{ t('books.lookup.coversSearching') }}
+        </p>
+      } @else if (nothingFound()) {
+        <p class="lookup-message" role="status" data-testid="photo-isbn-nothing">
+          {{ t('books.form.photoByIsbnNothing') }}
+        </p>
+      } @else if (isbnSearch() === 'failed') {
+        <p class="lookup-message" role="alert" data-testid="photo-isbn-failed">
+          {{ t('books.form.photoByIsbnFailed') }}
+        </p>
+      }
       <p class="photo-or">{{ t('books.form.photoOr') }}</p>
       <app-cover-paste [searchWords]="searchWords()" (picked)="picked.emit($event)" />
     </div>

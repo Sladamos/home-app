@@ -42,6 +42,8 @@ public class LibraryTableReader {
 
     private static final String LIST_SEPARATOR = ";";
 
+    private static final String GENRE_SEPARATOR = "[;,]";
+
     private static final String MULTICOLOURED = "#c4b5fd";
 
     private static final Set<String> MULTICOLOURED_KEYS = Set.of("kolorowy", "kolorowa", "multicolour", "multicolor");
@@ -154,7 +156,7 @@ public class LibraryTableReader {
                 title,
                 authorship,
                 authors,
-                listOf(row.text(LibraryColumn.GENRES)),
+                genresOf(row.text(LibraryColumn.GENRES)),
                 row.text(LibraryColumn.ISBN)
                         .flatMap(text -> tableValues.valid(() -> new Isbn(text)))
                         .map(Isbn::value)
@@ -223,9 +225,17 @@ public class LibraryTableReader {
         }
     }
 
+    private List<String> genresOf(Optional<String> cell) {
+        return partsOf(cell, GENRE_SEPARATOR);
+    }
+
     private List<String> listOf(Optional<String> cell) {
+        return partsOf(cell, LIST_SEPARATOR);
+    }
+
+    private List<String> partsOf(Optional<String> cell, String separator) {
         return cell.stream()
-                .flatMap(text -> Arrays.stream(text.split(LIST_SEPARATOR)))
+                .flatMap(text -> Arrays.stream(text.split(separator)))
                 .map(String::strip)
                 .filter(part -> !part.isEmpty())
                 .distinct()

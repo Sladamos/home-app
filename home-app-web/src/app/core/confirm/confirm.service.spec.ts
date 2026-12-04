@@ -30,6 +30,17 @@ describe('ConfirmService', () => {
     expect(confirmService.current()).toBeNull();
   });
 
+  it('tells the asker that the user stayed', () => {
+    const onCancel = vi.fn<() => void>();
+    confirmService.ask({ ...question, onCancel });
+
+    confirmService.cancel();
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(confirmService.current()).toBeNull();
+  });
+
   it('tells the action which options were left checked', () => {
     confirmService.ask({
       ...question,
