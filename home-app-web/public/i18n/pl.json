@@ -502,6 +502,7 @@
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
       "dragHint": "Kolejność części zmienisz, przeciągając okładki.",
       "searchedInside": "Szukam w tytułach i autorach książek tej serii.",
+      "walkSearching": "Wyczyść wyszukiwanie, żeby uzupełnić całą serię.",
       "dragHintSearching": "Wyczyść wyszukiwanie, żeby zmienić kolejność części.",
       "discard": {
         "text": "W serii „{{title}}” nie zapisano zmian. Jeśli teraz wyjdziesz, przepadną.",

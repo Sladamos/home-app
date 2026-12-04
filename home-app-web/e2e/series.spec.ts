@@ -243,6 +243,7 @@ test.describe('book series', () => {
     await library.search('nie ma takiej');
     const nothingFound = page.getByTestId('series-nothing-found');
     await expect(nothingFound).toContainText('Brak wyników');
+    await expect(panel.getByTestId('series-walk-start')).toBeDisabled();
     await nothingFound.getByRole('button', { name: 'Wyczyść wyszukiwanie' }).click();
     await expect(page.getByTestId('series-book')).toHaveCount(2);
   });

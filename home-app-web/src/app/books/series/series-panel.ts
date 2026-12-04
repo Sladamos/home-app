@@ -78,18 +78,19 @@ import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order'
           >
             <app-icon name="plus" />{{ t('books.series.nextPart') }}
           </button>
-          @if (books().length) {
+          @if (series()?.books) {
             <button
               type="button"
               class="btn series-step"
               data-testid="series-walk-start"
-              [attr.title]="t('books.walk.startHint')"
+              [disabled]="!canReorder()"
+              [attr.title]="t(canReorder() ? 'books.walk.startHint' : 'books.series.walkSearching')"
               (click)="fillInFromInternet()"
             >
               <app-icon name="search" />{{ t('books.walk.start') }}
             </button>
           }
-          @if (parts().length > 1 || (!canReorder() && (series()?.books ?? 0) > 1)) {
+          @if ((series()?.books ?? 0) > 1) {
             <p class="hint series-order-hint" data-testid="series-order-hint">
               {{ t(canReorder() ? 'books.series.dragHint' : 'books.series.dragHintSearching') }}
             </p>
@@ -154,11 +155,12 @@ export class SeriesPanel {
       : [],
   );
   protected readonly loadingBooks = computed(
-    () => this.shelfService.loadedSeries() !== this.seriesId() || this.shelfService.loading(),
+    () => this.shelfService.loadedSeries() !== this.seriesId(),
   );
-  protected readonly nothingFound = computed(() =>
-    !this.loadingBooks() && this.books().length === 0 ? this.shelfService.search() : '',
-  );
+  protected readonly nothingFound = computed(() => {
+    const searching = this.loadingBooks() || this.shelfService.loading();
+    return !searching && this.books().length === 0 ? this.shelfService.search() : '';
+  });
   protected readonly placeholders = computed(() =>
     Array.from({ length: this.bookSeriesService.byId(this.seriesId())?.books ?? 0 }),
   );
