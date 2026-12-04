@@ -9,6 +9,11 @@ on:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
         required: false
         default: ''
+      test_release:
+        description: 'Publish a test build (empty version) as a pre-release that installed test builds update to'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -35,7 +40,9 @@ jobs:
         shell: bash
         env:
           REQUESTED_VERSION: ${{ inputs.version }}
+          TEST_RELEASE: ${{ inputs.test_release }}
         run: |
+          echo "prerelease=false" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
             echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -43,7 +50,12 @@ jobs:
           fi
           if [[ -z "$REQUESTED_VERSION" ]]; then
             echo "number=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-            echo "publish=false" >> "$GITHUB_OUTPUT"
+            if [[ "$TEST_RELEASE" == "true" ]]; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+              echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
           version="${REQUESTED_VERSION#v}"
@@ -98,6 +110,8 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.number }}
           target_commitish: ${{ github.sha }}
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
+          make_latest: ${{ steps.version.outputs.prerelease == 'true' && 'false' || 'true' }}
           files: |
             HomeApp-${{ steps.version.outputs.number }}-windows.zip
             home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi

@@ -23,6 +23,9 @@ a library on this computer and one in the cloud. Distribution stays free (no cod
 - An installed HomeApp (the launcher knows its version from `jpackage.app-version`) asks the
   GitHub API for the latest release after it starts, and on request from the tray menu. A
   newer release with an `.msi` is offered in a window; nothing happens without **Install**.
+- Test builds (`0.0.N`, from any branch) can be published as GitHub pre-releases. An installed
+  test build looks at all releases and offers the newest one with an installer, so the whole
+  update can be tried before a real release; real versions ask only for the latest release.
 - The downloaded installer is used only when its SHA-256 equals the `digest` GitHub publishes
   for the asset. A small script waits until HomeApp has closed, runs
   `msiexec /i … /passive /norestart` and starts the installed HomeApp again.

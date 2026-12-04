@@ -55,8 +55,10 @@ branch `main`, type the version (for example `1.2.0`) and run it. The workflow r
 malformed version, a branch other than `main` and a version that is already released; it
 builds the app on a Windows runner, creates the tag `vX.Y.Z` and attaches
 `HomeApp-X.Y.Z.msi` and `HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the
-merged pull requests. Running it with an empty version makes a test build whose files are kept
-as a workflow artifact.
+merged pull requests. Running it with an empty version makes a test build `0.0.N` whose files are kept
+as a workflow artifact; with **Publish a test build** ticked it is also published as a
+pre-release from any branch. Installed test builds update to the newest release or pre-release
+with an installer; installed real versions see real releases only.
 Pushing a tag `vX.Y.Z` by hand still works the same way.
 
 ### Installing and updating

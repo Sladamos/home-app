@@ -17,6 +17,10 @@ public record AppVersion(int major, int minor, int patch) implements Comparable<
         return compareTo(other) > 0;
     }
 
+    public boolean isTestBuild() {
+        return major == 0;
+    }
+
     public String text() {
         return major + "." + minor + "." + patch;
     }

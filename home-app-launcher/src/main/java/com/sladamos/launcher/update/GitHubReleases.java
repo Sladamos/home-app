@@ -6,6 +6,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 import tools.jackson.core.JacksonException;
@@ -22,17 +23,17 @@ public class GitHubReleases {
     private static final int OK = 200;
 
     private final HttpClient httpClient;
-    private final URI latestRelease;
+    private final URI releases;
     private final ObjectMapper objectMapper = JsonMapper.builder().build();
     private final AppVersionReader appVersionReader = new AppVersionReader();
 
-    public GitHubReleases(HttpClient httpClient, URI latestRelease) {
+    public GitHubReleases(HttpClient httpClient, URI releases) {
         this.httpClient = httpClient;
-        this.latestRelease = latestRelease;
+        this.releases = releases;
     }
 
     public Optional<PublishedRelease> latest() {
-        HttpRequest request = HttpRequest.newBuilder(latestRelease)
+        HttpRequest request = HttpRequest.newBuilder(releases)
                 .timeout(TIMEOUT)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", USER_AGENT)
@@ -40,8 +41,15 @@ public class GitHubReleases {
                 .build();
         String body = bodyOf(request);
         try {
-            JsonNode release = objectMapper.readTree(body);
-            return releaseOf(release);
+            JsonNode answer = objectMapper.readTree(body);
+            if (!answer.isArray()) {
+                return releaseOf(answer);
+            }
+            return StreamSupport.stream(answer.spliterator(), false)
+                    .filter(release -> !release.path("draft").asBoolean(false))
+                    .map(this::releaseOf)
+                    .flatMap(Optional::stream)
+                    .max(Comparator.comparing(PublishedRelease::version));
         } catch (JacksonException exception) {
             throw new UpdateFailedException("GitHub answered with something that is not a release", exception);
         }
@@ -51,7 +59,7 @@ public class GitHubReleases {
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != OK) {
-                throw new UpdateFailedException("GitHub answered " + response.statusCode() + " for " + latestRelease);
+                throw new UpdateFailedException("GitHub answered " + response.statusCode() + " for " + releases);
             }
             return response.body();
         } catch (IOException exception) {

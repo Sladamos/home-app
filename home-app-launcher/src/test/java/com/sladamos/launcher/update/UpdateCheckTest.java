@@ -67,6 +67,23 @@ class UpdateCheckTest {
     }
 
     @Test
+    void offersATestBuildTheNewestPreReleaseFromTheListOfReleases() throws IOException {
+        UpdateCheck updateCheck = checkFrom("releases-with-test-build.json", new AppVersion(0, 0, 12));
+
+        Optional<PublishedRelease> newerRelease = updateCheck.newerRelease();
+
+        assertThat(newerRelease).map(PublishedRelease::version).contains(new AppVersion(0, 0, 20));
+        assertThat(newerRelease.get().installer().name()).isEqualTo("HomeApp-0.0.20.msi");
+    }
+
+    @Test
+    void offersATestBuildNothingWhenItIsTheNewestWithAnInstaller() throws IOException {
+        UpdateCheck updateCheck = checkFrom("releases-with-test-build.json", new AppVersion(0, 0, 20));
+
+        assertThat(updateCheck.newerRelease()).isEmpty();
+    }
+
+    @Test
     void tellsWhenGitHubCannotBeAsked() {
         URI missing = stubServer.answering("/elsewhere", new StubAnswer(200, new byte[0]));
         URI latestRelease = missing.resolve(LATEST);

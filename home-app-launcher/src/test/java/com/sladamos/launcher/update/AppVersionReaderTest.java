@@ -22,6 +22,12 @@ class AppVersionReaderTest {
     }
 
     @Test
+    void knowsATestBuildByItsZeroMajorVersion() {
+        assertThat(new AppVersion(0, 0, 12).isTestBuild()).isTrue();
+        assertThat(new AppVersion(1, 4, 0).isTestBuild()).isFalse();
+    }
+
+    @Test
     void comparesVersionsByTheirNumbersNotByText() {
         assertThat(new AppVersion(1, 10, 0).isNewerThan(new AppVersion(1, 9, 3)))
                 .isTrue();
