@@ -361,7 +361,8 @@
       "photoOr": "albo znajdź ją w internecie:",
       "photoByIsbn": "Szukaj okładek po ISBN",
       "photoByIsbnNothing": "Nie znalazłem okładki dla tego ISBN. Wybierz zdjęcie z dysku albo wklej je niżej.",
-      "photoByIsbnFailed": "Nie udało się poszukać okładek. Spróbuj jeszcze raz."
+      "photoByIsbnFailed": "Nie udało się poszukać okładek. Spróbuj jeszcze raz.",
+      "photoByIsbnNeedsIsbn": "Wpisz ISBN w formularzu, żeby szukać okładek po nim."
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",

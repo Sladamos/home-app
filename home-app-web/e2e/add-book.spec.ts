@@ -166,7 +166,7 @@ test.describe('adding a book', () => {
     await dialog.getByTestId('field-authors').fill('Andrzej Sapkowski');
     await dialog.getByTestId('photo-sources-open').click();
     const sources = dialog.getByTestId('photo-sources');
-    await expect(sources.getByTestId('photo-isbn-search')).toHaveCount(0);
+    await expect(sources.getByTestId('photo-isbn-search')).toBeDisabled();
     await sources.getByRole('button', { name: 'Zamknij' }).click();
 
     await dialog.getByTestId('field-isbn').fill('978-83-7578-059-8');

@@ -361,7 +361,8 @@
       "photoOr": "or find it on the Internet:",
       "photoByIsbn": "Search covers by ISBN",
       "photoByIsbnNothing": "No cover found for this ISBN. Choose a photo from disk or paste one below.",
-      "photoByIsbnFailed": "Could not search for covers. Try again."
+      "photoByIsbnFailed": "Could not search for covers. Try again.",
+      "photoByIsbnNeedsIsbn": "Enter the ISBN in the form to search covers by it."
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",

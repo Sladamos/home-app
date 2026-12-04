@@ -34,18 +34,17 @@
         data-testid="field-photo"
         (change)="chooseFile($event)"
       />
-      @if (isbn().trim()) {
-        <button
-          type="button"
-          class="btn photo-btn"
-          data-testid="photo-isbn-search"
-          [disabled]="coversLoading()"
-          (click)="searchByIsbn()"
-        >
-          <app-icon name="search" />
-          {{ t('books.form.photoByIsbn') }}
-        </button>
-      }
+      <button
+        type="button"
+        class="btn photo-btn"
+        data-testid="photo-isbn-search"
+        [disabled]="!isbn().trim() || coversLoading()"
+        [attr.title]="isbn().trim() ? null : t('books.form.photoByIsbnNeedsIsbn')"
+        (click)="searchByIsbn()"
+      >
+        <app-icon name="search" />
+        {{ t('books.form.photoByIsbn') }}
+      </button>
       @if (foundCovers().length > 0) {
         <div class="lookup-covers" data-testid="photo-isbn-covers">
           @for (cover of foundCovers(); track cover.key) {
