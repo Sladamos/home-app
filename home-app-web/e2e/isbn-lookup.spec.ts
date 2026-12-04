@@ -74,6 +74,8 @@ test.describe('book data from the internet', () => {
     await panel.getByTestId('lookup-apply').click();
     await expect(panel).toBeHidden();
     await expect(dialog.locator('#book-publisher')).toHaveValue('SuperNowa');
+    const walkState = dialog.getByTestId('walk-book-state');
+    await walkState.getByTestId('reading-FINISHED').click();
     await walk.getByTestId('book-walk-next').click();
 
     await expect(walk).toContainText('Książka 2 z 2');
@@ -89,6 +91,7 @@ test.describe('book data from the internet', () => {
     await expect(page.getByText(`Przejrzano całą serię „${name}”.`)).toBeVisible();
     const details = await library.openBook(withIsbn);
     await expect(details).toContainText('SuperNowa');
+    await expect(details.getByTestId('reading-FINISHED')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('says so when no source knows the ISBN and keeps the form open', async ({ page }) => {

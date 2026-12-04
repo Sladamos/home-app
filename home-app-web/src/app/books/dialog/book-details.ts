@@ -12,27 +12,20 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
-import {
-  COPY_STATUSES,
-  CopyStatus,
-  READING_STATUSES,
-  ReadingStatus,
-  paletteColorOf,
-} from '../data/book-models';
+import { paletteColorOf } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
-import { hasPerson, reachableCopy, seriesText } from '../shared/book-labels';
+import { seriesText } from '../shared/book-labels';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
-import { ClockService } from '../../core/clock.service';
 import { canAddNextVolume, splitList } from './book-draft';
 import { BookEditorService } from './book-editor.service';
-import { DateField } from './date-field';
+import { BookState } from './book-state';
 
 const RATINGS = [1, 2, 3, 4, 5];
 
 @Component({
   selector: 'app-book-details',
-  imports: [AppIcon, BookCover, DateField, TranslocoDirective],
+  imports: [AppIcon, BookCover, BookState, TranslocoDirective],
   templateUrl: './book-details.html',
   styles: `
     :host {
@@ -44,12 +37,10 @@ const RATINGS = [1, 2, 3, 4, 5];
 export class BookDetails {
   protected readonly editor = inject(BookEditorService);
   protected readonly localFormatService = inject(LocalFormatService);
-  private readonly clockService = inject(ClockService);
   private readonly shelfService = inject(ShelfService);
   private readonly bookDialogService = inject(BookDialogService);
 
   protected readonly ratings = RATINGS;
-  protected readonly readingStatuses = READING_STATUSES;
   protected readonly descriptionOpen = signal(false);
   protected readonly descriptionClipped = signal(false);
   private readonly description = viewChild<ElementRef<HTMLElement>>('description');
@@ -114,56 +105,6 @@ export class BookDetails {
       this.descriptionClipped.set(paragraph.scrollHeight > paragraph.clientHeight + 1);
     }
   }
-  protected readonly copyStatuses = computed(() => {
-    const saved = this.editor.saved().copy.status;
-    return COPY_STATUSES.filter((status) => status !== 'WISHLIST' || saved === 'WISHLIST');
-  });
-  protected readonly copyHasPerson = computed(() => hasPerson(this.draft().copy.status));
-  protected readonly copyInputs = computed(
-    () =>
-      this.copyHasPerson() &&
-      (this.draft().copy.status !== this.editor.saved().copy.status || this.editor.copyEditing()),
-  );
-  protected readonly personLocked = computed(
-    () =>
-      this.draft().copy.status === 'RETURNED_TO_OWNER' &&
-      this.editor.saved().copy.status === 'BORROWED_FROM',
-  );
-
-  protected canChooseCopy(status: CopyStatus): boolean {
-    return reachableCopy(this.editor.saved().copy.status).includes(status);
-  }
-
-  protected chooseCopy(status: CopyStatus): void {
-    const saved = this.editor.saved().copy;
-    this.editor.copyEditing.set(false);
-    if (status === saved.status) {
-      this.editor.changeCopy(saved);
-      return;
-    }
-    const person = status === 'RETURNED_TO_OWNER' ? saved.person : '';
-    const since = hasPerson(status) ? this.clockService.today() : '';
-    this.editor.changeCopy({ status, person, since });
-  }
-
-  protected changePerson(person: string): void {
-    this.editor.changeCopy({ ...this.draft().copy, person });
-  }
-
-  protected changeSince(since: string): void {
-    this.editor.changeCopy({ ...this.draft().copy, since });
-  }
-
-  protected chooseReading(status: ReadingStatus): void {
-    const saved = this.editor.saved().reading;
-    const finishedOn = status === 'FINISHED' && saved.status === 'FINISHED' ? saved.finishedOn : '';
-    this.editor.changeReading({ status, finishedOn });
-  }
-
-  protected changeFinishedOn(finishedOn: string): void {
-    this.editor.changeReading({ ...this.draft().reading, finishedOn });
-  }
-
   protected rate(rating: number | null): void {
     this.editor.changeDraft({ ...this.draft(), rating });
   }
@@ -180,9 +121,5 @@ export class BookDetails {
   protected photoUrl(): string | null {
     const photo = this.draft().photo;
     return photo.kind === 'none' ? null : photo.url;
-  }
-
-  protected inputValue(event: Event): string {
-    return (event.target as HTMLInputElement).value;
   }
 }

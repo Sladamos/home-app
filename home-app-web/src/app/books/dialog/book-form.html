@@ -420,6 +420,12 @@
       }
     </div>
 
+    @if (mode() === 'edit' && walking()) {
+      <div class="full" data-testid="walk-book-state">
+        <app-book-state />
+      </div>
+    }
+
     @if (mode() === 'edit') {
       <div class="d-footer full" [class.dirty]="changed().length">
         <span class="note">

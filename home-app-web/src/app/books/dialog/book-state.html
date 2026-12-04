@@ -1,0 +1,111 @@
+<ng-container *transloco="let t">
+  <div class="state-grid">
+    <section class="state-card">
+      <h3 id="copy-heading">{{ t('books.copy.heading') }}</h3>
+      <div class="options" role="group" aria-labelledby="copy-heading">
+        @for (status of copyStatuses(); track status) {
+          <button
+            type="button"
+            class="option"
+            [attr.aria-pressed]="draft().copy.status === status"
+            [attr.data-testid]="'copy-' + status"
+            [disabled]="!canChooseCopy(status)"
+            (click)="chooseCopy(status)"
+          >
+            <span class="radio"></span>{{ t('books.copy.option.' + status) }}
+          </button>
+        }
+      </div>
+      <div class="slot">
+        @if (copyInputs()) {
+          <div class="fields">
+            <div class="f">
+              <label for="copy-person">{{ t('books.copy.person.' + draft().copy.status) }}</label>
+              <input
+                id="copy-person"
+                autocomplete="off"
+                data-testid="copy-person"
+                [value]="draft().copy.person"
+                [readOnly]="personLocked()"
+                [attr.placeholder]="t('books.copy.personPlaceholder')"
+                (input)="changePerson(inputValue($event))"
+              />
+            </div>
+            <div class="f">
+              <span class="f-label" id="copy-since-label">
+                {{ t('books.copy.since.' + draft().copy.status) }}
+              </span>
+              <app-date-field
+                labelledBy="copy-since-label"
+                testId="copy-since"
+                [value]="draft().copy.since"
+                (valueChange)="changeSince($event)"
+              />
+            </div>
+          </div>
+          @if (editor.copyProblem(); as problem) {
+            <p class="err-msg" role="alert">{{ t(problem) }}</p>
+          }
+        } @else if (copyHasPerson()) {
+          <dl class="facts-mini">
+            <dt>{{ t('books.copy.person.' + draft().copy.status) }}</dt>
+            <dd>{{ draft().copy.person }}</dd>
+            <dt>{{ t('books.copy.since.' + draft().copy.status) }}</dt>
+            <dd>{{ draft().copy.since ? localFormatService.longDate(draft().copy.since) : '' }}</dd>
+          </dl>
+          <button type="button" class="link-btn" (click)="editor.copyEditing.set(true)">
+            <app-icon name="edit" />{{ t('books.copy.correct') }}
+          </button>
+        } @else {
+          <p class="summary">
+            <strong>{{ t('books.copy.summary.' + draft().copy.status + '.title') }}</strong>
+            {{ t('books.copy.summary.' + draft().copy.status + '.text') }}
+          </p>
+        }
+      </div>
+    </section>
+
+    <section class="state-card">
+      <h3 id="reading-heading">{{ t('books.reading.heading') }}</h3>
+      <div class="options" role="group" aria-labelledby="reading-heading">
+        @for (status of readingStatuses; track status) {
+          <button
+            type="button"
+            class="option"
+            [attr.aria-pressed]="draft().reading.status === status"
+            [attr.data-testid]="'reading-' + status"
+            (click)="chooseReading(status)"
+          >
+            <span class="radio"></span>{{ t('books.reading.option.' + status) }}
+          </button>
+        }
+      </div>
+      <div class="slot">
+        @if (draft().reading.status === 'FINISHED') {
+          <dl class="facts-mini">
+            <dt>{{ t('books.reading.finishedOn') }}</dt>
+            <dd>
+              {{
+                draft().reading.finishedOn
+                  ? localFormatService.longDate(draft().reading.finishedOn)
+                  : t('books.reading.noDate')
+              }}
+            </dd>
+          </dl>
+          <app-date-field
+            testId="finished-on"
+            [asLink]="true"
+            [allowEmpty]="true"
+            [value]="draft().reading.finishedOn"
+            (valueChange)="changeFinishedOn($event)"
+          />
+        } @else {
+          <p class="summary">
+            <strong>{{ t('books.reading.summary.' + draft().reading.status + '.title') }}</strong>
+            {{ t('books.reading.summary.' + draft().reading.status + '.text') }}
+          </p>
+        }
+      </div>
+    </section>
+  </div>
+</ng-container>
