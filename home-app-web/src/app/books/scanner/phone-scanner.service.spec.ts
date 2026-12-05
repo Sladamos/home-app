@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ConfirmService } from '../../core/confirm/confirm.service';
+import { ToastService } from '../../core/toast/toast.service';
 import { ScanSessionView } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { PhoneScannerService, SCAN_REFRESH_MILLIS } from './phone-scanner.service';
@@ -108,6 +109,26 @@ describe('PhoneScannerService', () => {
 
     http.expectNone(`${SESSION}/books/${DUNE}`);
     expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE]);
+  });
+
+  it('skips a book, keeps it on the phone session and brings it back on undo', () => {
+    const toastService = TestBed.inject(ToastService);
+    refresh(sessionWith(DUNE, SOLARIS));
+    answerLookups();
+
+    phoneScannerService.skip(DUNE);
+
+    http.expectNone(`${SESSION}/books/${DUNE}`);
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([SOLARIS]);
+    expect(toastService.current()?.messageKey).toBe('books.scanner.skipped');
+    refresh(sessionWith(DUNE, SOLARIS));
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([SOLARIS]);
+
+    toastService.undo();
+
+    expect(phoneScannerService.books().map((book) => book.isbn)).toContain(DUNE);
+    refresh(sessionWith(DUNE, SOLARIS));
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE, SOLARIS]);
   });
 
   it('adds the books one by one and stops after the last one', () => {

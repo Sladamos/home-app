@@ -17,7 +17,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         }
         val currentPairing = scannerState.pairingCode ?: return
         val isbn = scannerTools.isbnBarcode.isbnOf(rawValue) ?: return
-        if (scannerTools.barcodeSightings.isStillInView(isbn) || scannerState.scannedIsbns.isSending(isbn)) {
+        if (scannerTools.barcodeSightings.isStillInView(isbn) || scannerState.scannedIsbns.isSentOrSending(isbn)) {
             return
         }
         scannerState.scannedIsbns = scannerState.scannedIsbns.sending(isbn)
