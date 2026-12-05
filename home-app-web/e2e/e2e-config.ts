@@ -7,6 +7,7 @@ export type E2eDatabase = 'h2' | 'postgres';
 
 export function e2eConfig(database: E2eDatabase): PlaywrightTestConfig {
   const onPostgres = database === 'postgres';
+  process.env['E2E_DATABASE'] = database;
   return defineConfig({
     testDir: './e2e',
     outputDir: `test-results${onPostgres ? '-postgres' : ''}`,

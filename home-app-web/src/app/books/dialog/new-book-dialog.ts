@@ -36,6 +36,7 @@ import { BookForm } from './book-form';
       >
         <app-book-form
           mode="new"
+          [lookUpAtStart]="lookUpAtStart()"
           [draft]="draft()"
           [errors]="submitted() ? errors() : {}"
           [saving]="saving()"
@@ -59,6 +60,7 @@ export class NewBookDialog {
   private readonly bookId = crypto.randomUUID();
 
   readonly prefill = input<BookDraft | null>(null);
+  readonly lookUpAtStart = input(false);
 
   protected readonly draft = linkedSignal<BookDraft>(
     () =>
@@ -115,7 +117,7 @@ export class NewBookDialog {
   }
 
   private added(title: string): void {
-    this.bookDialogService.close();
+    this.bookDialogService.closeAfterAdding();
     this.shelfService.refresh();
     this.toastService.show({ messageKey: 'books.toast.added', params: { title } });
   }

@@ -57,7 +57,9 @@
       "trash": "Trash",
       "genres": "Genres",
       "missingIsbn": "Complete ISBNs",
-      "missingIsbnHint": "Go through the books without an ISBN and find their editions."
+      "missingIsbnHint": "Go through the books without an ISBN and find their editions.",
+      "scanner": "Scan with phone",
+      "scannerHint": "Scan book barcodes with your phone and add them here."
     },
     "backup": {
       "download": "Download backup",
@@ -634,6 +636,49 @@
       "best": "Same publisher and year",
       "none": "None of these",
       "isbn": "ISBN {{isbn}}"
+    },
+    "scanner": {
+      "title": "Scan with phone",
+      "back": "Back to shelves",
+      "addInOrder": "Add one by one",
+      "failed": "Scanning could not start. Check your internet connection and try again.",
+      "unavailable": {
+        "title": "The scanner works with the cloud library",
+        "text": "The phone passes scanned books through your Supabase database, so the scanner is off while the library is on this computer."
+      },
+      "pairing": {
+        "label": "Connecting the phone",
+        "alt": "QR code that connects the phone to HomeApp",
+        "expired": "This code has expired – the phone cannot send anything any more.",
+        "renew": "Show a new code",
+        "validUntil": "The code works until {{time}}.",
+        "install": "Install the HomeApp Scanner app on the phone –",
+        "download": "get it from GitHub (.apk file)",
+        "scanCode": "Open it and point the camera at this code.",
+        "scanBooks": "Scan the barcodes on the covers – the books show up next to it."
+      },
+      "scanned": {
+        "label": "Scanned books",
+        "count": {
+          "one": "{{count}} scanned book",
+          "few": "{{count}} scanned books",
+          "many": "{{count}} scanned books",
+          "other": "{{count}} scanned books"
+        },
+        "none": "Nothing has come from the phone yet.",
+        "searching": "Looking for the title…",
+        "notFound": "No title found – you can fill it in when adding.",
+        "inLibrary": "You already have this book",
+        "add": "Add",
+        "skip": "Skip",
+        "isbn": "ISBN {{isbn}}"
+      },
+      "leave": {
+        "title": "Drop the scanned books?",
+        "text": "{{count}} books from the phone have not been added yet. If you leave now, they disappear from the list.",
+        "back": "Back to scanning",
+        "ok": "Drop them"
+      }
     }
   },
   "book": {

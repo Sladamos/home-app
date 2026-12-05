@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HomeApp Skaner</string>
+    <string name="camera_needed">Skaner potrzebuje aparatu, żeby czytać kody kreskowe książek.</string>
+    <string name="camera_allow">Pozwól na aparat</string>
+    <string name="pair_hint">Na komputerze w HomeApp kliknij „Skanuj telefonem” i nakieruj aparat na kod QR.</string>
+    <string name="paired">Połączono z HomeApp. Skanuj kody kreskowe na okładkach.</string>
+    <string name="scanned_none">Jeszcze nic nie zeskanowano.</string>
+    <string name="finish">Zakończ</string>
+    <string name="session_ended">Skanowanie na komputerze zostało zakończone. Zeskanuj nowy kod QR.</string>
+    <string name="session_full">Ta sesja ma już za dużo książek. Dodaj je na komputerze i zacznij nowe skanowanie.</string>
+    <string name="status_sending">wysyłam…</string>
+    <string name="status_sent">w HomeApp</string>
+    <string name="status_failed">nie udało się – zeskanuj jeszcze raz</string>
+</resources>

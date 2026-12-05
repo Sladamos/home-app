@@ -14,13 +14,16 @@ import com.sladamos.book.application.query.TrashView;
 import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
+import com.sladamos.book.domain.details.Isbn;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +56,14 @@ public class JpaBookQueries implements BookQueries {
         return bookJpaEntityRepository.findAllByTrashedAtIsNotNull().stream()
                 .map(this::toTrashedBook)
                 .toList();
+    }
+
+    @Override
+    public Set<String> shelvedIsbn13s() {
+        return bookJpaEntityRepository.findAllShelvedIsbns().stream()
+                .map(Isbn::new)
+                .map(Isbn::isbn13Digits)
+                .collect(Collectors.toSet());
     }
 
     private TrashedBook toTrashedBook(BookJpaEntity book) {

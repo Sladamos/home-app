@@ -99,6 +99,17 @@
         >
           {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
         </button>
+        @if (phoneScannerService.available()) {
+          <button
+            type="button"
+            data-testid="shelf-scanner"
+            [attr.title]="t('books.side.scannerHint')"
+            [attr.aria-pressed]="onScannerPage()"
+            (click)="openScanner()"
+          >
+            {{ t('books.side.scanner') }}
+          </button>
+        }
         <button
           type="button"
           class="side-action"
@@ -154,7 +165,7 @@
     @if (opened.kind === 'book') {
       <app-book-dialog [bookId]="opened.bookId" />
     } @else {
-      <app-new-book-dialog [prefill]="opened.prefill" />
+      <app-new-book-dialog [prefill]="opened.prefill" [lookUpAtStart]="opened.lookUpAtStart" />
     }
   }
 </ng-container>

@@ -62,4 +62,11 @@ class IsbnTest {
         assertThat(isbn).hasToString("9780441172719");
         assertThat(new Isbn("978-0441172719")).isNotEqualTo(isbn);
     }
+
+    @Test
+    void shouldGiveTheThirteenDigitsPrintedUnderTheBarcode() {
+        assertThat(new Isbn("0-441-17271-7").isbn13Digits()).isEqualTo("9780441172719");
+        assertThat(new Isbn("83-2870805-1").isbn13Digits()).isEqualTo("9788328708051");
+        assertThat(new Isbn("978-0441172719").isbn13Digits()).isEqualTo("9780441172719");
+    }
 }

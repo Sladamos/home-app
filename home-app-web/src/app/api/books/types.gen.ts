@@ -144,6 +144,11 @@ export type SeriesView = {
   books?: number;
 };
 
+export type StartedScanSessionResponse = {
+  pairingCode?: string;
+  expiresAt?: string;
+};
+
 export type BookBackupRestoreResponse = {
   restoredBooks?: number;
   books?: Array<RestoredBookResponse>;
@@ -239,6 +244,21 @@ export type ShelfCount = {
   books?: number;
 };
 
+export type ScannerStatus = {
+  available?: boolean;
+};
+
+export type ScanSessionView = {
+  expiresAt?: string;
+  expired?: boolean;
+  books?: Array<ScannedBook>;
+};
+
+export type ScannedBook = {
+  isbn?: string;
+  inLibrary?: boolean;
+};
+
 export type IsbnCandidate = {
   isbn?: string;
   title?: string;
@@ -315,6 +335,10 @@ export type BookErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -350,6 +374,10 @@ export type PatchBookErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -384,6 +412,10 @@ export type PutBookErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -424,6 +456,10 @@ export type RestoreBookFromTrashErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -461,6 +497,10 @@ export type MoveBookToTrashErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -496,6 +536,10 @@ export type DuplicateBookErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -536,6 +580,10 @@ export type RemoveBookCoverErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -570,6 +618,10 @@ export type ChangeBookCoverErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -606,6 +658,10 @@ export type SeriesErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -640,6 +696,10 @@ export type PatchSeriesErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -676,6 +736,10 @@ export type PutSeriesErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -696,6 +760,123 @@ export type PutSeriesResponses = {
 
 export type PutSeriesResponse = PutSeriesResponses[keyof PutSeriesResponses];
 
+export type EndScanSessionData = {
+  body?: never;
+  path: {
+    sessionId: string;
+  };
+  query?: never;
+  url: '/api/books/scanner/sessions/{sessionId}';
+};
+
+export type EndScanSessionErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type EndScanSessionError = EndScanSessionErrors[keyof EndScanSessionErrors];
+
+export type EndScanSessionResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type EndScanSessionResponse = EndScanSessionResponses[keyof EndScanSessionResponses];
+
+export type ScanSessionData = {
+  body?: never;
+  path: {
+    sessionId: string;
+  };
+  query?: never;
+  url: '/api/books/scanner/sessions/{sessionId}';
+};
+
+export type ScanSessionErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ScanSessionError = ScanSessionErrors[keyof ScanSessionErrors];
+
+export type ScanSessionResponses = {
+  /**
+   * OK
+   */
+  200: ScanSessionView;
+};
+
+export type ScanSessionResponse = ScanSessionResponses[keyof ScanSessionResponses];
+
+export type StartScanSessionData = {
+  body?: never;
+  path: {
+    sessionId: string;
+  };
+  query?: never;
+  url: '/api/books/scanner/sessions/{sessionId}';
+};
+
+export type StartScanSessionErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type StartScanSessionError = StartScanSessionErrors[keyof StartScanSessionErrors];
+
+export type StartScanSessionResponses = {
+  /**
+   * OK
+   */
+  200: StartedScanSessionResponse;
+};
+
+export type StartScanSessionResponse = StartScanSessionResponses[keyof StartScanSessionResponses];
+
 export type MergeGenreData = {
   body?: never;
   path: {
@@ -715,6 +896,10 @@ export type MergeGenreErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -758,6 +943,10 @@ export type DownloadBookBackupErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -791,6 +980,10 @@ export type RestoreBookBackupErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * The file is not a backup nor a spreadsheet of books
    */
@@ -827,6 +1020,10 @@ export type RenameGenreErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Another genre already has this name; merge them instead
    */
@@ -900,6 +1097,10 @@ export type BookShelfErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -932,6 +1133,10 @@ export type EmptyBookTrashErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -966,6 +1171,10 @@ export type BookTrashErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -998,6 +1207,10 @@ export type BookShelvesErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -1032,6 +1245,10 @@ export type AllSeriesErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -1047,6 +1264,43 @@ export type AllSeriesResponses = {
 };
 
 export type AllSeriesResponse = AllSeriesResponses[keyof AllSeriesResponses];
+
+export type BookScannerData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/scanner';
+};
+
+export type BookScannerErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type BookScannerError = BookScannerErrors[keyof BookScannerErrors];
+
+export type BookScannerResponses = {
+  /**
+   * OK
+   */
+  200: ScannerStatus;
+};
+
+export type BookScannerResponse = BookScannerResponses[keyof BookScannerResponses];
 
 export type LinkedCoverData = {
   body?: never;
@@ -1066,6 +1320,10 @@ export type LinkedCoverErrors = {
    * The address is not a public web address of a picture or the picture could not be fetched
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -1105,6 +1363,10 @@ export type IsbnCandidatesErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -1139,6 +1401,10 @@ export type LookUpErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -1176,6 +1442,10 @@ export type LookupCoverErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -1208,6 +1478,10 @@ export type GenresErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -1243,6 +1517,10 @@ export type BookCoverThumbnailErrors = {
    * Not Found
    */
   404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
   /**
    * Unprocessable Content
    */
@@ -1280,6 +1558,10 @@ export type FullBookCoverErrors = {
    */
   404: ProblemDetail;
   /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
    * Unprocessable Content
    */
   422: ProblemDetail;
@@ -1295,3 +1577,44 @@ export type FullBookCoverResponses = {
 };
 
 export type FullBookCoverResponse = FullBookCoverResponses[keyof FullBookCoverResponses];
+
+export type ForgetScannedBookData = {
+  body?: never;
+  path: {
+    sessionId: string;
+    isbn: string;
+  };
+  query?: never;
+  url: '/api/books/scanner/sessions/{sessionId}/books/{isbn}';
+};
+
+export type ForgetScannedBookErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ForgetScannedBookError = ForgetScannedBookErrors[keyof ForgetScannedBookErrors];
+
+export type ForgetScannedBookResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type ForgetScannedBookResponse =
+  ForgetScannedBookResponses[keyof ForgetScannedBookResponses];
