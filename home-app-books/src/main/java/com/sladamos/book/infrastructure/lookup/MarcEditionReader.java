@@ -45,6 +45,8 @@ public class MarcEditionReader {
 
     private static final int LANGUAGE_END = 38;
 
+    private static final String ORIGINAL_TITLE_NOTE = "tytuł oryginału";
+
     private static final List<String> AUTHOR_ROLES = List.of("autor", "współautor", "author");
 
     private static final List<String> HARDCOVER_WORDS = List.of("twarda", "hardcover", "hardback", "hbk");
@@ -73,6 +75,28 @@ public class MarcEditionReader {
         return marcRecords.stream()
                 .filter(marcRecord -> isbnFieldOf(marcRecord, isbn).isPresent())
                 .findFirst();
+    }
+
+    public Optional<MarcRecord> translationOf(List<MarcRecord> marcRecords, Isbn isbn) {
+        return marcRecords.stream()
+                .filter(marcRecord -> originalIsbnFieldOf(marcRecord, isbn).isPresent())
+                .filter(marcRecord -> originalTitleOf(marcRecord).isPresent())
+                .findFirst();
+    }
+
+    public FoundEditionBuilder originalEditionOf(MarcRecord translation) {
+        FoundEditionBuilder builder = new FoundEditionBuilder();
+        originalTitleOf(translation).ifPresent(builder::title);
+        translation.fields("100").stream()
+                .flatMap(field -> field.first("a").stream())
+                .map(personNames::natural)
+                .forEach(builder::author);
+        translation
+                .field("041")
+                .flatMap(field -> field.first("h"))
+                .flatMap(languageCodes::twoLetterCodeOf)
+                .ifPresent(builder::language);
+        return builder;
     }
 
     public FoundEditionBuilder editionOf(MarcRecord marcRecord, Isbn isbn) {
@@ -111,6 +135,25 @@ public class MarcEditionReader {
                 .filter(term -> !term.isEmpty())
                 .distinct()
                 .toList();
+    }
+
+    private Optional<MarcField> originalIsbnFieldOf(MarcRecord marcRecord, Isbn isbn) {
+        return marcRecord.fields("020").stream()
+                .filter(field -> field.first("z")
+                        .map(value -> digitsOf(value).equals(isbn.digits()))
+                        .orElse(false))
+                .findFirst();
+    }
+
+    private Optional<String> originalTitleOf(MarcRecord marcRecord) {
+        return marcRecord.fields("246").stream()
+                .filter(field -> field.first("i")
+                        .map(note -> note.toLowerCase(Locale.ROOT).startsWith(ORIGINAL_TITLE_NOTE))
+                        .orElse(false))
+                .flatMap(field -> field.first("a").stream())
+                .map(this::cleaned)
+                .filter(title -> !title.isEmpty())
+                .findFirst();
     }
 
     private Optional<MarcField> isbnFieldOf(MarcRecord marcRecord, Isbn isbn) {

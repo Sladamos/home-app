@@ -25,7 +25,7 @@ function phoneScans(isbn: string): void {
     '-d',
     postgres.databaseName,
     '-c',
-    `INSERT INTO scanned_isbn (session_id, isbn) SELECT id, '${isbn}' FROM scan_session`,
+    `INSERT INTO scanned_isbn (session_id, isbn) SELECT id, '${isbn}' FROM scan_session ON CONFLICT DO NOTHING`,
   ]);
 }
 
@@ -67,6 +67,27 @@ test.describe('scanning books with a phone', () => {
     await expect(library.confirm()).toHaveCount(0);
     const details = await library.openBook(title);
     await expect(details).toContainText('Andrzej Sapkowski');
+  });
+
+  test('brings a skipped book back when the skip is undone', async ({ page }) => {
+    test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('shelf-scanner').click();
+    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+
+    phoneScans('9788375780598');
+    const scanned = page.getByTestId('scanned-book');
+    await expect(scanned).toHaveCount(1);
+    await scanned.getByTestId('scanned-skip').click();
+    await expect(scanned).toHaveCount(0);
+    const toast = page.getByTestId('toast');
+    await expect(toast).toContainText('Pominięto książkę z telefonu.');
+
+    await toast.getByRole('button', { name: 'Cofnij' }).click();
+
+    await expect(scanned).toHaveCount(1);
+    await expect(scanned).toContainText('Andrzej Sapkowski');
   });
 
   test('asks before leaving books that were not added', async ({ page }) => {

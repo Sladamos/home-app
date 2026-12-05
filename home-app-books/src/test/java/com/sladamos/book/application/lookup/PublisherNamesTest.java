@@ -19,11 +19,11 @@ class PublisherNamesTest {
     }
 
     @Test
-    void shouldKeepTheWordWhenItBelongsToTheName() {
-        assertThat(publisherNames.shortened("Wydawnictwo Literackie")).isEqualTo("Wydawnictwo Literackie");
-        assertThat(publisherNames.shortened("Wydawnictwo Czarne")).isEqualTo("Wydawnictwo Czarne");
-        assertThat(publisherNames.shortened("Wydawnictwo Naukowe PWN")).isEqualTo("Wydawnictwo Naukowe PWN");
-        assertThat(publisherNames.shortened("Wydawnictwo Kobiece")).isEqualTo("Wydawnictwo Kobiece");
+    void shouldDropTheWordAlsoInFrontOfAnAdjective() {
+        assertThat(publisherNames.shortened("Wydawnictwo Literackie")).isEqualTo("Literackie");
+        assertThat(publisherNames.shortened("Wydawnictwo Czarne")).isEqualTo("Czarne");
+        assertThat(publisherNames.shortened("Wydawnictwo Naukowe PWN")).isEqualTo("Naukowe PWN");
+        assertThat(publisherNames.shortened("Wydawnictwo Kobiece")).isEqualTo("Kobiece");
     }
 
     @Test

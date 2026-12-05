@@ -19,6 +19,8 @@ public class OpenLibrarySource implements BookDataSource {
 
     private static final Pattern YEAR = Pattern.compile("(\\d{4})");
 
+    private static final Pattern LOST_LETTER = Pattern.compile("\\p{L}[?\\uFFFD]\\p{L}");
+
     private final LookupHttpClient lookupHttpClient;
 
     private final LookupProperties lookupProperties;
@@ -78,7 +80,10 @@ public class OpenLibrarySource implements BookDataSource {
 
     private FoundEditionBuilder editionOf(JsonNode book) {
         FoundEditionBuilder builder = new FoundEditionBuilder();
-        textOf(book.path("title")).map(titleVolumes::split).ifPresent(title -> title.describe(builder));
+        textOf(book.path("title"))
+                .filter(title -> !LOST_LETTER.matcher(title).find())
+                .map(titleVolumes::split)
+                .ifPresent(title -> title.describe(builder));
         for (JsonNode author : book.path("authors")) {
             textOf(author.path("name")).ifPresent(builder::author);
         }

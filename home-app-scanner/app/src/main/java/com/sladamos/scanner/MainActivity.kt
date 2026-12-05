@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
             ScanRelay(RelayReplyReader()),
             scanFeedback,
             BarcodeSightings(System::currentTimeMillis),
+            BarcodeConfirmations(System::currentTimeMillis),
         )
         val appVersionReader = AppVersionReader()
         apkInstaller = ApkInstaller(this)

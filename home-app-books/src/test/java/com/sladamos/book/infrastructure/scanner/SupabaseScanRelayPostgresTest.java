@@ -186,6 +186,19 @@ class SupabaseScanRelayPostgresTest {
     }
 
     @Test
+    void shouldKeepTheSessionOpenForAnHourAfterEveryScan() throws SQLException {
+        supabaseScanRelay.open(new ScanSessionOpening(
+                sessionId, scanSecret.hash(), Instant.now().plus(Duration.ofMinutes(5))));
+
+        scanAs("anon", scanSecret.value(), "9788328708051");
+
+        assertThat(supabaseScanRelay.session(sessionId))
+                .map(ScanSessionRecord::expiresAt)
+                .hasValueSatisfying(
+                        expiresAt -> assertThat(expiresAt).isAfter(Instant.now().plus(Duration.ofMinutes(55))));
+    }
+
+    @Test
     void shouldHideEveryTableFromThePublicKey() throws SQLException {
         scanAs("anon", scanSecret.value(), "9788328708051");
 

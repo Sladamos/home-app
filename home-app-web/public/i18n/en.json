@@ -674,6 +674,7 @@
         "skip": "Skip",
         "isbn": "ISBN {{isbn}}"
       },
+      "skipped": "Skipped the book from the phone.",
       "leave": {
         "title": "Drop the scanned books?",
         "text": "{{count}} books from the phone have not been added yet. If you leave now, they disappear from the list.",

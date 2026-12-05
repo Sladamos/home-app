@@ -2,8 +2,8 @@ package com.sladamos.scanner
 
 class ScannedIsbns(val entries: List<ScannedIsbn>) {
 
-    fun isSending(isbn: String): Boolean {
-        return entries.any { entry -> entry.isbn == isbn && entry.status == ScanStatus.SENDING }
+    fun isSentOrSending(isbn: String): Boolean {
+        return entries.any { entry -> entry.isbn == isbn && entry.status != ScanStatus.FAILED }
     }
 
     fun sending(isbn: String): ScannedIsbns {
