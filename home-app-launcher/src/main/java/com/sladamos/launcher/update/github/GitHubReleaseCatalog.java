@@ -1,5 +1,12 @@
-package com.sladamos.launcher.update;
+package com.sladamos.launcher.update.github;
 
+import com.sladamos.launcher.update.AppVersion;
+import com.sladamos.launcher.update.AppVersionReader;
+import com.sladamos.launcher.update.PublishedRelease;
+import com.sladamos.launcher.update.ReleaseCatalog;
+import com.sladamos.launcher.update.ReleaseInstaller;
+import com.sladamos.launcher.update.ReleaseSource;
+import com.sladamos.launcher.update.UpdateFailedException;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,27 +21,29 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-public class GitHubReleases {
+public class GitHubReleaseCatalog implements ReleaseCatalog {
 
     private static final String USER_AGENT = "HomeApp-updater";
     private static final String INSTALLER_EXTENSION = ".msi";
-    private static final String DESKTOP_TAG_PREFIX = "books-pc-";
     private static final String SHA_256 = "sha256:";
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final int OK = 200;
 
     private final HttpClient httpClient;
-    private final ReleaseFeed releaseFeed;
+    private final ReleaseSource releaseSource;
+    private final boolean withTestBuilds;
     private final ObjectMapper objectMapper = JsonMapper.builder().build();
     private final AppVersionReader appVersionReader = new AppVersionReader();
 
-    public GitHubReleases(HttpClient httpClient, ReleaseFeed releaseFeed) {
+    public GitHubReleaseCatalog(HttpClient httpClient, GitHubReleaseFeed releaseFeed) {
         this.httpClient = httpClient;
-        this.releaseFeed = releaseFeed;
+        this.releaseSource = releaseFeed.releaseSource();
+        this.withTestBuilds = releaseFeed.withTestBuilds();
     }
 
-    public Optional<PublishedRelease> latest() {
-        HttpRequest request = HttpRequest.newBuilder(releaseFeed.releases())
+    @Override
+    public Optional<PublishedRelease> newestRelease() {
+        HttpRequest request = HttpRequest.newBuilder(releaseSource.releases())
                 .timeout(TIMEOUT)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", USER_AGENT)
@@ -45,8 +54,8 @@ public class GitHubReleases {
             JsonNode answer = objectMapper.readTree(body);
             return StreamSupport.stream(answer.spliterator(), false)
                     .filter(release -> !release.path("draft").asBoolean(false))
-                    .filter(release -> releaseFeed.withTestBuilds()
-                            || !release.path("prerelease").asBoolean(false))
+                    .filter(release ->
+                            withTestBuilds || !release.path("prerelease").asBoolean(false))
                     .map(this::releaseOf)
                     .flatMap(Optional::stream)
                     .max(Comparator.comparing(PublishedRelease::version));
@@ -60,7 +69,7 @@ public class GitHubReleases {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != OK) {
                 throw new UpdateFailedException(
-                        "GitHub answered " + response.statusCode() + " for " + releaseFeed.releases());
+                        "GitHub answered " + response.statusCode() + " for " + releaseSource.releases());
             }
             return response.body();
         } catch (IOException exception) {
@@ -73,7 +82,8 @@ public class GitHubReleases {
 
     private Optional<PublishedRelease> releaseOf(JsonNode release) {
         String tag = release.path("tag_name").asString("");
-        String versionText = tag.startsWith(DESKTOP_TAG_PREFIX) ? tag.substring(DESKTOP_TAG_PREFIX.length()) : tag;
+        String tagPrefix = releaseSource.tagPrefix();
+        String versionText = tag.startsWith(tagPrefix) ? tag.substring(tagPrefix.length()) : tag;
         Optional<AppVersion> version = appVersionReader.read(versionText);
         Optional<ReleaseInstaller> installer = installerOf(release);
         String page = release.path("html_url").asString("");

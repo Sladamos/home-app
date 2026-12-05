@@ -33,9 +33,8 @@ public class TrayDesktopShell implements DesktopShell {
     private static final String UPDATE_GLYPH = "";
     private static final String CLOSE_GLYPH = "";
 
-    private static final URI SUPABASE_DASHBOARD = URI.create("https://supabase.com/dashboard/projects");
-
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
+    private final LauncherLinks launcherLinks = new LauncherLinks();
     private final StartupSplash startupSplash = new StartupSplash();
     private final HomeAppFolder homeAppFolder;
     private final Updates updates;
@@ -87,7 +86,8 @@ public class TrayDesktopShell implements DesktopShell {
     private StartFailureView cloudUnreachableView() {
         StartFailureTexts failureTexts = new StartFailureTexts(texts.getString("start.cloud.title"));
         List<FailureHelp> helps = List.of(
-                new FailureHelp(texts.getString("start.cloud.dashboard"), () -> open(SUPABASE_DASHBOARD)),
+                new FailureHelp(
+                        texts.getString("start.cloud.dashboard"), () -> open(launcherLinks.supabaseDashboard())),
                 new FailureHelp(texts.getString("start.failed.logs"), this::showLogs));
         List<AnswerButton> answers = List.of(
                 new AnswerButton(FailureAnswer.CLOSE, texts.getString("start.failed.close")),

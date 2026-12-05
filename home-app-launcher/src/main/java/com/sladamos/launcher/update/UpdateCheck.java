@@ -4,11 +4,11 @@ import java.util.Optional;
 
 public class UpdateCheck {
 
-    private final GitHubReleases gitHubReleases;
+    private final ReleaseCatalog releaseCatalog;
     private final AppVersion installedVersion;
 
-    public UpdateCheck(GitHubReleases gitHubReleases, AppVersion installedVersion) {
-        this.gitHubReleases = gitHubReleases;
+    public UpdateCheck(ReleaseCatalog releaseCatalog, AppVersion installedVersion) {
+        this.releaseCatalog = releaseCatalog;
         this.installedVersion = installedVersion;
     }
 
@@ -17,7 +17,7 @@ public class UpdateCheck {
     }
 
     public Optional<PublishedRelease> newerRelease() {
-        Optional<PublishedRelease> latest = gitHubReleases.latest();
-        return latest.filter(release -> release.version().isNewerThan(installedVersion));
+        Optional<PublishedRelease> newestRelease = releaseCatalog.newestRelease();
+        return newestRelease.filter(release -> release.version().isNewerThan(installedVersion));
     }
 }

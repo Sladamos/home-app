@@ -13,9 +13,10 @@ class UpdateCheckWorker(context: Context, workerParameters: WorkerParameters) :
         if (installed == null || installed.isTestBuild()) {
             return Result.success()
         }
-        val latest = GitHubReleases(PhoneReleaseReader(appVersionReader)).latest() ?: return Result.success()
-        if (latest.version.isNewerThan(installed)) {
-            UpdateNotifications(applicationContext).notifyAbout(latest)
+        val releaseCatalog = ReleaseCatalogAssembly(applicationContext, appVersionReader).releaseCatalog()
+        val newestRelease = releaseCatalog.newestRelease() ?: return Result.success()
+        if (newestRelease.version.isNewerThan(installed)) {
+            UpdateNotifications(applicationContext).notifyAbout(newestRelease)
         }
         return Result.success()
     }

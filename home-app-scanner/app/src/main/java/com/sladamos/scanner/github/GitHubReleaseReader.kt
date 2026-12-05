@@ -1,13 +1,15 @@
-package com.sladamos.scanner
+package com.sladamos.scanner.github
+
+import com.sladamos.scanner.AppVersionReader
+import com.sladamos.scanner.PhoneRelease
 
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-class PhoneReleaseReader(private val appVersionReader: AppVersionReader) {
+class GitHubReleaseReader(private val appVersionReader: AppVersionReader, private val tagPrefix: String) {
 
     private val apkExtension = ".apk"
-    private val phoneTagPrefix = "books-mobile-"
     private val digestPrefix = "sha256:"
     private val secureScheme = "https://"
     private val sha256Pattern = Regex("^[0-9a-f]{64}$")
@@ -26,7 +28,7 @@ class PhoneReleaseReader(private val appVersionReader: AppVersionReader) {
         if (release.optBoolean("draft") || release.optBoolean("prerelease")) {
             return null
         }
-        val version = appVersionReader.read(release.optString("tag_name").removePrefix(phoneTagPrefix)) ?: return null
+        val version = appVersionReader.read(release.optString("tag_name").removePrefix(tagPrefix)) ?: return null
         val assets = release.optJSONArray("assets") ?: return null
         for (index in 0 until assets.length()) {
             val asset = assets.getJSONObject(index)

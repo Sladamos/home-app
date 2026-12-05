@@ -1,18 +1,23 @@
-package com.sladamos.scanner
+package com.sladamos.scanner.github
 
+import com.sladamos.scanner.PhoneRelease
+import com.sladamos.scanner.ReleaseCatalog
+import com.sladamos.scanner.ReleaseSource
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-class GitHubReleases(private val phoneReleaseReader: PhoneReleaseReader) {
+class GitHubReleaseCatalog(
+    private val releaseSource: ReleaseSource,
+    private val gitHubReleaseReader: GitHubReleaseReader,
+) : ReleaseCatalog {
 
-    private val releases = "https://api.github.com/repos/Sladamos/home-app/releases?per_page=100"
     private val userAgent = "HomeApp-updater"
     private val timeoutMillis = 15_000
     private val ok = 200
 
-    fun latest(): PhoneRelease? {
-        val connection = URL(releases).openConnection() as HttpURLConnection
+    override fun newestRelease(): PhoneRelease? {
+        val connection = URL(releaseSource.releasesUrl).openConnection() as HttpURLConnection
         return try {
             connection.connectTimeout = timeoutMillis
             connection.readTimeout = timeoutMillis
@@ -22,7 +27,7 @@ class GitHubReleases(private val phoneReleaseReader: PhoneReleaseReader) {
                 return null
             }
             val body = connection.inputStream.use { input -> input.readBytes().toString(Charsets.UTF_8) }
-            phoneReleaseReader.newestOf(body)
+            gitHubReleaseReader.newestOf(body)
         } catch (exception: IOException) {
             null
         } finally {

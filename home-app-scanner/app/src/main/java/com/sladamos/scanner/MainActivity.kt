@@ -35,9 +35,10 @@ class MainActivity : ComponentActivity() {
         )
         val appVersionReader = AppVersionReader()
         apkInstaller = ApkInstaller(this)
+        val releaseCatalog = ReleaseCatalogAssembly(this, appVersionReader).releaseCatalog()
         val updateTools = UpdateTools(
             InstalledVersion(this, appVersionReader),
-            GitHubReleases(PhoneReleaseReader(appVersionReader)),
+            releaseCatalog,
             ApkDownload(),
             apkInstaller,
             File(cacheDir, "updates"),
