@@ -38,4 +38,6 @@
     <string name="update_later">Później</string>
     <string name="update_channel">Aktualizacje</string>
     <string name="update_notification">Wersja %s czeka. Dotknij, żeby zaktualizować.</string>
+    <string name="updated_title">HomeApp zaktualizowany</string>
+    <string name="updated_notification">Masz wersję %s. Dotknij, żeby otworzyć.</string>
 </resources>
