@@ -12,12 +12,4 @@ class CoverSize {
         val scale = longestSide.toDouble() / longer
         return PhotoSize(maxOf(1, Math.round(width * scale).toInt()), maxOf(1, Math.round(height * scale).toInt()))
     }
-
-    fun sampleOf(width: Int, height: Int): Int {
-        var sample = 1
-        while (maxOf(width, height) / (sample * 2) >= longestSide) {
-            sample *= 2
-        }
-        return sample
-    }
 }

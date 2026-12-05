@@ -16,11 +16,4 @@ class CoverSizeTest {
     fun keepsASmallPhotoAsItIs() {
         assertThat(coverSize.scaled(800, 1100)).isEqualTo(PhotoSize(800, 1100))
     }
-
-    @Test
-    fun readsABigPhotoInFewerPixelsButNotFewerThanNeeded() {
-        assertThat(coverSize.sampleOf(3000, 4000)).isEqualTo(2)
-        assertThat(coverSize.sampleOf(6000, 8000)).isEqualTo(4)
-        assertThat(coverSize.sampleOf(800, 1100)).isEqualTo(1)
-    }
 }

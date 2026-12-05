@@ -10,5 +10,6 @@ class ScannerState {
     var notice by mutableStateOf<ScannerNotice?>(null)
     var scanCovers by mutableStateOf(false)
     var coverRequest by mutableStateOf<CoverRequest?>(null)
+    var coverEdit by mutableStateOf<CoverEdit?>(null)
     var bookCoverStatus by mutableStateOf(CoverStatus.NONE)
 }

@@ -1,43 +1,30 @@
 package com.sladamos.scanner
 
-import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.net.Uri
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 
-class CoverPhotos(private val context: Context, private val coverSize: CoverSize) {
+class CoverPhotos(private val coverSize: CoverSize) {
 
     private val jpegQuality = 85
+    private val cornerCount = 4
 
-    fun jpegOf(uri: Uri): ByteArray? {
-        return try {
-            val bounds = boundsOf(uri) ?: return null
-            val decoded = decoded(uri, coverSize.sampleOf(bounds.width, bounds.height)) ?: return null
-            val size = coverSize.scaled(decoded.width, decoded.height)
-            val scaled = Bitmap.createScaledBitmap(decoded, size.width, size.height, true)
-            val output = ByteArrayOutputStream()
-            scaled.compress(Bitmap.CompressFormat.JPEG, jpegQuality, output)
-            output.toByteArray()
-        } catch (unreadable: IOException) {
-            null
-        }
-    }
-
-    private fun boundsOf(uri: Uri): PhotoSize? {
-        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { input -> BitmapFactory.decodeStream(input, null, options) }
-        if (options.outWidth <= 0 || options.outHeight <= 0) {
-            return null
-        }
-        return PhotoSize(options.outWidth, options.outHeight)
-    }
-
-    private fun decoded(uri: Uri, sample: Int): Bitmap? {
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        return context.contentResolver.openInputStream(uri)?.use { input ->
-            BitmapFactory.decodeStream(input, null, options)
-        }
+    fun jpegOf(coverEdit: CoverEdit): ByteArray {
+        val corners = coverEdit.corners
+        val straight = corners.straightSize()
+        val size = coverSize.scaled(straight.width, straight.height)
+        val width = size.width.toFloat()
+        val height = size.height.toFloat()
+        val photoCorners = corners.points().flatMap { corner -> listOf(corner.x, corner.y) }.toFloatArray()
+        val coverCorners = floatArrayOf(0f, 0f, width, 0f, width, height, 0f, height)
+        val straightening = Matrix()
+        straightening.setPolyToPoly(photoCorners, 0, coverCorners, 0, cornerCount)
+        val cover = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
+        Canvas(cover).drawBitmap(coverEdit.photo, straightening, Paint(Paint.FILTER_BITMAP_FLAG))
+        val output = ByteArrayOutputStream()
+        cover.compress(Bitmap.CompressFormat.JPEG, jpegQuality, output)
+        return output.toByteArray()
     }
 }
