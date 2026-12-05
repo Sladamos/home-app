@@ -3,18 +3,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ClockService } from '../../core/clock.service';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { BookApiService } from '../data/book-api.service';
-import { BookShelf, BookSummary } from '../data/book-models';
+import { BookShelf, BookSummary, COPY_SHELVES } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
 import { authorsText, firstAuthorText } from '../shared/book-labels';
 import { ShelfService } from './shelf.service';
 
-const HERO_SHELVES: readonly BookShelf[] = [
-  'ALL',
-  'READING',
-  'LENT_TO',
-  'BORROWED_FROM',
-  'WISHLIST',
-];
 const MORNING_STARTS = 5;
 const DAY_ENDS = 18;
 
@@ -38,6 +31,7 @@ const DAY_ENDS = 18;
               <button
                 type="button"
                 class="hero-stat"
+                [attr.data-testid]="'hero-shelf-' + shelf"
                 [attr.aria-pressed]="shelfService.shelf() === shelf"
                 (click)="chosen.emit(shelf)"
               >
@@ -85,7 +79,7 @@ export class ShelfHero {
 
   readonly chosen = output<BookShelf>();
 
-  protected readonly shelves = HERO_SHELVES;
+  protected readonly shelves = COPY_SHELVES;
 
   protected readonly greeting = computed(() => {
     const hour = this.clockService.now().getHours();

@@ -4,6 +4,7 @@ import com.sladamos.book.api.request.StartScanSessionRequest;
 import com.sladamos.book.application.scanner.ScanSessionService;
 import com.sladamos.book.application.scanner.ScanSessionView;
 import com.sladamos.book.application.scanner.ScannerStatus;
+import com.sladamos.book.application.scanner.ScannerStatusService;
 import com.sladamos.book.application.scanner.StartScanSessionCommand;
 import com.sladamos.book.application.scanner.StartedScanSession;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,16 +33,22 @@ public class BookScannerController {
 
     private final ScanSessionService scanSessionService;
 
+    private final ScannerStatusService scannerStatusService;
+
     private final ScannerRequestMapper scannerRequestMapper;
 
-    public BookScannerController(ScanSessionService scanSessionService, ScannerRequestMapper scannerRequestMapper) {
+    public BookScannerController(
+            ScanSessionService scanSessionService,
+            ScannerStatusService scannerStatusService,
+            ScannerRequestMapper scannerRequestMapper) {
         this.scanSessionService = scanSessionService;
+        this.scannerStatusService = scannerStatusService;
         this.scannerRequestMapper = scannerRequestMapper;
     }
 
     @GetMapping
     public ScannerStatus bookScanner() {
-        return scanSessionService.status();
+        return scannerStatusService.status();
     }
 
     @PutMapping("/sessions/{sessionId}")

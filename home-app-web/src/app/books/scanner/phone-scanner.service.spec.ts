@@ -8,6 +8,7 @@ import { BookDialogService } from '../dialog/book-dialog.service';
 import { PhoneScannerService, SCAN_REFRESH_MILLIS } from './phone-scanner.service';
 
 const SESSION_ID = '3f1c2a9e-8d4b-4c7a-9f0e-1b2c3d4e5f60';
+const PHONE_APP = 'https://example.org/phone-app';
 const SESSION = `/api/books/scanner/sessions/${SESSION_ID}`;
 const DUNE = '9780441172719';
 const SOLARIS = '9788308049402';
@@ -53,7 +54,7 @@ describe('PhoneScannerService', () => {
     bookDialogService = TestBed.inject(BookDialogService);
     confirmService = TestBed.inject(ConfirmService);
     phoneScannerService.enter();
-    http.expectOne('/api/books/scanner').flush({ available: true });
+    http.expectOne('/api/books/scanner').flush({ available: true, phoneAppUrl: PHONE_APP });
     const start = http.expectOne(SESSION);
     expect(start.request.method).toBe('PUT');
     start.flush({ pairingCode: 'data:image/png;base64,AA', expiresAt: '2026-12-05T13:00:00Z' });
@@ -71,6 +72,7 @@ describe('PhoneScannerService', () => {
     answerLookups();
 
     expect(phoneScannerService.pairingCode()).toBe('data:image/png;base64,AA');
+    expect(phoneScannerService.phoneAppUrl()).toBe(PHONE_APP);
     expect(phoneScannerService.books()).toEqual([
       {
         isbn: DUNE,

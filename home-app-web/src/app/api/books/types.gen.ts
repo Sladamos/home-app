@@ -235,21 +235,13 @@ export type BookShelvesView = {
 };
 
 export type ShelfCount = {
-  shelf?:
-    | 'ALL'
-    | 'ON_SHELF'
-    | 'LENT_TO'
-    | 'BORROWED_FROM'
-    | 'RETURNED_TO_OWNER'
-    | 'WISHLIST'
-    | 'READING'
-    | 'FINISHED'
-    | 'FAVORITE';
+  shelf?: 'ALL' | 'ON_SHELF' | 'LENT_TO' | 'BORROWED_FROM' | 'RETURNED_TO_OWNER' | 'WISHLIST';
   books?: number;
 };
 
 export type ScannerStatus = {
   available?: boolean;
+  phoneAppUrl?: string;
 };
 
 export type CoveredBook = {
@@ -1067,16 +1059,8 @@ export type BookShelfData = {
   body?: never;
   path?: never;
   query?: {
-    shelf?:
-      | 'ALL'
-      | 'ON_SHELF'
-      | 'LENT_TO'
-      | 'BORROWED_FROM'
-      | 'RETURNED_TO_OWNER'
-      | 'WISHLIST'
-      | 'READING'
-      | 'FINISHED'
-      | 'FAVORITE';
+    shelf?: 'ALL' | 'ON_SHELF' | 'LENT_TO' | 'BORROWED_FROM' | 'RETURNED_TO_OWNER' | 'WISHLIST';
+    reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'FAVORITE';
     search?: string;
     color?:
       | 'BLACK'

@@ -6,8 +6,5 @@ public enum BookShelf {
     LENT_TO,
     BORROWED_FROM,
     RETURNED_TO_OWNER,
-    WISHLIST,
-    READING,
-    FINISHED,
-    FAVORITE
+    WISHLIST
 }

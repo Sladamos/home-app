@@ -45,14 +45,10 @@
       "LENT_TO": "Lent out",
       "BORROWED_FROM": "Borrowed",
       "RETURNED_TO_OWNER": "Returned",
-      "WISHLIST": "Wishlist",
-      "READING": "Reading",
-      "FINISHED": "Finished",
-      "FAVORITE": "Favourites"
+      "WISHLIST": "Wishlist"
     },
     "side": {
       "shelves": "Shelves",
-      "reading": "Reading",
       "tidy": "Tidying up",
       "trash": "Trash",
       "genres": "Genres",
@@ -97,11 +93,11 @@
           "many": "books",
           "other": "books"
         },
-        "READING": {
-          "one": "reading",
-          "few": "reading",
-          "many": "reading",
-          "other": "reading"
+        "ON_SHELF": {
+          "one": "on the shelf",
+          "few": "on the shelf",
+          "many": "on the shelf",
+          "other": "on the shelf"
         },
         "LENT_TO": {
           "one": "lent out",
@@ -114,6 +110,12 @@
           "few": "borrowed",
           "many": "borrowed",
           "other": "borrowed"
+        },
+        "RETURNED_TO_OWNER": {
+          "one": "returned",
+          "few": "returned",
+          "many": "returned",
+          "other": "returned"
         },
         "WISHLIST": {
           "one": "on the wishlist",
@@ -133,7 +135,7 @@
       },
       "filters": {
         "title": "No book matches the filters",
-        "text": "Change the colour, binding or language, or clear the filters."
+        "text": "Change the reading, colour, binding or language, or clear the filters."
       },
       "shelf": {
         "ALL": {
@@ -159,18 +161,6 @@
         "WISHLIST": {
           "title": "Your wishlist is empty",
           "text": "Books you want to have will show up here."
-        },
-        "READING": {
-          "title": "You are not reading anything",
-          "text": "Mark “Reading” in a book's details."
-        },
-        "FINISHED": {
-          "title": "No finished books",
-          "text": "Books marked as finished will show up here."
-        },
-        "FAVORITE": {
-          "title": "No favourites yet",
-          "text": "Click “Add to favourites” in a book's details."
         }
       }
     },
@@ -367,7 +357,7 @@
       "photoByIsbnNothing": "No cover found for this ISBN. Choose a photo from disk or paste one below.",
       "photoByIsbnFailed": "Could not search for covers. Try again.",
       "photoByIsbnNeedsIsbn": "Enter the ISBN in the form to search covers by it.",
-      "phonePhoto": "Cover from the phone"
+      "phonePhoto": "Take it with the phone"
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
@@ -454,7 +444,15 @@
       "anyLanguage": "Any language",
       "clear": "Clear filters",
       "series": "Series",
-      "anySeries": "Any series"
+      "anySeries": "Any series",
+      "reading": "Reading",
+      "anyReading": "Any reading",
+      "readingShelf": {
+        "READING": "Reading",
+        "FINISHED": "Finished",
+        "NOT_READ": "Not read",
+        "FAVORITE": "Favourites"
+      }
     },
     "color": {
       "BLACK": "Black",

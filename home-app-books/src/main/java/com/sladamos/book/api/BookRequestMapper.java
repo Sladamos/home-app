@@ -99,8 +99,8 @@ public class BookRequestMapper {
         Language language = textOrNull(request.language(), Language::new);
         SeriesId series =
                 Optional.ofNullable(request.series()).map(SeriesId::new).orElse(null);
-        BookShelfFilter filter =
-                new BookShelfFilter(shelf, request.search(), request.color(), request.binding(), language, series);
+        BookShelfFilter filter = new BookShelfFilter(
+                shelf, request.reading(), request.search(), request.color(), request.binding(), language, series);
         return new BookShelfPageQuery(filter, sort, page, size);
     }
 

@@ -30,9 +30,34 @@ test.describe('shelf', () => {
     await page.getByTestId('sort').selectOption('RATING');
     await expect(library.card(prefix).first()).toContainText(`${prefix} B`);
 
-    await page.getByTestId('shelf-WISHLIST').click();
+    await page.getByTestId('hero-shelf-WISHLIST').click();
     await expect(library.card(prefix)).toHaveCount(1);
     await expect(library.card(prefix)).toContainText(`${prefix} C`);
+  });
+
+  test('shows the read books of one shelf from the hero and the reading filter', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Czytanie');
+    await seedBook(request, { title: `${prefix} przeczytana`, reading: 'FINISHED' });
+    await seedBook(request, { title: `${prefix} nieprzeczytana` });
+    await seedBook(request, {
+      title: `${prefix} na liście`,
+      reading: 'FINISHED',
+      copy: 'WISHLIST',
+    });
+    await library.open();
+    await library.search(prefix);
+
+    await page.getByTestId('hero-shelf-ON_SHELF').click();
+    await page.getByTestId('filter-reading').selectOption('FINISHED');
+
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(library.card(prefix)).toContainText(`${prefix} przeczytana`);
+    await page.getByTestId('clear-filters').click();
+    await expect(library.card(prefix)).toHaveCount(2);
   });
 
   test('filters by a cover colour together with its shades', async ({ page, request }) => {

@@ -194,7 +194,7 @@ class BookControllerTest {
         mockMvc.perform(get("/api/books/shelves"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.shelves[0].shelf").value("ALL"))
-                .andExpect(jsonPath("$.shelves[?(@.shelf == 'READING')].books", hasItem(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath("$.shelves[?(@.shelf == 'ON_SHELF')].books", hasItem(greaterThanOrEqualTo(1))))
                 .andExpect(jsonPath("$.currentlyReading[*].id", hasItem(reading.toString())))
                 .andExpect(jsonPath("$.trashedBooks").isNumber());
     }

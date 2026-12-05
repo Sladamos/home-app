@@ -79,7 +79,7 @@ class BookShelfServiceTest {
     }
 
     private List<String> titlesOn(BookShelf shelf, String text, BookShelfSort sort) {
-        BookShelfFilter filter = new BookShelfFilter(shelf, text, null, null, null, null);
+        BookShelfFilter filter = new BookShelfFilter(shelf, null, text, null, null, null, null);
         return titlesMatching(filter, sort);
     }
 
@@ -134,10 +134,23 @@ class BookShelfServiceTest {
         assertThat(titlesOn(BookShelf.RETURNED_TO_OWNER, "", BookShelfSort.TITLE))
                 .containsExactly("Emancypantki");
         assertThat(titlesOn(BookShelf.WISHLIST, "", BookShelfSort.TITLE)).containsExactly("Łódź");
-        assertThat(titlesOn(BookShelf.READING, "", BookShelfSort.TITLE)).containsExactly("Diuna", "Emancypantki");
-        assertThat(titlesOn(BookShelf.FINISHED, "", BookShelfSort.TITLE)).containsExactly("Zemsta");
-        assertThat(titlesOn(BookShelf.FAVORITE, "", BookShelfSort.TITLE)).containsExactly("Diuna", "Lalka");
-        assertThat(titlesOn(BookShelf.READING, "prus", BookShelfSort.TITLE)).containsExactly("Emancypantki");
+    }
+
+    @Test
+    void shouldShowOnlyBooksWithChosenReadingOnTheChosenShelf() {
+        assertThat(titlesRead(BookShelf.ALL, ReadingShelf.READING)).containsExactly("Diuna", "Emancypantki");
+        assertThat(titlesRead(BookShelf.ALL, ReadingShelf.FINISHED)).containsExactly("Zemsta");
+        assertThat(titlesRead(BookShelf.ALL, ReadingShelf.NOT_READ)).containsExactly("Lalka", "Łódź");
+        assertThat(titlesRead(BookShelf.ALL, ReadingShelf.FAVORITE)).containsExactly("Diuna", "Lalka");
+        assertThat(titlesRead(BookShelf.BORROWED_FROM, ReadingShelf.READING)).containsExactly("Diuna");
+        assertThat(titlesRead(BookShelf.ON_SHELF, ReadingShelf.READING)).isEmpty();
+    }
+
+    private List<String> titlesRead(BookShelf shelf, ReadingShelf reading) {
+        BookShelfFilter filter = new BookShelfFilter(shelf, reading, "", null, null, null, null);
+        BookShelfPageQuery query = new BookShelfPageQuery(filter, BookShelfSort.TITLE, 0, 50);
+        BookShelfPage page = bookShelfService.page(query);
+        return titlesOf(page);
     }
 
     @Test
@@ -167,10 +180,7 @@ class BookShelfServiceTest {
                         new ShelfCount(BookShelf.LENT_TO, 1),
                         new ShelfCount(BookShelf.BORROWED_FROM, 1),
                         new ShelfCount(BookShelf.RETURNED_TO_OWNER, 1),
-                        new ShelfCount(BookShelf.WISHLIST, 1),
-                        new ShelfCount(BookShelf.READING, 2),
-                        new ShelfCount(BookShelf.FINISHED, 1),
-                        new ShelfCount(BookShelf.FAVORITE, 2));
+                        new ShelfCount(BookShelf.WISHLIST, 1));
         assertThat(shelves.currentlyReading()).containsExactly(diuna, emancypantki);
         assertThat(shelves.trashedBooks()).isEqualTo(1);
         assertThat(shelves.booksWithoutIsbn())
@@ -183,8 +193,9 @@ class BookShelfServiceTest {
 
     @Test
     void shouldFindColorTogetherWithItsShades() {
-        BookShelfFilter blue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.BLUE, null, null, null);
-        BookShelfFilter darkBlue = new BookShelfFilter(BookShelf.ALL, "", PaletteColor.DARK_BLUE, null, null, null);
+        BookShelfFilter blue = new BookShelfFilter(BookShelf.ALL, null, "", PaletteColor.BLUE, null, null, null);
+        BookShelfFilter darkBlue =
+                new BookShelfFilter(BookShelf.ALL, null, "", PaletteColor.DARK_BLUE, null, null, null);
 
         assertThat(titlesMatching(blue, BookShelfSort.TITLE)).containsExactly("Diuna", "Lalka");
         assertThat(titlesMatching(darkBlue, BookShelfSort.TITLE)).containsExactly("Lalka");
@@ -192,10 +203,10 @@ class BookShelfServiceTest {
 
     @Test
     void shouldFilterByBindingAndLanguage() {
-        BookShelfFilter hardcover = new BookShelfFilter(BookShelf.ALL, "", null, Binding.HARDCOVER, null, null);
-        BookShelfFilter polish = new BookShelfFilter(BookShelf.ALL, "", null, null, new Language("pl"), null);
+        BookShelfFilter hardcover = new BookShelfFilter(BookShelf.ALL, null, "", null, Binding.HARDCOVER, null, null);
+        BookShelfFilter polish = new BookShelfFilter(BookShelf.ALL, null, "", null, null, new Language("pl"), null);
         BookShelfFilter polishPaperback =
-                new BookShelfFilter(BookShelf.ALL, "", null, Binding.PAPERBACK, new Language("pl"), null);
+                new BookShelfFilter(BookShelf.ALL, null, "", null, Binding.PAPERBACK, new Language("pl"), null);
 
         assertThat(titlesMatching(hardcover, BookShelfSort.TITLE)).containsExactly("Zemsta");
         assertThat(titlesMatching(polish, BookShelfSort.TITLE)).containsExactly("Lalka", "Zemsta");
@@ -249,7 +260,8 @@ class BookShelfServiceTest {
                 .build();
         BookShelfService seriesShelfService = new BookShelfService(new ShelfBookQueries(
                 List.of(loose, atEnd, bloodTwo, zemsta, between, bloodOne, lastWish, prequel), List.of()));
-        BookShelfFilter inWitcher = new BookShelfFilter(BookShelf.ALL, "", null, null, null, new SeriesId(witcher));
+        BookShelfFilter inWitcher =
+                new BookShelfFilter(BookShelf.ALL, null, "", null, null, null, new SeriesId(witcher));
         BookShelfPageQuery query = new BookShelfPageQuery(inWitcher, BookShelfSort.RATING, 0, 12);
 
         BookShelfPage page = seriesShelfService.page(query);
@@ -287,9 +299,10 @@ class BookShelfServiceTest {
         BookShelfService stackingService =
                 new BookShelfService(new ShelfBookQueries(List.of(sword, zemsta, lastWish, alone, blood), List.of()));
         BookShelfFilter all = new BookShelfFilter(BookShelf.ALL);
-        BookShelfFilter byBook = new BookShelfFilter(BookShelf.ALL, "krew", null, null, null, null);
-        BookShelfFilter bySeriesName = new BookShelfFilter(BookShelf.ALL, "wiedź", null, null, null, null);
-        BookShelfFilter inSeries = new BookShelfFilter(BookShelf.ALL, "krew", null, null, null, new SeriesId(witcher));
+        BookShelfFilter byBook = new BookShelfFilter(BookShelf.ALL, null, "krew", null, null, null, null);
+        BookShelfFilter bySeriesName = new BookShelfFilter(BookShelf.ALL, null, "wiedź", null, null, null, null);
+        BookShelfFilter inSeries =
+                new BookShelfFilter(BookShelf.ALL, null, "krew", null, null, null, new SeriesId(witcher));
 
         BookShelfPage byTitle = stackingService.page(new BookShelfPageQuery(all, BookShelfSort.TITLE, 0, 12));
         BookShelfPage byRating = stackingService.page(new BookShelfPageQuery(all, BookShelfSort.RATING, 0, 2));

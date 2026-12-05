@@ -20,6 +20,7 @@ export interface SeedBook {
   readonly rating?: number;
   readonly coverColor?: string;
   readonly description?: string;
+  readonly reading?: 'NOT_READ' | 'READING' | 'FINISHED';
 }
 
 export function uniqueTitle(base: string): string {
@@ -48,7 +49,7 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
             : undefined,
       },
       copy: { status: book.copy ?? 'ON_SHELF' },
-      reading: { status: 'NOT_READ' },
+      reading: { status: book.reading ?? 'NOT_READ' },
     },
   });
   expect(response.status()).toBe(201);

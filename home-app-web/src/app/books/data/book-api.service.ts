@@ -48,13 +48,16 @@ export class BookApiService {
   private readonly http = inject(HttpClient);
 
   shelfPage(query: BookShelfQuery): Observable<BookShelfPage> {
-    const { color, binding, language, series } = query.filters;
+    const { reading, color, binding, language, series } = query.filters;
     let params = new HttpParams()
       .set('shelf', query.shelf)
       .set('search', query.search)
       .set('sort', query.sort)
       .set('page', query.page)
       .set('size', query.filters.series ? WHOLE_SERIES_SIZE : SHELF_PAGE_SIZE);
+    if (reading) {
+      params = params.set('reading', reading);
+    }
     if (color) {
       params = params.set('color', color);
     }

@@ -3,6 +3,7 @@ package com.sladamos.launcher;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.util.List;
 
 public class PortChoice {
 
@@ -16,11 +17,20 @@ public class PortChoice {
         this.address = address;
     }
 
-    public int choose(int preferredPort) {
-        try (ServerSocket probe = new ServerSocket(preferredPort, BACKLOG, address)) {
-            return probe.getLocalPort();
+    public int choose(List<Integer> preferredPorts) {
+        for (int preferredPort : preferredPorts) {
+            if (isFree(preferredPort)) {
+                return preferredPort;
+            }
+        }
+        return ANY_FREE_PORT;
+    }
+
+    private boolean isFree(int port) {
+        try (ServerSocket probe = new ServerSocket(port, BACKLOG, address)) {
+            return probe.isBound();
         } catch (IOException portTaken) {
-            return ANY_FREE_PORT;
+            return false;
         }
     }
 }

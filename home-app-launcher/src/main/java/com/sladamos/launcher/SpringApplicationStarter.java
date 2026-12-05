@@ -2,13 +2,14 @@ package com.sladamos.launcher;
 
 import com.sladamos.Main;
 import java.net.InetAddress;
+import java.util.List;
 import java.util.Map;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
 public class SpringApplicationStarter implements ApplicationStarter {
 
-    private static final int PREFERRED_PORT = 41810;
+    private static final List<Integer> PREFERRED_PORTS = List.of(80, 41810);
     private static final Map<String, String> DEVELOPER_TOOLS_OFF = Map.of(
             "spring.h2.console.enabled", "false",
             "springdoc.api-docs.enabled", "false",
@@ -25,7 +26,7 @@ public class SpringApplicationStarter implements ApplicationStarter {
 
     @Override
     public RunningApplication start() {
-        int port = portChoice.choose(PREFERRED_PORT);
+        int port = portChoice.choose(PREFERRED_PORTS);
         DEVELOPER_TOOLS_OFF.forEach(System::setProperty);
         SpringApplication application = new SpringApplication(Main.class);
         application.setHeadless(false);

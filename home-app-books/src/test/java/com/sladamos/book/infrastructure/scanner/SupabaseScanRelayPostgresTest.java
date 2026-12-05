@@ -74,8 +74,8 @@ class SupabaseScanRelayPostgresTest {
     void openSession() {
         DriverManagerDataSource ownerDataSource =
                 new DriverManagerDataSource(POSTGRES.getJdbcUrl(), OWNER, OWNER_PASSWORD);
-        ScannerProperties scannerProperties =
-                new ScannerProperties("supabase", "https://abc.supabase.co", "sb_publishable_test");
+        ScannerProperties scannerProperties = new ScannerProperties(
+                "supabase", "https://abc.supabase.co", "sb_publishable_test", "https://example.org/phone-app");
         supabaseScanRelay = new SupabaseScanRelay(JdbcClient.create(ownerDataSource), scannerProperties);
         scanSecret = scanSecrets.newSecret();
         Instant inAnHour = Instant.now().plus(Duration.ofHours(1));

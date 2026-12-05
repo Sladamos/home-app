@@ -12,13 +12,7 @@ import { filter, map } from 'rxjs/operators';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppIcon } from '../shared/app-icon';
 import { BookBackupService } from './backup/book-backup.service';
-import {
-  BOOK_BACKUP_FORMATS,
-  BookBackupFormat,
-  BookShelf,
-  COPY_SHELVES,
-  READING_SHELVES,
-} from './data/book-models';
+import { BOOK_BACKUP_FORMATS, BookBackupFormat, BookShelf } from './data/book-models';
 import { BookDialog } from './dialog/book-dialog';
 import { BookDialogService } from './dialog/book-dialog.service';
 import { NewBookDialog } from './dialog/new-book-dialog';
@@ -67,9 +61,7 @@ export class BooksLayout implements OnInit {
   protected readonly backupFormats = BOOK_BACKUP_FORMATS;
   protected readonly choosingBackupFormat = signal(false);
 
-  protected readonly copyShelves = COPY_SHELVES;
-  protected readonly readingShelves = READING_SHELVES;
-  protected readonly allShelves = [...COPY_SHELVES, ...READING_SHELVES];
+  protected readonly sideShelves: readonly BookShelf[] = ['ALL'];
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((event) => event.type === EventType.NavigationEnd),

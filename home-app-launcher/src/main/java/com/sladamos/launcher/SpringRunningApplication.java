@@ -8,14 +8,16 @@ public class SpringRunningApplication implements RunningApplication {
 
     private final ConfigurableApplicationContext context;
 
+    private final LocalAddress localAddress = new LocalAddress();
+
     public SpringRunningApplication(ConfigurableApplicationContext context) {
         this.context = context;
     }
 
     @Override
     public URI address() {
-        String port = context.getEnvironment().getRequiredProperty("local.server.port");
-        return URI.create("http://localhost:" + port + "/");
+        int port = context.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
+        return localAddress.of(port);
     }
 
     @Override

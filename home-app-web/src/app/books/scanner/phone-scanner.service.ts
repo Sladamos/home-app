@@ -65,6 +65,7 @@ export class PhoneScannerService {
   private readonly shelfService = inject(ShelfService);
 
   private readonly availableAnswer = signal(false);
+  private readonly phoneAppAnswer = signal<string | null>(null);
   private readonly session = signal<ScanSession | null>(null);
   private readonly pairing = signal<PairingState>('starting');
   private readonly sessionExpired = signal(false);
@@ -77,6 +78,7 @@ export class PhoneScannerService {
   private refreshing: Subscription | null = null;
 
   readonly available = this.availableAnswer.asReadonly();
+  readonly phoneAppUrl = this.phoneAppAnswer.asReadonly();
   readonly pairingState = this.pairing.asReadonly();
   readonly pairingCode = computed(() => this.session()?.pairingCode ?? null);
   readonly expiresAt = computed(() => this.session()?.expiresAt ?? null);
@@ -125,6 +127,7 @@ export class PhoneScannerService {
     this.bookScannerApiService.scannerStatus().subscribe({
       next: (status) => {
         this.availableAnswer.set(status.available === true);
+        this.phoneAppAnswer.set(status.phoneAppUrl ?? null);
         if (status.available) {
           this.open();
         }

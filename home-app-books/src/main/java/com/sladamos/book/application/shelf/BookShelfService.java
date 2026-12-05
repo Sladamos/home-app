@@ -41,6 +41,7 @@ public class BookShelfService {
         Comparator<BookSummary> order = filter.series() == null ? orderOf(query.sort()) : seriesOrder();
         List<BookSummary> filtered = shelf.stream()
                 .filter(book -> belongsTo(book, filter.shelf()))
+                .filter(book -> belongsTo(book, filter.reading()))
                 .filter(book -> hasColor(book, filter.color()))
                 .filter(book -> hasBinding(book, filter.binding()))
                 .filter(book -> isWrittenIn(book, filter.language()))
@@ -101,7 +102,7 @@ public class BookShelfService {
                 .toList();
         Comparator<BookSummary> byTitle = orderOf(BookShelfSort.TITLE);
         List<BookSummary> currentlyReading = shelf.stream()
-                .filter(book -> belongsTo(book, BookShelf.READING))
+                .filter(book -> belongsTo(book, ReadingShelf.READING))
                 .sorted(byTitle)
                 .toList();
         int trashedBooks = bookQueries.trash().size();
@@ -125,7 +126,6 @@ public class BookShelfService {
 
     private boolean belongsTo(BookSummary book, BookShelf shelf) {
         CopyStatus copy = book.copy().status();
-        ReadingStatus reading = book.reading().status();
         return switch (shelf) {
             case ALL -> true;
             case ON_SHELF -> copy == CopyStatus.ON_SHELF;
@@ -133,8 +133,18 @@ public class BookShelfService {
             case BORROWED_FROM -> copy == CopyStatus.BORROWED_FROM;
             case RETURNED_TO_OWNER -> copy == CopyStatus.RETURNED_TO_OWNER;
             case WISHLIST -> copy == CopyStatus.WISHLIST;
+        };
+    }
+
+    private boolean belongsTo(BookSummary book, ReadingShelf shelf) {
+        if (shelf == null) {
+            return true;
+        }
+        ReadingStatus reading = book.reading().status();
+        return switch (shelf) {
             case READING -> reading == ReadingStatus.READING;
             case FINISHED -> reading == ReadingStatus.FINISHED;
+            case NOT_READ -> reading == ReadingStatus.NOT_READ;
             case FAVORITE -> book.details().favorite();
         };
     }
