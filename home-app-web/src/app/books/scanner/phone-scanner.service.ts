@@ -141,7 +141,7 @@ export class PhoneScannerService {
 
   leave(): Promise<boolean> {
     if (this.scannedIsbns().length === 0) {
-      this.end();
+      this.pause();
       return Promise.resolve(true);
     }
     return new Promise((resolve) =>
@@ -191,6 +191,7 @@ export class PhoneScannerService {
 
   private show(view: ScanSessionView): void {
     this.sessionExpired.set(view.expired === true);
+    this.prolong(view.expiresAt);
     const all = (view.books ?? []).map((book) => ({
       isbn: book.isbn ?? '',
       inLibrary: book.inLibrary === true,
@@ -265,6 +266,18 @@ export class PhoneScannerService {
     if (session) {
       this.bookScannerApiService.forgetBook(session.id, isbn).subscribe({ error: () => undefined });
     }
+  }
+
+  private prolong(expiresAt: string | undefined): void {
+    const session = this.session();
+    if (session && expiresAt && session.expiresAt !== expiresAt) {
+      this.session.set({ ...session, expiresAt });
+    }
+  }
+
+  private pause(): void {
+    this.refreshing?.unsubscribe();
+    this.refreshing = null;
   }
 
   private end(): void {

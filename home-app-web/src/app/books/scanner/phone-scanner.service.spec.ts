@@ -162,6 +162,26 @@ describe('PhoneScannerService', () => {
     expect(phoneScannerService.pairingCode()).toBeNull();
   });
 
+  it('keeps the phone session open when leaving with nothing to add', async () => {
+    refresh(sessionWith());
+
+    await expect(phoneScannerService.leave()).resolves.toBe(true);
+
+    http.expectNone({ method: 'DELETE' });
+    expect(phoneScannerService.pairingCode()).not.toBeNull();
+
+    phoneScannerService.enter();
+    http.expectOne('/api/books/scanner').flush({ available: true });
+    vi.advanceTimersByTime(0);
+    expect(http.expectOne(SESSION).request.method).toBe('GET');
+  });
+
+  it('shows the later expiry after the phone keeps scanning', () => {
+    refresh({ ...sessionWith(DUNE), expiresAt: '2030-01-01T12:00:00Z' });
+
+    expect(phoneScannerService.expiresAt()).toBe('2030-01-01T12:00:00Z');
+  });
+
   it('renews an expired code under the same session', () => {
     refresh({ ...sessionWith(DUNE), expired: true });
     answerLookups();
