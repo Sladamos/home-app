@@ -32,7 +32,7 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-class CameraPreview(private val barcodeListener: (String) -> Unit) {
+class CameraPreview(private val barcodeListener: (String) -> Unit, private val photoCapture: PhotoCapture) {
 
     private val focusRingSize = 72.dp
     private val focusRingWidth = 2.dp
@@ -82,6 +82,7 @@ class CameraPreview(private val barcodeListener: (String) -> Unit) {
                                 CameraSelector.DEFAULT_BACK_CAMERA,
                                 preview,
                                 imageAnalysis,
+                                photoCapture.useCase,
                             )
                             tapToFocus.attach(previewView, camera)
                         },

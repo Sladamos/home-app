@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
             scanFeedback,
             BarcodeSightings(System::currentTimeMillis),
             BarcodeConfirmations(System::currentTimeMillis),
-            CoverTools(CoverPhotos(this, CoverSize()), ScanCoversPreference(this)),
+            CoverTools(CoverPhotos(CoverSize()), ScanCoversPreference(this)),
         )
         val appVersionReader = AppVersionReader()
         apkInstaller = ApkInstaller(this)

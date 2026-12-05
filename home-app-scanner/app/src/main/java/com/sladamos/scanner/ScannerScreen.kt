@@ -1,11 +1,8 @@
 package com.sladamos.scanner
 
 import android.Manifest
-import android.app.Activity
 import android.content.pm.PackageManager
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,7 +27,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,15 +42,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 
 class ScannerScreen(private val scannerController: ScannerController, private val homeAppColors: HomeAppColors) {
 
     private val homeAppParts = HomeAppParts(homeAppColors)
     private val cameraPermissionScreen = CameraPermissionScreen(homeAppParts, homeAppColors)
     private val noticeDialog = NoticeDialog(homeAppParts, homeAppColors)
-    private val cameraPreview = CameraPreview { rawValue -> scannerController.onBarcode(rawValue) }
-    private val coverScanner = CoverScanner()
+    private val photoCapture = PhotoCapture(PhotoTurn())
+    private val cameraPreview = CameraPreview({ rawValue -> scannerController.onBarcode(rawValue) }, photoCapture)
+    private val coverEditor = CoverEditor(scannerController, homeAppParts, homeAppColors)
     private val panelShape = RoundedCornerShape(24.dp)
     private val rowShape = RoundedCornerShape(14.dp)
 
@@ -73,8 +69,11 @@ class ScannerScreen(private val scannerController: ScannerController, private va
             cameraAllowed = granted
             cameraDenied = !granted
         }
+        val coverEdit = scannerController.scannerState.coverEdit
         Box(modifier = Modifier.fillMaxSize().background(homeAppColors.background)) {
-            if (cameraAllowed) {
+            if (coverEdit != null) {
+                coverEditor.Content(coverEdit)
+            } else if (cameraAllowed) {
                 Scanning()
             } else {
                 cameraPermissionScreen.Content(cameraDenied) {
@@ -82,7 +81,6 @@ class ScannerScreen(private val scannerController: ScannerController, private va
                 }
             }
         }
-        CoverCamera()
         scannerController.scannerState.notice?.let { scannerNotice ->
             noticeDialog.Content(scannerNotice) { scannerController.dismissNotice() }
         }
@@ -94,8 +92,15 @@ class ScannerScreen(private val scannerController: ScannerController, private va
         cameraPreview.Content(Modifier.fillMaxSize())
         Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
             TopBar()
+            val coverRequest = scannerState.coverRequest
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Viewfinder(scannerState.pairingCode == null)
+                if (coverRequest != null) {
+                    Viewfinder(0.7f, 0.6f)
+                } else if (scannerState.pairingCode == null) {
+                    Viewfinder(1f, 0.65f)
+                } else {
+                    Viewfinder(1.7f, 0.85f)
+                }
             }
             Column(
                 modifier = Modifier.fillMaxWidth().background(homeAppColors.surface, panelShape).padding(20.dp),
@@ -105,6 +110,8 @@ class ScannerScreen(private val scannerController: ScannerController, private va
                 val coverFor = pairingCode?.coverFor
                 if (pairingCode == null) {
                     Pairing()
+                } else if (coverRequest != null) {
+                    CoverShooting(coverFor ?: stringResource(R.string.isbn, coverRequest.isbn.orEmpty()))
                 } else if (coverFor != null) {
                     BookCover(coverFor, scannerState.bookCoverStatus)
                 } else {
@@ -115,27 +122,19 @@ class ScannerScreen(private val scannerController: ScannerController, private va
     }
 
     @Composable
-    private fun CoverCamera() {
-        val activity = LocalActivity.current ?: return
-        val coverLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
-            result ->
-            val photo = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.firstOrNull()?.imageUri
-            if (result.resultCode == Activity.RESULT_OK && photo != null) {
-                scannerController.coverTaken(photo)
-            } else {
-                scannerController.coverCancelled()
-            }
+    private fun CoverShooting(title: String) {
+        val context = LocalContext.current
+        Text(
+            stringResource(R.string.cover_photo_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = homeAppColors.accent,
+        )
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = homeAppColors.text)
+        Text(stringResource(R.string.cover_photo_hint), style = MaterialTheme.typography.bodyLarge, color = homeAppColors.muted)
+        homeAppParts.PrimaryButton(stringResource(R.string.cover_shoot)) {
+            photoCapture.take(context, scannerController::photoTaken, scannerController::photoFailed)
         }
-        val coverRequest = scannerController.scannerState.coverRequest
-        LaunchedEffect(coverRequest) {
-            if (coverRequest != null) {
-                coverScanner.start(
-                    activity,
-                    { intentSender -> coverLauncher.launch(IntentSenderRequest.Builder(intentSender).build()) },
-                    { scannerController.coversUnavailable() },
-                )
-            }
-        }
+        homeAppParts.SecondaryButton(stringResource(R.string.cancel)) { scannerController.coverCancelled() }
     }
 
     @Composable
@@ -201,12 +200,10 @@ class ScannerScreen(private val scannerController: ScannerController, private va
     }
 
     @Composable
-    private fun Viewfinder(squareCode: Boolean) {
-        val viewfinderRatio = if (squareCode) 1f else 1.7f
-        val viewfinderWidth = if (squareCode) 0.65f else 0.85f
+    private fun Viewfinder(ratio: Float, widthShare: Float) {
         Box(
-            modifier = Modifier.fillMaxWidth(viewfinderWidth)
-                .aspectRatio(viewfinderRatio)
+            modifier = Modifier.fillMaxWidth(widthShare)
+                .aspectRatio(ratio)
                 .border(3.dp, homeAppColors.viewfinder, RoundedCornerShape(24.dp)),
         )
     }

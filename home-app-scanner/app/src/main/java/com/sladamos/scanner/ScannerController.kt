@@ -1,6 +1,6 @@
 package com.sladamos.scanner
 
-import android.net.Uri
+import android.graphics.Bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -21,7 +21,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
             return
         }
         val currentPairing = scannerState.pairingCode ?: return
-        if (currentPairing.coverFor != null || scannerState.coverRequest != null) {
+        if (currentPairing.coverFor != null || scannerState.coverRequest != null || scannerState.coverEdit != null) {
             return
         }
         val isbn = scannerTools.isbnBarcode.isbnOf(rawValue) ?: return
@@ -42,6 +42,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.scannedIsbns = ScannedIsbns(emptyList())
         scannerState.notice = null
         scannerState.coverRequest = null
+        scannerState.coverEdit = null
         scannerState.bookCoverStatus = CoverStatus.NONE
     }
 
@@ -62,19 +63,39 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
 
     fun coverCancelled() {
         scannerState.coverRequest = null
+        scannerState.coverEdit = null
     }
 
-    fun coversUnavailable() {
+    fun photoFailed() {
         scannerState.coverRequest = null
         scannerState.notice = ScannerNotice.COVERS_UNAVAILABLE
     }
 
-    fun coverTaken(photo: Uri) {
+    fun photoTaken(photo: Bitmap) {
         val coverRequest = scannerState.coverRequest ?: return
-        val pairingCode = scannerState.pairingCode ?: return
         scannerState.coverRequest = null
-        showCover(coverRequest.isbn, CoverStatus.SENDING)
-        coroutineScope.launch { deliverCover(pairingCode, coverRequest.isbn, photo) }
+        val photoSize = PhotoSize(photo.width, photo.height)
+        scannerState.coverEdit = CoverEdit(coverRequest.isbn, photo, CoverCorners(photoSize))
+    }
+
+    fun moveCorner(index: Int, point: CornerPoint) {
+        val coverEdit = scannerState.coverEdit ?: return
+        val corners = coverEdit.corners.moved(index, point, coverEdit.photoSize())
+        scannerState.coverEdit = coverEdit.copy(corners = corners)
+    }
+
+    fun retakeCover() {
+        val coverEdit = scannerState.coverEdit ?: return
+        scannerState.coverEdit = null
+        scannerState.coverRequest = CoverRequest(coverEdit.isbn)
+    }
+
+    fun sendCover() {
+        val coverEdit = scannerState.coverEdit ?: return
+        val pairingCode = scannerState.pairingCode ?: return
+        scannerState.coverEdit = null
+        showCover(coverEdit.isbn, CoverStatus.SENDING)
+        coroutineScope.launch { deliverCover(pairingCode, coverEdit) }
     }
 
     private fun pair(pairingCode: PairingCode) {
@@ -106,10 +127,11 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         }
     }
 
-    private suspend fun deliverCover(pairingCode: PairingCode, isbn: String?, photo: Uri) {
-        val relayAnswer = withContext(Dispatchers.IO) {
-            val jpeg = scannerTools.coverTools.coverPhotos.jpegOf(photo)
-            if (jpeg == null) RelayAnswer.NOT_DELIVERED else scannerTools.scanRelay.sendCover(pairingCode, CoverShot(isbn, jpeg))
+    private suspend fun deliverCover(pairingCode: PairingCode, coverEdit: CoverEdit) {
+        val isbn = coverEdit.isbn
+        val relayAnswer = withContext(Dispatchers.Default) {
+            val jpeg = scannerTools.coverTools.coverPhotos.jpegOf(coverEdit)
+            withContext(Dispatchers.IO) { scannerTools.scanRelay.sendCover(pairingCode, CoverShot(isbn, jpeg)) }
         }
         if (scannerState.pairingCode != pairingCode) {
             return
@@ -132,6 +154,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
     private fun endSession() {
         scannerState.pairingCode = null
         scannerState.coverRequest = null
+        scannerState.coverEdit = null
         scannerState.notice = ScannerNotice.SESSION_ENDED
     }
 }
