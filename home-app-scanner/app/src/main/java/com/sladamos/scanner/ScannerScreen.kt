@@ -240,6 +240,12 @@ class ScannerScreen(private val scannerController: ScannerController, private va
             )
         }
         ScanCoversSwitch(scannerController.scannerState.scanCovers)
+        val waitingForCover = scannedIsbns.newestWithoutCover()
+        if (scannerController.scannerState.scanCovers && waitingForCover != null) {
+            homeAppParts.PrimaryButton(stringResource(R.string.cover_take_for, waitingForCover.isbn)) {
+                scannerController.askForCover(waitingForCover.isbn)
+            }
+        }
         if (scannedIsbns.entries.isEmpty()) {
             Text(stringResource(R.string.scanned_none), style = MaterialTheme.typography.bodyLarge, color = homeAppColors.muted)
         } else {

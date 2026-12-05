@@ -11,7 +11,7 @@ class CoverScanner {
         .setGalleryImportAllowed(false)
         .setPageLimit(1)
         .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-        .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_BASE_WITH_FILTER)
+        .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
         .build()
 
     fun start(activity: Activity, opened: (IntentSender) -> Unit, unavailable: () -> Unit) {

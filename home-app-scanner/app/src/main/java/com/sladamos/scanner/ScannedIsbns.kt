@@ -15,6 +15,12 @@ class ScannedIsbns(val entries: List<ScannedIsbn>) {
         return ScannedIsbns(entries.map { entry -> if (entry.isbn == isbn) entry.copy(status = status) else entry })
     }
 
+    fun newestWithoutCover(): ScannedIsbn? {
+        val newest = entries.firstOrNull() ?: return null
+        val answered = newest.status == ScanStatus.SENT || newest.status == ScanStatus.IN_LIBRARY
+        return if (answered && newest.coverStatus == CoverStatus.NONE) newest else null
+    }
+
     fun withCover(isbn: String, coverStatus: CoverStatus): ScannedIsbns {
         return ScannedIsbns(
             entries.map { entry -> if (entry.isbn == isbn) entry.copy(coverStatus = coverStatus) else entry },
