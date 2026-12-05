@@ -279,7 +279,9 @@ jobs:
             books-mobile) echo "title=HomeApp na telefon $VERSION" >> "$GITHUB_OUTPUT" ;;
             *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
           esac
-          find built -type f | sort
+          mkdir release-files
+          find built -type f -exec mv {} release-files/ \;
+          ls -la release-files
 
       - name: Publish the GitHub release
         uses: softprops/action-gh-release@v3
@@ -289,6 +291,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           make_latest: ${{ needs.version.outputs.prerelease == 'true' && 'false' || 'true' }}
-          files: built/**/*
+          files: release-files/*
           fail_on_unmatched_files: true
           generate_release_notes: true
