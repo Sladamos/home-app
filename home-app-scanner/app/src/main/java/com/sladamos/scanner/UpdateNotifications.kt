@@ -24,6 +24,19 @@ class UpdateNotifications(private val context: Context) {
         if (!notificationsAllowed() || preferences.getString(notifiedVersionKey, null) == versionText) {
             return
         }
+        show(context.getString(R.string.update_title), context.getString(R.string.update_notification, versionText))
+        preferences.edit().putString(notifiedVersionKey, versionText).apply()
+    }
+
+    fun notifyUpdated(installedVersion: AppVersion) {
+        if (!notificationsAllowed()) {
+            return
+        }
+        val versionText = installedVersion.text()
+        show(context.getString(R.string.updated_title), context.getString(R.string.updated_notification, versionText))
+    }
+
+    private fun show(title: String, text: String) {
         val notificationManager = context.getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(
             NotificationChannel(
@@ -40,13 +53,12 @@ class UpdateNotifications(private val context: Context) {
         )
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.update_title))
-            .setContentText(context.getString(R.string.update_notification, versionText))
+            .setContentTitle(title)
+            .setContentText(text)
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .build()
         notificationManager.notify(notificationId, notification)
-        preferences.edit().putString(notifiedVersionKey, versionText).apply()
     }
 
     private fun notificationsAllowed(): Boolean {
