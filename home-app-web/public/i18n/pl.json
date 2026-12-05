@@ -45,14 +45,10 @@
       "LENT_TO": "Pożyczone komuś",
       "BORROWED_FROM": "Pożyczone od kogoś",
       "RETURNED_TO_OWNER": "Oddane",
-      "WISHLIST": "Lista życzeń",
-      "READING": "Czytam",
-      "FINISHED": "Przeczytane",
-      "FAVORITE": "Ulubione"
+      "WISHLIST": "Lista życzeń"
     },
     "side": {
       "shelves": "Półki",
-      "reading": "Czytanie",
       "tidy": "Porządki",
       "trash": "Kosz",
       "genres": "Gatunki",
@@ -97,11 +93,11 @@
           "many": "książek",
           "other": "książki"
         },
-        "READING": {
-          "one": "czytasz",
-          "few": "czytasz",
-          "many": "czytasz",
-          "other": "czytasz"
+        "ON_SHELF": {
+          "one": "na półce",
+          "few": "na półce",
+          "many": "na półce",
+          "other": "na półce"
         },
         "LENT_TO": {
           "one": "pożyczona komuś",
@@ -114,6 +110,12 @@
           "few": "od innych",
           "many": "od innych",
           "other": "od innych"
+        },
+        "RETURNED_TO_OWNER": {
+          "one": "oddana",
+          "few": "oddane",
+          "many": "oddanych",
+          "other": "oddane"
         },
         "WISHLIST": {
           "one": "na liście życzeń",
@@ -133,7 +135,7 @@
       },
       "filters": {
         "title": "Żadna książka nie pasuje do filtrów",
-        "text": "Zmień kolor, oprawę albo język, albo wyczyść filtry."
+        "text": "Zmień czytanie, kolor, oprawę albo język, albo wyczyść filtry."
       },
       "shelf": {
         "ALL": {
@@ -159,18 +161,6 @@
         "WISHLIST": {
           "title": "Lista życzeń jest pusta",
           "text": "Książki, które chcesz mieć, pojawią się tutaj."
-        },
-        "READING": {
-          "title": "Nic teraz nie czytasz",
-          "text": "Zaznacz „W trakcie czytania” w szczegółach książki."
-        },
-        "FINISHED": {
-          "title": "Brak przeczytanych książek",
-          "text": "Książki oznaczone jako przeczytane pojawią się tutaj."
-        },
-        "FAVORITE": {
-          "title": "Nie ma jeszcze ulubionych",
-          "text": "Kliknij „Dodaj do ulubionych” w szczegółach książki."
         }
       }
     },
@@ -454,7 +444,15 @@
       "anyLanguage": "Każdy język",
       "clear": "Wyczyść filtry",
       "series": "Seria",
-      "anySeries": "Każda seria"
+      "anySeries": "Każda seria",
+      "reading": "Czytanie",
+      "anyReading": "Każde czytanie",
+      "readingShelf": {
+        "READING": "Czytam",
+        "FINISHED": "Przeczytane",
+        "NOT_READ": "Nieprzeczytane",
+        "FAVORITE": "Ulubione"
+      }
     },
     "color": {
       "BLACK": "Czarny",

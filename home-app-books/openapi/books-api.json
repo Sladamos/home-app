@@ -32,8 +32,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -52,8 +52,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -107,8 +107,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -127,8 +127,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -192,8 +192,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -212,8 +212,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -259,8 +259,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -279,8 +279,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -317,8 +317,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -337,8 +337,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -385,8 +385,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -405,8 +405,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -473,8 +473,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -493,8 +493,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -531,8 +531,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -551,8 +551,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -591,8 +591,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -611,8 +611,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -666,8 +666,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -686,8 +686,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -751,8 +751,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -771,8 +771,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -818,8 +818,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -838,8 +838,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -892,8 +892,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -912,8 +912,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -957,8 +957,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -977,8 +977,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1025,8 +1025,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1045,8 +1045,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1097,8 +1097,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1117,8 +1117,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1195,8 +1195,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup nor a spreadsheet of books",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1215,8 +1215,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "The file is not a backup nor a spreadsheet of books",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1272,8 +1272,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Another genre already has this name; merge them instead",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1292,8 +1292,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Another genre already has this name; merge them instead",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1318,7 +1318,15 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST", "READING", "FINISHED", "FAVORITE" ]
+            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST" ]
+          }
+        }, {
+          "name" : "reading",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "READING", "FINISHED", "NOT_READ", "FAVORITE" ]
           }
         }, {
           "name" : "search",
@@ -1394,8 +1402,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1414,8 +1422,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1452,8 +1460,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1472,8 +1480,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1511,8 +1519,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1531,8 +1539,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1562,8 +1570,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1582,8 +1590,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1620,8 +1628,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1640,8 +1648,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1681,8 +1689,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1701,8 +1709,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1755,8 +1763,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1775,8 +1783,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1823,8 +1831,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1843,8 +1851,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1889,8 +1897,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1909,8 +1917,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1948,8 +1956,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1968,8 +1976,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2037,8 +2045,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2057,8 +2065,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2103,8 +2111,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2123,8 +2131,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2176,8 +2184,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2196,8 +2204,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2235,8 +2243,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2255,8 +2263,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2305,8 +2313,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2325,8 +2333,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2373,8 +2381,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2393,8 +2401,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2448,8 +2456,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2468,8 +2476,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3155,7 +3163,7 @@
         "properties" : {
           "shelf" : {
             "type" : "string",
-            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST", "READING", "FINISHED", "FAVORITE" ]
+            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST" ]
           },
           "books" : {
             "type" : "integer",

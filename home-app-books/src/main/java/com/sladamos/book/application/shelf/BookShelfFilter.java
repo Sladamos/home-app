@@ -7,7 +7,13 @@ import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.series.SeriesId;
 
 public record BookShelfFilter(
-        BookShelf shelf, String text, PaletteColor color, Binding binding, Language language, SeriesId series) {
+        BookShelf shelf,
+        ReadingShelf reading,
+        String text,
+        PaletteColor color,
+        Binding binding,
+        Language language,
+        SeriesId series) {
 
     public BookShelfFilter {
         if (shelf == null) {
@@ -17,6 +23,6 @@ public record BookShelfFilter(
     }
 
     public BookShelfFilter(BookShelf shelf) {
-        this(shelf, "", null, null, null, null);
+        this(shelf, null, "", null, null, null, null);
     }
 }

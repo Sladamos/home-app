@@ -1,4 +1,5 @@
 import {
+  BookShelfData,
   AuthorsView,
   BookBackupRestoreResponse,
   RestoredBookResponse,
@@ -104,7 +105,13 @@ export const COPY_SHELVES: readonly BookShelf[] = [
   'RETURNED_TO_OWNER',
   'WISHLIST',
 ];
-export const READING_SHELVES: readonly BookShelf[] = ['READING', 'FINISHED', 'FAVORITE'];
+export type ReadingShelf = NonNullable<NonNullable<BookShelfData['query']>['reading']>;
+export const READING_SHELVES: readonly ReadingShelf[] = [
+  'READING',
+  'FINISHED',
+  'NOT_READ',
+  'FAVORITE',
+];
 export const SERIES_SLOTS: readonly SeriesSlot[] = [
   'PART',
   'EXTRA_BEFORE_FIRST',
@@ -187,6 +194,7 @@ export function isLightColor(hex: string): boolean {
 }
 
 export interface BookShelfFilters {
+  readonly reading: ReadingShelf | null;
   readonly color: PaletteColor | null;
   readonly binding: Binding | null;
   readonly language: string | null;
@@ -194,6 +202,7 @@ export interface BookShelfFilters {
 }
 
 export const NO_SHELF_FILTERS: BookShelfFilters = {
+  reading: null,
   color: null,
   binding: null,
   language: null,

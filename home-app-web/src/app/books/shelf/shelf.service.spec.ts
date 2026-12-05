@@ -55,7 +55,7 @@ describe('ShelfService', () => {
     expect(shelfService.loading()).toBe(false);
     expect(shelfService.hasMore()).toBe(true);
     expect(shelfService.countOf('WISHLIST')).toBe(2);
-    expect(shelfService.countOf('FAVORITE')).toBe(0);
+    expect(shelfService.countOf('LENT_TO')).toBe(0);
     expect(shelfService.trashedBooks()).toBe(3);
     expect(shelfService.currentlyReading().map((book) => book.title)).toEqual(['Solaris']);
   });
@@ -71,10 +71,10 @@ describe('ShelfService', () => {
   });
 
   it('asks only for the chosen filters and clears them again', () => {
-    shelfService.changeFilters({ color: 'BLUE', language: 'pl' });
+    shelfService.changeFilters({ reading: 'FINISHED', color: 'BLUE', language: 'pl' });
     const filtered = http.expectOne((candidate) => candidate.url === '/api/books');
     expect(filtered.request.params.toString()).toBe(
-      'shelf=ALL&search=&sort=TITLE&page=0&size=12&color=BLUE&language=pl',
+      'shelf=ALL&search=&sort=TITLE&page=0&size=12&reading=FINISHED&color=BLUE&language=pl',
     );
     filtered.flush(page(booksNamed('Diuna'), 0, 1));
     expect(shelfService.filtered()).toBe(true);

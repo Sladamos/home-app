@@ -21,6 +21,7 @@ import {
   BookShelfSort,
   PALETTE_COLORS,
   LANGUAGES,
+  READING_SHELVES,
   SHELF_SORTS,
 } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
@@ -66,6 +67,7 @@ export class ShelfPage implements OnDestroy {
 
   protected readonly sorts = SHELF_SORTS;
   protected readonly coverColors = PALETTE_COLORS;
+  protected readonly readingShelves = READING_SHELVES;
   protected readonly bindings = BINDINGS;
   protected readonly languages = LANGUAGES;
   protected readonly pageSize = SHELF_PAGE_SIZE;
@@ -117,6 +119,15 @@ export class ShelfPage implements OnDestroy {
     this.changeFilter(
       { element: field, shown: this.shelfService.filters().color ?? '' },
       { color },
+    );
+  }
+
+  protected filterByReading(event: Event): void {
+    const field = event.target as HTMLSelectElement;
+    const reading = READING_SHELVES.find((candidate) => candidate === field.value) ?? null;
+    this.changeFilter(
+      { element: field, shown: this.shelfService.filters().reading ?? '' },
+      { reading },
     );
   }
 

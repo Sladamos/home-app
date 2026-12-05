@@ -65,6 +65,22 @@
     </p>
     <div class="shelf-filters" role="group" [attr.aria-label]="t('books.filter.label')">
       <select
+        data-testid="filter-reading"
+        [disabled]="shelfService.inSeries()"
+        [class.active]="!!shelfService.filters().reading"
+        [attr.aria-label]="t('books.filter.reading')"
+        (change)="filterByReading($event)"
+      >
+        <option value="" [selected]="!shelfService.filters().reading">
+          {{ t('books.filter.anyReading') }}
+        </option>
+        @for (reading of readingShelves; track reading) {
+          <option [value]="reading" [selected]="shelfService.filters().reading === reading">
+            {{ t('books.filter.readingShelf.' + reading) }}
+          </option>
+        }
+      </select>
+      <select
         data-testid="filter-color"
         [disabled]="shelfService.inSeries()"
         [class.active]="!!shelfService.filters().color"

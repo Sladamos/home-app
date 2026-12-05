@@ -11,7 +11,7 @@
     </div>
   } @else {
     <div class="chips" role="toolbar" [attr.aria-label]="t('books.side.shelves')">
-      @for (shelf of allShelves; track shelf) {
+      @for (shelf of sideShelves; track shelf) {
         <button
           type="button"
           class="chip"
@@ -52,18 +52,7 @@
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
         <h3>{{ t('books.side.shelves') }}</h3>
-        @for (shelf of copyShelves; track shelf) {
-          <button
-            type="button"
-            [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
-            [attr.data-testid]="'shelf-' + shelf"
-            (click)="choose(shelf)"
-          >
-            {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
-          </button>
-        }
-        <h3>{{ t('books.side.reading') }}</h3>
-        @for (shelf of readingShelves; track shelf) {
+        @for (shelf of sideShelves; track shelf) {
           <button
             type="button"
             [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"

@@ -52,8 +52,8 @@ export class ShelfService {
 
   readonly hasMore = computed(() => this.loadedPage() + 1 < this.totalPages());
   readonly filtered = computed(() => {
-    const { color, binding, language, series } = this.filters();
-    return !!(color || binding || language || series);
+    const { reading, color, binding, language, series } = this.filters();
+    return !!(reading || color || binding || language || series);
   });
   readonly allBooks = computed(() => this.countOf('ALL'));
   readonly inSeries = computed(() => this.filters().series !== null);
