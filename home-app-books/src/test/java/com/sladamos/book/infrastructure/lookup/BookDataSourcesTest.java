@@ -30,11 +30,15 @@ class BookDataSourcesTest {
     @Autowired
     private NationalLibrarySource nationalLibrarySource;
 
+    @Autowired
+    private OpenLibrarySource openLibrarySource;
+
     @DynamicPropertySource
     static void lookupSources(DynamicPropertyRegistry registry) {
         registry.add("books.lookup.national-library-url", () -> STUB.url("bn"));
         registry.add("books.lookup.e-isbn-url", () -> STUB.url("eisbn"));
         registry.add("books.lookup.wikidata-url", () -> STUB.url("wikidata"));
+        registry.add("books.lookup.open-library-url", () -> STUB.url("openlibrary"));
         registry.add("books.lookup.gap-between-calls", () -> "0s");
         registry.add("books.lookup.timeout", () -> "3s");
     }
@@ -103,5 +107,25 @@ class BookDataSourcesTest {
         assertThat(foundIn(nationalLibrarySource, "9788381690867").binding()).isEqualTo(Binding.PAPERBACK);
         assertThat(foundIn(nationalLibrarySource, "9788308060179").binding()).isEqualTo(Binding.HARDCOVER);
         assertThat(foundIn(nationalLibrarySource, "8308029779").binding()).isNull();
+    }
+
+    @Test
+    void shouldTakeOnlyThePolishTitleAndAuthorFromATranslationThatQuotesTheOriginalIsbn() {
+        FoundEdition krewElfow = foundIn(nationalLibrarySource, "9788375780659");
+
+        assertThat(krewElfow.title()).isEqualTo("Krew elfów");
+        assertThat(krewElfow.authors()).containsExactly("Andrzej Sapkowski");
+        assertThat(krewElfow.language()).isEqualTo("pl");
+        assertThat(krewElfow.publisher()).isNull();
+        assertThat(krewElfow.publicationYear()).isNull();
+        assertThat(krewElfow.series()).isNull();
+    }
+
+    @Test
+    void shouldSkipAnOpenLibraryTitleWithLostPolishLetters() {
+        FoundEdition wiezaJaskolki = foundIn(openLibrarySource, "9788375780680");
+
+        assertThat(wiezaJaskolki.title()).isNull();
+        assertThat(wiezaJaskolki.authors()).containsExactly("Andrzej Sapkowski");
     }
 }
