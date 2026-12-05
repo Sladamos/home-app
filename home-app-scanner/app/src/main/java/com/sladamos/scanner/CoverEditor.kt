@@ -4,13 +4,16 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,31 +53,45 @@ class CoverEditor(
     private val edgeWidth = 3.dp
     private val loupeRadius = 64.dp
     private val loupeZoom = 2.5f
+    private val loupeTop = 72.dp
+    private val panelShape = RoundedCornerShape(24.dp)
 
     @Composable
     fun Content(coverEdit: CoverEdit) {
-        Column(
-            modifier = Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                stringResource(R.string.cover_edit_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = homeAppColors.text,
-            )
-            Text(stringResource(R.string.cover_edit_hint), style = MaterialTheme.typography.bodyMedium, color = homeAppColors.muted)
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val photoFit = PhotoFit(coverEdit.photoSize(), constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
                 CornerCanvas(coverEdit, photoFit)
             }
-            homeAppParts.PrimaryButton(stringResource(R.string.cover_send)) { scannerController.sendCover() }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(modifier = Modifier.weight(1f)) {
-                    homeAppParts.SecondaryButton(stringResource(R.string.cover_take_again)) { scannerController.retakeCover() }
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    homeAppParts.SecondaryButton(stringResource(R.string.cancel)) { scannerController.coverCancelled() }
+            Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
+                Text(
+                    stringResource(R.string.cover_edit_title),
+                    modifier = Modifier.background(homeAppColors.cameraShade, panelShape).padding(horizontal = 16.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = homeAppColors.text,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Column(
+                    modifier = Modifier.fillMaxWidth().background(homeAppColors.surface, panelShape).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.cover_edit_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = homeAppColors.muted,
+                    )
+                    homeAppParts.PrimaryButton(stringResource(R.string.cover_next)) { scannerController.previewCover() }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            homeAppParts.SecondaryButton(stringResource(R.string.cover_take_again)) {
+                                scannerController.retakeCover()
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            homeAppParts.SecondaryButton(stringResource(R.string.cancel)) { scannerController.coverCancelled() }
+                        }
+                    }
                 }
             }
         }
@@ -156,7 +173,10 @@ class CoverEditor(
         val cornerOnScreen = photoFit.onScreen(cornerOnPhoto)
         val loupeOnLeft = cornerOnScreen.x > size.width / 2
         val margin = 8.dp.toPx()
-        val loupeCenter = Offset(if (loupeOnLeft) radius + margin else size.width - radius - margin, radius + margin)
+        val loupeCenter = Offset(
+            if (loupeOnLeft) radius + margin else size.width - radius - margin,
+            loupeTop.toPx() + radius,
+        )
         val zoom = photoFit.scale * loupeZoom
         val reachOnPhoto = radius / zoom
         val wantedLeft = cornerOnPhoto.x - reachOnPhoto

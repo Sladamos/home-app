@@ -43,6 +43,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.notice = null
         scannerState.coverRequest = null
         scannerState.coverEdit = null
+        scannerState.coverPreview = null
         scannerState.bookCoverStatus = CoverStatus.NONE
     }
 
@@ -64,6 +65,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
     fun coverCancelled() {
         scannerState.coverRequest = null
         scannerState.coverEdit = null
+        scannerState.coverPreview = null
     }
 
     fun photoFailed() {
@@ -71,11 +73,24 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.notice = ScannerNotice.COVERS_UNAVAILABLE
     }
 
-    fun photoTaken(photo: Bitmap) {
+    fun photoTaken(photo: Bitmap, corners: CoverCorners) {
         val coverRequest = scannerState.coverRequest ?: return
         scannerState.coverRequest = null
-        val photoSize = PhotoSize(photo.width, photo.height)
-        scannerState.coverEdit = CoverEdit(coverRequest.isbn, photo, CoverCorners(photoSize))
+        scannerState.coverEdit = CoverEdit(coverRequest.isbn, photo, corners)
+    }
+
+    fun previewCover() {
+        val coverEdit = scannerState.coverEdit ?: return
+        coroutineScope.launch {
+            val cover = withContext(Dispatchers.Default) { scannerTools.coverTools.coverPhotos.straightened(coverEdit) }
+            if (scannerState.coverEdit == coverEdit) {
+                scannerState.coverPreview = cover
+            }
+        }
+    }
+
+    fun fixCorners() {
+        scannerState.coverPreview = null
     }
 
     fun moveCorner(index: Int, point: CornerPoint) {
@@ -87,15 +102,18 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
     fun retakeCover() {
         val coverEdit = scannerState.coverEdit ?: return
         scannerState.coverEdit = null
+        scannerState.coverPreview = null
         scannerState.coverRequest = CoverRequest(coverEdit.isbn)
     }
 
     fun sendCover() {
         val coverEdit = scannerState.coverEdit ?: return
+        val cover = scannerState.coverPreview ?: return
         val pairingCode = scannerState.pairingCode ?: return
         scannerState.coverEdit = null
+        scannerState.coverPreview = null
         showCover(coverEdit.isbn, CoverStatus.SENDING)
-        coroutineScope.launch { deliverCover(pairingCode, coverEdit) }
+        coroutineScope.launch { deliverCover(pairingCode, CoverPhoto(coverEdit.isbn, cover)) }
     }
 
     private fun pair(pairingCode: PairingCode) {
@@ -127,10 +145,10 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         }
     }
 
-    private suspend fun deliverCover(pairingCode: PairingCode, coverEdit: CoverEdit) {
-        val isbn = coverEdit.isbn
+    private suspend fun deliverCover(pairingCode: PairingCode, coverPhoto: CoverPhoto) {
+        val isbn = coverPhoto.isbn
         val relayAnswer = withContext(Dispatchers.Default) {
-            val jpeg = scannerTools.coverTools.coverPhotos.jpegOf(coverEdit)
+            val jpeg = scannerTools.coverTools.coverPhotos.jpegOf(coverPhoto.cover)
             withContext(Dispatchers.IO) { scannerTools.scanRelay.sendCover(pairingCode, CoverShot(isbn, jpeg)) }
         }
         if (scannerState.pairingCode != pairingCode) {
@@ -155,6 +173,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.pairingCode = null
         scannerState.coverRequest = null
         scannerState.coverEdit = null
+        scannerState.coverPreview = null
         scannerState.notice = ScannerNotice.SESSION_ENDED
     }
 }

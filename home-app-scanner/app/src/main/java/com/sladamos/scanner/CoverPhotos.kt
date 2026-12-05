@@ -11,7 +11,7 @@ class CoverPhotos(private val coverSize: CoverSize) {
     private val jpegQuality = 85
     private val cornerCount = 4
 
-    fun jpegOf(coverEdit: CoverEdit): ByteArray {
+    fun straightened(coverEdit: CoverEdit): Bitmap {
         val corners = coverEdit.corners
         val straight = corners.straightSize()
         val size = coverSize.scaled(straight.width, straight.height)
@@ -23,6 +23,10 @@ class CoverPhotos(private val coverSize: CoverSize) {
         straightening.setPolyToPoly(photoCorners, 0, coverCorners, 0, cornerCount)
         val cover = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
         Canvas(cover).drawBitmap(coverEdit.photo, straightening, Paint(Paint.FILTER_BITMAP_FLAG))
+        return cover
+    }
+
+    fun jpegOf(cover: Bitmap): ByteArray {
         val output = ByteArrayOutputStream()
         cover.compress(Bitmap.CompressFormat.JPEG, jpegQuality, output)
         return output.toByteArray()

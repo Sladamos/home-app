@@ -52,6 +52,10 @@
     <string name="cover_edit_title">Dociągnij rogi do brzegów okładki</string>
     <string name="cover_edit_hint">Złap palcem kółko w rogu i przesuń je na róg okładki. Lupa pokaże, gdzie dokładnie jesteś.</string>
     <string name="cover_send">Wyślij okładkę</string>
+    <string name="cover_next">Dalej</string>
+    <string name="cover_preview_title">Taka okładka pójdzie na komputer</string>
+    <string name="cover_preview_hint">Sprawdź, czy jest prosta i cała. Jeśli nie, popraw rogi.</string>
+    <string name="cover_fix_corners">Popraw rogi</string>
     <string name="update_title">Nowa wersja HomeApp</string>
     <string name="update_ready">Wersja %s jest gotowa do zainstalowania.</string>
     <string name="update_downloading">Pobieram aktualizację… %d%%</string>
