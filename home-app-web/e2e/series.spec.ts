@@ -191,6 +191,7 @@ test.describe('book series', () => {
     await expect(confirm).toBeVisible();
     await confirm.getByRole('button', { name: 'Wróć do serii' }).click();
     await expect(panel).toBeVisible();
+    await expect(page.getByTestId('shelf-genres')).toBeFocused();
 
     await page.getByTestId('search').pressSequentially('x');
     await expect(confirm).toBeVisible();

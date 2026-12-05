@@ -63,6 +63,22 @@ test.describe('adding a book', () => {
     await expect(library.card(title)).toContainText('Lista życzeń');
   });
 
+  test('adds a book that is being read right now', async ({ page }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Eragon');
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill(title);
+    await dialog.getByTestId('field-authors').fill('Christopher Paolini');
+    await dialog.getByTestId('field-reading').selectOption('READING');
+    await dialog.getByTestId('add-book').click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('hero')).toContainText(title);
+  });
+
   test('adds a book that is already lent to someone', async ({ page }) => {
     const library = new LibraryPage(page);
     const title = uniqueTitle('Pan Tadeusz');

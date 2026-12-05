@@ -272,6 +272,19 @@ describe('book draft', () => {
     expect(request.reading).toEqual({ status: 'NOT_READ' });
   });
 
+  it('builds a PUT for a new book that is being read or already finished', () => {
+    const draft = { ...emptyDraft('#1c4d2e'), title: 'Eragon', authors: 'Christopher Paolini' };
+
+    const reading = putRequestOf({ ...draft, reading: { status: 'READING', finishedOn: '' } });
+    const finished = putRequestOf({
+      ...draft,
+      reading: { status: 'FINISHED', finishedOn: '2026-11-30' },
+    });
+
+    expect(reading.reading).toEqual({ status: 'READING' });
+    expect(finished.reading).toEqual({ status: 'FINISHED', finishedOn: '2026-11-30' });
+  });
+
   it('sends who has a new book that was lent or borrowed', () => {
     const draft = { ...emptyDraft('#1c4d2e'), title: 'Lalka', authors: 'Bolesław Prus' };
 

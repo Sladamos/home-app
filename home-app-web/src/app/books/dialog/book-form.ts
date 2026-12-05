@@ -21,6 +21,7 @@ import {
   LANGUAGES,
   PALETTE_COLORS,
   PALETTE_HEX,
+  READING_STATUSES,
   SERIES_SLOTS,
   isLightColor,
   paletteColorOf,
@@ -110,6 +111,7 @@ export class BookForm implements OnInit {
   protected readonly authorships = AUTHORSHIPS;
   protected readonly bindings = BINDINGS;
   protected readonly newCopyStatuses = NEW_COPY_STATUSES;
+  protected readonly readingStatuses = READING_STATUSES;
   protected readonly copyWithPerson = computed(() => hasPerson(this.draft().copy.status));
   protected readonly ratings = RATINGS;
   protected readonly seriesSlots = SERIES_SLOTS;
@@ -239,6 +241,16 @@ export class BookForm implements OnInit {
       ...draft,
       copy: { status, person: draft.copy.person, since },
     }));
+  }
+
+  protected changeReading(event: Event): void {
+    const chosen = (event.target as HTMLSelectElement).value;
+    const status = READING_STATUSES.find((candidate) => candidate === chosen) ?? 'NOT_READ';
+    this.draft.update((draft) => ({ ...draft, reading: { status, finishedOn: '' } }));
+  }
+
+  protected changeFinishedOn(finishedOn: string): void {
+    this.draft.update((draft) => ({ ...draft, reading: { ...draft.reading, finishedOn } }));
   }
 
   protected changeCopyPerson(event: Event): void {

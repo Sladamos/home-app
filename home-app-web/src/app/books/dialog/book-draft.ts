@@ -412,7 +412,7 @@ export function putRequestOf(draft: BookDraft): PutBookRequest {
     authors: authorsOf(draft),
     details: detailsRequestOf(draft),
     copy: copyRequestOf(draft.copy),
-    reading: { status: 'NOT_READ' },
+    reading: readingRequestOf(draft.reading),
   };
 }
 

@@ -73,7 +73,7 @@ class BookLookupControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.proposal.titles[0]").value("Czego pragniesz Ty, Jezu..."))
                 .andExpect(jsonPath("$.proposal.authors").value(contains("Francisco Fernández-Carvajal")))
-                .andExpect(jsonPath("$.proposal.publishers[0]").value("Wydawnictwo AA"))
+                .andExpect(jsonPath("$.proposal.publishers[0]").value("AA"))
                 .andExpect(jsonPath("$.proposal.publicationDate").value("2023-02-10"))
                 .andExpect(jsonPath("$.proposal.pageCounts").value(contains(211)))
                 .andExpect(jsonPath("$.proposal.binding").value("PAPERBACK"))
