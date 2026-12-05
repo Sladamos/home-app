@@ -194,8 +194,8 @@ class SupabaseScanRelayPostgresTest {
 
         assertThat(supabaseScanRelay.session(sessionId))
                 .map(ScanSessionRecord::expiresAt)
-                .hasValueSatisfying(expiresAt ->
-                        assertThat(expiresAt).isAfter(Instant.now().plus(Duration.ofMinutes(55))));
+                .hasValueSatisfying(
+                        expiresAt -> assertThat(expiresAt).isAfter(Instant.now().plus(Duration.ofMinutes(55))));
     }
 
     @Test
