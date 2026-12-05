@@ -201,7 +201,7 @@ jobs:
             home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
 
       - name: Fetch the phone scanner
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: HomeApp-Android-${{ needs.version.outputs.number }}
 
