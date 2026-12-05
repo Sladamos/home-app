@@ -6,33 +6,69 @@ import org.junit.jupiter.api.Test
 class PhoneReleaseReaderTest {
 
     private val sha256 = "a".repeat(64)
-    private val apkUrl = "https://github.com/Sladamos/home-app/releases/download/v1.5.2/HomeApp-Android-1.5.2.apk"
     private val phoneReleaseReader = PhoneReleaseReader(AppVersionReader())
 
     @Test
     fun findsThePhoneAppAmongTheReleaseFiles() {
-        val release = phoneReleaseReader.releaseOf(release("v1.5.2", "sha256:$sha256"))
+        val newest = phoneReleaseReader.newestOf(listOf(phoneRelease("books-mobile-v1.6.0", "1.6.0", "sha256:$sha256")))
 
-        assertThat(release).isEqualTo(PhoneRelease(AppVersion(1, 5, 2), apkUrl, sha256))
+        assertThat(newest).isEqualTo(PhoneRelease(AppVersion(1, 6, 0), apkUrl("books-mobile-v1.6.0", "1.6.0"), sha256))
+    }
+
+    @Test
+    fun picksTheNewestPhoneReleaseAndSkipsDesktopReleases() {
+        val releases = listOf(
+            desktopRelease("books-pc-v1.8.0", "1.8.0"),
+            phoneRelease("books-mobile-v1.6.0", "1.6.0", "sha256:$sha256"),
+            phoneRelease("v1.5.5", "1.5.5", "sha256:$sha256"),
+        )
+
+        assertThat(phoneReleaseReader.newestOf(releases)?.version).isEqualTo(AppVersion(1, 6, 0))
+    }
+
+    @Test
+    fun readsTheOldKindOfTagWithBothApps() {
+        val newest = phoneReleaseReader.newestOf(listOf(phoneRelease("v1.5.5", "1.5.5", "sha256:$sha256")))
+
+        assertThat(newest?.version).isEqualTo(AppVersion(1, 5, 5))
+    }
+
+    @Test
+    fun skipsTestBuildsAndDrafts() {
+        val releases = listOf(
+            phoneRelease("books-mobile-v1.5.5", "1.5.5", "sha256:$sha256"),
+            phoneRelease("books-mobile-v0.0.40", "0.0.40", "sha256:$sha256").replace("\"prerelease\": false", "\"prerelease\": true"),
+            phoneRelease("books-mobile-v1.9.0", "1.9.0", "sha256:$sha256").replace("\"draft\": false", "\"draft\": true"),
+        )
+
+        assertThat(phoneReleaseReader.newestOf(releases)?.version).isEqualTo(AppVersion(1, 5, 5))
     }
 
     @Test
     fun skipsAReleaseWithoutAChecksumForThePhoneApp() {
-        assertThat(phoneReleaseReader.releaseOf(release("v1.5.2", ""))).isNull()
+        assertThat(phoneReleaseReader.newestOf(listOf(phoneRelease("books-mobile-v1.6.0", "1.6.0", "")))).isNull()
     }
 
     @Test
     fun skipsAReleaseWithAnUnreadableVersion() {
-        assertThat(phoneReleaseReader.releaseOf(release("nightly", "sha256:$sha256"))).isNull()
+        assertThat(phoneReleaseReader.newestOf(listOf(phoneRelease("nightly", "1.6.0", "sha256:$sha256")))).isNull()
     }
 
     @Test
-    fun skipsAnythingThatIsNotARelease() {
-        assertThat(phoneReleaseReader.releaseOf("{\"message\":\"API rate limit exceeded\"}")).isNull()
-        assertThat(phoneReleaseReader.releaseOf("<html>")).isNull()
+    fun skipsAnythingThatIsNotAListOfReleases() {
+        assertThat(phoneReleaseReader.newestOf("{\"message\":\"API rate limit exceeded\"}")).isNull()
+        assertThat(phoneReleaseReader.newestOf("<html>")).isNull()
     }
 
-    private fun release(tag: String, digest: String): String {
+    private fun listOf(vararg releases: String): String {
+        return releases.joinToString(separator = ",", prefix = "[", postfix = "]")
+    }
+
+    private fun apkUrl(tag: String, version: String): String {
+        return "https://github.com/Sladamos/home-app/releases/download/$tag/HomeApp-Android-$version.apk"
+    }
+
+    private fun phoneRelease(tag: String, version: String, digest: String): String {
         return """
             {
               "tag_name": "$tag",
@@ -40,14 +76,26 @@ class PhoneReleaseReaderTest {
               "prerelease": false,
               "assets": [
                 {
-                  "name": "HomeApp-1.5.2.msi",
-                  "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/v1.5.2/HomeApp-1.5.2.msi",
-                  "digest": "sha256:${"b".repeat(64)}"
-                },
-                {
-                  "name": "HomeApp-Android-1.5.2.apk",
-                  "browser_download_url": "$apkUrl",
+                  "name": "HomeApp-Android-$version.apk",
+                  "browser_download_url": "${apkUrl(tag, version)}",
                   "digest": "$digest"
+                }
+              ]
+            }
+        """.trimIndent()
+    }
+
+    private fun desktopRelease(tag: String, version: String): String {
+        return """
+            {
+              "tag_name": "$tag",
+              "draft": false,
+              "prerelease": false,
+              "assets": [
+                {
+                  "name": "HomeApp-$version.msi",
+                  "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/$tag/HomeApp-$version.msi",
+                  "digest": "sha256:${"b".repeat(64)}"
                 }
               ]
             }

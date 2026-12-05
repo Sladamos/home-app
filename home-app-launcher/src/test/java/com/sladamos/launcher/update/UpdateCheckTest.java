@@ -8,13 +8,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class UpdateCheckTest {
 
-    private static final String LATEST = "/repos/Sladamos/home-app/releases/latest";
+    private static final String RELEASES = "/repos/Sladamos/home-app/releases";
 
     private final StubServer stubServer = new StubServer();
     private final HttpClient httpClient = HttpClient.newHttpClient();
@@ -24,9 +25,19 @@ class UpdateCheckTest {
         stubServer.close();
     }
 
-    private UpdateCheck checkFrom(String release, AppVersion installedVersion) throws IOException {
-        URI latestRelease = stubServer.answering(LATEST, new StubAnswer(200, fixture(release)));
-        return new UpdateCheck(new GitHubReleases(httpClient, latestRelease), installedVersion);
+    private UpdateCheck checkFrom(String releases, AppVersion installedVersion) throws IOException {
+        URI releaseList = stubServer.answering(RELEASES, new StubAnswer(200, fixture(releases)));
+        ReleaseFeed releaseFeed = new ReleaseFeed(releaseList, installedVersion.isTestBuild());
+        return new UpdateCheck(new GitHubReleases(httpClient, releaseFeed), installedVersion);
+    }
+
+    private UpdateCheck checkFromOneRelease(String release, AppVersion installedVersion) throws IOException {
+        byte[] oneRelease = fixture(release);
+        byte[] listOfOne =
+                ("[" + new String(oneRelease, StandardCharsets.UTF_8) + "]").getBytes(StandardCharsets.UTF_8);
+        URI releaseList = stubServer.answering(RELEASES, new StubAnswer(200, listOfOne));
+        ReleaseFeed releaseFeed = new ReleaseFeed(releaseList, installedVersion.isTestBuild());
+        return new UpdateCheck(new GitHubReleases(httpClient, releaseFeed), installedVersion);
     }
 
     private byte[] fixture(String name) throws IOException {
@@ -37,7 +48,7 @@ class UpdateCheckTest {
 
     @Test
     void offersANewerReleaseWithItsInstallerAndChecksum() throws IOException {
-        UpdateCheck updateCheck = checkFrom("release-1.4.0.json", new AppVersion(1, 3, 1));
+        UpdateCheck updateCheck = checkFromOneRelease("release-1.4.0.json", new AppVersion(1, 3, 1));
 
         Optional<PublishedRelease> newerRelease = updateCheck.newerRelease();
 
@@ -54,14 +65,14 @@ class UpdateCheckTest {
 
     @Test
     void offersNothingWhenTheInstalledVersionIsTheNewest() throws IOException {
-        UpdateCheck updateCheck = checkFrom("release-1.4.0.json", new AppVersion(1, 4, 0));
+        UpdateCheck updateCheck = checkFromOneRelease("release-1.4.0.json", new AppVersion(1, 4, 0));
 
         assertThat(updateCheck.newerRelease()).isEmpty();
     }
 
     @Test
     void offersNothingForAReleaseWithoutAnInstaller() throws IOException {
-        UpdateCheck updateCheck = checkFrom("release-1.3.1.json", new AppVersion(1, 3, 0));
+        UpdateCheck updateCheck = checkFromOneRelease("release-1.3.1.json", new AppVersion(1, 3, 0));
 
         assertThat(updateCheck.newerRelease()).isEmpty();
     }
@@ -84,11 +95,27 @@ class UpdateCheckTest {
     }
 
     @Test
+    void offersTheNewestDesktopReleaseAndSkipsPhoneReleases() throws IOException {
+        UpdateCheck updateCheck = checkFrom("releases-of-both-apps.json", new AppVersion(1, 5, 5));
+
+        Optional<PublishedRelease> newerRelease = updateCheck.newerRelease();
+
+        assertThat(newerRelease).map(PublishedRelease::version).contains(new AppVersion(1, 6, 0));
+        assertThat(newerRelease.get().installer().name()).isEqualTo("HomeApp-1.6.0.msi");
+    }
+
+    @Test
+    void offersNothingWhenOnlyThePhoneAppHasANewerRelease() throws IOException {
+        UpdateCheck updateCheck = checkFrom("releases-of-both-apps.json", new AppVersion(1, 6, 0));
+
+        assertThat(updateCheck.newerRelease()).isEmpty();
+    }
+
+    @Test
     void tellsWhenGitHubCannotBeAsked() {
         URI missing = stubServer.answering("/elsewhere", new StubAnswer(200, new byte[0]));
-        URI latestRelease = missing.resolve(LATEST);
-        UpdateCheck updateCheck =
-                new UpdateCheck(new GitHubReleases(httpClient, latestRelease), new AppVersion(1, 3, 1));
+        ReleaseFeed releaseFeed = new ReleaseFeed(missing.resolve(RELEASES), false);
+        UpdateCheck updateCheck = new UpdateCheck(new GitHubReleases(httpClient, releaseFeed), new AppVersion(1, 3, 1));
 
         assertThatThrownBy(updateCheck::newerRelease).isInstanceOf(UpdateFailedException.class);
     }

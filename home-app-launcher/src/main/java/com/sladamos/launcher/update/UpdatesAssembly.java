@@ -8,10 +8,8 @@ import java.util.Optional;
 
 public class UpdatesAssembly {
 
-    private static final URI LATEST_RELEASE =
-            URI.create("https://api.github.com/repos/Sladamos/home-app/releases/latest");
-    private static final URI ALL_RELEASES =
-            URI.create("https://api.github.com/repos/Sladamos/home-app/releases?per_page=30");
+    private static final URI RELEASES =
+            URI.create("https://api.github.com/repos/Sladamos/home-app/releases?per_page=100");
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
     private static final String HOMEAPP_SIGNER = "DDCD336027AADDD43E96FB88C154B099B268ACDD";
     private static final String SYSTEM_ROOT = "SystemRoot";
@@ -28,8 +26,9 @@ public class UpdatesAssembly {
                 .connectTimeout(CONNECT_TIMEOUT)
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
-        URI releases = installedVersion.get().isTestBuild() ? ALL_RELEASES : LATEST_RELEASE;
-        GitHubReleases gitHubReleases = new GitHubReleases(httpClient, releases);
+        ReleaseFeed releaseFeed =
+                new ReleaseFeed(RELEASES, installedVersion.get().isTestBuild());
+        GitHubReleases gitHubReleases = new GitHubReleases(httpClient, releaseFeed);
         UpdateCheck updateCheck = new UpdateCheck(gitHubReleases, installedVersion.get());
         InstallerDownload installerDownload = new InstallerDownload(httpClient, updatePlaces.updatesFolder());
         InstallerStart installerStart =

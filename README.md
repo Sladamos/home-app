@@ -53,15 +53,24 @@ stop it cleanly (a tray balloon explains this on every start). Starting it a sec
 logs stay in `%LOCALAPPDATA%`.
 
 To release a new version, open **Actions → Release → Run workflow** on GitHub, keep the
-branch `main`, type the version (for example `1.2.0`) and run it. The workflow refuses a
-malformed version, a branch other than `main` and a version that is already released; it
-builds the app on a Windows runner, creates the tag `vX.Y.Z` and attaches
-`HomeApp-X.Y.Z.msi` and `HomeApp-X.Y.Z-windows.zip` to a GitHub release with notes from the
-merged pull requests. Running it with an empty version makes a test build `0.0.N` whose files are kept
+branch `main`, pick what changed and type the version (for example `1.2.0`). The two apps are
+released separately, each with its own version:
+
+| App | Tag | Files |
+| --- | --- | --- |
+| `books-pc` – HomeApp on the computer | `books-pc-vX.Y.Z` | `HomeApp-X.Y.Z.msi`, `HomeApp-X.Y.Z-windows.zip` |
+| `books-mobile` – HomeApp on the phone | `books-mobile-vX.Y.Z` | `HomeApp-Android-X.Y.Z.apk` |
+| `both` | `vX.Y.Z` | all of the above |
+
+The computer app only offers releases with an installer and the phone app only releases with an
+APK, so releasing one app never offers the other one an update. The workflow refuses a malformed
+version, a branch other than `main`, a version that is already released and an app that has not
+changed since its last release (the phone app is `home-app-scanner`, the computer app is everything
+else). Release notes come from the merged pull requests. Running it with an empty version makes a test build `0.0.N` whose files are kept
 as a workflow artifact; with **Publish a test build** ticked it is also published as a
 pre-release from any branch. Installed test builds update to the newest release or pre-release
 with an installer; installed real versions see real releases only.
-Pushing a tag `vX.Y.Z` by hand still works the same way.
+Pushing one of these tags by hand still works the same way.
 
 ### Installing and updating
 
@@ -117,7 +126,7 @@ books.scanner.publishable-key=<publishable key from Supabase: Project Settings >
 The publishable key is meant to be public. Every table has row level security, so the key can only
 call `add_scanned_isbn`, which adds a barcode to an open scan session (ADR-0018). Build the Android app with
 `cd home-app-scanner && ./gradlew assembleDebug`; releases attach a signed `HomeApp-Android-X.Y.Z.apk`.
-The phone app checks the latest GitHub release when it opens and once a day in the background, shows a
+The phone app checks the newest GitHub release with an APK when it opens and once a day in the background, shows a
 notification for a newer version and installs it after a SHA-256 check of the download; Android asks to confirm.
 
 ## Architecture

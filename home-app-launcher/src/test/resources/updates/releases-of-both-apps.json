@@ -1,0 +1,70 @@
+[
+  {
+    "tag_name": "books-mobile-v1.7.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-mobile-v1.7.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-Android-1.7.0.apk",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-mobile-v1.7.0/HomeApp-Android-1.7.0.apk",
+        "size": 24308382,
+        "digest": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      }
+    ]
+  },
+  {
+    "tag_name": "books-pc-v0.0.40",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v0.0.40",
+    "draft": false,
+    "prerelease": true,
+    "assets": [
+      {
+        "name": "HomeApp-0.0.40.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v0.0.40/HomeApp-0.0.40.msi",
+        "size": 131072000,
+        "digest": "sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"
+      }
+    ]
+  },
+  {
+    "tag_name": "books-pc-v1.6.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v1.6.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-1.6.0-windows.zip",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v1.6.0/HomeApp-1.6.0-windows.zip",
+        "size": 131072000,
+        "digest": "sha256:1212121212121212121212121212121212121212121212121212121212121212"
+      },
+      {
+        "name": "HomeApp-1.6.0.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v1.6.0/HomeApp-1.6.0.msi",
+        "size": 131072000,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.5.5",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/v1.5.5",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-1.5.5.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/v1.5.5/HomeApp-1.5.5.msi",
+        "size": 131072000,
+        "digest": "sha256:3434343434343434343434343434343434343434343434343434343434343434"
+      },
+      {
+        "name": "HomeApp-Android-1.5.5.apk",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/v1.5.5/HomeApp-Android-1.5.5.apk",
+        "size": 24308382,
+        "digest": "sha256:5656565656565656565656565656565656565656565656565656565656565656"
+      }
+    ]
+  }
+]
