@@ -26,7 +26,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
         })
 @AutoConfigureMockMvc
 @Testcontainers
-class BookScanSessionControllerTest {
+class BookScannerControllerPostgresTest {
 
     @Container
     @ServiceConnection

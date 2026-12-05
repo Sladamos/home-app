@@ -31,7 +31,7 @@ class ScanSessionServiceTest {
 
     @Test
     void shouldShowAPairingCodeWithTheRelayAndTheSecretWhoseHashIsStored() {
-        StartedScanSession started = serviceAt(NOON).start(new StartScanSessionCommand(sessionId));
+        StartedScanSession started = serviceAt(NOON).start(sessionId);
 
         String pairingCode = new String(started.pairingCodePng(), StandardCharsets.UTF_8);
         assertThat(pairingCode)
@@ -46,22 +46,20 @@ class ScanSessionServiceTest {
 
     @Test
     void shouldGiveEverySessionADifferentSecret() {
-        String first = new String(
-                serviceAt(NOON).start(new StartScanSessionCommand(sessionId)).pairingCodePng(), StandardCharsets.UTF_8);
-        String second = new String(
-                serviceAt(NOON).start(new StartScanSessionCommand(sessionId)).pairingCodePng(), StandardCharsets.UTF_8);
+        String first = new String(serviceAt(NOON).start(sessionId).pairingCodePng(), StandardCharsets.UTF_8);
+        String second = new String(serviceAt(NOON).start(sessionId).pairingCodePng(), StandardCharsets.UTF_8);
 
         assertThat(first).isNotEqualTo(second);
     }
 
     @Test
     void shouldListScannedBooksAndKeepThemWhenTheCodeIsRenewedAfterExpiry() {
-        serviceAt(NOON).start(new StartScanSessionCommand(sessionId));
+        serviceAt(NOON).start(sessionId);
         scanRelay.scan(sessionId, "9788328708051");
         Instant later = NOON.plus(Duration.ofHours(2));
 
         assertThat(serviceAt(later).session(sessionId).expired()).isTrue();
-        serviceAt(later).start(new StartScanSessionCommand(sessionId));
+        serviceAt(later).start(sessionId);
 
         ScanSessionView renewed = serviceAt(later).session(sessionId);
         assertThat(renewed.expired()).isFalse();
@@ -71,9 +69,9 @@ class ScanSessionServiceTest {
     @Test
     void shouldCloseOtherExpiredSessionsWhenStartingOne() {
         UUID forgotten = UUID.randomUUID();
-        serviceAt(NOON).start(new StartScanSessionCommand(forgotten));
+        serviceAt(NOON).start(forgotten);
 
-        serviceAt(NOON.plus(Duration.ofHours(2))).start(new StartScanSessionCommand(sessionId));
+        serviceAt(NOON.plus(Duration.ofHours(2))).start(sessionId);
 
         assertThat(scanRelay.opening(forgotten)).isEmpty();
     }
@@ -81,15 +79,15 @@ class ScanSessionServiceTest {
     @Test
     void shouldForgetAnAddedBookAndEndTheSession() {
         ScanSessionService scanSessionService = serviceAt(NOON);
-        scanSessionService.start(new StartScanSessionCommand(sessionId));
+        scanSessionService.start(sessionId);
         scanRelay.scan(sessionId, "9788328708051");
         scanRelay.scan(sessionId, "9791032305690");
 
-        scanSessionService.forgetIsbn(new ForgetScannedIsbnCommand(sessionId, "9788328708051"));
+        scanSessionService.forgetIsbn(sessionId, "9788328708051");
         assertThat(scanSessionService.session(sessionId).books())
                 .containsExactly(new ScannedBook("9791032305690", true));
 
-        scanSessionService.end(new EndScanSessionCommand(sessionId));
+        scanSessionService.end(sessionId);
         assertThatThrownBy(() -> scanSessionService.session(sessionId))
                 .isInstanceOf(ScanSessionNotFoundException.class);
     }

@@ -38,14 +38,14 @@ public class ScanSessionService {
         return new ScannerStatus(scanRelay.address().isPresent());
     }
 
-    public StartedScanSession start(StartScanSessionCommand command) {
+    public StartedScanSession start(UUID sessionId) {
         RelayAddress relayAddress = scanRelay.address().orElseThrow(ScannerUnavailableException::new);
         Instant now = clock.instant();
         ScanSecret scanSecret = scanSecrets.newSecret();
         Instant expiresAt = now.plus(SESSION_LENGTH);
-        scanRelay.open(new ScanSessionOpening(command.sessionId(), scanSecret.hash(), expiresAt));
+        scanRelay.open(new ScanSessionOpening(sessionId, scanSecret.hash(), expiresAt));
         scanRelay.closeExpired(now);
-        String pairingCode = pairingCodeText.of(relayAddress, command.sessionId(), scanSecret);
+        String pairingCode = pairingCodeText.of(relayAddress, sessionId, scanSecret);
         byte[] pairingCodePng = pairingCodePicture.pngOf(pairingCode);
         return new StartedScanSession(pairingCodePng, expiresAt);
     }
@@ -61,12 +61,12 @@ public class ScanSessionService {
         return new ScanSessionView(scanSessionRecord.expiresAt(), expired, books);
     }
 
-    public void forgetIsbn(ForgetScannedIsbnCommand command) {
-        scanRelay.forgetIsbn(command.sessionId(), command.isbn());
+    public void forgetIsbn(UUID sessionId, String isbn) {
+        scanRelay.forgetIsbn(sessionId, isbn);
     }
 
-    public void end(EndScanSessionCommand command) {
-        scanRelay.close(command.sessionId());
+    public void end(UUID sessionId) {
+        scanRelay.close(sessionId);
     }
 
     public void closeExpiredSessions() {
