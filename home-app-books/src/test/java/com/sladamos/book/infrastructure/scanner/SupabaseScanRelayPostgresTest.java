@@ -38,6 +38,10 @@ class SupabaseScanRelayPostgresTest {
 
     private static final String OWNER_PASSWORD = "homeapp-test";
 
+    private static final String PHOTO_BASE64 = "/9j/AA==";
+
+    private static final String OTHER_PHOTO_BASE64 = "/9j/AQ==";
+
     private final ScanSecrets scanSecrets = new ScanSecrets();
 
     private final UUID sessionId = UUID.randomUUID();
@@ -98,6 +102,23 @@ class SupabaseScanRelayPostgresTest {
                 statement.setString(1, sessionId.toString());
                 statement.setString(2, secret);
                 statement.setString(3, isbn);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    resultSet.next();
+                    return resultSet.getString(1);
+                }
+            }
+        }
+    }
+
+    private String sendCoverAs(String role, String isbn, String photoBase64) throws SQLException {
+        try (Connection connection = superuserConnection()) {
+            connection.createStatement().execute("SET ROLE " + role);
+            try (PreparedStatement statement =
+                    connection.prepareStatement("SELECT add_scanned_cover(?::uuid, ?, ?, ?)")) {
+                statement.setString(1, sessionId.toString());
+                statement.setString(2, scanSecret.value());
+                statement.setString(3, isbn);
+                statement.setString(4, photoBase64);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     resultSet.next();
                     return resultSet.getString(1);
@@ -199,11 +220,54 @@ class SupabaseScanRelayPostgresTest {
     }
 
     @Test
+    void shouldKeepTheCoverOfAScannedBookAndOfTheChosenBookAndReplaceItWhenSentAgain() throws SQLException {
+        assertThat(sendCoverAs("anon", "9788328708051", PHOTO_BASE64)).isEqualTo("added");
+        assertThat(sendCoverAs("anon", null, PHOTO_BASE64)).isEqualTo("added");
+        assertThat(sendCoverAs("anon", "9788328708051", OTHER_PHOTO_BASE64)).isEqualTo("added");
+
+        ScanSessionRecord scanSessionRecord =
+                supabaseScanRelay.session(sessionId).orElseThrow();
+        assertThat(scanSessionRecord.covers().isbns()).containsExactly("9788328708051");
+        assertThat(scanSessionRecord.covers().forBook()).isTrue();
+        assertThat(supabaseScanRelay.cover(sessionId, "9788328708051"))
+                .hasValueSatisfying(photo -> assertThat(photo).hasSize(4));
+        assertThat(supabaseScanRelay.bookCover(sessionId)).isPresent();
+    }
+
+    @Test
+    void shouldRefuseCoversThatAreNotPhotosOrComeWithAWrongIsbn() throws SQLException {
+        assertThat(sendCoverAs("anon", "9788328708051", "PHNjcmlwdD4=")).isEqualTo("not_photo");
+        assertThat(sendCoverAs("anon", "9788328708051", "not base64 at all!")).isEqualTo("not_photo");
+        assertThat(sendCoverAs("anon", "12345", PHOTO_BASE64)).isEqualTo("not_isbn");
+        assertThat(sendCoverAs("anon", "9788328708051", "A".repeat(2_800_004))).isEqualTo("too_big");
+
+        assertThat(supabaseScanRelay.session(sessionId).orElseThrow().covers().isbns())
+                .isEmpty();
+    }
+
+    @Test
+    void shouldForgetACoverWithItsBookAndEveryCoverWhenTheSessionEnds() throws SQLException {
+        sendCoverAs("anon", "9788328708051", PHOTO_BASE64);
+        sendCoverAs("anon", null, PHOTO_BASE64);
+
+        supabaseScanRelay.forgetIsbn(sessionId, "9788328708051");
+        supabaseScanRelay.forgetBookCover(sessionId);
+        assertThat(supabaseScanRelay.cover(sessionId, "9788328708051")).isEmpty();
+        assertThat(supabaseScanRelay.bookCover(sessionId)).isEmpty();
+
+        sendCoverAs("anon", "9788328708051", PHOTO_BASE64);
+        supabaseScanRelay.close(sessionId);
+        assertThat(rowsSeenBy(OWNER, "SELECT isbn FROM scanned_cover WHERE session_id = '" + sessionId + "'"))
+                .isEmpty();
+    }
+
+    @Test
     void shouldHideEveryTableFromThePublicKey() throws SQLException {
         scanAs("anon", scanSecret.value(), "9788328708051");
 
         assertThat(rowsSeenBy("anon", "SELECT isbn FROM scanned_isbn")).isEmpty();
         assertThat(rowsSeenBy("anon", "SELECT secret_hash FROM scan_session")).isEmpty();
+        assertThat(rowsSeenBy("anon", "SELECT isbn FROM scanned_cover")).isEmpty();
         assertThat(rowsSeenBy("anon", "SELECT version FROM flyway_books_history"))
                 .isEmpty();
         assertThat(rowsSeenBy(OWNER, "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity"))

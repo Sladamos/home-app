@@ -91,7 +91,7 @@
               <app-book-cover
                 [title]="book.found?.title ?? book.isbn"
                 [author]="book.found?.authors ?? ''"
-                [photoUrl]="book.found?.coverUrl ?? null"
+                [photoUrl]="book.phoneCoverUrl ?? book.found?.coverUrl ?? null"
               />
               <div class="meta">
                 @if (book.found; as found) {
@@ -103,6 +103,11 @@
                   <span class="hint">{{ t('books.scanner.scanned.notFound') }}</span>
                 }
                 <span class="hint">{{ t('books.scanner.scanned.isbn', { isbn: book.isbn }) }}</span>
+                @if (book.withCover) {
+                  <span class="scanned-badge" data-testid="scanned-with-cover">{{
+                    t('books.scanner.scanned.withCover')
+                  }}</span>
+                }
                 @if (book.inLibrary) {
                   <span class="scanned-badge" data-testid="scanned-in-library">{{
                     t('books.scanner.scanned.inLibrary')
@@ -129,6 +134,59 @@
             </div>
           }
         </div>
+        @if (phoneScannerService.newCovers().length) {
+          <h3 class="new-covers-title">{{ t('books.scanner.covers.title') }}</h3>
+          <div class="trash-list" data-testid="new-covers">
+            @for (cover of phoneScannerService.newCovers(); track cover.isbn) {
+              @for (book of cover.books; track book.id) {
+                <div class="trash-item" data-testid="new-cover">
+                  <div class="cover-pair">
+                    <app-book-cover [title]="book.title" author="" [photoUrl]="book.coverUrl" />
+                    <app-icon name="next" />
+                    <app-book-cover [title]="book.title" author="" [photoUrl]="cover.photoUrl" />
+                  </div>
+                  <div class="meta">
+                    <span class="title">{{ book.title }}</span>
+                    <span class="hint">{{ t('books.scanner.covers.text') }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn primary"
+                    data-testid="new-cover-replace"
+                    (click)="phoneScannerService.replaceCover(cover.isbn, book.id)"
+                  >
+                    {{ t('books.scanner.covers.replace') }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn text"
+                    data-testid="new-cover-reject"
+                    (click)="phoneScannerService.rejectCover(cover.isbn)"
+                  >
+                    {{ t('books.scanner.covers.reject') }}
+                  </button>
+                </div>
+              } @empty {
+                <div class="trash-item" data-testid="new-cover">
+                  <app-book-cover [title]="cover.isbn" author="" [photoUrl]="cover.photoUrl" />
+                  <div class="meta">
+                    <span class="hint">{{
+                      t('books.scanner.covers.noBook', { isbn: cover.isbn })
+                    }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn text"
+                    data-testid="new-cover-reject"
+                    (click)="phoneScannerService.rejectCover(cover.isbn)"
+                  >
+                    {{ t('books.scanner.covers.reject') }}
+                  </button>
+                </div>
+              }
+            }
+          </div>
+        }
       </section>
     </div>
   }

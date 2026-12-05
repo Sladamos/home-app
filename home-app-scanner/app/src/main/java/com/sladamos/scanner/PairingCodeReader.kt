@@ -20,7 +20,8 @@ class PairingCodeReader {
         if (!projectUrl.startsWith(secureScheme) || !isUuid(sessionId) || sessionSecret.isBlank()) {
             return null
         }
-        return PairingCode(projectUrl.trimEnd('/'), publishableKey, sessionId, sessionSecret)
+        val coverFor = values["cover"]?.takeIf { title -> title.isNotBlank() }
+        return PairingCode(projectUrl.trimEnd('/'), publishableKey, sessionId, sessionSecret, coverFor)
     }
 
     private fun valuesOf(query: String): Map<String, String> {

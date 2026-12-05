@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public class InMemoryScanRelay implements ScanRelay {
@@ -16,8 +17,20 @@ public class InMemoryScanRelay implements ScanRelay {
 
     private final Map<UUID, List<String>> scannedIsbns = new HashMap<>();
 
+    private final Map<UUID, Map<String, byte[]>> scannedCovers = new HashMap<>();
+
+    private final Map<UUID, byte[]> bookCovers = new HashMap<>();
+
     public void scan(UUID sessionId, String isbn) {
         scannedIsbns.computeIfAbsent(sessionId, id -> new ArrayList<>()).add(isbn);
+    }
+
+    public void scanCover(UUID sessionId, String isbn, byte[] photo) {
+        scannedCovers.computeIfAbsent(sessionId, id -> new HashMap<>()).put(isbn, photo);
+    }
+
+    public void scanBookCover(UUID sessionId, byte[] photo) {
+        bookCovers.put(sessionId, photo);
     }
 
     public Optional<ScanSessionOpening> opening(UUID sessionId) {
@@ -36,20 +49,37 @@ public class InMemoryScanRelay implements ScanRelay {
 
     @Override
     public Optional<ScanSessionRecord> session(UUID sessionId) {
-        return opening(sessionId)
-                .map(opening -> new ScanSessionRecord(
-                        opening.expiresAt(), List.copyOf(scannedIsbns.getOrDefault(sessionId, List.of()))));
+        return opening(sessionId).map(opening -> recordOf(sessionId, opening));
+    }
+
+    @Override
+    public Optional<byte[]> cover(UUID sessionId, String isbn) {
+        return Optional.ofNullable(
+                scannedCovers.getOrDefault(sessionId, Map.of()).get(isbn));
+    }
+
+    @Override
+    public Optional<byte[]> bookCover(UUID sessionId) {
+        return Optional.ofNullable(bookCovers.get(sessionId));
     }
 
     @Override
     public void forgetIsbn(UUID sessionId, String isbn) {
         scannedIsbns.getOrDefault(sessionId, new ArrayList<>()).remove(isbn);
+        scannedCovers.getOrDefault(sessionId, new HashMap<>()).remove(isbn);
+    }
+
+    @Override
+    public void forgetBookCover(UUID sessionId) {
+        bookCovers.remove(sessionId);
     }
 
     @Override
     public void close(UUID sessionId) {
         openings.remove(sessionId);
         scannedIsbns.remove(sessionId);
+        scannedCovers.remove(sessionId);
+        bookCovers.remove(sessionId);
     }
 
     @Override
@@ -59,5 +89,13 @@ public class InMemoryScanRelay implements ScanRelay {
                 .map(ScanSessionOpening::sessionId)
                 .toList();
         expired.forEach(this::close);
+    }
+
+    private ScanSessionRecord recordOf(UUID sessionId, ScanSessionOpening opening) {
+        List<String> isbns = List.copyOf(scannedIsbns.getOrDefault(sessionId, List.of()));
+        Set<String> coverIsbns =
+                Set.copyOf(scannedCovers.getOrDefault(sessionId, Map.of()).keySet());
+        ScannedCovers covers = new ScannedCovers(coverIsbns, bookCovers.containsKey(sessionId));
+        return new ScanSessionRecord(opening.expiresAt(), isbns, covers);
     }
 }

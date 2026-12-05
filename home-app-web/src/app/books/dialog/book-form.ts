@@ -47,6 +47,9 @@ import { DateField } from './date-field';
 import { CoverPhotoPanel } from '../lookup/cover-photo-panel';
 import { IsbnCandidatesPanel } from '../lookup/isbn-candidates-panel';
 import { IsbnLookupPanel } from '../lookup/isbn-lookup-panel';
+import { PhoneCoverPanel } from '../scanner/phone-cover-panel';
+import { PhoneScannerService } from '../scanner/phone-scanner.service';
+import { ToastService } from '../../core/toast/toast.service';
 
 export type BookFormMode = 'new' | 'edit';
 export type DraftTextField =
@@ -79,6 +82,7 @@ const NEW_COPY_STATUSES: readonly CopyStatus[] = [
     GenreField,
     IsbnCandidatesPanel,
     IsbnLookupPanel,
+    PhoneCoverPanel,
     TranslocoDirective,
   ],
   templateUrl: './book-form.html',
@@ -103,6 +107,8 @@ export class BookForm implements OnInit {
   readonly lookupStarted = output();
 
   private readonly clockService = inject(ClockService);
+  private readonly toastService = inject(ToastService);
+  protected readonly phoneScannerService = inject(PhoneScannerService);
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly bookSeriesService = inject(BookSeriesService);
 
@@ -127,6 +133,7 @@ export class BookForm implements OnInit {
   protected readonly canLookUp = computed(() => isbnValid(this.draft().isbn));
   protected readonly candidatesOpen = signal(false);
   protected readonly choosingPhoto = signal(false);
+  protected readonly phoneCoverOpen = signal(false);
   protected readonly photoSearchWords = computed(() => {
     const draft = this.draft();
     return [
@@ -271,6 +278,20 @@ export class BookForm implements OnInit {
     const url = URL.createObjectURL(file);
     this.draft.update((draft) => ({ ...draft, photo: { kind: 'chosen', file, url } }));
     this.choosingPhoto.set(false);
+  }
+
+  protected openPhoneCover(): void {
+    this.phoneCoverOpen.set(true);
+  }
+
+  protected closePhoneCover(): void {
+    this.phoneCoverOpen.set(false);
+  }
+
+  protected usePhoneCover(file: Blob): void {
+    this.usePhoto(file);
+    this.phoneCoverOpen.set(false);
+    this.toastService.show({ messageKey: 'books.phoneCover.received' });
   }
 
   protected removePhoto(): void {

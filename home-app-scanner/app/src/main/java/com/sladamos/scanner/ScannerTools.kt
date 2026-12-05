@@ -7,4 +7,5 @@ class ScannerTools(
     val scanFeedback: ScanFeedback,
     val barcodeSightings: BarcodeSightings,
     val barcodeConfirmations: BarcodeConfirmations,
+    val coverTools: CoverTools,
 )

@@ -42,4 +42,19 @@ class ScannedIsbnsTest {
     fun doesNotKnowABookThatWasNeverScanned() {
         assertThat(ScannedIsbns(emptyList()).isSentOrSending(isbn)).isFalse()
     }
+
+    @Test
+    fun keepsTheStateOfTheCoverOfEachBook() {
+        val other = "9788308060179"
+        val scannedIsbns = ScannedIsbns(emptyList())
+            .sending(isbn)
+            .sending(other)
+            .answered(isbn, ScanStatus.SENT)
+            .withCover(isbn, CoverStatus.SENDING)
+
+        assertThat(scannedIsbns.entries).containsExactly(
+            ScannedIsbn(other, ScanStatus.SENDING),
+            ScannedIsbn(isbn, ScanStatus.SENT, CoverStatus.SENDING),
+        )
+    }
 }

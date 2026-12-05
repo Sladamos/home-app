@@ -18,6 +18,14 @@ class PairingCodeReaderTest {
     }
 
     @Test
+    fun readsTheTitleOfTheBookWhoseCoverTheComputerWaitsFor() {
+        val text = "homeapp-scan:1?url=https%3A%2F%2Fabc.supabase.co&key=k&session=$sessionId&secret=s" +
+            "&cover=Ogniem+i+mieczem"
+
+        assertThat(pairingCodeReader.read(text)?.coverFor).isEqualTo("Ogniem i mieczem")
+    }
+
+    @Test
     fun ignoresOtherQrCodes() {
         assertThat(pairingCodeReader.read("https://example.com")).isNull()
     }

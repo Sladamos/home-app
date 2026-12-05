@@ -1,0 +1,55 @@
+<ng-container *transloco="let t">
+  <div class="lookup-scrim">
+    <div
+      class="lookup-box phone-cover-box"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="phone-cover-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      data-testid="phone-cover"
+      (keydown.escape)="close($event)"
+    >
+      <div class="lookup-head">
+        <h3 id="phone-cover-title">{{ t('books.phoneCover.title') }}</h3>
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="t('app.close')"
+          [attr.title]="t('app.close')"
+          (click)="close($event)"
+        >
+          <app-icon name="close" />
+        </button>
+      </div>
+      @if (state() === 'failed') {
+        <p class="err-msg" role="alert">{{ t('books.phoneCover.failed') }}</p>
+      } @else {
+        @if (pairingCode(); as code) {
+          <img
+            class="pairing-code"
+            data-testid="phone-cover-code"
+            [class.stale]="state() === 'expired'"
+            [src]="code"
+            [alt]="t('books.phoneCover.alt')"
+          />
+        } @else {
+          <div class="pairing-code waiting" aria-hidden="true">
+            <span class="btn-spinner"></span>
+          </div>
+        }
+        @if (state() === 'expired') {
+          <p class="err-msg" role="status">{{ t('books.phoneCover.expired') }}</p>
+          <button type="button" class="btn" (click)="start()">
+            {{ t('books.phoneCover.renew') }}
+          </button>
+        } @else {
+          <p>{{ t('books.phoneCover.scan') }}</p>
+          <p class="hint" role="status">
+            <span class="btn-spinner"></span> {{ t('books.phoneCover.waiting') }}
+          </p>
+        }
+      }
+    </div>
+  </div>
+</ng-container>

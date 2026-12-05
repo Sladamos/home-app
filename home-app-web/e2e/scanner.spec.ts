@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { LibraryPage, uniqueTitle } from './library';
+import { LibraryPage, seedBook, uniqueTitle } from './library';
 
 const onPostgres = process.env['E2E_DATABASE'] === 'postgres';
 
@@ -13,6 +13,21 @@ interface E2ePostgres {
 }
 
 function phoneScans(isbn: string): void {
+  onCloudDatabase(
+    `INSERT INTO scanned_isbn (session_id, isbn) SELECT id, '${isbn}' FROM scan_session ON CONFLICT DO NOTHING`,
+  );
+}
+
+function phoneSendsCover(isbn: string | null): void {
+  const photo = readFileSync(resolve('e2e/fixtures/phone-cover.jpg')).toString('base64');
+  const isbnValue = isbn ? `'${isbn}'` : 'NULL';
+  onCloudDatabase(
+    `INSERT INTO scanned_cover (session_id, isbn, photo) SELECT id, ${isbnValue}, decode('${photo}', 'base64')` +
+      ' FROM scan_session ON CONFLICT DO NOTHING',
+  );
+}
+
+function onCloudDatabase(sql: string): void {
   const postgres = JSON.parse(
     readFileSync(resolve('../home-app-books/target/e2e-postgres/postgres.json'), 'utf-8'),
   ) as E2ePostgres;
@@ -25,7 +40,7 @@ function phoneScans(isbn: string): void {
     '-d',
     postgres.databaseName,
     '-c',
-    `INSERT INTO scanned_isbn (session_id, isbn) SELECT id, '${isbn}' FROM scan_session ON CONFLICT DO NOTHING`,
+    sql,
   ]);
 }
 
@@ -107,5 +122,80 @@ test.describe('scanning books with a phone', () => {
     await page.getByRole('link', { name: 'Wróć do półek' }).click();
     await library.confirm().getByRole('button', { name: 'Porzuć' }).click();
     await expect(page).toHaveURL(/\/books$/);
+  });
+
+  test('adds a scanned book with the cover photo taken by the phone', async ({ page }) => {
+    test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
+    const title = uniqueTitle('Burza z okładką');
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('shelf-scanner').click();
+    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+
+    phoneScans('9788375780598');
+    phoneSendsCover('9788375780598');
+
+    const scanned = page.getByTestId('scanned-book');
+    await expect(scanned.getByTestId('scanned-with-cover')).toHaveText('Okładka z telefonu');
+    await scanned.getByTestId('scanned-add').click();
+    const panel = page.getByTestId('isbn-lookup-panel');
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: 'Anuluj' }).click();
+    const dialog = page.getByTestId('new-book-dialog');
+    await dialog.getByTestId('field-title').fill(title);
+    await dialog.getByTestId('field-authors').fill('Andrzej Sapkowski');
+    await expect(dialog.locator('.cover img')).toBeVisible();
+    await dialog.getByTestId('add-book').click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole('link', { name: 'Wróć do półek' }).click();
+    await library.search(title);
+    await expect(library.card(title).locator('.cover img')).toBeVisible();
+  });
+
+  test('replaces the cover of a book in the library with a photo from the phone', async ({
+    page,
+    request,
+  }) => {
+    test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
+    const title = uniqueTitle('Pan Wołodyjowski');
+    await seedBook(request, { title, isbn: '9788373271890' });
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('shelf-scanner').click();
+    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+
+    phoneSendsCover('9788373271890');
+
+    const newCover = page.getByTestId('new-cover').filter({ hasText: title });
+    await expect(newCover).toHaveCount(1);
+    await newCover.getByTestId('new-cover-replace').click();
+    await expect(page.getByTestId('toast')).toContainText('Podmieniono okładkę.');
+    await expect(newCover).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Wróć do półek' }).click();
+    await library.search(title);
+    await expect(library.card(title).locator('.cover img')).toBeVisible();
+  });
+
+  test('takes the cover of an open book with the phone', async ({ page, request }) => {
+    test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
+    const title = uniqueTitle('Krzyżacy');
+    await seedBook(request, { title });
+    const library = new LibraryPage(page);
+    await library.open();
+    await library.search(title);
+    await library.card(title).click();
+    const dialog = page.getByTestId('book-dialog');
+    await dialog.getByTestId('edit').click();
+
+    await dialog.getByTestId('phone-cover-open').click();
+    const phoneCover = page.getByTestId('phone-cover');
+    await expect(phoneCover.getByTestId('phone-cover-code')).toBeVisible();
+    phoneSendsCover(null);
+
+    await expect(phoneCover).toBeHidden();
+    await expect(page.getByTestId('toast')).toContainText('Okładka z telefonu jest w książce.');
+    await expect(dialog.locator('.cover img')).toBeVisible();
   });
 });

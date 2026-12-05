@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -34,6 +37,9 @@ class BookScannerControllerPostgresTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcClient jdbcClient;
 
     @Test
     void shouldTellThatThePhoneScannerIsAvailable() throws Exception {
@@ -62,5 +68,42 @@ class BookScannerControllerPostgresTest {
         mockMvc.perform(get("/api/books/scanner/sessions/" + sessionId))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.messageKey").value("scanner.sessionNotFound"));
+    }
+
+    @Test
+    void shouldGivePhotosFromThePhoneAndForgetThem() throws Exception {
+        UUID sessionId = UUID.randomUUID();
+        byte[] photo = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 7};
+        mockMvc.perform(put("/api/books/scanner/sessions/" + sessionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"coverFor\": \"Potop\"}"))
+                .andExpect(status().isOk());
+        jdbcClient
+                .sql("INSERT INTO scanned_cover (session_id, isbn, photo) VALUES (:id, '9788308060179', :photo),"
+                        + " (:id, NULL, :photo)")
+                .param("id", sessionId)
+                .param("photo", photo)
+                .update();
+
+        mockMvc.perform(get("/api/books/scanner/sessions/" + sessionId))
+                .andExpect(jsonPath("$.covers.forBook").value(true))
+                .andExpect(jsonPath("$.covers.forShelvedBooks[0].isbn").value("9788308060179"));
+        mockMvc.perform(get("/api/books/scanner/sessions/" + sessionId + "/covers/9788308060179"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andExpect(content().bytes(photo));
+        mockMvc.perform(get("/api/books/scanner/sessions/" + sessionId + "/book-cover"))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes(photo));
+
+        mockMvc.perform(delete("/api/books/scanner/sessions/" + sessionId + "/books/9788308060179"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/books/scanner/sessions/" + sessionId + "/book-cover"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/books/scanner/sessions/" + sessionId + "/covers/9788308060179"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/books/scanner/sessions/" + sessionId + "/book-cover"))
+                .andExpect(status().isNotFound());
     }
 }

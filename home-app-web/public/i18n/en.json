@@ -366,7 +366,8 @@
       "photoByIsbn": "Search covers by ISBN",
       "photoByIsbnNothing": "No cover found for this ISBN. Choose a photo from disk or paste one below.",
       "photoByIsbnFailed": "Could not search for covers. Try again.",
-      "photoByIsbnNeedsIsbn": "Enter the ISBN in the form to search covers by it."
+      "photoByIsbnNeedsIsbn": "Enter the ISBN in the form to search covers by it.",
+      "phonePhoto": "Cover from the phone"
     },
     "toast": {
       "saved": "Saved changes to “{{title}}”.",
@@ -672,7 +673,8 @@
         "inLibrary": "You already have this book",
         "add": "Add",
         "skip": "Skip",
-        "isbn": "ISBN {{isbn}}"
+        "isbn": "ISBN {{isbn}}",
+        "withCover": "Cover from the phone"
       },
       "skipped": "Skipped the book from the phone.",
       "leave": {
@@ -680,7 +682,26 @@
         "text": "{{count}} books from the phone have not been added yet. If you leave now, they disappear from the list.",
         "back": "Back to scanning",
         "ok": "Drop them"
+      },
+      "covers": {
+        "title": "New covers from the phone",
+        "text": "The current cover and the photo from the phone.",
+        "replace": "Replace",
+        "reject": "Reject",
+        "noBook": "There is no longer a book with ISBN {{isbn}} in the library.",
+        "replaced": "The cover was replaced.",
+        "failed": "The cover could not be replaced."
       }
+    },
+    "phoneCover": {
+      "title": "Cover from the phone",
+      "scan": "Scan this code with the HomeApp phone app and take a photo of the cover. The phone finds its edges itself.",
+      "waiting": "Waiting for the photo from the phone…",
+      "expired": "The code has expired.",
+      "renew": "New code",
+      "failed": "Could not connect to the phone.",
+      "alt": "QR code for taking the cover with the phone",
+      "received": "The cover from the phone is in the book. Save to keep it."
     }
   },
   "book": {

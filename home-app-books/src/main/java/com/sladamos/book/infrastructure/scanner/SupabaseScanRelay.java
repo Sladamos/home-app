@@ -4,12 +4,15 @@ import com.sladamos.book.application.scanner.RelayAddress;
 import com.sladamos.book.application.scanner.ScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionOpening;
 import com.sladamos.book.application.scanner.ScanSessionRecord;
+import com.sladamos.book.application.scanner.ScannedCovers;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -56,7 +59,28 @@ public class SupabaseScanRelay implements ScanRelay {
                 .param("id", sessionId)
                 .query(OffsetDateTime.class)
                 .optional();
-        return expiresAt.map(expiry -> new ScanSessionRecord(expiry.toInstant(), isbnsOf(sessionId)));
+        return expiresAt.map(expiry -> recordOf(sessionId, expiry));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<byte[]> cover(UUID sessionId, String isbn) {
+        return jdbcClient
+                .sql("SELECT photo FROM scanned_cover WHERE session_id = :sessionId AND isbn = :isbn")
+                .param("sessionId", sessionId)
+                .param("isbn", isbn)
+                .query(byte[].class)
+                .optional();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<byte[]> bookCover(UUID sessionId) {
+        return jdbcClient
+                .sql("SELECT photo FROM scanned_cover WHERE session_id = :sessionId AND isbn IS NULL")
+                .param("sessionId", sessionId)
+                .query(byte[].class)
+                .optional();
     }
 
     @Override
@@ -65,6 +89,19 @@ public class SupabaseScanRelay implements ScanRelay {
                 .sql("DELETE FROM scanned_isbn WHERE session_id = :sessionId AND isbn = :isbn")
                 .param("sessionId", sessionId)
                 .param("isbn", isbn)
+                .update();
+        jdbcClient
+                .sql("DELETE FROM scanned_cover WHERE session_id = :sessionId AND isbn = :isbn")
+                .param("sessionId", sessionId)
+                .param("isbn", isbn)
+                .update();
+    }
+
+    @Override
+    public void forgetBookCover(UUID sessionId) {
+        jdbcClient
+                .sql("DELETE FROM scanned_cover WHERE session_id = :sessionId AND isbn IS NULL")
+                .param("sessionId", sessionId)
                 .update();
     }
 
@@ -82,6 +119,23 @@ public class SupabaseScanRelay implements ScanRelay {
                 .sql("DELETE FROM scan_session WHERE expires_at <= :now")
                 .param("now", timestampOf(now))
                 .update();
+    }
+
+    private ScanSessionRecord recordOf(UUID sessionId, OffsetDateTime expiresAt) {
+        List<String> isbns = isbnsOf(sessionId);
+        ScannedCovers scannedCovers = coversOf(sessionId);
+        return new ScanSessionRecord(expiresAt.toInstant(), isbns, scannedCovers);
+    }
+
+    private ScannedCovers coversOf(UUID sessionId) {
+        List<Optional<String>> coverIsbns = jdbcClient
+                .sql("SELECT isbn FROM scanned_cover WHERE session_id = :sessionId")
+                .param("sessionId", sessionId)
+                .query((row, number) -> Optional.ofNullable(row.getString("isbn")))
+                .list();
+        Set<String> isbns = coverIsbns.stream().flatMap(Optional::stream).collect(Collectors.toSet());
+        boolean forBook = coverIsbns.stream().anyMatch(Optional::isEmpty);
+        return new ScannedCovers(isbns, forBook);
     }
 
     private List<String> isbnsOf(UUID sessionId) {

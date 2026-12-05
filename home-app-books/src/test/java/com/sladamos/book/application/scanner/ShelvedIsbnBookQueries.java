@@ -13,13 +13,16 @@ public class ShelvedIsbnBookQueries implements BookQueries {
 
     private final Set<String> shelvedIsbn13s;
 
-    public ShelvedIsbnBookQueries(Set<String> shelvedIsbn13s) {
+    private final List<BookSummary> shelf;
+
+    public ShelvedIsbnBookQueries(Set<String> shelvedIsbn13s, List<BookSummary> shelf) {
         this.shelvedIsbn13s = shelvedIsbn13s;
+        this.shelf = shelf;
     }
 
     @Override
     public List<BookSummary> shelf() {
-        return List.of();
+        return shelf;
     }
 
     @Override
