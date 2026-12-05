@@ -22,6 +22,7 @@ import {
 import { BookDialog } from './dialog/book-dialog';
 import { BookDialogService } from './dialog/book-dialog.service';
 import { NewBookDialog } from './dialog/new-book-dialog';
+import { PhoneScannerService } from './scanner/phone-scanner.service';
 import { ShelfService } from './shelf/shelf.service';
 import { BookWalkService } from './walk/book-walk.service';
 
@@ -59,6 +60,7 @@ export class BooksLayout implements OnInit {
   protected readonly shelfService = inject(ShelfService);
   protected readonly bookDialogService = inject(BookDialogService);
   protected readonly bookBackupService = inject(BookBackupService);
+  protected readonly phoneScannerService = inject(PhoneScannerService);
   private readonly bookWalkService = inject(BookWalkService);
   private readonly router = inject(Router);
 
@@ -84,10 +86,14 @@ export class BooksLayout implements OnInit {
   );
   protected readonly onTrashPage = computed(() => this.url().startsWith('/books/trash'));
   protected readonly onGenresPage = computed(() => this.url().startsWith('/books/genres'));
-  protected readonly onShelfPage = computed(() => !this.onTrashPage() && !this.onGenresPage());
+  protected readonly onScannerPage = computed(() => this.url().startsWith('/books/scanner'));
+  protected readonly onShelfPage = computed(
+    () => !this.onTrashPage() && !this.onGenresPage() && !this.onScannerPage(),
+  );
 
   ngOnInit(): void {
     this.shelfService.refresh();
+    this.phoneScannerService.checkAvailability();
   }
 
   protected choose(shelf: BookShelf): void {
@@ -101,6 +107,10 @@ export class BooksLayout implements OnInit {
 
   protected openGenres(): void {
     void this.router.navigateByUrl('/books/genres');
+  }
+
+  protected openScanner(): void {
+    void this.router.navigateByUrl('/books/scanner');
   }
 
   protected completeMissingIsbns(): void {

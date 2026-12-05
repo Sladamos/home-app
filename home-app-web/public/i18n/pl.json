@@ -57,7 +57,9 @@
       "trash": "Kosz",
       "genres": "Gatunki",
       "missingIsbn": "Uzupełnij ISBN",
-      "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania."
+      "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania.",
+      "scanner": "Skanuj telefonem",
+      "scannerHint": "Skanuj kody kreskowe książek telefonem i dodawaj je tutaj."
     },
     "backup": {
       "download": "Pobierz kopię",
@@ -634,6 +636,49 @@
       "best": "Pasuje wydawnictwo i rok",
       "none": "Żadne nie pasuje",
       "isbn": "ISBN {{isbn}}"
+    },
+    "scanner": {
+      "title": "Skanuj telefonem",
+      "back": "Wróć do półek",
+      "addInOrder": "Dodaj po kolei",
+      "failed": "Nie udało się zacząć skanowania. Sprawdź połączenie z internetem i spróbuj jeszcze raz.",
+      "unavailable": {
+        "title": "Skaner działa z biblioteką w chmurze",
+        "text": "Telefon przekazuje zeskanowane książki przez Waszą bazę w Supabase, więc przy bibliotece na tym komputerze skaner jest wyłączony."
+      },
+      "pairing": {
+        "label": "Połączenie z telefonem",
+        "alt": "Kod QR do połączenia telefonu z HomeApp",
+        "expired": "Ten kod wygasł – telefon nie może już nic wysłać.",
+        "renew": "Pokaż nowy kod",
+        "validUntil": "Kod działa do {{time}}.",
+        "install": "Zainstaluj na telefonie aplikację HomeApp Skaner –",
+        "download": "pobierz ją z GitHuba (plik .apk)",
+        "scanCode": "Otwórz ją i nakieruj aparat na ten kod.",
+        "scanBooks": "Skanuj kody kreskowe na okładkach – książki pojawią się obok."
+      },
+      "scanned": {
+        "label": "Zeskanowane książki",
+        "count": {
+          "one": "{{count}} zeskanowana książka",
+          "few": "{{count}} zeskanowane książki",
+          "many": "{{count}} zeskanowanych książek",
+          "other": "{{count}} zeskanowanej książki"
+        },
+        "none": "Jeszcze nic nie przyszło z telefonu.",
+        "searching": "Szukam tytułu…",
+        "notFound": "Nie znalazłem tytułu – uzupełnisz go przy dodawaniu.",
+        "inLibrary": "Już masz tę książkę",
+        "add": "Dodaj",
+        "skip": "Pomiń",
+        "isbn": "ISBN {{isbn}}"
+      },
+      "leave": {
+        "title": "Porzucić zeskanowane książki?",
+        "text": "Nie dodano jeszcze książek z telefonu ({{count}}). Jeśli teraz wyjdziesz, znikną z listy.",
+        "back": "Wróć do skanowania",
+        "ok": "Porzuć"
+      }
     }
   },
   "book": {

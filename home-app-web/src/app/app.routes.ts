@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { PhoneScannerService } from './books/scanner/phone-scanner.service';
 import { ShelfService } from './books/shelf/shelf.service';
 
 export const routes: Routes = [
@@ -16,6 +17,12 @@ export const routes: Routes = [
       {
         path: 'trash',
         loadComponent: () => import('./books/trash/trash-page').then((module) => module.TrashPage),
+      },
+      {
+        path: 'scanner',
+        loadComponent: () =>
+          import('./books/scanner/scanner-page').then((module) => module.ScannerPage),
+        canDeactivate: [() => inject(PhoneScannerService).leave()],
       },
       {
         path: 'genres',

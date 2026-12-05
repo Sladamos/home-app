@@ -5,7 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.sladamos.book.application.BookTrashService;
 import com.sladamos.book.application.backup.LibraryBackupService;
+import com.sladamos.book.application.scanner.InMemoryScanRelay;
+import com.sladamos.book.application.scanner.ScanSessionService;
+import com.sladamos.book.application.scanner.TextPairingCodePicture;
 import com.sladamos.book.application.series.EmptySeriesCleanup;
+import com.sladamos.book.application.shelf.ShelfBookQueries;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
@@ -27,6 +31,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,6 +47,13 @@ class BookMaintenanceSchedulerTest {
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
 
     private final InMemoryCoverStorage coverStorage = new InMemoryCoverStorage();
+
+    private final InMemoryScanRelay scanRelay = new InMemoryScanRelay();
+
+    private ScanSessionService scanSessionServiceAt(Clock sessionClock) {
+        return new ScanSessionService(
+                scanRelay, new TextPairingCodePicture(), new ShelfBookQueries(List.of(), List.of()), sessionClock);
+    }
 
     private Book storedExpiredBook() {
         InitialBookState dune =
@@ -62,7 +74,7 @@ class BookMaintenanceSchedulerTest {
         InMemorySeriesRepository seriesRepository = new InMemorySeriesRepository();
         BookTrashService bookTrashService = new BookTrashService(
                 bookRepository, coverStorage, clock, new EmptySeriesCleanup(seriesRepository, bookRepository));
-        return new BookMaintenanceScheduler(automaticBackupService, bookTrashService);
+        return new BookMaintenanceScheduler(automaticBackupService, bookTrashService, scanSessionServiceAt(clock));
     }
 
     @Test
@@ -87,5 +99,16 @@ class BookMaintenanceSchedulerTest {
         assertThatCode(bookMaintenanceScheduler::runMaintenance).doesNotThrowAnyException();
 
         assertThat(bookRepository.findById(expired.id())).isPresent();
+    }
+
+    @Test
+    void shouldCloseScanSessionsThatExpired() {
+        UUID forgotten = UUID.randomUUID();
+        Clock twoHoursEarlier = Clock.offset(clock, Duration.ofHours(-2));
+        scanSessionServiceAt(twoHoursEarlier).start(forgotten);
+
+        schedulerBackingUpTo(backupDirectory).runMaintenance();
+
+        assertThat(scanRelay.opening(forgotten)).isEmpty();
     }
 }

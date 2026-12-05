@@ -1,0 +1,138 @@
+<ng-container *transloco="let t">
+  <a class="btn text page-back" routerLink="/books"
+    ><app-icon name="back" />{{ t('books.scanner.back') }}</a
+  >
+  <div class="page-top">
+    <h2>{{ t('books.scanner.title') }}</h2>
+    @if (phoneScannerService.available()) {
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="scanner-add-in-order"
+        [disabled]="!phoneScannerService.booksToAdd().length"
+        (click)="phoneScannerService.addInOrder()"
+      >
+        <app-icon name="plus" />{{ t('books.scanner.addInOrder') }}
+      </button>
+    }
+  </div>
+
+  @if (phoneScannerService.pairingState() === 'failed') {
+    <p class="hint err-msg" role="alert">{{ t('books.scanner.failed') }}</p>
+  } @else if (!phoneScannerService.available()) {
+    <div class="empty" data-testid="scanner-unavailable">
+      <strong>{{ t('books.scanner.unavailable.title') }}</strong>
+      <span>{{ t('books.scanner.unavailable.text') }}</span>
+    </div>
+  } @else {
+    <div class="scanner">
+      <section class="pairing" [attr.aria-label]="t('books.scanner.pairing.label')">
+        @if (phoneScannerService.pairingCode(); as pairingCode) {
+          <img
+            class="pairing-code"
+            data-testid="scanner-pairing-code"
+            [class.stale]="phoneScannerService.expired()"
+            [src]="pairingCode"
+            [alt]="t('books.scanner.pairing.alt')"
+          />
+        } @else {
+          <div class="pairing-code waiting" aria-hidden="true">
+            <span class="btn-spinner"></span>
+          </div>
+        }
+        @if (phoneScannerService.expired()) {
+          <p class="err-msg" role="status">{{ t('books.scanner.pairing.expired') }}</p>
+          <button
+            type="button"
+            class="btn"
+            data-testid="scanner-renew"
+            (click)="phoneScannerService.renew()"
+          >
+            {{ t('books.scanner.pairing.renew') }}
+          </button>
+        } @else if (phoneScannerService.expiresAt(); as expiresAt) {
+          <p class="hint">
+            {{
+              t('books.scanner.pairing.validUntil', { time: localFormatService.time(expiresAt) })
+            }}
+          </p>
+        }
+        <ol class="pairing-steps">
+          <li>
+            {{ t('books.scanner.pairing.install') }}
+            <a [href]="downloadUrl" target="_blank" rel="noopener">{{
+              t('books.scanner.pairing.download')
+            }}</a>
+          </li>
+          <li>{{ t('books.scanner.pairing.scanCode') }}</li>
+          <li>{{ t('books.scanner.pairing.scanBooks') }}</li>
+        </ol>
+      </section>
+
+      <section class="scanned" [attr.aria-label]="t('books.scanner.scanned.label')">
+        <h3>
+          {{
+            t(
+              localFormatService.pluralKey(
+                'books.scanner.scanned.count',
+                phoneScannerService.books().length
+              ),
+              {
+                count: phoneScannerService.books().length,
+              }
+            )
+          }}
+        </h3>
+        @if (!phoneScannerService.books().length) {
+          <p class="hint" data-testid="scanner-nothing-yet">
+            {{ t('books.scanner.scanned.none') }}
+          </p>
+        }
+        <div class="trash-list">
+          @for (book of phoneScannerService.books(); track book.isbn) {
+            <div class="trash-item" data-testid="scanned-book">
+              <app-book-cover
+                [title]="book.found?.title ?? book.isbn"
+                [author]="book.found?.authors ?? ''"
+                [photoUrl]="book.found?.coverUrl ?? null"
+              />
+              <div class="meta">
+                @if (book.found; as found) {
+                  <span class="title">{{ found.title }}</span>
+                  <span class="authors">{{ found.authors }}</span>
+                } @else if (book.lookup === 'searching') {
+                  <span class="hint">{{ t('books.scanner.scanned.searching') }}</span>
+                } @else {
+                  <span class="hint">{{ t('books.scanner.scanned.notFound') }}</span>
+                }
+                <span class="hint">{{ t('books.scanner.scanned.isbn', { isbn: book.isbn }) }}</span>
+                @if (book.inLibrary) {
+                  <span class="scanned-badge" data-testid="scanned-in-library">{{
+                    t('books.scanner.scanned.inLibrary')
+                  }}</span>
+                }
+              </div>
+              <button
+                type="button"
+                class="btn"
+                data-testid="scanned-add"
+                [disabled]="phoneScannerService.adding() !== null"
+                (click)="phoneScannerService.add(book.isbn)"
+              >
+                <app-icon name="plus" />{{ t('books.scanner.scanned.add') }}
+              </button>
+              <button
+                type="button"
+                class="btn text"
+                data-testid="scanned-skip"
+                (click)="phoneScannerService.skip(book.isbn)"
+              >
+                {{ t('books.scanner.scanned.skip') }}
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</ng-container>

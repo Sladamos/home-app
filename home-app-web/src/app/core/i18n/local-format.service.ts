@@ -16,6 +16,13 @@ export class LocalFormatService {
     });
   }
 
+  time(isoDateTime: string): string {
+    return new Date(isoDateTime).toLocaleTimeString(this.locale(), {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
   longDate(isoDate: string): string {
     return this.dateOf(isoDate).toLocaleDateString(this.locale(), {
       day: 'numeric',

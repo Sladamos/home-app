@@ -14,6 +14,12 @@ public final class Isbn {
 
     private static final String ISBN_13_DIGITS = "\\d{13}";
 
+    private static final String ISBN_13_PREFIX = "978";
+
+    private static final int ISBN_13_LENGTH = 13;
+
+    private static final int ISBN_10_BODY_LENGTH = 9;
+
     private final String value;
 
     private final String digits;
@@ -37,6 +43,23 @@ public final class Isbn {
 
     public String digits() {
         return digits;
+    }
+
+    public String isbn13Digits() {
+        if (digits.length() == ISBN_13_LENGTH) {
+            return digits;
+        }
+        String body = ISBN_13_PREFIX + digits.substring(0, ISBN_10_BODY_LENGTH);
+        return body + isbn13CheckDigitOf(body);
+    }
+
+    private int isbn13CheckDigitOf(String body) {
+        int sum = 0;
+        for (int position = 0; position < body.length(); position++) {
+            int digit = body.charAt(position) - '0';
+            sum += position % 2 == 0 ? digit : 3 * digit;
+        }
+        return (10 - sum % 10) % 10;
     }
 
     private boolean isValidIsbn10(String candidate) {

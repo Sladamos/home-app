@@ -1,5 +1,7 @@
 package com.sladamos.book.api;
 
+import com.sladamos.book.application.scanner.ScanSessionNotFoundException;
+import com.sladamos.book.application.scanner.ScannerUnavailableException;
 import com.sladamos.book.domain.BookNotFoundException;
 import com.sladamos.book.domain.details.GenreNotFoundException;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
@@ -33,6 +35,18 @@ public class BookApiExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ProblemDetail genreNotFound(GenreNotFoundException exception) {
         return problem(HttpStatus.NOT_FOUND, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ProblemDetail scanSessionNotFound(ScanSessionNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ProblemDetail scannerUnavailable(ScannerUnavailableException exception) {
+        return problem(HttpStatus.CONFLICT, exception.messageKey());
     }
 
     @ExceptionHandler

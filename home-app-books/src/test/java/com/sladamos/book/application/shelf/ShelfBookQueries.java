@@ -7,6 +7,7 @@ import com.sladamos.book.application.query.TrashedBook;
 import com.sladamos.book.domain.BookId;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public class ShelfBookQueries implements BookQueries {
 
@@ -32,5 +33,10 @@ public class ShelfBookQueries implements BookQueries {
     @Override
     public List<TrashedBook> trash() {
         return trash;
+    }
+
+    @Override
+    public Set<String> shelvedIsbn13s() {
+        return Set.of();
     }
 }

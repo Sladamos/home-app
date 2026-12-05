@@ -19,24 +19,18 @@ permissions:
   contents: write
 
 jobs:
-  desktop:
-    runs-on: windows-latest
-    env:
-      CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
-      CODE_SIGNING_THUMBPRINT: DDCD336027AADDD43E96FB88C154B099B268ACDD
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.version.outputs.number }}
+      publish: ${{ steps.version.outputs.publish }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: maven
 
       - name: Work out the version
         id: version
@@ -77,6 +71,81 @@ jobs:
           echo "number=$version" >> "$GITHUB_OUTPUT"
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
+
+  scanner:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+      SCANNER_SIGNING_AVAILABLE: ${{ secrets.SCANNER_KEYSTORE != '' }}
+      SCANNER_CERTIFICATE_SHA256: 121f34a0353f647460d50f8fc3aa791a94fb1276d1166bbaed974016f746bdd7
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Refuse to publish an unsigned phone scanner
+        if: needs.version.outputs.publish == 'true' && env.SCANNER_SIGNING_AVAILABLE != 'true'
+        run: |
+          echo "::error::The SCANNER_KEYSTORE secret is missing, so the phone scanner cannot be signed."
+          exit 1
+
+      - name: Build the phone scanner
+        working-directory: home-app-scanner
+        env:
+          SCANNER_KEYSTORE: ${{ secrets.SCANNER_KEYSTORE }}
+          SCANNER_KEYSTORE_PASSWORD: ${{ secrets.SCANNER_KEYSTORE_PASSWORD }}
+          SCANNER_KEY_ALIAS: homeapp-scanner
+        run: |
+          if [[ "$SCANNER_SIGNING_AVAILABLE" == "true" ]]; then
+            export SCANNER_KEYSTORE_FILE="$RUNNER_TEMP/homeapp-scanner.jks"
+            echo "$SCANNER_KEYSTORE" | base64 --decode > "$SCANNER_KEYSTORE_FILE"
+          fi
+          ./gradlew --no-daemon assembleRelease -PappVersion="$VERSION"
+          rm -f "$RUNNER_TEMP/homeapp-scanner.jks"
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          mv "$apk" "$GITHUB_WORKSPACE/HomeApp-Skaner-$VERSION.apk"
+
+      - name: Check the signature of the phone scanner
+        if: env.SCANNER_SIGNING_AVAILABLE == 'true'
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          "$apksigner" verify --print-certs "HomeApp-Skaner-$VERSION.apk" | tee signer.txt
+          grep -q "certificate SHA-256 digest: $SCANNER_CERTIFICATE_SHA256" signer.txt
+
+      - name: Keep the phone scanner
+        uses: actions/upload-artifact@v4
+        with:
+          name: HomeApp-Skaner-${{ env.VERSION }}
+          path: HomeApp-Skaner-${{ env.VERSION }}.apk
+
+  desktop:
+    needs: [version, scanner]
+    runs-on: windows-latest
+    env:
+      CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
+      CODE_SIGNING_THUMBPRINT: DDCD336027AADDD43E96FB88C154B099B268ACDD
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
       - name: Install WiX Toolset 3.14 for the installer
         shell: pwsh
         run: |
@@ -92,7 +161,7 @@ jobs:
 
       - name: Build HomeApp and its installer for Windows
         shell: bash
-        run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ steps.version.outputs.number }} -Ddesktop.installer.skip=false
+        run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ needs.version.outputs.number }} -Ddesktop.installer.skip=false
 
       - name: Sign the installer
         if: env.CODE_SIGNING_AVAILABLE == 'true'
@@ -100,7 +169,7 @@ jobs:
         env:
           CODE_SIGNING_PFX: ${{ secrets.CODE_SIGNING_PFX }}
           CODE_SIGNING_PASSWORD: ${{ secrets.CODE_SIGNING_PASSWORD }}
-          INSTALLER: home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
+          INSTALLER: home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
         run: |
           $pfx = Join-Path $env:RUNNER_TEMP 'homeapp-signing.pfx'
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CODE_SIGNING_PFX))
@@ -120,26 +189,32 @@ jobs:
 
       - name: Pack HomeApp into a zip
         shell: pwsh
-        run: Compress-Archive -Path home-app-launcher/target/desktop/HomeApp -DestinationPath HomeApp-${{ steps.version.outputs.number }}-windows.zip
+        run: Compress-Archive -Path home-app-launcher/target/desktop/HomeApp -DestinationPath HomeApp-${{ needs.version.outputs.number }}-windows.zip
 
       - name: Keep the zip of a test build
-        if: steps.version.outputs.publish != 'true'
+        if: needs.version.outputs.publish != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: HomeApp-${{ steps.version.outputs.number }}-windows
+          name: HomeApp-${{ needs.version.outputs.number }}-windows
           path: |
-            HomeApp-${{ steps.version.outputs.number }}-windows.zip
-            home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
+            HomeApp-${{ needs.version.outputs.number }}-windows.zip
+            home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
+
+      - name: Fetch the phone scanner
+        uses: actions/download-artifact@v4
+        with:
+          name: HomeApp-Skaner-${{ needs.version.outputs.number }}
 
       - name: Publish the GitHub release
-        if: steps.version.outputs.publish == 'true'
+        if: needs.version.outputs.publish == 'true'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ steps.version.outputs.number }}
+          tag_name: v${{ needs.version.outputs.number }}
           target_commitish: ${{ github.sha }}
-          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
-          make_latest: ${{ steps.version.outputs.prerelease == 'true' && 'false' || 'true' }}
+          prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.version.outputs.prerelease == 'true' && 'false' || 'true' }}
           files: |
-            HomeApp-${{ steps.version.outputs.number }}-windows.zip
-            home-app-launcher/target/installer/HomeApp-${{ steps.version.outputs.number }}.msi
+            HomeApp-${{ needs.version.outputs.number }}-windows.zip
+            home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
+            HomeApp-Skaner-${{ needs.version.outputs.number }}.apk
           generate_release_notes: true

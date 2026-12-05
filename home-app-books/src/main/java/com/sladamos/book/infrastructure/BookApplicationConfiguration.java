@@ -5,6 +5,7 @@ import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
 import com.sladamos.book.infrastructure.cover.S3StorageProperties;
 import com.sladamos.book.infrastructure.lookup.LookupProperties;
+import com.sladamos.book.infrastructure.scanner.ScannerProperties;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,7 +16,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties({S3StorageProperties.class, LookupProperties.class})
+@EnableConfigurationProperties({S3StorageProperties.class, LookupProperties.class, ScannerProperties.class})
 public class BookApplicationConfiguration {
 
     @Bean

@@ -20,3 +20,11 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directory: /home-app-scanner
+    schedule:
+      interval: weekly
+    groups:
+      gradle-minor-and-patch:
+        update-types: [minor, patch]

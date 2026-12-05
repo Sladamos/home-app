@@ -22,11 +22,20 @@ export async function postgresDatabase() {
     username: container.getUsername(),
     password: container.getPassword(),
     driver: 'org.postgresql.Driver',
+    containerId: container.getId(),
+    databaseName: container.getDatabase(),
     stop: () => container.stop(),
   };
 }
 
-export function startBackend({ port, database, dataFolder, clockOffset = '0s', lookupUrl }) {
+export function startBackend({
+  port,
+  database,
+  dataFolder,
+  clockOffset = '0s',
+  lookupUrl,
+  scannerRelay,
+}) {
   const javaHome = process.env.JAVA_HOME;
   const java = javaHome ? join(javaHome, 'bin', 'java') : 'java';
   const backend = spawn(
@@ -47,6 +56,7 @@ export function startBackend({ port, database, dataFolder, clockOffset = '0s', l
       `--books.backup.directory=${dataFolder}/backup`,
       `--logging.file.name=${dataFolder}/books.log`,
       ...(lookupUrl ? lookupArguments(lookupUrl) : []),
+      ...(scannerRelay ? scannerArguments() : []),
     ],
     { stdio: 'inherit', env: { ...process.env, LOCALAPPDATA: dataFolder } },
   );
@@ -64,6 +74,14 @@ export function startBackend({ port, database, dataFolder, clockOffset = '0s', l
       await exited;
     },
   };
+}
+
+function scannerArguments() {
+  return [
+    '--books.scanner.relay=supabase',
+    '--books.scanner.project-url=https://e2e.supabase.co',
+    '--books.scanner.publishable-key=sb_publishable_e2e',
+  ];
 }
 
 function lookupArguments(lookupUrl) {

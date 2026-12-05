@@ -13,11 +13,13 @@ Each functional area is an independent module that can be enabled per user.
 | `home-app-backend` | Spring Boot application assembling all modules |
 | `home-app-launcher` | Desktop app: books with the web client in one process, tray icon, single instance (ADR-0016) |
 | `home-app-web` | Angular client: the library shelf, book window, trash and backup ([README](home-app-web/README.md)) |
+| `home-app-scanner` | Android app that scans book barcodes and passes them to HomeApp through Supabase (ADR-0018) |
 
 ## Tech stack
 
 Java 21, Spring Boot 4, Spring Data JPA, H2 / PostgreSQL, Maven.
 Web client in Angular 22 with Angular CDK, Polish and English. Distributed as a self-contained Windows executable.
+Phone scanner in Kotlin with Jetpack Compose, CameraX and ML Kit, built with Gradle.
 
 ## Build
 
@@ -101,6 +103,20 @@ Settings that differ per person, including cloud credentials, live outside the a
 cover storage settings, then start with `--spring.profiles.active=cloud-eu`, or put `spring.profiles.active=cloud-eu`
 in `application.properties` in the same folder so the desktop app uses it too. Files named
 `application-cloud*.properties` are never packaged into a jar.
+
+### Phone scanner
+
+The phone scanner needs the cloud library. Add to `application-cloud-eu.properties`:
+
+```properties
+books.scanner.relay=supabase
+books.scanner.project-url=https://<project>.supabase.co
+books.scanner.publishable-key=<publishable key from Supabase: Project Settings > API Keys>
+```
+
+The publishable key is meant to be public. Every table has row level security, so the key can only
+call `add_scanned_isbn`, which adds a barcode to an open scan session (ADR-0018). Build the Android app with
+`cd home-app-scanner && ./gradlew assembleDebug`; releases attach a signed `HomeApp-Skaner-X.Y.Z.apk`.
 
 ## Architecture
 
