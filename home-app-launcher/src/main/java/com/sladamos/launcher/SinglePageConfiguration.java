@@ -14,6 +14,7 @@ public class SinglePageConfiguration implements WebMvcConfigurer {
         registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/static/")
                 .setCacheControl(CacheControl.noCache())
+                .setUseLastModified(false)
                 .resourceChain(true)
                 .addResolver(new SinglePageFallback())
                 .addResolver(new PathResourceResolver());

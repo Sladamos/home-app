@@ -21,6 +21,7 @@ class SinglePageTest {
     private static final int OK = 200;
     private static final int NOT_FOUND = 404;
     private static final String CHECK_FOR_NEWER_VERSION = "no-cache";
+    private static final String KEPT_SINCE_BEFORE_THE_UPDATE = "Sat, 05 Dec 2099 12:00:00 GMT";
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
@@ -71,6 +72,21 @@ class SinglePageTest {
     }
 
     @Test
+    void givesTheCurrentPageToABrowserThatKeptThePageOfAnOlderVersion() throws Exception {
+        HttpResponse<String> response = getKeptSinceBeforeTheUpdate("/");
+
+        assertThat(response.statusCode()).isEqualTo(OK);
+        assertThat(response.body()).contains(WEB_CLIENT);
+    }
+
+    @Test
+    void givesTheCurrentFilesToABrowserThatKeptTheFilesOfAnOlderVersion() throws Exception {
+        HttpResponse<String> response = getKeptSinceBeforeTheUpdate("/main.js");
+
+        assertThat(response.statusCode()).isEqualTo(OK);
+    }
+
+    @Test
     void keepsTheBooksApiWorking() throws Exception {
         HttpResponse<String> response = get("/api/books/shelves");
 
@@ -90,6 +106,15 @@ class SinglePageTest {
         HttpResponse<String> response = get("/missing-chunk.js");
 
         assertThat(response.statusCode()).isEqualTo(NOT_FOUND);
+    }
+
+    private HttpResponse<String> getKeptSinceBeforeTheUpdate(String path) throws IOException, InterruptedException {
+        URI address = URI.create("http://localhost:" + port + path);
+        HttpRequest request = HttpRequest.newBuilder(address)
+                .header("If-Modified-Since", KEPT_SINCE_BEFORE_THE_UPDATE)
+                .GET()
+                .build();
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private HttpResponse<String> get(String path) throws IOException, InterruptedException {

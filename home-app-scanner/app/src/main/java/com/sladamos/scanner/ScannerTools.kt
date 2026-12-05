@@ -5,4 +5,5 @@ class ScannerTools(
     val isbnBarcode: IsbnBarcode,
     val scanRelay: ScanRelay,
     val scanFeedback: ScanFeedback,
+    val barcodeSightings: BarcodeSightings,
 )

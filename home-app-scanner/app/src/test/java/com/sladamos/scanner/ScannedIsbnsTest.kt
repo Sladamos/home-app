@@ -15,17 +15,17 @@ class ScannedIsbnsTest {
     }
 
     @Test
-    fun doesNotSendTheSameBookTwice() {
-        val scannedIsbns = ScannedIsbns(emptyList()).sending(isbn).answered(isbn, ScanStatus.SENT)
+    fun knowsABookIsStillBeingSent() {
+        val scannedIsbns = ScannedIsbns(emptyList()).sending(isbn)
 
-        assertThat(scannedIsbns.isNew(isbn)).isFalse()
+        assertThat(scannedIsbns.isSending(isbn)).isTrue()
     }
 
     @Test
-    fun letsAFailedBookBeScannedAgain() {
-        val scannedIsbns = ScannedIsbns(emptyList()).sending(isbn).answered(isbn, ScanStatus.FAILED)
+    fun letsAnAnsweredBookBeSentAgain() {
+        val scannedIsbns = ScannedIsbns(emptyList()).sending(isbn).answered(isbn, ScanStatus.SENT)
 
-        assertThat(scannedIsbns.isNew(isbn)).isTrue()
+        assertThat(scannedIsbns.isSending(isbn)).isFalse()
         assertThat(scannedIsbns.sending(isbn).entries).containsExactly(ScannedIsbn(isbn, ScanStatus.SENDING))
     }
 }

@@ -652,10 +652,9 @@
         "expired": "Ten kod wygasł – telefon nie może już nic wysłać.",
         "renew": "Pokaż nowy kod",
         "validUntil": "Kod działa do {{time}}.",
-        "install": "Zainstaluj na telefonie aplikację HomeApp Skaner –",
-        "download": "pobierz ją z GitHuba (plik .apk)",
-        "scanCode": "Otwórz ją i nakieruj aparat na ten kod.",
-        "scanBooks": "Skanuj kody kreskowe na okładkach – książki pojawią się obok."
+        "scan": "Zeskanuj ten kod aplikacją HomeApp Skaner na telefonie, a potem kody kreskowe książek.",
+        "noApp": "Nie masz jej jeszcze?",
+        "download": "Pobierz HomeApp Skaner na Androida"
       },
       "scanned": {
         "label": "Zeskanowane książki",
