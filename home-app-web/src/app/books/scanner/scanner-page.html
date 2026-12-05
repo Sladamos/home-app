@@ -57,16 +57,13 @@
             }}
           </p>
         }
-        <ol class="pairing-steps">
-          <li>
-            {{ t('books.scanner.pairing.install') }}
-            <a [href]="downloadUrl" target="_blank" rel="noopener">{{
-              t('books.scanner.pairing.download')
-            }}</a>
-          </li>
-          <li>{{ t('books.scanner.pairing.scanCode') }}</li>
-          <li>{{ t('books.scanner.pairing.scanBooks') }}</li>
-        </ol>
+        <p>{{ t('books.scanner.pairing.scan') }}</p>
+        <p class="hint">
+          {{ t('books.scanner.pairing.noApp') }}
+          <a [href]="downloadUrl" target="_blank" rel="noopener">{{
+            t('books.scanner.pairing.download')
+          }}</a>
+        </p>
       </section>
 
       <section class="scanned" [attr.aria-label]="t('books.scanner.scanned.label')">

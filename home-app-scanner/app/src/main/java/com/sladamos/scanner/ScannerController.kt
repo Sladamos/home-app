@@ -17,7 +17,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         }
         val currentPairing = scannerState.pairingCode ?: return
         val isbn = scannerTools.isbnBarcode.isbnOf(rawValue) ?: return
-        if (!scannerState.scannedIsbns.isNew(isbn)) {
+        if (scannerTools.barcodeSightings.isStillInView(isbn) || scannerState.scannedIsbns.isSending(isbn)) {
             return
         }
         scannerState.scannedIsbns = scannerState.scannedIsbns.sending(isbn)
@@ -26,8 +26,13 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
     }
 
     fun finish() {
+        scannerTools.barcodeSightings.forget()
         scannerState.pairingCode = null
         scannerState.scannedIsbns = ScannedIsbns(emptyList())
+        scannerState.notice = null
+    }
+
+    fun dismissNotice() {
         scannerState.notice = null
     }
 
@@ -35,9 +40,10 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         if (pairingCode == scannerState.pairingCode) {
             return
         }
+        scannerTools.barcodeSightings.forget()
         scannerState.pairingCode = pairingCode
         scannerState.scannedIsbns = ScannedIsbns(emptyList())
-        scannerState.notice = null
+        scannerState.notice = ScannerNotice.PAIRED
         scannerTools.scanFeedback.paired()
     }
 
@@ -47,12 +53,15 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
             return
         }
         scannerState.scannedIsbns = scannerState.scannedIsbns.answered(isbn, relayAnswer.status)
+        if (relayAnswer == RelayAnswer.IN_LIBRARY) {
+            scannerTools.scanFeedback.alreadyInLibrary()
+        }
         if (relayAnswer == RelayAnswer.SESSION_ENDED) {
             scannerState.pairingCode = null
-            scannerState.notice = R.string.session_ended
+            scannerState.notice = ScannerNotice.SESSION_ENDED
         }
         if (relayAnswer == RelayAnswer.SESSION_FULL) {
-            scannerState.notice = R.string.session_full
+            scannerState.notice = ScannerNotice.SESSION_FULL
         }
     }
 }

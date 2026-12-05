@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HomeApp Skaner</string>
-    <string name="camera_needed">Skaner potrzebuje aparatu, żeby czytać kody kreskowe książek.</string>
+    <string name="app_name">HomeApp</string>
+    <string name="hamster">Chomik HomeApp</string>
+    <string name="camera_title">Potrzebny aparat</string>
+    <string name="camera_needed">HomeApp czyta aparatem kod QR z komputera i kody kreskowe książek. Zdjęcia nie są nigdzie zapisywane.</string>
     <string name="camera_allow">Pozwól na aparat</string>
-    <string name="pair_hint">Na komputerze w HomeApp kliknij „Skanuj telefonem” i nakieruj aparat na kod QR.</string>
-    <string name="paired">Połączono z HomeApp. Skanuj kody kreskowe na okładkach.</string>
-    <string name="scanned_none">Jeszcze nic nie zeskanowano.</string>
+    <string name="camera_settings">Otwórz ustawienia</string>
+    <string name="camera_denied">Dostęp do aparatu jest wyłączony. Włącz go w ustawieniach aplikacji, w sekcji Uprawnienia.</string>
+    <string name="pair_title">Połącz z komputerem</string>
+    <string name="pair_hint">W HomeApp na komputerze kliknij „Skanuj telefonem” i nakieruj aparat na kod QR.</string>
+    <string name="paired_title">Połączono z HomeApp</string>
+    <string name="paired_text">Teraz skanuj kody kreskowe z tyłu książek. Każda zeskanowana książka pojawi się na komputerze.</string>
+    <string name="ok">OK</string>
+    <string name="scanning_title">Skanuj książki</string>
+    <string name="scanned_none">Nakieruj aparat na kod kreskowy z tyłu książki.</string>
+    <plurals name="scanned_count">
+        <item quantity="one">%d książka</item>
+        <item quantity="few">%d książki</item>
+        <item quantity="many">%d książek</item>
+        <item quantity="other">%d książki</item>
+    </plurals>
     <string name="finish">Zakończ</string>
-    <string name="session_ended">Skanowanie na komputerze zostało zakończone. Zeskanuj nowy kod QR.</string>
-    <string name="session_full">Ta sesja ma już za dużo książek. Dodaj je na komputerze i zacznij nowe skanowanie.</string>
-    <string name="status_sending">wysyłam…</string>
-    <string name="status_sent">w HomeApp</string>
-    <string name="status_failed">nie udało się – zeskanuj jeszcze raz</string>
+    <string name="session_ended_title">Skanowanie zakończone</string>
+    <string name="session_ended">Na komputerze zakończono skanowanie albo kod wygasł. Żeby skanować dalej, zeskanuj nowy kod QR.</string>
+    <string name="session_full_title">Za dużo książek naraz</string>
+    <string name="session_full">Dodaj zeskanowane książki na komputerze i zacznij nowe skanowanie.</string>
+    <string name="isbn">ISBN %s</string>
+    <string name="status_sending">Wysyłam…</string>
+    <string name="status_sent">Na komputerze</string>
+    <string name="status_in_library">Już masz tę książkę</string>
+    <string name="status_failed">Nie wysłano – zeskanuj jeszcze raz</string>
 </resources>

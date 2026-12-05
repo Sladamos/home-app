@@ -1514,12 +1514,6 @@
 .pairing p {
   margin: 0;
 }
-.pairing-steps {
-  margin: 0;
-  padding-left: 1.2em;
-  display: grid;
-  gap: 6px;
-}
 .scanned h3 {
   margin: 0 0 12px;
 }

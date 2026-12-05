@@ -135,6 +135,46 @@ class SupabaseScanRelayPostgresTest {
     }
 
     @Test
+    void shouldTellThePhoneThatABookIsAlreadyInTheLibraryWithoutListingIt() throws SQLException {
+        executeAsSuperuser(
+                "INSERT INTO book (id, favorite, title, isbn) VALUES ('" + UUID.randomUUID()
+                        + "', false, 'Eragon', '83-7298-616-5')",
+                "INSERT INTO book (id, favorite, title, isbn) VALUES ('" + UUID.randomUUID()
+                        + "', false, 'Eldest', '978-83-7298-791-4')");
+
+        assertThat(scanAs("anon", scanSecret.value(), "9788372986160")).isEqualTo("in_library");
+        assertThat(scanAs("anon", scanSecret.value(), "9788372987914")).isEqualTo("in_library");
+
+        assertThat(isbnsOfSession()).isEmpty();
+    }
+
+    @Test
+    void shouldLetThePhoneAddABookThatIsOnlyWishedForOrInTheTrash() throws SQLException {
+        executeAsSuperuser(
+                "INSERT INTO book (id, favorite, title, isbn, copy_status) VALUES ('" + UUID.randomUUID()
+                        + "', false, 'Brisingr', '9788372988443', 'WISHLIST')",
+                "INSERT INTO book (id, favorite, title, isbn, trashed_at) VALUES ('" + UUID.randomUUID()
+                        + "', false, 'Dziedzictwo', '9788375749649', now())");
+
+        assertThat(scanAs("anon", scanSecret.value(), "9788372988443")).isEqualTo("added");
+        assertThat(scanAs("anon", scanSecret.value(), "9788375749649")).isEqualTo("added");
+    }
+
+    @Test
+    void shouldLetThePhoneAddABookAgainAfterItWasSkipped() throws SQLException {
+        scanAs("anon", scanSecret.value(), "9788328708051");
+        supabaseScanRelay.forgetIsbn(sessionId, "9788328708051");
+
+        assertThat(scanAs("anon", scanSecret.value(), "9788328708051")).isEqualTo("added");
+    }
+
+    @Test
+    void shouldNotLetThePhoneCallTheIsbnHelper() {
+        assertThatThrownBy(() -> rowsSeenBy("anon", "SELECT scanner_isbn13('83-7298-616-5')"))
+                .isInstanceOf(SQLException.class);
+    }
+
+    @Test
     void shouldRefuseAWrongSecretAnExpiredSessionAndTextThatIsNotAnIsbn() throws SQLException {
         assertThat(scanAs("anon", "guessed", "9788328708051")).isEqualTo("session_ended");
         assertThat(scanAs("anon", scanSecret.value(), "<script>")).isEqualTo("not_isbn");
