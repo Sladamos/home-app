@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -37,8 +38,9 @@ class S3CoverFilesTest {
     private static final int S3_PORT = 9090;
 
     @Container
-    private static final GenericContainer<?> S3 =
-            new GenericContainer<>("adobe/s3mock:5.2.3").withExposedPorts(S3_PORT);
+    private static final GenericContainer<?> S3 = new GenericContainer<>("adobe/s3mock:5.2.3")
+            .withExposedPorts(S3_PORT)
+            .waitingFor(Wait.forHttp("/").forPort(S3_PORT).forStatusCode(200));
 
     private S3CoverFiles s3CoverFiles;
 

@@ -374,7 +374,32 @@
             }
           </select>
         </div>
-        @if (copyWithPerson()) {
+        <div class="f">
+          <label for="book-reading">{{ t('books.form.reading') }}</label>
+          <select id="book-reading" data-testid="field-reading" (change)="changeReading($event)">
+            @for (status of readingStatuses; track status) {
+              <option [value]="status" [selected]="draft().reading.status === status">
+                {{ t('books.reading.option.' + status) }}
+              </option>
+            }
+          </select>
+        </div>
+        @if (draft().reading.status === 'FINISHED') {
+          <div class="f">
+            <span class="f-label" id="book-finished-on-label">{{
+              t('books.form.finishedOn')
+            }}</span>
+            <app-date-field
+              labelledBy="book-finished-on-label"
+              testId="field-finished-on"
+              [value]="draft().reading.finishedOn"
+              (valueChange)="changeFinishedOn($event)"
+            />
+          </div>
+        }
+      </div>
+      @if (copyWithPerson()) {
+        <div class="full trio">
           <div class="f" [class.err]="errorOf('copyPerson')">
             <label for="book-copy-person">{{
               t('books.copy.person.' + draft().copy.status)
@@ -405,8 +430,8 @@
               <span class="msg">{{ t(error) }}</span>
             }
           </div>
-        }
-      </div>
+        </div>
+      }
     }
     <div class="f full" [class.err]="errorOf('description')">
       <label for="book-description">{{ t('books.form.description') }}</label>

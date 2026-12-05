@@ -14,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -36,8 +37,9 @@ class CloudSetupTest {
     private static final PostgreSQLContainer DATABASE = new PostgreSQLContainer("postgres:17-alpine");
 
     @Container
-    private static final GenericContainer<?> S3 =
-            new GenericContainer<>("adobe/s3mock:5.2.3").withExposedPorts(S3_PORT);
+    private static final GenericContainer<?> S3 = new GenericContainer<>("adobe/s3mock:5.2.3")
+            .withExposedPorts(S3_PORT)
+            .waitingFor(Wait.forHttp("/").forPort(S3_PORT).forStatusCode(200));
 
     private final DatabaseCheck databaseCheck = new DatabaseCheck();
     private final CoverStorageCheck coverStorageCheck = new CoverStorageCheck();

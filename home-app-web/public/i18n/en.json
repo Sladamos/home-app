@@ -339,6 +339,8 @@
       "isbnPlaceholder": "978-0-…",
       "pages": "Number of pages",
       "copy": "Copy",
+      "reading": "Reading",
+      "finishedOn": "Finished on",
       "copyOnShelf": "I have it on my shelf",
       "copyWishlist": "Wishlist",
       "description": "Description",

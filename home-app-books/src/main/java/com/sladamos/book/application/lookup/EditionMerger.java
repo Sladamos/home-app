@@ -21,6 +21,7 @@ public class EditionMerger {
     private final GenreTranslationService genreTranslationService;
     private final KnownSeriesNames knownSeriesNames;
     private final SeriesInTitles seriesInTitles = new SeriesInTitles();
+    private final PublisherNames publisherNames = new PublisherNames();
 
     public EditionMerger(GenreTranslationService genreTranslationService, KnownSeriesNames knownSeriesNames) {
         this.genreTranslationService = genreTranslationService;
@@ -38,7 +39,7 @@ public class EditionMerger {
                 first(editions, FoundEdition::volume).orElse(null),
                 first(editions, edition -> edition.authors().isEmpty() ? null : edition.authors())
                         .orElse(List.of()),
-                distinctTexts(editions, FoundEdition::publisher),
+                distinctTexts(editions, this::shortPublisher),
                 distinct(editions, FoundEdition::publicationYear),
                 first(editions, FoundEdition::publicationDate).orElse(null),
                 distinct(editions, FoundEdition::pageCount),
@@ -61,6 +62,11 @@ public class EditionMerger {
         String title = proposal.titles().stream().findFirst().orElse("");
         String author = proposal.authors().stream().findFirst().orElse("");
         return new EditionTitle(title, author);
+    }
+
+    private String shortPublisher(FoundEdition edition) {
+        String publisher = edition.publisher();
+        return publisher == null ? null : publisherNames.shortened(publisher);
     }
 
     private String plainText(String html) {

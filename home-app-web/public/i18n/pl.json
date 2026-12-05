@@ -339,6 +339,8 @@
       "isbnPlaceholder": "978-83-…",
       "pages": "Liczba stron",
       "copy": "Egzemplarz",
+      "reading": "Czytanie",
+      "finishedOn": "Kiedy przeczytana",
       "copyOnShelf": "Mam ją na półce",
       "copyWishlist": "Lista życzeń",
       "description": "Opis",
