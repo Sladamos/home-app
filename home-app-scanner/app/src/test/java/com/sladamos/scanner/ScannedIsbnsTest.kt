@@ -18,14 +18,28 @@ class ScannedIsbnsTest {
     fun knowsABookIsStillBeingSent() {
         val scannedIsbns = ScannedIsbns(emptyList()).sending(isbn)
 
-        assertThat(scannedIsbns.isSending(isbn)).isTrue()
+        assertThat(scannedIsbns.isSentOrSending(isbn)).isTrue()
     }
 
     @Test
-    fun letsAnAnsweredBookBeSentAgain() {
-        val scannedIsbns = ScannedIsbns(emptyList()).sending(isbn).answered(isbn, ScanStatus.SENT)
+    fun remembersABookThatReachedTheComputer() {
+        val sent = ScannedIsbns(emptyList()).sending(isbn).answered(isbn, ScanStatus.SENT)
+        val inLibrary = ScannedIsbns(emptyList()).sending(isbn).answered(isbn, ScanStatus.IN_LIBRARY)
 
-        assertThat(scannedIsbns.isSending(isbn)).isFalse()
+        assertThat(sent.isSentOrSending(isbn)).isTrue()
+        assertThat(inLibrary.isSentOrSending(isbn)).isTrue()
+    }
+
+    @Test
+    fun letsABookThatFailedBeSentAgain() {
+        val scannedIsbns = ScannedIsbns(emptyList()).sending(isbn).answered(isbn, ScanStatus.FAILED)
+
+        assertThat(scannedIsbns.isSentOrSending(isbn)).isFalse()
         assertThat(scannedIsbns.sending(isbn).entries).containsExactly(ScannedIsbn(isbn, ScanStatus.SENDING))
+    }
+
+    @Test
+    fun doesNotKnowABookThatWasNeverScanned() {
+        assertThat(ScannedIsbns(emptyList()).isSentOrSending(isbn)).isFalse()
     }
 }

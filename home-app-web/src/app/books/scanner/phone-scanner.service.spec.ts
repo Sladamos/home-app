@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ConfirmService } from '../../core/confirm/confirm.service';
+import { ToastService } from '../../core/toast/toast.service';
 import { ScanSessionView } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { PhoneScannerService, SCAN_REFRESH_MILLIS } from './phone-scanner.service';
@@ -110,6 +111,26 @@ describe('PhoneScannerService', () => {
     expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE]);
   });
 
+  it('skips a book, keeps it on the phone session and brings it back on undo', () => {
+    const toastService = TestBed.inject(ToastService);
+    refresh(sessionWith(DUNE, SOLARIS));
+    answerLookups();
+
+    phoneScannerService.skip(DUNE);
+
+    http.expectNone(`${SESSION}/books/${DUNE}`);
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([SOLARIS]);
+    expect(toastService.current()?.messageKey).toBe('books.scanner.skipped');
+    refresh(sessionWith(DUNE, SOLARIS));
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([SOLARIS]);
+
+    toastService.undo();
+
+    expect(phoneScannerService.books().map((book) => book.isbn)).toContain(DUNE);
+    refresh(sessionWith(DUNE, SOLARIS));
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE, SOLARIS]);
+  });
+
   it('adds the books one by one and stops after the last one', () => {
     const other = '9788375780635';
     refresh(sessionWith(DUNE, other));
@@ -139,6 +160,26 @@ describe('PhoneScannerService', () => {
     await expect(leaving).resolves.toBe(true);
     expect(http.expectOne(SESSION).request.method).toBe('DELETE');
     expect(phoneScannerService.pairingCode()).toBeNull();
+  });
+
+  it('keeps the phone session open when leaving with nothing to add', async () => {
+    refresh(sessionWith());
+
+    await expect(phoneScannerService.leave()).resolves.toBe(true);
+
+    http.expectNone({ method: 'DELETE' });
+    expect(phoneScannerService.pairingCode()).not.toBeNull();
+
+    phoneScannerService.enter();
+    http.expectOne('/api/books/scanner').flush({ available: true });
+    vi.advanceTimersByTime(0);
+    expect(http.expectOne(SESSION).request.method).toBe('GET');
+  });
+
+  it('shows the later expiry after the phone keeps scanning', () => {
+    refresh({ ...sessionWith(DUNE), expiresAt: '2030-01-01T12:00:00Z' });
+
+    expect(phoneScannerService.expiresAt()).toBe('2030-01-01T12:00:00Z');
   });
 
   it('renews an expired code under the same session', () => {

@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subscription, catchError, switchMap, timer } from 'rxjs';
 import { ConfirmService } from '../../core/confirm/confirm.service';
+import { ToastService } from '../../core/toast/toast.service';
 import { BookApiService } from '../data/book-api.service';
 import { STARTING_COVER_COLORS, ScanSessionView } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
@@ -39,6 +40,7 @@ export class PhoneScannerService {
   private readonly bookApiService = inject(BookApiService);
   private readonly bookDialogService = inject(BookDialogService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly toastService = inject(ToastService);
 
   private readonly availableAnswer = signal(false);
   private readonly session = signal<ScanSession | null>(null);
@@ -126,12 +128,20 @@ export class PhoneScannerService {
   }
 
   skip(isbn: string): void {
-    this.forget(isbn);
+    const skipped = this.scannedIsbns().find((book) => book.isbn === isbn);
+    if (!skipped) {
+      return;
+    }
+    this.hide(isbn);
+    this.toastService.show({
+      messageKey: 'books.scanner.skipped',
+      undo: () => this.bringBack(skipped),
+    });
   }
 
   leave(): Promise<boolean> {
     if (this.scannedIsbns().length === 0) {
-      this.end();
+      this.pause();
       return Promise.resolve(true);
     }
     return new Promise((resolve) =>
@@ -181,6 +191,7 @@ export class PhoneScannerService {
 
   private show(view: ScanSessionView): void {
     this.sessionExpired.set(view.expired === true);
+    this.prolong(view.expiresAt);
     const all = (view.books ?? []).map((book) => ({
       isbn: book.isbn ?? '',
       inLibrary: book.inLibrary === true,
@@ -237,13 +248,36 @@ export class PhoneScannerService {
     }
   }
 
-  private forget(isbn: string): void {
+  private hide(isbn: string): void {
     this.forgottenIsbns.add(isbn);
     this.scannedIsbns.update((books) => books.filter((book) => book.isbn !== isbn));
+  }
+
+  private bringBack(skipped: { isbn: string; inLibrary: boolean }): void {
+    this.forgottenIsbns.delete(skipped.isbn);
+    this.scannedIsbns.update((books) =>
+      books.some((book) => book.isbn === skipped.isbn) ? books : [...books, skipped],
+    );
+  }
+
+  private forget(isbn: string): void {
+    this.hide(isbn);
     const session = this.session();
     if (session) {
       this.bookScannerApiService.forgetBook(session.id, isbn).subscribe({ error: () => undefined });
     }
+  }
+
+  private prolong(expiresAt: string | undefined): void {
+    const session = this.session();
+    if (session && expiresAt && session.expiresAt !== expiresAt) {
+      this.session.set({ ...session, expiresAt });
+    }
+  }
+
+  private pause(): void {
+    this.refreshing?.unsubscribe();
+    this.refreshing = null;
   }
 
   private end(): void {

@@ -22,6 +22,7 @@ import {
   PALETTE_COLORS,
   PALETTE_HEX,
   READING_STATUSES,
+  ReadingStatus,
   SERIES_SLOTS,
   isLightColor,
   paletteColorOf,
@@ -233,9 +234,7 @@ export class BookForm implements OnInit {
     this.draft.update((draft) => ({ ...draft, favorite: !draft.favorite }));
   }
 
-  protected changeCopy(event: Event): void {
-    const chosen = (event.target as HTMLSelectElement).value;
-    const status = NEW_COPY_STATUSES.find((candidate) => candidate === chosen) ?? 'ON_SHELF';
+  protected chooseCopy(status: CopyStatus): void {
     const since = hasPerson(status) ? this.clockService.today() : '';
     this.draft.update((draft) => ({
       ...draft,
@@ -243,9 +242,7 @@ export class BookForm implements OnInit {
     }));
   }
 
-  protected changeReading(event: Event): void {
-    const chosen = (event.target as HTMLSelectElement).value;
-    const status = READING_STATUSES.find((candidate) => candidate === chosen) ?? 'NOT_READ';
+  protected chooseReading(status: ReadingStatus): void {
     this.draft.update((draft) => ({ ...draft, reading: { status, finishedOn: '' } }));
   }
 

@@ -56,7 +56,7 @@ test.describe('adding a book', () => {
     const dialog = page.getByTestId('new-book-dialog');
     await dialog.getByTestId('field-title').fill(title);
     await dialog.getByTestId('field-authors').fill('Henryk Sienkiewicz');
-    await dialog.getByTestId('field-copy').selectOption('WISHLIST');
+    await dialog.getByTestId('copy-WISHLIST').click();
     await dialog.getByTestId('add-book').click();
 
     await library.search(title);
@@ -72,7 +72,7 @@ test.describe('adding a book', () => {
     const dialog = page.getByTestId('new-book-dialog');
     await dialog.getByTestId('field-title').fill(title);
     await dialog.getByTestId('field-authors').fill('Christopher Paolini');
-    await dialog.getByTestId('field-reading').selectOption('READING');
+    await dialog.getByTestId('reading-READING').click();
     await dialog.getByTestId('add-book').click();
 
     await expect(dialog).toBeHidden();
@@ -88,7 +88,7 @@ test.describe('adding a book', () => {
     const dialog = page.getByTestId('new-book-dialog');
     await dialog.getByTestId('field-title').fill(title);
     await dialog.getByTestId('field-authors').fill('Adam Mickiewicz');
-    await dialog.getByTestId('field-copy').selectOption('LENT_TO');
+    await dialog.getByTestId('copy-LENT_TO').click();
     await dialog.getByTestId('add-book').click();
     await expect(dialog).toContainText('Podaj, komu.');
 
