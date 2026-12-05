@@ -30,4 +30,12 @@
     <string name="status_sent">Na komputerze</string>
     <string name="status_in_library">Już masz tę książkę</string>
     <string name="status_failed">Nie wysłano – zeskanuj jeszcze raz</string>
+    <string name="update_title">Nowa wersja HomeApp</string>
+    <string name="update_ready">Wersja %s jest gotowa do zainstalowania.</string>
+    <string name="update_downloading">Pobieram aktualizację… %d%%</string>
+    <string name="update_failed">Nie udało się zaktualizować. Spróbuj jeszcze raz za chwilę.</string>
+    <string name="update_install">Zaktualizuj</string>
+    <string name="update_later">Później</string>
+    <string name="update_channel">Aktualizacje</string>
+    <string name="update_notification">Wersja %s czeka. Dotknij, żeby zaktualizować.</string>
 </resources>

@@ -116,7 +116,9 @@ books.scanner.publishable-key=<publishable key from Supabase: Project Settings >
 
 The publishable key is meant to be public. Every table has row level security, so the key can only
 call `add_scanned_isbn`, which adds a barcode to an open scan session (ADR-0018). Build the Android app with
-`cd home-app-scanner && ./gradlew assembleDebug`; releases attach a signed `HomeApp-Skaner-X.Y.Z.apk`.
+`cd home-app-scanner && ./gradlew assembleDebug`; releases attach a signed `HomeApp-Android-X.Y.Z.apk`.
+The phone app checks the latest GitHub release when it opens and once a day in the background, shows a
+notification for a newer version and installs it after a SHA-256 check of the download; Android asks to confirm.
 
 ## Architecture
 
