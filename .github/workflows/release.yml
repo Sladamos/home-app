@@ -120,6 +120,23 @@ jobs:
           "$apksigner" verify --print-certs "HomeApp-Android-$VERSION.apk" | tee signer.txt
           grep -q "certificate SHA-256 digest: $SCANNER_CERTIFICATE_SHA256" signer.txt
 
+      - name: Let the emulator use hardware acceleration
+        if: env.SCANNER_SIGNING_AVAILABLE == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open the phone app with the camera on an emulator
+        if: env.SCANNER_SIGNING_AVAILABLE == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back emulated
+          script: bash home-app-scanner/smoke-test.sh "HomeApp-Android-${{ env.VERSION }}.apk"
+
       - name: Keep the phone scanner
         uses: actions/upload-artifact@v4
         with:
