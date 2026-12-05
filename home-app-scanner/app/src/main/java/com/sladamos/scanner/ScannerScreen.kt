@@ -33,6 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -48,7 +52,10 @@ class ScannerScreen(private val scannerController: ScannerController, private va
     private val homeAppParts = HomeAppParts(homeAppColors)
     private val cameraPermissionScreen = CameraPermissionScreen(homeAppParts, homeAppColors)
     private val noticeDialog = NoticeDialog(homeAppParts, homeAppColors)
-    private val photoCapture = PhotoCapture(PhotoTurn())
+    private val photoCapture = PhotoCapture(PhotoTurn(), PhotoCrop())
+    private val coverPreview = CoverPreview(scannerController, homeAppParts, homeAppColors)
+    private var screenSize by mutableStateOf(IntSize.Zero)
+    private var coverFrameRect by mutableStateOf<Rect?>(null)
     private val cameraPreview = CameraPreview({ rawValue -> scannerController.onBarcode(rawValue) }, photoCapture)
     private val coverEditor = CoverEditor(scannerController, homeAppParts, homeAppColors)
     private val panelShape = RoundedCornerShape(24.dp)
@@ -70,8 +77,15 @@ class ScannerScreen(private val scannerController: ScannerController, private va
             cameraDenied = !granted
         }
         val coverEdit = scannerController.scannerState.coverEdit
-        Box(modifier = Modifier.fillMaxSize().background(homeAppColors.background)) {
-            if (coverEdit != null) {
+        val cover = scannerController.scannerState.coverPreview
+        Box(
+            modifier = Modifier.fillMaxSize()
+                .background(homeAppColors.background)
+                .onGloballyPositioned { screen -> screenSize = screen.size },
+        ) {
+            if (cover != null) {
+                coverPreview.Content(cover)
+            } else if (coverEdit != null) {
                 coverEditor.Content(coverEdit)
             } else if (cameraAllowed) {
                 Scanning()
@@ -95,11 +109,11 @@ class ScannerScreen(private val scannerController: ScannerController, private va
             val coverRequest = scannerState.coverRequest
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (coverRequest != null) {
-                    Viewfinder(0.7f, 0.6f)
+                    Viewfinder(0.7f, 0.6f, Modifier.onGloballyPositioned { frame -> coverFrameRect = frame.boundsInRoot() })
                 } else if (scannerState.pairingCode == null) {
-                    Viewfinder(1f, 0.65f)
+                    Viewfinder(1f, 0.65f, Modifier)
                 } else {
-                    Viewfinder(1.7f, 0.85f)
+                    Viewfinder(1.7f, 0.85f, Modifier)
                 }
             }
             Column(
@@ -132,9 +146,28 @@ class ScannerScreen(private val scannerController: ScannerController, private va
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = homeAppColors.text)
         Text(stringResource(R.string.cover_photo_hint), style = MaterialTheme.typography.bodyLarge, color = homeAppColors.muted)
         homeAppParts.PrimaryButton(stringResource(R.string.cover_shoot)) {
-            photoCapture.take(context, scannerController::photoTaken, scannerController::photoFailed)
+            val screenFrame = screenFrame()
+            photoCapture.take(
+                context,
+                screenFrame.aspect(),
+                { photo -> scannerController.photoTaken(photo, screenFrame.cornersOn(PhotoSize(photo.width, photo.height))) },
+                scannerController::photoFailed,
+            )
         }
         homeAppParts.SecondaryButton(stringResource(R.string.cancel)) { scannerController.coverCancelled() }
+    }
+
+    private fun screenFrame(): ScreenFrame {
+        val width = screenSize.width.toFloat().coerceAtLeast(1f)
+        val height = screenSize.height.toFloat().coerceAtLeast(1f)
+        val frame = coverFrameRect ?: Rect(width * 0.2f, height * 0.2f, width * 0.8f, height * 0.6f)
+        val corners = CoverCorners(
+            CornerPoint(frame.left, frame.top),
+            CornerPoint(frame.right, frame.top),
+            CornerPoint(frame.right, frame.bottom),
+            CornerPoint(frame.left, frame.bottom),
+        )
+        return ScreenFrame(width, height, corners)
     }
 
     @Composable
@@ -200,9 +233,9 @@ class ScannerScreen(private val scannerController: ScannerController, private va
     }
 
     @Composable
-    private fun Viewfinder(ratio: Float, widthShare: Float) {
+    private fun Viewfinder(ratio: Float, widthShare: Float, placement: Modifier) {
         Box(
-            modifier = Modifier.fillMaxWidth(widthShare)
+            modifier = placement.fillMaxWidth(widthShare)
                 .aspectRatio(ratio)
                 .border(3.dp, homeAppColors.viewfinder, RoundedCornerShape(24.dp)),
         )

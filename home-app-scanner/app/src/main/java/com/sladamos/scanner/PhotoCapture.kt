@@ -10,7 +10,7 @@ import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.core.content.ContextCompat
 
-class PhotoCapture(private val photoTurn: PhotoTurn) {
+class PhotoCapture(private val photoTurn: PhotoTurn, private val photoCrop: PhotoCrop) {
 
     private val photoResolution = ResolutionSelector.Builder()
         .setResolutionStrategy(
@@ -23,15 +23,16 @@ class PhotoCapture(private val photoTurn: PhotoTurn) {
         .setResolutionSelector(photoResolution)
         .build()
 
-    fun take(context: Context, taken: (Bitmap) -> Unit, failed: () -> Unit) {
+    fun take(context: Context, screenAspect: Float, taken: (Bitmap) -> Unit, failed: () -> Unit) {
         useCase.takePicture(
             ContextCompat.getMainExecutor(context),
             object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
-                    val photo = image.use { captured ->
+                    val upright = image.use { captured ->
                         photoTurn.upright(captured.toBitmap(), captured.imageInfo.rotationDegrees)
                     }
-                    taken(photo)
+                    val shown = photoCrop.centered(PhotoSize(upright.width, upright.height), screenAspect)
+                    taken(Bitmap.createBitmap(upright, shown.left, shown.top, shown.width, shown.height))
                 }
 
                 override fun onError(exception: ImageCaptureException) {
