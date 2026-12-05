@@ -652,9 +652,9 @@
         "expired": "This code has expired – the phone cannot send anything any more.",
         "renew": "Show a new code",
         "validUntil": "The code works until {{time}}.",
-        "scan": "Scan this code with the HomeApp Scanner app on the phone, then the barcodes of the books.",
+        "scan": "Scan this code with HomeApp on the phone, then the barcodes of the books.",
         "noApp": "Don't have it yet?",
-        "download": "Get HomeApp Scanner for Android"
+        "download": "Get HomeApp for Android"
       },
       "scanned": {
         "label": "Scanned books",

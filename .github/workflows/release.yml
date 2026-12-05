@@ -111,20 +111,20 @@ jobs:
           ./gradlew --no-daemon assembleRelease -PappVersion="$VERSION"
           rm -f "$RUNNER_TEMP/homeapp-scanner.jks"
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          mv "$apk" "$GITHUB_WORKSPACE/HomeApp-Skaner-$VERSION.apk"
+          mv "$apk" "$GITHUB_WORKSPACE/HomeApp-Android-$VERSION.apk"
 
       - name: Check the signature of the phone scanner
         if: env.SCANNER_SIGNING_AVAILABLE == 'true'
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          "$apksigner" verify --print-certs "HomeApp-Skaner-$VERSION.apk" | tee signer.txt
+          "$apksigner" verify --print-certs "HomeApp-Android-$VERSION.apk" | tee signer.txt
           grep -q "certificate SHA-256 digest: $SCANNER_CERTIFICATE_SHA256" signer.txt
 
       - name: Keep the phone scanner
         uses: actions/upload-artifact@v4
         with:
-          name: HomeApp-Skaner-${{ env.VERSION }}
-          path: HomeApp-Skaner-${{ env.VERSION }}.apk
+          name: HomeApp-Android-${{ env.VERSION }}
+          path: HomeApp-Android-${{ env.VERSION }}.apk
 
   desktop:
     needs: [version, scanner]
@@ -203,7 +203,7 @@ jobs:
       - name: Fetch the phone scanner
         uses: actions/download-artifact@v4
         with:
-          name: HomeApp-Skaner-${{ needs.version.outputs.number }}
+          name: HomeApp-Android-${{ needs.version.outputs.number }}
 
       - name: Publish the GitHub release
         if: needs.version.outputs.publish == 'true'
@@ -216,5 +216,5 @@ jobs:
           files: |
             HomeApp-${{ needs.version.outputs.number }}-windows.zip
             home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
-            HomeApp-Skaner-${{ needs.version.outputs.number }}.apk
+            HomeApp-Android-${{ needs.version.outputs.number }}.apk
           generate_release_notes: true

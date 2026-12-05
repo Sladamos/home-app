@@ -652,9 +652,9 @@
         "expired": "Ten kod wygasł – telefon nie może już nic wysłać.",
         "renew": "Pokaż nowy kod",
         "validUntil": "Kod działa do {{time}}.",
-        "scan": "Zeskanuj ten kod aplikacją HomeApp Skaner na telefonie, a potem kody kreskowe książek.",
+        "scan": "Zeskanuj ten kod aplikacją HomeApp na telefonie, a potem kody kreskowe książek.",
         "noApp": "Nie masz jej jeszcze?",
-        "download": "Pobierz HomeApp Skaner na Androida"
+        "download": "Pobierz HomeApp na Androida"
       },
       "scanned": {
         "label": "Zeskanowane książki",
