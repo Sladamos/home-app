@@ -18,22 +18,23 @@ public class GitHubReleases {
 
     private static final String USER_AGENT = "HomeApp-updater";
     private static final String INSTALLER_EXTENSION = ".msi";
+    private static final String DESKTOP_TAG_PREFIX = "books-pc-";
     private static final String SHA_256 = "sha256:";
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final int OK = 200;
 
     private final HttpClient httpClient;
-    private final URI releases;
+    private final ReleaseFeed releaseFeed;
     private final ObjectMapper objectMapper = JsonMapper.builder().build();
     private final AppVersionReader appVersionReader = new AppVersionReader();
 
-    public GitHubReleases(HttpClient httpClient, URI releases) {
+    public GitHubReleases(HttpClient httpClient, ReleaseFeed releaseFeed) {
         this.httpClient = httpClient;
-        this.releases = releases;
+        this.releaseFeed = releaseFeed;
     }
 
     public Optional<PublishedRelease> latest() {
-        HttpRequest request = HttpRequest.newBuilder(releases)
+        HttpRequest request = HttpRequest.newBuilder(releaseFeed.releases())
                 .timeout(TIMEOUT)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", USER_AGENT)
@@ -42,11 +43,10 @@ public class GitHubReleases {
         String body = bodyOf(request);
         try {
             JsonNode answer = objectMapper.readTree(body);
-            if (!answer.isArray()) {
-                return releaseOf(answer);
-            }
             return StreamSupport.stream(answer.spliterator(), false)
                     .filter(release -> !release.path("draft").asBoolean(false))
+                    .filter(release -> releaseFeed.withTestBuilds()
+                            || !release.path("prerelease").asBoolean(false))
                     .map(this::releaseOf)
                     .flatMap(Optional::stream)
                     .max(Comparator.comparing(PublishedRelease::version));
@@ -59,7 +59,8 @@ public class GitHubReleases {
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != OK) {
-                throw new UpdateFailedException("GitHub answered " + response.statusCode() + " for " + releases);
+                throw new UpdateFailedException(
+                        "GitHub answered " + response.statusCode() + " for " + releaseFeed.releases());
             }
             return response.body();
         } catch (IOException exception) {
@@ -71,8 +72,9 @@ public class GitHubReleases {
     }
 
     private Optional<PublishedRelease> releaseOf(JsonNode release) {
-        Optional<AppVersion> version =
-                appVersionReader.read(release.path("tag_name").asString(""));
+        String tag = release.path("tag_name").asString("");
+        String versionText = tag.startsWith(DESKTOP_TAG_PREFIX) ? tag.substring(DESKTOP_TAG_PREFIX.length()) : tag;
+        Optional<AppVersion> version = appVersionReader.read(versionText);
         Optional<ReleaseInstaller> installer = installerOf(release);
         String page = release.path("html_url").asString("");
         if (version.isEmpty() || installer.isEmpty() || page.isBlank()) {

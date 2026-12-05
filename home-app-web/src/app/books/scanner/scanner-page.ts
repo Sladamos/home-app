@@ -6,7 +6,7 @@ import { AppIcon } from '../../shared/app-icon';
 import { BookCover } from '../shared/book-cover';
 import { PhoneScannerService } from './phone-scanner.service';
 
-export const SCANNER_DOWNLOAD_URL = 'https://github.com/Sladamos/home-app/releases/latest';
+export const SCANNER_DOWNLOAD_URL = 'https://github.com/Sladamos/home-app/releases?q=telefon';
 
 @Component({
   selector: 'app-scanner-page',

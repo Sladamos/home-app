@@ -2,9 +2,14 @@ name: Release
 
 on:
   push:
-    tags: ['v*.*.*']
+    tags: ['books-pc-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
   workflow_dispatch:
     inputs:
+      app:
+        description: 'What changed: books-pc (HomeApp on the computer), books-mobile (HomeApp on the phone) or both'
+        type: choice
+        options: [books-pc, books-mobile, both]
+        default: books-pc
       version:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
         required: false
@@ -23,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       number: ${{ steps.version.outputs.number }}
+      app: ${{ steps.version.outputs.app }}
+      tag: ${{ steps.version.outputs.tag }}
       publish: ${{ steps.version.outputs.publish }}
       prerelease: ${{ steps.version.outputs.prerelease }}
 
@@ -36,17 +43,33 @@ jobs:
         id: version
         shell: bash
         env:
+          REQUESTED_APP: ${{ inputs.app }}
           REQUESTED_VERSION: ${{ inputs.version }}
           TEST_RELEASE: ${{ inputs.test_release }}
         run: |
           echo "prerelease=false" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            case "$GITHUB_REF_NAME" in
+              books-pc-v*) app=books-pc ;;
+              books-mobile-v*) app=books-mobile ;;
+              *) app=both ;;
+            esac
+            echo "app=$app" >> "$GITHUB_OUTPUT"
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "number=${GITHUB_REF_NAME##*v}" >> "$GITHUB_OUTPUT"
             echo "publish=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          app="${REQUESTED_APP:-books-pc}"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          if [[ "$app" == "both" ]]; then
+            prefix="v"
+          else
+            prefix="$app-v"
+          fi
           if [[ -z "$REQUESTED_VERSION" ]]; then
             echo "number=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "tag=${prefix}0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
             if [[ "$TEST_RELEASE" == "true" ]]; then
               echo "publish=true" >> "$GITHUB_OUTPUT"
               echo "prerelease=true" >> "$GITHUB_OUTPUT"
@@ -64,16 +87,30 @@ jobs:
             echo "::error::Releases are made from main only."
             exit 1
           fi
-          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
-            echo "::error::Version v$version is already released."
+          if git rev-parse -q --verify "refs/tags/$prefix$version" > /dev/null; then
+            echo "::error::Version $prefix$version is already released."
             exit 1
           fi
+          if [[ "$app" != "both" ]]; then
+            previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | grep -vE '(^|-)v0[.]0[.]' | head -1)
+            if [[ "$app" == "books-mobile" ]]; then
+              app_files=(home-app-scanner)
+            else
+              app_files=(. ':!home-app-scanner')
+            fi
+            if [[ -n "$previous" ]] && git diff --quiet "$previous" HEAD -- "${app_files[@]}"; then
+              echo "::error::Nothing changed in $app since $previous, so there is nothing to release."
+              exit 1
+            fi
+          fi
           echo "number=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$prefix$version" >> "$GITHUB_OUTPUT"
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
 
   scanner:
     needs: version
+    if: needs.version.outputs.app != 'books-pc'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
@@ -144,7 +181,8 @@ jobs:
           path: HomeApp-Android-${{ env.VERSION }}.apk
 
   desktop:
-    needs: [version, scanner]
+    needs: version
+    if: needs.version.outputs.app != 'books-mobile'
     runs-on: windows-latest
     env:
       CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
@@ -208,8 +246,7 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path home-app-launcher/target/desktop/HomeApp -DestinationPath HomeApp-${{ needs.version.outputs.number }}-windows.zip
 
-      - name: Keep the zip of a test build
-        if: needs.version.outputs.publish != 'true'
+      - name: Keep the computer app
         uses: actions/upload-artifact@v4
         with:
           name: HomeApp-${{ needs.version.outputs.number }}-windows
@@ -217,21 +254,43 @@ jobs:
             HomeApp-${{ needs.version.outputs.number }}-windows.zip
             home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
 
-      - name: Fetch the phone scanner
+  publish:
+    needs: [version, scanner, desktop]
+    if: >-
+      always() && needs.version.result == 'success' && needs.version.outputs.publish == 'true'
+      && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+      APP: ${{ needs.version.outputs.app }}
+
+    steps:
+      - name: Fetch the built apps
         uses: actions/download-artifact@v8
         with:
-          name: HomeApp-Android-${{ needs.version.outputs.number }}
+          path: built
+          merge-multiple: true
+
+      - name: Name the release
+        id: name
+        run: |
+          case "$APP" in
+            books-pc) echo "title=HomeApp na komputer $VERSION" >> "$GITHUB_OUTPUT" ;;
+            books-mobile) echo "title=HomeApp na telefon $VERSION" >> "$GITHUB_OUTPUT" ;;
+            *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
+          esac
+          mkdir release-files
+          find built -type f -exec mv {} release-files/ \;
+          ls -la release-files
 
       - name: Publish the GitHub release
-        if: needs.version.outputs.publish == 'true'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ needs.version.outputs.number }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: ${{ steps.name.outputs.title }}
           target_commitish: ${{ github.sha }}
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           make_latest: ${{ needs.version.outputs.prerelease == 'true' && 'false' || 'true' }}
-          files: |
-            HomeApp-${{ needs.version.outputs.number }}-windows.zip
-            home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
-            HomeApp-Android-${{ needs.version.outputs.number }}.apk
+          files: release-files/*
+          fail_on_unmatched_files: true
           generate_release_notes: true
