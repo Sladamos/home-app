@@ -16,7 +16,7 @@
 		<web.directory>${project.basedir}/../home-app-web</web.directory>
 		<node.version>v24.22.3</node.version>
 		<frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
-		<exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
+		<exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
 		<desktop.app.name>HomeApp</desktop.app.name>
 		<desktop.app.version>1.0.0</desktop.app.version>
 		<desktop.input>${project.build.directory}/jpackage-input</desktop.input>
