@@ -50,9 +50,20 @@ public class NationalLibrarySource implements BookDataSource {
         URI uri = URI.create(lookupProperties.nationalLibraryUrl() + "/api/institutions/bibs.json?limit=20&isbnIssn="
                 + isbn.digits());
         Optional<String> body = lookupHttpClient.text(uri, "application/json");
-        return body.map(this::recordsOf)
-                .flatMap(marcRecords -> marcEditionReader.recordOf(marcRecords, isbn))
-                .map(marcRecord -> editionOf(marcRecord, isbn));
+        List<MarcRecord> marcRecords = body.map(this::recordsOf).orElse(List.of());
+        Optional<MarcRecord> edition = marcEditionReader.recordOf(marcRecords, isbn);
+        if (edition.isPresent()) {
+            return Optional.of(editionOf(edition.get(), isbn));
+        }
+        return marcEditionReader.translationOf(marcRecords, isbn).map(this::originalEditionOf);
+    }
+
+    private FoundEdition originalEditionOf(MarcRecord translation) {
+        FoundEditionBuilder builder = marcEditionReader.originalEditionOf(translation);
+        marcEditionReader.genreTermsOf(translation).stream()
+                .map(term -> new FoundGenre(term, true))
+                .forEach(builder::genre);
+        return builder.build();
     }
 
     private List<MarcRecord> recordsOf(String json) {

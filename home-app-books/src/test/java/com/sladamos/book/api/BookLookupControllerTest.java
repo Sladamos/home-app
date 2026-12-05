@@ -213,7 +213,7 @@ class BookLookupControllerTest {
                 .andExpect(jsonPath("$.proposal.publishers").value(contains("Zielona Sowa")));
         mockMvc.perform(get("/api/books/isbn-lookups/8308029779"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.proposal.publishers").value(contains("Wydawnictwo Literackie")));
+                .andExpect(jsonPath("$.proposal.publishers").value(contains("Literackie")));
     }
 
     @Test
