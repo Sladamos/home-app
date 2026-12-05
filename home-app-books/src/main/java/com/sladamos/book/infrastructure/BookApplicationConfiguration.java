@@ -1,5 +1,6 @@
 package com.sladamos.book.infrastructure;
 
+import com.sladamos.book.application.scanner.PhoneAppDownload;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverStorage;
 import com.sladamos.book.domain.duplication.BookDuplicationService;
@@ -28,5 +29,10 @@ public class BookApplicationConfiguration {
     @Bean
     public BookDuplicationService bookDuplicationService(BookRepository bookRepository, CoverStorage coverStorage) {
         return new BookDuplicationService(bookRepository, coverStorage);
+    }
+
+    @Bean
+    public PhoneAppDownload phoneAppDownload(ScannerProperties scannerProperties) {
+        return new PhoneAppDownload(scannerProperties.phoneApp());
     }
 }

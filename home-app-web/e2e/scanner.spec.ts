@@ -63,6 +63,10 @@ test.describe('scanning books with a phone', () => {
     await page.getByTestId('shelf-scanner').click();
     await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
     await expect(page.getByTestId('scanner-nothing-yet')).toBeVisible();
+    await expect(page.getByTestId('scanner-phone-app')).toHaveAttribute(
+      'href',
+      'https://github.com/Sladamos/home-app/releases?q=telefon',
+    );
 
     phoneScans('9788375780598');
 

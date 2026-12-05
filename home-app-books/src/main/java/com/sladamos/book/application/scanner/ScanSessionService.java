@@ -38,10 +38,6 @@ public class ScanSessionService {
         this.clock = clock;
     }
 
-    public ScannerStatus status() {
-        return new ScannerStatus(scanRelay.address().isPresent());
-    }
-
     public StartedScanSession start(StartScanSessionCommand command) {
         RelayAddress relayAddress = scanRelay.address().orElseThrow(ScannerUnavailableException::new);
         Instant now = clock.instant();

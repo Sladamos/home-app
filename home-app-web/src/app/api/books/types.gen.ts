@@ -250,6 +250,7 @@ export type ShelfCount = {
 
 export type ScannerStatus = {
   available?: boolean;
+  phoneAppUrl?: string;
 };
 
 export type CoveredBook = {

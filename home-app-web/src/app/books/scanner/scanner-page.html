@@ -58,12 +58,18 @@
           </p>
         }
         <p>{{ t('books.scanner.pairing.scan') }}</p>
-        <p class="hint">
-          {{ t('books.scanner.pairing.noApp') }}
-          <a [href]="downloadUrl" target="_blank" rel="noopener">{{
-            t('books.scanner.pairing.download')
-          }}</a>
-        </p>
+        @if (phoneScannerService.phoneAppUrl(); as phoneAppUrl) {
+          <p class="hint">
+            {{ t('books.scanner.pairing.noApp') }}
+            <a
+              [href]="phoneAppUrl"
+              target="_blank"
+              rel="noopener"
+              data-testid="scanner-phone-app"
+              >{{ t('books.scanner.pairing.download') }}</a
+            >
+          </p>
+        }
       </section>
 
       <section class="scanned" [attr.aria-label]="t('books.scanner.scanned.label')">
