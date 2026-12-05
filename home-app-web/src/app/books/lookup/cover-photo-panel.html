@@ -34,6 +34,17 @@
         data-testid="field-photo"
         (change)="chooseFile($event)"
       />
+      @if (phoneAvailable()) {
+        <button
+          type="button"
+          class="btn photo-btn"
+          data-testid="phone-cover-open"
+          (click)="phoneChosen.emit()"
+        >
+          <app-icon name="phone" />
+          {{ t('books.form.phonePhoto') }}
+        </button>
+      }
       <button
         type="button"
         class="btn photo-btn"

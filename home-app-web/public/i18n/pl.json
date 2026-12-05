@@ -367,7 +367,7 @@
       "photoByIsbnNothing": "Nie znalazłem okładki dla tego ISBN. Wybierz zdjęcie z dysku albo wklej je niżej.",
       "photoByIsbnFailed": "Nie udało się poszukać okładek. Spróbuj jeszcze raz.",
       "photoByIsbnNeedsIsbn": "Wpisz ISBN w formularzu, żeby szukać okładek po nim.",
-      "phonePhoto": "Okładka z telefonu"
+      "phonePhoto": "Zrób zdjęcie telefonem"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",

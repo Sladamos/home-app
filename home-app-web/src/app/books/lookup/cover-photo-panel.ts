@@ -29,7 +29,9 @@ type IsbnSearchState = 'idle' | 'searching' | 'done' | 'failed';
 export class CoverPhotoPanel {
   readonly searchWords = input.required<readonly (string | undefined)[]>();
   readonly isbn = input('');
+  readonly phoneAvailable = input(false);
   readonly picked = output<Blob>();
+  readonly phoneChosen = output();
   readonly closed = output();
 
   private readonly bookApiService = inject(BookApiService);

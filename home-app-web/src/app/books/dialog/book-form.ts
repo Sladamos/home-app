@@ -281,6 +281,7 @@ export class BookForm implements OnInit {
   }
 
   protected openPhoneCover(): void {
+    this.choosingPhoto.set(false);
     this.phoneCoverOpen.set(true);
   }
 

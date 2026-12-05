@@ -193,7 +193,9 @@ test.describe('scanning books with a phone', () => {
     const dialog = page.getByTestId('book-dialog');
     await dialog.getByTestId('edit').click();
 
-    await dialog.getByTestId('phone-cover-open').click();
+    await dialog.getByTestId('photo-sources-open').click();
+    await page.getByTestId('photo-sources').getByTestId('phone-cover-open').click();
+    await expect(page.getByTestId('photo-sources')).toBeHidden();
     const phoneCover = page.getByTestId('phone-cover');
     await expect(phoneCover.getByTestId('phone-cover-code')).toBeVisible();
     phoneSendsCover(null);
