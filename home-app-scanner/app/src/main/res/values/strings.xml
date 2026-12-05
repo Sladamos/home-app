@@ -31,10 +31,11 @@
     <string name="status_in_library">Już masz tę książkę</string>
     <string name="status_failed">Nie wysłano – zeskanuj jeszcze raz</string>
     <string name="scan_covers">Skanuj też okładki</string>
-    <string name="scan_covers_hint">Po kodzie kreskowym odwróć książkę i zrób zdjęcie okładki.</string>
+    <string name="scan_covers_hint">Po kodzie kreskowym kliknij „Zrób okładkę”, a przed wysłaniem możesz ją przyciąć i obrócić.</string>
     <string name="cover_for_title">Okładka dla</string>
-    <string name="cover_for_hint">Połóż książkę okładką do góry i zrób zdjęcie. HomeApp sam znajdzie jej brzegi.</string>
+    <string name="cover_for_hint">Połóż książkę okładką do góry i kliknij „Zrób okładkę”. HomeApp sam znajdzie jej brzegi, a Ty możesz je jeszcze poprawić.</string>
     <string name="cover_take">Zrób okładkę</string>
+    <string name="cover_take_for">Zrób okładkę: %1$s</string>
     <string name="cover_take_again">Zrób jeszcze raz</string>
     <string name="cover_new">Nowa okładka</string>
     <string name="cover_none">Bez okładki</string>

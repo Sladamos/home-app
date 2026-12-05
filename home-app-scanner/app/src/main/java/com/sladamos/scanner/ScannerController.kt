@@ -86,12 +86,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.scannedIsbns = ScannedIsbns(emptyList())
         scannerState.bookCoverStatus = CoverStatus.NONE
         scannerTools.scanFeedback.paired()
-        if (pairingCode.coverFor != null) {
-            scannerState.notice = null
-            scannerState.coverRequest = CoverRequest(null)
-            return
-        }
-        scannerState.notice = ScannerNotice.PAIRED
+        scannerState.notice = if (pairingCode.coverFor == null) ScannerNotice.PAIRED else null
     }
 
     private suspend fun deliver(pairingCode: PairingCode, isbn: String) {
@@ -108,9 +103,6 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         }
         if (relayAnswer == RelayAnswer.SESSION_FULL) {
             scannerState.notice = ScannerNotice.SESSION_FULL
-        }
-        if (relayAnswer.status == ScanStatus.SENT && scannerState.scanCovers && scannerState.coverRequest == null) {
-            scannerState.coverRequest = CoverRequest(isbn)
         }
     }
 

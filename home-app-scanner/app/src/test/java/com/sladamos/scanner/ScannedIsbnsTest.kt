@@ -57,4 +57,16 @@ class ScannedIsbnsTest {
             ScannedIsbn(isbn, ScanStatus.SENT, CoverStatus.SENDING),
         )
     }
+
+    @Test
+    fun offersTheCoverOnlyForTheNewestAnsweredBookWithoutOne() {
+        val other = "9788308060179"
+        val newestSent = ScannedIsbns(emptyList()).sending(other).sending(isbn).answered(isbn, ScanStatus.SENT)
+        val stillSending = ScannedIsbns(emptyList()).sending(isbn)
+        val withCover = newestSent.withCover(isbn, CoverStatus.SENT)
+
+        assertThat(newestSent.newestWithoutCover()).isEqualTo(ScannedIsbn(isbn, ScanStatus.SENT))
+        assertThat(stillSending.newestWithoutCover()).isNull()
+        assertThat(withCover.newestWithoutCover()).isNull()
+    }
 }
