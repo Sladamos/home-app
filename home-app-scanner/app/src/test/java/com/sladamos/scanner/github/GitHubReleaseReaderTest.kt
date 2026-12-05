@@ -1,16 +1,20 @@
-package com.sladamos.scanner
+package com.sladamos.scanner.github
+
+import com.sladamos.scanner.AppVersion
+import com.sladamos.scanner.AppVersionReader
+import com.sladamos.scanner.PhoneRelease
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-class PhoneReleaseReaderTest {
+class GitHubReleaseReaderTest {
 
     private val sha256 = "a".repeat(64)
-    private val phoneReleaseReader = PhoneReleaseReader(AppVersionReader())
+    private val gitHubReleaseReader = GitHubReleaseReader(AppVersionReader(), "books-mobile-")
 
     @Test
     fun findsThePhoneAppAmongTheReleaseFiles() {
-        val newest = phoneReleaseReader.newestOf(listOf(phoneRelease("books-mobile-v1.6.0", "1.6.0", "sha256:$sha256")))
+        val newest = gitHubReleaseReader.newestOf(listOf(phoneRelease("books-mobile-v1.6.0", "1.6.0", "sha256:$sha256")))
 
         assertThat(newest).isEqualTo(PhoneRelease(AppVersion(1, 6, 0), apkUrl("books-mobile-v1.6.0", "1.6.0"), sha256))
     }
@@ -23,12 +27,12 @@ class PhoneReleaseReaderTest {
             phoneRelease("v1.5.5", "1.5.5", "sha256:$sha256"),
         )
 
-        assertThat(phoneReleaseReader.newestOf(releases)?.version).isEqualTo(AppVersion(1, 6, 0))
+        assertThat(gitHubReleaseReader.newestOf(releases)?.version).isEqualTo(AppVersion(1, 6, 0))
     }
 
     @Test
     fun readsTheOldKindOfTagWithBothApps() {
-        val newest = phoneReleaseReader.newestOf(listOf(phoneRelease("v1.5.5", "1.5.5", "sha256:$sha256")))
+        val newest = gitHubReleaseReader.newestOf(listOf(phoneRelease("v1.5.5", "1.5.5", "sha256:$sha256")))
 
         assertThat(newest?.version).isEqualTo(AppVersion(1, 5, 5))
     }
@@ -41,23 +45,23 @@ class PhoneReleaseReaderTest {
             phoneRelease("books-mobile-v1.9.0", "1.9.0", "sha256:$sha256").replace("\"draft\": false", "\"draft\": true"),
         )
 
-        assertThat(phoneReleaseReader.newestOf(releases)?.version).isEqualTo(AppVersion(1, 5, 5))
+        assertThat(gitHubReleaseReader.newestOf(releases)?.version).isEqualTo(AppVersion(1, 5, 5))
     }
 
     @Test
     fun skipsAReleaseWithoutAChecksumForThePhoneApp() {
-        assertThat(phoneReleaseReader.newestOf(listOf(phoneRelease("books-mobile-v1.6.0", "1.6.0", "")))).isNull()
+        assertThat(gitHubReleaseReader.newestOf(listOf(phoneRelease("books-mobile-v1.6.0", "1.6.0", "")))).isNull()
     }
 
     @Test
     fun skipsAReleaseWithAnUnreadableVersion() {
-        assertThat(phoneReleaseReader.newestOf(listOf(phoneRelease("nightly", "1.6.0", "sha256:$sha256")))).isNull()
+        assertThat(gitHubReleaseReader.newestOf(listOf(phoneRelease("nightly", "1.6.0", "sha256:$sha256")))).isNull()
     }
 
     @Test
     fun skipsAnythingThatIsNotAListOfReleases() {
-        assertThat(phoneReleaseReader.newestOf("{\"message\":\"API rate limit exceeded\"}")).isNull()
-        assertThat(phoneReleaseReader.newestOf("<html>")).isNull()
+        assertThat(gitHubReleaseReader.newestOf("{\"message\":\"API rate limit exceeded\"}")).isNull()
+        assertThat(gitHubReleaseReader.newestOf("<html>")).isNull()
     }
 
     private fun listOf(vararg releases: String): String {

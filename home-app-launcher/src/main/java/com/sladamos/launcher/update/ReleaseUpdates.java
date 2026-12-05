@@ -10,15 +10,15 @@ import javax.swing.SwingUtilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class GitHubUpdates implements Updates {
+public class ReleaseUpdates implements Updates {
 
-    private static final Logger log = LoggerFactory.getLogger(GitHubUpdates.class);
+    private static final Logger log = LoggerFactory.getLogger(ReleaseUpdates.class);
 
     private final UpdateCheck updateCheck;
     private final UpdateInstallation updateInstallation;
     private final ForegroundHandover foregroundHandover = new ForegroundHandover();
 
-    public GitHubUpdates(UpdateCheck updateCheck, UpdateInstallation updateInstallation) {
+    public ReleaseUpdates(UpdateCheck updateCheck, UpdateInstallation updateInstallation) {
         this.updateCheck = updateCheck;
         this.updateInstallation = updateInstallation;
     }
@@ -133,7 +133,7 @@ public class GitHubUpdates implements Updates {
         @Override
         public void install() {
             if (installing.compareAndSet(false, true)) {
-                GitHubUpdates.this.install(updateWindow, offeredUpdate);
+                ReleaseUpdates.this.install(updateWindow, offeredUpdate);
             }
         }
 

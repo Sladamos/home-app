@@ -58,7 +58,7 @@ class PhoneUpdates(private val updateTools: UpdateTools, private val coroutineSc
         if (installed.isTestBuild()) {
             return null
         }
-        val latest = updateTools.gitHubReleases.latest() ?: return null
+        val latest = updateTools.releaseCatalog.newestRelease() ?: return null
         return if (latest.version.isNewerThan(installed)) latest else null
     }
 
