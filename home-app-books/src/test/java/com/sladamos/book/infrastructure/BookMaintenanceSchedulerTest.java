@@ -7,6 +7,7 @@ import com.sladamos.book.application.BookTrashService;
 import com.sladamos.book.application.backup.LibraryBackupService;
 import com.sladamos.book.application.scanner.InMemoryScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionService;
+import com.sladamos.book.application.scanner.StartScanSessionCommand;
 import com.sladamos.book.application.scanner.TextPairingCodePicture;
 import com.sladamos.book.application.series.EmptySeriesCleanup;
 import com.sladamos.book.application.shelf.ShelfBookQueries;
@@ -30,6 +31,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -105,7 +107,7 @@ class BookMaintenanceSchedulerTest {
     void shouldCloseScanSessionsThatExpired() {
         UUID forgotten = UUID.randomUUID();
         Clock twoHoursEarlier = Clock.offset(clock, Duration.ofHours(-2));
-        scanSessionServiceAt(twoHoursEarlier).start(forgotten);
+        scanSessionServiceAt(twoHoursEarlier).start(new StartScanSessionCommand(forgotten, Optional.empty()));
 
         schedulerBackingUpTo(backupDirectory).runMaintenance();
 

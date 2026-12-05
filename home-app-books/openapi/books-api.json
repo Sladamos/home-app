@@ -22,8 +22,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -32,8 +32,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -97,8 +97,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -107,8 +107,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -182,8 +182,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -192,8 +192,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -249,8 +249,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -259,8 +259,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -307,8 +307,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -317,8 +317,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -375,8 +375,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -385,8 +385,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -463,8 +463,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -473,8 +473,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -521,8 +521,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -531,8 +531,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -581,8 +581,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -591,8 +591,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -656,8 +656,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -666,8 +666,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -741,8 +741,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -751,8 +751,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -808,8 +808,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -818,8 +818,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -872,9 +872,18 @@
             "format" : "uuid"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartScanSessionRequest"
+              }
+            }
+          }
+        },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -883,8 +892,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -938,8 +947,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -948,8 +957,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1006,8 +1015,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1016,8 +1025,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1078,8 +1087,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1088,8 +1097,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1176,8 +1185,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1186,8 +1195,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1253,8 +1262,8 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1263,8 +1272,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1375,8 +1384,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1385,8 +1394,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1433,8 +1442,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "bookTrash",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1443,8 +1452,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1492,8 +1501,8 @@
         "tags" : [ "Book trash" ],
         "operationId" : "emptyBookTrash",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1502,8 +1511,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1543,8 +1552,8 @@
         "tags" : [ "Books" ],
         "operationId" : "bookShelves",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1553,8 +1562,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1601,8 +1610,8 @@
         "tags" : [ "Book series" ],
         "operationId" : "allSeries",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1611,8 +1620,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1662,8 +1671,8 @@
         "tags" : [ "Book scanner" ],
         "operationId" : "bookScanner",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1672,8 +1681,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1715,6 +1724,207 @@
         }
       }
     },
+    "/api/books/scanner/sessions/{sessionId}/covers/{isbn}" : {
+      "get" : {
+        "tags" : [ "Book scanner" ],
+        "operationId" : "scannedCover",
+        "parameters" : [ {
+          "name" : "sessionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "isbn",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books/scanner/sessions/{sessionId}/book-cover" : {
+      "get" : {
+        "tags" : [ "Book scanner" ],
+        "operationId" : "scannedBookCover",
+        "parameters" : [ {
+          "name" : "sessionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Book scanner" ],
+        "operationId" : "forgetScannedBookCover",
+        "parameters" : [ {
+          "name" : "sessionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/books/linked-covers" : {
       "get" : {
         "tags" : [ "Book data from the internet" ],
@@ -1728,8 +1938,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "The address is not a public web address of a picture or the picture could not be fetched",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1738,8 +1948,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "The address is not a public web address of a picture or the picture could not be fetched",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1817,8 +2027,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1827,8 +2037,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1883,8 +2093,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1893,8 +2103,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1956,8 +2166,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "There is no such cover",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1966,8 +2176,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "There is no such cover",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2015,8 +2225,8 @@
         "tags" : [ "Book genres" ],
         "operationId" : "genres",
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2025,8 +2235,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2085,8 +2295,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2095,8 +2305,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2153,8 +2363,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2163,8 +2373,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2228,8 +2438,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Not Found",
+          "409" : {
+            "description" : "Conflict",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2238,8 +2448,8 @@
               }
             }
           },
-          "409" : {
-            "description" : "Conflict",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2679,6 +2889,14 @@
           }
         }
       },
+      "StartScanSessionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "coverFor" : {
+            "type" : "string"
+          }
+        }
+      },
       "StartedScanSessionResponse" : {
         "type" : "object",
         "properties" : {
@@ -2953,6 +3171,50 @@
           }
         }
       },
+      "CoveredBook" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "coverId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "NewCover" : {
+        "type" : "object",
+        "properties" : {
+          "isbn" : {
+            "type" : "string"
+          },
+          "books" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CoveredBook"
+            }
+          }
+        }
+      },
+      "PhoneCoversView" : {
+        "type" : "object",
+        "properties" : {
+          "forShelvedBooks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NewCover"
+            }
+          },
+          "forBook" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ScanSessionView" : {
         "type" : "object",
         "properties" : {
@@ -2968,6 +3230,9 @@
             "items" : {
               "$ref" : "#/components/schemas/ScannedBook"
             }
+          },
+          "covers" : {
+            "$ref" : "#/components/schemas/PhoneCoversView"
           }
         }
       },
@@ -2978,6 +3243,9 @@
             "type" : "string"
           },
           "inLibrary" : {
+            "type" : "boolean"
+          },
+          "withCover" : {
             "type" : "boolean"
           }
         }

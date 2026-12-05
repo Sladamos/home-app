@@ -366,7 +366,8 @@
       "photoByIsbn": "Szukaj okładek po ISBN",
       "photoByIsbnNothing": "Nie znalazłem okładki dla tego ISBN. Wybierz zdjęcie z dysku albo wklej je niżej.",
       "photoByIsbnFailed": "Nie udało się poszukać okładek. Spróbuj jeszcze raz.",
-      "photoByIsbnNeedsIsbn": "Wpisz ISBN w formularzu, żeby szukać okładek po nim."
+      "photoByIsbnNeedsIsbn": "Wpisz ISBN w formularzu, żeby szukać okładek po nim.",
+      "phonePhoto": "Okładka z telefonu"
     },
     "toast": {
       "saved": "Zapisano zmiany w „{{title}}”.",
@@ -672,7 +673,8 @@
         "inLibrary": "Już masz tę książkę",
         "add": "Dodaj",
         "skip": "Pomiń",
-        "isbn": "ISBN {{isbn}}"
+        "isbn": "ISBN {{isbn}}",
+        "withCover": "Okładka z telefonu"
       },
       "skipped": "Pominięto książkę z telefonu.",
       "leave": {
@@ -680,7 +682,26 @@
         "text": "Nie dodano jeszcze książek z telefonu ({{count}}). Jeśli teraz wyjdziesz, znikną z listy.",
         "back": "Wróć do skanowania",
         "ok": "Porzuć"
+      },
+      "covers": {
+        "title": "Nowe okładki z telefonu",
+        "text": "Obecna okładka i zdjęcie z telefonu.",
+        "replace": "Podmień",
+        "reject": "Odrzuć",
+        "noBook": "W bibliotece nie ma już książki z ISBN {{isbn}}.",
+        "replaced": "Podmieniono okładkę.",
+        "failed": "Nie udało się podmienić okładki."
       }
+    },
+    "phoneCover": {
+      "title": "Okładka z telefonu",
+      "scan": "Zeskanuj ten kod aplikacją HomeApp na telefonie i zrób zdjęcie okładki. Telefon sam znajdzie jej brzegi.",
+      "waiting": "Czekam na zdjęcie z telefonu…",
+      "expired": "Kod wygasł.",
+      "renew": "Nowy kod",
+      "failed": "Nie udało się połączyć z telefonem.",
+      "alt": "Kod QR do zrobienia okładki telefonem",
+      "received": "Okładka z telefonu jest w książce. Zapisz, żeby ją zachować."
     }
   },
   "book": {

@@ -144,6 +144,10 @@ export type SeriesView = {
   books?: number;
 };
 
+export type StartScanSessionRequest = {
+  coverFor?: string;
+};
+
 export type StartedScanSessionResponse = {
   pairingCode?: string;
   expiresAt?: string;
@@ -248,15 +252,33 @@ export type ScannerStatus = {
   available?: boolean;
 };
 
+export type CoveredBook = {
+  id?: string;
+  title?: string;
+  coverId?: string;
+};
+
+export type NewCover = {
+  isbn?: string;
+  books?: Array<CoveredBook>;
+};
+
+export type PhoneCoversView = {
+  forShelvedBooks?: Array<NewCover>;
+  forBook?: boolean;
+};
+
 export type ScanSessionView = {
   expiresAt?: string;
   expired?: boolean;
   books?: Array<ScannedBook>;
+  covers?: PhoneCoversView;
 };
 
 export type ScannedBook = {
   isbn?: string;
   inLibrary?: boolean;
+  withCover?: boolean;
 };
 
 export type IsbnCandidate = {
@@ -839,7 +861,7 @@ export type ScanSessionResponses = {
 export type ScanSessionResponse = ScanSessionResponses[keyof ScanSessionResponses];
 
 export type StartScanSessionData = {
-  body?: never;
+  body?: StartScanSessionRequest;
   path: {
     sessionId: string;
   };
@@ -1301,6 +1323,126 @@ export type BookScannerResponses = {
 };
 
 export type BookScannerResponse = BookScannerResponses[keyof BookScannerResponses];
+
+export type ScannedCoverData = {
+  body?: never;
+  path: {
+    sessionId: string;
+    isbn: string;
+  };
+  query?: never;
+  url: '/api/books/scanner/sessions/{sessionId}/covers/{isbn}';
+};
+
+export type ScannedCoverErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ScannedCoverError = ScannedCoverErrors[keyof ScannedCoverErrors];
+
+export type ScannedCoverResponses = {
+  /**
+   * OK
+   */
+  200: string;
+};
+
+export type ScannedCoverResponse = ScannedCoverResponses[keyof ScannedCoverResponses];
+
+export type ForgetScannedBookCoverData = {
+  body?: never;
+  path: {
+    sessionId: string;
+  };
+  query?: never;
+  url: '/api/books/scanner/sessions/{sessionId}/book-cover';
+};
+
+export type ForgetScannedBookCoverErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ForgetScannedBookCoverError =
+  ForgetScannedBookCoverErrors[keyof ForgetScannedBookCoverErrors];
+
+export type ForgetScannedBookCoverResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type ForgetScannedBookCoverResponse =
+  ForgetScannedBookCoverResponses[keyof ForgetScannedBookCoverResponses];
+
+export type ScannedBookCoverData = {
+  body?: never;
+  path: {
+    sessionId: string;
+  };
+  query?: never;
+  url: '/api/books/scanner/sessions/{sessionId}/book-cover';
+};
+
+export type ScannedBookCoverErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ScannedBookCoverError = ScannedBookCoverErrors[keyof ScannedBookCoverErrors];
+
+export type ScannedBookCoverResponses = {
+  /**
+   * OK
+   */
+  200: string;
+};
+
+export type ScannedBookCoverResponse = ScannedBookCoverResponses[keyof ScannedBookCoverResponses];
 
 export type LinkedCoverData = {
   body?: never;

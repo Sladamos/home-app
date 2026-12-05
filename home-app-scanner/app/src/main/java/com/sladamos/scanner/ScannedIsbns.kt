@@ -14,4 +14,10 @@ class ScannedIsbns(val entries: List<ScannedIsbn>) {
     fun answered(isbn: String, status: ScanStatus): ScannedIsbns {
         return ScannedIsbns(entries.map { entry -> if (entry.isbn == isbn) entry.copy(status = status) else entry })
     }
+
+    fun withCover(isbn: String, coverStatus: CoverStatus): ScannedIsbns {
+        return ScannedIsbns(
+            entries.map { entry -> if (entry.isbn == isbn) entry.copy(coverStatus = coverStatus) else entry },
+        )
+    }
 }

@@ -8,4 +8,7 @@ class ScannerState {
     var pairingCode by mutableStateOf<PairingCode?>(null)
     var scannedIsbns by mutableStateOf(ScannedIsbns(emptyList()))
     var notice by mutableStateOf<ScannerNotice?>(null)
+    var scanCovers by mutableStateOf(false)
+    var coverRequest by mutableStateOf<CoverRequest?>(null)
+    var bookCoverStatus by mutableStateOf(CoverStatus.NONE)
 }

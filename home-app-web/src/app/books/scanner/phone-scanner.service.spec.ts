@@ -75,10 +75,19 @@ describe('PhoneScannerService', () => {
       {
         isbn: DUNE,
         inLibrary: false,
+        withCover: false,
+        phoneCoverUrl: null,
         lookup: { title: 'Diuna', authors: 'Frank Herbert', coverUrl: null },
         found: { title: 'Diuna', authors: 'Frank Herbert', coverUrl: null },
       },
-      { isbn: SOLARIS, inLibrary: true, lookup: 'notFound', found: null },
+      {
+        isbn: SOLARIS,
+        inLibrary: true,
+        withCover: false,
+        phoneCoverUrl: null,
+        lookup: 'notFound',
+        found: null,
+      },
     ]);
     expect(phoneScannerService.booksToAdd().map((book) => book.isbn)).toEqual([DUNE]);
   });
@@ -98,6 +107,62 @@ describe('PhoneScannerService', () => {
     expect(phoneScannerService.books()).toEqual([]);
     refresh(sessionWith(DUNE));
     expect(phoneScannerService.books()).toEqual([]);
+  });
+
+  it('opens the new book with the cover photo taken by the phone', () => {
+    const photo = new Blob(['jpeg'], { type: 'image/jpeg' });
+    refresh({ ...sessionWith(), books: [{ isbn: DUNE, inLibrary: false, withCover: true }] });
+    answerLookups();
+    expect(phoneScannerService.books()[0].phoneCoverUrl).toBe(`${SESSION}/covers/${DUNE}`);
+
+    phoneScannerService.add(DUNE);
+    http.expectOne(`${SESSION}/covers/${DUNE}`).flush(photo);
+
+    const opened = bookDialogService.current();
+    const prefill = opened?.kind === 'new' ? opened.prefill : null;
+    expect(prefill?.isbn).toBe(DUNE);
+    expect(prefill?.photo.kind === 'chosen' && prefill.photo.file).toEqual(photo);
+  });
+
+  it('replaces the cover of a book in the library with the photo from the phone', () => {
+    const toastService = TestBed.inject(ToastService);
+    const photo = new Blob(['jpeg'], { type: 'image/jpeg' });
+    refresh({
+      ...sessionWith(),
+      covers: {
+        forShelvedBooks: [{ isbn: SOLARIS, books: [{ id: 'book-1', title: 'Solaris' }] }],
+        forBook: false,
+      },
+    });
+    expect(phoneScannerService.newCovers()).toEqual([
+      {
+        isbn: SOLARIS,
+        photoUrl: `${SESSION}/covers/${SOLARIS}`,
+        books: [{ id: 'book-1', title: 'Solaris', coverUrl: null }],
+      },
+    ]);
+
+    phoneScannerService.replaceCover(SOLARIS, 'book-1');
+    http.expectOne(`${SESSION}/covers/${SOLARIS}`).flush(photo);
+    const change = http.expectOne('/api/books/book-1/cover');
+    expect(change.request.method).toBe('PUT');
+    change.flush(null);
+
+    expect(http.expectOne(`${SESSION}/books/${SOLARIS}`).request.method).toBe('DELETE');
+    expect(phoneScannerService.newCovers()).toEqual([]);
+    expect(toastService.current()?.messageKey).toBe('books.scanner.covers.replaced');
+  });
+
+  it('rejects a cover from the phone', () => {
+    refresh({
+      ...sessionWith(),
+      covers: { forShelvedBooks: [{ isbn: SOLARIS, books: [] }], forBook: false },
+    });
+
+    phoneScannerService.rejectCover(SOLARIS);
+
+    expect(http.expectOne(`${SESSION}/books/${SOLARIS}`).request.method).toBe('DELETE');
+    expect(phoneScannerService.newCovers()).toEqual([]);
   });
 
   it('keeps the book on the list when its dialog is closed without adding', () => {

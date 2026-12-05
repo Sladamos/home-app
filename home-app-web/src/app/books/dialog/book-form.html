@@ -137,6 +137,17 @@
               <app-icon name="image" />
               {{ photoUrl() ? t('books.form.changePhoto') : t('books.form.uploadPhoto') }}
             </button>
+            @if (phoneScannerService.available()) {
+              <button
+                type="button"
+                class="btn"
+                data-testid="phone-cover-open"
+                aria-haspopup="dialog"
+                (click)="openPhoneCover()"
+              >
+                <app-icon name="image" />{{ t('books.form.phonePhoto') }}
+              </button>
+            }
             @if (photoUrl()) {
               <button type="button" class="btn text" (click)="removePhoto()">
                 {{ t('books.form.removePhoto') }}
@@ -516,6 +527,14 @@
       [isbn]="draft().isbn"
       (picked)="usePhoto($event)"
       (closed)="closePhotoSources()"
+    />
+  }
+
+  @if (phoneCoverOpen()) {
+    <app-phone-cover-panel
+      [title]="draft().title"
+      (picked)="usePhoneCover($event)"
+      (closed)="closePhoneCover()"
     />
   }
 

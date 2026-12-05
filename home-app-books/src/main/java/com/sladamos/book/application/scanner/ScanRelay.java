@@ -12,7 +12,13 @@ public interface ScanRelay {
 
     Optional<ScanSessionRecord> session(UUID sessionId);
 
+    Optional<byte[]> cover(UUID sessionId, String isbn);
+
+    Optional<byte[]> bookCover(UUID sessionId);
+
     void forgetIsbn(UUID sessionId, String isbn);
+
+    void forgetBookCover(UUID sessionId);
 
     void close(UUID sessionId);
 

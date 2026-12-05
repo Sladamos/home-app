@@ -31,6 +31,21 @@ public class NoScanRelay implements ScanRelay {
     }
 
     @Override
+    public Optional<byte[]> cover(UUID sessionId, String isbn) {
+        throw new ScannerUnavailableException();
+    }
+
+    @Override
+    public Optional<byte[]> bookCover(UUID sessionId) {
+        throw new ScannerUnavailableException();
+    }
+
+    @Override
+    public void forgetBookCover(UUID sessionId) {
+        throw new ScannerUnavailableException();
+    }
+
+    @Override
     public void forgetIsbn(UUID sessionId, String isbn) {
         throw new ScannerUnavailableException();
     }

@@ -4,9 +4,10 @@ import { EMPTY, Subscription, catchError, switchMap, timer } from 'rxjs';
 import { ConfirmService } from '../../core/confirm/confirm.service';
 import { ToastService } from '../../core/toast/toast.service';
 import { BookApiService } from '../data/book-api.service';
-import { STARTING_COVER_COLORS, ScanSessionView } from '../data/book-models';
+import { NewCover, STARTING_COVER_COLORS, ScanSessionView } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { emptyDraft } from '../dialog/book-draft';
+import { ShelfService } from '../shelf/shelf.service';
 import { BookScannerApiService } from './book-scanner-api.service';
 
 export const SCAN_REFRESH_MILLIS = 2000;
@@ -24,8 +25,28 @@ export type ScannedBookLookup = 'searching' | 'notFound' | ScannedBookFound;
 export interface ScannedBookRow {
   readonly isbn: string;
   readonly inLibrary: boolean;
+  readonly withCover: boolean;
+  readonly phoneCoverUrl: string | null;
   readonly lookup: ScannedBookLookup;
   readonly found: ScannedBookFound | null;
+}
+
+export interface CoveredBookRow {
+  readonly id: string;
+  readonly title: string;
+  readonly coverUrl: string | null;
+}
+
+export interface NewCoverRow {
+  readonly isbn: string;
+  readonly photoUrl: string;
+  readonly books: readonly CoveredBookRow[];
+}
+
+interface ScannedIsbn {
+  readonly isbn: string;
+  readonly inLibrary: boolean;
+  readonly withCover: boolean;
 }
 
 interface ScanSession {
@@ -41,12 +62,14 @@ export class PhoneScannerService {
   private readonly bookDialogService = inject(BookDialogService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
+  private readonly shelfService = inject(ShelfService);
 
   private readonly availableAnswer = signal(false);
   private readonly session = signal<ScanSession | null>(null);
   private readonly pairing = signal<PairingState>('starting');
   private readonly sessionExpired = signal(false);
-  private readonly scannedIsbns = signal<readonly { isbn: string; inLibrary: boolean }[]>([]);
+  private readonly scannedIsbns = signal<readonly ScannedIsbn[]>([]);
+  private readonly scannedCovers = signal<readonly NewCover[]>([]);
   private readonly lookups = signal<Readonly<Record<string, ScannedBookLookup>>>({});
   private readonly addingIsbn = signal<string | null>(null);
   private readonly addingInOrder = signal(false);
@@ -63,8 +86,25 @@ export class PhoneScannerService {
   readonly books = computed<ScannedBookRow[]>(() =>
     this.scannedIsbns().map((scanned) => {
       const lookup = this.lookups()[scanned.isbn] ?? 'searching';
-      return { ...scanned, lookup, found: typeof lookup === 'object' ? lookup : null };
+      const phoneCoverUrl = scanned.withCover ? this.phoneCoverUrl(scanned.isbn) : null;
+      return {
+        ...scanned,
+        phoneCoverUrl,
+        lookup,
+        found: typeof lookup === 'object' ? lookup : null,
+      };
     }),
+  );
+  readonly newCovers = computed<NewCoverRow[]>(() =>
+    this.scannedCovers().map((cover) => ({
+      isbn: cover.isbn ?? '',
+      photoUrl: this.phoneCoverUrl(cover.isbn ?? '') ?? '',
+      books: (cover.books ?? []).map((book) => ({
+        id: book.id ?? '',
+        title: book.title ?? '',
+        coverUrl: book.coverId ? this.bookApiService.coverThumbnailUrl(book.coverId) : null,
+      })),
+    })),
   );
   readonly booksToAdd = computed(() => this.books().filter((book) => !book.inLibrary));
 
@@ -115,7 +155,41 @@ export class PhoneScannerService {
       ),
       isbn,
     };
-    this.bookDialogService.openNewBook(draft, true);
+    const session = this.session();
+    const withCover = this.scannedIsbns().some((book) => book.isbn === isbn && book.withCover);
+    if (!session || !withCover) {
+      this.bookDialogService.openNewBook(draft, true);
+      return;
+    }
+    this.bookScannerApiService.cover(session.id, isbn).subscribe({
+      next: (file) => {
+        const photo = { kind: 'chosen' as const, file, url: URL.createObjectURL(file) };
+        this.bookDialogService.openNewBook({ ...draft, photo }, true);
+      },
+      error: () => this.bookDialogService.openNewBook(draft, true),
+    });
+  }
+
+  replaceCover(isbn: string, bookId: string): void {
+    const session = this.session();
+    if (!session) {
+      return;
+    }
+    this.bookScannerApiService
+      .cover(session.id, isbn)
+      .pipe(switchMap((file) => this.bookApiService.changeCover(bookId, file)))
+      .subscribe({
+        next: () => {
+          this.forget(isbn);
+          this.shelfService.refresh();
+          this.toastService.show({ messageKey: 'books.scanner.covers.replaced' });
+        },
+        error: () => this.toastService.show({ messageKey: 'books.scanner.covers.failed' }),
+      });
+  }
+
+  rejectCover(isbn: string): void {
+    this.forget(isbn);
   }
 
   addInOrder(): void {
@@ -195,10 +269,18 @@ export class PhoneScannerService {
     const all = (view.books ?? []).map((book) => ({
       isbn: book.isbn ?? '',
       inLibrary: book.inLibrary === true,
+      withCover: book.withCover === true,
     }));
-    this.forgottenIsbns = new Set(
-      all.map((book) => book.isbn).filter((isbn) => this.forgottenIsbns.has(isbn)),
+    this.scannedCovers.set(
+      (view.covers?.forShelvedBooks ?? []).filter(
+        (cover) => !this.forgottenIsbns.has(cover.isbn ?? ''),
+      ),
     );
+    const known = [
+      ...all.map((book) => book.isbn),
+      ...(view.covers?.forShelvedBooks ?? []).map((cover) => cover.isbn ?? ''),
+    ];
+    this.forgottenIsbns = new Set(known.filter((isbn) => this.forgottenIsbns.has(isbn)));
     const scanned = all.filter((book) => !this.forgottenIsbns.has(book.isbn));
     this.scannedIsbns.set(scanned);
     scanned
@@ -251,9 +333,15 @@ export class PhoneScannerService {
   private hide(isbn: string): void {
     this.forgottenIsbns.add(isbn);
     this.scannedIsbns.update((books) => books.filter((book) => book.isbn !== isbn));
+    this.scannedCovers.update((covers) => covers.filter((cover) => cover.isbn !== isbn));
   }
 
-  private bringBack(skipped: { isbn: string; inLibrary: boolean }): void {
+  private phoneCoverUrl(isbn: string): string | null {
+    const session = this.session();
+    return session ? this.bookScannerApiService.coverUrl(session.id, isbn) : null;
+  }
+
+  private bringBack(skipped: ScannedIsbn): void {
     this.forgottenIsbns.delete(skipped.isbn);
     this.scannedIsbns.update((books) =>
       books.some((book) => book.isbn === skipped.isbn) ? books : [...books, skipped],
@@ -286,6 +374,7 @@ export class PhoneScannerService {
     const session = this.session();
     this.session.set(null);
     this.scannedIsbns.set([]);
+    this.scannedCovers.set([]);
     this.lookups.set({});
     this.forgottenIsbns = new Set();
     this.addingInOrder.set(false);

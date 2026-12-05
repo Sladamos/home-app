@@ -5,4 +5,5 @@ data class PairingCode(
     val publishableKey: String,
     val sessionId: String,
     val sessionSecret: String,
+    val coverFor: String? = null,
 )

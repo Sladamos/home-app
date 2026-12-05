@@ -1,8 +1,11 @@
 package com.sladamos.scanner
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,15 +24,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -38,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 
 class ScannerScreen(private val scannerController: ScannerController, private val homeAppColors: HomeAppColors) {
 
@@ -45,6 +54,7 @@ class ScannerScreen(private val scannerController: ScannerController, private va
     private val cameraPermissionScreen = CameraPermissionScreen(homeAppParts, homeAppColors)
     private val noticeDialog = NoticeDialog(homeAppParts, homeAppColors)
     private val cameraPreview = CameraPreview { rawValue -> scannerController.onBarcode(rawValue) }
+    private val coverScanner = CoverScanner()
     private val panelShape = RoundedCornerShape(24.dp)
     private val rowShape = RoundedCornerShape(14.dp)
 
@@ -72,6 +82,7 @@ class ScannerScreen(private val scannerController: ScannerController, private va
                 }
             }
         }
+        CoverCamera()
         scannerController.scannerState.notice?.let { scannerNotice ->
             noticeDialog.Content(scannerNotice) { scannerController.dismissNotice() }
         }
@@ -90,12 +101,84 @@ class ScannerScreen(private val scannerController: ScannerController, private va
                 modifier = Modifier.fillMaxWidth().background(homeAppColors.surface, panelShape).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (scannerState.pairingCode == null) {
+                val pairingCode = scannerState.pairingCode
+                val coverFor = pairingCode?.coverFor
+                if (pairingCode == null) {
                     Pairing()
+                } else if (coverFor != null) {
+                    BookCover(coverFor, scannerState.bookCoverStatus)
                 } else {
                     Scanned(scannerState.scannedIsbns)
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun CoverCamera() {
+        val activity = LocalActivity.current ?: return
+        val coverLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+            result ->
+            val photo = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.firstOrNull()?.imageUri
+            if (result.resultCode == Activity.RESULT_OK && photo != null) {
+                scannerController.coverTaken(photo)
+            } else {
+                scannerController.coverCancelled()
+            }
+        }
+        val coverRequest = scannerController.scannerState.coverRequest
+        LaunchedEffect(coverRequest) {
+            if (coverRequest != null) {
+                coverScanner.start(
+                    activity,
+                    { intentSender -> coverLauncher.launch(IntentSenderRequest.Builder(intentSender).build()) },
+                    { scannerController.coversUnavailable() },
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun BookCover(title: String, coverStatus: CoverStatus) {
+        Text(
+            stringResource(R.string.cover_for_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = homeAppColors.accent,
+        )
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = homeAppColors.text)
+        Text(
+            stringResource(bookCoverText(coverStatus)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = coverColor(coverStatus),
+        )
+        val takeText = if (coverStatus == CoverStatus.NONE) R.string.cover_take else R.string.cover_take_again
+        homeAppParts.PrimaryButton(stringResource(takeText)) { scannerController.askForCover(null) }
+        homeAppParts.SecondaryButton(stringResource(R.string.finish)) { scannerController.finish() }
+    }
+
+    @Composable
+    private fun ScanCoversSwitch(on: Boolean) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable { scannerController.changeScanCovers(!on) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.scan_covers),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = homeAppColors.text,
+                )
+                Text(
+                    stringResource(R.string.scan_covers_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = homeAppColors.muted,
+                )
+            }
+            Switch(
+                checked = on,
+                onCheckedChange = { checked -> scannerController.changeScanCovers(checked) },
+                colors = SwitchDefaults.colors(checkedTrackColor = homeAppColors.accent),
+            )
         }
     }
 
@@ -156,6 +239,7 @@ class ScannerScreen(private val scannerController: ScannerController, private va
                 color = homeAppColors.accent,
             )
         }
+        ScanCoversSwitch(scannerController.scannerState.scanCovers)
         if (scannedIsbns.entries.isEmpty()) {
             Text(stringResource(R.string.scanned_none), style = MaterialTheme.typography.bodyLarge, color = homeAppColors.muted)
         } else {
@@ -171,23 +255,90 @@ class ScannerScreen(private val scannerController: ScannerController, private va
 
     @Composable
     private fun ScannedRow(scannedIsbn: ScannedIsbn) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth()
                 .background(homeAppColors.raisedSurface, rowShape)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.isbn, scannedIsbn.isbn),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = homeAppColors.text,
+                )
+                Text(
+                    stringResource(statusText(scannedIsbn.status)),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = statusColor(scannedIsbn.status),
+                )
+            }
+            if (canHaveCover(scannedIsbn)) {
+                CoverLine(scannedIsbn)
+            }
+        }
+    }
+
+    @Composable
+    private fun CoverLine(scannedIsbn: ScannedIsbn) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.isbn, scannedIsbn.isbn),
+                stringResource(rowCoverText(scannedIsbn.coverStatus)),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-                color = homeAppColors.text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = coverColor(scannedIsbn.coverStatus),
             )
-            Text(
-                stringResource(statusText(scannedIsbn.status)),
-                style = MaterialTheme.typography.labelLarge,
-                color = statusColor(scannedIsbn.status),
-            )
+            if (scannedIsbn.coverStatus != CoverStatus.SENDING) {
+                Text(
+                    stringResource(rowCoverAction(scannedIsbn)),
+                    modifier = Modifier.clip(rowShape)
+                        .clickable { scannerController.askForCover(scannedIsbn.isbn) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = homeAppColors.accent,
+                )
+            }
+        }
+    }
+
+    private fun canHaveCover(scannedIsbn: ScannedIsbn): Boolean {
+        val answered = scannedIsbn.status == ScanStatus.SENT || scannedIsbn.status == ScanStatus.IN_LIBRARY
+        return answered && (scannerController.scannerState.scanCovers || scannedIsbn.coverStatus != CoverStatus.NONE)
+    }
+
+    private fun rowCoverText(coverStatus: CoverStatus): Int {
+        return when (coverStatus) {
+            CoverStatus.NONE -> R.string.cover_none
+            CoverStatus.SENDING -> R.string.cover_sending
+            CoverStatus.SENT -> R.string.cover_sent
+            CoverStatus.FAILED -> R.string.cover_failed
+        }
+    }
+
+    private fun rowCoverAction(scannedIsbn: ScannedIsbn): Int {
+        if (scannedIsbn.coverStatus != CoverStatus.NONE) {
+            return R.string.cover_take_again
+        }
+        return if (scannedIsbn.status == ScanStatus.IN_LIBRARY) R.string.cover_new else R.string.cover_take
+    }
+
+    private fun bookCoverText(coverStatus: CoverStatus): Int {
+        return when (coverStatus) {
+            CoverStatus.NONE -> R.string.cover_for_hint
+            CoverStatus.SENDING -> R.string.cover_sending
+            CoverStatus.SENT -> R.string.cover_sent_for_book
+            CoverStatus.FAILED -> R.string.cover_failed
+        }
+    }
+
+    private fun coverColor(coverStatus: CoverStatus): Color {
+        return when (coverStatus) {
+            CoverStatus.NONE -> homeAppColors.muted
+            CoverStatus.SENDING -> homeAppColors.muted
+            CoverStatus.SENT -> homeAppColors.success
+            CoverStatus.FAILED -> homeAppColors.error
         }
     }
 
