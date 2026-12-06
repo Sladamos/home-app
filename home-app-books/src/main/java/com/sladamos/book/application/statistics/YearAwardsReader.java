@@ -1,0 +1,101 @@
+package com.sladamos.book.application.statistics;
+
+import com.sladamos.book.domain.Book;
+import com.sladamos.book.domain.BookRepository;
+import com.sladamos.book.domain.cover.CoverId;
+import com.sladamos.book.domain.statistics.AwardChoice;
+import com.sladamos.book.domain.statistics.AwardPeriod;
+import com.sladamos.book.domain.statistics.BookAward;
+import com.sladamos.book.domain.statistics.BookAwardRepository;
+import java.time.Clock;
+import java.time.Year;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import org.springframework.stereotype.Component;
+
+@Component
+public class YearAwardsReader {
+
+    private final BookAwardRepository bookAwardRepository;
+
+    private final BookRepository bookRepository;
+
+    private final AwardRanking awardRanking;
+
+    private final Clock clock;
+
+    public YearAwardsReader(
+            BookAwardRepository bookAwardRepository,
+            BookRepository bookRepository,
+            AwardRanking awardRanking,
+            Clock clock) {
+        this.bookAwardRepository = bookAwardRepository;
+        this.bookRepository = bookRepository;
+        this.awardRanking = awardRanking;
+        this.clock = clock;
+    }
+
+    public YearAwardsView view(ReadingLog log, Year year) {
+        YearMonth currentMonth = YearMonth.now(clock);
+        List<MonthAwardsView> months = IntStream.rangeClosed(1, 12)
+                .mapToObj(year::atMonth)
+                .map(month -> monthView(log, month, currentMonth))
+                .toList();
+        Optional<BookAward> saved = bookAwardRepository.find(new AwardPeriod(year));
+        if (saved.isPresent()) {
+            return new YearAwardsView(year.getValue(), months, savedView(saved.get()), false);
+        }
+        List<ReadBook> monthBooks = months.stream()
+                .map(MonthAwardsView::award)
+                .flatMap(award -> Optional.ofNullable(award).stream())
+                .flatMap(award -> inLog(log, year, award.bookId()).stream())
+                .toList();
+        AwardView leader =
+                awardRanking.leader(monthBooks).map(this::provisionalView).orElse(null);
+        boolean tie = leader == null && !monthBooks.isEmpty();
+        return new YearAwardsView(year.getValue(), months, leader, tie);
+    }
+
+    private MonthAwardsView monthView(ReadingLog log, YearMonth month, YearMonth currentMonth) {
+        List<ReadBook> books = awardRanking.ranked(log.in(month));
+        List<ReadBookView> views = books.stream().map(ReadBook::view).toList();
+        boolean ended = month.isBefore(currentMonth);
+        Optional<BookAward> saved = bookAwardRepository.find(new AwardPeriod(month));
+        if (saved.isPresent()) {
+            return new MonthAwardsView(month.getMonthValue(), views, savedView(saved.get()), false, ended);
+        }
+        AwardView leader = awardRanking.leader(books).map(this::provisionalView).orElse(null);
+        boolean tie = leader == null && !books.isEmpty();
+        return new MonthAwardsView(month.getMonthValue(), views, leader, tie, ended);
+    }
+
+    private Optional<ReadBook> inLog(ReadingLog log, Year year, UUID bookId) {
+        return log.in(year).stream()
+                .filter(book -> book.book().id().value().equals(bookId))
+                .findFirst();
+    }
+
+    private AwardView savedView(BookAward award) {
+        UUID coverId = bookRepository
+                .findById(award.book().id())
+                .flatMap(Book::cover)
+                .map(CoverId::value)
+                .orElse(null);
+        return new AwardView(
+                award.book().id().value(),
+                award.book().title().value(),
+                award.book().authors(),
+                coverId,
+                award.book().coverColor().value(),
+                true,
+                award.choice() == AwardChoice.OWNER);
+    }
+
+    private AwardView provisionalView(ReadBook book) {
+        ReadBookView view = book.view();
+        return new AwardView(view.id(), view.title(), view.authors(), view.coverId(), view.coverColor(), false, false);
+    }
+}

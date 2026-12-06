@@ -132,6 +132,25 @@ export type TrashView = {
   purgeDueAt?: string;
 };
 
+export type PutReadingChallengeRequest = {
+  books?: number;
+  pages?: number;
+};
+
+export type PutBookAwardRequest = {
+  bookId?: string;
+};
+
+export type GenreReadingFactorRequest = {
+  genreId?: string;
+  factor?: number;
+};
+
+export type PutReadingTimeRequest = {
+  pace?: string;
+  genres?: Array<GenreReadingFactorRequest>;
+};
+
 export type PutSeriesRequest = {
   name?: string;
   mainGenres?: Array<string>;
@@ -228,6 +247,116 @@ export type TrashedBook = {
   trash?: TrashView;
 };
 
+export type AuthorCount = {
+  author?: string;
+  books?: number;
+};
+
+export type AwardView = {
+  bookId?: string;
+  title?: string;
+  authors?: string;
+  coverId?: string;
+  coverColor?: string;
+  saved?: boolean;
+  chosenByOwner?: boolean;
+};
+
+export type ChallengeView = {
+  year?: number;
+  goalBooks?: number;
+  goalPages?: number;
+  books?: number;
+  pages?: number;
+  plannedBooks?: number;
+  forecastBooks?: number;
+  running?: boolean;
+  past?: Array<PastChallengeView>;
+};
+
+export type GenreCount = {
+  genre?: string;
+  books?: number;
+};
+
+export type MonthAwardsView = {
+  month?: number;
+  books?: Array<ReadBookView>;
+  award?: AwardView;
+  tie?: boolean;
+  ended?: boolean;
+};
+
+export type PastChallengeView = {
+  year?: number;
+  goalBooks?: number;
+  books?: number;
+};
+
+export type RatingCount = {
+  stars?: number;
+  books?: number;
+};
+
+export type RatingSummary = {
+  average?: number;
+  counts?: Array<RatingCount>;
+};
+
+export type ReadBookView = {
+  id?: string;
+  title?: string;
+  authors?: string;
+  coverId?: string;
+  coverColor?: string;
+  pages?: number;
+  rating?: number;
+  finishedOn?: string;
+  minutes?: number;
+};
+
+export type ReadingStatisticsView = {
+  year?: number;
+  years?: Array<number>;
+  totals?: ReadingTotals;
+  previousYear?: ReadingTotals;
+  timeline?: Array<ReadingTimelinePoint>;
+  genres?: Array<GenreCount>;
+  ratings?: RatingSummary;
+  authors?: Array<AuthorCount>;
+  highlights?: Array<ReadBookView>;
+  awards?: YearAwardsView;
+  challenge?: ChallengeView;
+  streak?: StreakView;
+};
+
+export type ReadingTimelinePoint = {
+  period?: number;
+  books?: number;
+  pages?: number;
+  minutes?: number;
+};
+
+export type ReadingTotals = {
+  books?: number;
+  pages?: number;
+  minutes?: number;
+  minutesPerDay?: number;
+  booksWithoutPages?: number;
+};
+
+export type StreakView = {
+  current?: number;
+  record?: number;
+};
+
+export type YearAwardsView = {
+  year?: number;
+  months?: Array<MonthAwardsView>;
+  bookOfYear?: AwardView;
+  tie?: boolean;
+};
+
 export type BookReference = {
   id?: string;
   title?: string;
@@ -243,6 +372,18 @@ export type BookShelvesView = {
 export type ShelfCount = {
   shelf?: 'ALL' | 'ON_SHELF' | 'LENT_TO' | 'BORROWED_FROM' | 'RETURNED_TO_OWNER' | 'WISHLIST';
   books?: number;
+};
+
+export type GenreReadingFactorView = {
+  id?: string;
+  name?: string;
+  factor?: number;
+  defaultFactor?: number;
+};
+
+export type ReadingTimeSettingsView = {
+  pace?: 'SLOW' | 'AVERAGE' | 'FAST';
+  genres?: Array<GenreReadingFactorView>;
 };
 
 export type ScannerStatus = {
@@ -658,6 +799,201 @@ export type ChangeBookCoverResponses = {
 };
 
 export type ChangeBookCoverResponse = ChangeBookCoverResponses[keyof ChangeBookCoverResponses];
+
+export type PutReadingChallengeData = {
+  body: PutReadingChallengeRequest;
+  path: {
+    year: number;
+  };
+  query?: never;
+  url: '/api/books/statistics/challenges/{year}';
+};
+
+export type PutReadingChallengeErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutReadingChallengeError = PutReadingChallengeErrors[keyof PutReadingChallengeErrors];
+
+export type PutReadingChallengeResponses = {
+  /**
+   * The goal of the year is set; repeating the call changes nothing
+   */
+  204: void;
+};
+
+export type PutReadingChallengeResponse =
+  PutReadingChallengeResponses[keyof PutReadingChallengeResponses];
+
+export type PutYearBookData = {
+  body: PutBookAwardRequest;
+  path: {
+    year: number;
+  };
+  query?: never;
+  url: '/api/books/statistics/awards/years/{year}';
+};
+
+export type PutYearBookErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * The book was not finished in that year
+   */
+  422: ProblemDetail;
+};
+
+export type PutYearBookError = PutYearBookErrors[keyof PutYearBookErrors];
+
+export type PutYearBookResponses = {
+  /**
+   * The book of the year is saved
+   */
+  204: void;
+};
+
+export type PutYearBookResponse = PutYearBookResponses[keyof PutYearBookResponses];
+
+export type PutMonthBookData = {
+  body: PutBookAwardRequest;
+  path: {
+    month: string;
+  };
+  query?: never;
+  url: '/api/books/statistics/awards/months/{month}';
+};
+
+export type PutMonthBookErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * The book was not finished in that month
+   */
+  422: ProblemDetail;
+};
+
+export type PutMonthBookError = PutMonthBookErrors[keyof PutMonthBookErrors];
+
+export type PutMonthBookResponses = {
+  /**
+   * The book of the month (yyyy-MM) is saved
+   */
+  204: void;
+};
+
+export type PutMonthBookResponse = PutMonthBookResponses[keyof PutMonthBookResponses];
+
+export type ReadingTimeSettingsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/settings/reading-time';
+};
+
+export type ReadingTimeSettingsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ReadingTimeSettingsError = ReadingTimeSettingsErrors[keyof ReadingTimeSettingsErrors];
+
+export type ReadingTimeSettingsResponses = {
+  /**
+   * OK
+   */
+  200: ReadingTimeSettingsView;
+};
+
+export type ReadingTimeSettingsResponse =
+  ReadingTimeSettingsResponses[keyof ReadingTimeSettingsResponses];
+
+export type PutReadingTimeSettingsData = {
+  body: PutReadingTimeRequest;
+  path?: never;
+  query?: never;
+  url: '/api/books/settings/reading-time';
+};
+
+export type PutReadingTimeSettingsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutReadingTimeSettingsError =
+  PutReadingTimeSettingsErrors[keyof PutReadingTimeSettingsErrors];
+
+export type PutReadingTimeSettingsResponses = {
+  /**
+   * Pace and genre factors are replaced; a genre left out goes back to its default factor
+   */
+  204: void;
+};
+
+export type PutReadingTimeSettingsResponse =
+  PutReadingTimeSettingsResponses[keyof PutReadingTimeSettingsResponses];
 
 export type SeriesData = {
   body?: never;
@@ -1202,6 +1538,49 @@ export type BookTrashResponses = {
 };
 
 export type BookTrashResponse = BookTrashResponses[keyof BookTrashResponses];
+
+export type ReadingStatisticsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Year of the statistics; every year when not given
+     */
+    year?: number;
+  };
+  url: '/api/books/statistics';
+};
+
+export type ReadingStatisticsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type ReadingStatisticsError = ReadingStatisticsErrors[keyof ReadingStatisticsErrors];
+
+export type ReadingStatisticsResponses = {
+  /**
+   * OK
+   */
+  200: ReadingStatisticsView;
+};
+
+export type ReadingStatisticsResponse =
+  ReadingStatisticsResponses[keyof ReadingStatisticsResponses];
 
 export type BookShelvesData = {
   body?: never;

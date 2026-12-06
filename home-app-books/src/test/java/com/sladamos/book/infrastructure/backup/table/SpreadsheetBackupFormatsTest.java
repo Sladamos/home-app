@@ -7,6 +7,7 @@ import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.BackedUpLibrary;
 import com.sladamos.book.application.backup.LibraryExport;
 import com.sladamos.book.application.backup.LibraryFileFormat;
+import com.sladamos.book.application.backup.ReadingHistory;
 import com.sladamos.book.application.backup.TableLanguage;
 import com.sladamos.book.application.text.WordKeys;
 import com.sladamos.book.domain.BookId;
@@ -302,7 +303,10 @@ class SpreadsheetBackupFormatsTest {
                 new NotRead(),
                 null);
         return new BackedUpLibrary(
-                List.of(dune), List.of(new BackedUpBook(plain, null), new BackedUpBook(book, null)), false);
+                List.of(dune),
+                List.of(new BackedUpBook(plain, null), new BackedUpBook(book, null)),
+                false,
+                new ReadingHistory());
     }
 
     private List<BookSnapshot> booksOf(BackedUpLibrary library) {

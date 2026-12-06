@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -19,6 +20,9 @@ public class GenreJpaEntity {
 
     @Column(name = "name_key", nullable = false)
     private String nameKey;
+
+    @Column(name = "reading_factor", precision = 2, scale = 1)
+    private BigDecimal readingFactor;
 
     protected GenreJpaEntity() {}
 
@@ -43,5 +47,13 @@ public class GenreJpaEntity {
 
     public String getNameKey() {
         return nameKey;
+    }
+
+    public BigDecimal getReadingFactor() {
+        return readingFactor;
+    }
+
+    public void setReadingFactor(BigDecimal readingFactor) {
+        this.readingFactor = readingFactor;
     }
 }

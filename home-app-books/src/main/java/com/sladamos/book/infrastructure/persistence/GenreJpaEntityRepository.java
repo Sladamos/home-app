@@ -13,6 +13,8 @@ public interface GenreJpaEntityRepository extends JpaRepository<GenreJpaEntity, 
 
     Optional<GenreJpaEntity> findByNameKey(String nameKey);
 
+    List<GenreJpaEntity> findAllByReadingFactorIsNotNull();
+
     @Query("SELECT g.id AS id, g.name AS name,"
             + " SUM(CASE WHEN b.trashedAt IS NULL THEN 1 ELSE 0 END) AS books"
             + " FROM BookJpaEntity b JOIN b.genres g GROUP BY g.id, g.name")

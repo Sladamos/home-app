@@ -7,6 +7,7 @@ import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.BackedUpLibrary;
 import com.sladamos.book.application.backup.LibraryExport;
 import com.sladamos.book.application.backup.LibraryFileFormat;
+import com.sladamos.book.application.backup.ReadingHistory;
 import com.sladamos.book.application.backup.TableLanguage;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookSnapshot;
@@ -41,6 +42,13 @@ import com.sladamos.book.domain.series.SeriesName;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesPosition;
 import com.sladamos.book.domain.series.SeriesSlot;
+import com.sladamos.book.domain.statistics.AwardChoice;
+import com.sladamos.book.domain.statistics.AwardPeriod;
+import com.sladamos.book.domain.statistics.AwardedBook;
+import com.sladamos.book.domain.statistics.BookAward;
+import com.sladamos.book.domain.statistics.ReadingChallenge;
+import com.sladamos.book.domain.statistics.ReadingFactor;
+import com.sladamos.book.domain.statistics.ReadingPace;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -50,9 +58,11 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.Year;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
@@ -68,7 +78,11 @@ class ZipBackupFormatTest {
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T12:00:00Z"), ZoneOffset.UTC);
 
     private final ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
-            JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), new ZipEntryNames(), clock);
+            JsonMapper.builder().build(),
+            new BackedUpBookDocumentMapper(clock),
+            new ZipEntryNames(),
+            new ReadingHistoryDocumentMapper(),
+            clock);
 
     private BookSnapshot fullBook() {
         return new BookSnapshot(
@@ -111,7 +125,9 @@ class ZipBackupFormatTest {
 
     private byte[] written(List<BackedUpBook> books) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        zipBackupFormat.write(new LibraryExport(new BackedUpLibrary(List.of(), books, true), TableLanguage.EN), output);
+        zipBackupFormat.write(
+                new LibraryExport(new BackedUpLibrary(List.of(), books, true, new ReadingHistory()), TableLanguage.EN),
+                output);
         return output.toByteArray();
     }
 
@@ -154,7 +170,9 @@ class ZipBackupFormatTest {
             }
         }
 
-        assertThat(names).containsExactly("books.json", "covers/" + book.id().value() + ".jpg");
+        assertThat(names)
+                .containsExactly(
+                        "books.json", "reading.json", "covers/" + book.id().value() + ".jpg");
         assertThat(json)
                 .contains("\"formatVersion\":4")
                 .contains("\"coverColor\":\"#1c4d2e\"")
@@ -236,10 +254,43 @@ class ZipBackupFormatTest {
                 throw new IOException("disk full");
             }
         };
-        BackedUpLibrary noBooks = new BackedUpLibrary(List.of(), List.of(), true);
+        BackedUpLibrary noBooks = new BackedUpLibrary(List.of(), List.of(), true, new ReadingHistory());
 
         assertThatThrownBy(() -> zipBackupFormat.write(new LibraryExport(noBooks, TableLanguage.EN), brokenOutput))
                 .isInstanceOf(UncheckedIOException.class);
+    }
+
+    @Test
+    void shouldRestoreReadingHistoryThatWasWritten() {
+        ReadingChallenge challenge = new ReadingChallenge(Year.of(2026), 52, 15000);
+        AwardedBook dune = new AwardedBook(
+                new BookId(UUID.randomUUID()), new Title("Diuna"), "Frank Herbert", new CoverColor("#123456"));
+        BookAward award = new BookAward(new AwardPeriod("2026-11"), dune, AwardChoice.OWNER);
+        ReadingHistory history = new ReadingHistory(
+                List.of(challenge),
+                List.of(award),
+                ReadingPace.FAST,
+                Map.of(new Genre("Komiks"), new ReadingFactor("0.4")));
+        BackedUpLibrary library = new BackedUpLibrary(List.of(), List.of(), true, history);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        zipBackupFormat.write(new LibraryExport(library, TableLanguage.EN), output);
+
+        BackedUpLibrary restored = zipBackupFormat.read(output.toByteArray());
+
+        assertThat(restored.readingHistory()).isEqualTo(history);
+    }
+
+    @Test
+    void shouldReadOlderArchiveWithoutReadingHistory() throws IOException {
+        String json =
+                """
+                {"formatVersion":4,"createdAt":"2026-11-30T12:00:00Z","series":[],"books":[]}
+                """;
+        byte[] zip = zipWith("books.json", json);
+
+        ReadingHistory history = zipBackupFormat.read(zip).readingHistory();
+
+        assertThat(history).isEqualTo(new ReadingHistory());
     }
 
     @Test
@@ -249,7 +300,8 @@ class ZipBackupFormatTest {
         SeriesPlacement placement = new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.EXTRA_AFTER_PART, 2));
         BookSnapshot full = fullBook();
         BookSnapshot placed = full.withDetails(full.details().withSeries(placement));
-        BackedUpLibrary library = new BackedUpLibrary(List.of(dune), List.of(new BackedUpBook(placed, null)), true);
+        BackedUpLibrary library =
+                new BackedUpLibrary(List.of(dune), List.of(new BackedUpBook(placed, null)), true, new ReadingHistory());
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         zipBackupFormat.write(new LibraryExport(library, TableLanguage.EN), output);
 

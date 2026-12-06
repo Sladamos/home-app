@@ -2,6 +2,7 @@ package com.sladamos.book.infrastructure;
 
 import com.sladamos.book.application.BookTrashService;
 import com.sladamos.book.application.scanner.ScanSessionService;
+import com.sladamos.book.application.statistics.BookAwardService;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,19 +22,24 @@ public class BookMaintenanceScheduler {
 
     private final ScanSessionService scanSessionService;
 
+    private final BookAwardService bookAwardService;
+
     public BookMaintenanceScheduler(
             AutomaticBackupService automaticBackupService,
             BookTrashService bookTrashService,
-            ScanSessionService scanSessionService) {
+            ScanSessionService scanSessionService,
+            BookAwardService bookAwardService) {
         this.automaticBackupService = automaticBackupService;
         this.bookTrashService = bookTrashService;
         this.scanSessionService = scanSessionService;
+        this.bookAwardService = bookAwardService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
     @Scheduled(cron = "${books.maintenance.cron}")
     public void runMaintenance() {
         scanSessionService.closeExpiredSessions();
+        bookAwardService.settleEndedPeriods();
         try {
             automaticBackupService.createBackup();
         } catch (RuntimeException exception) {

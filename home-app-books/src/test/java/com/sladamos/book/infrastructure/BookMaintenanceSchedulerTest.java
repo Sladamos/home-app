@@ -11,6 +11,7 @@ import com.sladamos.book.application.scanner.StartScanSessionCommand;
 import com.sladamos.book.application.scanner.TextPairingCodePicture;
 import com.sladamos.book.application.series.EmptySeriesCleanup;
 import com.sladamos.book.application.shelf.ShelfBookQueries;
+import com.sladamos.book.application.statistics.InMemoryReadingStatistics;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
@@ -21,6 +22,7 @@ import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.series.InMemorySeriesRepository;
 import com.sladamos.book.infrastructure.backup.AutomaticBackupService;
 import com.sladamos.book.infrastructure.backup.BackedUpBookDocumentMapper;
+import com.sladamos.book.infrastructure.backup.ReadingHistoryDocumentMapper;
 import com.sladamos.book.infrastructure.backup.ZipBackupFormat;
 import com.sladamos.book.infrastructure.backup.ZipEntryNames;
 import java.io.IOException;
@@ -68,15 +70,27 @@ class BookMaintenanceSchedulerTest {
 
     private BookMaintenanceScheduler schedulerBackingUpTo(Path directory) {
         ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
-                JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), new ZipEntryNames(), clock);
+                JsonMapper.builder().build(),
+                new BackedUpBookDocumentMapper(clock),
+                new ZipEntryNames(),
+                new ReadingHistoryDocumentMapper(),
+                clock);
         LibraryBackupService libraryBackupService = new LibraryBackupService(
-                bookRepository, new InMemorySeriesRepository(), coverStorage, List.of(zipBackupFormat));
+                bookRepository,
+                new InMemorySeriesRepository(),
+                coverStorage,
+                List.of(zipBackupFormat),
+                new InMemoryReadingStatistics().historyBackup());
         AutomaticBackupService automaticBackupService =
                 new AutomaticBackupService(libraryBackupService, directory, clock);
         InMemorySeriesRepository seriesRepository = new InMemorySeriesRepository();
         BookTrashService bookTrashService = new BookTrashService(
                 bookRepository, coverStorage, clock, new EmptySeriesCleanup(seriesRepository, bookRepository));
-        return new BookMaintenanceScheduler(automaticBackupService, bookTrashService, scanSessionServiceAt(clock));
+        return new BookMaintenanceScheduler(
+                automaticBackupService,
+                bookTrashService,
+                scanSessionServiceAt(clock),
+                new InMemoryReadingStatistics().bookAwardService(bookRepository, clock));
     }
 
     @Test
