@@ -60,7 +60,6 @@ describe('book labels', () => {
   it('puts the volume after the title as a roman numeral', () => {
     expect(titleWithVolume('Potop', 2)).toBe('Potop II');
     expect(titleWithVolume('Potop', '14')).toBe('Potop XIV');
-    expect(titleWithVolume('Chłopi: Tom II', 2)).toBe('Chłopi: Tom II');
     expect(titleWithVolume('Lalka', undefined)).toBe('Lalka');
   });
 });

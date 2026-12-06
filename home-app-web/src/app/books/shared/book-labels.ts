@@ -86,8 +86,7 @@ export function titleWithVolume(
   if (!number) {
     return text;
   }
-  const volume = romanNumeral(number);
-  return text.endsWith(` ${volume}`) ? text : `${text} ${volume}`;
+  return `${text} ${romanNumeral(number)}`;
 }
 
 export function authorNames(authors: AuthorsView | undefined): readonly string[] {
