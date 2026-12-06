@@ -99,6 +99,8 @@ test.describe('reading time', () => {
   }) => {
     const library = new LibraryPage(page);
     const genre = uniqueTitle('Gatunek');
+    const comics = uniqueTitle('Komiks');
+    await seedBook(request, { title: uniqueTitle('Kaczor'), genres: [comics] });
     await seedBook(request, {
       title: uniqueTitle('Tempo'),
       genres: [genre],
@@ -126,6 +128,12 @@ test.describe('reading time', () => {
     await expect(library.toast()).toContainText(`„${genre}”: czas czytania ×2,0.`);
     await row.getByTestId('genre-reading-factor-reset').click();
     await expect(row.getByTestId('genre-reading-factor')).toHaveValue('1.0');
+
+    await row.getByTestId('genre-merge').selectOption({ label: comics });
+    await expect(page.getByRole('alertdialog')).toContainText(
+      `Czas czytania zostaje ×0,3, jak w „${comics}”.`,
+    );
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Anuluj' }).click();
 
     await page.getByTestId('shelf-statistics').click();
     await page.getByTestId('reading-pace-open').click();

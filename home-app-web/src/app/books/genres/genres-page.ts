@@ -140,7 +140,12 @@ export class GenresPage {
     this.confirmService.ask({
       titleKey: 'books.genres.page.merge.title',
       textKey: this.localFormatService.pluralKey('books.genres.page.merge.text', books),
-      params: { count: books, from: genre.name ?? '', into: into.name ?? '' },
+      params: {
+        count: books,
+        from: genre.name ?? '',
+        into: into.name ?? '',
+        factor: this.localFormatService.number(into.readingFactor ?? 1, 1),
+      },
       cancelKey: 'app.cancel',
       confirmKey: 'books.genres.page.merge.ok',
       danger: false,

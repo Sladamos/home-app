@@ -539,10 +539,10 @@
         "merge": {
           "title": "Scalić gatunki?",
           "text": {
-            "one": "{{count}} książka z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie.",
-            "few": "{{count}} książki z „{{from}}” dostaną „{{into}}”, a „{{from}}” zniknie.",
-            "many": "{{count}} książek z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie.",
-            "other": "{{count}} książki z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie."
+            "one": "{{count}} książka z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”.",
+            "few": "{{count}} książki z „{{from}}” dostaną „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”.",
+            "many": "{{count}} książek z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”.",
+            "other": "{{count}} książki z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”."
           },
           "ok": "Scal"
         },

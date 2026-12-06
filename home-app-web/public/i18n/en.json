@@ -539,10 +539,10 @@
         "merge": {
           "title": "Merge genres?",
           "text": {
-            "one": "{{count}} book with “{{from}}” gets “{{into}}” and “{{from}}” disappears.",
-            "few": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears.",
-            "many": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears.",
-            "other": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears."
+            "one": "{{count}} book with “{{from}}” gets “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "few": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "many": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "other": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”."
           },
           "ok": "Merge"
         },
