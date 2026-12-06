@@ -5,6 +5,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.util.Optional;
 
 public class RunMarker {
@@ -31,6 +33,28 @@ public class RunMarker {
         try {
             Files.createDirectories(markerFile.getParent());
             Files.writeString(markerFile, run, StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    public Optional<FileTime> lastSeenAlive() {
+        if (Files.notExists(markerFile)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(Files.getLastModifiedTime(markerFile));
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    public void stillAlive() {
+        if (Files.notExists(markerFile)) {
+            return;
+        }
+        try {
+            Files.setLastModifiedTime(markerFile, FileTime.from(Instant.now()));
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

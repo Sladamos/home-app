@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +41,11 @@ class PreviousRunCheckTest {
     @Test
     void shouldReportRunThatEndedWithoutClosingWithItsJavaCrash(CapturedOutput output) throws IOException {
         runMarker.mark("PID 24596 started 2026-12-06T16:47:19");
+        Files.setLastModifiedTime(
+                homeApp.resolve("instance.running"),
+                FileTime.from(LocalDateTime.of(2026, 12, 6, 16, 58, 0)
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()));
         Files.writeString(
                 temporaryFolder.resolve("hs_err_pid24596.log"),
                 "EXCEPTION_ACCESS_VIOLATION in awt.dll\njava_command: com.sladamos.launcher.HomeAppLauncher");
@@ -45,7 +53,8 @@ class PreviousRunCheckTest {
         previousRunCheck.reportPreviousRun();
 
         assertThat(output)
-                .contains("The previous run (PID 24596 started 2026-12-06T16:47:19) ended without closing")
+                .contains("The previous run (PID 24596 started 2026-12-06T16:47:19) ended without closing,"
+                        + " last seen alive at 2026-12-06T16:58")
                 .contains("Java crashed", "EXCEPTION_ACCESS_VIOLATION in awt.dll");
         assertThat(runMarker.unfinishedRun()).hasValueSatisfying(run -> assertThat(run)
                 .startsWith("PID " + ProcessHandle.current().pid()));
