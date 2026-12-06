@@ -38,6 +38,14 @@
       </select>
       <button
         type="button"
+        class="btn ghost"
+        data-testid="random-book-open-dialog"
+        (click)="drawingBook.set(true)"
+      >
+        <app-icon name="dice" />{{ t('books.random.button') }}
+      </button>
+      <button
+        type="button"
         class="btn primary"
         data-testid="add-book-open"
         (click)="bookDialogService.openNewBook(null)"
@@ -264,5 +272,8 @@
     >
       <app-icon name="up" />
     </button>
+  }
+  @if (drawingBook()) {
+    <app-random-book (closed)="drawingBook.set(false)" />
   }
 </ng-container>

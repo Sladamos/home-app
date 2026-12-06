@@ -16,7 +16,8 @@ export type IconName =
   | 'image'
   | 'download'
   | 'upload'
-  | 'phone';
+  | 'phone'
+  | 'dice';
 
 @Component({
   selector: 'app-icon',
@@ -86,6 +87,10 @@ export type IconName =
           @case ('phone') {
             <rect x="6" y="2" width="12" height="20" rx="2" />
             <path d="M11 18h2" />
+          }
+          @case ('dice') {
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" />
           }
         }
       </svg>

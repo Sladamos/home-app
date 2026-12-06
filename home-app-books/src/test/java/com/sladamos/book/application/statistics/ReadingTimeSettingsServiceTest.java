@@ -46,6 +46,15 @@ class ReadingTimeSettingsServiceTest {
     }
 
     @Test
+    void shouldReadScienceFictionLikeANovel() {
+        Book book = finishedBooks.unread("Hyperion", 100, "Science Fiction");
+
+        long minutes = readingTimeSettingsService.estimate().minutes(book);
+
+        assertThat(minutes).isEqualTo(150);
+    }
+
+    @Test
     void shouldAverageTheFactorsOfAllGenresOfTheBook() {
         Book book = finishedBooks.unread("Kroniki", 100, "Komiks", "Reportaż");
 

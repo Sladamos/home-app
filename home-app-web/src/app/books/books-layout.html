@@ -23,6 +23,15 @@
       }
       <a
         class="chip"
+        routerLink="/books/statistics"
+        routerLinkActive
+        #statisticsChip="routerLinkActive"
+        [attr.aria-pressed]="statisticsChip.isActive"
+      >
+        {{ t('books.side.statistics') }}
+      </a>
+      <a
+        class="chip"
         routerLink="/books/trash"
         routerLinkActive
         #trashChip="routerLinkActive"
@@ -38,6 +47,15 @@
         [attr.aria-pressed]="genresChip.isActive"
       >
         {{ t('books.side.genres') }}
+      </a>
+      <a
+        class="chip"
+        routerLink="/books/settings"
+        routerLinkActive
+        #settingsChip="routerLinkActive"
+        [attr.aria-pressed]="settingsChip.isActive"
+      >
+        {{ t('books.side.settings') }}
       </a>
       <button
         type="button"
@@ -62,6 +80,14 @@
             {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
           </button>
         }
+        <button
+          type="button"
+          data-testid="shelf-statistics"
+          [attr.aria-pressed]="onStatisticsPage()"
+          (click)="openStatistics()"
+        >
+          {{ t('books.side.statistics') }}
+        </button>
         <h3>{{ t('books.side.tidy') }}</h3>
         <button
           type="button"
@@ -78,6 +104,14 @@
           (click)="openGenres()"
         >
           {{ t('books.side.genres') }}
+        </button>
+        <button
+          type="button"
+          data-testid="shelf-settings"
+          [attr.aria-pressed]="onSettingsPage()"
+          (click)="openSettings()"
+        >
+          {{ t('books.side.settings') }}
         </button>
         <button
           type="button"

@@ -78,9 +78,16 @@ export class BooksLayout implements OnInit {
   );
   protected readonly onTrashPage = computed(() => this.url().startsWith('/books/trash'));
   protected readonly onGenresPage = computed(() => this.url().startsWith('/books/genres'));
+  protected readonly onStatisticsPage = computed(() => this.url().startsWith('/books/statistics'));
+  protected readonly onSettingsPage = computed(() => this.url().startsWith('/books/settings'));
   protected readonly onScannerPage = computed(() => this.url().startsWith('/books/scanner'));
   protected readonly onShelfPage = computed(
-    () => !this.onTrashPage() && !this.onGenresPage() && !this.onScannerPage(),
+    () =>
+      !this.onTrashPage() &&
+      !this.onGenresPage() &&
+      !this.onScannerPage() &&
+      !this.onStatisticsPage() &&
+      !this.onSettingsPage(),
   );
 
   ngOnInit(): void {
@@ -95,6 +102,14 @@ export class BooksLayout implements OnInit {
 
   protected openTrash(): void {
     void this.router.navigateByUrl('/books/trash');
+  }
+
+  protected openStatistics(): void {
+    void this.router.navigateByUrl('/books/statistics');
+  }
+
+  protected openSettings(): void {
+    void this.router.navigateByUrl('/books/settings');
   }
 
   protected openGenres(): void {

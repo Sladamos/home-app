@@ -73,6 +73,20 @@ export class BookApiService {
     return this.http.get<BookShelfPage>(BOOKS, { params });
   }
 
+  unreadOnShelf(page: number, series: string | null): Observable<BookShelfPage> {
+    let params = new HttpParams()
+      .set('shelf', 'ON_SHELF')
+      .set('search', '')
+      .set('sort', 'TITLE')
+      .set('reading', 'NOT_READ')
+      .set('page', page)
+      .set('size', WHOLE_SERIES_SIZE);
+    if (series) {
+      params = params.set('series', series);
+    }
+    return this.http.get<BookShelfPage>(BOOKS, { params });
+  }
+
   genres(): Observable<GenreView[]> {
     return this.http.get<GenreView[]>(GENRES);
   }

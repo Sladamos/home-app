@@ -28,7 +28,8 @@
             "styles": [
               "@angular/cdk/overlay-prebuilt.css",
               "src/styles.css",
-              "src/styles/books.css"
+              "src/styles/books.css",
+              "src/styles/statistics.css"
             ]
           },
           "configurations": {

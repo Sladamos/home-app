@@ -21,6 +21,8 @@ export interface SeedBook {
   readonly coverColor?: string;
   readonly description?: string;
   readonly reading?: 'NOT_READ' | 'READING' | 'FINISHED';
+  readonly finishedOn?: string;
+  readonly pages?: number;
 }
 
 export function uniqueTitle(base: string): string {
@@ -40,16 +42,19 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
         description: book.description,
         coverColor: book.coverColor ?? '#1f9894',
         edition:
-          book.volume || book.isbn
+          book.volume || book.isbn || book.pages
             ? {
                 isbn: book.isbn,
                 volumeNumber: book.volume?.[0],
                 volumeCount: book.volume?.[1],
+                pageCount: book.pages,
               }
             : undefined,
       },
       copy: { status: book.copy ?? 'ON_SHELF' },
-      reading: { status: book.reading ?? 'NOT_READ' },
+      reading: book.finishedOn
+        ? { status: 'FINISHED', finishedOn: book.finishedOn }
+        : { status: book.reading ?? 'NOT_READ' },
     },
   });
   expect(response.status()).toBe(201);

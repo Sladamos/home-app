@@ -1,0 +1,717 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('books.statistics.title') }}</h2>
+    <div class="seg periods" role="group" [attr.aria-label]="t('books.statistics.period')">
+      @for (year of years(); track year) {
+        <button
+          type="button"
+          [attr.data-testid]="'statistics-year-' + year"
+          [attr.aria-pressed]="period() === year"
+          (click)="choose(year)"
+        >
+          {{ year }}
+        </button>
+      }
+      <button
+        type="button"
+        data-testid="statistics-all-years"
+        [attr.aria-pressed]="period() === 'all'"
+        (click)="choose('all')"
+      >
+        {{ t('books.statistics.allYears') }}
+      </button>
+    </div>
+  </div>
+
+  @if (problem(); as error) {
+    <p class="hint err-msg" role="alert">{{ t(error) }}</p>
+  }
+
+  @if (statistics()) {
+    <div class="stats-body" [class.refreshing]="loading()" [attr.aria-busy]="loading()">
+      <section class="stats-hero">
+        <div class="hero-text">
+          <span class="eyebrow">
+            @if (period() === 'all') {
+              {{ t('books.statistics.hero.allYears', { from: years()[0], to: currentYear }) }}
+            } @else {
+              {{ t('books.statistics.hero.year', { year: period() }) }}
+            }
+          </span>
+          <div class="hero-number">
+            <strong data-testid="statistics-books">{{ totals().books }}</strong>
+            <span>{{
+              t(localFormatService.pluralKey('books.statistics.hero.books', totals().books))
+            }}</span>
+          </div>
+          <dl class="hero-facts">
+            <div>
+              <dt>{{ t('books.statistics.hero.pages') }}</dt>
+              <dd data-testid="statistics-pages">
+                {{ localFormatService.number(totals().pages) }}
+              </dd>
+              @if (previous(); as before) {
+                <small [class.up]="totals().pages >= (before.pages ?? 0)">
+                  {{ totals().pages >= (before.pages ?? 0) ? '▲' : '▼' }}
+                  {{
+                    t('books.statistics.hero.versus', {
+                      value: localFormatService.number(abs(totals().pages - (before.pages ?? 0))),
+                      year: shownYear() - 1,
+                    })
+                  }}
+                </small>
+              }
+            </div>
+            <div>
+              <dt>{{ t('books.statistics.hero.time') }}</dt>
+              <dd data-testid="statistics-hours">
+                {{
+                  t('books.statistics.hours', { hours: localFormatService.number(totals().hours) })
+                }}
+              </dd>
+              <small>{{ t('books.statistics.hero.estimate') }}</small>
+            </div>
+            <div>
+              <dt>{{ t('books.statistics.hero.daily') }}</dt>
+              <dd>{{ t('books.statistics.minutes', { minutes: totals().perDay }) }}</dd>
+              <small>{{ t('books.statistics.hero.dailyHint') }}</small>
+            </div>
+            <div>
+              @if (previous(); as before) {
+                <dt>{{ t('books.statistics.hero.compared', { year: shownYear() - 1 }) }}</dt>
+                <dd [class.up]="totals().books >= (before.books ?? 0)">
+                  {{ totals().books >= (before.books ?? 0) ? '+' : ''
+                  }}{{ totals().books - (before.books ?? 0) }}
+                </dd>
+                <small>{{ t('books.statistics.hero.booksShort') }}</small>
+              } @else {
+                <dt>{{ t('books.statistics.hero.perYear') }}</dt>
+                <dd>{{ localFormatService.number(perYear(), 1) }}</dd>
+                <small>{{ t('books.statistics.hero.booksShort') }}</small>
+              }
+            </div>
+          </dl>
+        </div>
+        @if (highlights().length) {
+          <div class="hero-fan" aria-hidden="true">
+            @for (book of highlights(); track book.id; let i = $index) {
+              <div class="fan-cover" [style.--i]="i - (highlights().length - 1) / 2">
+                <app-book-cover
+                  [title]="book.title ?? ''"
+                  [author]="book.authors ?? ''"
+                  [color]="book.coverColor"
+                  [photoUrl]="coverOf(book.coverId)"
+                />
+              </div>
+            }
+            <span class="fan-label">{{ t('books.statistics.hero.best') }}</span>
+          </div>
+        }
+      </section>
+
+      <div class="dash">
+        <section class="panel span-8 chart-panel" data-testid="statistics-timeline">
+          <header class="panel-head">
+            <div>
+              <h3>
+                {{
+                  period() === 'all'
+                    ? t('books.statistics.timeline.years')
+                    : t('books.statistics.timeline.months')
+                }}
+              </h3>
+              @if (period() !== 'all') {
+                <p>{{ t('books.statistics.timeline.hint') }}</p>
+              }
+            </div>
+            <div
+              class="toggle"
+              role="group"
+              [attr.aria-label]="t('books.statistics.timeline.measure')"
+            >
+              @for (mode of barModes; track mode) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="barMode() === mode"
+                  (click)="barMode.set(mode)"
+                >
+                  {{ t('books.statistics.timeline.' + mode) }}
+                </button>
+              }
+            </div>
+          </header>
+          <div class="chart">
+            <div class="ticks">
+              @for (tick of barTicks(); track tick) {
+                <div class="tick" [style.bottom.%]="barHeight(tick)">
+                  <span>{{ localFormatService.number(tick) }}</span>
+                </div>
+              }
+            </div>
+            <div class="columns" [style.--n]="bars().length">
+              @for (bar of bars(); track bar.period) {
+                <button
+                  type="button"
+                  class="column"
+                  [attr.data-testid]="'statistics-bar-' + bar.period"
+                  [attr.aria-label]="bar.label + ': ' + barValue(bar.value)"
+                  [class.chosen]="period() !== 'all' && bar.period === chosenMonth()"
+                  [class.top]="bar.value === barMax() && bar.value > 0"
+                  [disabled]="period() === 'all'"
+                  (click)="chooseMonth(bar.period)"
+                >
+                  <span class="fill" [style.height.%]="barHeight(bar.value)">
+                    @if (bar.value > 0) {
+                      <em>{{ barValue(bar.value) }}</em>
+                    }
+                  </span>
+                  <span class="label">{{ bar.label }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4" data-testid="statistics-genres">
+          <header class="panel-head">
+            <div>
+              <h3>{{ t('books.statistics.genres.title') }}</h3>
+            </div>
+          </header>
+          @if (slices().length) {
+            <div class="donut">
+              <svg
+                viewBox="0 0 220 220"
+                role="img"
+                [attr.aria-label]="t('books.statistics.genres.chart')"
+              >
+                @for (slice of slices(); track slice.key) {
+                  <path
+                    [attr.d]="slice.path"
+                    [attr.fill]="slice.color"
+                    [class.dim]="hoveredSlice() !== null && hoveredSlice() !== slice.key"
+                    (mouseenter)="hoveredSlice.set(slice.key)"
+                    (mouseleave)="hoveredSlice.set(null)"
+                  />
+                }
+              </svg>
+              <div class="donut-center">
+                @if (hovered(); as slice) {
+                  <strong>{{ percent(slice.count) }}%</strong>
+                  <span>{{
+                    slice.other
+                      ? t('books.statistics.genres.other')
+                      : (slice.name ?? t('books.statistics.genres.none'))
+                  }}</span>
+                } @else {
+                  <strong>{{ totals().books }}</strong>
+                  <span>{{
+                    t(localFormatService.pluralKey('books.statistics.genres.books', totals().books))
+                  }}</span>
+                }
+              </div>
+            </div>
+            <ul class="legend">
+              @for (slice of slices(); track slice.key) {
+                <li
+                  data-testid="statistics-genre"
+                  [class.dim]="hoveredSlice() !== null && hoveredSlice() !== slice.key"
+                  (mouseenter)="hoveredSlice.set(slice.key)"
+                  (mouseleave)="hoveredSlice.set(null)"
+                >
+                  <i [style.background]="slice.color"></i>
+                  <span>{{
+                    slice.other
+                      ? t('books.statistics.genres.other')
+                      : (slice.name ?? t('books.statistics.genres.none'))
+                  }}</span>
+                  <b>{{ slice.count }}</b>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="nothing">{{ t('books.statistics.nothingRead') }}</p>
+          }
+        </section>
+
+        <section class="panel span-8" data-testid="statistics-awards">
+          <header class="panel-head">
+            <div>
+              <h3>{{ t('books.statistics.awards.title', { year: shownYear() }) }}</h3>
+              <p>{{ t('books.statistics.awards.hint') }}</p>
+            </div>
+            <button
+              type="button"
+              class="btn ghost small"
+              data-testid="choose-year-book"
+              [disabled]="!yearCandidates().length"
+              (click)="openYearChooser()"
+            >
+              {{ t('books.statistics.awards.changeYear') }}
+            </button>
+          </header>
+          <div class="picks">
+            @for (pick of monthPicks(); track pick.month) {
+              <button
+                type="button"
+                class="pick"
+                [attr.data-testid]="'month-pick-' + pick.month"
+                [class.year-book]="!!pick.award && pick.award.bookId === bookOfYear()?.bookId"
+                [class.chosen]="pick.month === chosenMonth() && period() !== 'all'"
+                [disabled]="pick.future || !pick.books.length"
+                (click)="openMonthChooser(pick.month)"
+              >
+                <span class="pick-cover">
+                  @if (pick.tied) {
+                    <span class="pick-tie">
+                      <b>{{ t('books.statistics.awards.tie') }}</b>
+                      <small>{{
+                        t(
+                          localFormatService.pluralKey(
+                            'books.statistics.awards.tieHint',
+                            pick.tied
+                          ),
+                          {
+                            count: pick.tied,
+                            stars: pick.topRating,
+                          }
+                        )
+                      }}</small>
+                    </span>
+                  } @else if (pick.award; as award) {
+                    <app-book-cover
+                      [title]="award.title ?? ''"
+                      [author]="award.authors ?? ''"
+                      [color]="award.coverColor"
+                      [photoUrl]="coverOf(award.coverId)"
+                    />
+                    @if (award.bookId === bookOfYear()?.bookId) {
+                      <span class="crown">{{ t('books.statistics.awards.bookOfYear') }}</span>
+                    }
+                  } @else {
+                    <span class="pick-empty">{{
+                      pick.future ? '' : t('books.statistics.awards.nothing')
+                    }}</span>
+                  }
+                </span>
+                <span class="pick-month">{{ localFormatService.monthName(pick.month) }}</span>
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="panel span-4 challenge" data-testid="statistics-challenge">
+          <header class="panel-head">
+            <div>
+              <h3>{{ t('books.statistics.challenge.title', { year: challenge().year }) }}</h3>
+              @if (challenge().goal !== null) {
+                <p>
+                  {{
+                    t(
+                      localFormatService.pluralKey(
+                        'books.statistics.challenge.goal',
+                        challenge().goal ?? 0
+                      ),
+                      { books: challenge().goal }
+                    )
+                  }}
+                  @if (challenge().pageGoal !== null) {
+                    ·
+                    {{
+                      t('books.statistics.challenge.pageGoal', {
+                        pages: localFormatService.number(challenge().pageGoal ?? 0),
+                      })
+                    }}
+                  }
+                </p>
+              }
+            </div>
+            <button
+              type="button"
+              class="btn ghost small"
+              data-testid="challenge-edit"
+              (click)="openChallenge()"
+            >
+              {{
+                challenge().goal === null
+                  ? t('books.statistics.challenge.set')
+                  : t('books.statistics.challenge.change')
+              }}
+            </button>
+          </header>
+          @if (challenge().goal; as goal) {
+            <div class="goal">
+              <strong data-testid="challenge-done">{{ challenge().done }}</strong>
+              <span>/ {{ goal }}</span>
+            </div>
+            <div class="meter" role="img" [attr.aria-label]="challenge().done + ' / ' + goal">
+              <span class="meter-fill" [style.width.%]="challenge().doneShare * 100"></span>
+              @if (challenge().running) {
+                <span class="meter-plan" [style.left.%]="challenge().plannedShare * 100"></span>
+              }
+            </div>
+            @if (challenge().running) {
+              <p class="goal-state" [class.ahead]="challenge().ahead >= 0">
+                {{
+                  challenge().ahead >= 0
+                    ? t('books.statistics.challenge.ahead', { books: challenge().ahead })
+                    : t('books.statistics.challenge.behind', { books: -challenge().ahead })
+                }}
+              </p>
+              <dl class="goal-facts">
+                <div>
+                  <dt>{{ t('books.statistics.challenge.left') }}</dt>
+                  <dd>{{ challenge().left }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('books.statistics.challenge.forecast') }}</dt>
+                  <dd>{{ challenge().forecast }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('books.statistics.challenge.streak') }}</dt>
+                  <dd>{{ streak() }}</dd>
+                </div>
+              </dl>
+            } @else {
+              <p class="goal-state" [class.ahead]="challenge().done >= goal">
+                {{
+                  challenge().done >= goal
+                    ? t('books.statistics.challenge.won')
+                    : t('books.statistics.challenge.missed', { books: challenge().left })
+                }}
+              </p>
+            }
+          } @else {
+            <p class="nothing">{{ t('books.statistics.challenge.none') }}</p>
+          }
+          <div class="past">
+            <h4>{{ t('books.statistics.challenge.past') }}</h4>
+            @for (past of challenge().past; track past.year) {
+              <div class="past-row">
+                <span>{{ past.year }}</span>
+                @if (past.goal; as pastGoal) {
+                  <span class="track"
+                    ><span
+                      [class.won]="past.won"
+                      [style.width.%]="(past.done / pastGoal) * 100"
+                    ></span
+                  ></span>
+                  <b>{{ past.done }}/{{ pastGoal }}</b>
+                  <em [class.won]="past.won">{{
+                    past.won
+                      ? t('books.statistics.challenge.pastWon')
+                      : t('books.statistics.challenge.pastMissed')
+                  }}</em>
+                } @else {
+                  <span class="no-goal">{{
+                    t('books.statistics.challenge.noGoal', { books: past.done })
+                  }}</span>
+                }
+              </div>
+            }
+          </div>
+        </section>
+
+        @if (period() !== 'all') {
+          <section class="panel span-8" data-testid="statistics-month">
+            <header class="panel-head">
+              <div>
+                <h3>{{ localFormatService.monthName(chosenMonth()) }} {{ shownYear() }}</h3>
+                <p>{{ t('books.statistics.month.hint') }}</p>
+              </div>
+              <div class="month-nav">
+                <button
+                  type="button"
+                  class="btn ghost small"
+                  data-testid="month-previous"
+                  [attr.aria-label]="t('books.statistics.month.previous')"
+                  [disabled]="chosenMonth() === 1"
+                  (click)="chooseMonth(chosenMonth() - 1)"
+                >
+                  ‹
+                </button>
+                <select
+                  class="month-select"
+                  data-testid="month-select"
+                  [attr.aria-label]="t('books.statistics.month.choose')"
+                  [value]="chosenMonth()"
+                  (change)="chooseMonthOf($event)"
+                >
+                  @for (month of months; track month) {
+                    <option [value]="month" [selected]="month === chosenMonth()">
+                      {{ localFormatService.monthName(month) }}
+                    </option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn ghost small"
+                  data-testid="month-next"
+                  [attr.aria-label]="t('books.statistics.month.next')"
+                  [disabled]="chosenMonth() === 12"
+                  (click)="chooseMonth(chosenMonth() + 1)"
+                >
+                  ›
+                </button>
+              </div>
+            </header>
+            <dl class="month-tiles">
+              <div>
+                <dt>{{ t('books.statistics.timeline.books') }}</dt>
+                <dd data-testid="month-books">{{ monthSummary().count }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('books.statistics.timeline.pages') }}</dt>
+                <dd>{{ localFormatService.number(monthSummary().pages) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('books.statistics.hero.time') }}</dt>
+                <dd>{{ t('books.statistics.hours', { hours: monthSummary().hours }) }}</dd>
+              </div>
+            </dl>
+            @if (monthSummary().books.length) {
+              <ol class="rank">
+                @for (book of monthSummary().books; track book.id; let i = $index) {
+                  <li [class.first]="i === 0" data-testid="month-rank-item">
+                    <span class="place">{{ i + 1 }}</span>
+                    <span class="thumb">
+                      <app-book-cover
+                        [title]="book.title ?? ''"
+                        [author]="book.authors ?? ''"
+                        [color]="book.coverColor"
+                        [photoUrl]="thumbnailOf(book.coverId)"
+                      />
+                    </span>
+                    <span class="who">
+                      <b>{{ book.title }}</b>
+                      <small>
+                        {{ book.authors }}
+                        @if (book.pages) {
+                          · {{ t('books.statistics.month.pages', { pages: book.pages }) }}
+                        }
+                        · {{ t('books.statistics.month.finished', { date: dayOf(book) }) }}
+                      </small>
+                    </span>
+                    @if (book.id === monthSummary().pick?.award?.bookId) {
+                      <span class="badge" data-testid="month-book-badge">{{
+                        t('books.statistics.month.book')
+                      }}</span>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn ghost small make-pick"
+                        data-testid="make-month-book"
+                        [disabled]="saving()"
+                        (click)="chooseForMonth(chosenMonth(), book)"
+                      >
+                        {{ t('books.statistics.month.makeBook') }}
+                      </button>
+                    }
+                    <span
+                      class="stars"
+                      [attr.aria-label]="t('books.statistics.stars', { stars: book.rating ?? 0 })"
+                    >
+                      @for (star of stars(book.rating ?? 0); track $index) {
+                        <i [class.on]="star">★</i>
+                      }
+                    </span>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="nothing">{{ t('books.statistics.month.nothing') }}</p>
+            }
+          </section>
+        }
+
+        <div class="span-4 side-stack" [class.wide]="period() === 'all'">
+          <section class="panel" data-testid="statistics-ratings">
+            <header class="panel-head">
+              <div>
+                <h3>{{ t('books.statistics.ratings.title') }}</h3>
+                @if (ratings().average; as average) {
+                  <p>
+                    {{
+                      t('books.statistics.ratings.average', {
+                        average: localFormatService.number(average, 1),
+                      })
+                    }}
+                  </p>
+                }
+              </div>
+            </header>
+            @for (row of ratings().rows; track row.stars) {
+              <div class="rating-row">
+                <span
+                  class="stars small"
+                  [attr.aria-label]="t('books.statistics.stars', { stars: row.stars })"
+                >
+                  @for (star of stars(row.stars); track $index) {
+                    <i [class.on]="star">★</i>
+                  }
+                </span>
+                <span class="track"
+                  ><span [style.width.%]="(row.count / ratings().max) * 100"></span
+                ></span>
+                <b>{{ row.count }}</b>
+              </div>
+            }
+          </section>
+          <section class="panel" data-testid="statistics-authors">
+            <header class="panel-head">
+              <div>
+                <h3>{{ t('books.statistics.authors') }}</h3>
+              </div>
+            </header>
+            @for (author of authors(); track author.name) {
+              <div class="author-row">
+                <span>{{ author.name }}</span>
+                <b>{{ author.count }}</b>
+                <span class="track"><span [style.width.%]="author.share * 100"></span></span>
+              </div>
+            } @empty {
+              <p class="nothing">{{ t('books.statistics.nothingRead') }}</p>
+            }
+          </section>
+        </div>
+      </div>
+    </div>
+  } @else if (loading()) {
+    <p class="hint" role="status">{{ t('books.loading') }}</p>
+  }
+
+  @if (choosing() !== null) {
+    <div class="chooser-scrim">
+      <div
+        class="chooser"
+        role="dialog"
+        aria-modal="true"
+        data-testid="award-chooser"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        [attr.aria-labelledby]="'award-chooser-title'"
+      >
+        <header class="panel-head">
+          <div>
+            <h3 id="award-chooser-title">
+              @if (chooserMonth(); as month) {
+                {{ t('books.statistics.chooser.month', { month: monthTitleOf(month) }) }}
+              } @else {
+                {{ t('books.statistics.chooser.year', { year: shownYear() }) }}
+              }
+            </h3>
+            <p>{{ t('books.statistics.chooser.hint') }}</p>
+          </div>
+          <button
+            type="button"
+            class="btn ghost small"
+            data-testid="award-chooser-close"
+            (click)="closeChooser()"
+          >
+            {{ t('books.statistics.chooser.close') }}
+          </button>
+        </header>
+        <div class="choices">
+          @for (book of candidates(); track book.id) {
+            <button
+              type="button"
+              class="choice"
+              data-testid="award-choice"
+              [class.current]="book.id === chosenId()"
+              [disabled]="saving()"
+              (click)="pick(book)"
+            >
+              <span class="choice-cover">
+                <app-book-cover
+                  [title]="book.title ?? ''"
+                  [author]="book.authors ?? ''"
+                  [color]="book.coverColor"
+                  [photoUrl]="thumbnailOf(book.coverId)"
+                />
+              </span>
+              <b>{{ book.title }}</b>
+              <span
+                class="stars small"
+                [attr.aria-label]="t('books.statistics.stars', { stars: book.rating ?? 0 })"
+              >
+                @for (star of stars(book.rating ?? 0); track $index) {
+                  <i [class.on]="star">★</i>
+                }
+              </span>
+              @if (book.id === chosenId()) {
+                <small class="current-mark">{{ t('books.statistics.chooser.current') }}</small>
+              }
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (challengeDraft(); as draft) {
+    <div class="chooser-scrim">
+      <form
+        class="chooser challenge-form"
+        role="dialog"
+        aria-modal="true"
+        data-testid="challenge-dialog"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        aria-labelledby="challenge-dialog-title"
+        (submit)="$event.preventDefault(); saveChallenge()"
+      >
+        <header class="panel-head">
+          <div>
+            <h3 id="challenge-dialog-title">
+              {{ t('books.statistics.challenge.title', { year: challenge().year }) }}
+            </h3>
+            <p>{{ t('books.statistics.challenge.dialogHint') }}</p>
+          </div>
+        </header>
+        <label class="field">
+          <span>{{ t('books.statistics.challenge.booksField') }}</span>
+          <input
+            type="number"
+            min="1"
+            inputmode="numeric"
+            data-testid="challenge-books"
+            [value]="draft.books"
+            (input)="editChallenge('books', $event)"
+          />
+        </label>
+        <label class="field">
+          <span>{{ t('books.statistics.challenge.pagesField') }}</span>
+          <input
+            type="number"
+            min="1"
+            inputmode="numeric"
+            data-testid="challenge-pages"
+            [value]="draft.pages"
+            (input)="editChallenge('pages', $event)"
+          />
+        </label>
+        @if (challengeProblem(); as error) {
+          <p class="hint err-msg" role="alert">{{ t(error) }}</p>
+        }
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="btn ghost"
+            data-testid="challenge-cancel"
+            (click)="closeChallenge()"
+          >
+            {{ t('books.statistics.challenge.cancel') }}
+          </button>
+          <button
+            type="submit"
+            class="btn primary"
+            data-testid="challenge-save"
+            [disabled]="saving()"
+          >
+            {{ t('books.statistics.challenge.save') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</ng-container>

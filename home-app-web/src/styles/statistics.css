@@ -1,0 +1,823 @@
+app-statistics-page {
+  display: block;
+  --gold: #f2c14e;
+}
+
+app-statistics-page .periods button {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+/* hero */
+app-statistics-page .stats-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+  min-height: 300px;
+  padding: 30px 34px;
+  margin-bottom: 22px;
+  border-radius: 24px;
+  color: #fff;
+  background: var(--hero-bg);
+  box-shadow: var(--primary-glow);
+}
+app-statistics-page .stats-hero::before {
+  content: '';
+  position: absolute;
+  right: -120px;
+  top: -140px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff1f 0%, #ffffff00 65%);
+  pointer-events: none;
+}
+app-statistics-page .hero-text {
+  position: relative;
+  z-index: 1;
+}
+app-statistics-page .eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+app-statistics-page .hero-number {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 10px 0 22px;
+}
+app-statistics-page .hero-number strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 5.6rem;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+app-statistics-page .hero-number span {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0.92;
+  padding-bottom: 6px;
+}
+app-statistics-page .hero-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+app-statistics-page .hero-facts div {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #0d061f38;
+  border: 1px solid #ffffff24;
+}
+app-statistics-page .hero-facts dt {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+app-statistics-page .hero-facts dd {
+  margin: 4px 0 2px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+app-statistics-page .hero-facts small {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+app-statistics-page .hero-facts .up {
+  color: #b9f5d8;
+  opacity: 1;
+}
+
+app-statistics-page .hero-fan {
+  position: relative;
+  height: 250px;
+  z-index: 1;
+}
+app-statistics-page .fan-cover {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 132px;
+  transform: translateX(-50%) translateX(calc(var(--i) * 74px))
+    translateY(calc(var(--i) * var(--i) * 6px)) rotate(calc(var(--i) * 7deg));
+  transform-origin: 50% 120%;
+  z-index: calc(10 - var(--i) * var(--i));
+  transition: transform 0.25s;
+}
+app-statistics-page .fan-cover :is(.cover) {
+  box-shadow:
+    0 18px 34px #0000007a,
+    0 0 0 1px #ffffff1a;
+}
+app-statistics-page .fan-cover:nth-child(3) {
+  width: 150px;
+  top: -4px;
+}
+app-statistics-page .hero-fan:hover .fan-cover {
+  transform: translateX(-50%) translateX(calc(var(--i) * 96px))
+    translateY(calc(var(--i) * var(--i) * 8px)) rotate(calc(var(--i) * 9deg));
+}
+app-statistics-page .fan-label {
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+/* dashboard grid */
+app-statistics-page .dash {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+app-statistics-page .span-8 {
+  grid-column: span 8;
+}
+app-statistics-page .span-4 {
+  grid-column: span 4;
+}
+app-statistics-page .side-stack {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+app-statistics-page .side-stack.wide {
+  grid-column: span 12;
+  grid-template-columns: 1fr 1fr;
+}
+app-statistics-page .toggle {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--field);
+  border: 1px solid var(--soft-line);
+}
+app-statistics-page .toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: 600 0.82rem var(--font);
+  cursor: pointer;
+}
+app-statistics-page .toggle button[aria-pressed='true'] {
+  background: var(--btn-hover);
+  color: var(--text);
+}
+
+/* columns */
+app-statistics-page .chart-panel {
+  display: flex;
+  flex-direction: column;
+}
+app-statistics-page .chart {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  margin: 10px 0 0 34px;
+}
+app-statistics-page .ticks {
+  position: absolute;
+  inset: 0 0 26px 0;
+  pointer-events: none;
+}
+app-statistics-page .tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--soft-line);
+}
+app-statistics-page .tick span {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+app-statistics-page .columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+app-statistics-page .column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 0 26px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+}
+app-statistics-page .column:hover {
+  background: #ffffff06;
+}
+app-statistics-page .fill {
+  position: relative;
+  width: min(30px, 60%);
+  min-height: 0;
+  border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, var(--accent-strong) 70%, var(--surface));
+  transition:
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.2s;
+}
+app-statistics-page .column:hover .fill {
+  background: var(--accent-strong);
+}
+app-statistics-page .column.chosen .fill {
+  background: var(--accent);
+}
+app-statistics-page .fill em {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+app-statistics-page .label {
+  position: absolute;
+  bottom: 4px;
+  font-size: 0.78rem;
+}
+app-statistics-page .column.chosen .label {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* donut */
+app-statistics-page .donut {
+  position: relative;
+  width: 220px;
+  margin: 0 auto 16px;
+}
+app-statistics-page .donut svg {
+  display: block;
+  width: 100%;
+}
+app-statistics-page .donut path {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+app-statistics-page .donut path.dim,
+app-statistics-page .legend li.dim {
+  opacity: 0.35;
+}
+app-statistics-page .donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+app-statistics-page .donut-center strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+app-statistics-page .donut-center span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  max-width: 110px;
+}
+app-statistics-page .legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+app-statistics-page .legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+app-statistics-page .legend li:hover {
+  background: var(--chip);
+}
+app-statistics-page .legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+app-statistics-page .legend span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+app-statistics-page .legend b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* month picks */
+app-statistics-page .picks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+app-statistics-page .pick {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  font: inherit;
+}
+app-statistics-page .pick:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+app-statistics-page .pick-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+}
+app-statistics-page .pick-cover :is(.cover) {
+  width: 100%;
+  box-shadow: var(--cover-shadow);
+  transition: transform 0.2s;
+}
+app-statistics-page .pick:not(:disabled):hover .pick-cover :is(.cover) {
+  transform: translateY(-4px);
+}
+app-statistics-page .pick.chosen .pick-month {
+  color: var(--text);
+  font-weight: 700;
+}
+app-statistics-page .pick.year-book .pick-cover :is(.cover) {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 28px #f2c14e55,
+    var(--cover-shadow);
+}
+app-statistics-page .crown {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2a1d00;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+app-statistics-page .pick-empty,
+app-statistics-page .pick-tie {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  border-radius: var(--r-cover);
+  border: 1.5px dashed var(--line);
+  font-size: 0.78rem;
+}
+app-statistics-page .pick-tie {
+  gap: 6px;
+  padding: 10px;
+  border: 1.5px solid var(--accent);
+  background: #8b5cf61c;
+  color: var(--text);
+}
+app-statistics-page .pick-tie b {
+  color: var(--accent);
+  font-size: 1rem;
+}
+app-statistics-page .pick-tie small {
+  color: var(--muted);
+  line-height: 1.3;
+}
+app-statistics-page .pick-month {
+  font-size: 0.84rem;
+}
+
+/* challenge */
+app-statistics-page .challenge {
+  display: flex;
+  flex-direction: column;
+}
+app-statistics-page .goal {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+app-statistics-page .goal strong {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 4rem;
+  line-height: 1;
+}
+app-statistics-page .goal span {
+  color: var(--muted);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+app-statistics-page .meter {
+  position: relative;
+  height: 14px;
+  margin: 18px 0 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-strong) 18%, var(--surface));
+}
+app-statistics-page .meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+app-statistics-page .meter-plan {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--text);
+}
+app-statistics-page .goal-state {
+  margin: 0 0 18px;
+  font-weight: 700;
+  color: var(--warn);
+}
+app-statistics-page .goal-state.ahead {
+  color: var(--ok);
+}
+app-statistics-page .goal-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 22px;
+}
+app-statistics-page .past {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--soft-line);
+}
+app-statistics-page .past h4 {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+app-statistics-page .past-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 48px 74px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+}
+app-statistics-page .past-row .track span {
+  background: var(--warn);
+  max-width: 100%;
+}
+app-statistics-page .past-row .track span.won {
+  background: var(--ok);
+}
+app-statistics-page .past-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+app-statistics-page .past-row em {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--warn);
+}
+app-statistics-page .past-row em.won {
+  color: var(--ok);
+}
+app-statistics-page .goal-facts div,
+app-statistics-page .month-tiles div {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--field);
+  border: 1px solid var(--soft-line);
+}
+app-statistics-page .goal-facts dt,
+app-statistics-page .month-tiles dt {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+app-statistics-page .goal-facts dd,
+app-statistics-page .month-tiles dd {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4rem;
+}
+
+/* month */
+app-statistics-page .month-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+app-statistics-page .month-select {
+  padding: 7px 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+app-statistics-page .month-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+app-statistics-page .rank {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+app-statistics-page .rank li {
+  display: grid;
+  grid-template-columns: 26px 48px minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--field);
+  border: 1px solid var(--soft-line);
+}
+app-statistics-page .rank li.first {
+  border-color: #f2c14e66;
+  background: linear-gradient(90deg, #f2c14e17, var(--field) 60%);
+}
+app-statistics-page .place {
+  font-family: var(--display);
+  font-weight: 800;
+  color: var(--muted);
+  text-align: center;
+}
+app-statistics-page .rank li.first .place {
+  color: var(--gold);
+}
+app-statistics-page .thumb {
+  display: block;
+  width: 48px;
+}
+app-statistics-page .thumb :is(.cover) {
+  width: 48px;
+  border-radius: 2px 5px 5px 2px;
+}
+app-statistics-page .who {
+  min-width: 0;
+}
+app-statistics-page .who b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+app-statistics-page .who small {
+  color: var(--muted);
+}
+app-statistics-page .badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #f2c14e80;
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+app-statistics-page .stars {
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+app-statistics-page .stars i {
+  font-style: normal;
+  color: var(--line);
+}
+app-statistics-page .stars i.on {
+  color: var(--star);
+}
+app-statistics-page .stars.small {
+  font-size: 0.8rem;
+}
+app-statistics-page .nothing {
+  color: var(--muted);
+}
+
+/* ratings, authors */
+app-statistics-page .rating-row,
+app-statistics-page .author-row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+}
+app-statistics-page .rating-row {
+  grid-template-columns: 78px minmax(0, 1fr) 24px;
+}
+app-statistics-page .rating-row b,
+app-statistics-page .author-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+app-statistics-page .author-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+}
+app-statistics-page .author-row .track {
+  grid-column: 1 / -1;
+  height: 6px;
+}
+app-statistics-page .track {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--field);
+  overflow: hidden;
+}
+app-statistics-page .track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--star);
+}
+app-statistics-page .author-row .track span {
+  background: var(--accent-strong);
+}
+
+@media (max-width: 1100px) {
+  app-statistics-page .stats-hero {
+    grid-template-columns: 1fr;
+  }
+  app-statistics-page .span-8,
+  app-statistics-page .span-4 {
+    grid-column: span 12;
+  }
+  app-statistics-page .hero-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  app-statistics-page .panel-head {
+    flex-wrap: wrap;
+  }
+  app-statistics-page .picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  app-statistics-page .rank li {
+    grid-template-columns: 22px 40px minmax(0, 1fr);
+    gap: 10px;
+  }
+  app-statistics-page .rank li > .badge,
+  app-statistics-page .rank li > .make-pick,
+  app-statistics-page .rank li > .stars {
+    grid-column: 3;
+    justify-self: start;
+  }
+}
+
+app-statistics-page .no-goal {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+app-statistics-page .rank li {
+  grid-template-columns: 26px 48px minmax(0, 1fr) auto auto;
+}
+app-statistics-page .make-pick {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+app-statistics-page .rank li:hover .make-pick,
+app-statistics-page .make-pick:focus-visible {
+  opacity: 1;
+}
+app-statistics-page .chooser-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--scrim);
+}
+app-statistics-page .chooser {
+  width: min(820px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 26px 28px;
+  border-radius: var(--r-dialog);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+app-statistics-page .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 20px 16px;
+}
+app-statistics-page .choice {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+app-statistics-page .choice:hover {
+  background: var(--chip);
+}
+app-statistics-page .choice.current {
+  border-color: var(--gold);
+  background: #f2c14e14;
+}
+app-statistics-page .choice-cover {
+  display: block;
+  width: 100%;
+}
+app-statistics-page .choice-cover :is(.cover) {
+  width: 100%;
+  box-shadow: var(--cover-shadow);
+}
+app-statistics-page .choice b {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+app-statistics-page .current-mark {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+app-statistics-page .stats-body.refreshing {
+  opacity: 0.6;
+  transition: opacity 0.15s 0.15s;
+}
+app-statistics-page .challenge-form {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 16px;
+}
+app-statistics-page .challenge-form .field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+app-statistics-page .challenge-form input {
+  padding: 11px 14px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+app-statistics-page .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

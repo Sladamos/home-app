@@ -14,7 +14,7 @@ public class DefaultReadingFactors {
             new GenreFactorRule(List.of("poezj", "wiersz", "poetry"), new ReadingFactor("0.5")),
             new GenreFactorRule(List.of("dziec", "children"), new ReadingFactor("0.6")),
             new GenreFactorRule(
-                    List.of("reportaż", "literatura faktu", "naukow", "biografi", "non-fiction", "science"),
+                    List.of("reportaż", "literatura faktu", "naukow", "biografi", "non-fiction", "popular science"),
                     new ReadingFactor("1.3")));
 
     private final ReadingFactor regular = new ReadingFactor("1.0");

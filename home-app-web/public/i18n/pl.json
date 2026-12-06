@@ -55,7 +55,9 @@
       "missingIsbn": "Uzupełnij ISBN",
       "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania.",
       "scanner": "Skanuj telefonem",
-      "scannerHint": "Skanuj kody kreskowe książek telefonem i dodawaj je tutaj."
+      "scannerHint": "Skanuj kody kreskowe książek telefonem i dodawaj je tutaj.",
+      "statistics": "Statystyki",
+      "settings": "Konfiguracja biblioteki"
     },
     "backup": {
       "download": "Pobierz kopię",
@@ -700,6 +702,168 @@
       "failed": "Nie udało się połączyć z telefonem.",
       "alt": "Kod QR do zrobienia okładki telefonem",
       "received": "Okładka z telefonu jest w książce. Zapisz, żeby ją zachować."
+    },
+    "statistics": {
+      "title": "Statystyki",
+      "period": "Okres",
+      "allYears": "Wszystkie lata",
+      "hours": "ok. {{hours}} h",
+      "minutes": "{{minutes}} min",
+      "stars": "{{stars}} na 5",
+      "nothingRead": "Nic tu jeszcze nie przeczytałeś.",
+      "authors": "Najczęściej czytani autorzy",
+      "hero": {
+        "allYears": "Wszystkie lata · {{from}}–{{to}}",
+        "year": "Twój rok {{year}} w książkach",
+        "books": {
+          "one": "przeczytana książka",
+          "few": "przeczytane książki",
+          "many": "przeczytanych książek",
+          "other": "przeczytanej książki"
+        },
+        "pages": "Strony",
+        "versus": "{{value}} vs {{year}}",
+        "time": "Czas czytania",
+        "estimate": "szacunek ze stron",
+        "daily": "Dziennie",
+        "dailyHint": "średnio w okresie",
+        "compared": "Względem {{year}}",
+        "booksShort": "książek",
+        "perYear": "Średnio rocznie",
+        "best": "Najwyżej oceniane w okresie"
+      },
+      "timeline": {
+        "years": "Przeczytane w latach",
+        "months": "Przeczytane w miesiącach",
+        "hint": "Kliknij miesiąc – niżej zobaczysz jego podsumowanie",
+        "measure": "Miara",
+        "books": "Książki",
+        "pages": "Strony",
+        "hours": "Godziny"
+      },
+      "genres": {
+        "title": "Gatunki",
+        "chart": "Przeczytane według gatunku",
+        "other": "Inne",
+        "none": "Bez gatunku",
+        "books": {
+          "one": "książka",
+          "few": "książki",
+          "many": "książek",
+          "other": "książki"
+        }
+      },
+      "awards": {
+        "title": "Książki miesięcy {{year}}",
+        "hint": "Po miesiącu zapisuje się najwyżej oceniona. Kliknij okładkę, żeby wybrać inną.",
+        "changeYear": "Zmień książkę roku",
+        "tie": "Remis",
+        "tieHint": {
+          "one": "{{count}} książka z oceną {{stars}} – wybierz jedną",
+          "few": "{{count}} książki z oceną {{stars}} – wybierz jedną",
+          "many": "{{count}} książek z oceną {{stars}} – wybierz jedną",
+          "other": "{{count}} książki z oceną {{stars}} – wybierz jedną"
+        },
+        "bookOfYear": "Książka roku",
+        "nothing": "nic"
+      },
+      "challenge": {
+        "title": "Wyzwanie {{year}}",
+        "goal": {
+          "one": "Cel: {{books}} książka w roku",
+          "few": "Cel: {{books}} książki w roku",
+          "many": "Cel: {{books}} książek w roku",
+          "other": "Cel: {{books}} książki w roku"
+        },
+        "pageGoal": "{{pages}} stron",
+        "set": "Ustaw cel",
+        "change": "Zmień cel",
+        "ahead": "Wyprzedzasz plan o {{books}}",
+        "behind": "Brakuje {{books}} do planu",
+        "left": "Do celu",
+        "forecast": "Prognoza",
+        "streak": "Passa (mies.)",
+        "won": "Wyzwanie zaliczone",
+        "missed": "Zabrakło {{books}}",
+        "none": "Nie ustawiłeś celu na ten rok.",
+        "past": "Poprzednie wyzwania",
+        "pastWon": "zaliczone",
+        "pastMissed": "nie wyszło",
+        "noGoal": "bez wyzwania · {{books}}",
+        "discard": "Nie zapisano nowego celu wyzwania. Jeśli teraz wyjdziesz, zmiana przepadnie.",
+        "back": "Wróć do wyzwania",
+        "dialogHint": "Ile książek chcesz przeczytać w tym roku? Strony są opcjonalne.",
+        "booksField": "Liczba książek",
+        "pagesField": "Liczba stron (opcjonalnie)",
+        "cancel": "Anuluj",
+        "save": "Zapisz cel"
+      },
+      "month": {
+        "hint": "Podsumowanie miesiąca i ranking według oceny",
+        "previous": "Poprzedni miesiąc",
+        "next": "Następny miesiąc",
+        "choose": "Wybierz miesiąc",
+        "pages": "{{pages}} stron",
+        "finished": "skończona {{date}}",
+        "book": "Książka miesiąca",
+        "makeBook": "Wybierz na książkę miesiąca",
+        "nothing": "W tym miesiącu nie skończyłeś żadnej książki."
+      },
+      "ratings": {
+        "title": "Oceny",
+        "average": "Średnio {{average}} na 5"
+      },
+      "chooser": {
+        "month": "Książka miesiąca – {{month}}",
+        "year": "Książka roku {{year}}",
+        "hint": "Wybór zostaje zapisany – zmiana ocen później go nie ruszy.",
+        "close": "Zamknij",
+        "current": "wybrana"
+      }
+    },
+    "settings": {
+      "title": "Konfiguracja biblioteki",
+      "back": "Wróć na półkę",
+      "readingTime": {
+        "title": "Jak liczę czas czytania",
+        "hint": "Czas czytania to szacunek: liczba stron × minuty na stronę × mnożnik gatunku. Komiks czyta się szybciej niż reportaż.",
+        "pace": "Twoje tempo",
+        "paces": {
+          "SLOW": {
+            "name": "Powoli",
+            "text": "2 minuty na stronę"
+          },
+          "AVERAGE": {
+            "name": "Średnio",
+            "text": "1,5 minuty na stronę"
+          },
+          "FAST": {
+            "name": "Szybko",
+            "text": "1 minuta na stronę"
+          }
+        },
+        "genres": "Mnożniki gatunków",
+        "genresHint": "1 to zwykła powieść. Mniej – czyta się szybciej, więcej – wolniej. Książka z kilkoma gatunkami dostaje ich średnią.",
+        "default": "domyślnie {{factor}}",
+        "reset": "Przywróć domyślny",
+        "example": "300 stron to ok. {{hours}} h",
+        "noGenres": "Nie masz jeszcze żadnych gatunków.",
+        "save": "Zapisz",
+        "saved": "Zapisano ustawienia czasu czytania.",
+        "discard": "Nie zapisano zmian w sposobie liczenia czasu czytania. Jeśli teraz wyjdziesz, przepadną.",
+        "back": "Wróć do konfiguracji"
+      }
+    },
+    "random": {
+      "button": "Losuj książkę",
+      "title": "Może ta?",
+      "hint": "Losuję spośród nieprzeczytanych książek z Twojej półki.",
+      "again": "Losuj jeszcze raz",
+      "start": "Zacznij czytać",
+      "open": "Szczegóły",
+      "close": "Zamknij",
+      "nothing": "Nie masz nieprzeczytanych książek na półce.",
+      "started": "Zaczynasz czytać „{{title}}”."
     }
   },
   "book": {
@@ -773,7 +937,12 @@
       "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99).",
       "genre": "Podaj nazwę gatunku.",
       "genreId": "Nieprawidłowy identyfikator gatunku.",
-      "genreComma": "Nazwa gatunku nie może mieć przecinka – przecinek oddziela gatunki."
+      "genreComma": "Nazwa gatunku nie może mieć przecinka – przecinek oddziela gatunki.",
+      "challenge": "Cel wyzwania to liczba książek od 1 do 1000 (strony – od 1).",
+      "awardPeriod": "Nieznany miesiąc lub rok.",
+      "readingFactor": "Mnożnik gatunku musi być między 0,1 a 3.",
+      "readingPace": "Nieznane tempo czytania.",
+      "year": "Nieznany rok."
     },
     "series": {
       "notFound": "Nie ma takiej serii.",
@@ -785,6 +954,9 @@
       "notFound": "Tego gatunku już nie ma. Odśwież listę.",
       "nameTaken": "Gatunek o tej nazwie już jest. Scal je zamiast zmieniać nazwę.",
       "mergeIntoItself": "Nie da się scalić gatunku z nim samym."
+    },
+    "award": {
+      "notReadThen": "Ta książka nie była wtedy przeczytana."
     }
   }
 }

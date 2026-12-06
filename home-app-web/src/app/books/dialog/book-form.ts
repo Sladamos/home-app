@@ -250,7 +250,8 @@ export class BookForm implements OnInit {
   }
 
   protected chooseReading(status: ReadingStatus): void {
-    this.draft.update((draft) => ({ ...draft, reading: { status, finishedOn: '' } }));
+    const finishedOn = status === 'FINISHED' ? this.clockService.today() : '';
+    this.draft.update((draft) => ({ ...draft, reading: { status, finishedOn } }));
   }
 
   protected changeFinishedOn(finishedOn: string): void {

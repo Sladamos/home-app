@@ -28,6 +28,7 @@ import { BookDialogService } from '../dialog/book-dialog.service';
 import { BookSeriesService } from '../series/book-series.service';
 import { SeriesPanel } from '../series/series-panel';
 import { BookCard } from './book-card';
+import { RandomBook } from './random-book';
 import { SeriesStackCard } from './series-stack-card';
 import { ShelfHero } from './shelf-hero';
 import { ShelfService } from './shelf.service';
@@ -52,6 +53,7 @@ const TO_TOP_FROM_PX = 700;
     ShelfHero,
     TranslocoDirective,
     WhenVisible,
+    RandomBook,
   ],
   templateUrl: './shelf-page.html',
   host: { '(window:scroll)': 'onScroll()' },
@@ -73,6 +75,7 @@ export class ShelfPage implements OnDestroy {
   protected readonly pageSize = SHELF_PAGE_SIZE;
   protected readonly skeletons = SKELETONS;
   protected readonly showToTop = signal(false);
+  protected readonly drawingBook = signal(false);
   private readonly tools = viewChild.required<TemplateRef<unknown>>('tools');
   private readonly shelfTop = viewChild<ElementRef<HTMLElement>>('shelfTop');
 

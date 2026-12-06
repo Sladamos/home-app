@@ -16,6 +16,13 @@ export class LocalFormatService {
     });
   }
 
+  dayAndMonth(isoDate: string): string {
+    return this.dateOf(isoDate).toLocaleDateString(this.locale(), {
+      day: 'numeric',
+      month: 'short',
+    });
+  }
+
   time(isoDateTime: string): string {
     return new Date(isoDateTime).toLocaleTimeString(this.locale(), {
       hour: '2-digit',
@@ -35,6 +42,24 @@ export class LocalFormatService {
     return this.dateOf(`${isoMonth}-01`).toLocaleDateString(this.locale(), {
       month: 'long',
       year: 'numeric',
+    });
+  }
+
+  monthName(month: number): string {
+    const name = new Date(2024, month - 1, 15).toLocaleDateString(this.locale(), { month: 'long' });
+    return name.charAt(0).toLocaleUpperCase(this.locale()) + name.slice(1);
+  }
+
+  shortMonthName(month: number): string {
+    return new Date(2024, month - 1, 15)
+      .toLocaleDateString(this.locale(), { month: 'short' })
+      .replace('.', '');
+  }
+
+  number(value: number, fractionDigits = 0): string {
+    return value.toLocaleString(this.locale(), {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
     });
   }
 
