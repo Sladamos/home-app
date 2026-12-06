@@ -294,7 +294,11 @@
       "previousMonth": "Poprzedni miesiąc",
       "nextMonth": "Następny miesiąc",
       "today": "Dzisiaj",
-      "none": "Bez daty"
+      "none": "Bez daty",
+      "chooseMonth": "Wybierz miesiąc i rok",
+      "year": "Rok",
+      "previousYear": "Poprzedni rok",
+      "nextYear": "Następny rok"
     },
     "footer": {
       "unsaved": "Niezapisane:",
@@ -768,7 +772,7 @@
         }
       },
       "awards": {
-        "title": "Książki miesięcy {{year}}",
+        "title": "Książki miesiąca {{year}}",
         "changeYear": "Zmień książkę roku",
         "tie": "Remis",
         "tieHint": {

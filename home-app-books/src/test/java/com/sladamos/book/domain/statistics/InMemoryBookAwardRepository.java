@@ -23,4 +23,9 @@ public class InMemoryBookAwardRepository implements BookAwardRepository {
     public void save(BookAward award) {
         awards.put(award.period().key(), award);
     }
+
+    @Override
+    public void remove(AwardPeriod period) {
+        awards.remove(period.key());
+    }
 }

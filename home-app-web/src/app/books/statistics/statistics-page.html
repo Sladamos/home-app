@@ -292,6 +292,14 @@
                       [color]="award.coverColor"
                       [photoUrl]="coverOf(award.coverId)"
                     />
+                    @if (award.volumeCount) {
+                      <span class="volume-badge">{{
+                        t('books.series.volumeShort', {
+                          number: award.volumeNumber,
+                          count: award.volumeCount,
+                        })
+                      }}</span>
+                    }
                     @if (award.bookId === bookOfYear()?.bookId) {
                       <span class="crown">{{ t('books.statistics.awards.bookOfYear') }}</span>
                     }
@@ -320,7 +328,7 @@
                       type="button"
                       class="recent-book"
                       data-testid="recent-book"
-                      [attr.aria-label]="book.title"
+                      [attr.aria-label]="titleOf(book)"
                       (click)="openBook(book)"
                     >
                       <app-book-cover
@@ -329,7 +337,7 @@
                         [color]="book.coverColor"
                         [photoUrl]="thumbnailOf(book.coverId)"
                       />
-                      <b>{{ book.title }}</b>
+                      <b>{{ titleOf(book) }}</b>
                       <small>{{ dayOf(book) }}</small>
                     </button>
                   </li>
@@ -521,7 +529,14 @@
                       />
                     </span>
                     <span class="who">
-                      <b>{{ book.title }}</b>
+                      <button
+                        type="button"
+                        class="who-title"
+                        data-testid="month-rank-open"
+                        (click)="openBook(book)"
+                      >
+                        {{ titleOf(book) }}
+                      </button>
                       <small>
                         {{ book.authors }}
                         @if (book.pages) {
@@ -666,7 +681,7 @@
                   [photoUrl]="thumbnailOf(book.coverId)"
                 />
               </span>
-              <b>{{ book.title }}</b>
+              <b>{{ titleOf(book) }}</b>
               <span
                 class="stars small"
                 [attr.aria-label]="t('books.statistics.stars', { stars: book.rating ?? 0 })"

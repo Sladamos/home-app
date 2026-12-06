@@ -9,4 +9,6 @@ public record AwardView(
         UUID coverId,
         String coverColor,
         boolean saved,
-        boolean chosenByOwner) {}
+        boolean chosenByOwner,
+        Integer volumeNumber,
+        Integer volumeCount) {}

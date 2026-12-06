@@ -896,7 +896,7 @@ app-statistics-page .recent-book {
   cursor: pointer;
 }
 app-statistics-page .recent-book :is(.cover) {
-  width: 80px;
+  width: 76%;
   margin-bottom: 4px;
   border-radius: 3px 7px 7px 3px;
   box-shadow: 0 6px 14px #0000002e;
@@ -917,4 +917,29 @@ app-statistics-page .recent-book b {
 app-statistics-page .recent-book small {
   color: var(--muted);
   font-size: 0.76rem;
+}
+app-statistics-page .volume-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #000000b3;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+app-statistics-page .who-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+app-statistics-page .who-title:hover {
+  color: var(--accent);
+  text-decoration: underline;
 }

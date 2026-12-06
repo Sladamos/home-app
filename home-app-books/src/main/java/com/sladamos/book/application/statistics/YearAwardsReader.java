@@ -3,6 +3,8 @@ package com.sladamos.book.application.statistics;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookRepository;
 import com.sladamos.book.domain.cover.CoverId;
+import com.sladamos.book.domain.details.Edition;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.statistics.AwardChoice;
 import com.sladamos.book.domain.statistics.AwardPeriod;
 import com.sladamos.book.domain.statistics.BookAward;
@@ -25,16 +27,20 @@ public class YearAwardsReader {
 
     private final AwardRanking awardRanking;
 
+    private final AwardedBookCheck awardedBookCheck;
+
     private final Clock clock;
 
     public YearAwardsReader(
             BookAwardRepository bookAwardRepository,
             BookRepository bookRepository,
             AwardRanking awardRanking,
+            AwardedBookCheck awardedBookCheck,
             Clock clock) {
         this.bookAwardRepository = bookAwardRepository;
         this.bookRepository = bookRepository;
         this.awardRanking = awardRanking;
+        this.awardedBookCheck = awardedBookCheck;
         this.clock = clock;
     }
 
@@ -44,7 +50,7 @@ public class YearAwardsReader {
                 .mapToObj(year::atMonth)
                 .map(month -> monthView(log, month, currentMonth))
                 .toList();
-        Optional<BookAward> saved = bookAwardRepository.find(new AwardPeriod(year));
+        Optional<BookAward> saved = savedAward(log, new AwardPeriod(year));
         if (saved.isPresent()) {
             return new YearAwardsView(year.getValue(), months, savedView(saved.get()), false);
         }
@@ -63,13 +69,18 @@ public class YearAwardsReader {
         List<ReadBook> books = awardRanking.ranked(log.in(month));
         List<ReadBookView> views = books.stream().map(ReadBook::view).toList();
         boolean ended = month.isBefore(currentMonth);
-        Optional<BookAward> saved = bookAwardRepository.find(new AwardPeriod(month));
+        Optional<BookAward> saved = savedAward(log, new AwardPeriod(month));
         if (saved.isPresent()) {
             return new MonthAwardsView(month.getMonthValue(), views, savedView(saved.get()), false, ended);
         }
         AwardView leader = awardRanking.leader(books).map(this::provisionalView).orElse(null);
         boolean tie = leader == null && !books.isEmpty();
         return new MonthAwardsView(month.getMonthValue(), views, leader, tie, ended);
+    }
+
+    private Optional<BookAward> savedAward(ReadingLog log, AwardPeriod period) {
+        Optional<BookAward> saved = bookAwardRepository.find(period);
+        return saved.filter(award -> awardedBookCheck.stillReadThen(award, log));
     }
 
     private Optional<ReadBook> inLog(ReadingLog log, Year year, UUID bookId) {
@@ -79,11 +90,9 @@ public class YearAwardsReader {
     }
 
     private AwardView savedView(BookAward award) {
-        UUID coverId = bookRepository
-                .findById(award.book().id())
-                .flatMap(Book::cover)
-                .map(CoverId::value)
-                .orElse(null);
+        Optional<Book> book = bookRepository.findById(award.book().id());
+        UUID coverId = book.flatMap(Book::cover).map(CoverId::value).orElse(null);
+        Optional<Volume> volume = book.map(Book::edition).map(Edition::volume);
         return new AwardView(
                 award.book().id().value(),
                 award.book().title().value(),
@@ -91,11 +100,22 @@ public class YearAwardsReader {
                 coverId,
                 award.book().coverColor().value(),
                 true,
-                award.choice() == AwardChoice.OWNER);
+                award.choice() == AwardChoice.OWNER,
+                volume.map(Volume::number).orElse(null),
+                volume.map(Volume::count).orElse(null));
     }
 
     private AwardView provisionalView(ReadBook book) {
         ReadBookView view = book.view();
-        return new AwardView(view.id(), view.title(), view.authors(), view.coverId(), view.coverColor(), false, false);
+        return new AwardView(
+                view.id(),
+                view.title(),
+                view.authors(),
+                view.coverId(),
+                view.coverColor(),
+                false,
+                false,
+                view.volumeNumber(),
+                view.volumeCount());
     }
 }

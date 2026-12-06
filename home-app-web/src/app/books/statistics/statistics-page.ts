@@ -3,13 +3,15 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  DestroyRef,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   AwardView,
   MonthAwardsView,
@@ -84,6 +86,8 @@ export class StatisticsPage implements OnInit, OnDestroy {
   private readonly statisticsApiService = inject(StatisticsApiService);
   private readonly bookApiService = inject(BookApiService);
   private readonly bookDialogService = inject(BookDialogService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly pendingChangesService = inject(PendingChangesService);
   private readonly today = inject(ClockService).now();
 
@@ -275,6 +279,9 @@ export class StatisticsPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.load();
+    this.bookDialogService.closings
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.load());
   }
 
   ngOnDestroy(): void {
@@ -478,6 +485,17 @@ export class StatisticsPage implements OnInit, OnDestroy {
 
   protected thumbnailOf(coverId: string | undefined): string | null {
     return coverId ? this.bookApiService.coverThumbnailUrl(coverId) : null;
+  }
+
+  protected titleOf(book: ReadBookView): string {
+    if (!book.volumeCount) {
+      return book.title ?? '';
+    }
+    const volume = this.translocoService.translate('books.series.volumeShort', {
+      number: book.volumeNumber,
+      count: book.volumeCount,
+    });
+    return `${book.title} · ${volume}`;
   }
 
   protected openBook(book: ReadBookView): void {

@@ -7,12 +7,14 @@ import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.exception.BookRuleViolationException;
+import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.statistics.AwardChoice;
 import com.sladamos.book.domain.statistics.AwardPeriod;
 import com.sladamos.book.domain.statistics.BookAward;
 import com.sladamos.book.domain.statistics.InMemoryBookAwardRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
@@ -48,6 +50,52 @@ class BookAwardServiceTest {
                 .get()
                 .satisfies(award -> assertThat(award.book().id()).isEqualTo(best.id()))
                 .satisfies(award -> assertThat(award.choice()).isEqualTo(AwardChoice.AUTOMATIC));
+    }
+
+    @Test
+    void shouldMoveAwardWithBookFinishedInAnotherMonth() {
+        Book brisingr = finishedBooks.finished("Brisingr", 700, 5, "2026-06-14");
+        Book other = finishedBooks.finished("Eragon", 500, 4, "2026-06-20");
+        bookAwardService.settleEndedPeriods();
+
+        brisingr.finishReading(new ReadDate(LocalDate.parse("2026-05-30"), clock));
+        bookRepository.save(brisingr);
+        bookAwardService.settleEndedPeriods();
+
+        assertThat(awardOf("2026-05"))
+                .get()
+                .satisfies(award -> assertThat(award.book().id()).isEqualTo(brisingr.id()));
+        assertThat(awardOf("2026-06"))
+                .get()
+                .satisfies(award -> assertThat(award.book().id()).isEqualTo(other.id()));
+    }
+
+    @Test
+    void shouldNotShowAwardOfBookFinishedInAnotherMonthBeforeSettling() {
+        Book brisingr = finishedBooks.finished("Brisingr", 700, 5, "2026-06-14");
+        finishedBooks.finished("Eragon", 500, 4, "2026-06-20");
+        bookAwardService.settleEndedPeriods();
+
+        brisingr.finishReading(new ReadDate(LocalDate.parse("2026-05-30"), clock));
+        bookRepository.save(brisingr);
+        YearAwardsView awards = readingStatistics
+                .readingStatisticsService(bookRepository, clock)
+                .statistics(new ReadingStatisticsQuery(Optional.of(Year.of(2026))))
+                .awards();
+
+        assertThat(awards.months().get(4).award().title()).isEqualTo("Brisingr");
+        assertThat(awards.months().get(5).award().title()).isEqualTo("Eragon");
+    }
+
+    @Test
+    void shouldKeepAwardOfBookMovedToTrash() {
+        Book brisingr = finishedBooks.finished("Brisingr", 700, 5, "2026-06-14");
+        bookAwardService.settleEndedPeriods();
+
+        brisingr.moveToTrash(clock.instant());
+        bookAwardService.settleEndedPeriods();
+
+        assertThat(awardOf("2026-06")).isPresent();
     }
 
     @Test

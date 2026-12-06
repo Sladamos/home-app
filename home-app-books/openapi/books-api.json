@@ -3617,6 +3617,14 @@
           },
           "chosenByOwner" : {
             "type" : "boolean"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "volumeCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -3777,6 +3785,14 @@
           "minutes" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "volumeCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

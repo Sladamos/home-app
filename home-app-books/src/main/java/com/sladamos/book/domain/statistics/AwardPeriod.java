@@ -1,6 +1,7 @@
 package com.sladamos.book.domain.statistics;
 
 import com.sladamos.book.domain.exception.InvalidValueException;
+import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
 import java.util.regex.Pattern;
@@ -21,5 +22,9 @@ public record AwardPeriod(String key) {
 
     public AwardPeriod(Year year) {
         this(year.toString());
+    }
+
+    public boolean covers(LocalDate date) {
+        return date.toString().startsWith(key + "-");
     }
 }

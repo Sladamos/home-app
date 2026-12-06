@@ -91,6 +91,32 @@ test.describe('statistics', () => {
     await expect(page.getByTestId('statistics-challenge')).toContainText('Cel: 12 książek w roku');
   });
 
+  test('opens a book of the month summary and shows its pages after they are added', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Bracia');
+    await seedBook(request, { title, finishedOn: '2015-08-08' });
+    await library.open();
+    await page.getByTestId('shelf-statistics').click();
+    await page.getByTestId('statistics-year-2015').click();
+    await page.getByTestId('statistics-bar-8').click();
+
+    const row = page.getByTestId('month-rank-item').filter({ hasText: title });
+    await row.getByTestId('month-rank-open').click();
+    const dialog = page.getByTestId('book-dialog');
+    await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
+    await dialog.getByTestId('edit').click();
+    await dialog.getByTestId('field-pages').fill('321');
+    await dialog.getByTestId('back-to-book').click();
+    await dialog.getByTestId('save').click();
+    await expect(dialog.getByTestId('footer')).toContainText('Wszystko zapisane');
+    await dialog.getByTestId('close').click();
+
+    await expect(row).toContainText('321 stron');
+  });
+
   test('opens a recently read book', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const title = uniqueTitle('Ostatnia');

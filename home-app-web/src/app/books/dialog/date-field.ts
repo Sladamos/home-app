@@ -18,6 +18,15 @@ import { ClockService } from '../../core/clock.service';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
 
+interface CalendarMonth {
+  readonly value: string;
+  readonly number: number;
+  readonly label: string;
+  readonly future: boolean;
+}
+
+const FIRST_YEAR = 1900;
+
 interface CalendarDay {
   readonly iso: string;
   readonly day: number;
@@ -81,47 +90,103 @@ const POSITIONS: ConnectedPosition[] = [
         (detach)="close()"
       >
         <div class="calendar" role="dialog" [attr.aria-label]="t('books.date.pick')">
-          <div class="cal-head">
-            <button
-              type="button"
-              class="cal-nav"
-              [attr.aria-label]="t('books.date.previousMonth')"
-              (click)="shiftMonth(-1)"
-            >
-              <app-icon name="back" />
-            </button>
-            <strong>{{ localFormatService.monthTitle(month()) }}</strong>
-            <button
-              type="button"
-              class="cal-nav"
-              [attr.aria-label]="t('books.date.nextMonth')"
-              [disabled]="month() >= clockService.today().slice(0, 7)"
-              (click)="shiftMonth(1)"
-            >
-              <app-icon name="next" />
-            </button>
-          </div>
-          <div class="cal-grid">
-            @for (weekday of localFormatService.weekdayNames(); track $index) {
-              <span class="wd">{{ weekday }}</span>
-            }
-            @for (gap of leadingGaps(); track $index) {
-              <span></span>
-            }
-            @for (day of days(); track day.iso) {
+          @if (choosingMonth()) {
+            <div class="cal-head">
               <button
                 type="button"
-                class="cal-day"
-                [class.today]="day.today"
-                [attr.aria-pressed]="day.iso === value()"
-                [attr.aria-label]="localFormatService.longDate(day.iso)"
-                [disabled]="day.future"
-                (click)="pick(day.iso)"
+                class="cal-nav"
+                [attr.aria-label]="t('books.date.previousYear')"
+                [disabled]="year() <= firstYear"
+                (click)="showYear(year() - 1)"
               >
-                {{ day.day }}
+                <app-icon name="back" />
               </button>
-            }
-          </div>
+              <select
+                class="cal-year"
+                data-testid="date-year"
+                [attr.aria-label]="t('books.date.year')"
+                [value]="year()"
+                (change)="chooseYear($event)"
+              >
+                @for (option of years(); track option) {
+                  <option [value]="option" [selected]="option === year()">{{ option }}</option>
+                }
+              </select>
+              <button
+                type="button"
+                class="cal-nav"
+                [attr.aria-label]="t('books.date.nextYear')"
+                [disabled]="year() >= currentYear()"
+                (click)="showYear(year() + 1)"
+              >
+                <app-icon name="next" />
+              </button>
+            </div>
+            <div class="cal-months">
+              @for (option of months(); track option.value) {
+                <button
+                  type="button"
+                  class="cal-month"
+                  [attr.data-testid]="'date-month-' + option.number"
+                  [attr.aria-pressed]="option.value === month()"
+                  [disabled]="option.future"
+                  (click)="showMonth(option.value)"
+                >
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="cal-head">
+              <button
+                type="button"
+                class="cal-nav"
+                [attr.aria-label]="t('books.date.previousMonth')"
+                (click)="shiftMonth(-1)"
+              >
+                <app-icon name="back" />
+              </button>
+              <button
+                type="button"
+                class="cal-title"
+                data-testid="date-month-year"
+                [attr.aria-label]="t('books.date.chooseMonth')"
+                (click)="choosingMonth.set(true)"
+              >
+                {{ localFormatService.monthTitle(month()) }}
+              </button>
+              <button
+                type="button"
+                class="cal-nav"
+                [attr.aria-label]="t('books.date.nextMonth')"
+                [disabled]="month() >= clockService.today().slice(0, 7)"
+                (click)="shiftMonth(1)"
+              >
+                <app-icon name="next" />
+              </button>
+            </div>
+            <div class="cal-grid">
+              @for (weekday of localFormatService.weekdayNames(); track $index) {
+                <span class="wd">{{ weekday }}</span>
+              }
+              @for (gap of leadingGaps(); track $index) {
+                <span></span>
+              }
+              @for (day of days(); track day.iso) {
+                <button
+                  type="button"
+                  class="cal-day"
+                  [class.today]="day.today"
+                  [attr.aria-pressed]="day.iso === value()"
+                  [attr.aria-label]="localFormatService.longDate(day.iso)"
+                  [disabled]="day.future"
+                  (click)="pick(day.iso)"
+                >
+                  {{ day.day }}
+                </button>
+              }
+            </div>
+          }
           <div class="cal-foot">
             <button type="button" class="btn text" (click)="pick(clockService.today())">
               {{ t('books.date.today') }}
@@ -166,6 +231,28 @@ export class DateField {
   protected readonly closeOnScroll = inject(Overlay).scrollStrategies.close();
   protected readonly open = signal(false);
   protected readonly month = signal('');
+  protected readonly choosingMonth = signal(false);
+  protected readonly firstYear = FIRST_YEAR;
+  protected readonly year = computed(() => Number(this.month().slice(0, 4)));
+  protected readonly currentYear = computed(() => Number(this.clockService.today().slice(0, 4)));
+  protected readonly years = computed(() =>
+    Array.from(
+      { length: this.currentYear() - FIRST_YEAR + 1 },
+      (_, index) => this.currentYear() - index,
+    ),
+  );
+  protected readonly months = computed<CalendarMonth[]>(() => {
+    const thisMonth = this.clockService.today().slice(0, 7);
+    return Array.from({ length: 12 }, (_, index) => {
+      const value = `${this.year()}-${String(index + 1).padStart(2, '0')}`;
+      return {
+        value,
+        number: index + 1,
+        label: this.localFormatService.monthName(index + 1),
+        future: value > thisMonth,
+      };
+    });
+  });
 
   protected readonly leadingGaps = computed(() => {
     const firstDay = new Date(`${this.month()}-01T12:00:00`).getDay();
@@ -188,6 +275,7 @@ export class DateField {
       return;
     }
     this.month.set((this.value() || this.startMonth() || this.clockService.today()).slice(0, 7));
+    this.choosingMonth.set(false);
     this.open.set(true);
   }
 
@@ -207,10 +295,29 @@ export class DateField {
     this.month.set(`${shifted.getFullYear()}-${shiftedMonth}`);
   }
 
+  protected chooseYear(event: Event): void {
+    this.showYear(Number((event.target as HTMLSelectElement).value));
+  }
+
+  protected showYear(year: number): void {
+    const thisMonth = this.clockService.today().slice(0, 7);
+    const chosen = `${year}-${this.month().slice(5, 7)}`;
+    this.month.set(chosen > thisMonth ? thisMonth : chosen);
+  }
+
+  protected showMonth(month: string): void {
+    this.month.set(month);
+    this.choosingMonth.set(false);
+  }
+
   protected onOverlayKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
+      if (this.choosingMonth()) {
+        this.choosingMonth.set(false);
+        return;
+      }
       this.close();
     }
   }

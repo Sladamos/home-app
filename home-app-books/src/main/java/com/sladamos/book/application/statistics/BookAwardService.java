@@ -26,21 +26,26 @@ public class BookAwardService {
 
     private final AwardRanking awardRanking;
 
+    private final AwardedBookCheck awardedBookCheck;
+
     private final Clock clock;
 
     public BookAwardService(
             BookAwardRepository bookAwardRepository,
             ReadingLogReader readingLogReader,
             AwardRanking awardRanking,
+            AwardedBookCheck awardedBookCheck,
             Clock clock) {
         this.bookAwardRepository = bookAwardRepository;
         this.readingLogReader = readingLogReader;
         this.awardRanking = awardRanking;
+        this.awardedBookCheck = awardedBookCheck;
         this.clock = clock;
     }
 
     public void settleEndedPeriods() {
         ReadingLog log = readingLogReader.read();
+        forgetAwardsOfBooksReadAnotherTime(log);
         YearMonth currentMonth = YearMonth.now(clock);
         log.all().stream()
                 .map(ReadBook::month)
@@ -50,6 +55,13 @@ public class BookAwardService {
         log.years().stream()
                 .filter(year -> year.isBefore(Year.from(currentMonth)))
                 .forEach(year -> settleYear(log, year));
+    }
+
+    private void forgetAwardsOfBooksReadAnotherTime(ReadingLog log) {
+        List<BookAward> awards = bookAwardRepository.all();
+        awards.stream()
+                .filter(award -> !awardedBookCheck.stillReadThen(award, log))
+                .forEach(award -> bookAwardRepository.remove(award.period()));
     }
 
     public void chooseMonthBook(ChooseMonthBookCommand command) {

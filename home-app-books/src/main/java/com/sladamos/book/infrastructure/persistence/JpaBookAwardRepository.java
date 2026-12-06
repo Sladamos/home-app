@@ -46,6 +46,11 @@ public class JpaBookAwardRepository implements BookAwardRepository {
         bookAwardJpaEntityRepository.save(entity);
     }
 
+    @Override
+    public void remove(AwardPeriod period) {
+        bookAwardJpaEntityRepository.deleteById(period.key());
+    }
+
     private BookAward toAward(BookAwardJpaEntity entity) {
         AwardedBook book = new AwardedBook(
                 new BookId(entity.getBookId()),
