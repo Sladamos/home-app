@@ -307,7 +307,7 @@
           </div>
         </section>
 
-        <section class="panel span-4 challenge spread" data-testid="statistics-challenge">
+        <section class="panel span-4 challenge" data-testid="statistics-challenge">
           <header class="panel-head">
             <div>
               <h3>{{ t('books.statistics.challenge.title', { year: challenge().year }) }}</h3>
@@ -420,7 +420,7 @@
         </section>
 
         @if (period() !== 'all') {
-          <section class="panel span-12" data-testid="statistics-month">
+          <section class="panel span-8" data-testid="statistics-month">
             <header class="panel-head">
               <div>
                 <h3>{{ localFormatService.monthName(chosenMonth()) }} {{ shownYear() }}</h3>
@@ -531,55 +531,56 @@
           </section>
         }
 
-        <section class="panel span-6 spread" data-testid="statistics-ratings">
-          <header class="panel-head">
-            <div>
-              <h3>{{ t('books.statistics.ratings.title') }}</h3>
-              @if (ratings().average; as average) {
-                <p>
-                  {{
-                    t('books.statistics.ratings.average', {
-                      average: localFormatService.number(average, 1),
-                    })
-                  }}
-                </p>
-              }
-            </div>
-          </header>
-          @for (row of ratings().rows; track row.stars) {
-            <div class="rating-row">
-              <span
-                class="stars small"
-                [attr.aria-label]="t('books.statistics.stars', { stars: row.stars })"
-              >
-                @for (star of stars(row.stars); track $index) {
-                  <i [class.on]="star">★</i>
+        <div class="span-4 side-stack" [class.wide]="period() === 'all'">
+          <section class="panel" data-testid="statistics-ratings">
+            <header class="panel-head">
+              <div>
+                <h3>{{ t('books.statistics.ratings.title') }}</h3>
+                @if (ratings().average; as average) {
+                  <p>
+                    {{
+                      t('books.statistics.ratings.average', {
+                        average: localFormatService.number(average, 1),
+                      })
+                    }}
+                  </p>
                 }
-              </span>
-              <span class="track"
-                ><span [style.width.%]="(row.count / ratings().max) * 100"></span
-              ></span>
-              <b>{{ row.count }}</b>
-            </div>
-          }
-        </section>
-
-        <section class="panel span-6 spread" data-testid="statistics-authors">
-          <header class="panel-head">
-            <div>
-              <h3>{{ t('books.statistics.authors') }}</h3>
-            </div>
-          </header>
-          @for (author of authors(); track author.name) {
-            <div class="author-row">
-              <span>{{ author.name }}</span>
-              <b>{{ author.count }}</b>
-              <span class="track"><span [style.width.%]="author.share * 100"></span></span>
-            </div>
-          } @empty {
-            <p class="nothing">{{ t('books.statistics.nothingRead') }}</p>
-          }
-        </section>
+              </div>
+            </header>
+            @for (row of ratings().rows; track row.stars) {
+              <div class="rating-row">
+                <span
+                  class="stars small"
+                  [attr.aria-label]="t('books.statistics.stars', { stars: row.stars })"
+                >
+                  @for (star of stars(row.stars); track $index) {
+                    <i [class.on]="star">★</i>
+                  }
+                </span>
+                <span class="track"
+                  ><span [style.width.%]="(row.count / ratings().max) * 100"></span
+                ></span>
+                <b>{{ row.count }}</b>
+              </div>
+            }
+          </section>
+          <section class="panel" data-testid="statistics-authors">
+            <header class="panel-head">
+              <div>
+                <h3>{{ t('books.statistics.authors') }}</h3>
+              </div>
+            </header>
+            @for (author of authors(); track author.name) {
+              <div class="author-row">
+                <span>{{ author.name }}</span>
+                <b>{{ author.count }}</b>
+                <span class="track"><span [style.width.%]="author.share * 100"></span></span>
+              </div>
+            } @empty {
+              <p class="nothing">{{ t('books.statistics.nothingRead') }}</p>
+            }
+          </section>
+        </div>
       </div>
     </div>
   } @else if (loading()) {
