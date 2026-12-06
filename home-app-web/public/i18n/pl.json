@@ -847,6 +847,9 @@
           "text": "1 minuta na stronę"
         },
         "genresLink": "Mnożniki gatunków"
+      },
+      "recent": {
+        "title": "Ostatnio przeczytane"
       }
     },
     "random": {

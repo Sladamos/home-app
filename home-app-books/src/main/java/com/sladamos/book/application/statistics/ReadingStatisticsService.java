@@ -27,6 +27,8 @@ public class ReadingStatisticsService {
 
     private static final int HIGHLIGHTS = 5;
 
+    private static final int RECENT_BOOKS = 4;
+
     private final ReadingLogReader readingLogReader;
 
     private final YearAwardsReader yearAwardsReader;
@@ -80,6 +82,7 @@ public class ReadingStatisticsService {
                 ratings(books),
                 authors(books),
                 highlights(books),
+                recent(books),
                 yearAwardsReader.view(log, shownYear),
                 readingChallengeService.view(log, shownYear),
                 streak(log, today));
@@ -167,6 +170,16 @@ public class ReadingStatisticsService {
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
                 .limit(TOP_AUTHORS)
                 .map(entry -> new AuthorCount(entry.getKey(), entry.getValue().intValue()))
+                .toList();
+    }
+
+    private List<ReadBookView> recent(List<ReadBook> books) {
+        Comparator<ReadBook> latestFirst =
+                Comparator.comparing(ReadBook::finishedOn).reversed().thenComparing(ReadBook::title);
+        return books.stream()
+                .sorted(latestFirst)
+                .limit(RECENT_BOOKS)
+                .map(ReadBook::view)
                 .toList();
     }
 

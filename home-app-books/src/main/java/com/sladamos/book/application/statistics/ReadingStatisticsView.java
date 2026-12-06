@@ -14,6 +14,7 @@ public record ReadingStatisticsView(
         RatingSummary ratings,
         List<AuthorCount> authors,
         List<ReadBookView> highlights,
+        List<ReadBookView> recent,
         YearAwardsView awards,
         ChallengeView challenge,
         StreakView streak) {}

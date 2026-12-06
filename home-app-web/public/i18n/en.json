@@ -847,6 +847,9 @@
           "text": "1 minute per page"
         },
         "genresLink": "Genre factors"
+      },
+      "recent": {
+        "title": "Recently read"
       }
     },
     "random": {

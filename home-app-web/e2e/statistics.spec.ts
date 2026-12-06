@@ -90,6 +90,21 @@ test.describe('statistics', () => {
     await page.getByTestId('statistics-year-2017').click();
     await expect(page.getByTestId('statistics-challenge')).toContainText('Cel: 12 książek w roku');
   });
+
+  test('opens a recently read book', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Ostatnia');
+    await seedBook(request, { title, pages: 120, finishedOn: '2017-03-08' });
+    await library.open();
+    await page.getByTestId('shelf-statistics').click();
+    await page.getByTestId('statistics-year-2017').click();
+
+    await page.getByTestId('statistics-recent').getByRole('button', { name: title }).click();
+
+    await expect(
+      page.getByTestId('book-dialog').getByRole('heading', { name: title }),
+    ).toBeVisible();
+  });
 });
 
 test.describe('reading time', () => {

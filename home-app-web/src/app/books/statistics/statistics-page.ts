@@ -20,6 +20,7 @@ import {
 import { ClockService } from '../../core/clock.service';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { BookApiService } from '../data/book-api.service';
+import { BookDialogService } from '../dialog/book-dialog.service';
 import { messageKeyOf } from '../data/problem-message';
 import { AppIcon } from '../../shared/app-icon';
 import { BookCover } from '../shared/book-cover';
@@ -82,6 +83,7 @@ export class StatisticsPage implements OnInit, OnDestroy {
   protected readonly localFormatService = inject(LocalFormatService);
   private readonly statisticsApiService = inject(StatisticsApiService);
   private readonly bookApiService = inject(BookApiService);
+  private readonly bookDialogService = inject(BookDialogService);
   private readonly pendingChangesService = inject(PendingChangesService);
   private readonly today = inject(ClockService).now();
 
@@ -124,6 +126,7 @@ export class StatisticsPage implements OnInit, OnDestroy {
     () => this.totals().books / Math.max(1, this.years().length),
   );
   protected readonly highlights = computed(() => this.statistics()?.highlights ?? []);
+  protected readonly recent = computed(() => this.statistics()?.recent ?? []);
 
   protected readonly bars = computed<Bar[]>(() => {
     const timeline = this.statistics()?.timeline ?? [];
@@ -475,6 +478,10 @@ export class StatisticsPage implements OnInit, OnDestroy {
 
   protected thumbnailOf(coverId: string | undefined): string | null {
     return coverId ? this.bookApiService.coverThumbnailUrl(coverId) : null;
+  }
+
+  protected openBook(book: ReadBookView): void {
+    this.bookDialogService.openBook(book.id ?? '');
   }
 
   protected dayOf(book: ReadBookView): string {

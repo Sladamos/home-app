@@ -51,6 +51,20 @@ class ReadingStatisticsServiceTest {
     }
 
     @Test
+    void shouldListLastFinishedBooksOfTheYear() {
+        finishedBooks.finished("Diuna", 400, 5, "2026-02-03");
+        finishedBooks.finished("Solaris", 200, 4, "2026-11-20");
+        finishedBooks.finished("Lalka", 600, 4, "2026-05-20");
+        finishedBooks.finished("Faraon", 500, 3, "2026-09-01");
+        finishedBooks.finished("Potop", 900, 5, "2026-01-10");
+        finishedBooks.finished("Kordian", 150, 4, "2025-12-30");
+
+        assertThat(statisticsOf(2026).recent())
+                .extracting(ReadBookView::title)
+                .containsExactly("Solaris", "Faraon", "Lalka", "Diuna");
+    }
+
+    @Test
     void shouldCompareWithPreviousYear() {
         finishedBooks.finished("Diuna", 400, 5, "2026-02-03");
         finishedBooks.finished("Lalka", 600, 4, "2025-05-20");

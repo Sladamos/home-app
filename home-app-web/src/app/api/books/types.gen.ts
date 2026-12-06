@@ -324,6 +324,7 @@ export type ReadingStatisticsView = {
   ratings?: RatingSummary;
   authors?: Array<AuthorCount>;
   highlights?: Array<ReadBookView>;
+  recent?: Array<ReadBookView>;
   awards?: YearAwardsView;
   challenge?: ChallengeView;
   streak?: StreakView;

@@ -843,7 +843,8 @@ app-statistics-page .pace {
   background: var(--field);
   color: var(--text);
   font: inherit;
-  text-align: left;
+  justify-items: center;
+  text-align: center;
   cursor: pointer;
 }
 app-statistics-page .pace small {
@@ -857,4 +858,63 @@ app-statistics-page .pace[aria-checked='true'] {
   app-statistics-page .paces {
     grid-template-columns: 1fr;
   }
+}
+app-statistics-page .challenge-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+app-statistics-page .recent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+app-statistics-page .recent .recent-books {
+  flex: 1;
+  align-content: center;
+}
+app-statistics-page .recent-books {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+app-statistics-page .recent-book {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  justify-items: center;
+  text-align: center;
+  cursor: pointer;
+}
+app-statistics-page .recent-book :is(.cover) {
+  width: 80px;
+  margin-bottom: 4px;
+  border-radius: 3px 7px 7px 3px;
+  box-shadow: 0 6px 14px #0000002e;
+  transition: transform 0.15s ease;
+}
+app-statistics-page .recent-book:hover :is(.cover) {
+  transform: translateY(-3px);
+}
+app-statistics-page .recent-book b {
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+app-statistics-page .recent-book small {
+  color: var(--muted);
+  font-size: 0.76rem;
 }

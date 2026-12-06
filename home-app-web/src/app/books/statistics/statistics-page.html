@@ -307,117 +307,148 @@
           </div>
         </section>
 
-        <section class="panel span-4 challenge" data-testid="statistics-challenge">
-          <header class="panel-head">
-            <div>
-              <h3>{{ t('books.statistics.challenge.title', { year: challenge().year }) }}</h3>
-              @if (challenge().goal !== null) {
-                <p>
-                  {{
-                    t(
-                      localFormatService.pluralKey(
-                        'books.statistics.challenge.goal',
-                        challenge().goal ?? 0
-                      ),
-                      { books: challenge().goal }
-                    )
-                  }}
-                  @if (challenge().pageGoal !== null) {
-                    ·
-                    {{
-                      t('books.statistics.challenge.pageGoal', {
-                        pages: localFormatService.number(challenge().pageGoal ?? 0),
-                      })
-                    }}
-                  }
-                </p>
-              }
-            </div>
-            <button
-              type="button"
-              class="btn ghost small"
-              data-testid="challenge-edit"
-              (click)="openChallenge()"
-            >
-              {{
-                challenge().goal === null
-                  ? t('books.statistics.challenge.set')
-                  : t('books.statistics.challenge.change')
-              }}
-            </button>
-          </header>
-          @if (challenge().goal; as goal) {
-            <div class="goal">
-              <strong data-testid="challenge-done">{{ challenge().done }}</strong>
-              <span>/ {{ goal }}</span>
-            </div>
-            <div class="meter" role="img" [attr.aria-label]="challenge().done + ' / ' + goal">
-              <span class="meter-fill" [style.width.%]="challenge().doneShare * 100"></span>
-              @if (challenge().running) {
-                <span class="meter-plan" [style.left.%]="challenge().plannedShare * 100"></span>
-              }
-            </div>
-            @if (challenge().running) {
-              <p class="goal-state" [class.ahead]="challenge().ahead >= 0">
-                {{
-                  challenge().ahead >= 0
-                    ? t('books.statistics.challenge.ahead', { books: challenge().ahead })
-                    : t('books.statistics.challenge.behind', { books: -challenge().ahead })
-                }}
-              </p>
-              <dl class="goal-facts">
-                <div>
-                  <dt>{{ t('books.statistics.challenge.left') }}</dt>
-                  <dd>{{ challenge().left }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('books.statistics.challenge.forecast') }}</dt>
-                  <dd>{{ challenge().forecast }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('books.statistics.challenge.streak') }}</dt>
-                  <dd>{{ streak() }}</dd>
-                </div>
-              </dl>
-            } @else {
-              <p class="goal-state" [class.ahead]="challenge().done >= goal">
-                {{
-                  challenge().done >= goal
-                    ? t('books.statistics.challenge.won')
-                    : t('books.statistics.challenge.missed', { books: challenge().left })
-                }}
-              </p>
-            }
-          } @else {
-            <p class="nothing">{{ t('books.statistics.challenge.none') }}</p>
+        <div class="span-4 side-stack challenge-stack">
+          @if (recent().length) {
+            <section class="panel recent" data-testid="statistics-recent">
+              <header class="panel-head">
+                <h3>{{ t('books.statistics.recent.title') }}</h3>
+              </header>
+              <ol class="recent-books">
+                @for (book of recent(); track book.id) {
+                  <li>
+                    <button
+                      type="button"
+                      class="recent-book"
+                      data-testid="recent-book"
+                      [attr.aria-label]="book.title"
+                      (click)="openBook(book)"
+                    >
+                      <app-book-cover
+                        [title]="book.title ?? ''"
+                        [author]="book.authors ?? ''"
+                        [color]="book.coverColor"
+                        [photoUrl]="thumbnailOf(book.coverId)"
+                      />
+                      <b>{{ book.title }}</b>
+                      <small>{{ dayOf(book) }}</small>
+                    </button>
+                  </li>
+                }
+              </ol>
+            </section>
           }
-          <div class="past">
-            <h4>{{ t('books.statistics.challenge.past') }}</h4>
-            @for (past of challenge().past; track past.year) {
-              <div class="past-row">
-                <span>{{ past.year }}</span>
-                @if (past.goal; as pastGoal) {
-                  <span class="track"
-                    ><span
-                      [class.won]="past.won"
-                      [style.width.%]="(past.done / pastGoal) * 100"
-                    ></span
-                  ></span>
-                  <b>{{ past.done }}/{{ pastGoal }}</b>
-                  <em [class.won]="past.won">{{
-                    past.won
-                      ? t('books.statistics.challenge.pastWon')
-                      : t('books.statistics.challenge.pastMissed')
-                  }}</em>
-                } @else {
-                  <span class="no-goal">{{
-                    t('books.statistics.challenge.noGoal', { books: past.done })
-                  }}</span>
+          <section class="panel challenge" data-testid="statistics-challenge">
+            <header class="panel-head">
+              <div>
+                <h3>{{ t('books.statistics.challenge.title', { year: challenge().year }) }}</h3>
+                @if (challenge().goal !== null) {
+                  <p>
+                    {{
+                      t(
+                        localFormatService.pluralKey(
+                          'books.statistics.challenge.goal',
+                          challenge().goal ?? 0
+                        ),
+                        { books: challenge().goal }
+                      )
+                    }}
+                    @if (challenge().pageGoal !== null) {
+                      ·
+                      {{
+                        t('books.statistics.challenge.pageGoal', {
+                          pages: localFormatService.number(challenge().pageGoal ?? 0),
+                        })
+                      }}
+                    }
+                  </p>
                 }
               </div>
+              <button
+                type="button"
+                class="btn ghost small"
+                data-testid="challenge-edit"
+                (click)="openChallenge()"
+              >
+                {{
+                  challenge().goal === null
+                    ? t('books.statistics.challenge.set')
+                    : t('books.statistics.challenge.change')
+                }}
+              </button>
+            </header>
+            @if (challenge().goal; as goal) {
+              <div class="goal">
+                <strong data-testid="challenge-done">{{ challenge().done }}</strong>
+                <span>/ {{ goal }}</span>
+              </div>
+              <div class="meter" role="img" [attr.aria-label]="challenge().done + ' / ' + goal">
+                <span class="meter-fill" [style.width.%]="challenge().doneShare * 100"></span>
+                @if (challenge().running) {
+                  <span class="meter-plan" [style.left.%]="challenge().plannedShare * 100"></span>
+                }
+              </div>
+              @if (challenge().running) {
+                <p class="goal-state" [class.ahead]="challenge().ahead >= 0">
+                  {{
+                    challenge().ahead >= 0
+                      ? t('books.statistics.challenge.ahead', { books: challenge().ahead })
+                      : t('books.statistics.challenge.behind', { books: -challenge().ahead })
+                  }}
+                </p>
+                <dl class="goal-facts">
+                  <div>
+                    <dt>{{ t('books.statistics.challenge.left') }}</dt>
+                    <dd>{{ challenge().left }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('books.statistics.challenge.forecast') }}</dt>
+                    <dd>{{ challenge().forecast }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('books.statistics.challenge.streak') }}</dt>
+                    <dd>{{ streak() }}</dd>
+                  </div>
+                </dl>
+              } @else {
+                <p class="goal-state" [class.ahead]="challenge().done >= goal">
+                  {{
+                    challenge().done >= goal
+                      ? t('books.statistics.challenge.won')
+                      : t('books.statistics.challenge.missed', { books: challenge().left })
+                  }}
+                </p>
+              }
+            } @else {
+              <p class="nothing">{{ t('books.statistics.challenge.none') }}</p>
             }
-          </div>
-        </section>
+            <div class="past">
+              <h4>{{ t('books.statistics.challenge.past') }}</h4>
+              @for (past of challenge().past; track past.year) {
+                <div class="past-row">
+                  <span>{{ past.year }}</span>
+                  @if (past.goal; as pastGoal) {
+                    <span class="track"
+                      ><span
+                        [class.won]="past.won"
+                        [style.width.%]="(past.done / pastGoal) * 100"
+                      ></span
+                    ></span>
+                    <b>{{ past.done }}/{{ pastGoal }}</b>
+                    <em [class.won]="past.won">{{
+                      past.won
+                        ? t('books.statistics.challenge.pastWon')
+                        : t('books.statistics.challenge.pastMissed')
+                    }}</em>
+                  } @else {
+                    <span class="no-goal">{{
+                      t('books.statistics.challenge.noGoal', { books: past.done })
+                    }}</span>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        </div>
 
         @if (period() !== 'all') {
           <section class="panel span-8" data-testid="statistics-month">
