@@ -61,7 +61,7 @@ class BookShelfServiceTest {
             .build();
 
     private final TrashedBook trashed =
-            new TrashedBook(UUID.randomUUID(), "Stara", new AuthorsView(Authorship.NAMED, List.of("Ktoś")), null);
+            new TrashedBook(UUID.randomUUID(), "Stara", new AuthorsView(Authorship.NAMED, List.of("Ktoś")), null, null);
 
     private final BookShelfService bookShelfService = new BookShelfService(
             new ShelfBookQueries(List.of(zemsta, lalka, lodz, diuna, emancypantki), List.of(trashed)));

@@ -5,6 +5,7 @@ import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.application.query.CopyView;
+import com.sladamos.book.application.query.CoverView;
 import com.sladamos.book.application.query.DetailsView;
 import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
@@ -68,8 +69,9 @@ public class JpaBookQueries implements BookQueries {
 
     private TrashedBook toTrashedBook(BookJpaEntity book) {
         AuthorsView authors = authorsOf(book);
+        CoverView cover = new CoverView(book.getCoverId(), book.getCoverColor());
         TrashView trash = trashOf(book);
-        return new TrashedBook(book.getId(), book.getTitle(), authors, trash);
+        return new TrashedBook(book.getId(), book.getTitle(), authors, cover, trash);
     }
 
     private BookSummary toSummary(BookJpaEntity book) {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { LibraryPage, seedBook, uniqueTitle } from './library';
 
 test.describe('trash', () => {
@@ -52,5 +53,23 @@ test.describe('trash', () => {
     await page.getByTestId('shelf-ALL').click();
     await library.search(kept);
     await expect(library.card(kept)).toBeVisible();
+  });
+
+  test('shows the cover photo of a book in the trash', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Lalka');
+    const id = await seedBook(request, { title });
+    const cover = await request.put(`http://localhost:8090/api/books/${id}/cover`, {
+      headers: { 'Content-Type': 'image/png' },
+      data: readFileSync('e2e/fixtures/cover.png'),
+    });
+    expect(cover.ok()).toBe(true);
+    const trashed = await request.put(`http://localhost:8090/api/books/${id}/trash`);
+    expect(trashed.ok()).toBe(true);
+    await library.open();
+
+    await page.getByTestId('shelf-trash').click();
+    const item = page.getByTestId('trash-item').filter({ hasText: title });
+    await expect(item.locator('.cover img')).toBeVisible();
   });
 });
