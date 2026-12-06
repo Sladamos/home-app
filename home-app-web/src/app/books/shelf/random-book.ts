@@ -17,6 +17,7 @@ import { BookShelfPage, BookSummary, ShelfEntry } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { BookCover } from '../shared/book-cover';
+import { BookLoader } from '../shared/book-loader';
 import { authorsText } from '../shared/book-labels';
 import { ShelfService } from './shelf.service';
 
@@ -27,7 +28,7 @@ interface Drawn {
 
 @Component({
   selector: 'app-random-book',
-  imports: [A11yModule, AppIcon, BookCover, TranslocoDirective],
+  imports: [A11yModule, AppIcon, BookCover, BookLoader, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       <div class="scrim">
@@ -107,7 +108,7 @@ interface Drawn {
           } @else if (!busy()) {
             <p class="hint" data-testid="random-book-nothing">{{ t('books.random.nothing') }}</p>
           } @else {
-            <p class="hint" role="status">{{ t('books.loading') }}</p>
+            <app-book-loader [compact]="true" />
           }
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
   AwardView,
@@ -20,9 +21,11 @@ import { ClockService } from '../../core/clock.service';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { BookApiService } from '../data/book-api.service';
 import { messageKeyOf } from '../data/problem-message';
+import { AppIcon } from '../../shared/app-icon';
 import { BookCover } from '../shared/book-cover';
-import { PendingChangesService } from '../settings/pending-changes.service';
-import { StatisticsApiService } from './statistics-api.service';
+import { BookLoader } from '../shared/book-loader';
+import { PendingChangesService } from '../shared/pending-changes.service';
+import { ReadingPace, StatisticsApiService } from './statistics-api.service';
 
 type Period = number | 'all';
 type BarMode = 'books' | 'pages' | 'hours';
@@ -66,7 +69,7 @@ const WHOLE_NUMBER = /^\d+$/;
 
 @Component({
   selector: 'app-statistics-page',
-  imports: [A11yModule, BookCover, TranslocoDirective],
+  imports: [A11yModule, AppIcon, BookCover, BookLoader, RouterLink, TranslocoDirective],
   templateUrl: './statistics-page.html',
   host: {
     '(window:beforeunload)': 'warnBeforeUnload($event)',
@@ -84,6 +87,8 @@ export class StatisticsPage implements OnInit, OnDestroy {
 
   protected readonly months = MONTHS;
   protected readonly barModes: readonly BarMode[] = ['books', 'pages', 'hours'];
+  protected readonly paces: readonly ReadingPace[] = ['SLOW', 'AVERAGE', 'FAST'];
+  protected readonly choosingPace = signal(false);
   protected readonly currentYear = this.today.getFullYear();
   private readonly currentMonth = this.today.getMonth() + 1;
 
@@ -329,6 +334,22 @@ export class StatisticsPage implements OnInit, OnDestroy {
     return this.localFormatService.monthTitle(this.monthKeyOf(month));
   }
 
+  protected choosePace(pace: ReadingPace): void {
+    this.saving.set(true);
+    this.statisticsApiService.changePace(pace).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.choosingPace.set(false);
+        this.load();
+      },
+      error: (error: unknown) => {
+        this.saving.set(false);
+        this.choosingPace.set(false);
+        this.problem.set(messageKeyOf(error));
+      },
+    });
+  }
+
   protected openChallenge(): void {
     const challenge = this.challenge();
     this.challengeProblem.set(null);
@@ -401,7 +422,8 @@ export class StatisticsPage implements OnInit, OnDestroy {
   }
 
   protected onEscape(event: Event): void {
-    if (event.defaultPrevented || (this.challengeDraft() === null && this.choosing() === null)) {
+    const open = this.challengeDraft() !== null || this.choosing() !== null || this.choosingPace();
+    if (event.defaultPrevented || !open) {
       return;
     }
     event.preventDefault();
@@ -464,6 +486,10 @@ export class StatisticsPage implements OnInit, OnDestroy {
   }
 
   private closeDialogs(): void {
+    if (this.choosingPace()) {
+      this.choosingPace.set(false);
+      return;
+    }
     if (this.challengeDraft() !== null) {
       this.closeChallenge();
       return;

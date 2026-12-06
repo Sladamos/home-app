@@ -35,15 +35,19 @@ public class ReadingStatisticsService {
 
     private final AwardRanking awardRanking;
 
+    private final ReadingTimeSettingsService readingTimeSettingsService;
+
     private final Clock clock;
 
     public ReadingStatisticsService(
             ReadingLogReader readingLogReader,
+            ReadingTimeSettingsService readingTimeSettingsService,
             YearAwardsReader yearAwardsReader,
             ReadingChallengeService readingChallengeService,
             AwardRanking awardRanking,
             Clock clock) {
         this.readingLogReader = readingLogReader;
+        this.readingTimeSettingsService = readingTimeSettingsService;
         this.yearAwardsReader = yearAwardsReader;
         this.readingChallengeService = readingChallengeService;
         this.awardRanking = awardRanking;
@@ -67,6 +71,7 @@ public class ReadingStatisticsService {
                 query.year().map(year -> monthTimeline(log, year)).orElseGet(() -> yearTimeline(log, today));
         return new ReadingStatisticsView(
                 query.year().map(Year::getValue).orElse(null),
+                readingTimeSettingsService.pace(),
                 years(log, today),
                 totals,
                 previous,

@@ -6,6 +6,7 @@ import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.GenreId;
 import com.sladamos.book.domain.details.GenreRepository;
 import com.sladamos.book.domain.statistics.GenreNames;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,8 +57,8 @@ public class InMemoryGenreCatalog implements GenreRepository, GenreQueries, Genr
     @Override
     public List<GenreView> all() {
         return genres.entrySet().stream()
-                .map(entry ->
-                        new GenreView(entry.getKey().value(), entry.getValue().value(), 0))
+                .map(entry -> new GenreView(
+                        entry.getKey().value(), entry.getValue().value(), 0, BigDecimal.ONE, BigDecimal.ONE))
                 .toList();
     }
 }

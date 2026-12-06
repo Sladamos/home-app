@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { PhoneScannerService } from './books/scanner/phone-scanner.service';
 import { ShelfService } from './books/shelf/shelf.service';
-import { PendingChangesService } from './books/settings/pending-changes.service';
+import { PendingChangesService } from './books/shared/pending-changes.service';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'books' },
@@ -29,14 +29,6 @@ export const routes: Routes = [
         path: 'statistics',
         loadComponent: () =>
           import('./books/statistics/statistics-page').then((module) => module.StatisticsPage),
-        canDeactivate: [() => inject(PendingChangesService).leave()],
-      },
-      {
-        path: 'settings',
-        loadComponent: () =>
-          import('./books/settings/library-settings-page').then(
-            (module) => module.LibrarySettingsPage,
-          ),
         canDeactivate: [() => inject(PendingChangesService).leave()],
       },
       {

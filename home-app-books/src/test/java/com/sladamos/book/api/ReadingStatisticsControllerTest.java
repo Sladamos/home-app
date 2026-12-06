@@ -126,34 +126,44 @@ class ReadingStatisticsControllerTest {
     }
 
     @Test
-    void shouldChangeReadingPaceAndGenreFactors() throws Exception {
+    void shouldChangeReadingPaceAndGenreFactor() throws Exception {
         finishedBook("Solaris", 5, "2025-03-10");
-        String settings = mockMvc.perform(get("/api/books/settings/reading-time"))
+        String genres = mockMvc.perform(get("/api/books/genres"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        List<String> genreIds = JsonPath.read(settings, "$.genres[?(@.name == 'Fantastyka')].id");
-        String genreId = genreIds.getFirst();
+        List<String> genreIds = JsonPath.read(genres, "$[?(@.name == 'Fantastyka')].id");
 
         bookApiClient
-                .putJson(
-                        "/api/books/settings/reading-time",
-                        "{\"pace\":\"FAST\",\"genres\":[{\"genreId\":\"" + genreId + "\",\"factor\":2}]}")
+                .putJson("/api/books/statistics/reading-pace", "{\"pace\":\"FAST\"}")
+                .andExpect(status().isNoContent());
+        bookApiClient
+                .putJson("/api/books/genres/" + genreIds.getFirst() + "/reading-factor", "{\"factor\":2}")
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/books/settings/reading-time"))
-                .andExpect(jsonPath("$.pace").value("FAST"))
+        mockMvc.perform(get("/api/books/genres"))
                 .andExpect(
-                        jsonPath("$.genres[?(@.name == 'Fantastyka')].factor").value(2.0));
+                        jsonPath("$[?(@.name == 'Fantastyka')].readingFactor").value(2.0))
+                .andExpect(jsonPath("$[?(@.name == 'Fantastyka')].defaultReadingFactor")
+                        .value(1.0));
         mockMvc.perform(get("/api/books/statistics").param("year", "2025"))
+                .andExpect(jsonPath("$.pace").value("FAST"))
                 .andExpect(jsonPath("$.totals.minutes").value(400));
     }
 
     @Test
     void shouldRefuseUnknownPace() throws Exception {
         bookApiClient
-                .putJson("/api/books/settings/reading-time", "{\"pace\":\"TURBO\",\"genres\":[]}")
+                .putJson("/api/books/statistics/reading-pace", "{\"pace\":\"TURBO\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.readingPace"));
+    }
+
+    @Test
+    void shouldRefuseFactorOutsideRange() throws Exception {
+        bookApiClient
+                .putJson("/api/books/genres/" + UUID.randomUUID() + "/reading-factor", "{\"factor\":9}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("book.validation.readingFactor"));
     }
 }

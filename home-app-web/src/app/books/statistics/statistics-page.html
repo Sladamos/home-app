@@ -21,6 +21,17 @@
         {{ t('books.statistics.allYears') }}
       </button>
     </div>
+    <button
+      type="button"
+      class="icon-btn"
+      data-testid="reading-pace-open"
+      [attr.aria-label]="t('books.statistics.pace.open')"
+      [attr.title]="t('books.statistics.pace.open')"
+      [disabled]="!statistics()"
+      (click)="choosingPace.set(true)"
+    >
+      <app-icon name="gear" />
+    </button>
   </div>
 
   @if (problem(); as error) {
@@ -577,7 +588,7 @@
       </div>
     </div>
   } @else if (loading()) {
-    <p class="hint" role="status">{{ t('books.loading') }}</p>
+    <app-book-loader />
   }
 
   @if (choosing() !== null) {
@@ -644,6 +655,57 @@
             </button>
           }
         </div>
+      </div>
+    </div>
+  }
+
+  @if (choosingPace()) {
+    <div class="chooser-scrim">
+      <div
+        class="chooser pace-dialog"
+        role="dialog"
+        aria-modal="true"
+        data-testid="reading-pace-dialog"
+        aria-labelledby="reading-pace-title"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+      >
+        <header class="panel-head">
+          <div>
+            <h3 id="reading-pace-title">{{ t('books.statistics.pace.title') }}</h3>
+            <p>{{ t('books.statistics.pace.hint') }}</p>
+          </div>
+          <button
+            type="button"
+            class="btn ghost small"
+            data-testid="reading-pace-close"
+            (click)="choosingPace.set(false)"
+          >
+            {{ t('books.statistics.chooser.close') }}
+          </button>
+        </header>
+        <div class="paces" role="radiogroup" [attr.aria-label]="t('books.statistics.pace.title')">
+          @for (pace of paces; track pace) {
+            <button
+              type="button"
+              class="pace"
+              role="radio"
+              [attr.data-testid]="'pace-' + pace"
+              [attr.aria-checked]="statistics()?.pace === pace"
+              [disabled]="saving()"
+              (click)="choosePace(pace)"
+            >
+              <b>{{ t('books.statistics.pace.' + pace + '.name') }}</b>
+              <small>{{ t('books.statistics.pace.' + pace + '.text') }}</small>
+            </button>
+          }
+        </div>
+        <p class="hint">
+          {{ t('books.statistics.pace.genres') }}
+          <a routerLink="/books/genres" data-testid="reading-pace-genres">{{
+            t('books.statistics.pace.genresLink')
+          }}</a>
+        </p>
       </div>
     </div>
   }

@@ -17,19 +17,9 @@ import { BookDialog } from './dialog/book-dialog';
 import { BookDialogService } from './dialog/book-dialog.service';
 import { NewBookDialog } from './dialog/new-book-dialog';
 import { PhoneScannerService } from './scanner/phone-scanner.service';
+import { BOOK_SPINES } from './shared/book-loader';
 import { ShelfService } from './shelf/shelf.service';
 import { BookWalkService } from './walk/book-walk.service';
-
-const SPINE_COLORS = [
-  '#6d28d9',
-  '#b4532a',
-  '#1f5f4a',
-  '#8b1e2d',
-  '#1d5e78',
-  '#b8891a',
-  '#7e2a5a',
-  '#253a7a',
-];
 
 @Component({
   selector: 'app-books-layout',
@@ -69,25 +59,20 @@ export class BooksLayout implements OnInit {
     ),
     { initialValue: this.router.url },
   );
-  protected readonly spines = SPINE_COLORS.map((color, index) => ({
-    color,
-    height: `${58 + ((index * 23) % 38)}px`,
-  }));
+  protected readonly spines = BOOK_SPINES;
   protected readonly starting = computed(
     () => !this.shelfService.overview() && !this.shelfService.problem(),
   );
   protected readonly onTrashPage = computed(() => this.url().startsWith('/books/trash'));
   protected readonly onGenresPage = computed(() => this.url().startsWith('/books/genres'));
   protected readonly onStatisticsPage = computed(() => this.url().startsWith('/books/statistics'));
-  protected readonly onSettingsPage = computed(() => this.url().startsWith('/books/settings'));
   protected readonly onScannerPage = computed(() => this.url().startsWith('/books/scanner'));
   protected readonly onShelfPage = computed(
     () =>
       !this.onTrashPage() &&
       !this.onGenresPage() &&
       !this.onScannerPage() &&
-      !this.onStatisticsPage() &&
-      !this.onSettingsPage(),
+      !this.onStatisticsPage(),
   );
 
   ngOnInit(): void {
@@ -106,10 +91,6 @@ export class BooksLayout implements OnInit {
 
   protected openStatistics(): void {
     void this.router.navigateByUrl('/books/statistics');
-  }
-
-  protected openSettings(): void {
-    void this.router.navigateByUrl('/books/settings');
   }
 
   protected openGenres(): void {

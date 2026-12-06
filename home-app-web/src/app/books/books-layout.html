@@ -48,15 +48,6 @@
       >
         {{ t('books.side.genres') }}
       </a>
-      <a
-        class="chip"
-        routerLink="/books/settings"
-        routerLinkActive
-        #settingsChip="routerLinkActive"
-        [attr.aria-pressed]="settingsChip.isActive"
-      >
-        {{ t('books.side.settings') }}
-      </a>
       <button
         type="button"
         class="chip"
@@ -69,7 +60,7 @@
     </div>
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
-        <h3>{{ t('books.side.shelves') }}</h3>
+        <h3>{{ t('books.side.library') }}</h3>
         @for (shelf of sideShelves; track shelf) {
           <button
             type="button"
@@ -77,7 +68,7 @@
             [attr.data-testid]="'shelf-' + shelf"
             (click)="choose(shelf)"
           >
-            {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
+            {{ t('books.side.books') }} <b>{{ shelfService.countOf(shelf) }}</b>
           </button>
         }
         <button
@@ -91,27 +82,11 @@
         <h3>{{ t('books.side.tidy') }}</h3>
         <button
           type="button"
-          data-testid="shelf-trash"
-          [attr.aria-pressed]="onTrashPage()"
-          (click)="openTrash()"
-        >
-          {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
-        </button>
-        <button
-          type="button"
           data-testid="shelf-genres"
           [attr.aria-pressed]="onGenresPage()"
           (click)="openGenres()"
         >
           {{ t('books.side.genres') }}
-        </button>
-        <button
-          type="button"
-          data-testid="shelf-settings"
-          [attr.aria-pressed]="onSettingsPage()"
-          (click)="openSettings()"
-        >
-          {{ t('books.side.settings') }}
         </button>
         <button
           type="button"
@@ -133,6 +108,15 @@
             {{ t('books.side.scanner') }}
           </button>
         }
+        <button
+          type="button"
+          data-testid="shelf-trash"
+          [attr.aria-pressed]="onTrashPage()"
+          (click)="openTrash()"
+        >
+          {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+        </button>
+        <h3>{{ t('books.side.backup') }}</h3>
         <button
           type="button"
           class="side-action"

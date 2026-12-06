@@ -1,15 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  PutReadingChallengeRequest,
-  PutReadingTimeRequest,
-  ReadingStatisticsView,
-  ReadingTimeSettingsView,
-} from '../../api/books';
+import { PutReadingChallengeRequest, ReadingStatisticsView } from '../../api/books';
+
+export type ReadingPace = NonNullable<ReadingStatisticsView['pace']>;
 
 const STATISTICS = '/api/books/statistics';
-const READING_TIME = '/api/books/settings/reading-time';
 
 @Injectable({ providedIn: 'root' })
 export class StatisticsApiService {
@@ -32,11 +28,7 @@ export class StatisticsApiService {
     return this.http.put<void>(`${STATISTICS}/awards/years/${year}`, { bookId });
   }
 
-  readingTimeSettings(): Observable<ReadingTimeSettingsView> {
-    return this.http.get<ReadingTimeSettingsView>(READING_TIME);
-  }
-
-  changeReadingTime(settings: PutReadingTimeRequest): Observable<void> {
-    return this.http.put<void>(READING_TIME, settings);
+  changePace(pace: ReadingPace): Observable<void> {
+    return this.http.put<void>(`${STATISTICS}/reading-pace`, { pace });
   }
 }

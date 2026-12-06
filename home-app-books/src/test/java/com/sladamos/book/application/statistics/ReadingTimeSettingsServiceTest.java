@@ -1,19 +1,19 @@
 package com.sladamos.book.application.statistics;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.tuple;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.GenreId;
+import com.sladamos.book.domain.details.GenreNotFoundException;
 import com.sladamos.book.domain.statistics.ReadingFactor;
 import com.sladamos.book.domain.statistics.ReadingPace;
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class ReadingTimeSettingsServiceTest {
@@ -68,42 +68,30 @@ class ReadingTimeSettingsServiceTest {
         GenreId fantasy = readingStatistics.genreCatalog().add(new Genre("Fantastyka"));
         Book book = finishedBooks.unread("Wiedźmin", 300, "Fantastyka");
 
-        readingTimeSettingsService.change(
-                new ChangeReadingTimeCommand(ReadingPace.FAST, Map.of(fantasy, new ReadingFactor("2.0"))));
+        readingTimeSettingsService.changePace(new ChangeReadingPaceCommand(ReadingPace.FAST));
+        readingTimeSettingsService.changeFactor(new ChangeReadingFactorCommand(fantasy, new ReadingFactor("2.0")));
 
+        assertThat(readingTimeSettingsService.pace()).isEqualTo(ReadingPace.FAST);
         assertThat(readingTimeSettingsService.estimate().minutes(book)).isEqualTo(600);
     }
 
     @Test
-    void shouldListEveryGenreWithItsFactorAndDefault() {
+    void shouldForgetFactorEqualToDefault() {
         GenreId comics = readingStatistics.genreCatalog().add(new Genre("Komiks"));
-        readingStatistics.genreCatalog().add(new Genre("Fantastyka"));
+        readingTimeSettingsService.changeFactor(new ChangeReadingFactorCommand(comics, new ReadingFactor("0.8")));
 
-        readingTimeSettingsService.change(
-                new ChangeReadingTimeCommand(ReadingPace.SLOW, Map.of(comics, new ReadingFactor("0.8"))));
-
-        ReadingTimeSettingsView settings = readingTimeSettingsService.settings();
-        assertThat(settings.pace()).isEqualTo(ReadingPace.SLOW);
-        assertThat(settings.genres())
-                .extracting(
-                        GenreReadingFactorView::name,
-                        GenreReadingFactorView::factor,
-                        GenreReadingFactorView::defaultFactor)
-                .containsExactly(
-                        tuple("Komiks", new BigDecimal("0.8"), new BigDecimal("0.3")),
-                        tuple("Fantastyka", new BigDecimal("1.0"), new BigDecimal("1.0")));
-    }
-
-    @Test
-    void shouldForgetFactorLeftOutOrEqualToDefault() {
-        GenreId comics = readingStatistics.genreCatalog().add(new Genre("Komiks"));
-        readingTimeSettingsService.change(
-                new ChangeReadingTimeCommand(ReadingPace.AVERAGE, Map.of(comics, new ReadingFactor("0.8"))));
-
-        readingTimeSettingsService.change(
-                new ChangeReadingTimeCommand(ReadingPace.AVERAGE, Map.of(comics, new ReadingFactor("0.3"))));
+        readingTimeSettingsService.changeFactor(new ChangeReadingFactorCommand(comics, new ReadingFactor("0.3")));
 
         assertThat(readingStatistics.readingTimeSettingsRepository().chosenFactors())
                 .isEmpty();
+    }
+
+    @Test
+    void shouldRefuseFactorOfUnknownGenre() {
+        GenreId unknown = new GenreId(UUID.randomUUID());
+        ChangeReadingFactorCommand command = new ChangeReadingFactorCommand(unknown, new ReadingFactor("0.8"));
+
+        assertThatThrownBy(() -> readingTimeSettingsService.changeFactor(command))
+                .isInstanceOf(GenreNotFoundException.class);
     }
 }

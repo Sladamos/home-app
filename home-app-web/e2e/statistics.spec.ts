@@ -92,27 +92,43 @@ test.describe('statistics', () => {
   });
 });
 
-test.describe('library settings', () => {
-  test('changes the reading pace and asks before leaving unsaved changes', async ({ page }) => {
+test.describe('reading time', () => {
+  test('sets the reading pace in the statistics and a genre factor on the genres page', async ({
+    page,
+    request,
+  }) => {
     const library = new LibraryPage(page);
+    const genre = uniqueTitle('Gatunek');
+    await seedBook(request, {
+      title: uniqueTitle('Tempo'),
+      genres: [genre],
+      pages: 300,
+      finishedOn: '2016-05-10',
+    });
     await library.open();
-    await page.getByTestId('shelf-settings').click();
-    const settings = page.getByTestId('reading-time-settings');
-    await expect(settings.getByTestId('pace-AVERAGE')).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('shelf-statistics').click();
+    await page.getByTestId('statistics-year-2016').click();
+    await expect(page.getByTestId('statistics-hours')).toContainText('ok. 8 h');
 
-    await settings.getByTestId('pace-FAST').click();
-    await expect(settings.getByTestId('pace-example')).toContainText('5,0 h');
-    await page.getByTestId('shelf-ALL').click();
-    await expect(library.confirm()).toContainText('Porzucić zmiany?');
-    await library.confirm().getByRole('button', { name: 'Wróć do konfiguracji' }).click();
-    await settings.getByTestId('reading-time-save').click();
+    await page.getByTestId('reading-pace-open').click();
+    const dialog = page.getByTestId('reading-pace-dialog');
+    await expect(dialog.getByTestId('pace-AVERAGE')).toHaveAttribute('aria-checked', 'true');
+    await dialog.getByTestId('pace-FAST').click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('statistics-hours')).toContainText('ok. 5 h');
 
-    await expect(library.toast()).toContainText('Zapisano ustawienia czasu czytania.');
-    await page.reload();
-    await expect(settings.getByTestId('pace-FAST')).toHaveAttribute('aria-checked', 'true');
-    await settings.getByTestId('pace-AVERAGE').click();
-    await settings.getByTestId('reading-time-save').click();
-    await expect(library.toast()).toContainText('Zapisano ustawienia czasu czytania.');
+    await page.getByTestId('shelf-genres').click();
+    const row = page.getByTestId('genre-row').filter({ hasText: genre });
+    await row.getByTestId('genre-reading-factor').fill('2');
+    await row.getByTestId('genre-reading-factor').press('Enter');
+    await expect(library.toast()).toContainText(`„${genre}”: czas czytania ×2,0.`);
+    await row.getByTestId('genre-reading-factor-reset').click();
+    await expect(row.getByTestId('genre-reading-factor')).toHaveValue('1.0');
+
+    await page.getByTestId('shelf-statistics').click();
+    await page.getByTestId('reading-pace-open').click();
+    await page.getByTestId('reading-pace-dialog').getByTestId('pace-AVERAGE').click();
+    await expect(page.getByTestId('reading-pace-dialog')).toBeHidden();
   });
 });
 

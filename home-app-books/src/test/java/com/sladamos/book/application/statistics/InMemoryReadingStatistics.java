@@ -54,7 +54,12 @@ public class InMemoryReadingStatistics {
         ReadingChallengeService readingChallengeService =
                 new ReadingChallengeService(readingChallengeRepository, clock);
         return new ReadingStatisticsService(
-                readingLogReader(bookRepository), yearAwardsReader, readingChallengeService, awardRanking, clock);
+                readingLogReader(bookRepository),
+                readingTimeSettingsService(),
+                yearAwardsReader,
+                readingChallengeService,
+                awardRanking,
+                clock);
     }
 
     public ReadingHistoryBackup historyBackup() {

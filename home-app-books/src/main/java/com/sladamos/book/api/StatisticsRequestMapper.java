@@ -1,28 +1,22 @@
 package com.sladamos.book.api;
 
-import com.sladamos.book.api.request.GenreReadingFactorRequest;
 import com.sladamos.book.api.request.PutBookAwardRequest;
 import com.sladamos.book.api.request.PutReadingChallengeRequest;
-import com.sladamos.book.api.request.PutReadingTimeRequest;
-import com.sladamos.book.application.statistics.ChangeReadingTimeCommand;
+import com.sladamos.book.api.request.PutReadingPaceRequest;
+import com.sladamos.book.application.statistics.ChangeReadingPaceCommand;
 import com.sladamos.book.application.statistics.ChooseMonthBookCommand;
 import com.sladamos.book.application.statistics.ChooseYearBookCommand;
 import com.sladamos.book.application.statistics.ReadingStatisticsQuery;
 import com.sladamos.book.application.statistics.SetReadingChallengeCommand;
 import com.sladamos.book.domain.BookId;
-import com.sladamos.book.domain.details.GenreId;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.statistics.ReadingChallenge;
-import com.sladamos.book.domain.statistics.ReadingFactor;
 import com.sladamos.book.domain.statistics.ReadingPace;
 import java.time.Year;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -58,15 +52,8 @@ public class StatisticsRequestMapper {
         return new ChooseYearBookCommand(yearOf(year), bookOf(request));
     }
 
-    public ChangeReadingTimeCommand changeReadingTimeCommand(PutReadingTimeRequest request) {
-        ReadingPace pace = paceOf(request.pace());
-        List<GenreReadingFactorRequest> genres = request.genres() == null ? List.of() : request.genres();
-        Map<GenreId, ReadingFactor> factors = genres.stream()
-                .collect(Collectors.toMap(
-                        genre -> new GenreId(genre.genreId()),
-                        genre -> new ReadingFactor(genre.factor()),
-                        (first, second) -> second));
-        return new ChangeReadingTimeCommand(pace, factors);
+    public ChangeReadingPaceCommand changeReadingPaceCommand(PutReadingPaceRequest request) {
+        return new ChangeReadingPaceCommand(paceOf(request.pace()));
     }
 
     private ReadingPace paceOf(String pace) {

@@ -91,6 +91,10 @@ export class BookApiService {
     return this.http.get<GenreView[]>(GENRES);
   }
 
+  changeReadingFactor(id: string, factor: number): Observable<void> {
+    return this.http.put<void>(`${GENRES}/${id}/reading-factor`, { factor });
+  }
+
   isbnCandidates(query: IsbnCandidatesQuery): Observable<IsbnCandidates> {
     let params = new HttpParams();
     for (const [name, value] of Object.entries(query)) {

@@ -2,6 +2,10 @@ package com.sladamos.book.infrastructure.persistence;
 
 import com.sladamos.book.application.genre.GenreQueries;
 import com.sladamos.book.application.genre.GenreView;
+import com.sladamos.book.application.statistics.DefaultReadingFactors;
+import com.sladamos.book.domain.details.Genre;
+import com.sladamos.book.domain.statistics.ReadingFactor;
+import java.math.BigDecimal;
 import java.text.Collator;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -20,15 +24,20 @@ public class JpaGenreQueries implements GenreQueries {
 
     private final GenreJpaEntityRepository genreJpaEntityRepository;
 
-    public JpaGenreQueries(GenreJpaEntityRepository genreJpaEntityRepository) {
+    private final DefaultReadingFactors defaultReadingFactors;
+
+    public JpaGenreQueries(
+            GenreJpaEntityRepository genreJpaEntityRepository, DefaultReadingFactors defaultReadingFactors) {
         this.genreJpaEntityRepository = genreJpaEntityRepository;
+        this.defaultReadingFactors = defaultReadingFactors;
     }
 
     @Override
     public List<GenreView> all() {
         Map<UUID, GenreView> genresById = new LinkedHashMap<>();
         List<GenreJpaEntity> seriesGenres = genreJpaEntityRepository.findSeriesGenres();
-        seriesGenres.forEach(genre -> genresById.put(genre.getId(), new GenreView(genre.getId(), genre.getName(), 0)));
+        seriesGenres.forEach(genre ->
+                genresById.put(genre.getId(), viewOf(genre.getId(), genre.getName(), 0, genre.getReadingFactor())));
         List<GenreUsage> bookUsage = genreJpaEntityRepository.findBookUsage();
         bookUsage.forEach(usage -> genresById.put(usage.getId(), viewOf(usage)));
         Collator collator = Collator.getInstance(POLISH);
@@ -38,6 +47,13 @@ public class JpaGenreQueries implements GenreQueries {
     }
 
     private GenreView viewOf(GenreUsage usage) {
-        return new GenreView(usage.getId(), usage.getName(), Math.toIntExact(usage.getBooks()));
+        int books = Math.toIntExact(usage.getBooks());
+        return viewOf(usage.getId(), usage.getName(), books, usage.getReadingFactor());
+    }
+
+    private GenreView viewOf(UUID id, String name, int books, BigDecimal chosenFactor) {
+        ReadingFactor defaultFactor = defaultReadingFactors.of(new Genre(name));
+        BigDecimal factor = chosenFactor == null ? defaultFactor.value() : chosenFactor;
+        return new GenreView(id, name, books, factor, defaultFactor.value());
     }
 }

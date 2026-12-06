@@ -57,7 +57,9 @@
       "scanner": "Skanuj telefonem",
       "scannerHint": "Skanuj kody kreskowe książek telefonem i dodawaj je tutaj.",
       "statistics": "Statystyki",
-      "settings": "Konfiguracja biblioteki"
+      "library": "Biblioteka",
+      "books": "Książki",
+      "backup": "Kopia zapasowa"
     },
     "backup": {
       "download": "Pobierz kopię",
@@ -549,7 +551,11 @@
         "empty": {
           "title": "Nie ma jeszcze gatunków.",
           "text": "Gatunki pojawią się tutaj, gdy wpiszesz je przy książce."
-        }
+        },
+        "readingFactor": "Czas czytania ×",
+        "readingFactorReset": "przywróć {{factor}}",
+        "readingFactorHint": "Czas czytania ×1 to zwykła powieść. Mniej – czyta się szybciej (komiks ×0,3), więcej – wolniej (reportaż ×1,3). Książka z kilkoma gatunkami dostaje ich średnią.",
+        "readingFactorSaved": "„{{genre}}”: czas czytania ×{{factor}}."
       }
     },
     "lookup": {
@@ -819,39 +825,25 @@
         "hint": "Wybór zostaje zapisany – zmiana ocen później go nie ruszy.",
         "close": "Zamknij",
         "current": "wybrana"
-      }
-    },
-    "settings": {
-      "title": "Konfiguracja biblioteki",
-      "back": "Wróć na półkę",
-      "readingTime": {
-        "title": "Jak liczę czas czytania",
-        "hint": "Czas czytania to szacunek: liczba stron × minuty na stronę × mnożnik gatunku. Komiks czyta się szybciej niż reportaż.",
-        "pace": "Twoje tempo",
-        "paces": {
-          "SLOW": {
-            "name": "Powoli",
-            "text": "2 minuty na stronę"
-          },
-          "AVERAGE": {
-            "name": "Średnio",
-            "text": "1,5 minuty na stronę"
-          },
-          "FAST": {
-            "name": "Szybko",
-            "text": "1 minuta na stronę"
-          }
+      },
+      "pace": {
+        "open": "Tempo czytania",
+        "title": "Tempo czytania",
+        "hint": "Czas czytania to szacunek: liczba stron × minuty na stronę × mnożnik gatunku.",
+        "SLOW": {
+          "name": "Powoli",
+          "text": "2 minuty na stronę"
         },
-        "genres": "Mnożniki gatunków",
-        "genresHint": "1 to zwykła powieść. Mniej – czyta się szybciej, więcej – wolniej. Książka z kilkoma gatunkami dostaje ich średnią.",
-        "default": "domyślnie {{factor}}",
-        "reset": "Przywróć domyślny",
-        "example": "300 stron to ok. {{hours}} h",
-        "noGenres": "Nie masz jeszcze żadnych gatunków.",
-        "save": "Zapisz",
-        "saved": "Zapisano ustawienia czasu czytania.",
-        "discard": "Nie zapisano zmian w sposobie liczenia czasu czytania. Jeśli teraz wyjdziesz, przepadną.",
-        "back": "Wróć do konfiguracji"
+        "AVERAGE": {
+          "name": "Średnio",
+          "text": "1,5 minuty na stronę"
+        },
+        "FAST": {
+          "name": "Szybko",
+          "text": "1 minuta na stronę"
+        },
+        "genres": "Komiks czyta się szybciej niż reportaż – mnożniki ustawisz przy każdym gatunku:",
+        "genresLink": "Gatunki"
       }
     },
     "random": {
@@ -864,7 +856,8 @@
       "close": "Zamknij",
       "nothing": "Nie masz nieprzeczytanych książek na półce.",
       "started": "Zaczynasz czytać „{{title}}”."
-    }
+    },
+    "loadingPage": "Wczytuję…"
   },
   "book": {
     "notFound": "Tej książki już nie ma.",

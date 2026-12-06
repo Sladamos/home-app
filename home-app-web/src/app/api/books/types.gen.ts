@@ -132,6 +132,10 @@ export type TrashView = {
   purgeDueAt?: string;
 };
 
+export type PutReadingPaceRequest = {
+  pace?: string;
+};
+
 export type PutReadingChallengeRequest = {
   books?: number;
   pages?: number;
@@ -139,16 +143,6 @@ export type PutReadingChallengeRequest = {
 
 export type PutBookAwardRequest = {
   bookId?: string;
-};
-
-export type GenreReadingFactorRequest = {
-  genreId?: string;
-  factor?: number;
-};
-
-export type PutReadingTimeRequest = {
-  pace?: string;
-  genres?: Array<GenreReadingFactorRequest>;
 };
 
 export type PutSeriesRequest = {
@@ -170,6 +164,10 @@ export type StartScanSessionRequest = {
 export type StartedScanSessionResponse = {
   pairingCode?: string;
   expiresAt?: string;
+};
+
+export type PutReadingFactorRequest = {
+  factor?: number;
 };
 
 export type BookBackupRestoreResponse = {
@@ -317,6 +315,7 @@ export type ReadBookView = {
 
 export type ReadingStatisticsView = {
   year?: number;
+  pace?: 'SLOW' | 'AVERAGE' | 'FAST';
   years?: Array<number>;
   totals?: ReadingTotals;
   previousYear?: ReadingTotals;
@@ -372,18 +371,6 @@ export type BookShelvesView = {
 export type ShelfCount = {
   shelf?: 'ALL' | 'ON_SHELF' | 'LENT_TO' | 'BORROWED_FROM' | 'RETURNED_TO_OWNER' | 'WISHLIST';
   books?: number;
-};
-
-export type GenreReadingFactorView = {
-  id?: string;
-  name?: string;
-  factor?: number;
-  defaultFactor?: number;
-};
-
-export type ReadingTimeSettingsView = {
-  pace?: 'SLOW' | 'AVERAGE' | 'FAST';
-  genres?: Array<GenreReadingFactorView>;
 };
 
 export type ScannerStatus = {
@@ -475,6 +462,8 @@ export type GenreView = {
   id?: string;
   name?: string;
   books?: number;
+  readingFactor?: number;
+  defaultReadingFactor?: number;
 };
 
 export type BookData = {
@@ -800,6 +789,43 @@ export type ChangeBookCoverResponses = {
 
 export type ChangeBookCoverResponse = ChangeBookCoverResponses[keyof ChangeBookCoverResponses];
 
+export type PutReadingPaceData = {
+  body: PutReadingPaceRequest;
+  path?: never;
+  query?: never;
+  url: '/api/books/statistics/reading-pace';
+};
+
+export type PutReadingPaceErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutReadingPaceError = PutReadingPaceErrors[keyof PutReadingPaceErrors];
+
+export type PutReadingPaceResponses = {
+  /**
+   * Reading time is estimated with this pace from now on
+   */
+  204: void;
+};
+
+export type PutReadingPaceResponse = PutReadingPaceResponses[keyof PutReadingPaceResponses];
+
 export type PutReadingChallengeData = {
   body: PutReadingChallengeRequest;
   path: {
@@ -917,83 +943,6 @@ export type PutMonthBookResponses = {
 };
 
 export type PutMonthBookResponse = PutMonthBookResponses[keyof PutMonthBookResponses];
-
-export type ReadingTimeSettingsData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/api/books/settings/reading-time';
-};
-
-export type ReadingTimeSettingsErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Conflict
-   */
-  409: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-};
-
-export type ReadingTimeSettingsError = ReadingTimeSettingsErrors[keyof ReadingTimeSettingsErrors];
-
-export type ReadingTimeSettingsResponses = {
-  /**
-   * OK
-   */
-  200: ReadingTimeSettingsView;
-};
-
-export type ReadingTimeSettingsResponse =
-  ReadingTimeSettingsResponses[keyof ReadingTimeSettingsResponses];
-
-export type PutReadingTimeSettingsData = {
-  body: PutReadingTimeRequest;
-  path?: never;
-  query?: never;
-  url: '/api/books/settings/reading-time';
-};
-
-export type PutReadingTimeSettingsErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Conflict
-   */
-  409: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-};
-
-export type PutReadingTimeSettingsError =
-  PutReadingTimeSettingsErrors[keyof PutReadingTimeSettingsErrors];
-
-export type PutReadingTimeSettingsResponses = {
-  /**
-   * Pace and genre factors are replaced; a genre left out goes back to its default factor
-   */
-  204: void;
-};
-
-export type PutReadingTimeSettingsResponse =
-  PutReadingTimeSettingsResponses[keyof PutReadingTimeSettingsResponses];
 
 export type SeriesData = {
   body?: never;
@@ -1232,6 +1181,45 @@ export type StartScanSessionResponses = {
 };
 
 export type StartScanSessionResponse = StartScanSessionResponses[keyof StartScanSessionResponses];
+
+export type PutReadingFactorData = {
+  body: PutReadingFactorRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/books/genres/{id}/reading-factor';
+};
+
+export type PutReadingFactorErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * No such genre
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutReadingFactorError = PutReadingFactorErrors[keyof PutReadingFactorErrors];
+
+export type PutReadingFactorResponses = {
+  /**
+   * Books of the genre are read this many times as long as a novel; the default factor stops being remembered
+   */
+  204: void;
+};
+
+export type PutReadingFactorResponse = PutReadingFactorResponses[keyof PutReadingFactorResponses];
 
 export type MergeGenreData = {
   body?: never;
