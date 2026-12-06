@@ -118,7 +118,9 @@ test.describe('reading time', () => {
     await expect(page.getByTestId('statistics-hours')).toContainText('ok. 5 h');
 
     await page.getByTestId('shelf-genres').click();
-    const row = page.getByTestId('genre-row').filter({ hasText: genre });
+    const row = page
+      .getByTestId('genre-row')
+      .filter({ has: page.locator('.genre-name', { hasText: genre }) });
     await row.getByTestId('genre-reading-factor').fill('2');
     await row.getByTestId('genre-reading-factor').press('Enter');
     await expect(library.toast()).toContainText(`„${genre}”: czas czytania ×2,0.`);
