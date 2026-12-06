@@ -14,6 +14,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -117,23 +118,39 @@ class InstallerDownloadTest {
     }
 
     @Test
-    void removesTheInstallersOfTheInstalledAndOlderVersionsAndUnfinishedDownloads() throws IOException {
+    void keepsTheTwoNewestInstallersAndRemovesOlderOnesAndUnfinishedDownloads() throws IOException {
         for (String name : List.of(
-                "HomeApp-0.0.13.msi",
-                "HomeApp-0.0.14.msi",
-                "HomeApp-0.0.15.msi",
-                "HomeApp-0.0.16.msi.part",
+                "HomeApp-1.5.0.msi",
+                "HomeApp-1.6.0.msi",
+                "HomeApp-1.7.0.msi",
+                "HomeApp-1.8.0.msi.part",
                 "install-update.cmd",
                 "notes.txt")) {
             Files.writeString(updatesFolder.resolve(name), name);
         }
 
-        installerDownload().removeInstallersUpTo(new AppVersion(0, 0, 14));
+        installerDownload().keepNewestInstallers();
 
         try (var left = Files.list(updatesFolder)) {
             assertThat(left.map(file -> file.getFileName().toString()))
-                    .containsExactlyInAnyOrder("HomeApp-0.0.15.msi", "install-update.cmd", "notes.txt");
+                    .containsExactlyInAnyOrder(
+                            "HomeApp-1.6.0.msi", "HomeApp-1.7.0.msi", "install-update.cmd", "notes.txt");
         }
+    }
+
+    @Test
+    void keepsTheInstallerOfTheVersionBeforeTheInstalledOneToGoBackTo() throws IOException {
+        for (String name : List.of("HomeApp-1.6.0.msi", "HomeApp-1.7.0.msi")) {
+            Files.writeString(updatesFolder.resolve(name), name);
+        }
+
+        Optional<SavedInstaller> previous = installerDownload().installerBefore(new AppVersion(1, 7, 0));
+
+        assertThat(previous).hasValueSatisfying(installer -> {
+            assertThat(installer.version()).isEqualTo(new AppVersion(1, 6, 0));
+            assertThat(installer.file()).isEqualTo(updatesFolder.resolve("HomeApp-1.6.0.msi"));
+        });
+        assertThat(installerDownload().installerBefore(new AppVersion(1, 6, 0))).isEmpty();
     }
 
     @Test
@@ -141,9 +158,10 @@ class InstallerDownloadTest {
         InstallerDownload installerDownload =
                 new InstallerDownload(HttpClient.newHttpClient(), updatesFolder.resolve("updates"));
 
-        installerDownload.removeInstallersUpTo(new AppVersion(1, 4, 0));
+        installerDownload.keepNewestInstallers();
 
         assertThat(updatesFolder.resolve("updates")).doesNotExist();
+        assertThat(installerDownload.installerBefore(new AppVersion(1, 4, 0))).isEmpty();
     }
 
     @Test

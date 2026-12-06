@@ -32,14 +32,32 @@ public class ReleaseUpdates implements Updates {
     public void offerWhenNewer(RunningApplication runningApplication) {
         Thread.ofVirtual().name("update-check").start(() -> {
             try {
-                AppVersion installedVersion = updateCheck.installedVersion();
-                updateInstallation.removeInstallersUpTo(installedVersion);
+                updateInstallation.keepNewestInstallers();
                 Optional<PublishedRelease> newerRelease = updateCheck.newerRelease();
                 newerRelease.ifPresent(release -> SwingUtilities.invokeLater(() -> offer(release, runningApplication)));
             } catch (UpdateFailedException exception) {
                 log.info("Could not check for a newer HomeApp: {}", exception.getMessage());
             }
         });
+    }
+
+    @Override
+    public Optional<AppVersion> rollbackVersion() {
+        AppVersion installedVersion = updateCheck.installedVersion();
+        return updateInstallation.installerBefore(installedVersion).map(SavedInstaller::version);
+    }
+
+    @Override
+    public void rollBack() {
+        AppVersion installedVersion = updateCheck.installedVersion();
+        Optional<SavedInstaller> previous = updateInstallation.installerBefore(installedVersion);
+        SavedInstaller installer =
+                previous.orElseThrow(() -> new UpdateFailedException("No installer of an earlier HomeApp is kept"));
+        foregroundHandover.allowNextProgramToComeToFront();
+        updateInstallation.startAfterThisProgramEnds(installer.file());
+        log.info(
+                "Going back to HomeApp {} after a failed start",
+                installer.version().text());
     }
 
     @Override

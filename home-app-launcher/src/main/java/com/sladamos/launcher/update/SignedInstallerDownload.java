@@ -3,6 +3,7 @@ package com.sladamos.launcher.update;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 public class SignedInstallerDownload {
 
@@ -18,6 +19,7 @@ public class SignedInstallerDownload {
         Path downloaded = installerDownload.download(installer, downloadProgress);
         try {
             installerSignature.verify(downloaded);
+            installerDownload.keepNewestInstallers();
             return downloaded;
         } catch (UpdateFailedException exception) {
             deleteRejected(downloaded);
@@ -25,8 +27,12 @@ public class SignedInstallerDownload {
         }
     }
 
-    public void removeInstallersUpTo(AppVersion installedVersion) {
-        installerDownload.removeInstallersUpTo(installedVersion);
+    public void keepNewestInstallers() {
+        installerDownload.keepNewestInstallers();
+    }
+
+    public Optional<SavedInstaller> installerBefore(AppVersion installedVersion) {
+        return installerDownload.installerBefore(installedVersion);
     }
 
     private void deleteRejected(Path downloaded) {
