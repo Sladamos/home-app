@@ -14,7 +14,7 @@ import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { AppIcon } from '../../shared/app-icon';
 import { paletteColorOf } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
-import { seriesText } from '../shared/book-labels';
+import { seriesText, titleWithVolume } from '../shared/book-labels';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookDialogService } from './book-dialog.service';
 import { canAddNextVolume, splitList } from './book-draft';
@@ -50,6 +50,7 @@ export class BookDetails {
   protected readonly genres = computed(() => splitList(this.draft().genres));
   protected readonly canAddNextVolume = computed(() => canAddNextVolume(this.editor.saved()));
   protected readonly seriesText = seriesText;
+  protected readonly titleWithVolume = titleWithVolume;
   protected readonly savedSeries = computed(() => {
     const saved = this.editor.saved();
     const series = saved.series;

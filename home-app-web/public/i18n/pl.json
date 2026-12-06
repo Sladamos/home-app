@@ -518,7 +518,6 @@
       "genresHint": "Zmiana gatunków serii podmienia stare gatunki serii we wszystkich jej książkach.",
       "save": "Zapisz serię",
       "close": "Powrót do książek",
-      "volumeShort": "t. {{number}}/{{count}}",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
       "dragHint": "Kolejność części zmienisz, przeciągając okładki.",
       "searchedInside": "Szukam w tytułach i autorach książek tej serii.",

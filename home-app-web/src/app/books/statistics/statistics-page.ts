@@ -22,6 +22,7 @@ import {
 import { ClockService } from '../../core/clock.service';
 import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { BookApiService } from '../data/book-api.service';
+import { romanNumeral, titleWithVolume } from '../shared/book-labels';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { messageKeyOf } from '../data/problem-message';
 import { AppIcon } from '../../shared/app-icon';
@@ -486,13 +487,10 @@ export class StatisticsPage implements OnInit, OnDestroy {
     return coverId ? this.bookApiService.coverThumbnailUrl(coverId) : null;
   }
 
+  protected readonly romanNumeral = romanNumeral;
+
   protected titleOf(book: ReadBookView): string {
-    if (!book.volumeNumber) {
-      return book.title ?? '';
-    }
-    const title = book.title ?? '';
-    const volume = this.localFormatService.romanNumber(book.volumeNumber);
-    return title.endsWith(` ${volume}`) ? title : `${title} ${volume}`;
+    return titleWithVolume(book.title, book.volumeNumber);
   }
 
   protected openBook(book: ReadBookView): void {

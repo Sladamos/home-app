@@ -18,7 +18,7 @@ import { messageKeyOf } from '../data/problem-message';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { BookCover } from '../shared/book-cover';
 import { BookLoader } from '../shared/book-loader';
-import { authorsText } from '../shared/book-labels';
+import { authorsText, titleWithVolume } from '../shared/book-labels';
 import { ShelfService } from './shelf.service';
 
 interface Drawn {
@@ -59,14 +59,18 @@ interface Drawn {
             <div class="drawn">
               <span class="drawn-cover">
                 <app-book-cover
-                  [title]="current.book.title ?? ''"
+                  [title]="
+                    titleWithVolume(current.book.title, current.book.details?.edition?.volumeNumber)
+                  "
                   [author]="authorsText(current.book.authors, t)"
                   [color]="current.book.details?.coverColor"
                   [photoUrl]="photoUrl()"
                 />
               </span>
               <div class="drawn-text">
-                <strong data-testid="random-book-title">{{ current.book.title }}</strong>
+                <strong data-testid="random-book-title">{{
+                  titleWithVolume(current.book.title, current.book.details?.edition?.volumeNumber)
+                }}</strong>
                 <span>{{ authorsText(current.book.authors, t) }}</span>
                 @if (current.seriesName; as series) {
                   <small>{{ series }}</small>
@@ -179,6 +183,7 @@ interface Drawn {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RandomBook implements OnInit {
+  protected readonly titleWithVolume = titleWithVolume;
   readonly closed = output<void>();
 
   protected readonly authorsText = authorsText;

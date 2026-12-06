@@ -293,9 +293,7 @@
                       [photoUrl]="coverOf(award.coverId)"
                     />
                     @if (award.volumeNumber) {
-                      <span class="volume-badge">{{
-                        localFormatService.romanNumber(award.volumeNumber ?? 0)
-                      }}</span>
+                      <span class="volume-badge">{{ romanNumeral(award.volumeNumber ?? 0) }}</span>
                     }
                     @if (award.bookId === bookOfYear()?.bookId) {
                       <span class="crown">{{ t('books.statistics.awards.bookOfYear') }}</span>

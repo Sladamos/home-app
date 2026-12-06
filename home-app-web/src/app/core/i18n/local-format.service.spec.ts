@@ -58,10 +58,4 @@ describe('LocalFormatService', () => {
     expect(localFormatService.pluralKey('books.toast.purged', 1)).toBe('books.toast.purged.one');
     expect(localFormatService.pluralKey('books.toast.purged', 3)).toBe('books.toast.purged.other');
   });
-
-  it('writes volume numbers as roman numerals', () => {
-    expect(localFormatService.romanNumber(1)).toBe('I');
-    expect(localFormatService.romanNumber(4)).toBe('IV');
-    expect(localFormatService.romanNumber(14)).toBe('XIV');
-  });
 });
