@@ -69,4 +69,16 @@ class PreviousRunCheckTest {
 
         assertThat(output).doesNotContain("ended without closing", "Java crashed");
     }
+
+    @Test
+    void shouldLetHomeAppStartWhenTheRunCannotBeMarked(CapturedOutput output) throws IOException {
+        Path fileInsteadOfFolder = Files.writeString(homeApp.resolve("not-a-folder"), "");
+        RunMarker brokenMarker = new RunMarker(fileInsteadOfFolder.resolve("instance.running"));
+        CrashReports crashReports = new CrashReports(List.of(temporaryFolder), homeApp.resolve("crashes"));
+        PreviousRunCheck brokenCheck = new PreviousRunCheck(brokenMarker, crashReports);
+
+        brokenCheck.onApplicationEvent(null);
+
+        assertThat(output).contains("Could not check how the previous run ended");
+    }
 }
