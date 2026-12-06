@@ -292,12 +292,9 @@
                       [color]="award.coverColor"
                       [photoUrl]="coverOf(award.coverId)"
                     />
-                    @if (award.volumeCount) {
+                    @if (award.volumeNumber) {
                       <span class="volume-badge">{{
-                        t('books.series.volumeShort', {
-                          number: award.volumeNumber,
-                          count: award.volumeCount,
-                        })
+                        localFormatService.romanNumber(award.volumeNumber ?? 0)
                       }}</span>
                     }
                     @if (award.bookId === bookOfYear()?.bookId) {

@@ -11,7 +11,7 @@ import {
 import { A11yModule } from '@angular/cdk/a11y';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import {
   AwardView,
   MonthAwardsView,
@@ -86,7 +86,6 @@ export class StatisticsPage implements OnInit, OnDestroy {
   private readonly statisticsApiService = inject(StatisticsApiService);
   private readonly bookApiService = inject(BookApiService);
   private readonly bookDialogService = inject(BookDialogService);
-  private readonly translocoService = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pendingChangesService = inject(PendingChangesService);
   private readonly today = inject(ClockService).now();
@@ -488,14 +487,12 @@ export class StatisticsPage implements OnInit, OnDestroy {
   }
 
   protected titleOf(book: ReadBookView): string {
-    if (!book.volumeCount) {
+    if (!book.volumeNumber) {
       return book.title ?? '';
     }
-    const volume = this.translocoService.translate('books.series.volumeShort', {
-      number: book.volumeNumber,
-      count: book.volumeCount,
-    });
-    return `${book.title} · ${volume}`;
+    const title = book.title ?? '';
+    const volume = this.localFormatService.romanNumber(book.volumeNumber);
+    return title.endsWith(` ${volume}`) ? title : `${title} ${volume}`;
   }
 
   protected openBook(book: ReadBookView): void {
