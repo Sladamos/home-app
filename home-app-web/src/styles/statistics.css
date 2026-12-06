@@ -140,24 +140,22 @@ app-statistics-page .fan-label {
 /* dashboard grid */
 app-statistics-page .dash {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 18px;
-  align-items: stretch;
+  align-items: start;
 }
-app-statistics-page .span-8 {
-  grid-column: span 8;
+app-statistics-page .dash-wide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
 }
-app-statistics-page .span-4 {
-  grid-column: span 4;
-}
-app-statistics-page .side-stack {
+app-statistics-page .dash-main,
+app-statistics-page .dash-side {
   display: grid;
   gap: 18px;
   align-content: start;
-}
-app-statistics-page .side-stack.wide {
-  grid-column: span 12;
-  grid-template-columns: 1fr 1fr;
 }
 app-statistics-page .toggle {
   display: flex;
@@ -488,7 +486,6 @@ app-statistics-page .goal-facts {
   margin: 0 0 22px;
 }
 app-statistics-page .past {
-  margin-top: auto;
   padding-top: 18px;
   border-top: 1px solid var(--soft-line);
 }
@@ -689,9 +686,9 @@ app-statistics-page .author-row .track span {
   app-statistics-page .stats-hero {
     grid-template-columns: 1fr;
   }
-  app-statistics-page .span-8,
-  app-statistics-page .span-4 {
-    grid-column: span 12;
+  app-statistics-page .dash,
+  app-statistics-page .dash-wide {
+    grid-template-columns: minmax(0, 1fr);
   }
   app-statistics-page .hero-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
@@ -69,7 +70,15 @@ const WHOLE_NUMBER = /^\d+$/;
 
 @Component({
   selector: 'app-statistics-page',
-  imports: [A11yModule, AppIcon, BookCover, BookLoader, RouterLink, TranslocoDirective],
+  imports: [
+    A11yModule,
+    AppIcon,
+    NgTemplateOutlet,
+    BookCover,
+    BookLoader,
+    RouterLink,
+    TranslocoDirective,
+  ],
   templateUrl: './statistics-page.html',
   host: {
     '(window:beforeunload)': 'warnBeforeUnload($event)',
