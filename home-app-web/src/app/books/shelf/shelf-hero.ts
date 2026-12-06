@@ -5,7 +5,7 @@ import { LocalFormatService } from '../../core/i18n/local-format.service';
 import { BookApiService } from '../data/book-api.service';
 import { BookShelf, BookSummary, COPY_SHELVES } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
-import { authorsText, firstAuthorText } from '../shared/book-labels';
+import { authorsText, firstAuthorText, titleWithVolume } from '../shared/book-labels';
 import { ShelfService } from './shelf.service';
 
 const MORNING_STARTS = 5;
@@ -51,7 +51,7 @@ const DAY_ENDS = 18;
         <div class="hero-covers" aria-hidden="true">
           @for (book of covers(); track book.id) {
             <app-book-cover
-              [title]="book.title ?? ''"
+              [title]="titleWithVolume(book.title, book.details?.edition?.volumeNumber)"
               [author]="firstAuthorText(book.authors, t)"
               [color]="book.details?.coverColor"
               [photoUrl]="book.coverId ? bookApiService.coverThumbnailUrl(book.coverId) : null"
@@ -69,6 +69,7 @@ const DAY_ENDS = 18;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShelfHero {
+  protected readonly titleWithVolume = titleWithVolume;
   protected readonly authorsText = authorsText;
   protected readonly firstAuthorText = firstAuthorText;
 
@@ -89,7 +90,7 @@ export class ShelfHero {
   protected readonly readingTitles = computed(() =>
     this.shelfService
       .currentlyReading()
-      .map((book) => book.title ?? '')
+      .map((book) => titleWithVolume(book.title, book.details?.edition?.volumeNumber))
       .join(', '),
   );
 

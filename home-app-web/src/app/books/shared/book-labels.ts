@@ -25,31 +25,68 @@ export function reachableCopy(from: CopyStatus): readonly CopyStatus[] {
 }
 
 export function seriesText(details: DetailsView | undefined, translate: Translate): string {
-  return placedText(details, translate, 'books.series.volume');
-}
-
-export function seriesShortText(details: DetailsView | undefined, translate: Translate): string {
-  return placedText(details, translate, 'books.series.volumeShort');
-}
-
-function placedText(
-  details: DetailsView | undefined,
-  translate: Translate,
-  volumeKey: string,
-): string {
-  const series = details?.series;
   const edition = details?.edition;
-  const place = series?.name
-    ? translate('books.series.place.' + (series.slot ?? 'UNNUMBERED'), {
-        name: series.name,
-        part: series.part,
-      })
-    : '';
   const volume =
     edition?.volumeNumber && edition.volumeCount
-      ? translate(volumeKey, { number: edition.volumeNumber, count: edition.volumeCount })
+      ? translate('books.series.volume', {
+          number: edition.volumeNumber,
+          count: edition.volumeCount,
+        })
       : '';
-  return [place, volume].filter((text) => text.length > 0).join(' · ');
+  return [seriesPlaceText(details, translate), volume]
+    .filter((text) => text.length > 0)
+    .join(' · ');
+}
+
+export function seriesPlaceText(details: DetailsView | undefined, translate: Translate): string {
+  const series = details?.series;
+  if (!series?.name) {
+    return '';
+  }
+  return translate('books.series.place.' + (series.slot ?? 'UNNUMBERED'), {
+    name: series.name,
+    part: series.part,
+  });
+}
+
+const ROMAN_NUMERALS: readonly (readonly [number, string])[] = [
+  [1000, 'M'],
+  [900, 'CM'],
+  [500, 'D'],
+  [400, 'CD'],
+  [100, 'C'],
+  [90, 'XC'],
+  [50, 'L'],
+  [40, 'XL'],
+  [10, 'X'],
+  [9, 'IX'],
+  [5, 'V'],
+  [4, 'IV'],
+  [1, 'I'],
+];
+
+export function romanNumeral(value: number): string {
+  let rest = value;
+  let roman = '';
+  for (const [amount, numeral] of ROMAN_NUMERALS) {
+    while (rest >= amount) {
+      roman += numeral;
+      rest -= amount;
+    }
+  }
+  return roman;
+}
+
+export function titleWithVolume(
+  title: string | undefined,
+  volumeNumber: number | string | undefined,
+): string {
+  const text = title ?? '';
+  const number = Number(volumeNumber);
+  if (!number) {
+    return text;
+  }
+  return `${text} ${romanNumeral(number)}`;
 }
 
 export function authorNames(authors: AuthorsView | undefined): readonly string[] {

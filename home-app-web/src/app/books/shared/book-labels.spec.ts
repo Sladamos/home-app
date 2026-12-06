@@ -1,4 +1,10 @@
-import { hasPerson, reachableCopy, seriesShortText, seriesText } from './book-labels';
+import {
+  hasPerson,
+  reachableCopy,
+  seriesPlaceText,
+  seriesText,
+  titleWithVolume,
+} from './book-labels';
 
 describe('book labels', () => {
   it('knows which copy states name a person', () => {
@@ -41,13 +47,19 @@ describe('book labels', () => {
       'volume:{"number":1,"count":2}',
     );
     expect(
-      seriesShortText(
+      seriesPlaceText(
         {
           series: { name: 'Wiedźmin', slot: 'PART', part: 3 },
           edition: { volumeNumber: 2, volumeCount: 2 },
         },
         translate,
       ),
-    ).toBe('PART:{"name":"Wiedźmin","part":3} · volumeShort:{"number":2,"count":2}');
+    ).toBe('PART:{"name":"Wiedźmin","part":3}');
+  });
+
+  it('puts the volume after the title as a roman numeral', () => {
+    expect(titleWithVolume('Potop', 2)).toBe('Potop II');
+    expect(titleWithVolume('Potop', '14')).toBe('Potop XIV');
+    expect(titleWithVolume('Lalka', undefined)).toBe('Lalka');
   });
 });

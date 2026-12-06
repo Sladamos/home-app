@@ -1,6 +1,8 @@
 <ng-container *transloco="let t">
   <div class="d-head">
-    <h2 id="book-dialog-title">{{ draft().title || editor.saved().title }}</h2>
+    <h2 id="book-dialog-title">
+      {{ titleWithVolume(draft().title || editor.saved().title, draft().volumeNumber) }}
+    </h2>
     <div class="d-tools">
       <button type="button" class="btn ghost" data-testid="edit" (click)="editor.showForm()">
         <app-icon name="edit" />{{ t('books.details.edit') }}
@@ -43,7 +45,7 @@
 
   <div class="details">
     <app-book-cover
-      [title]="draft().title"
+      [title]="titleWithVolume(draft().title, draft().volumeNumber)"
       [author]="
         draft().authorship === 'NAMED'
           ? (authors()[0] ?? '')
