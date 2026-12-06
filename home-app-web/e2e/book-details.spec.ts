@@ -63,7 +63,10 @@ test.describe('book details', () => {
     await expect(library.card(title)).toContainText('Na półce');
   });
 
-  test('marks a book as finished on a picked date', async ({ page, request }) => {
+  test('suggests today when a book becomes finished and lets another day be picked', async ({
+    page,
+    request,
+  }) => {
     const library = new LibraryPage(page);
     const title = uniqueTitle('Hobbit');
     await seedBook(request, { title });
@@ -71,7 +74,7 @@ test.describe('book details', () => {
 
     const dialog = await library.openBook(title);
     await dialog.getByTestId('reading-FINISHED').click();
-    await expect(dialog).toContainText('bez daty');
+    await expect(dialog).not.toContainText('bez daty');
     await dialog.getByTestId('finished-on').click();
     await page.getByRole('button', { name: 'Dzisiaj' }).click();
     await dialog.getByTestId('save').click();

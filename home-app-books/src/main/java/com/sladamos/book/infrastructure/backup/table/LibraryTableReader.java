@@ -2,6 +2,7 @@ package com.sladamos.book.infrastructure.backup.table;
 
 import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.BackedUpLibrary;
+import com.sladamos.book.application.backup.ReadingHistory;
 import com.sladamos.book.application.text.WordKeys;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Authorship;
@@ -97,7 +98,7 @@ public class LibraryTableReader {
                 .map(backedUpBookDocumentMapper::toSnapshot)
                 .map(snapshot -> new BackedUpBook(snapshot, null))
                 .toList();
-        return new BackedUpLibrary(series, books, false);
+        return new BackedUpLibrary(series, books, false, new ReadingHistory());
     }
 
     private Optional<Integer> headerIndexOf(List<List<String>> grid) {

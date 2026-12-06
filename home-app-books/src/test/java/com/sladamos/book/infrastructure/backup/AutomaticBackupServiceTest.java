@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.LibraryBackupService;
+import com.sladamos.book.application.statistics.InMemoryReadingStatistics;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
@@ -35,14 +36,22 @@ class AutomaticBackupServiceTest {
     private final InMemoryBookRepository bookRepository = new InMemoryBookRepository();
 
     private final ZipBackupFormat zipBackupFormat = new ZipBackupFormat(
-            JsonMapper.builder().build(), new BackedUpBookDocumentMapper(clock), new ZipEntryNames(), clock);
+            JsonMapper.builder().build(),
+            new BackedUpBookDocumentMapper(clock),
+            new ZipEntryNames(),
+            new ReadingHistoryDocumentMapper(),
+            clock);
 
     @TempDir
     private Path backupDirectory;
 
     private AutomaticBackupService serviceAt(Path directory, Clock time) {
         LibraryBackupService libraryBackupService = new LibraryBackupService(
-                bookRepository, new InMemorySeriesRepository(), new InMemoryCoverStorage(), List.of(zipBackupFormat));
+                bookRepository,
+                new InMemorySeriesRepository(),
+                new InMemoryCoverStorage(),
+                List.of(zipBackupFormat),
+                new InMemoryReadingStatistics().historyBackup());
         return new AutomaticBackupService(libraryBackupService, directory, time);
     }
 

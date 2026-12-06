@@ -28,16 +28,19 @@ public class LibraryBackupService {
     private final SeriesRepository seriesRepository;
     private final CoverStorage coverStorage;
     private final List<BackupFormat> backupFormats;
+    private final ReadingHistoryBackup readingHistoryBackup;
 
     public LibraryBackupService(
             BookRepository bookRepository,
             SeriesRepository seriesRepository,
             CoverStorage coverStorage,
-            List<BackupFormat> backupFormats) {
+            List<BackupFormat> backupFormats,
+            ReadingHistoryBackup readingHistoryBackup) {
         this.bookRepository = bookRepository;
         this.seriesRepository = seriesRepository;
         this.coverStorage = coverStorage;
         this.backupFormats = List.copyOf(backupFormats);
+        this.readingHistoryBackup = readingHistoryBackup;
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +51,8 @@ public class LibraryBackupService {
         List<BackedUpBook> books =
                 library.stream().map(book -> backedUp(book, withCovers)).toList();
         List<Series> series = seriesRepository.all();
-        BackedUpLibrary backedUpLibrary = new BackedUpLibrary(series, books, withCovers);
+        ReadingHistory readingHistory = readingHistoryBackup.current();
+        BackedUpLibrary backedUpLibrary = new BackedUpLibrary(series, books, withCovers, readingHistory);
         backupFormat.write(new LibraryExport(backedUpLibrary, command.language()), output);
     }
 
@@ -62,6 +66,7 @@ public class LibraryBackupService {
         library.series().forEach(series -> restoredSeries.put(series.id(), restore(series)));
         RestoredPlaces places = new RestoredPlaces(restoredSeries, library.withCovers());
         library.books().forEach(book -> restore(book, places));
+        readingHistoryBackup.restore(library.readingHistory());
         List<RestoredBook> restoredBooks = library.books().stream()
                 .map(BackedUpBook::book)
                 .map(book -> new RestoredBook(

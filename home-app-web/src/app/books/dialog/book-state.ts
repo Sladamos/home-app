@@ -67,13 +67,19 @@ export class BookState {
   }
 
   protected chooseReading(status: ReadingStatus): void {
-    const saved = this.editor.saved().reading;
-    const finishedOn = status === 'FINISHED' && saved.status === 'FINISHED' ? saved.finishedOn : '';
-    this.editor.changeReading({ status, finishedOn });
+    this.editor.changeReading({ status, finishedOn: this.finishedOnFor(status) });
   }
 
   protected changeFinishedOn(finishedOn: string): void {
     this.editor.changeReading({ ...this.draft().reading, finishedOn });
+  }
+
+  private finishedOnFor(status: ReadingStatus): string {
+    const saved = this.editor.saved().reading;
+    if (status !== 'FINISHED') {
+      return '';
+    }
+    return saved.status === 'FINISHED' ? saved.finishedOn : this.clockService.today();
   }
 
   protected inputValue(event: Event): string {

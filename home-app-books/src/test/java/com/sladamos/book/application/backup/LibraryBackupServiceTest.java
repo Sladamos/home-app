@@ -3,6 +3,7 @@ package com.sladamos.book.application.backup;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.book.application.statistics.InMemoryReadingStatistics;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
@@ -42,7 +43,11 @@ class LibraryBackupServiceTest {
     private final RememberingBackupFormat spreadsheetFormat = new RememberingBackupFormat(LibraryFileFormat.XLSX);
 
     private final LibraryBackupService libraryBackupService = new LibraryBackupService(
-            bookRepository, seriesRepository, coverStorage, List.of(backupFormat, spreadsheetFormat));
+            bookRepository,
+            seriesRepository,
+            coverStorage,
+            List.of(backupFormat, spreadsheetFormat),
+            new InMemoryReadingStatistics().historyBackup());
 
     private static final ExportLibraryCommand ZIP_EXPORT =
             new ExportLibraryCommand(LibraryFileFormat.ZIP, TableLanguage.EN);
@@ -158,8 +163,12 @@ class LibraryBackupServiceTest {
         InMemorySeriesRepository otherLibrary = new InMemorySeriesRepository();
         Series sameName = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("DIUNA"), Set.of());
         otherLibrary.save(sameName);
-        LibraryBackupService otherBackupService =
-                new LibraryBackupService(bookRepository, otherLibrary, coverStorage, List.of(backupFormat));
+        LibraryBackupService otherBackupService = new LibraryBackupService(
+                bookRepository,
+                otherLibrary,
+                coverStorage,
+                List.of(backupFormat),
+                new InMemoryReadingStatistics().historyBackup());
 
         otherBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 

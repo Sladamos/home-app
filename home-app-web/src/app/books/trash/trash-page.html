@@ -33,7 +33,6 @@
       <span>{{ t('books.trash.emptyState.text') }}</span>
     </div>
   } @else {
-    <p class="hint trash-hint">{{ t('books.trash.hint') }}</p>
     <div class="trash-list" [class.refreshing]="emptying()" [attr.aria-busy]="emptying()">
       @for (book of books(); track book.id) {
         <div class="trash-item" data-testid="trash-item">

@@ -23,6 +23,15 @@
       }
       <a
         class="chip"
+        routerLink="/books/statistics"
+        routerLinkActive
+        #statisticsChip="routerLinkActive"
+        [attr.aria-pressed]="statisticsChip.isActive"
+      >
+        {{ t('books.side.statistics') }}
+      </a>
+      <a
+        class="chip"
         routerLink="/books/trash"
         routerLinkActive
         #trashChip="routerLinkActive"
@@ -51,7 +60,7 @@
     </div>
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
-        <h3>{{ t('books.side.shelves') }}</h3>
+        <h3>{{ t('books.side.library') }}</h3>
         @for (shelf of sideShelves; track shelf) {
           <button
             type="button"
@@ -59,18 +68,18 @@
             [attr.data-testid]="'shelf-' + shelf"
             (click)="choose(shelf)"
           >
-            {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
+            {{ t('books.side.books') }} <b>{{ shelfService.countOf(shelf) }}</b>
           </button>
         }
-        <h3>{{ t('books.side.tidy') }}</h3>
         <button
           type="button"
-          data-testid="shelf-trash"
-          [attr.aria-pressed]="onTrashPage()"
-          (click)="openTrash()"
+          data-testid="shelf-statistics"
+          [attr.aria-pressed]="onStatisticsPage()"
+          (click)="openStatistics()"
         >
-          {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+          {{ t('books.side.statistics') }}
         </button>
+        <h3>{{ t('books.side.tidy') }}</h3>
         <button
           type="button"
           data-testid="shelf-genres"
@@ -99,6 +108,15 @@
             {{ t('books.side.scanner') }}
           </button>
         }
+        <button
+          type="button"
+          data-testid="shelf-trash"
+          [attr.aria-pressed]="onTrashPage()"
+          (click)="openTrash()"
+        >
+          {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+        </button>
+        <h3>{{ t('books.side.backup') }}</h3>
         <button
           type="button"
           class="side-action"

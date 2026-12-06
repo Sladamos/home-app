@@ -5,6 +5,7 @@ import com.sladamos.book.application.backup.BackedUpLibrary;
 import com.sladamos.book.application.backup.BackupFormat;
 import com.sladamos.book.application.backup.LibraryExport;
 import com.sladamos.book.application.backup.LibraryFileFormat;
+import com.sladamos.book.application.backup.ReadingHistory;
 import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.exception.InvalidValueException;
 import com.sladamos.book.domain.series.Series;
@@ -39,11 +40,15 @@ public class ZipBackupFormat implements BackupFormat {
 
     public static final String COVERS_FOLDER = "covers/";
 
+    public static final String READING_ENTRY = "reading.json";
+
     private final ObjectMapper objectMapper;
 
     private final BackedUpBookDocumentMapper backedUpBookDocumentMapper;
 
     private final ZipEntryNames zipEntryNames;
+
+    private final ReadingHistoryDocumentMapper readingHistoryDocumentMapper;
 
     private final Clock clock;
 
@@ -51,10 +56,12 @@ public class ZipBackupFormat implements BackupFormat {
             ObjectMapper objectMapper,
             BackedUpBookDocumentMapper backedUpBookDocumentMapper,
             ZipEntryNames zipEntryNames,
+            ReadingHistoryDocumentMapper readingHistoryDocumentMapper,
             Clock clock) {
         this.objectMapper = objectMapper;
         this.backedUpBookDocumentMapper = backedUpBookDocumentMapper;
         this.zipEntryNames = zipEntryNames;
+        this.readingHistoryDocumentMapper = readingHistoryDocumentMapper;
         this.clock = clock;
     }
 
@@ -73,6 +80,7 @@ public class ZipBackupFormat implements BackupFormat {
         BackedUpLibrary library = export.library();
         List<ArchiveEntry> entries = new ArrayList<>();
         entries.add(booksEntryOf(library));
+        entries.add(readingEntryOf(library));
         library.books().stream()
                 .filter(book -> book.cover() != null)
                 .map(this::coverEntryOf)
@@ -102,7 +110,25 @@ public class ZipBackupFormat implements BackupFormat {
         List<BackedUpBook> books = document.books().stream()
                 .map(book -> backedUpBookOf(book, entries))
                 .toList();
-        return new BackedUpLibrary(series, books, true);
+        ReadingHistory readingHistory = Optional.ofNullable(entries.get(READING_ENTRY))
+                .map(this::parseReading)
+                .map(readingHistoryDocumentMapper::toHistory)
+                .orElseGet(ReadingHistory::new);
+        return new BackedUpLibrary(series, books, true, readingHistory);
+    }
+
+    private ArchiveEntry readingEntryOf(BackedUpLibrary library) {
+        ReadingHistoryDocument document = readingHistoryDocumentMapper.toDocument(library.readingHistory());
+        byte[] json = objectMapper.writeValueAsBytes(document);
+        return new ArchiveEntry(READING_ENTRY, json);
+    }
+
+    private ReadingHistoryDocument parseReading(byte[] json) {
+        try {
+            return objectMapper.readValue(json, ReadingHistoryDocument.class);
+        } catch (JacksonException exception) {
+            throw new InvalidValueException("book.backup.format");
+        }
     }
 
     private ArchiveEntry booksEntryOf(BackedUpLibrary library) {

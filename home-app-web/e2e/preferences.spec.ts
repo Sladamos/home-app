@@ -9,7 +9,7 @@ test.describe('language and theme', () => {
     await library.open();
 
     await page.getByRole('button', { name: 'EN', exact: true }).click();
-    await expect(page.getByTestId('shelf-ALL')).toContainText('All');
+    await expect(page.getByTestId('shelf-ALL')).toContainText('Books');
     await expect(page.getByTestId('add-book-open')).toContainText('Add book');
     await expect(page).toHaveTitle('HomeApp');
 

@@ -55,7 +55,21 @@
       "missingIsbn": "Complete ISBNs",
       "missingIsbnHint": "Go through the books without an ISBN and find their editions.",
       "scanner": "Scan with phone",
-      "scannerHint": "Scan book barcodes with your phone and add them here."
+      "scannerHint": "Scan book barcodes with your phone and add them here.",
+      "statistics": "Statistics",
+      "library": "Library",
+      "books": "Books",
+      "backup": "Backup",
+      "missingIsbnConfirm": {
+        "title": "Complete missing ISBNs?",
+        "text": {
+          "one": "{{count}} book without an ISBN – I will open it to complete.",
+          "few": "{{count}} books without an ISBN – I will open them one by one.",
+          "many": "{{count}} books without an ISBN – I will open them one by one.",
+          "other": "{{count}} books without an ISBN – I will open them one by one."
+        },
+        "ok": "Start"
+      }
     },
     "backup": {
       "download": "Download backup",
@@ -374,7 +388,6 @@
     },
     "trash": {
       "back": "Back to the shelf",
-      "hint": "Books in the trash disappear after 7 days.",
       "restore": "Restore",
       "sinceToday": "In the trash since today",
       "since": {
@@ -517,7 +530,7 @@
       "useKnown": "Did you mean “{{genre}}”?",
       "tabKey": "Tab",
       "page": {
-        "hint": "Renaming fixes the genre in every book and series at once. Merge typos into the right genre.",
+        "hint": "Renaming fixes the genre in every book and series at once.",
         "books": {
           "one": "{{count}} book",
           "few": "{{count}} books",
@@ -535,10 +548,10 @@
         "merge": {
           "title": "Merge genres?",
           "text": {
-            "one": "{{count}} book with “{{from}}” gets “{{into}}” and “{{from}}” disappears.",
-            "few": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears.",
-            "many": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears.",
-            "other": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears."
+            "one": "{{count}} book with “{{from}}” gets “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "few": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "many": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "other": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”."
           },
           "ok": "Merge"
         },
@@ -547,7 +560,11 @@
         "empty": {
           "title": "No genres yet.",
           "text": "Genres show up here once you give them to a book."
-        }
+        },
+        "readingFactor": "Reading time ×",
+        "readingFactorReset": "restore {{factor}}",
+        "readingFactorHint": "A book with several genres gets the average of their reading time factors.",
+        "readingFactorSaved": "“{{genre}}”: reading time ×{{factor}}."
       }
     },
     "lookup": {
@@ -700,7 +717,153 @@
       "failed": "Could not connect to the phone.",
       "alt": "QR code for taking the cover with the phone",
       "received": "The cover from the phone is in the book. Save to keep it."
-    }
+    },
+    "statistics": {
+      "title": "Statistics",
+      "period": "Period",
+      "allYears": "All years",
+      "hours": "about {{hours}} h",
+      "minutes": "{{minutes}} min",
+      "stars": "{{stars}} of 5",
+      "nothingRead": "Nothing read here yet.",
+      "authors": "Most read authors",
+      "hero": {
+        "allYears": "All years · {{from}}–{{to}}",
+        "year": "Your {{year}} in books",
+        "books": {
+          "one": "book read",
+          "few": "books read",
+          "many": "books read",
+          "other": "books read"
+        },
+        "pages": "Pages",
+        "versus": "{{value}} vs {{year}}",
+        "time": "Reading time",
+        "estimate": "estimated from pages",
+        "daily": "Per day",
+        "dailyHint": "average in the period",
+        "compared": "Compared with {{year}}",
+        "booksShort": "books",
+        "perYear": "Average per year",
+        "best": "Best rated in the period"
+      },
+      "timeline": {
+        "years": "Read per year",
+        "months": "Read per month",
+        "measure": "Measure",
+        "books": "Books",
+        "pages": "Pages",
+        "hours": "Hours"
+      },
+      "genres": {
+        "title": "Genres",
+        "chart": "Read by genre",
+        "other": "Other",
+        "none": "No genre",
+        "books": {
+          "one": "book",
+          "few": "books",
+          "many": "books",
+          "other": "books"
+        }
+      },
+      "awards": {
+        "title": "Books of the months {{year}}",
+        "changeYear": "Change book of the year",
+        "tie": "Tie",
+        "tieHint": {
+          "one": "{{count}} books rated {{stars}} – choose one",
+          "few": "{{count}} books rated {{stars}} – choose one",
+          "many": "{{count}} books rated {{stars}} – choose one",
+          "other": "{{count}} books rated {{stars}} – choose one"
+        },
+        "bookOfYear": "Book of the year",
+        "nothing": "none"
+      },
+      "challenge": {
+        "title": "Challenge {{year}}",
+        "goal": {
+          "one": "Goal: {{books}} book this year",
+          "few": "Goal: {{books}} books this year",
+          "many": "Goal: {{books}} books this year",
+          "other": "Goal: {{books}} books this year"
+        },
+        "pageGoal": "{{pages}} pages",
+        "set": "Set a goal",
+        "change": "Change goal",
+        "ahead": "{{books}} ahead of plan",
+        "behind": "{{books}} behind plan",
+        "left": "To go",
+        "forecast": "Forecast",
+        "streak": "Streak (months)",
+        "won": "Challenge completed",
+        "missed": "{{books}} short",
+        "none": "No goal set for this year.",
+        "past": "Past challenges",
+        "pastWon": "completed",
+        "pastMissed": "missed",
+        "noGoal": "no challenge · {{books}}",
+        "discard": "The new challenge goal is not saved. If you leave now, the change is lost.",
+        "back": "Back to the challenge",
+        "booksField": "Number of books",
+        "pagesField": "Number of pages (optional)",
+        "cancel": "Cancel",
+        "save": "Save goal"
+      },
+      "month": {
+        "hint": "Month summary and ranking by rating",
+        "previous": "Previous month",
+        "next": "Next month",
+        "choose": "Choose a month",
+        "pages": "{{pages}} pages",
+        "finished": "finished {{date}}",
+        "book": "Book of the month",
+        "makeBook": "Make it the book of the month",
+        "nothing": "You finished no book this month."
+      },
+      "ratings": {
+        "title": "Ratings",
+        "average": "{{average}} of 5 on average"
+      },
+      "chooser": {
+        "month": "Book of the month – {{month}}",
+        "year": "Book of the year {{year}}",
+        "close": "Close",
+        "current": "chosen"
+      },
+      "pace": {
+        "open": "Reading pace",
+        "title": "Reading pace",
+        "SLOW": {
+          "name": "Slow",
+          "text": "2 minutes per page"
+        },
+        "AVERAGE": {
+          "name": "Average",
+          "text": "1.5 minutes per page"
+        },
+        "FAST": {
+          "name": "Fast",
+          "text": "1 minute per page"
+        },
+        "genresLink": "Genre factors"
+      },
+      "recent": {
+        "title": "Recently read"
+      }
+    },
+    "random": {
+      "button": "Pick a random book",
+      "title": "How about this one?",
+      "hint": "Picked from the unread books on your shelf.",
+      "again": "Pick again",
+      "start": "Start reading",
+      "open": "Details",
+      "close": "Close",
+      "nothing": "You have no unread books on the shelf.",
+      "started": "You are starting “{{title}}”."
+    },
+    "loadingPage": "Loading…"
   },
   "book": {
     "notFound": "This book is gone.",
@@ -773,7 +936,12 @@
       "volume": "The volume number must be between 1 and the number of volumes (at most 99).",
       "genre": "Enter the genre name.",
       "genreId": "Invalid genre id.",
-      "genreComma": "A genre name cannot contain a comma – commas separate genres."
+      "genreComma": "A genre name cannot contain a comma – commas separate genres.",
+      "challenge": "A challenge goal is 1 to 1000 books (pages from 1).",
+      "awardPeriod": "Unknown month or year.",
+      "readingFactor": "A genre factor must be between 0.1 and 3.",
+      "readingPace": "Unknown reading pace.",
+      "year": "Unknown year."
     },
     "series": {
       "notFound": "There is no such series.",
@@ -785,6 +953,9 @@
       "notFound": "This genre is gone. Refresh the list.",
       "nameTaken": "A genre with this name already exists. Merge them instead of renaming.",
       "mergeIntoItself": "A genre cannot be merged into itself."
+    },
+    "award": {
+      "notReadThen": "This book was not read then."
     }
   }
 }

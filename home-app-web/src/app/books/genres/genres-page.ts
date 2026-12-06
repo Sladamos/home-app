@@ -92,6 +92,40 @@ export class GenresPage {
     });
   }
 
+  protected factorText(factor: number | undefined): string {
+    return (factor ?? 1).toFixed(1);
+  }
+
+  protected changeFactor(genre: GenreView, event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const factor = Number(field.value.replace(',', '.'));
+    if (!field.value || Number.isNaN(factor) || factor < 0.1 || factor > 3) {
+      field.value = this.factorText(genre.readingFactor);
+      this.problem.set('book.validation.readingFactor');
+      return;
+    }
+    this.saveFactor(genre, factor);
+  }
+
+  protected saveFactor(genre: GenreView, factor: number): void {
+    this.busy.set(true);
+    this.bookApiService.changeReadingFactor(genre.id ?? '', factor).subscribe({
+      next: () => {
+        this.toastService.show({
+          messageKey: 'books.genres.page.readingFactorSaved',
+          params: {
+            genre: genre.name ?? '',
+            factor: this.localFormatService.number(factor, 1),
+          },
+        });
+        this.busy.set(false);
+        this.problem.set(null);
+        this.bookGenreService.load();
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
   protected chooseMergeTarget(genre: GenreView, event: Event): void {
     const select = event.target as HTMLSelectElement;
     const target = this.genres().find((other) => other.id === select.value);
@@ -106,7 +140,12 @@ export class GenresPage {
     this.confirmService.ask({
       titleKey: 'books.genres.page.merge.title',
       textKey: this.localFormatService.pluralKey('books.genres.page.merge.text', books),
-      params: { count: books, from: genre.name ?? '', into: into.name ?? '' },
+      params: {
+        count: books,
+        from: genre.name ?? '',
+        into: into.name ?? '',
+        factor: this.localFormatService.number(into.readingFactor ?? 1, 1),
+      },
       cancelKey: 'app.cancel',
       confirmKey: 'books.genres.page.merge.ok',
       danger: false,

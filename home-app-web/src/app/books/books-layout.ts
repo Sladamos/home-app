@@ -10,6 +10,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ConfirmService } from '../core/confirm/confirm.service';
+import { LocalFormatService } from '../core/i18n/local-format.service';
 import { AppIcon } from '../shared/app-icon';
 import { BookBackupService } from './backup/book-backup.service';
 import { BOOK_BACKUP_FORMATS, BookBackupFormat, BookShelf } from './data/book-models';
@@ -17,19 +19,9 @@ import { BookDialog } from './dialog/book-dialog';
 import { BookDialogService } from './dialog/book-dialog.service';
 import { NewBookDialog } from './dialog/new-book-dialog';
 import { PhoneScannerService } from './scanner/phone-scanner.service';
+import { BOOK_SPINES } from './shared/book-loader';
 import { ShelfService } from './shelf/shelf.service';
 import { BookWalkService } from './walk/book-walk.service';
-
-const SPINE_COLORS = [
-  '#6d28d9',
-  '#b4532a',
-  '#1f5f4a',
-  '#8b1e2d',
-  '#1d5e78',
-  '#b8891a',
-  '#7e2a5a',
-  '#253a7a',
-];
 
 @Component({
   selector: 'app-books-layout',
@@ -56,6 +48,8 @@ export class BooksLayout implements OnInit {
   protected readonly bookBackupService = inject(BookBackupService);
   protected readonly phoneScannerService = inject(PhoneScannerService);
   private readonly bookWalkService = inject(BookWalkService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly localFormatService = inject(LocalFormatService);
   private readonly router = inject(Router);
 
   protected readonly backupFormats = BOOK_BACKUP_FORMATS;
@@ -69,18 +63,20 @@ export class BooksLayout implements OnInit {
     ),
     { initialValue: this.router.url },
   );
-  protected readonly spines = SPINE_COLORS.map((color, index) => ({
-    color,
-    height: `${58 + ((index * 23) % 38)}px`,
-  }));
+  protected readonly spines = BOOK_SPINES;
   protected readonly starting = computed(
     () => !this.shelfService.overview() && !this.shelfService.problem(),
   );
   protected readonly onTrashPage = computed(() => this.url().startsWith('/books/trash'));
   protected readonly onGenresPage = computed(() => this.url().startsWith('/books/genres'));
+  protected readonly onStatisticsPage = computed(() => this.url().startsWith('/books/statistics'));
   protected readonly onScannerPage = computed(() => this.url().startsWith('/books/scanner'));
   protected readonly onShelfPage = computed(
-    () => !this.onTrashPage() && !this.onGenresPage() && !this.onScannerPage(),
+    () =>
+      !this.onTrashPage() &&
+      !this.onGenresPage() &&
+      !this.onScannerPage() &&
+      !this.onStatisticsPage(),
   );
 
   ngOnInit(): void {
@@ -97,6 +93,10 @@ export class BooksLayout implements OnInit {
     void this.router.navigateByUrl('/books/trash');
   }
 
+  protected openStatistics(): void {
+    void this.router.navigateByUrl('/books/statistics');
+  }
+
   protected openGenres(): void {
     void this.router.navigateByUrl('/books/genres');
   }
@@ -110,7 +110,18 @@ export class BooksLayout implements OnInit {
       id: book.id ?? '',
       title: book.title ?? '',
     }));
-    this.bookWalkService.start({ kind: 'missingIsbn' }, books);
+    this.confirmService.ask({
+      titleKey: 'books.side.missingIsbnConfirm.title',
+      textKey: this.localFormatService.pluralKey(
+        'books.side.missingIsbnConfirm.text',
+        books.length,
+      ),
+      params: { count: books.length },
+      cancelKey: 'app.cancel',
+      confirmKey: 'books.side.missingIsbnConfirm.ok',
+      danger: false,
+      onConfirm: () => this.bookWalkService.start({ kind: 'missingIsbn' }, books),
+    });
   }
 
   protected toggleBackupFormats(): void {
