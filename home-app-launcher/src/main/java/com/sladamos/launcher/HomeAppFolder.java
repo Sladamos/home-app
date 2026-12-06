@@ -12,6 +12,14 @@ public record HomeAppFolder(Path path) {
         return path.resolve("instance.address");
     }
 
+    public Path runMarkerFile() {
+        return path.resolve("instance.running");
+    }
+
+    public Path crashFolder() {
+        return logFolder().resolve("crashes");
+    }
+
     public Path logFolder() {
         return path.resolve("logs");
     }

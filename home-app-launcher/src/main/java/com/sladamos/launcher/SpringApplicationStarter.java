@@ -2,6 +2,7 @@ package com.sladamos.launcher;
 
 import com.sladamos.Main;
 import java.net.InetAddress;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.springframework.boot.SpringApplication;
@@ -30,10 +31,22 @@ public class SpringApplicationStarter implements ApplicationStarter {
         DEVELOPER_TOOLS_OFF.forEach(System::setProperty);
         SpringApplication application = new SpringApplication(Main.class);
         application.setHeadless(false);
-        application.addListeners(new HomeAppBooksFolderMove(homeAppFolder), new PersistentDatabaseCheck());
+        RunMarker runMarker = new RunMarker(homeAppFolder.runMarkerFile());
+        CrashReports crashReports = new CrashReports(crashReportFolders(), homeAppFolder.crashFolder());
+        application.addListeners(
+                new HomeAppBooksFolderMove(homeAppFolder),
+                new PersistentDatabaseCheck(),
+                new PreviousRunCheck(runMarker, crashReports),
+                new CleanExitMark(runMarker));
         application.setDefaultProperties(desktopProperties(port));
         ConfigurableApplicationContext context = application.run(arguments);
         return new SpringRunningApplication(context);
+    }
+
+    private List<Path> crashReportFolders() {
+        Path temporaryFolder = Path.of(System.getProperty("java.io.tmpdir"));
+        Path workingFolder = Path.of(System.getProperty("user.dir"));
+        return List.of(temporaryFolder, workingFolder);
     }
 
     private Map<String, Object> desktopProperties(int port) {
