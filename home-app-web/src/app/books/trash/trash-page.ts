@@ -47,7 +47,7 @@ export class TrashPage implements OnInit {
     return coverId ? this.bookApiService.coverThumbnailUrl(coverId) : null;
   }
 
-    protected daysInTrash(book: TrashedBook): number {
+  protected daysInTrash(book: TrashedBook): number {
     const trashedAt = Date.parse(book.trash?.trashedAt ?? '');
     return Math.max(0, Math.floor((this.clockService.now().getTime() - trashedAt) / DAY_MS));
   }
