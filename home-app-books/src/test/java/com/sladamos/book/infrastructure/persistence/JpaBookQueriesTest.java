@@ -6,6 +6,7 @@ import com.sladamos.book.application.query.AuthorsView;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.BookView;
 import com.sladamos.book.application.query.CopyView;
+import com.sladamos.book.application.query.CoverView;
 import com.sladamos.book.application.query.DetailsView;
 import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
@@ -23,6 +24,7 @@ import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.Authors;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.Binding;
+import com.sladamos.book.domain.details.CoverColor;
 import com.sladamos.book.domain.details.Edition;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.details.Isbn;
@@ -174,9 +176,12 @@ class JpaBookQueriesTest {
     }
 
     @Test
-    void shouldListTrashWithPurgeTime() {
+    void shouldListTrashWithPurgeTimeAndCover() {
         Book kept = stored("Dobry omen");
         Book trashed = stored("Kolor magii");
+        UUID coverId = UUID.randomUUID();
+        trashed.changeCover(new CoverId(coverId));
+        trashed.recolorCover(new CoverColor("#1d2f6b"));
         trashed.moveToTrash(Instant.parse("2026-11-28T09:00:00Z"));
         saveAll(kept, trashed);
 
@@ -185,6 +190,7 @@ class JpaBookQueriesTest {
                         trashed.id().value(),
                         "Kolor magii",
                         new AuthorsView(Authorship.NAMED, List.of("Neil Gaiman", "Terry Pratchett")),
+                        new CoverView(coverId, "#1d2f6b"),
                         new TrashView(Instant.parse("2026-11-28T09:00:00Z"), Instant.parse("2026-12-05T09:00:00Z"))));
     }
 }

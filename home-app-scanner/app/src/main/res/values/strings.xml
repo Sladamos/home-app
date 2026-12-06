@@ -36,7 +36,7 @@
     <string name="cover_for_hint">Kliknij „Zrób okładkę”, zrób zdjęcie i dociągnij rogi do brzegów okładki.</string>
     <string name="cover_take">Zrób okładkę</string>
     <string name="cover_take_for">Zrób okładkę: %1$s</string>
-    <string name="cover_take_again">Zrób jeszcze raz</string>
+    <string name="cover_take_again">Powtórz</string>
     <string name="cover_new">Nowa okładka</string>
     <string name="cover_none">Bez okładki</string>
     <string name="cover_sending">Wysyłam okładkę…</string>

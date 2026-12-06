@@ -43,6 +43,17 @@ class BookTrashControllerTest {
     }
 
     @Test
+    void shouldListTrashedBooksWithTheirCover() throws Exception {
+        UUID id = bookApiClient.addBook("Covered", "null");
+        UUID coverId = bookApiClient.uploadCover(id);
+        mockMvc.perform(put("/api/books/" + id + "/trash")).andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/books/trash"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == '" + id + "')].cover.coverId", hasItem(coverId.toString())));
+    }
+
+    @Test
     void shouldEmptyTrash() throws Exception {
         UUID id = bookApiClient.addBook("Gone", "null");
         mockMvc.perform(put("/api/books/" + id + "/trash")).andExpect(status().isNoContent());

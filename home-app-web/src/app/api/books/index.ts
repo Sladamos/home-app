@@ -58,6 +58,7 @@ export type {
   CopyView,
   CoveredBook,
   CoverOption,
+  CoverView,
   DetailsView,
   DownloadBookBackupData,
   DownloadBookBackupError,

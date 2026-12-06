@@ -42,7 +42,12 @@ export class TrashPage implements OnInit {
     this.reload();
   }
 
-  protected daysInTrash(book: TrashedBook): number {
+  protected photoUrlOf(book: TrashedBook): string | null {
+    const coverId = book.cover?.coverId;
+    return coverId ? this.bookApiService.coverThumbnailUrl(coverId) : null;
+  }
+
+    protected daysInTrash(book: TrashedBook): number {
     const trashedAt = Date.parse(book.trash?.trashedAt ?? '');
     return Math.max(0, Math.floor((this.clockService.now().getTime() - trashedAt) / DAY_MS));
   }

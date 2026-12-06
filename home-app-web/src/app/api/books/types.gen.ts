@@ -215,10 +215,16 @@ export type ShelfEntry = {
   series?: SeriesStack;
 };
 
+export type CoverView = {
+  coverId?: string;
+  color?: string;
+};
+
 export type TrashedBook = {
   id?: string;
   title?: string;
   authors?: AuthorsView;
+  cover?: CoverView;
   trash?: TrashView;
 };
 

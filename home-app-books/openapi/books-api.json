@@ -3101,6 +3101,18 @@
           }
         }
       },
+      "CoverView" : {
+        "type" : "object",
+        "properties" : {
+          "coverId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "color" : {
+            "type" : "string"
+          }
+        }
+      },
       "TrashedBook" : {
         "type" : "object",
         "properties" : {
@@ -3113,6 +3125,9 @@
           },
           "authors" : {
             "$ref" : "#/components/schemas/AuthorsView"
+          },
+          "cover" : {
+            "$ref" : "#/components/schemas/CoverView"
           },
           "trash" : {
             "$ref" : "#/components/schemas/TrashView"

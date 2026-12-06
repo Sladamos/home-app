@@ -37,7 +37,12 @@
     <div class="trash-list" [class.refreshing]="emptying()" [attr.aria-busy]="emptying()">
       @for (book of books(); track book.id) {
         <div class="trash-item" data-testid="trash-item">
-          <app-book-cover [title]="book.title ?? ''" [author]="firstAuthorText(book.authors, t)" />
+          <app-book-cover
+            [title]="book.title ?? ''"
+            [author]="firstAuthorText(book.authors, t)"
+            [color]="book.cover?.color"
+            [photoUrl]="photoUrlOf(book)"
+          />
           <div class="meta">
             <span class="title">{{ book.title }}</span>
             <span class="authors">{{ authorsText(book.authors, t) }}</span>
