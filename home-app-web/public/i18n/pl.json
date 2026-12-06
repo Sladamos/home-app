@@ -526,7 +526,8 @@
       "discard": {
         "text": "W serii „{{title}}” nie zapisano zmian. Jeśli teraz wyjdziesz, przepadną.",
         "back": "Wróć do serii"
-      }
+      },
+      "variousAuthors": "Różni autorzy"
     },
     "genres": {
       "newGenre": "„{{typed}}” to nowy gatunek.",

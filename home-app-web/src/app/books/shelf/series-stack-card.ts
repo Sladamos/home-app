@@ -3,7 +3,9 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BookApiService } from '../data/book-api.service';
 import { BookSummary, SeriesStack } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
-import { firstAuthorText, titleWithVolume } from '../shared/book-labels';
+import { Translate, firstAuthorText, titleWithVolume } from '../shared/book-labels';
+
+const MOST_NAMED_AUTHORS = 2;
 
 @Component({
   selector: 'app-series-stack-card',
@@ -25,7 +27,9 @@ import { firstAuthorText, titleWithVolume } from '../shared/book-labels';
         </span>
         <span class="meta">
           <span class="title">{{ stack().name }}</span>
-          <span class="authors">{{ firstAuthorText(firstBookOf(stack())?.authors, t) }}</span>
+          <span class="authors" data-testid="series-stack-authors">{{
+            authorsOf(stack(), t)
+          }}</span>
           <span class="series-tag" data-testid="series-stack-count">{{
             t('books.series.stack', {
               books: stack().books,
@@ -56,8 +60,15 @@ export class SeriesStackCard {
     return [...(stack.firstBooks ?? [])].reverse();
   }
 
-  protected firstBookOf(stack: SeriesStack): BookSummary | undefined {
-    return stack.firstBooks?.[0];
+  protected authorsOf(stack: SeriesStack, translate: Translate): string {
+    const authors = stack.authors ?? [];
+    if (authors.length > MOST_NAMED_AUTHORS) {
+      return translate('books.series.variousAuthors');
+    }
+    if (authors.length) {
+      return authors.join(', ');
+    }
+    return firstAuthorText(stack.firstBooks?.[0]?.authors, translate);
   }
 
   protected photoUrlOf(book: BookSummary): string | null {

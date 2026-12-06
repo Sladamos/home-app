@@ -278,6 +278,32 @@ class BookShelfServiceTest {
     }
 
     @Test
+    void shouldNameEveryAuthorOfStackedSeries() {
+        UUID strangerThings = UUID.randomUUID();
+        BookSummary suspicious = book("Podejrzani", "Gwenda Bond", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(strangerThings, SeriesSlot.PART, 1, null)
+                .named("Stranger Things")
+                .build();
+        BookSummary runaway = book("Uciekinierka", "Brenna Yovanoff", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(strangerThings, SeriesSlot.PART, 2, null)
+                .named("Stranger Things")
+                .build();
+        BookSummary darkness = book("Ciemność", "Adam Christopher", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .inSeries(strangerThings, SeriesSlot.PART, 3, null)
+                .named("Stranger Things")
+                .build();
+        BookShelfService stackingService =
+                new BookShelfService(new ShelfBookQueries(List.of(runaway, darkness, suspicious), List.of()));
+
+        BookShelfPageQuery query =
+                new BookShelfPageQuery(new BookShelfFilter(BookShelf.ALL), BookShelfSort.TITLE, 0, 12);
+        BookShelfPage page = stackingService.page(query);
+        SeriesStack stack = page.entries().getFirst().series();
+
+        assertThat(stack.authors()).containsExactly("Gwenda Bond", "Brenna Yovanoff", "Adam Christopher");
+    }
+
+    @Test
     void shouldStackBooksOfOneSeriesIntoOneEntryUnlessShowingTheSeries() {
         UUID witcher = UUID.randomUUID();
         BookSummary sword = book(
@@ -319,6 +345,7 @@ class BookShelfServiceTest {
         assertThat(stack.books()).isEqualTo(3);
         assertThat(stack.finishedBooks()).isEqualTo(2);
         assertThat(stack.firstBooks()).containsExactly(lastWish, sword, blood);
+        assertThat(stack.authors()).containsExactly("Andrzej Sapkowski");
         assertThat(titlesOf(byRating)).containsExactly("Wiedźmin", "Zemsta");
         assertThat(byRating.totalPages()).isEqualTo(2);
         assertThat(titlesOf(foundByBook)).containsExactly("Wiedźmin");

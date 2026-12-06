@@ -207,6 +207,26 @@ test.describe('book series', () => {
     await expect(panel.getByTestId('series-save')).toBeDisabled();
   });
 
+  test('names the authors of a series written by many people', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('Stranger Things');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    const authors = ['Gwenda Bond', 'Brenna Yovanoff', 'Adam Christopher'];
+    for (const [index, author] of authors.entries()) {
+      await seedBook(request, {
+        title: uniqueTitle('Hawkins'),
+        authors: [author],
+        series: { id: seriesId, slot: 'PART', part: index + 1 },
+      });
+    }
+    await library.open();
+
+    await library.search(name);
+
+    const stack = page.getByTestId('series-stack');
+    await expect(stack.getByTestId('series-stack-authors')).toHaveText('Różni autorzy');
+  });
+
   test('finds a whole series by one of its books and searches inside it', async ({
     page,
     request,
