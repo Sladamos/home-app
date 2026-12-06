@@ -5,6 +5,7 @@ import com.sladamos.book.domain.cover.CoverId;
 import com.sladamos.book.domain.details.AuthorName;
 import com.sladamos.book.domain.details.PageCount;
 import com.sladamos.book.domain.details.Rating;
+import com.sladamos.book.domain.details.Volume;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
@@ -46,6 +47,7 @@ public record ReadBook(Book book, LocalDate finishedOn, long minutes) {
         UUID coverId = book.cover().map(CoverId::value).orElse(null);
         Integer pageCount = hasPages() ? pages() : null;
         Integer stars = rating() == 0 ? null : rating();
+        Volume volume = book.edition().volume();
         return new ReadBookView(
                 book.id().value(),
                 title(),
@@ -55,6 +57,8 @@ public record ReadBook(Book book, LocalDate finishedOn, long minutes) {
                 pageCount,
                 stars,
                 finishedOn,
-                minutes);
+                minutes,
+                volume == null ? null : volume.number(),
+                volume == null ? null : volume.count());
     }
 }

@@ -1198,6 +1198,61 @@
   width: 18px;
   height: 18px;
 }
+.cal-title {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.cal-title:hover {
+  background: var(--chip);
+}
+.cal-year {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+.cal-months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.cal-month {
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cal-month:hover:not(:disabled) {
+  background: var(--chip);
+}
+.cal-month[aria-pressed='true'] {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+.cal-month:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

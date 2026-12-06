@@ -44,13 +44,18 @@ public class InMemoryReadingStatistics {
     }
 
     public BookAwardService bookAwardService(BookRepository bookRepository, Clock clock) {
-        return new BookAwardService(bookAwardRepository, readingLogReader(bookRepository), new AwardRanking(), clock);
+        return new BookAwardService(
+                bookAwardRepository,
+                readingLogReader(bookRepository),
+                new AwardRanking(),
+                new AwardedBookCheck(bookRepository),
+                clock);
     }
 
     public ReadingStatisticsService readingStatisticsService(BookRepository bookRepository, Clock clock) {
         AwardRanking awardRanking = new AwardRanking();
-        YearAwardsReader yearAwardsReader =
-                new YearAwardsReader(bookAwardRepository, bookRepository, awardRanking, clock);
+        YearAwardsReader yearAwardsReader = new YearAwardsReader(
+                bookAwardRepository, bookRepository, awardRanking, new AwardedBookCheck(bookRepository), clock);
         ReadingChallengeService readingChallengeService =
                 new ReadingChallengeService(readingChallengeRepository, clock);
         return new ReadingStatisticsService(

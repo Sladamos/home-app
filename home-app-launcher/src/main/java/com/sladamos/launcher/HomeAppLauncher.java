@@ -19,6 +19,7 @@ public class HomeAppLauncher {
     private static final String INSTALLED_VERSION = "jpackage.app-version";
 
     public static void main(String[] args) {
+        Thread.setDefaultUncaughtExceptionHandler(new UncaughtFailureLog());
         HomeAppFolderLocator homeAppFolderLocator = new HomeAppFolderLocator();
         Map<String, String> environment = System.getenv();
         String userHome = System.getProperty("user.home");

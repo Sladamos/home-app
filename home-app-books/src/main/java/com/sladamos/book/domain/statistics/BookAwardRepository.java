@@ -10,4 +10,6 @@ public interface BookAwardRepository {
     List<BookAward> all();
 
     void save(BookAward award);
+
+    void remove(AwardPeriod period);
 }

@@ -258,6 +258,8 @@ export type AwardView = {
   coverColor?: string;
   saved?: boolean;
   chosenByOwner?: boolean;
+  volumeNumber?: number;
+  volumeCount?: number;
 };
 
 export type ChallengeView = {
@@ -311,6 +313,8 @@ export type ReadBookView = {
   rating?: number;
   finishedOn?: string;
   minutes?: number;
+  volumeNumber?: number;
+  volumeCount?: number;
 };
 
 export type ReadingStatisticsView = {

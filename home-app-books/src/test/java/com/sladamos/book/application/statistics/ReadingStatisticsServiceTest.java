@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
+import com.sladamos.book.domain.details.Edition;
+import com.sladamos.book.domain.details.PageCount;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.statistics.ReadingChallenge;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -62,6 +65,17 @@ class ReadingStatisticsServiceTest {
         assertThat(statisticsOf(2026).recent())
                 .extracting(ReadBookView::title)
                 .containsExactly("Solaris", "Faraon", "Lalka", "Diuna");
+    }
+
+    @Test
+    void shouldTellVolumesOfOneBookApart() {
+        Book first = finishedBooks.finished("Dziedzictwo", 450, 5, "2026-06-03");
+        first.changeEdition(new Edition(null, null, null, null, null, new PageCount(450), false, new Volume(1, 2)));
+
+        ReadBookView read = statisticsOf(2026).recent().getFirst();
+
+        assertThat(read.volumeNumber()).isEqualTo(1);
+        assertThat(read.volumeCount()).isEqualTo(2);
     }
 
     @Test

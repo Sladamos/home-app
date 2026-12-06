@@ -294,7 +294,11 @@
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
       "today": "Today",
-      "none": "No date"
+      "none": "No date",
+      "chooseMonth": "Choose month and year",
+      "year": "Year",
+      "previousYear": "Previous year",
+      "nextYear": "Next year"
     },
     "footer": {
       "unsaved": "Unsaved:",
@@ -768,7 +772,7 @@
         }
       },
       "awards": {
-        "title": "Books of the months {{year}}",
+        "title": "Books of the month {{year}}",
         "changeYear": "Change book of the year",
         "tie": "Tie",
         "tieHint": {

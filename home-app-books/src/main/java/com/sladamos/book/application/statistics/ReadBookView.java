@@ -12,4 +12,6 @@ public record ReadBookView(
         Integer pages,
         Integer rating,
         LocalDate finishedOn,
-        long minutes) {}
+        long minutes,
+        Integer volumeNumber,
+        Integer volumeCount) {}

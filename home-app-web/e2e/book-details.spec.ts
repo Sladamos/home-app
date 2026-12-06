@@ -83,6 +83,29 @@ test.describe('book details', () => {
     await expect(dialog).not.toContainText('bez daty');
   });
 
+  test('jumps to a month and year of the calendar with one click on its title', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Luty');
+    await seedBook(request, { title });
+    await library.open();
+
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('reading-FINISHED').click();
+    await dialog.getByTestId('finished-on').click();
+    await page.getByTestId('date-month-year').click();
+    await page.getByTestId('date-year').selectOption('2023');
+    await page.getByTestId('date-month-2').click();
+    await expect(page.getByTestId('date-month-year')).toHaveText('luty 2023');
+    await page.getByRole('button', { name: '14 lutego 2023' }).click();
+
+    await expect(dialog).toContainText('14 lutego 2023');
+    await dialog.getByTestId('save').click();
+    await expect(dialog.getByTestId('footer')).toContainText('Wszystko zapisane');
+  });
+
   test('asks before throwing away unsaved changes and lists them', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const title = uniqueTitle('Ferdydurke');
