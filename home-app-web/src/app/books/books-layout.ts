@@ -10,6 +10,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ConfirmService } from '../core/confirm/confirm.service';
+import { LocalFormatService } from '../core/i18n/local-format.service';
 import { AppIcon } from '../shared/app-icon';
 import { BookBackupService } from './backup/book-backup.service';
 import { BOOK_BACKUP_FORMATS, BookBackupFormat, BookShelf } from './data/book-models';
@@ -46,6 +48,8 @@ export class BooksLayout implements OnInit {
   protected readonly bookBackupService = inject(BookBackupService);
   protected readonly phoneScannerService = inject(PhoneScannerService);
   private readonly bookWalkService = inject(BookWalkService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly localFormatService = inject(LocalFormatService);
   private readonly router = inject(Router);
 
   protected readonly backupFormats = BOOK_BACKUP_FORMATS;
@@ -106,7 +110,18 @@ export class BooksLayout implements OnInit {
       id: book.id ?? '',
       title: book.title ?? '',
     }));
-    this.bookWalkService.start({ kind: 'missingIsbn' }, books);
+    this.confirmService.ask({
+      titleKey: 'books.side.missingIsbnConfirm.title',
+      textKey: this.localFormatService.pluralKey(
+        'books.side.missingIsbnConfirm.text',
+        books.length,
+      ),
+      params: { count: books.length },
+      cancelKey: 'app.cancel',
+      confirmKey: 'books.side.missingIsbnConfirm.ok',
+      danger: false,
+      onConfirm: () => this.bookWalkService.start({ kind: 'missingIsbn' }, books),
+    });
   }
 
   protected toggleBackupFormats(): void {

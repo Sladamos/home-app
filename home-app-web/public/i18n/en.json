@@ -59,7 +59,17 @@
       "statistics": "Statistics",
       "library": "Library",
       "books": "Books",
-      "backup": "Backup"
+      "backup": "Backup",
+      "missingIsbnConfirm": {
+        "title": "Complete missing ISBNs?",
+        "text": {
+          "one": "{{count}} book without an ISBN – I will open it to complete.",
+          "few": "{{count}} books without an ISBN – I will open them one by one.",
+          "many": "{{count}} books without an ISBN – I will open them one by one.",
+          "other": "{{count}} books without an ISBN – I will open them one by one."
+        },
+        "ok": "Start"
+      }
     },
     "backup": {
       "download": "Download backup",
@@ -378,7 +388,6 @@
     },
     "trash": {
       "back": "Back to the shelf",
-      "hint": "Books in the trash disappear after 7 days.",
       "restore": "Restore",
       "sinceToday": "In the trash since today",
       "since": {
@@ -521,7 +530,7 @@
       "useKnown": "Did you mean “{{genre}}”?",
       "tabKey": "Tab",
       "page": {
-        "hint": "Renaming fixes the genre in every book and series at once. Merge typos into the right genre.",
+        "hint": "Renaming fixes the genre in every book and series at once.",
         "books": {
           "one": "{{count}} book",
           "few": "{{count}} books",
@@ -554,7 +563,7 @@
         },
         "readingFactor": "Reading time ×",
         "readingFactorReset": "restore {{factor}}",
-        "readingFactorHint": "Reading time ×1 is a regular novel. Less reads faster (comics ×0.3), more reads slower (reportage ×1.3). A book with several genres gets their average.",
+        "readingFactorHint": "A book with several genres gets the average of their reading time factors.",
         "readingFactorSaved": "“{{genre}}”: reading time ×{{factor}}."
       }
     },
@@ -741,7 +750,6 @@
       "timeline": {
         "years": "Read per year",
         "months": "Read per month",
-        "hint": "Click a month to see its summary below",
         "measure": "Measure",
         "books": "Books",
         "pages": "Pages",
@@ -761,7 +769,6 @@
       },
       "awards": {
         "title": "Books of the months {{year}}",
-        "hint": "When a month ends its best rated book is saved. Click a cover to choose another.",
         "changeYear": "Change book of the year",
         "tie": "Tie",
         "tieHint": {
@@ -798,7 +805,6 @@
         "noGoal": "no challenge · {{books}}",
         "discard": "The new challenge goal is not saved. If you leave now, the change is lost.",
         "back": "Back to the challenge",
-        "dialogHint": "How many books do you want to read this year? Pages are optional.",
         "booksField": "Number of books",
         "pagesField": "Number of pages (optional)",
         "cancel": "Cancel",
@@ -822,14 +828,12 @@
       "chooser": {
         "month": "Book of the month – {{month}}",
         "year": "Book of the year {{year}}",
-        "hint": "The choice is saved – changing ratings later will not move it.",
         "close": "Close",
         "current": "chosen"
       },
       "pace": {
         "open": "Reading pace",
         "title": "Reading pace",
-        "hint": "Reading time is an estimate: pages × minutes per page × genre factor.",
         "SLOW": {
           "name": "Slow",
           "text": "2 minutes per page"
@@ -842,8 +846,7 @@
           "name": "Fast",
           "text": "1 minute per page"
         },
-        "genres": "A comic reads faster than reportage – set the factor of each genre in:",
-        "genresLink": "Genres"
+        "genresLink": "Genre factors"
       }
     },
     "random": {

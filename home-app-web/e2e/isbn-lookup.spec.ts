@@ -249,6 +249,9 @@ test.describe('book data from the internet', () => {
     await library.open();
 
     await page.getByTestId('missing-isbn').click();
+    const question = page.getByRole('alertdialog');
+    await expect(question).toContainText('Uzupełnić brakujące ISBN?');
+    await question.getByRole('button', { name: 'Zacznij' }).click();
 
     const walk = page.getByTestId('book-dialog').getByTestId('book-walk');
     await expect(walk).toContainText('Uzupełniasz brakujące ISBN');
