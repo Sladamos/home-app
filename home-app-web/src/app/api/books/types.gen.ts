@@ -225,6 +225,7 @@ export type SeriesStack = {
   books?: number;
   finishedBooks?: number;
   firstBooks?: Array<BookSummary>;
+  authors?: Array<string>;
 };
 
 export type ShelfEntry = {

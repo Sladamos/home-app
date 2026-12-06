@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +28,7 @@ public class InstallerDownload {
     private static final int BUFFER_SIZE = 64 * 1024;
     private static final int OK = 200;
     private static final int ALL = 100;
+    private static final int KEPT_INSTALLERS = 2;
 
     private static final Logger log = LoggerFactory.getLogger(InstallerDownload.class);
     private static final Pattern INSTALLER_NAME = Pattern.compile("^HomeApp-(.+)\\.msi$");
@@ -61,34 +63,62 @@ public class InstallerDownload {
         }
     }
 
-    public void removeInstallersUpTo(AppVersion installedVersion) {
-        if (!Files.isDirectory(updatesFolder)) {
-            return;
-        }
-        try (Stream<Path> files = Files.list(updatesFolder)) {
-            List<Path> oldInstallers =
-                    files.filter(file -> isOldInstaller(file, installedVersion)).toList();
-            for (Path oldInstaller : oldInstallers) {
-                Files.deleteIfExists(oldInstaller);
+    public void keepNewestInstallers() {
+        List<Path> files = filesInUpdatesFolder();
+        List<Path> unfinished =
+                files.stream().filter(file -> nameOf(file).endsWith(PARTIAL)).toList();
+        List<SavedInstaller> installers = installersAmong(files);
+        List<Path> outdated = installers.stream()
+                .skip(KEPT_INSTALLERS)
+                .map(SavedInstaller::file)
+                .toList();
+        try {
+            for (Path file :
+                    Stream.concat(unfinished.stream(), outdated.stream()).toList()) {
+                Files.deleteIfExists(file);
             }
         } catch (IOException exception) {
             log.warn("Could not remove the old installers from {}", updatesFolder, exception);
         }
     }
 
-    private boolean isOldInstaller(Path file, AppVersion installedVersion) {
-        String name = file.getFileName().toString();
-        if (name.endsWith(PARTIAL)) {
-            return true;
+    public Optional<SavedInstaller> installerBefore(AppVersion installedVersion) {
+        List<Path> files = filesInUpdatesFolder();
+        return installersAmong(files).stream()
+                .filter(installer -> installedVersion.isNewerThan(installer.version()))
+                .findFirst();
+    }
+
+    private List<Path> filesInUpdatesFolder() {
+        if (!Files.isDirectory(updatesFolder)) {
+            return List.of();
         }
-        Matcher installerName = INSTALLER_NAME.matcher(name);
+        try (Stream<Path> files = Files.list(updatesFolder)) {
+            return files.toList();
+        } catch (IOException exception) {
+            log.warn("Could not look into {}", updatesFolder, exception);
+            return List.of();
+        }
+    }
+
+    private List<SavedInstaller> installersAmong(List<Path> files) {
+        return files.stream()
+                .flatMap(file -> savedInstaller(file).stream())
+                .sorted(Comparator.comparing(SavedInstaller::version).reversed())
+                .toList();
+    }
+
+    private Optional<SavedInstaller> savedInstaller(Path file) {
+        Matcher installerName = INSTALLER_NAME.matcher(nameOf(file));
         if (!installerName.matches()) {
-            return false;
+            return Optional.empty();
         }
-        Optional<AppVersion> installerVersion = appVersionReader.read(installerName.group(1));
-        return installerVersion
-                .filter(version -> !version.isNewerThan(installedVersion))
-                .isPresent();
+        Optional<AppVersion> version = appVersionReader.read(installerName.group(1));
+        return version.map(found -> new SavedInstaller(found, file));
+    }
+
+    private String nameOf(Path file) {
+        return file.getFileName().toString();
     }
 
     private boolean isAlreadyDownloaded(ReleaseInstaller installer, Path target) throws IOException {

@@ -11,6 +11,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 public class SpringApplicationStarter implements ApplicationStarter {
 
     private static final List<Integer> PREFERRED_PORTS = List.of(80, 41810);
+    private static final int DESKTOP_CONNECTIONS = 3;
     private static final Map<String, String> DEVELOPER_TOOLS_OFF = Map.of(
             "spring.h2.console.enabled", "false",
             "springdoc.api-docs.enabled", "false",
@@ -51,6 +52,11 @@ public class SpringApplicationStarter implements ApplicationStarter {
 
     private Map<String, Object> desktopProperties(int port) {
         String loopbackAddress = InetAddress.getLoopbackAddress().getHostAddress();
-        return Map.of("server.port", port, "server.address", loopbackAddress, "spring.profiles.default", "local");
+        return Map.of(
+                "server.port", port,
+                "server.address", loopbackAddress,
+                "spring.profiles.default", "local",
+                "spring.datasource.hikari.maximum-pool-size", DESKTOP_CONNECTIONS,
+                "spring.datasource.hikari.minimum-idle", 1);
     }
 }

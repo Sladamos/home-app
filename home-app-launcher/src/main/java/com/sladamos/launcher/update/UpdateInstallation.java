@@ -1,6 +1,7 @@
 package com.sladamos.launcher.update;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
 public class UpdateInstallation {
 
@@ -16,8 +17,12 @@ public class UpdateInstallation {
         return signedInstallerDownload.download(installer, downloadProgress);
     }
 
-    public void removeInstallersUpTo(AppVersion installedVersion) {
-        signedInstallerDownload.removeInstallersUpTo(installedVersion);
+    public void keepNewestInstallers() {
+        signedInstallerDownload.keepNewestInstallers();
+    }
+
+    public Optional<SavedInstaller> installerBefore(AppVersion installedVersion) {
+        return signedInstallerDownload.installerBefore(installedVersion);
     }
 
     public void startAfterThisProgramEnds(Path installer) {

@@ -8,8 +8,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CrashReports {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(CrashReports.class);
 
     private static final String REPORT_PREFIX = "hs_err_pid";
     private static final String REPORT_SUFFIX = ".log";
@@ -28,7 +32,7 @@ public class CrashReports {
                 .filter(Files::isDirectory)
                 .distinct()
                 .flatMap(this::reportsIn)
-                .map(this::read)
+                .flatMap(this::read)
                 .filter(report -> report.content().contains(HOME_APP_MARK))
                 .map(this::keep)
                 .toList();
@@ -39,7 +43,8 @@ public class CrashReports {
             List<Path> reports = files.filter(this::isReport).toList();
             return reports.stream();
         } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
+            LOGGER.warn("Could not look for crash reports in {}", folder, exception);
+            return Stream.empty();
         }
     }
 
@@ -48,12 +53,13 @@ public class CrashReports {
         return name.startsWith(REPORT_PREFIX) && name.endsWith(REPORT_SUFFIX) && Files.isRegularFile(file);
     }
 
-    private CrashReport read(Path report) {
+    private Stream<CrashReport> read(Path report) {
         try {
             String content = Files.readString(report, StandardCharsets.ISO_8859_1);
-            return new CrashReport(report.toString(), content);
+            return Stream.of(new CrashReport(report.toString(), content));
         } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
+            LOGGER.warn("Could not read the crash report {}", report, exception);
+            return Stream.empty();
         }
     }
 

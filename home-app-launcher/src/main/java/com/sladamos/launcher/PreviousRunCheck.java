@@ -33,7 +33,11 @@ public class PreviousRunCheck implements ApplicationListener<ApplicationReadyEve
 
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
-        reportPreviousRun();
+        try {
+            reportPreviousRun();
+        } catch (RuntimeException failure) {
+            LOGGER.warn("Could not check how the previous run ended", failure);
+        }
     }
 
     public void reportPreviousRun() {
@@ -47,7 +51,15 @@ public class PreviousRunCheck implements ApplicationListener<ApplicationReadyEve
         reports.forEach(report -> LOGGER.error("Java crashed, report {}:\n{}", report.name(), report.content()));
         long pid = ProcessHandle.current().pid();
         runMarker.mark("PID " + pid + " started " + LocalDateTime.now());
-        heartbeat.scheduleAtFixedRate(runMarker::stillAlive, 1, 1, TimeUnit.MINUTES);
+        heartbeat.scheduleAtFixedRate(this::markStillAlive, 1, 1, TimeUnit.MINUTES);
+    }
+
+    private void markStillAlive() {
+        try {
+            runMarker.stillAlive();
+        } catch (RuntimeException failure) {
+            LOGGER.warn("Could not mark HomeApp as still running", failure);
+        }
     }
 
     private String localTime(FileTime time) {

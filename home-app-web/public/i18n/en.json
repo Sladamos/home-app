@@ -526,7 +526,8 @@
       "discard": {
         "text": "Changes to the series “{{title}}” are not saved. If you leave now, they will be lost.",
         "back": "Back to the series"
-      }
+      },
+      "variousAuthors": "Various authors"
     },
     "genres": {
       "newGenre": "“{{typed}}” is a new genre.",

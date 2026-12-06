@@ -61,7 +61,12 @@ public class SeriesStacks {
                 .filter(book -> book.reading().status() == ReadingStatus.FINISHED)
                 .count();
         List<BookSummary> firstBooks = inReadingOrder.stream().limit(COVERS).toList();
-        return new SeriesStack(series.id(), series.name(), members.size(), Math.toIntExact(finished), firstBooks);
+        List<String> authors = inReadingOrder.stream()
+                .flatMap(book -> book.authors().names().stream())
+                .distinct()
+                .toList();
+        return new SeriesStack(
+                series.id(), series.name(), members.size(), Math.toIntExact(finished), firstBooks, authors);
     }
 
     private String labelOf(ShelfEntry entry) {

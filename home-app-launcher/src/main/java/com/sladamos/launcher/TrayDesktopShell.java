@@ -1,6 +1,7 @@
 package com.sladamos.launcher;
 
 import com.sladamos.launcher.update.AppVersion;
+import com.sladamos.launcher.update.UpdateFailedException;
 import com.sladamos.launcher.update.UpdateNotice;
 import com.sladamos.launcher.update.Updates;
 import java.awt.AWTException;
@@ -18,7 +19,9 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.IntStream;
 import javax.swing.SwingUtilities;
@@ -80,7 +83,30 @@ public class TrayDesktopShell implements DesktopShell {
                     case UNKNOWN -> unknownFailureView();
                 };
         StartFailureWindow startFailureWindow = new StartFailureWindow(view);
-        return startFailureWindow.showAndWait();
+        FailureAnswer answer = startFailureWindow.showAndWait();
+        if (answer == FailureAnswer.ROLL_BACK) {
+            rollBack();
+        }
+        return answer;
+    }
+
+    private void rollBack() {
+        try {
+            updates.rollBack();
+        } catch (UpdateFailedException exception) {
+            log.warn("Could not go back to the earlier HomeApp", exception);
+        }
+    }
+
+    private List<AnswerButton> answersWith(AnswerButton close, List<AnswerButton> retries) {
+        List<AnswerButton> answers = new ArrayList<>();
+        answers.add(close);
+        Optional<AppVersion> rollbackVersion = updates.rollbackVersion();
+        rollbackVersion.ifPresent(version -> answers.add(new AnswerButton(
+                FailureAnswer.ROLL_BACK,
+                MessageFormat.format(texts.getString("start.failed.rollBack"), version.text()))));
+        answers.addAll(retries);
+        return answers;
     }
 
     private StartFailureView cloudUnreachableView() {
@@ -89,9 +115,9 @@ public class TrayDesktopShell implements DesktopShell {
                 new FailureHelp(
                         texts.getString("start.cloud.dashboard"), () -> open(launcherLinks.supabaseDashboard())),
                 new FailureHelp(texts.getString("start.failed.logs"), this::showLogs));
-        List<AnswerButton> answers = List.of(
-                new AnswerButton(FailureAnswer.CLOSE, texts.getString("start.failed.close")),
-                new AnswerButton(FailureAnswer.TRY_AGAIN, texts.getString("start.cloud.tryAgain")));
+        AnswerButton close = new AnswerButton(FailureAnswer.CLOSE, texts.getString("start.failed.close"));
+        AnswerButton tryAgain = new AnswerButton(FailureAnswer.TRY_AGAIN, texts.getString("start.cloud.tryAgain"));
+        List<AnswerButton> answers = answersWith(close, List.of(tryAgain));
         return new StartFailureView(failureTexts, helps, answers);
     }
 
@@ -99,8 +125,8 @@ public class TrayDesktopShell implements DesktopShell {
         StartFailureTexts failureTexts =
                 new StartFailureTexts(texts.getString("start.failed.title"), texts.getString("start.failed.text"));
         List<FailureHelp> helps = List.of(new FailureHelp(texts.getString("start.failed.logs"), this::showLogs));
-        List<AnswerButton> answers =
-                List.of(new AnswerButton(FailureAnswer.CLOSE, texts.getString("start.failed.close")));
+        AnswerButton close = new AnswerButton(FailureAnswer.CLOSE, texts.getString("start.failed.close"));
+        List<AnswerButton> answers = answersWith(close, List.of());
         return new StartFailureView(failureTexts, helps, answers);
     }
 
