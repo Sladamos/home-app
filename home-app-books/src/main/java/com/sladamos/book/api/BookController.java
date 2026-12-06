@@ -17,6 +17,8 @@ import com.sladamos.book.application.shelf.BookShelfService;
 import com.sladamos.book.application.shelf.BookShelvesView;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
@@ -33,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 @RestController
 @RequestMapping(path = "/api/books", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -49,17 +52,21 @@ public class BookController {
 
     private final BookRequestMapper bookRequestMapper;
 
+    private final BookMergePatch bookMergePatch;
+
     public BookController(
             BookCatalogService bookCatalogService,
             BookTrashService bookTrashService,
             BookQueries bookQueries,
             BookShelfService bookShelfService,
-            BookRequestMapper bookRequestMapper) {
+            BookRequestMapper bookRequestMapper,
+            BookMergePatch bookMergePatch) {
         this.bookCatalogService = bookCatalogService;
         this.bookTrashService = bookTrashService;
         this.bookQueries = bookQueries;
         this.bookShelfService = bookShelfService;
         this.bookRequestMapper = bookRequestMapper;
+        this.bookMergePatch = bookMergePatch;
     }
 
     @GetMapping
@@ -90,9 +97,19 @@ public class BookController {
     }
 
     @PatchMapping("/{id}")
-    @ApiResponse(responseCode = "200", description = "Sent parts replaced in one transaction, missing parts kept")
-    public BookView patchBook(@PathVariable UUID id, @RequestBody PatchBookRequest request) {
+    @ApiResponse(
+            responseCode = "200",
+            description = "JSON merge patch (RFC 7396) in one transaction: sent fields change, also inside details,"
+                    + " null clears a field, missing fields are kept")
+    public BookView patchBook(
+            @PathVariable UUID id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                            content = @Content(schema = @Schema(implementation = PatchBookRequest.class)))
+                    @RequestBody
+                    JsonNode patch) {
         BookId bookId = new BookId(id);
+        BookView current = viewOf(bookId);
+        PatchBookRequest request = bookMergePatch.applied(current, patch);
         PatchBookCommand command = bookRequestMapper.patchBookCommand(bookId, request);
         bookCatalogService.patch(command);
         return viewOf(bookId);

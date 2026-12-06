@@ -202,7 +202,7 @@ describe('book draft', () => {
     });
   });
 
-  it('sends all details when any detail changed', () => {
+  it('sends all details with cleared fields as null when any detail changed', () => {
     const saved = draftOf(lalka, coverUrl);
 
     const request = patchRequestOf({ ...saved, rating: null, publisher: ' ' }, saved);
@@ -211,19 +211,22 @@ describe('book draft', () => {
       details: {
         genres: ['Powieść', 'Klasyka'],
         description: 'Warszawa',
-        rating: undefined,
+        rating: null,
         favorite: true,
         coverColor: '#b3262d',
         edition: {
           isbn: '9788373271890',
-          publisher: undefined,
+          publisher: null,
           publicationYear: 2014,
           publicationDate: '2014-09-10',
           binding: 'HARDCOVER',
           language: 'pl',
           pageCount: 680,
           filmCover: false,
+          volumeNumber: null,
+          volumeCount: null,
         },
+        series: null,
       },
     });
   });
@@ -343,8 +346,8 @@ describe('book draft', () => {
         saved,
       );
 
-      expect(request.details?.series).toEqual({ id: 's1', slot: 'UNNUMBERED' });
-      expect(request.details?.edition?.volumeNumber).toBeUndefined();
+      expect(request.details?.series).toEqual({ id: 's1', slot: 'UNNUMBERED', part: null });
+      expect(request.details?.edition?.volumeNumber).toBeNull();
       expect(putRequestOf(saved).details?.series).toEqual({ id: 's1', slot: 'PART', part: 3 });
       expect(putRequestOf(saved).details?.edition).toEqual(
         expect.objectContaining({ volumeNumber: 1, volumeCount: 2 }),
