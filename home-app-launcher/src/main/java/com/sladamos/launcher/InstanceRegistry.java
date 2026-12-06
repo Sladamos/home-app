@@ -70,6 +70,7 @@ public class InstanceRegistry {
             return false;
         }
         lockChannel = channel;
+        Runtime.getRuntime().addShutdownHook(new Thread(this::release, "instance-release"));
         return true;
     }
 
