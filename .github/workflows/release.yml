@@ -97,9 +97,9 @@ jobs:
             exit 1
           fi
           if [[ "$app" != "both" ]]; then
-            previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+            previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             if [[ "$app" == "books-pc" || "$app" == "finance-pc" ]]; then
-              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             fi
             if [[ "$app" == "books-mobile" ]]; then
               app_files=(home-app-scanner)
@@ -231,7 +231,7 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.number }}
         run: |
-          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/core-pc-v*' 'refs/tags/books-pc-v1.*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/core-pc-v*' 'refs/tags/books-pc-v1.*' | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
           mkdir -p home-app-launcher/target/release-notes
           node .github/scripts/module-notes.mjs core "$VERSION" "$previous" home-app-launcher/target/release-notes/changes.json
           cp home-app-launcher/target/release-notes/changes.json "HomeApp-$VERSION-changes.json"
@@ -328,7 +328,7 @@ jobs:
 
       - name: Collect what is new in the module
         run: |
-          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$APP-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$APP-v*" | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
           node .github/scripts/module-notes.mjs "$MODULE" "$VERSION" "$previous" home-app-launcher/target/modules/${{ env.MODULE }}/changes.json
           cp home-app-launcher/target/modules/${{ env.MODULE }}/changes.json "HomeApp-$MODULE-$VERSION-changes.json"
 
