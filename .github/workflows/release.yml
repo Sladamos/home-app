@@ -36,7 +36,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -131,10 +131,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -187,7 +187,7 @@ jobs:
           script: bash home-app-scanner/smoke-test.sh "HomeApp-Android-${{ env.VERSION }}.apk"
 
       - name: Keep the phone scanner
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: HomeApp-Android-${{ env.VERSION }}
           path: HomeApp-Android-${{ env.VERSION }}.apk
@@ -202,12 +202,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -278,7 +278,7 @@ jobs:
         run: Compress-Archive -Path home-app-launcher/target/desktop/HomeApp -DestinationPath HomeApp-${{ needs.version.outputs.number }}-windows.zip
 
       - name: Keep the computer app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: HomeApp-${{ needs.version.outputs.number }}-windows
           path: |
@@ -299,12 +299,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -374,7 +374,7 @@ jobs:
           }
 
       - name: Keep the module
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: HomeApp-${{ env.MODULE }}-${{ env.VERSION }}
           path: |

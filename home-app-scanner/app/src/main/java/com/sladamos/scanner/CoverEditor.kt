@@ -4,14 +4,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -58,20 +56,19 @@ class CoverEditor(
 
     @Composable
     fun Content(coverEdit: CoverEdit) {
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
+            Text(
+                stringResource(R.string.cover_edit_title),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = homeAppColors.text,
+            )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 val photoFit = PhotoFit(coverEdit.photoSize(), constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
                 CornerCanvas(coverEdit, photoFit)
             }
-            Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-                Text(
-                    stringResource(R.string.cover_edit_title),
-                    modifier = Modifier.background(homeAppColors.cameraShade, panelShape).padding(horizontal = 16.dp, vertical = 10.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = homeAppColors.text,
-                )
-                Spacer(modifier = Modifier.weight(1f))
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Column(
                     modifier = Modifier.fillMaxWidth().background(homeAppColors.surface, panelShape).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
