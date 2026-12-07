@@ -9,7 +9,9 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.geom.RoundRectangle2D;
 import java.text.MessageFormat;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JDialog;
@@ -21,6 +23,7 @@ public class UpdateWindow {
 
     private static final int CORNER = 18;
     private static final int LOGO_SIZE = 40;
+    private static final String NOTE_MARK = "• ";
 
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
     private final DesktopButtons desktopButtons = new DesktopButtons();
@@ -59,16 +62,67 @@ public class UpdateWindow {
     public void offer(UpdateOfferView view, UpdateChoices choices) {
         String newVersion = view.release().version().text();
         String installedVersion = view.installedVersion().text();
-        dialog.setTitle(MessageFormat.format(texts.getString("update.title"), newVersion));
-        title.setText(MessageFormat.format(texts.getString("update.title"), newVersion));
-        body.setText(desktopButtons.wrapped(
-                MessageFormat.format(texts.getString("update.text"), installedVersion, view.installerMegabytes())));
-        buttons.removeAll();
-        buttons.add(desktopButtons.button(
-                texts.getString("update.whatsNew"), DesktopButtons.QUIET, choices::showReleasePage));
-        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, dialog::dispose));
+        String title = MessageFormat.format(texts.getString("update.title"), newVersion);
+        String text = MessageFormat.format(texts.getString("update.text"), installedVersion, view.installerMegabytes());
+        show(title, withNotes(view.notes(), text));
+        if (view.notes().isEmpty()) {
+            buttons.add(desktopButtons.button(
+                    texts.getString("update.whatsNew"), DesktopButtons.QUIET, choices::showReleasePage));
+        }
+        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, () -> {
+            choices.later();
+            dialog.dispose();
+        }));
         buttons.add(desktopButtons.button(texts.getString("update.install"), DesktopButtons.ACCENT, choices::install));
         showResized();
+    }
+
+    public void offerModule(ModuleOfferView view, ModuleChoices choices) {
+        String title = MessageFormat.format(
+                texts.getString("update.module.title"),
+                view.name(),
+                view.version().text());
+        String text = MessageFormat.format(texts.getString("update.module.text"), view.packageMegabytes());
+        show(title, withNotes(view.notes(), text));
+        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, () -> {
+            choices.later();
+            dialog.dispose();
+        }));
+        buttons.add(desktopButtons.button(texts.getString("update.install"), DesktopButtons.ACCENT, choices::install));
+        showResized();
+    }
+
+    public void moduleReady(ModuleOfferView view, Runnable restartNow) {
+        String text = MessageFormat.format(
+                texts.getString("update.module.ready"),
+                view.name(),
+                view.version().text());
+        body.setText(desktopButtons.wrapped(text));
+        buttons.removeAll();
+        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, dialog::dispose));
+        buttons.add(desktopButtons.button(texts.getString("update.restartNow"), DesktopButtons.ACCENT, restartNow));
+        showResized();
+    }
+
+    public void restarting() {
+        body.setText(desktopButtons.wrapped(texts.getString("update.restarting")));
+        buttons.removeAll();
+        showResized();
+    }
+
+    private void show(String titleText, String bodyText) {
+        dialog.setTitle(titleText);
+        title.setText(titleText);
+        body.setText(desktopButtons.wrapped(bodyText));
+        buttons.removeAll();
+    }
+
+    private String withNotes(List<String> notes, String text) {
+        if (notes.isEmpty()) {
+            return text;
+        }
+        String noteLines = notes.stream().map(note -> NOTE_MARK + note).collect(Collectors.joining("\n"));
+        return noteLines + "\n\n" + text;
     }
 
     public void startDownload(Runnable cancel) {

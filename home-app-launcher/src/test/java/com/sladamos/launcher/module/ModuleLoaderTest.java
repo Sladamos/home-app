@@ -56,7 +56,7 @@ class ModuleLoaderTest {
     }
 
     private ModulePackage financeModule() {
-        return new ModulePackage("finance", VERSION, VERSION, moduleFolder);
+        return new ModulePackage(new ModuleNames("Finanse", "Finance"), "finance", VERSION, VERSION, moduleFolder);
     }
 
     private void writeLibrary(Path library) throws IOException {

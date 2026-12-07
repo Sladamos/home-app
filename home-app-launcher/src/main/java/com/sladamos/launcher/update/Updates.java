@@ -1,17 +1,22 @@
 package com.sladamos.launcher.update;
 
 import com.sladamos.launcher.RunningApplication;
+import java.util.List;
 import java.util.Optional;
 
 public interface Updates {
 
     boolean available();
 
+    void confirmStart();
+
+    List<FreshUpdate> freshUpdates();
+
     void offerWhenNewer(RunningApplication runningApplication);
 
     void checkOnRequest(RunningApplication runningApplication, UpdateNotice updateNotice);
 
-    Optional<AppVersion> rollbackVersion();
+    Optional<UpdateRollback> rollback();
 
     void rollBack();
 }

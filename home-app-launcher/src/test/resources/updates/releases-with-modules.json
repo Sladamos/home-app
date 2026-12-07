@@ -1,0 +1,51 @@
+[
+  {
+    "tag_name": "books-v2.1.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-v2.1.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {"name": "HomeApp-books-2.1.0.zip", "size": 1048576, "digest": "sha256:aa11", "browser_download_url": "https://example.org/HomeApp-books-2.1.0.zip"},
+      {"name": "HomeApp-books-2.1.0.zip.sig", "size": 384, "digest": "sha256:bb22", "browser_download_url": "https://example.org/HomeApp-books-2.1.0.zip.sig"},
+      {"name": "HomeApp-books-2.1.0-changes.json", "size": 120, "digest": "sha256:cc33", "browser_download_url": "https://example.org/HomeApp-books-2.1.0-changes.json"}
+    ]
+  },
+  {
+    "tag_name": "books-v2.0.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-v2.0.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {"name": "HomeApp-books-2.0.0.zip", "size": 1048576, "digest": "sha256:dd44", "browser_download_url": "https://example.org/HomeApp-books-2.0.0.zip"},
+      {"name": "HomeApp-books-2.0.0.zip.sig", "size": 384, "digest": "sha256:ee55", "browser_download_url": "https://example.org/HomeApp-books-2.0.0.zip.sig"}
+    ]
+  },
+  {
+    "tag_name": "finance-v1.2.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/finance-v1.2.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {"name": "HomeApp-finance-1.2.0.zip", "size": 2048, "digest": "sha256:ff66", "browser_download_url": "https://example.org/HomeApp-finance-1.2.0.zip"}
+    ]
+  },
+  {
+    "tag_name": "books-v2.2.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-v2.2.0",
+    "draft": true,
+    "prerelease": false,
+    "assets": [
+      {"name": "HomeApp-books-2.2.0.zip", "size": 1048576, "digest": "sha256:0077", "browser_download_url": "https://example.org/HomeApp-books-2.2.0.zip"},
+      {"name": "HomeApp-books-2.2.0.zip.sig", "size": 384, "digest": "sha256:0088", "browser_download_url": "https://example.org/HomeApp-books-2.2.0.zip.sig"}
+    ]
+  },
+  {
+    "tag_name": "books-pc-v1.8.5",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v1.8.5",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {"name": "HomeApp-1.8.5.msi", "size": 9000000, "digest": "sha256:0099", "browser_download_url": "https://example.org/HomeApp-1.8.5.msi"}
+    ]
+  }
+]

@@ -79,6 +79,28 @@ class ModuleShelfTest {
     }
 
     @Test
+    void skipsAVersionThatWasRejectedOrIsStillBeingUnpacked() throws IOException {
+        describeModule(bundled.resolve("books"), "id=books\nversion=2.0.0\nrequires-core=2.0.0\n");
+        describeModule(installed.resolve("books/2.2.0.rejected"), "id=books\nversion=2.2.0\nrequires-core=2.0.0\n");
+        describeModule(installed.resolve("books/2.3.0.partial"), "id=books\nversion=2.3.0\nrequires-core=2.0.0\n");
+
+        List<ModulePackage> modules = shelf().modulesFor(Optional.of(CORE_2_0));
+
+        assertThat(modules).extracting(ModulePackage::version).containsExactly(new AppVersion(2, 0, 0));
+    }
+
+    @Test
+    void readsTheNamesOfAModule() throws IOException {
+        describeModule(
+                bundled.resolve("books"),
+                "id=books\nversion=2.0.0\nrequires-core=2.0.0\nname.pl=Biblioteka\nname.en=Library\n");
+
+        List<ModulePackage> modules = shelf().modulesFor(Optional.of(CORE_2_0));
+
+        assertThat(modules).extracting(ModulePackage::names).containsExactly(new ModuleNames("Biblioteka", "Library"));
+    }
+
+    @Test
     void findsNothingWhenThereIsNoModulesFolder() {
         ModuleShelf shelf = new ModuleShelf(List.of(installed.resolve("missing")));
 

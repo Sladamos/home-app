@@ -5,4 +5,6 @@ public interface UpdateChoices {
     void install();
 
     void showReleasePage();
+
+    void later();
 }

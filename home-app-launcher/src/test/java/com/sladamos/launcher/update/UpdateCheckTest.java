@@ -12,7 +12,8 @@ class UpdateCheckTest {
             new AppVersion(1, 6, 0),
             URI.create("https://releases.example/1.6.0"),
             new ReleaseInstaller(
-                    "HomeApp-1.6.0.msi", URI.create("https://releases.example/HomeApp-1.6.0.msi"), 1L, "ab"));
+                    "HomeApp-1.6.0.msi", URI.create("https://releases.example/HomeApp-1.6.0.msi"), 1L, "ab"),
+            Optional.empty());
 
     private UpdateCheck checkWith(AppVersion installedVersion) {
         ReleaseCatalog releaseCatalog = () -> Optional.of(release160);

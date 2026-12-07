@@ -1,0 +1,156 @@
+package com.sladamos.launcher.update;
+
+import com.sladamos.launcher.RunningApplication;
+import com.sladamos.launcher.module.ModulePackage;
+import com.sladamos.launcher.update.module.AvailableModuleUpdate;
+import com.sladamos.launcher.update.module.ModuleOffer;
+import com.sladamos.launcher.update.module.ModuleOfferReplies;
+import com.sladamos.launcher.update.module.ModuleRelease;
+import com.sladamos.launcher.update.module.ModuleStep;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import javax.swing.SwingUtilities;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class HomeAppUpdates implements Updates {
+
+    private static final Logger log = LoggerFactory.getLogger(HomeAppUpdates.class);
+    private static final String CORE = UpdatePriority.CORE;
+    private static final String CORE_NAME = "HomeApp";
+    private static final boolean SKIP_PUT_OFF = true;
+    private static final boolean SHOW_EVERYTHING = false;
+
+    private final UpdateParts updateParts;
+    private final UpdateMemory updateMemory;
+    private final UpdatePriority updatePriority;
+    private final Locale locale;
+    private final ReleaseNotesReader releaseNotesReader = new ReleaseNotesReader();
+
+    public HomeAppUpdates(UpdateParts updateParts, UpdateMemory updateMemory) {
+        this.updateParts = updateParts;
+        this.updateMemory = updateMemory;
+        this.updatePriority = new UpdatePriority(updateMemory.dismissedUpdates());
+        this.locale = updateMemory.locale();
+    }
+
+    @Override
+    public boolean available() {
+        return true;
+    }
+
+    @Override
+    public void confirmStart() {
+        updateParts.moduleRollback().confirmStart();
+    }
+
+    @Override
+    public List<FreshUpdate> freshUpdates() {
+        List<FreshUpdate> freshUpdates = new ArrayList<>();
+        AppVersion coreVersion = updateParts.coreUpdates().installedVersion();
+        ReleaseNotes coreNotes = releaseNotesReader.readFile(updateMemory.coreNotesFile());
+        freshUpdate(CORE, new FreshUpdate(CORE_NAME, coreVersion, coreNotes.in(locale)))
+                .ifPresent(freshUpdates::add);
+        for (ModulePackage loaded : updateParts.moduleVersions().loaded()) {
+            ReleaseNotes moduleNotes = releaseNotesReader.readFile(loaded.notesFile());
+            FreshUpdate candidate =
+                    new FreshUpdate(loaded.names().in(locale), loaded.version(), moduleNotes.in(locale));
+            freshUpdate(loaded.id(), candidate).ifPresent(freshUpdates::add);
+        }
+        return freshUpdates;
+    }
+
+    @Override
+    public void offerWhenNewer(RunningApplication runningApplication) {
+        Thread.ofVirtual().name("update-check").start(() -> {
+            try {
+                updateParts.coreUpdates().keepNewestInstallers();
+                Optional<Runnable> offer = nextOffer(runningApplication, SKIP_PUT_OFF);
+                offer.ifPresent(SwingUtilities::invokeLater);
+            } catch (UpdateFailedException exception) {
+                log.info("Could not check for a newer HomeApp: {}", exception.getMessage());
+            }
+        });
+    }
+
+    @Override
+    public void checkOnRequest(RunningApplication runningApplication, UpdateNotice updateNotice) {
+        Thread.ofVirtual().name("update-check").start(() -> {
+            try {
+                Optional<Runnable> offer = nextOffer(runningApplication, SHOW_EVERYTHING);
+                AppVersion installedVersion = updateParts.coreUpdates().installedVersion();
+                SwingUtilities.invokeLater(
+                        () -> offer.ifPresentOrElse(Runnable::run, () -> updateNotice.upToDate(installedVersion)));
+            } catch (UpdateFailedException exception) {
+                log.warn("Could not check for a newer HomeApp: {}", exception.getMessage());
+                SwingUtilities.invokeLater(updateNotice::checkFailed);
+            }
+        });
+    }
+
+    @Override
+    public Optional<UpdateRollback> rollback() {
+        Optional<ModuleStep> moduleStep = updateParts.moduleRollback().stepBack();
+        if (moduleStep.isPresent()) {
+            ModulePackage previous = moduleStep.get().previous();
+            return Optional.of(new UpdateRollback(previous.names().in(locale), previous.version()));
+        }
+        Optional<AppVersion> coreVersion = updateParts.coreUpdates().rollbackVersion();
+        return coreVersion.map(version -> new UpdateRollback(CORE_NAME, version));
+    }
+
+    @Override
+    public void rollBack() {
+        Optional<ModuleStep> moduleStep = updateParts.moduleRollback().stepBack();
+        if (moduleStep.isEmpty()) {
+            updateParts.coreUpdates().rollBack();
+            return;
+        }
+        ModulePackage rejected = moduleStep.get().rejected();
+        updateParts.moduleRollback().rejectAndStepBack(moduleStep.get());
+        updateMemory.dismissedUpdates().dismiss(rejected.id(), rejected.version());
+        updateParts.applicationRestart().startAgainAfterThisProgramEnds();
+    }
+
+    private Optional<FreshUpdate> freshUpdate(String subject, FreshUpdate candidate) {
+        SeenVersions seenVersions = updateMemory.seenVersions();
+        boolean fresh = seenVersions.isNewSinceLastStart(subject, candidate.version());
+        seenVersions.see(subject, candidate.version());
+        return fresh ? Optional.of(candidate) : Optional.empty();
+    }
+
+    private Optional<Runnable> nextOffer(RunningApplication runningApplication, boolean skipPutOff) {
+        Optional<PublishedRelease> coreRelease = updateParts.coreUpdates().newerRelease();
+        List<AvailableModuleUpdate> moduleUpdates = updateParts.moduleUpdates().newerReleases();
+        UpdateCandidates candidates = new UpdateCandidates(coreRelease, moduleUpdates);
+        ChosenUpdate chosen = updatePriority.choose(candidates, skipPutOff);
+        if (chosen.coreRelease().isPresent()) {
+            return Optional.of(coreOffer(chosen.coreRelease().get(), runningApplication));
+        }
+        return chosen.moduleUpdate().map(update -> moduleOffer(update, runningApplication));
+    }
+
+    private Runnable coreOffer(PublishedRelease release, RunningApplication runningApplication) {
+        ReleaseNotes notes = updateMemory.releaseNotesSource().notesAt(release.notes());
+        Runnable later = () -> updateMemory.dismissedUpdates().dismiss(CORE, release.version());
+        CoreOffer coreOffer = new CoreOffer(release, notes.in(locale), later);
+        return () -> updateParts.coreUpdates().offer(coreOffer, runningApplication);
+    }
+
+    private Runnable moduleOffer(AvailableModuleUpdate update, RunningApplication runningApplication) {
+        ModuleRelease release = update.release();
+        ReleaseNotes notes = updateMemory.releaseNotesSource().notesAt(release.notes());
+        String name = update.installed().names().in(locale);
+        long packageBytes = release.packageFile().size();
+        ModuleOfferView view = new ModuleOfferView(name, release.version(), packageBytes, notes.in(locale));
+        Runnable later = () -> updateMemory.dismissedUpdates().dismiss(release.moduleId(), release.version());
+        Runnable restartNow = () -> {
+            updateParts.applicationRestart().startAgainAfterThisProgramEnds();
+            runningApplication.close();
+        };
+        ModuleOffer moduleOffer = new ModuleOffer(update, view, new ModuleOfferReplies(later, restartNow));
+        return () -> updateParts.moduleUpdates().offer(moduleOffer);
+    }
+}

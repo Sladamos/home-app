@@ -1,6 +1,6 @@
 # What's new
 
-Every pull request that changes something a user of a module can see adds one file to `changes/<module>/`, for example `changes/books/genre-filter.md`:
+Every pull request that changes something a user can see adds one file to `changes/<module>/` (`changes/core/` for the HomeApp core and launcher), for example `changes/books/genre-filter.md`:
 
 ```
 pl: Półkę można przefiltrować po gatunku.

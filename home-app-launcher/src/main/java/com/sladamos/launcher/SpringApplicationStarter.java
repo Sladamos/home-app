@@ -4,15 +4,10 @@ import com.sladamos.HomeApp;
 import com.sladamos.launcher.module.LoadedModules;
 import com.sladamos.launcher.module.ModuleLoader;
 import com.sladamos.launcher.module.ModulePackage;
-import com.sladamos.launcher.module.ModuleShelf;
-import com.sladamos.launcher.update.AppVersion;
-import com.sladamos.launcher.update.AppVersionReader;
 import java.net.InetAddress;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -21,21 +16,18 @@ public class SpringApplicationStarter implements ApplicationStarter {
 
     private static final List<Integer> PREFERRED_PORTS = List.of(80, 41810);
     private static final int DESKTOP_CONNECTIONS = 3;
-    private static final String INSTALLED_APPLICATION = "jpackage.app-path";
-    private static final String INSTALLED_VERSION = "jpackage.app-version";
-    private static final String BUNDLED_MODULES = "app/modules";
     private static final Map<String, String> DEVELOPER_TOOLS_OFF = Map.of(
             "spring.h2.console.enabled", "false",
             "springdoc.api-docs.enabled", "false",
             "springdoc.swagger-ui.enabled", "false");
 
-    private final String[] arguments;
+    private final StartSettings startSettings;
     private final HomeAppFolder homeAppFolder;
     private final PortChoice portChoice = new PortChoice(InetAddress.getLoopbackAddress());
 
-    public SpringApplicationStarter(String[] arguments, HomeAppFolder homeAppFolder) {
-        this.arguments = arguments;
-        this.homeAppFolder = homeAppFolder;
+    public SpringApplicationStarter(StartSettings startSettings) {
+        this.startSettings = startSettings;
+        this.homeAppFolder = startSettings.homeAppFolder();
     }
 
     @Override
@@ -55,29 +47,15 @@ public class SpringApplicationStarter implements ApplicationStarter {
                 new PreviousRunCheck(runMarker, crashReports),
                 new CleanExitMark(runMarker));
         application.setDefaultProperties(desktopProperties(port, loadedModules));
+        String[] arguments = startSettings.arguments().toArray(String[]::new);
         ConfigurableApplicationContext context = application.run(arguments);
         return new SpringRunningApplication(context);
     }
 
     private LoadedModules loadModules() {
-        ModuleShelf moduleShelf = new ModuleShelf(modulePlaces());
-        String installedVersion = System.getProperty(INSTALLED_VERSION, "");
-        Optional<AppVersion> coreVersion = new AppVersionReader().read(installedVersion);
-        List<ModulePackage> modulePackages = moduleShelf.modulesFor(coreVersion);
+        List<ModulePackage> modulePackages = startSettings.modulePackages();
         ModuleLoader moduleLoader = new ModuleLoader(HomeApp.class.getClassLoader());
         return moduleLoader.load(modulePackages);
-    }
-
-    private List<Path> modulePlaces() {
-        List<Path> places = new ArrayList<>();
-        String installedApplication = System.getProperty(INSTALLED_APPLICATION, "");
-        if (!installedApplication.isBlank()) {
-            Path applicationFolder =
-                    Path.of(installedApplication).toAbsolutePath().getParent();
-            places.add(applicationFolder.resolve(BUNDLED_MODULES));
-        }
-        places.add(homeAppFolder.modulesFolder());
-        return places;
     }
 
     private List<Path> crashReportFolders() {

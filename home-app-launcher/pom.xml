@@ -278,6 +278,12 @@
 												<include>splash.png</include>
 											</includes>
 										</resource>
+										<resource>
+											<directory>${project.build.directory}/release-notes</directory>
+											<includes>
+												<include>changes.json</include>
+											</includes>
+										</resource>
 									</resources>
 								</configuration>
 							</execution>

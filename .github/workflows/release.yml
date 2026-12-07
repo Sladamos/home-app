@@ -220,6 +220,16 @@ jobs:
           Expand-Archive -Path $zip -DestinationPath $wix
           Add-Content -Path $env:GITHUB_PATH -Value $wix
 
+      - name: Collect what is new in HomeApp
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        run: |
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-pc-v*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+          mkdir -p home-app-launcher/target/release-notes
+          node .github/scripts/module-notes.mjs core "$VERSION" "$previous" home-app-launcher/target/release-notes/changes.json
+          cp home-app-launcher/target/release-notes/changes.json "HomeApp-$VERSION-changes.json"
+
       - name: Build HomeApp and its installer for Windows
         shell: bash
         run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ needs.version.outputs.number }} -Ddesktop.installer.skip=false
@@ -258,6 +268,7 @@ jobs:
           name: HomeApp-${{ needs.version.outputs.number }}-windows
           path: |
             HomeApp-${{ needs.version.outputs.number }}-windows.zip
+            HomeApp-${{ needs.version.outputs.number }}-changes.json
             home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
 
   module:
@@ -266,6 +277,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
+      CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
+      CODE_SIGNING_THUMBPRINT: DDCD336027AADDD43E96FB88C154B099B268ACDD
 
     steps:
       - name: Checkout repository
@@ -310,12 +323,45 @@ jobs:
           ls lib/home-app-books-*.jar
           zip -r -q "$GITHUB_WORKSPACE/HomeApp-books-$VERSION.zip" .
 
+      - name: Refuse to publish an unsigned module
+        if: needs.version.outputs.publish == 'true' && env.CODE_SIGNING_AVAILABLE != 'true'
+        run: |
+          echo "::error::The CODE_SIGNING_PFX secret is missing, so the module cannot be signed."
+          exit 1
+
+      - name: Sign the library module
+        if: env.CODE_SIGNING_AVAILABLE == 'true'
+        shell: pwsh
+        env:
+          CODE_SIGNING_PFX: ${{ secrets.CODE_SIGNING_PFX }}
+          CODE_SIGNING_PASSWORD: ${{ secrets.CODE_SIGNING_PASSWORD }}
+          MODULE_PACKAGE: HomeApp-books-${{ env.VERSION }}.zip
+        run: |
+          $pfx = [Convert]::FromBase64String($env:CODE_SIGNING_PFX)
+          $flags = [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet
+          $signer = [Security.Cryptography.X509Certificates.X509Certificate2]::new($pfx, $env:CODE_SIGNING_PASSWORD, $flags)
+          if ($signer.Thumbprint -ne $env:CODE_SIGNING_THUMBPRINT) {
+            throw "The signing key is not the HomeApp certificate"
+          }
+          $content = [IO.File]::ReadAllBytes($env:MODULE_PACKAGE)
+          $sha256 = [Security.Cryptography.HashAlgorithmName]::SHA256
+          $padding = [Security.Cryptography.RSASignaturePadding]::Pkcs1
+          $privateKey = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($signer)
+          $signature = $privateKey.SignData($content, $sha256, $padding)
+          [IO.File]::WriteAllBytes("$($env:MODULE_PACKAGE).sig", $signature)
+          $published = [Security.Cryptography.X509Certificates.X509Certificate2]::new('docs/signing/HomeApp-Sladamos.cer')
+          $publicKey = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPublicKey($published)
+          if (-not $publicKey.VerifyData($content, $signature, $sha256, $padding)) {
+            throw "The module signature does not match the published HomeApp certificate"
+          }
+
       - name: Keep the library module
         uses: actions/upload-artifact@v4
         with:
           name: HomeApp-books-${{ env.VERSION }}
           path: |
             HomeApp-books-${{ env.VERSION }}.zip
+            HomeApp-books-${{ env.VERSION }}.zip.sig
             HomeApp-books-${{ env.VERSION }}-changes.json
 
   publish:

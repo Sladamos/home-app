@@ -38,6 +38,9 @@ public class ModulePackageReader {
             log.warn("Skipping the module in {}: its description is incomplete", folder);
             return Optional.empty();
         }
-        return Optional.of(new ModulePackage(id, version.get(), requiredCore.get(), folder));
+        String polishName = description.getProperty("name.pl", id).strip();
+        String englishName = description.getProperty("name.en", id).strip();
+        ModuleNames names = new ModuleNames(polishName, englishName);
+        return Optional.of(new ModulePackage(names, id, version.get(), requiredCore.get(), folder));
     }
 }
