@@ -21,6 +21,16 @@
           {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
         </button>
       }
+      @for (reading of sideReadings; track reading) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="onShelfPage() && shelfService.readingChosen(reading)"
+          (click)="chooseReading(reading)"
+        >
+          {{ t('books.side.reading.' + reading) }} <b>{{ shelfService.readingCountOf(reading) }}</b>
+        </button>
+      }
       <a
         class="chip"
         routerLink="/statistics"
@@ -48,16 +58,6 @@
       >
         {{ t('books.side.genres') }}
       </a>
-      @for (reading of sideReadings; track reading) {
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="onShelfPage() && shelfService.readingChosen(reading)"
-          (click)="chooseReading(reading)"
-        >
-          {{ t('books.side.reading.' + reading) }} <b>{{ shelfService.readingCountOf(reading) }}</b>
-        </button>
-      }
       <button
         type="button"
         class="chip"
@@ -81,6 +81,17 @@
             {{ t('books.side.books') }} <b>{{ shelfService.countOf(shelf) }}</b>
           </button>
         }
+        @for (reading of sideReadings; track reading) {
+          <button
+            type="button"
+            [attr.data-testid]="'reading-' + reading"
+            [attr.aria-pressed]="onShelfPage() && shelfService.readingChosen(reading)"
+            (click)="chooseReading(reading)"
+          >
+            {{ t('books.side.reading.' + reading) }}
+            <b>{{ shelfService.readingCountOf(reading) }}</b>
+          </button>
+        }
         <button
           type="button"
           data-testid="shelf-statistics"
@@ -98,17 +109,6 @@
         >
           {{ t('books.side.genres') }}
         </button>
-        @for (reading of sideReadings; track reading) {
-          <button
-            type="button"
-            [attr.data-testid]="'reading-' + reading"
-            [attr.aria-pressed]="onShelfPage() && shelfService.readingChosen(reading)"
-            (click)="chooseReading(reading)"
-          >
-            {{ t('books.side.reading.' + reading) }}
-            <b>{{ shelfService.readingCountOf(reading) }}</b>
-          </button>
-        }
         <button
           type="button"
           data-testid="missing-isbn"
