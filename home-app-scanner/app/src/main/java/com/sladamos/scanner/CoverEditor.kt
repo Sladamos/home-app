@@ -4,12 +4,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +36,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -56,20 +57,15 @@ class CoverEditor(
 
     @Composable
     fun Content(coverEdit: CoverEdit) {
-        Column(modifier = Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
-            Text(
-                stringResource(R.string.cover_edit_title),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = homeAppColors.text,
-            )
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+        var dragging by remember { mutableStateOf(false) }
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val photoFit = PhotoFit(coverEdit.photoSize(), constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
-                CornerCanvas(coverEdit, photoFit)
+                CornerCanvas(coverEdit, photoFit) { cornerHeld -> dragging = cornerHeld }
             }
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Column(
+            Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
+                Spacer(modifier = Modifier.weight(1f))
+                if (!dragging) Column(
                     modifier = Modifier.fillMaxWidth().background(homeAppColors.surface, panelShape).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -95,7 +91,7 @@ class CoverEditor(
     }
 
     @Composable
-    private fun CornerCanvas(coverEdit: CoverEdit, photoFit: PhotoFit) {
+    private fun CornerCanvas(coverEdit: CoverEdit, photoFit: PhotoFit, onCornerHeld: (Boolean) -> Unit) {
         val density = LocalDensity.current
         val reach = with(density) { fingerReach.toPx() }
         val photo = remember(coverEdit.photo) { coverEdit.photo.asImageBitmap() }
@@ -110,14 +106,17 @@ class CoverEditor(
                         val cornersOnScreen = latestEdit.corners.mapped(photoFit::onScreen)
                         draggedCorner = cornersOnScreen.nearest(touched, reach)
                         finger = touched
+                        onCornerHeld(draggedCorner != null)
                     },
                     onDragEnd = {
                         draggedCorner = null
                         finger = null
+                        onCornerHeld(false)
                     },
                     onDragCancel = {
                         draggedCorner = null
                         finger = null
+                        onCornerHeld(false)
                     },
                     onDrag = { change, _ ->
                         val corner = draggedCorner

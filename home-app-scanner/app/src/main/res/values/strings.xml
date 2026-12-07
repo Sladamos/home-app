@@ -49,7 +49,6 @@
     <string name="cover_photo_hint">Połóż książkę okładką do góry tak, żeby cała okładka była w ramce.</string>
     <string name="cover_shoot">Zrób zdjęcie</string>
     <string name="cancel">Anuluj</string>
-    <string name="cover_edit_title">Dociągnij rogi do brzegów okładki</string>
     <string name="cover_edit_hint">Złap palcem kółko w rogu i przesuń je na róg okładki. Lupa pokaże, gdzie dokładnie jesteś.</string>
     <string name="cover_send">Wyślij okładkę</string>
     <string name="cover_next">Dalej</string>
