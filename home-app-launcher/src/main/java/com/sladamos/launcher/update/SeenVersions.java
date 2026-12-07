@@ -10,9 +10,12 @@ public class SeenVersions {
         this.versionMemory = versionMemory;
     }
 
-    public boolean isNewSinceLastStart(String subject, AppVersion currentVersion) {
+    public boolean isNewSince(String subject, AppVersion currentVersion, InstallationHistory installationHistory) {
         Optional<AppVersion> seenVersion = versionMemory.versionOf(subject);
-        return seenVersion.filter(currentVersion::isNewerThan).isPresent();
+        if (seenVersion.isEmpty()) {
+            return installationHistory == InstallationHistory.EARLIER;
+        }
+        return currentVersion.isNewerThan(seenVersion.get());
     }
 
     public void see(String subject, AppVersion currentVersion) {
