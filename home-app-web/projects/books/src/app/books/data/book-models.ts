@@ -120,6 +120,7 @@ export const READING_SHELVES: readonly ReadingShelf[] = [
   'READING',
   'FINISHED',
   'NOT_READ',
+  'NOT_FINISHED',
   'FAVORITE',
 ];
 export const SERIES_SLOTS: readonly SeriesSlot[] = [

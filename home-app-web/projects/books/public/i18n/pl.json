@@ -24,13 +24,18 @@
       "LENT_TO": "Pożyczone komuś",
       "BORROWED_FROM": "Pożyczone od kogoś",
       "RETURNED_TO_OWNER": "Oddane",
-      "WISHLIST": "Lista życzeń"
+      "WISHLIST": "Lista życzeń",
+      "EXCEPT_WISHLIST": "Bez listy życzeń"
     },
     "side": {
       "shelves": "Półki",
       "tidy": "Porządki",
       "trash": "Kosz",
       "genres": "Gatunki",
+      "reading": {
+        "FINISHED": "Przeczytane",
+        "NOT_FINISHED": "Nieprzeczytane"
+      },
       "missingIsbn": "Uzupełnij ISBN",
       "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania.",
       "scanner": "Skanuj telefonem",
@@ -154,6 +159,10 @@
         "WISHLIST": {
           "title": "Lista życzeń jest pusta",
           "text": "Książki, które chcesz mieć, pojawią się tutaj."
+        },
+        "EXCEPT_WISHLIST": {
+          "title": "Tu nic nie ma",
+          "text": "Wszystkie książki czekają na liście życzeń."
         }
       }
     },
@@ -446,7 +455,8 @@
       "readingShelf": {
         "READING": "Czytam",
         "FINISHED": "Przeczytane",
-        "NOT_READ": "Nieprzeczytane",
+        "NOT_READ": "Nierozpoczęte",
+        "NOT_FINISHED": "Nieprzeczytane",
         "FAVORITE": "Ulubione"
       }
     },

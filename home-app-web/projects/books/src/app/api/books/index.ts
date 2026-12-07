@@ -202,6 +202,7 @@ export type {
   RatingCount,
   RatingSummary,
   ReadBookView,
+  ReadingCount,
   ReadingStatisticsData,
   ReadingStatisticsError,
   ReadingStatisticsErrors,

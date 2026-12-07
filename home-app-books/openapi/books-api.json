@@ -1658,7 +1658,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST" ]
+            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST", "EXCEPT_WISHLIST" ]
           }
         }, {
           "name" : "reading",
@@ -1666,7 +1666,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "READING", "FINISHED", "NOT_READ", "FAVORITE" ]
+            "enum" : [ "READING", "FINISHED", "NOT_READ", "NOT_FINISHED", "FAVORITE" ]
           }
         }, {
           "name" : "search",
@@ -3986,6 +3986,12 @@
             "items" : {
               "$ref" : "#/components/schemas/BookReference"
             }
+          },
+          "readingCounts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReadingCount"
+            }
           }
         }
       },
@@ -3994,7 +4000,7 @@
         "properties" : {
           "shelf" : {
             "type" : "string",
-            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST" ]
+            "enum" : [ "ALL", "ON_SHELF", "LENT_TO", "BORROWED_FROM", "RETURNED_TO_OWNER", "WISHLIST", "EXCEPT_WISHLIST" ]
           },
           "books" : {
             "type" : "integer",
@@ -4278,6 +4284,19 @@
           },
           "defaultReadingFactor" : {
             "type" : "number"
+          }
+        }
+      },
+      "ReadingCount" : {
+        "type" : "object",
+        "properties" : {
+          "reading" : {
+            "type" : "string",
+            "enum" : [ "READING", "FINISHED", "NOT_READ", "NOT_FINISHED", "FAVORITE" ]
+          },
+          "books" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       }
