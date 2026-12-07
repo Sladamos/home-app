@@ -36,9 +36,9 @@ public class HomeAppLauncher {
         Map<String, String> environment = System.getenv();
         String userHome = System.getProperty("user.home");
         HomeAppFolder homeAppFolder = homeAppFolderLocator.locate(environment, userHome);
-        Path installedApplication = homeAppFolderLocator.installedApplication(environment);
         String installedVersion = System.getProperty(INSTALLED_VERSION, "");
         String application = System.getProperty(APPLICATION, "");
+        Path installedApplication = homeAppFolderLocator.installedApplication(environment, application);
         ModulePlaces modulePlaces = new ModulePlaces(homeAppFolder.modulesFolder(), homeAppFolder.chosenModulesFile());
         ModuleSearch moduleSearch = new ModuleSearch(application, installedVersion, modulePlaces);
         UpdatePlaces updatePlaces =

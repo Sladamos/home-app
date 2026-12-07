@@ -29,15 +29,29 @@ class HomeAppFolderLocatorTest {
     }
 
     @Test
-    void findsTheInstalledProgramInProgramFiles() {
-        Map<String, String> environment =
-                Map.of("LOCALAPPDATA", "C:/Users/reader/AppData/Local", "ProgramFiles", "D:/Program Files");
+    void usesTheProgramThatIsRunningWhereverItWasStartedFrom() {
+        Map<String, String> environment = Map.of("ProgramFiles", "D:/Program Files");
 
-        Path installedApplication = homeAppFolderLocator.installedApplication(environment);
+        Path installedApplication =
+                homeAppFolderLocator.installedApplication(environment, "E:/Test copy/HomeApp/HomeApp.exe");
+
+        assertThat(installedApplication).isEqualTo(Path.of("E:/Test copy/HomeApp/HomeApp.exe"));
+    }
+
+    @Test
+    void findsTheInstalledProgramInProgramFilesWhenNotStartedFromAnInstallation() {
+        Map<String, String> environment = Map.of("ProgramFiles", "D:/Program Files");
+
+        Path installedApplication = homeAppFolderLocator.installedApplication(environment, "");
 
         assertThat(installedApplication).isEqualTo(Path.of("D:/Program Files", "HomeApp", "HomeApp.exe"));
-        assertThat(homeAppFolderLocator.installedApplication(Map.of()))
-                .isEqualTo(Path.of("C:/Program Files", "HomeApp", "HomeApp.exe"));
+    }
+
+    @Test
+    void assumesTheUsualProgramFilesWhenWindowsDoesNotSayWhereTheyAre() {
+        Path installedApplication = homeAppFolderLocator.installedApplication(Map.of(), " ");
+
+        assertThat(installedApplication).isEqualTo(Path.of("C:/Program Files", "HomeApp", "HomeApp.exe"));
     }
 
     @Test

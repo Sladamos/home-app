@@ -16,7 +16,10 @@ public class HomeAppFolderLocator {
         return new HomeAppFolder(homeAppPath);
     }
 
-    public Path installedApplication(Map<String, String> environment) {
+    public Path installedApplication(Map<String, String> environment, String runningApplication) {
+        if (!runningApplication.isBlank()) {
+            return Path.of(runningApplication);
+        }
         String programFiles = environment.getOrDefault(PROGRAM_FILES, DEFAULT_PROGRAM_FILES);
         return Path.of(programFiles, FOLDER_NAME, FOLDER_NAME + ".exe");
     }
