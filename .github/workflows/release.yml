@@ -101,12 +101,13 @@ jobs:
             if [[ "$app" == "books-pc" || "$app" == "finance-pc" ]]; then
               previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             fi
+            shared_web=(home-app-web/projects/shell home-app-web/package.json home-app-web/package-lock.json home-app-web/angular.json)
             if [[ "$app" == "books-mobile" ]]; then
               app_files=(home-app-scanner)
             elif [[ "$app" == "books-pc" ]]; then
-              app_files=(home-app-books home-app-web/projects/books changes/books)
+              app_files=(home-app-books home-app-web/projects/books "${shared_web[@]}" changes/books)
             elif [[ "$app" == "finance-pc" ]]; then
-              app_files=(home-app-finance home-app-web/projects/finance changes/finance)
+              app_files=(home-app-finance home-app-web/projects/finance "${shared_web[@]}" changes/finance)
             else
               app_files=(. ':!home-app-scanner')
             fi
