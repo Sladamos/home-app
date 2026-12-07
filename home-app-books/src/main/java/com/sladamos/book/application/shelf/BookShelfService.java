@@ -111,12 +111,24 @@ public class BookShelfService {
                 .sorted(byTitle)
                 .map(book -> new BookReference(book.id(), book.title()))
                 .toList();
-        return new BookShelvesView(counts, currentlyReading, trashedBooks, booksWithoutIsbn);
+        List<BookSummary> exceptWishlist = shelf.stream()
+                .filter(book -> belongsTo(book, BookShelf.EXCEPT_WISHLIST))
+                .toList();
+        List<ReadingCount> readingCounts = List.of(
+                readingCountOf(exceptWishlist, ReadingShelf.FINISHED),
+                readingCountOf(exceptWishlist, ReadingShelf.NOT_FINISHED));
+        return new BookShelvesView(counts, readingCounts, currentlyReading, trashedBooks, booksWithoutIsbn);
     }
 
     private boolean lacksIsbn(BookSummary book) {
         String isbn = book.details().edition().isbn();
         return isbn == null || isbn.isBlank();
+    }
+
+    private ReadingCount readingCountOf(List<BookSummary> books, ReadingShelf readingShelf) {
+        long matching =
+                books.stream().filter(book -> belongsTo(book, readingShelf)).count();
+        return new ReadingCount(readingShelf, Math.toIntExact(matching));
     }
 
     private ShelfCount countOf(List<BookSummary> shelf, BookShelf bookShelf) {
@@ -133,6 +145,7 @@ public class BookShelfService {
             case BORROWED_FROM -> copy == CopyStatus.BORROWED_FROM;
             case RETURNED_TO_OWNER -> copy == CopyStatus.RETURNED_TO_OWNER;
             case WISHLIST -> copy == CopyStatus.WISHLIST;
+            case EXCEPT_WISHLIST -> copy != CopyStatus.WISHLIST;
         };
     }
 
@@ -145,6 +158,7 @@ public class BookShelfService {
             case READING -> reading == ReadingStatus.READING;
             case FINISHED -> reading == ReadingStatus.FINISHED;
             case NOT_READ -> reading == ReadingStatus.NOT_READ;
+            case NOT_FINISHED -> reading != ReadingStatus.FINISHED;
             case FAVORITE -> book.details().favorite();
         };
     }

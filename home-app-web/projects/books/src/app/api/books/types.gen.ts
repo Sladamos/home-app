@@ -369,13 +369,26 @@ export type BookReference = {
 
 export type BookShelvesView = {
   shelves?: Array<ShelfCount>;
+  readingCounts?: Array<ReadingCount>;
   currentlyReading?: Array<BookSummary>;
   trashedBooks?: number;
   booksWithoutIsbn?: Array<BookReference>;
 };
 
+export type ReadingCount = {
+  reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'NOT_FINISHED' | 'FAVORITE';
+  books?: number;
+};
+
 export type ShelfCount = {
-  shelf?: 'ALL' | 'ON_SHELF' | 'LENT_TO' | 'BORROWED_FROM' | 'RETURNED_TO_OWNER' | 'WISHLIST';
+  shelf?:
+    | 'ALL'
+    | 'ON_SHELF'
+    | 'LENT_TO'
+    | 'BORROWED_FROM'
+    | 'RETURNED_TO_OWNER'
+    | 'WISHLIST'
+    | 'EXCEPT_WISHLIST';
   books?: number;
 };
 
@@ -1395,8 +1408,15 @@ export type BookShelfData = {
   body?: never;
   path?: never;
   query?: {
-    shelf?: 'ALL' | 'ON_SHELF' | 'LENT_TO' | 'BORROWED_FROM' | 'RETURNED_TO_OWNER' | 'WISHLIST';
-    reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'FAVORITE';
+    shelf?:
+      | 'ALL'
+      | 'ON_SHELF'
+      | 'LENT_TO'
+      | 'BORROWED_FROM'
+      | 'RETURNED_TO_OWNER'
+      | 'WISHLIST'
+      | 'EXCEPT_WISHLIST';
+    reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'NOT_FINISHED' | 'FAVORITE';
     search?: string;
     color?:
       | 'BLACK'

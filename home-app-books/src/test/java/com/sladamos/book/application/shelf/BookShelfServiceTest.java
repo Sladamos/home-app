@@ -137,6 +137,21 @@ class BookShelfServiceTest {
     }
 
     @Test
+    void shouldShowEveryBookExceptTheWishlist() {
+        assertThat(titlesOn(BookShelf.EXCEPT_WISHLIST, "", BookShelfSort.TITLE))
+                .containsExactly("Diuna", "Emancypantki", "Lalka", "Zemsta");
+    }
+
+    @Test
+    void shouldCountBooksBeingReadAmongTheUnfinishedOnes() {
+        assertThat(titlesRead(BookShelf.ALL, ReadingShelf.NOT_FINISHED))
+                .containsExactly("Diuna", "Emancypantki", "Lalka", "Łódź");
+        assertThat(titlesRead(BookShelf.EXCEPT_WISHLIST, ReadingShelf.NOT_FINISHED))
+                .containsExactly("Diuna", "Emancypantki", "Lalka");
+        assertThat(titlesRead(BookShelf.EXCEPT_WISHLIST, ReadingShelf.FINISHED)).containsExactly("Zemsta");
+    }
+
+    @Test
     void shouldShowOnlyBooksWithChosenReadingOnTheChosenShelf() {
         assertThat(titlesRead(BookShelf.ALL, ReadingShelf.READING)).containsExactly("Diuna", "Emancypantki");
         assertThat(titlesRead(BookShelf.ALL, ReadingShelf.FINISHED)).containsExactly("Zemsta");
@@ -180,7 +195,11 @@ class BookShelfServiceTest {
                         new ShelfCount(BookShelf.LENT_TO, 1),
                         new ShelfCount(BookShelf.BORROWED_FROM, 1),
                         new ShelfCount(BookShelf.RETURNED_TO_OWNER, 1),
-                        new ShelfCount(BookShelf.WISHLIST, 1));
+                        new ShelfCount(BookShelf.WISHLIST, 1),
+                        new ShelfCount(BookShelf.EXCEPT_WISHLIST, 4));
+        assertThat(shelves.readingCounts())
+                .containsExactly(
+                        new ReadingCount(ReadingShelf.FINISHED, 1), new ReadingCount(ReadingShelf.NOT_FINISHED, 3));
         assertThat(shelves.currentlyReading()).containsExactly(diuna, emancypantki);
         assertThat(shelves.trashedBooks()).isEqualTo(1);
         assertThat(shelves.booksWithoutIsbn())
@@ -366,6 +385,23 @@ class BookShelfServiceTest {
         assertThat(page.entries()).isEmpty();
         assertThat(page.totalPages()).isZero();
         assertThat(shelves.currentlyReading()).isEmpty();
+        assertThat(shelves.readingCounts())
+                .containsExactly(
+                        new ReadingCount(ReadingShelf.FINISHED, 0), new ReadingCount(ReadingShelf.NOT_FINISHED, 0));
+    }
+
+    @Test
+    void shouldLeaveWishedBooksOutOfTheReadingCountsEvenWhenRead() {
+        BookSummary wishedButRead = book("Solaris", "Stanisław Lem", CopyStatus.WISHLIST, ReadingStatus.FINISHED)
+                .build();
+        BookShelfService shelfService =
+                new BookShelfService(new ShelfBookQueries(List.of(zemsta, wishedButRead), List.of()));
+
+        BookShelvesView shelves = shelfService.shelves();
+
+        assertThat(shelves.readingCounts())
+                .containsExactly(
+                        new ReadingCount(ReadingShelf.FINISHED, 1), new ReadingCount(ReadingShelf.NOT_FINISHED, 0));
     }
 
     private static final class SummaryBuilder {
