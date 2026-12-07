@@ -17,6 +17,7 @@ import {
   BookPatch,
   PutBookRequest,
   SeriesView,
+  ShelfFilterOptions,
   TrashedBook,
 } from './book-models';
 
@@ -24,6 +25,7 @@ const BOOKS = '/api/books';
 const SERIES = `${BOOKS}/series`;
 const GENRES = `${BOOKS}/genres`;
 const PUBLISHERS = `${BOOKS}/publishers`;
+const FILTER_OPTIONS = `${BOOKS}/filter-options`;
 const ISBN_LOOKUPS = `${BOOKS}/isbn-lookups`;
 export const SHELF_PAGE_SIZE = 12;
 const WHOLE_SERIES_SIZE = 100;
@@ -94,6 +96,10 @@ export class BookApiService {
 
   publishers(): Observable<string[]> {
     return this.http.get<string[]>(PUBLISHERS);
+  }
+
+  filterOptions(): Observable<ShelfFilterOptions> {
+    return this.http.get<ShelfFilterOptions>(FILTER_OPTIONS);
   }
 
   changeReadingFactor(id: string, factor: number): Observable<void> {

@@ -485,6 +485,33 @@ export type ReadingCount = {
   books?: number;
 };
 
+export type ShelfFilterOptions = {
+  colors?: Array<
+    | 'BLACK'
+    | 'GRAY'
+    | 'SILVER'
+    | 'WHITE'
+    | 'BEIGE'
+    | 'BROWN'
+    | 'GOLD'
+    | 'YELLOW'
+    | 'ORANGE'
+    | 'RED'
+    | 'PINK'
+    | 'FUCHSIA'
+    | 'PURPLE'
+    | 'DARK_BLUE'
+    | 'BLUE'
+    | 'TURQUOISE'
+    | 'DARK_GREEN'
+    | 'GREEN'
+    | 'LIGHT_GREEN'
+    | 'MULTICOLOR'
+  >;
+  bindings?: Array<'PAPERBACK' | 'HARDCOVER'>;
+  languages?: Array<string>;
+};
+
 export type BookData = {
   body?: never;
   path: {
@@ -2180,3 +2207,40 @@ export type PublishersResponses = {
 };
 
 export type PublishersResponse = PublishersResponses[keyof PublishersResponses];
+
+export type FilterOptionsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/filter-options';
+};
+
+export type FilterOptionsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FilterOptionsError = FilterOptionsErrors[keyof FilterOptionsErrors];
+
+export type FilterOptionsResponses = {
+  /**
+   * OK
+   */
+  200: ShelfFilterOptions;
+};
+
+export type FilterOptionsResponse = FilterOptionsResponses[keyof FilterOptionsResponses];

@@ -2960,6 +2960,64 @@
           }
         }
       }
+    },
+    "/api/books/filter-options" : {
+      "get" : {
+        "tags" : [ "Book filter options" ],
+        "operationId" : "filterOptions",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShelfFilterOptions"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -4358,6 +4416,31 @@
           "books" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ShelfFilterOptions" : {
+        "type" : "object",
+        "properties" : {
+          "colors" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BLACK", "GRAY", "SILVER", "WHITE", "BEIGE", "BROWN", "GOLD", "YELLOW", "ORANGE", "RED", "PINK", "FUCHSIA", "PURPLE", "DARK_BLUE", "BLUE", "TURQUOISE", "DARK_GREEN", "GREEN", "LIGHT_GREEN", "MULTICOLOR" ]
+            }
+          },
+          "bindings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PAPERBACK", "HARDCOVER" ]
+            }
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       }

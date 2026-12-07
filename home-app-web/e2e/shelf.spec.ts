@@ -124,6 +124,21 @@ test.describe('shelf', () => {
     await expect(library.card(prefix)).toContainText('kolorowa');
   });
 
+  test('offers only the languages the library has', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const basque = page.getByTestId('filter-language').locator('option[value="eu"]');
+    await library.open();
+    await expect(basque).toHaveCount(0);
+    const title = uniqueTitle('Baskijska');
+    await seedBook(request, { title, language: 'eu' });
+
+    await library.open();
+
+    await expect(basque).toHaveCount(1);
+    await page.getByTestId('filter-language').selectOption('eu');
+    await expect(library.card(title)).toBeVisible();
+  });
+
   test('says what found nothing and offers to clear the search', async ({ page }) => {
     const library = new LibraryPage(page);
     await library.open();

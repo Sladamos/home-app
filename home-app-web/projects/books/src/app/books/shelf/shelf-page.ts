@@ -5,6 +5,7 @@ import {
   OnDestroy,
   TemplateRef,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
@@ -17,7 +18,6 @@ import {
   BookShelf,
   BookShelfSort,
   PALETTE_COLORS,
-  LANGUAGES,
   READING_SHELVES,
   SHELF_SORTS,
 } from '../data/book-models';
@@ -28,6 +28,7 @@ import { BookCard } from './book-card';
 import { RandomBook } from './random-book';
 import { SeriesStackCard } from './series-stack-card';
 import { ShelfHero } from './shelf-hero';
+import { ShelfFilterOptionsService } from './shelf-filter-options.service';
 import { ShelfService } from './shelf.service';
 import { WhenVisible } from './when-visible';
 import { AppIcon, HeaderToolsService, LocalFormatService } from '@home-app/shell';
@@ -66,10 +67,26 @@ export class ShelfPage implements OnDestroy {
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly sorts = SHELF_SORTS;
-  protected readonly coverColors = PALETTE_COLORS;
+  private readonly shelfFilterOptionsService = inject(ShelfFilterOptionsService);
+  protected readonly coverColors = computed(() =>
+    this.shelfFilterOptionsService.withChosen(
+      this.shelfFilterOptionsService.colors(),
+      this.shelfService.filters().color,
+    ),
+  );
   protected readonly readingShelves = READING_SHELVES;
-  protected readonly bindings = BINDINGS;
-  protected readonly languages = LANGUAGES;
+  protected readonly bindings = computed(() =>
+    this.shelfFilterOptionsService.withChosen(
+      this.shelfFilterOptionsService.bindings(),
+      this.shelfService.filters().binding,
+    ),
+  );
+  protected readonly languages = computed(() =>
+    this.shelfFilterOptionsService.withChosen(
+      this.shelfFilterOptionsService.languages(),
+      this.shelfService.filters().language,
+    ),
+  );
   protected readonly pageSize = SHELF_PAGE_SIZE;
   protected readonly skeletons = SKELETONS;
   protected readonly showToTop = signal(false);

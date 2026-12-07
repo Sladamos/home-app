@@ -98,7 +98,7 @@
         <option value="" [selected]="!shelfService.filters().color">
           {{ t('books.filter.anyColor') }}
         </option>
-        @for (color of coverColors; track color) {
+        @for (color of coverColors(); track color) {
           <option [value]="color" [selected]="shelfService.filters().color === color">
             {{ t('books.color.' + color) }}
           </option>
@@ -114,7 +114,7 @@
         <option value="" [selected]="!shelfService.filters().binding">
           {{ t('books.filter.anyBinding') }}
         </option>
-        @for (binding of bindings; track binding) {
+        @for (binding of bindings(); track binding) {
           <option [value]="binding" [selected]="shelfService.filters().binding === binding">
             {{ t('books.binding.' + binding) }}
           </option>
@@ -130,7 +130,7 @@
         <option value="" [selected]="!shelfService.filters().language">
           {{ t('books.filter.anyLanguage') }}
         </option>
-        @for (language of languages; track language) {
+        @for (language of languages(); track language) {
           <option [value]="language" [selected]="shelfService.filters().language === language">
             {{ localFormatService.languageName(language) }}
           </option>

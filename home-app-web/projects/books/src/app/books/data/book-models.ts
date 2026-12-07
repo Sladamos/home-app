@@ -31,6 +31,7 @@ import {
   SeriesView,
   ShelfCount,
   ShelfEntry,
+  ShelfFilterOptions,
   TrashedBook,
 } from '../../api/books';
 
@@ -71,6 +72,7 @@ export type {
   SeriesView,
   ShelfCount,
   ShelfEntry,
+  ShelfFilterOptions,
   TrashedBook,
 };
 
