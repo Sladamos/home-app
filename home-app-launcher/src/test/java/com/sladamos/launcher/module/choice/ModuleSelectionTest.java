@@ -49,11 +49,28 @@ class ModuleSelectionTest {
     }
 
     @Test
-    void cannotBeSavedWithoutModules() {
+    void keepsTheLastCheckedModuleChecked() {
         moduleSelection.check("books", false);
 
-        assertThat(moduleSelection.canBeSaved()).isFalse();
-        assertThat(moduleSelection.hasChanges()).isTrue();
+        assertThat(moduleSelection.isChecked("books")).isTrue();
+        assertThat(moduleSelection.canBeSaved()).isTrue();
+        assertThat(moduleSelection.hasChanges()).isFalse();
+    }
+
+    @Test
+    void unchecksAModuleWhileAnotherStaysChecked() {
+        moduleSelection.check("finance", true);
+
+        moduleSelection.check("books", false);
+
+        assertThat(moduleSelection.checkedOptions()).containsExactly(finance);
+    }
+
+    @Test
+    void cannotBeSavedWhenNothingWasCheckedToBeginWith() {
+        ModuleSelection nothingChosen = new ModuleSelection(List.of(finance));
+
+        assertThat(nothingChosen.canBeSaved()).isFalse();
     }
 
     @Test

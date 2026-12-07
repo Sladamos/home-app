@@ -5,6 +5,7 @@ import com.sladamos.launcher.module.choice.ModulesWindow;
 import com.sladamos.launcher.update.AppVersion;
 import com.sladamos.launcher.update.ApplicationRestart;
 import com.sladamos.launcher.update.FreshUpdate;
+import com.sladamos.launcher.update.FreshUpdateNames;
 import com.sladamos.launcher.update.ModuleChoiceAssembly;
 import com.sladamos.launcher.update.UpdateFailedException;
 import com.sladamos.launcher.update.UpdateNotice;
@@ -29,7 +30,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.swing.SwingUtilities;
 import org.slf4j.Logger;
@@ -39,7 +39,6 @@ public class TrayDesktopShell implements DesktopShell {
 
     private static final Logger log = LoggerFactory.getLogger(TrayDesktopShell.class);
     private static final int SPLASH_STATUS_COUNT = 5;
-    private static final int BUBBLE_NOTES = 3;
     private static final String OPEN_GLYPH = "";
     private static final String UPDATE_GLYPH = "";
     private static final String MODULES_GLYPH = "";
@@ -50,6 +49,7 @@ public class TrayDesktopShell implements DesktopShell {
     private final StartupSplash startupSplash = new StartupSplash();
     private final HomeAppFolder homeAppFolder;
     private final Updates updates;
+    private final FreshUpdateNames freshUpdateNames = new FreshUpdateNames();
     private final ModuleChoiceAssembly moduleChoiceAssembly;
 
     public TrayDesktopShell(TrayParts trayParts) {
@@ -190,17 +190,9 @@ public class TrayDesktopShell implements DesktopShell {
                     texts.getString("tray.hint.title"), texts.getString("tray.hint.text"), TrayIcon.MessageType.INFO);
             return;
         }
-        String updated = freshUpdates.stream()
-                .map(freshUpdate ->
-                        freshUpdate.name() + " " + freshUpdate.version().text())
-                .collect(Collectors.joining(", "));
+        String updated = freshUpdateNames.namesOf(freshUpdates);
         String title = MessageFormat.format(texts.getString("update.fresh.title"), updated);
-        String notes = freshUpdates.stream()
-                .flatMap(freshUpdate -> freshUpdate.notes().stream())
-                .limit(BUBBLE_NOTES)
-                .map(note -> "• " + note)
-                .collect(Collectors.joining("\n"));
-        trayIcon.displayMessage(title, notes, TrayIcon.MessageType.INFO);
+        trayIcon.displayMessage(title, texts.getString("tray.hint.text"), TrayIcon.MessageType.INFO);
     }
 
     private TrayMenu trayMenu(TrayMenuParts trayMenuParts, RunningApplication runningApplication) {

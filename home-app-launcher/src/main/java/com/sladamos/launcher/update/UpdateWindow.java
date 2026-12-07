@@ -11,7 +11,6 @@ import java.awt.geom.RoundRectangle2D;
 import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JDialog;
@@ -23,10 +22,11 @@ public class UpdateWindow {
 
     private static final int CORNER = 18;
     private static final int LOGO_SIZE = 40;
-    private static final String NOTE_MARK = "• ";
+    private static final int SHOWN_NOTES = 6;
 
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
     private final DesktopButtons desktopButtons = new DesktopButtons();
+    private final ReleaseNotesList releaseNotesList = new ReleaseNotesList(SHOWN_NOTES);
     private final HamsterImage hamsterImage = new HamsterImage();
     private final JDialog dialog = new JDialog((Dialog) null, false);
     private final JLabel title = desktopButtons.label("", DesktopPalette.TITLE_FONT);
@@ -65,7 +65,7 @@ public class UpdateWindow {
         String title = MessageFormat.format(texts.getString("update.title"), newVersion);
         String text = MessageFormat.format(texts.getString("update.text"), installedVersion, view.installerMegabytes());
         show(title, withNotes(view.notes(), text));
-        if (view.notes().isEmpty()) {
+        if (view.notes().isEmpty() || releaseNotesList.hiddenOf(view.notes()) > 0) {
             buttons.add(desktopButtons.button(
                     texts.getString("update.whatsNew"), DesktopButtons.QUIET, choices::showReleasePage));
         }
@@ -110,19 +110,22 @@ public class UpdateWindow {
         showResized();
     }
 
-    private void show(String titleText, String bodyText) {
+    private void show(String titleText, String bodyHtml) {
         dialog.setTitle(titleText);
         title.setText(titleText);
-        body.setText(desktopButtons.wrapped(bodyText));
+        body.setText(bodyHtml);
         buttons.removeAll();
     }
 
     private String withNotes(List<String> notes, String text) {
         if (notes.isEmpty()) {
-            return text;
+            return desktopButtons.wrapped(text);
         }
-        String noteLines = notes.stream().map(note -> NOTE_MARK + note).collect(Collectors.joining("\n"));
-        return noteLines + "\n\n" + text;
+        int hidden = releaseNotesList.hiddenOf(notes);
+        String more = hidden > 0 ? MessageFormat.format(texts.getString("update.moreNotes"), hidden) + "\n\n" : "";
+        String plain = desktopButtons.escaped(more + text);
+        return desktopButtons.wrappedHtml(
+                releaseNotesList.htmlOf(notes) + "<div style='margin-top:8px'>" + plain + "</div>");
     }
 
     public void startDownload(Runnable cancel) {
