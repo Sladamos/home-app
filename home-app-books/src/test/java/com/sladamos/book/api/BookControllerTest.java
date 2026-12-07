@@ -305,15 +305,61 @@ class BookControllerTest {
     }
 
     @Test
-    void shouldReplaceAllDetailsWhenPatchSendsDetails() throws Exception {
+    void shouldChangeOnlyTheSentDetailWhenPatchSendsOneDetail() throws Exception {
         UUID id = bookApiClient.addBook(FULL_BOOK);
 
         patchBook(id, "{\"details\":{\"rating\":4}}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Diuna"))
                 .andExpect(jsonPath("$.details.rating").value(4))
-                .andExpect(jsonPath("$.details.edition.publisher").value(nullValue()))
-                .andExpect(jsonPath("$.details.favorite").value(false));
+                .andExpect(jsonPath("$.details.genres[0]").value("Science fiction"))
+                .andExpect(jsonPath("$.details.description").value("Pustynna planeta"))
+                .andExpect(jsonPath("$.details.favorite").value(true))
+                .andExpect(jsonPath("$.details.coverColor").value("#1d2f6b"))
+                .andExpect(jsonPath("$.details.edition.isbn").value("978-83-8188-016-9"))
+                .andExpect(jsonPath("$.details.edition.publisher").value("Rebis"))
+                .andExpect(jsonPath("$.details.edition.pageCount").value(702));
+    }
+
+    @Test
+    void shouldClearOnlyTheFieldSentAsNull() throws Exception {
+        UUID id = bookApiClient.addBook(FULL_BOOK);
+
+        patchBook(id, "{\"details\":{\"edition\":{\"isbn\":null},\"description\":null}}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.details.edition.isbn").value(nullValue()))
+                .andExpect(jsonPath("$.details.description").value(nullValue()))
+                .andExpect(jsonPath("$.details.edition.publisher").value("Rebis"))
+                .andExpect(jsonPath("$.details.rating").value(5));
+    }
+
+    @Test
+    void shouldReplaceTheWholeListOfGenres() throws Exception {
+        UUID id = bookApiClient.addBook(FULL_BOOK);
+
+        patchBook(id, "{\"details\":{\"genres\":[\"Klasyka\"]}}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.details.genres", hasSize(1)))
+                .andExpect(jsonPath("$.details.genres[0]").value("Klasyka"));
+    }
+
+    @Test
+    void shouldTakeTheBookBackWhenThePersonIsCleared() throws Exception {
+        UUID id = bookApiClient.addBook(FULL_BOOK);
+
+        patchCopy(id, "{\"status\":\"ON_SHELF\",\"person\":null,\"since\":null}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.copy.status").value("ON_SHELF"))
+                .andExpect(jsonPath("$.copy.person").value(nullValue()));
+    }
+
+    @Test
+    void shouldRejectAPatchWithAValueOfTheWrongType() throws Exception {
+        UUID id = bookApiClient.addBook(FULL_BOOK);
+
+        patchBook(id, "{\"details\":{\"rating\":\"pięć\"}}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("book.validation.query"));
     }
 
     @Test
@@ -404,7 +450,7 @@ class BookControllerTest {
         patchCopy(id, "{\"status\":\"LENT_TO\",\"person\":\"Ania\",\"since\":\"" + tomorrow + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.copyDate"));
-        patchCopy(id, "{}")
+        patchCopy(id, "{\"status\":null}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.copy"));
     }
@@ -447,7 +493,7 @@ class BookControllerTest {
         patchReading(id, "{\"status\":\"FINISHED\",\"finishedOn\":\"" + tomorrow + "\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.readDate"));
-        patchReading(id, "{\"finishedOn\":null}")
+        patchReading(id, "{\"status\":null}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("book.validation.reading"));
     }
@@ -532,7 +578,7 @@ class BookControllerTest {
                 .book(id)
                 .andExpect(jsonPath("$.authors.authorship").value("COLLECTIVE"))
                 .andExpect(jsonPath("$.authors.names").isEmpty());
-        patchBook(id, "{\"authors\":[\"Jan Kowalski\"]}")
+        patchBook(id, "{\"authorship\":\"NAMED\",\"authors\":[\"Jan Kowalski\"]}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.authors.authorship").value("NAMED"))
                 .andExpect(jsonPath("$.authors.names[0]").value("Jan Kowalski"));

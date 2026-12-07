@@ -5,6 +5,8 @@ import {
   CopyStatus,
   DEFAULT_COVER_COLOR,
   NUMBERED_SLOTS,
+  BookPatch,
+  MergePatch,
   PatchBookRequest,
   PutBookRequest,
   ReadingStatus,
@@ -383,9 +385,9 @@ export function isbnValid(raw: string): boolean {
   return false;
 }
 
-export function patchRequestOf(draft: BookDraft, saved: BookDraft): PatchBookRequest {
+export function patchRequestOf(draft: BookDraft, saved: BookDraft): BookPatch {
   const changed = changedParts(draft, saved);
-  const request: PatchBookRequest = {};
+  const request: BookPatch = {};
   if (changed.includes('title')) {
     request.title = draft.title.trim();
   }
@@ -394,7 +396,7 @@ export function patchRequestOf(draft: BookDraft, saved: BookDraft): PatchBookReq
     request.authors = authorsOf(draft);
   }
   if (changed.some((part) => DETAIL_PARTS.includes(part))) {
-    request.details = detailsRequestOf(draft);
+    request.details = mergePatchOf(detailsRequestOf(draft));
   }
   if (changed.includes('copy')) {
     request.copy = copyRequestOf(draft.copy);
@@ -465,6 +467,21 @@ function readingRequestOf(reading: ReadingDraft): NonNullable<PatchBookRequest['
   return reading.status === 'FINISHED' && reading.finishedOn
     ? { status: reading.status, finishedOn: reading.finishedOn }
     : { status: reading.status };
+}
+
+function mergePatchOf<T extends object>(request: T): MergePatch<T> {
+  const entries = Object.entries(request).map(([key, value]) => [key, mergeValueOf(value)]);
+  return Object.fromEntries(entries) as MergePatch<T>;
+}
+
+function mergeValueOf(value: unknown): unknown {
+  if (value === undefined) {
+    return null;
+  }
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return mergePatchOf(value);
+  }
+  return value;
 }
 
 function textOrUndefined(text: string): string | undefined {

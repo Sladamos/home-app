@@ -543,7 +543,7 @@ export type PatchBookError = PatchBookErrors[keyof PatchBookErrors];
 
 export type PatchBookResponses = {
   /**
-   * Sent parts replaced in one transaction, missing parts kept
+   * JSON merge patch (RFC 7396) in one transaction: sent fields change, also inside details, null clears a field, missing fields are kept
    */
   200: BookView;
 };

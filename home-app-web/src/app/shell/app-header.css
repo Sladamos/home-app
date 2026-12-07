@@ -43,11 +43,8 @@
   height: 22px;
 }
 
-.spacer {
-  flex: 1 1 auto;
-}
-
 .tools {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 12px;

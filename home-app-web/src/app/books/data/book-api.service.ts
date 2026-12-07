@@ -14,7 +14,7 @@ import {
   GenreView,
   IsbnCandidates,
   IsbnCandidatesQuery,
-  PatchBookRequest,
+  BookPatch,
   PutBookRequest,
   SeriesView,
   TrashedBook,
@@ -153,7 +153,7 @@ export class BookApiService {
     return this.http.put<BookView>(`${BOOKS}/${id}`, request);
   }
 
-  patchBook(id: string, request: PatchBookRequest): Observable<BookView> {
+  patchBook(id: string, request: BookPatch): Observable<BookView> {
     return this.http.patch<BookView>(`${BOOKS}/${id}`, request);
   }
 

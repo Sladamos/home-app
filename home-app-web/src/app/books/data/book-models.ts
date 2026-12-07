@@ -74,6 +74,16 @@ export type {
   TrashedBook,
 };
 
+export type MergePatch<T> = {
+  [K in keyof T]?: NonNullable<T[K]> extends unknown[]
+    ? T[K] | null
+    : NonNullable<T[K]> extends object
+      ? MergePatch<NonNullable<T[K]>> | null
+      : T[K] | null;
+};
+
+export type BookPatch = MergePatch<PatchBookRequest>;
+
 export type CopyStatus = NonNullable<CopyView['status']>;
 export type ReadingStatus = NonNullable<ReadingView['status']>;
 export type BookShelf = NonNullable<ShelfCount['shelf']>;
