@@ -1,4 +1,4 @@
-package com.sladamos.requestlog;
+package com.sladamos.core.requestlog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

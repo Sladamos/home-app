@@ -93,12 +93,14 @@
 		<profile>
 			<id>books</id>
 			<modules>
+				<module>home-app-core</module>
 				<module>home-app-books</module>
 			</modules>
 		</profile>
 		<profile>
 			<id>launcher</id>
 			<modules>
+				<module>home-app-core</module>
 				<module>home-app-books</module>
 				<module>home-app-launcher</module>
 			</modules>
@@ -112,6 +114,7 @@
 		<profile>
 			<id>all</id>
 			<modules>
+				<module>home-app-core</module>
 				<module>home-app-books</module>
 				<module>home-app-activity</module>
 				<module>home-app-backend</module>

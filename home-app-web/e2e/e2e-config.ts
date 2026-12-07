@@ -37,7 +37,7 @@ export function e2eConfig(database: E2eDatabase): PlaywrightTestConfig {
       },
       {
         command: `npx ng serve books --port ${WEB_PORT} --proxy-config e2e/proxy.e2e.json`,
-        url: `http://localhost:${WEB_PORT}`,
+        url: `http://localhost:${WEB_PORT}/books/`,
         reuseExistingServer: !process.env['CI'],
         timeout: 180_000,
       },

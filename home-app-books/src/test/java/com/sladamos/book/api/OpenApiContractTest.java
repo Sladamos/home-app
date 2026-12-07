@@ -30,7 +30,7 @@ class OpenApiContractTest {
 
     @Test
     void shouldPublishTheCommittedApiContract() throws Exception {
-        String published = mockMvc.perform(get("/v3/api-docs"))
+        String published = mockMvc.perform(get("/v3/api-docs/books"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

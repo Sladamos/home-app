@@ -3,7 +3,7 @@ package com.sladamos.launcher;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-import com.sladamos.Main;
+import com.sladamos.HomeApp;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.ServerSocket;
@@ -49,7 +49,7 @@ class StartFailureReasonsTest {
     @Test
     void recognisesARealStartAgainstADatabaseThatDoesNotAnswer() throws IOException {
         int closedPort = closedPort();
-        SpringApplication application = new SpringApplication(Main.class);
+        SpringApplication application = new SpringApplication(HomeApp.class);
 
         Throwable startFailure = catchThrowable(() -> application.run(
                 startArguments("jdbc:postgresql://127.0.0.1:" + closedPort + "/library", "org.postgresql.Driver")));
@@ -62,7 +62,7 @@ class StartFailureReasonsTest {
     @Test
     void startsAgainInTheSameProgramAfterTheCloudWokeUp() throws IOException {
         int closedPort = closedPort();
-        SpringApplication application = new SpringApplication(Main.class);
+        SpringApplication application = new SpringApplication(HomeApp.class);
         String awakeDatabase = "jdbc:h2:file:" + folder.resolve("library") + ";MODE=PostgreSQL";
 
         Throwable firstStart = catchThrowable(() -> application.run(

@@ -8,7 +8,8 @@ import { APP_LANGUAGES } from '../core/i18n/app-language';
 import { LanguageService } from '../core/i18n/language.service';
 import { ThemeService } from '../core/theme/theme.service';
 import { ModuleMenu } from './module-menu';
-import { CURRENT_MODULE, HOME_APP_MODULES, HomeAppModule } from '../modules/home-app-module';
+import { CURRENT_MODULE, HomeAppModule } from '../modules/home-app-module';
+import { InstalledModulesService } from '../modules/installed-modules.service';
 
 @Component({
   selector: 'app-header',
@@ -22,7 +23,7 @@ export class AppHeader {
   protected readonly themeService = inject(ThemeService);
   protected readonly headerToolsService = inject(HeaderToolsService);
   protected readonly languages = APP_LANGUAGES;
-  protected readonly modules = inject(HOME_APP_MODULES);
+  protected readonly modules = inject(InstalledModulesService).modules;
   protected readonly currentModule = inject(CURRENT_MODULE);
 
   protected nameOf(module: HomeAppModule): string {

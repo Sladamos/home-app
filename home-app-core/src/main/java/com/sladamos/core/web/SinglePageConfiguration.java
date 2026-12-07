@@ -1,4 +1,4 @@
-package com.sladamos.launcher;
+package com.sladamos.core.web;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.CacheControl;

@@ -55,6 +55,11 @@
         </dependency>
         <dependency>
             <groupId>com.sladamos</groupId>
+            <artifactId>home-app-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sladamos</groupId>
             <artifactId>home-app-books</artifactId>
             <version>${project.version}</version>
         </dependency>

@@ -2,7 +2,7 @@ package com.sladamos.launcher.setup;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.sladamos.Main;
+import com.sladamos.HomeApp;
 import com.sladamos.book.infrastructure.cover.S3CoverFiles;
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -115,7 +115,7 @@ class CloudSetupTest {
 
         new ConfigFiles(homeAppFolder.resolve("config")).writeCloud(cloudSettings);
 
-        SpringApplication application = new SpringApplication(Main.class);
+        SpringApplication application = new SpringApplication(HomeApp.class);
         try (ConfigurableApplicationContext context = application.run(
                 "--LOCALAPPDATA=" + folder,
                 "--spring.config.import=optional:file:${LOCALAPPDATA}/HomeApp/config/",

@@ -5,5 +5,5 @@ import { routes } from './app.routes';
 import { BOOKS_MODULE } from './books-module';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes), ...provideHomeAppShell(BOOKS_MODULE, [BOOKS_MODULE])],
+  providers: [provideRouter(routes), ...provideHomeAppShell(BOOKS_MODULE)],
 };
