@@ -4,6 +4,7 @@ import com.sladamos.launcher.DesktopButtons;
 import com.sladamos.launcher.DesktopPalette;
 import com.sladamos.launcher.HamsterImage;
 import com.sladamos.launcher.HighlightColors;
+import com.sladamos.launcher.module.choice.ModuleChoicePage;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dialog;
@@ -19,6 +20,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -47,7 +49,8 @@ public class SetupWindow {
     private final HamsterImage hamsterImage = new HamsterImage();
     private final SetupLook setupLook = new SetupLook();
     private final ChosenConfigReader chosenConfigReader = new ChosenConfigReader();
-    private final QuestionWindow questionWindow = new QuestionWindow(texts);
+    private final QuestionWindow questionWindow = new QuestionWindow(texts, "setup.leave");
+    private final QuestionWindow moduleQuestion = new QuestionWindow(texts, "modules.leave");
     private final CloudForm cloudForm = new CloudForm(setupLook, texts);
     private final JDialog dialog = new JDialog((Dialog) null, true);
     private final JPanel pageHolder = setupLook.transparent(new BorderLayout());
@@ -57,16 +60,19 @@ public class SetupWindow {
     private final AtomicBoolean checking = new AtomicBoolean();
     private final ConfigFiles configFiles;
     private final CloudCheck cloudCheck;
+    private final Optional<ModuleChoicePage> moduleChoicePage;
     private final JPanel wherePage;
     private final JPanel cloudWayPage;
     private final JPanel filesPage;
     private final JPanel formPage;
     private List<Path> chosenFiles = List.of();
+    private boolean choosingModules;
     private SetupResult setupResult = SetupResult.CANCELLED;
 
-    public SetupWindow(ConfigFiles configFiles, CloudCheck cloudCheck) {
-        this.configFiles = configFiles;
-        this.cloudCheck = cloudCheck;
+    public SetupWindow(SetupParts setupParts) {
+        this.configFiles = setupParts.configFiles();
+        this.cloudCheck = setupParts.cloudCheck();
+        this.moduleChoicePage = setupParts.moduleChoiceService().map(ModuleChoicePage::new);
         this.wherePage = wherePage();
         this.cloudWayPage = cloudWayPage();
         this.filesPage = filesPage();
@@ -258,11 +264,33 @@ public class SetupWindow {
     }
 
     private void finish() {
+        moduleChoicePage.ifPresentOrElse(this::chooseModules, this::finishSetup);
+    }
+
+    private void chooseModules(ModuleChoicePage page) {
+        choosingModules = true;
+        List<JComponent> buttons =
+                List.of(button("setup.save", DesktopButtons.ACCENT, () -> page.save(this::finishSetup, this::resize)));
+        showPage(setupLook.panelOf(new SetupPage(
+                texts.getString("setup.modules.title"),
+                texts.getString("setup.modules.subtitle"),
+                page.body(),
+                setupLook.footer(page.status(), buttons))));
+        page.load(this::resize);
+    }
+
+    private void finishSetup() {
         setupResult = SetupResult.SAVED;
         dialog.dispose();
     }
 
     private void askToClose() {
+        if (choosingModules) {
+            if (moduleQuestion.asksToLeave(dialog)) {
+                dialog.dispose();
+            }
+            return;
+        }
         boolean typed = cloudForm.hasInput() || !chosenFiles.isEmpty();
         if (!typed || questionWindow.asksToLeave(dialog)) {
             dialog.dispose();

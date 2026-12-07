@@ -36,6 +36,10 @@ public record HomeAppFolder(Path path) {
         return path.resolve("modules");
     }
 
+    public Path chosenModulesFile() {
+        return modulesFolder().resolve("chosen.properties");
+    }
+
     public Path updatesFolder() {
         return path.resolve("updates");
     }

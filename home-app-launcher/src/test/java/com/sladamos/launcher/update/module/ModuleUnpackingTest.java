@@ -28,8 +28,7 @@ class ModuleUnpackingTest {
             "books",
             new AppVersion(2, 1, 0),
             new ReleaseInstaller("HomeApp-books-2.1.0.zip", URI.create("https://example.org/p.zip"), 1L, "aa"),
-            URI.create("https://example.org/p.zip.sig"),
-            Optional.empty());
+            new ModuleReleaseFiles(URI.create("https://example.org/p.zip.sig"), Optional.empty(), Optional.empty()));
 
     @TempDir
     private Path downloads;

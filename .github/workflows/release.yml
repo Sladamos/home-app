@@ -322,6 +322,7 @@ jobs:
           test -f web/books/index.html
           ls lib/home-app-books-*.jar
           zip -r -q "$GITHUB_WORKSPACE/HomeApp-books-$VERSION.zip" .
+          cp module.properties "$GITHUB_WORKSPACE/HomeApp-books-$VERSION.properties"
 
       - name: Refuse to publish an unsigned module
         if: needs.version.outputs.publish == 'true' && env.CODE_SIGNING_AVAILABLE != 'true'
@@ -362,6 +363,7 @@ jobs:
           path: |
             HomeApp-books-${{ env.VERSION }}.zip
             HomeApp-books-${{ env.VERSION }}.zip.sig
+            HomeApp-books-${{ env.VERSION }}.properties
             HomeApp-books-${{ env.VERSION }}-changes.json
 
   publish:

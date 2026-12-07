@@ -15,9 +15,16 @@ public class InstalledModules {
     private final AppVersionReader appVersionReader = new AppVersionReader();
 
     public ModuleVersions find(ModuleSearch moduleSearch) {
+        ModulePlaces modulePlaces = moduleSearch.modulePlaces();
         ModuleShelf moduleShelf = new ModuleShelf(placesOf(moduleSearch));
         Optional<AppVersion> coreVersion = appVersionReader.read(moduleSearch.coreVersion());
-        List<ModulePackage> loaded = moduleShelf.modulesFor(coreVersion);
+        ChosenModules chosenModules = new ChosenModules(modulePlaces.chosenModulesFile());
+        ModuleChoice moduleChoice = chosenModules.read();
+        List<ModulePackage> newestModules = moduleShelf.modulesFor(coreVersion);
+        List<ModulePackage> chosenModulesFound = newestModules.stream()
+                .filter(modulePackage -> moduleChoice.includes(modulePackage.id()))
+                .toList();
+        List<ModulePackage> loaded = chosenModulesFound.isEmpty() ? newestModules : chosenModulesFound;
         List<ModulePackage> available = moduleShelf.allModulesFor(coreVersion);
         return new ModuleVersions(loaded, available);
     }
@@ -29,7 +36,7 @@ public class InstalledModules {
             Path applicationFolder = Path.of(application).toAbsolutePath().getParent();
             places.add(applicationFolder.resolve(BUNDLED_MODULES));
         }
-        places.add(moduleSearch.downloadedModules());
+        places.add(moduleSearch.modulePlaces().downloadedModules());
         return places;
     }
 }

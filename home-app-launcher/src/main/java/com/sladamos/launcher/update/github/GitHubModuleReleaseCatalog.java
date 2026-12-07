@@ -5,6 +5,8 @@ import com.sladamos.launcher.update.AppVersionReader;
 import com.sladamos.launcher.update.ReleaseInstaller;
 import com.sladamos.launcher.update.module.ModuleRelease;
 import com.sladamos.launcher.update.module.ModuleReleaseCatalog;
+import com.sladamos.launcher.update.module.ModuleReleaseFiles;
+import com.sladamos.launcher.update.module.PublishedModules;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.util.Collection;
@@ -18,7 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 
-public class GitHubModuleReleaseCatalog implements ModuleReleaseCatalog {
+public class GitHubModuleReleaseCatalog implements ModuleReleaseCatalog, PublishedModules {
 
     private static final Pattern MODULE_TAG = Pattern.compile("^([a-z][a-z0-9-]*)-v(\\d+\\.\\d+\\.\\d+)$");
     private static final BinaryOperator<ModuleRelease> NEWER =
@@ -36,11 +38,18 @@ public class GitHubModuleReleaseCatalog implements ModuleReleaseCatalog {
         if (moduleIds.isEmpty()) {
             return List.of();
         }
+        List<ModuleRelease> newestOfEach = newestOfEach();
+        return newestOfEach.stream()
+                .filter(release -> moduleIds.contains(release.moduleId()))
+                .toList();
+    }
+
+    @Override
+    public List<ModuleRelease> newestOfEach() {
         List<JsonNode> releases = releaseList.releases();
         Map<String, ModuleRelease> newestReleases = releases.stream()
                 .map(this::releaseOf)
                 .flatMap(Optional::stream)
-                .filter(release -> moduleIds.contains(release.moduleId()))
                 .collect(Collectors.toMap(ModuleRelease::moduleId, release -> release, NEWER));
         Collection<ModuleRelease> found = newestReleases.values();
         return found.stream()
@@ -62,8 +71,10 @@ public class GitHubModuleReleaseCatalog implements ModuleReleaseCatalog {
         if (version.isEmpty() || packageFile.isEmpty() || signature.isEmpty()) {
             return Optional.empty();
         }
-        String notesName = "HomeApp-" + moduleId + "-" + tag.group(2) + "-changes.json";
-        Optional<URI> notes = assets.download(notesName::equals);
-        return Optional.of(new ModuleRelease(moduleId, version.get(), packageFile.get(), signature.get(), notes));
+        String releaseName = "HomeApp-" + moduleId + "-" + tag.group(2);
+        Optional<URI> notes = assets.download((releaseName + "-changes.json")::equals);
+        Optional<URI> description = assets.download((releaseName + ".properties")::equals);
+        ModuleReleaseFiles releaseFiles = new ModuleReleaseFiles(signature.get(), notes, description);
+        return Optional.of(new ModuleRelease(moduleId, version.get(), packageFile.get(), releaseFiles));
     }
 }

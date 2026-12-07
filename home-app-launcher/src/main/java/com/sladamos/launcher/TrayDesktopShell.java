@@ -1,7 +1,11 @@
 package com.sladamos.launcher;
 
+import com.sladamos.launcher.module.choice.ModuleChoiceService;
+import com.sladamos.launcher.module.choice.ModulesWindow;
 import com.sladamos.launcher.update.AppVersion;
+import com.sladamos.launcher.update.ApplicationRestart;
 import com.sladamos.launcher.update.FreshUpdate;
+import com.sladamos.launcher.update.ModuleChoiceAssembly;
 import com.sladamos.launcher.update.UpdateFailedException;
 import com.sladamos.launcher.update.UpdateNotice;
 import com.sladamos.launcher.update.UpdateRollback;
@@ -38,6 +42,7 @@ public class TrayDesktopShell implements DesktopShell {
     private static final int BUBBLE_NOTES = 3;
     private static final String OPEN_GLYPH = "";
     private static final String UPDATE_GLYPH = "";
+    private static final String MODULES_GLYPH = "";
     private static final String CLOSE_GLYPH = "";
 
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
@@ -45,10 +50,12 @@ public class TrayDesktopShell implements DesktopShell {
     private final StartupSplash startupSplash = new StartupSplash();
     private final HomeAppFolder homeAppFolder;
     private final Updates updates;
+    private final ModuleChoiceAssembly moduleChoiceAssembly;
 
-    public TrayDesktopShell(HomeAppFolder homeAppFolder, Updates updates) {
-        this.homeAppFolder = homeAppFolder;
-        this.updates = updates;
+    public TrayDesktopShell(TrayParts trayParts) {
+        this.homeAppFolder = trayParts.homeAppFolder();
+        this.updates = trayParts.updates();
+        this.moduleChoiceAssembly = trayParts.moduleChoiceAssembly();
     }
 
     @Override
@@ -211,7 +218,19 @@ public class TrayDesktopShell implements DesktopShell {
                 UPDATE_GLYPH,
                 texts.getString("tray.updates"),
                 () -> updates.checkOnRequest(runningApplication, updateNotice));
-        return new TrayMenu(menuHeader, List.of(openItem, updateItem, closeItem));
+        TrayMenuItem modulesItem =
+                new TrayMenuItem(MODULES_GLYPH, texts.getString("tray.modules"), () -> showModules(runningApplication));
+        return new TrayMenu(menuHeader, List.of(openItem, modulesItem, updateItem, closeItem));
+    }
+
+    private void showModules(RunningApplication runningApplication) {
+        Runnable restartNow = () -> {
+            ApplicationRestart applicationRestart = moduleChoiceAssembly.restart();
+            applicationRestart.startAgainAfterThisProgramEnds();
+            runningApplication.close();
+        };
+        Optional<ModuleChoiceService> moduleChoiceService = moduleChoiceAssembly.service();
+        moduleChoiceService.ifPresent(service -> new ModulesWindow(service, restartNow).show());
     }
 
     private Image hamsterIcon() {

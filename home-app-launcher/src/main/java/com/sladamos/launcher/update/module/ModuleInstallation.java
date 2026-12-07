@@ -15,6 +15,15 @@ public class ModuleInstallation {
         this.moduleUnpacking = moduleUnpacking;
     }
 
+    public ModulePackage installFirst(ModuleRelease release, DownloadProgress downloadProgress) {
+        Path downloaded = moduleDownload.download(release, downloadProgress);
+        try {
+            return moduleUnpacking.unpack(downloaded, release);
+        } finally {
+            moduleDownload.remove(downloaded);
+        }
+    }
+
     public ModulePackage install(AvailableModuleUpdate update, DownloadProgress downloadProgress) {
         ModuleRelease release = update.release();
         Path downloaded = moduleDownload.download(release, downloadProgress);

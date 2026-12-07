@@ -18,25 +18,28 @@ public class QuestionWindow {
     private static final int CORNER = 18;
 
     private final ResourceBundle texts;
+    private final String textPrefix;
     private final DesktopButtons desktopButtons = new DesktopButtons();
     private boolean leaving;
 
-    public QuestionWindow(ResourceBundle texts) {
+    public QuestionWindow(ResourceBundle texts, String textPrefix) {
         this.texts = texts;
+        this.textPrefix = textPrefix;
     }
 
     public boolean asksToLeave(Window owner) {
         JDialog dialog = new JDialog(owner, JDialog.DEFAULT_MODALITY_TYPE);
         leaving = false;
-        JLabel title = desktopButtons.label(texts.getString("setup.leave.title"), DesktopPalette.TITLE_FONT);
-        JLabel body = desktopButtons.label(texts.getString("setup.leave.text"), DesktopPalette.BODY_FONT);
+        JLabel title = desktopButtons.label(texts.getString(textPrefix + ".title"), DesktopPalette.TITLE_FONT);
+        JLabel body = desktopButtons.label(texts.getString(textPrefix + ".text"), DesktopPalette.BODY_FONT);
         body.setForeground(DesktopPalette.MUTED);
         body.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         buttons.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
-        buttons.add(desktopButtons.button(texts.getString("setup.leave.stay"), DesktopButtons.QUIET, dialog::dispose));
-        buttons.add(desktopButtons.button(texts.getString("setup.leave.discard"), DesktopButtons.ACCENT, () -> {
+        buttons.add(
+                desktopButtons.button(texts.getString(textPrefix + ".stay"), DesktopButtons.QUIET, dialog::dispose));
+        buttons.add(desktopButtons.button(texts.getString(textPrefix + ".discard"), DesktopButtons.ACCENT, () -> {
             leaving = true;
             dialog.dispose();
         }));
