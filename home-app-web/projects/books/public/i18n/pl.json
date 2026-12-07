@@ -1,0 +1,944 @@
+{
+  "module": {
+    "name": "Biblioteka"
+  },
+  "books": {
+    "loading": "Zdejmuję książkę z półki…",
+    "retry": "Spróbuj ponownie",
+    "search": "Szukaj po tytule lub autorze",
+    "searchFor": "„{{search}}”",
+    "add": "Dodaj książkę",
+    "toTop": "Wróć na górę",
+    "count": "{{shown}} z {{all}}",
+    "sort": {
+      "label": "Sortowanie",
+      "TITLE": "Tytuł A–Z",
+      "AUTHOR": "Autor A–Z",
+      "RATING": "Najwyżej ocenione",
+      "RECENTLY_ADDED": "Ostatnio dodane",
+      "COLORS": "Kolorami"
+    },
+    "shelf": {
+      "ALL": "Wszystkie",
+      "ON_SHELF": "Na półce",
+      "LENT_TO": "Pożyczone komuś",
+      "BORROWED_FROM": "Pożyczone od kogoś",
+      "RETURNED_TO_OWNER": "Oddane",
+      "WISHLIST": "Lista życzeń"
+    },
+    "side": {
+      "shelves": "Półki",
+      "tidy": "Porządki",
+      "trash": "Kosz",
+      "genres": "Gatunki",
+      "missingIsbn": "Uzupełnij ISBN",
+      "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania.",
+      "scanner": "Skanuj telefonem",
+      "scannerHint": "Skanuj kody kreskowe książek telefonem i dodawaj je tutaj.",
+      "statistics": "Statystyki",
+      "library": "Biblioteka",
+      "books": "Książki",
+      "backup": "Kopia zapasowa",
+      "missingIsbnConfirm": {
+        "title": "Uzupełnić brakujące ISBN?",
+        "text": {
+          "one": "{{count}} książka bez ISBN – otworzę ją do uzupełnienia.",
+          "few": "{{count}} książki bez ISBN – otworzę je po kolei do uzupełnienia.",
+          "many": "{{count}} książek bez ISBN – otworzę je po kolei do uzupełnienia.",
+          "other": "{{count}} książki bez ISBN – otworzę je po kolei do uzupełnienia."
+        },
+        "ok": "Zacznij"
+      }
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "formats": {
+        "ZIP": "Ze zdjęciami (.zip)",
+        "XLSX": "Arkusz Excel (.xlsx)",
+        "CSV": "Arkusz CSV (.csv)"
+      },
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano książki z kopii: {{count}}.",
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Książki z kopii albo arkusza (Excel, CSV) zastąpią swoje obecne wersje, a nowe zostaną dodane. Pozostałe książki zostaną bez zmian.",
+        "ok": "Wczytaj kopię",
+        "findIsbn": "Potem poszukaj ISBN dla książek, które go nie mają",
+        "lookUp": "Potem pobierz dane z internetu dla książek, które mają ISBN"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "restoring": "Wczytuję kopię… To może chwilę potrwać."
+      }
+    },
+    "hero": {
+      "greeting": {
+        "day": "Dzień dobry!",
+        "evening": "Dobry wieczór!"
+      },
+      "reading": "Czytasz teraz: {{titles}}.",
+      "notReading": "Nic teraz nie czytasz. Może coś z półki?",
+      "stat": {
+        "ALL": {
+          "one": "książka",
+          "few": "książki",
+          "many": "książek",
+          "other": "książki"
+        },
+        "ON_SHELF": {
+          "one": "na półce",
+          "few": "na półce",
+          "many": "na półce",
+          "other": "na półce"
+        },
+        "LENT_TO": {
+          "one": "pożyczona komuś",
+          "few": "pożyczone komuś",
+          "many": "pożyczonych komuś",
+          "other": "pożyczone komuś"
+        },
+        "BORROWED_FROM": {
+          "one": "od innych",
+          "few": "od innych",
+          "many": "od innych",
+          "other": "od innych"
+        },
+        "RETURNED_TO_OWNER": {
+          "one": "oddana",
+          "few": "oddane",
+          "many": "oddanych",
+          "other": "oddane"
+        },
+        "WISHLIST": {
+          "one": "na liście życzeń",
+          "few": "na liście życzeń",
+          "many": "na liście życzeń",
+          "other": "na liście życzeń"
+        }
+      }
+    },
+    "empty": {
+      "search": {
+        "title": "Brak wyników dla „{{search}}”",
+        "text": "Szukam w tytułach i autorach. Sprawdź pisownię albo wpisz krótszy fragment.",
+        "clear": "Wyczyść wyszukiwanie",
+        "onShelf": "Szukam tylko na półce „{{shelf}}”. Może ta książka jest gdzie indziej?",
+        "everywhere": "Szukaj we wszystkich"
+      },
+      "filters": {
+        "title": "Żadna książka nie pasuje do filtrów",
+        "text": "Zmień czytanie, kolor, oprawę albo język, albo wyczyść filtry."
+      },
+      "shelf": {
+        "ALL": {
+          "title": "Biblioteka jest jeszcze pusta",
+          "text": "Dodaj pierwszą książkę, a pojawi się tutaj."
+        },
+        "ON_SHELF": {
+          "title": "Na półce nic nie stoi",
+          "text": "Wszystkie książki są pożyczone, oddane albo czekają na liście życzeń."
+        },
+        "LENT_TO": {
+          "title": "Nikt nie ma teraz Twojej książki",
+          "text": "Gdy komuś pożyczysz książkę, zaznacz to w jej szczegółach, a trafi tutaj."
+        },
+        "BORROWED_FROM": {
+          "title": "Nie masz cudzych książek",
+          "text": "Książki pożyczone od innych pojawią się tutaj."
+        },
+        "RETURNED_TO_OWNER": {
+          "title": "Nic jeszcze nie wróciło do właściciela",
+          "text": "Tutaj trafiają pożyczone książki, które już oddano."
+        },
+        "WISHLIST": {
+          "title": "Lista życzeń jest pusta",
+          "text": "Książki, które chcesz mieć, pojawią się tutaj."
+        }
+      }
+    },
+    "more": {
+      "shown": "Pokazano {{shown}} z {{all}}",
+      "button": "Pokaż kolejne",
+      "all": "To już wszystkie książki ({{all}})."
+    },
+    "card": {
+      "LENT_TO": "Pożyczona: {{person}}",
+      "BORROWED_FROM": "Pożyczona od: {{person}}",
+      "RETURNED_TO_OWNER": "Oddana: {{person}}"
+    },
+    "copy": {
+      "heading": "Stan książki",
+      "status": {
+        "ON_SHELF": "Na półce",
+        "LENT_TO": "Pożyczona komuś",
+        "BORROWED_FROM": "Pożyczona od kogoś",
+        "RETURNED_TO_OWNER": "Oddana właścicielowi",
+        "WISHLIST": "Lista życzeń"
+      },
+      "option": {
+        "ON_SHELF": "Na mojej półce",
+        "LENT_TO": "Pożyczona komuś",
+        "BORROWED_FROM": "Pożyczona od kogoś",
+        "RETURNED_TO_OWNER": "Oddana właścicielowi",
+        "WISHLIST": "Na liście życzeń"
+      },
+      "person": {
+        "LENT_TO": "Komu",
+        "BORROWED_FROM": "Od kogo",
+        "RETURNED_TO_OWNER": "Komu"
+      },
+      "since": {
+        "LENT_TO": "Od kiedy",
+        "BORROWED_FROM": "Od kiedy",
+        "RETURNED_TO_OWNER": "Kiedy"
+      },
+      "personPlaceholder": "Imię",
+      "correct": "Popraw osobę lub datę",
+      "summary": {
+        "ON_SHELF": {
+          "title": "Stoi na Twojej półce.",
+          "text": "Kliknij „Pożyczona komuś”, gdy ją komuś dasz."
+        },
+        "WISHLIST": {
+          "title": "Na liście życzeń.",
+          "text": "Gdy ją kupisz, kliknij „Na mojej półce”."
+        }
+      },
+      "problem": {
+        "person": "Podaj, komu.",
+        "owner": "Podaj, od kogo pożyczona.",
+        "date": "Wybierz datę."
+      }
+    },
+    "reading": {
+      "heading": "Status przeczytania",
+      "option": {
+        "NOT_READ": "Nieprzeczytana",
+        "READING": "W trakcie czytania",
+        "FINISHED": "Przeczytana"
+      },
+      "status": {
+        "READING": "Czytam"
+      },
+      "finishedOn": "Kiedy",
+      "noDate": "bez daty",
+      "summary": {
+        "NOT_READ": {
+          "title": "Nieprzeczytana.",
+          "text": "Kliknij „W trakcie czytania”, gdy zaczniesz."
+        },
+        "READING": {
+          "title": "W trakcie czytania.",
+          "text": "Jest w „Czytasz teraz” na górze półki."
+        }
+      }
+    },
+    "rating": {
+      "of": "Ocena {{rating}} z 5",
+      "none": "Bez oceny",
+      "rateAs": "Oceń na {{rating}}"
+    },
+    "field": {
+      "authors": "Autorzy",
+      "genres": "Gatunki",
+      "publisher": "Wydawnictwo",
+      "pages": "Strony",
+      "isbn": "ISBN",
+      "rating": "Ocena",
+      "publicationYear": "Rok wydania",
+      "publicationDate": "Dokładna data",
+      "published": "Wydana",
+      "binding": "Oprawa",
+      "language": "Język",
+      "filmCover": "Okładka filmowa",
+      "coverColor": "Kolor okładki",
+      "series": "Seria"
+    },
+    "details": {
+      "edit": "Edytuj",
+      "duplicate": "Duplikuj",
+      "toTrash": "Do kosza",
+      "moreDescription": "Pokaż cały opis",
+      "lessDescription": "Zwiń opis",
+      "favorite": "Ulubiona",
+      "addFavorite": "Dodaj do ulubionych",
+      "removeRating": "Usuń ocenę",
+      "yes": "Tak"
+    },
+    "date": {
+      "pick": "Wybierz datę",
+      "change": "Zmień datę",
+      "add": "Dodaj datę",
+      "previousMonth": "Poprzedni miesiąc",
+      "nextMonth": "Następny miesiąc",
+      "today": "Dzisiaj",
+      "none": "Bez daty",
+      "chooseMonth": "Wybierz miesiąc i rok",
+      "year": "Rok",
+      "previousYear": "Poprzedni rok",
+      "nextYear": "Następny rok"
+    },
+    "footer": {
+      "unsaved": "Niezapisane:",
+      "reset": "Anuluj zmiany",
+      "save": "Zapisz",
+      "allSaved": "Wszystko zapisane",
+      "fixInForm": "Nie zapisano. Popraw w edycji:",
+      "fix": "Popraw dane"
+    },
+    "change": {
+      "copy": "stan książki",
+      "reading": "status przeczytania",
+      "rating": "ocena",
+      "favorite": "ulubiona",
+      "title": "tytuł",
+      "authors": "autorzy",
+      "genres": "gatunki",
+      "publisher": "wydawnictwo",
+      "isbn": "ISBN",
+      "pages": "liczba stron",
+      "description": "opis",
+      "photo": "zdjęcie okładki",
+      "authorship": "rodzaj autorstwa",
+      "publicationYear": "rok wydania",
+      "publicationDate": "data wydania",
+      "binding": "oprawa",
+      "language": "język",
+      "filmCover": "okładka filmowa",
+      "color": "kolor okładki",
+      "series": "seria"
+    },
+    "form": {
+      "editTitle": "Edytuj książkę",
+      "newTitle": "Nowa książka",
+      "backToBook": "Wróć do książki",
+      "title": "Tytuł *",
+      "authors": "Autorzy * (oddziel przecinkami)",
+      "cover": "Okładka",
+      "coverTitle": "Tytuł książki",
+      "coverAuthor": "Autor",
+      "coverColor": "Kolor okładki",
+      "uploadPhoto": "Wgraj zdjęcie okładki",
+      "changePhoto": "Zmień zdjęcie",
+      "removePhoto": "Usuń zdjęcie",
+      "genres": "Gatunki (oddziel przecinkami)",
+      "isbnPlaceholder": "978-83-…",
+      "pages": "Liczba stron",
+      "copy": "Egzemplarz",
+      "reading": "Czytanie",
+      "finishedOn": "Kiedy przeczytana",
+      "copyOnShelf": "Mam ją na półce",
+      "copyWishlist": "Lista życzeń",
+      "description": "Opis",
+      "saveInDetails": "– zapiszesz je w oknie książki",
+      "noChanges": "Bez zmian",
+      "add": "Dodaj książkę",
+      "authorship": "Rodzaj autorstwa",
+      "notGiven": "Nie podano",
+      "customColor": "Własny kolor",
+      "customColorChosen": "Własny kolor (wybrany)",
+      "series": "Seria",
+      "seriesPlaceholder": "Nazwa serii (opcjonalnie)",
+      "seriesSlot": "Miejsce w serii",
+      "seriesPart": "Część",
+      "volume": "Tom",
+      "volumeNumber": "Numer tomu",
+      "volumeOf": "z",
+      "volumeCount": "Liczba tomów",
+      "volumeHint": "gdy książka wyszła w kilku tomach",
+      "photoFromDisk": "Wybierz z dysku",
+      "photoTitle": "Zdjęcie okładki",
+      "photoOr": "albo znajdź ją w internecie:",
+      "photoByIsbn": "Szukaj okładek po ISBN",
+      "photoByIsbnNothing": "Nie znalazłem okładki dla tego ISBN. Wybierz zdjęcie z dysku albo wklej je niżej.",
+      "photoByIsbnFailed": "Nie udało się poszukać okładek. Spróbuj jeszcze raz.",
+      "photoByIsbnNeedsIsbn": "Wpisz ISBN w formularzu, żeby szukać okładek po nim.",
+      "phonePhoto": "Zrób zdjęcie telefonem"
+    },
+    "toast": {
+      "saved": "Zapisano zmiany w „{{title}}”.",
+      "added": "Dodano „{{title}}”.",
+      "duplicated": "Dodano duplikat „{{title}}”.",
+      "trashed": "„{{title}}” jest w koszu.",
+      "restored": "Przywrócono „{{title}}” na półkę.",
+      "purged": {
+        "one": "Usunięto na zawsze {{count}} książkę.",
+        "few": "Usunięto na zawsze {{count}} książki.",
+        "many": "Usunięto na zawsze {{count}} książek.",
+        "other": "Usunięto na zawsze {{count}} książki."
+      }
+    },
+    "trash": {
+      "back": "Wróć na półkę",
+      "restore": "Przywróć",
+      "sinceToday": "W koszu od dziś",
+      "since": {
+        "one": "W koszu od {{days}} dnia",
+        "few": "W koszu od {{days}} dni",
+        "many": "W koszu od {{days}} dni",
+        "other": "W koszu od {{days}} dnia"
+      },
+      "left": {
+        "one": "zniknie za {{days}} dzień",
+        "few": "zniknie za {{days}} dni",
+        "many": "zniknie za {{days}} dni",
+        "other": "zniknie za {{days}} dnia"
+      },
+      "emptyState": {
+        "title": "Kosz jest pusty.",
+        "text": "Książki wyrzucone do kosza czekają tu 7 dni, potem znikają same."
+      },
+      "confirm": {
+        "title": "Przenieść do kosza?",
+        "text": "„{{title}}” zniknie z półki. Przez 7 dni możesz ją przywrócić z kosza.",
+        "ok": "Przenieś do kosza"
+      },
+      "empty": {
+        "button": "Opróżnij kosz",
+        "title": "Opróżnić kosz?",
+        "text": {
+          "one": "Usunąć na zawsze {{count}} książkę? Tego nie da się cofnąć.",
+          "few": "Usunąć na zawsze {{count}} książki? Tego nie da się cofnąć.",
+          "many": "Usunąć na zawsze {{count}} książek? Tego nie da się cofnąć.",
+          "other": "Usunąć na zawsze {{count}} książki? Tego nie da się cofnąć."
+        },
+        "ok": "Usuń na zawsze"
+      }
+    },
+    "discard": {
+      "title": "Porzucić zmiany?",
+      "text": "W „{{title}}” nie zapisano: {{parts}}. Jeśli teraz wyjdziesz, te zmiany przepadną.",
+      "back": "Wróć do książki",
+      "ok": "Porzuć zmiany"
+    },
+    "error": {
+      "unexpected": "Coś poszło nie tak. Spróbuj jeszcze raz.",
+      "offline": "Brak połączenia z serwerem biblioteki."
+    },
+    "starting": "Wczytuję bibliotekę…",
+    "authorship": {
+      "UNKNOWN": "Autor nieznany",
+      "COLLECTIVE": "Praca zbiorowa",
+      "option": {
+        "NAMED": "Autorzy",
+        "UNKNOWN": "Autor nieznany",
+        "COLLECTIVE": "Praca zbiorowa"
+      }
+    },
+    "binding": {
+      "PAPERBACK": "Miękka",
+      "HARDCOVER": "Twarda"
+    },
+    "filter": {
+      "label": "Filtry półki",
+      "color": "Kolor okładki",
+      "binding": "Oprawa",
+      "language": "Język",
+      "anyColor": "Każdy kolor",
+      "anyBinding": "Każda oprawa",
+      "anyLanguage": "Każdy język",
+      "clear": "Wyczyść filtry",
+      "series": "Seria",
+      "anySeries": "Każda seria",
+      "reading": "Czytanie",
+      "anyReading": "Każde czytanie",
+      "readingShelf": {
+        "READING": "Czytam",
+        "FINISHED": "Przeczytane",
+        "NOT_READ": "Nieprzeczytane",
+        "FAVORITE": "Ulubione"
+      }
+    },
+    "color": {
+      "BLACK": "Czarny",
+      "GRAY": "Szary",
+      "SILVER": "Srebrny",
+      "WHITE": "Biały",
+      "BEIGE": "Beżowy",
+      "BROWN": "Brązowy",
+      "GOLD": "Złoty",
+      "YELLOW": "Żółty",
+      "ORANGE": "Pomarańczowy",
+      "RED": "Czerwony",
+      "PINK": "Różowy",
+      "FUCHSIA": "Fuksja",
+      "PURPLE": "Fioletowy",
+      "DARK_BLUE": "Ciemny niebieski",
+      "BLUE": "Niebieski",
+      "TURQUOISE": "Turkusowy",
+      "DARK_GREEN": "Ciemny zielony",
+      "GREEN": "Zielony",
+      "LIGHT_GREEN": "Jasny zielony",
+      "custom": "Własny",
+      "MULTICOLOR": "Kolorowa"
+    },
+    "series": {
+      "slot": {
+        "PART": "Część",
+        "EXTRA_BEFORE_FIRST": "Dodatek przed 1. częścią",
+        "EXTRA_AFTER_PART": "Dodatek po części",
+        "EXTRA_AT_END": "Dodatek na końcu",
+        "UNNUMBERED": "Bez numeru"
+      },
+      "place": {
+        "PART": "{{name}}, cz. {{part}}",
+        "EXTRA_BEFORE_FIRST": "{{name}}, dodatek przed cz. 1",
+        "EXTRA_AFTER_PART": "{{name}}, dodatek po cz. {{part}}",
+        "EXTRA_AT_END": "{{name}}, dodatek na końcu",
+        "UNNUMBERED": "{{name}}"
+      },
+      "volume": "tom {{number}} z {{count}}",
+      "show": "Pokaż serię",
+      "nextPart": "Dodaj kolejną część",
+      "nextVolume": "Dodaj kolejny tom",
+      "name": "Nazwa serii",
+      "mainGenres": "Główne gatunki serii",
+      "genresHint": "Zmiana gatunków serii podmienia stare gatunki serii we wszystkich jej książkach.",
+      "save": "Zapisz serię",
+      "close": "Powrót do książek",
+      "stack": "Seria · przeczytane {{finished}} z {{books}}",
+      "dragHint": "Kolejność części zmienisz, przeciągając okładki.",
+      "searchedInside": "Szukam w tytułach i autorach książek tej serii.",
+      "walkSearching": "Wyczyść wyszukiwanie, żeby uzupełnić całą serię.",
+      "dragHintSearching": "Wyczyść wyszukiwanie, żeby zmienić kolejność części.",
+      "discard": {
+        "text": "W serii „{{title}}” nie zapisano zmian. Jeśli teraz wyjdziesz, przepadną.",
+        "back": "Wróć do serii"
+      },
+      "variousAuthors": "Różni autorzy"
+    },
+    "genres": {
+      "newGenre": "„{{typed}}” to nowy gatunek.",
+      "useKnown": "Chodziło o „{{genre}}”?",
+      "tabKey": "Tab",
+      "page": {
+        "hint": "Zmiana nazwy poprawia gatunek we wszystkich książkach i seriach naraz.",
+        "books": {
+          "one": "{{count}} książka",
+          "few": "{{count}} książki",
+          "many": "{{count}} książek",
+          "other": "{{count}} książki"
+        },
+        "rename": "Zmień nazwę",
+        "newName": "Nowa nazwa gatunku „{{genre}}”",
+        "save": "Zapisz nazwę",
+        "nameTaken": "Gatunek „{{genre}}” już jest.",
+        "similar": "Podobny do „{{genre}}”.",
+        "mergeInto": "Scal z „{{genre}}”",
+        "mergeLabel": "Scal „{{genre}}” z innym gatunkiem",
+        "mergeChoose": "Scal z…",
+        "merge": {
+          "title": "Scalić gatunki?",
+          "text": {
+            "one": "{{count}} książka z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”.",
+            "few": "{{count}} książki z „{{from}}” dostaną „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”.",
+            "many": "{{count}} książek z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”.",
+            "other": "{{count}} książki z „{{from}}” dostanie „{{into}}”, a „{{from}}” zniknie. Czas czytania zostaje ×{{factor}}, jak w „{{into}}”."
+          },
+          "ok": "Scal"
+        },
+        "renamed": "Zmieniono „{{from}}” na „{{to}}” we wszystkich książkach.",
+        "merged": "Scalono „{{from}}” z „{{into}}”.",
+        "empty": {
+          "title": "Nie ma jeszcze gatunków.",
+          "text": "Gatunki pojawią się tutaj, gdy wpiszesz je przy książce."
+        },
+        "readingFactor": "Czas czytania ×",
+        "readingFactorReset": "przywróć {{factor}}",
+        "readingFactorHint": "Książka z kilkoma gatunkami dostaje średnią ich mnożników czasu czytania.",
+        "readingFactorSaved": "„{{genre}}”: czas czytania ×{{factor}}."
+      }
+    },
+    "lookup": {
+      "button": "Pobierz dane",
+      "buttonHint": "Szuka danych tego wydania w internecie",
+      "needIsbn": "Wpisz poprawny ISBN, żeby pobrać dane z internetu.",
+      "title": "Dane z internetu",
+      "isbn": "ISBN {{isbn}}",
+      "searching": "Szukam w Bibliotece Narodowej, e-ISBN, Wikidata i Open Library…",
+      "failed": "Nie udało się pobrać danych. Spróbuj ponownie za chwilę.",
+      "nothing": "Żadne źródło nie zna tego ISBN. Sprawdź numer albo uzupełnij dane ręcznie.",
+      "same": "Dane z internetu zgadzają się z formularzem.",
+      "empty": "puste",
+      "other": "Inne:",
+      "part": "Tom",
+      "thisEdition": "To wydanie",
+      "otherEdition": "Inne wydanie",
+      "pasted": "Wklejona",
+      "coverWord": "okładka",
+      "searchCover": "Szukaj okładki w Google",
+      "pasteCover": "Wklej obrazek albo link (Ctrl+V)",
+      "pasteLoading": "Pobieram obrazek…",
+      "pasteFailed": "To nie jest obrazek albo nie udało się go pobrać. Skopiuj sam obrazek (Kopiuj grafikę) i wklej jeszcze raz.",
+      "pasteHint": "Nie ma Twojej? Znajdź ją w Google, kliknij prawym przyciskiem → Kopiuj grafikę i wklej tutaj.",
+      "coverAlt": "Okładka znaleziona w internecie",
+      "coverFailed": "Nie udało się pobrać okładki. Odznacz ją albo spróbuj ponownie.",
+      "apply": "Wstaw zaznaczone ({{count}})",
+      "source": {
+        "E_ISBN": "e-ISBN",
+        "NATIONAL_LIBRARY": "Biblioteka Narodowa",
+        "LIBRARY_OF_CONGRESS": "Biblioteka Kongresu USA",
+        "WIKIDATA": "Wikidata",
+        "OPEN_LIBRARY": "Open Library"
+      },
+      "status": {
+        "FOUND": "znaleziono",
+        "NOT_FOUND": "brak",
+        "FAILED": "nie odpowiada"
+      },
+      "field": {
+        "volume": "Tom",
+        "title": "Tytuł",
+        "authors": "Autorzy",
+        "publisher": "Wydawnictwo",
+        "publicationYear": "Rok wydania",
+        "publicationDate": "Data wydania",
+        "pages": "Strony",
+        "language": "Język",
+        "binding": "Oprawa",
+        "series": "Seria",
+        "description": "Opis",
+        "genres": "Gatunki",
+        "cover": "Okładka"
+      },
+      "coversSearching": "Szukam okładek…"
+    },
+    "walk": {
+      "start": "Uzupełnij serię z internetu",
+      "startHint": "Otworzy po kolei każdą książkę serii z danymi znalezionymi po ISBN. Ty wybierasz, co wziąć.",
+      "label": "Uzupełnianie serii",
+      "progress": "Książka {{number}} z {{count}}",
+      "series": "Uzupełniasz serię „{{series}}”",
+      "noIsbn": "Ta książka nie ma ISBN. Kliknij „Znajdź ISBN”, wpisz go sam albo ją pomiń.",
+      "stop": "Zakończ",
+      "skip": "Pomiń",
+      "next": "Dalej",
+      "finish": "Koniec",
+      "saveNext": "Zapisz i dalej",
+      "saveFinish": "Zapisz i zakończ",
+      "done": "Przejrzano całą serię „{{series}}”.",
+      "saveAbove": "– zapiszesz je przyciskiem na górze okna",
+      "loaded": "Przeglądasz wczytane książki",
+      "loadedDone": "Przejrzano wczytane książki: {{count}}.",
+      "missingIsbn": "Uzupełniasz brakujące ISBN",
+      "missingIsbnDone": "Przejrzano książki bez ISBN: {{count}}."
+    },
+    "candidates": {
+      "button": "Znajdź ISBN",
+      "buttonHint": "Szuka wydań tej książki po tytule i autorze w Bibliotece Narodowej i Open Library.",
+      "title": "Które to wydanie?",
+      "book": "„{{title}}”",
+      "searching": "Szukam wydań po tytule i autorze…",
+      "hint": "Najpierw wydania od tego samego wydawnictwa i z tego samego roku. Kliknij swoje – pobiorę jego dane.",
+      "nothing": "Nie znalazłem wydań z ISBN. Wpisz go sam albo pomiń książkę.",
+      "noPublisher": "wydawnictwo nieznane",
+      "noYear": "rok nieznany",
+      "best": "Pasuje wydawnictwo i rok",
+      "none": "Żadne nie pasuje",
+      "isbn": "ISBN {{isbn}}"
+    },
+    "scanner": {
+      "title": "Skanuj telefonem",
+      "back": "Wróć do półek",
+      "addInOrder": "Dodaj po kolei",
+      "failed": "Nie udało się zacząć skanowania. Sprawdź połączenie z internetem i spróbuj jeszcze raz.",
+      "unavailable": {
+        "title": "Skaner działa z biblioteką w chmurze",
+        "text": "Telefon przekazuje zeskanowane książki przez Waszą bazę w Supabase, więc przy bibliotece na tym komputerze skaner jest wyłączony."
+      },
+      "pairing": {
+        "label": "Połączenie z telefonem",
+        "alt": "Kod QR do połączenia telefonu z HomeApp",
+        "expired": "Ten kod wygasł – telefon nie może już nic wysłać.",
+        "renew": "Pokaż nowy kod",
+        "validUntil": "Kod działa do {{time}}.",
+        "scan": "Zeskanuj ten kod aplikacją HomeApp na telefonie, a potem kody kreskowe książek.",
+        "noApp": "Nie masz jej jeszcze?",
+        "download": "Pobierz HomeApp na Androida"
+      },
+      "scanned": {
+        "label": "Zeskanowane książki",
+        "count": {
+          "one": "{{count}} zeskanowana książka",
+          "few": "{{count}} zeskanowane książki",
+          "many": "{{count}} zeskanowanych książek",
+          "other": "{{count}} zeskanowanej książki"
+        },
+        "none": "Jeszcze nic nie przyszło z telefonu.",
+        "searching": "Szukam tytułu…",
+        "notFound": "Nie znalazłem tytułu – uzupełnisz go przy dodawaniu.",
+        "inLibrary": "Już masz tę książkę",
+        "add": "Dodaj",
+        "skip": "Pomiń",
+        "isbn": "ISBN {{isbn}}",
+        "withCover": "Okładka z telefonu"
+      },
+      "skipped": "Pominięto książkę z telefonu.",
+      "leave": {
+        "title": "Porzucić zeskanowane książki?",
+        "text": "Nie dodano jeszcze książek z telefonu ({{count}}). Jeśli teraz wyjdziesz, znikną z listy.",
+        "back": "Wróć do skanowania",
+        "ok": "Porzuć"
+      },
+      "covers": {
+        "title": "Nowe okładki z telefonu",
+        "text": "Obecna okładka i zdjęcie z telefonu.",
+        "replace": "Podmień",
+        "reject": "Odrzuć",
+        "noBook": "W bibliotece nie ma już książki z ISBN {{isbn}}.",
+        "replaced": "Podmieniono okładkę.",
+        "failed": "Nie udało się podmienić okładki."
+      }
+    },
+    "phoneCover": {
+      "title": "Okładka z telefonu",
+      "scan": "Zeskanuj ten kod aplikacją HomeApp na telefonie i zrób zdjęcie okładki. Telefon sam znajdzie jej brzegi.",
+      "waiting": "Czekam na zdjęcie z telefonu…",
+      "expired": "Kod wygasł.",
+      "renew": "Nowy kod",
+      "failed": "Nie udało się połączyć z telefonem.",
+      "alt": "Kod QR do zrobienia okładki telefonem",
+      "received": "Okładka z telefonu jest w książce. Zapisz, żeby ją zachować."
+    },
+    "statistics": {
+      "title": "Statystyki",
+      "period": "Okres",
+      "allYears": "Wszystkie lata",
+      "hours": "ok. {{hours}} h",
+      "minutes": "{{minutes}} min",
+      "stars": "{{stars}} na 5",
+      "nothingRead": "Nic tu jeszcze nie przeczytałeś.",
+      "authors": "Najczęściej czytani autorzy",
+      "hero": {
+        "allYears": "Wszystkie lata · {{from}}–{{to}}",
+        "year": "Twój rok {{year}} w książkach",
+        "books": {
+          "one": "przeczytana książka",
+          "few": "przeczytane książki",
+          "many": "przeczytanych książek",
+          "other": "przeczytanej książki"
+        },
+        "pages": "Strony",
+        "versus": "{{value}} vs {{year}}",
+        "time": "Czas czytania",
+        "estimate": "szacunek ze stron",
+        "daily": "Dziennie",
+        "dailyHint": "średnio w okresie",
+        "compared": "Względem {{year}}",
+        "booksShort": "książek",
+        "perYear": "Średnio rocznie",
+        "best": "Najwyżej oceniane w okresie"
+      },
+      "timeline": {
+        "years": "Przeczytane w latach",
+        "months": "Przeczytane w miesiącach",
+        "measure": "Miara",
+        "books": "Książki",
+        "pages": "Strony",
+        "hours": "Godziny"
+      },
+      "genres": {
+        "title": "Gatunki",
+        "chart": "Przeczytane według gatunku",
+        "other": "Inne",
+        "none": "Bez gatunku",
+        "books": {
+          "one": "książka",
+          "few": "książki",
+          "many": "książek",
+          "other": "książki"
+        }
+      },
+      "awards": {
+        "title": "Książki miesiąca {{year}}",
+        "changeYear": "Zmień książkę roku",
+        "tie": "Remis",
+        "tieHint": {
+          "one": "{{count}} książka z oceną {{stars}} – wybierz jedną",
+          "few": "{{count}} książki z oceną {{stars}} – wybierz jedną",
+          "many": "{{count}} książek z oceną {{stars}} – wybierz jedną",
+          "other": "{{count}} książki z oceną {{stars}} – wybierz jedną"
+        },
+        "bookOfYear": "Książka roku",
+        "nothing": "nic"
+      },
+      "challenge": {
+        "title": "Wyzwanie {{year}}",
+        "goal": {
+          "one": "Cel: {{books}} książka w roku",
+          "few": "Cel: {{books}} książki w roku",
+          "many": "Cel: {{books}} książek w roku",
+          "other": "Cel: {{books}} książki w roku"
+        },
+        "pageGoal": "{{pages}} stron",
+        "set": "Ustaw cel",
+        "change": "Zmień cel",
+        "ahead": "Wyprzedzasz plan o {{books}}",
+        "behind": "Brakuje {{books}} do planu",
+        "left": "Do celu",
+        "forecast": "Prognoza",
+        "streak": "Passa (mies.)",
+        "won": "Wyzwanie zaliczone",
+        "missed": "Zabrakło {{books}}",
+        "none": "Nie ustawiłeś celu na ten rok.",
+        "past": "Poprzednie wyzwania",
+        "pastWon": "zaliczone",
+        "pastMissed": "nie wyszło",
+        "noGoal": "bez wyzwania · {{books}}",
+        "discard": "Nie zapisano nowego celu wyzwania. Jeśli teraz wyjdziesz, zmiana przepadnie.",
+        "back": "Wróć do wyzwania",
+        "booksField": "Liczba książek",
+        "pagesField": "Liczba stron (opcjonalnie)",
+        "cancel": "Anuluj",
+        "save": "Zapisz cel"
+      },
+      "month": {
+        "hint": "Podsumowanie miesiąca i ranking według oceny",
+        "previous": "Poprzedni miesiąc",
+        "next": "Następny miesiąc",
+        "choose": "Wybierz miesiąc",
+        "pages": "{{pages}} stron",
+        "finished": "skończona {{date}}",
+        "book": "Książka miesiąca",
+        "makeBook": "Wybierz na książkę miesiąca",
+        "nothing": "W tym miesiącu nie skończyłeś żadnej książki."
+      },
+      "ratings": {
+        "title": "Oceny",
+        "average": "Średnio {{average}} na 5"
+      },
+      "chooser": {
+        "month": "Książka miesiąca – {{month}}",
+        "year": "Książka roku {{year}}",
+        "close": "Zamknij",
+        "current": "wybrana"
+      },
+      "pace": {
+        "open": "Tempo czytania",
+        "title": "Tempo czytania",
+        "SLOW": {
+          "name": "Powoli",
+          "text": "2 minuty na stronę"
+        },
+        "AVERAGE": {
+          "name": "Średnio",
+          "text": "1,5 minuty na stronę"
+        },
+        "FAST": {
+          "name": "Szybko",
+          "text": "1 minuta na stronę"
+        },
+        "genresLink": "Mnożniki gatunków"
+      },
+      "recent": {
+        "title": "Ostatnio przeczytane"
+      }
+    },
+    "random": {
+      "button": "Losuj książkę",
+      "title": "Może ta?",
+      "hint": "Losuję spośród nieprzeczytanych książek z Twojej półki.",
+      "again": "Losuj jeszcze raz",
+      "start": "Zacznij czytać",
+      "open": "Szczegóły",
+      "close": "Zamknij",
+      "nothing": "Nie masz nieprzeczytanych książek na półce.",
+      "started": "Zaczynasz czytać „{{title}}”."
+    },
+    "loadingPage": "Wczytuję…"
+  },
+  "book": {
+    "notFound": "Tej książki już nie ma.",
+    "authors": {
+      "required": "Dodaj co najmniej jednego autora.",
+      "unnamedWithNames": "Przy „Autor nieznany” i „Praca zbiorowa” nie podaje się nazwisk."
+    },
+    "backup": {
+      "format": "Tego pliku nie da się wczytać. Wybierz kopię .zip albo arkusz .xlsx lub .csv z kolumną „Tytuł”."
+    },
+    "copy": {
+      "acquire": {
+        "alreadyOwned": "Ta książka już stoi na Twojej półce."
+      },
+      "borrow": {
+        "alreadyHeld": "Nie można pożyczyć książki, którą już masz."
+      },
+      "giveBack": {
+        "notBorrowed": "Oddać można tylko książkę pożyczoną od kogoś."
+      },
+      "lend": {
+        "notOnShelf": "Pożyczyć komuś można tylko książkę z Twojej półki."
+      },
+      "return": {
+        "notLent": "Ta książka nie jest nikomu pożyczona."
+      },
+      "wishlist": {
+        "notReachable": "Książki nie da się z powrotem przenieść na listę życzeń."
+      }
+    },
+    "reading": {
+      "start": {
+        "alreadyReading": "Już czytasz tę książkę."
+      }
+    },
+    "trash": {
+      "locked": "Ta książka jest w koszu. Najpierw ją przywróć.",
+      "notInTrash": "Tej książki nie ma w koszu."
+    },
+    "validation": {
+      "authorship": "Nieprawidłowy rodzaj autorstwa.",
+      "copy": "Nieprawidłowy stan książki.",
+      "copyDate": "Data nie może być z przyszłości.",
+      "cover": "Nie udało się wczytać zdjęcia okładki. Wybierz plik JPG lub PNG.",
+      "coverColor": "Nieprawidłowy kolor okładki.",
+      "description": "Opis może mieć najwyżej 300 znaków.",
+      "edition": "Nieprawidłowe dane wydania.",
+      "id": "Nieprawidłowy identyfikator książki.",
+      "isbn": "Ten ISBN ma złą sumę kontrolną. Sprawdź cyfry.",
+      "language": "Nieprawidłowy język.",
+      "page": "Nieprawidłowy numer strony.",
+      "pageSize": "Nieprawidłowy rozmiar strony.",
+      "pages": "Liczba stron musi być dodatnią liczbą.",
+      "person": "Podaj imię osoby.",
+      "publicationDate": "Dokładna data musi być z roku wydania.",
+      "publicationYear": "Rok wydania musi być liczbą od 1 do 9999.",
+      "publisher": "Nieprawidłowe wydawnictwo.",
+      "query": "Nieprawidłowe zapytanie.",
+      "rating": "Ocena musi być od 1 do 5.",
+      "readDate": "Data przeczytania nie może być z przyszłości.",
+      "reading": "Nieprawidłowy status przeczytania.",
+      "series": "Wybierz serię.",
+      "seriesId": "Nieprawidłowy identyfikator serii.",
+      "seriesName": "Podaj nazwę serii (do 120 znaków).",
+      "seriesPosition": "Podaj numer części od 1 do 999.",
+      "shelf": "Nieznana półka.",
+      "sort": "Nieznane sortowanie.",
+      "title": "Podaj tytuł.",
+      "trashedAt": "Nieprawidłowa data przeniesienia do kosza.",
+      "volume": "Tom musi mieć numer od 1 do liczby tomów (najwyżej 99).",
+      "genre": "Podaj nazwę gatunku.",
+      "genreId": "Nieprawidłowy identyfikator gatunku.",
+      "genreComma": "Nazwa gatunku nie może mieć przecinka – przecinek oddziela gatunki.",
+      "challenge": "Cel wyzwania to liczba książek od 1 do 1000 (strony – od 1).",
+      "awardPeriod": "Nieznany miesiąc lub rok.",
+      "readingFactor": "Mnożnik gatunku musi być między 0,1 a 3.",
+      "readingPace": "Nieznane tempo czytania.",
+      "year": "Nieznany rok."
+    },
+    "series": {
+      "notFound": "Nie ma takiej serii.",
+      "nameTaken": "Seria o tej nazwie już istnieje.",
+      "unknown": "Wybrana seria już nie istnieje.",
+      "order": "Kolejność części nie zgadza się z serią. Odśwież i spróbuj jeszcze raz."
+    },
+    "genre": {
+      "notFound": "Tego gatunku już nie ma. Odśwież listę.",
+      "nameTaken": "Gatunek o tej nazwie już jest. Scal je zamiast zmieniać nazwę.",
+      "mergeIntoItself": "Nie da się scalić gatunku z nim samym."
+    },
+    "award": {
+      "notReadThen": "Ta książka nie była wtedy przeczytana."
+    }
+  }
+}

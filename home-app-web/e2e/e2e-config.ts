@@ -36,7 +36,7 @@ export function e2eConfig(database: E2eDatabase): PlaywrightTestConfig {
         timeout: onPostgres ? 240_000 : 120_000,
       },
       {
-        command: `npx ng serve --port ${WEB_PORT} --proxy-config e2e/proxy.e2e.json`,
+        command: `npx ng serve books --port ${WEB_PORT} --proxy-config e2e/proxy.e2e.json`,
         url: `http://localhost:${WEB_PORT}`,
         reuseExistingServer: !process.env['CI'],
         timeout: 180_000,

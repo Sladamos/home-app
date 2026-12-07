@@ -14,7 +14,11 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "paths": {
+      "@home-app/shell": ["./projects/shell/src/public-api.ts"],
+      "@home-app/shell/testing": ["./projects/shell/src/testing.ts"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -23,11 +27,8 @@
   },
   "files": [],
   "references": [
-    {
-      "path": "./tsconfig.app.json"
-    },
-    {
-      "path": "./tsconfig.spec.json"
-    }
+    { "path": "./projects/books/tsconfig.app.json" },
+    { "path": "./projects/books/tsconfig.spec.json" },
+    { "path": "./projects/shell/tsconfig.spec.json" }
   ]
 }

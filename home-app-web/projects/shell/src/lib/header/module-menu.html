@@ -1,0 +1,30 @@
+<ng-container *transloco="let t">
+  <button
+    type="button"
+    class="brand brand-menu"
+    data-testid="module-menu"
+    [cdkMenuTriggerFor]="moduleMenu"
+  >
+    <span class="logo" aria-hidden="true"><app-icon [name]="currentModule().icon" /></span>
+    <span>
+      <span class="module-name">{{ nameOf(currentModule()) }}<app-icon name="down" /></span>
+      <small>{{ t('app.name') }}</small>
+    </span>
+  </button>
+  <ng-template #moduleMenu>
+    <div class="module-menu" cdkMenu [attr.aria-label]="t('modules.choose')">
+      @for (module of modules(); track module.id) {
+        <a
+          cdkMenuItem
+          class="module-option"
+          data-testid="module-option"
+          [href]="module.path"
+          [attr.aria-current]="module.id === currentModule().id ? 'page' : null"
+        >
+          <span class="logo" aria-hidden="true"><app-icon [name]="module.icon" /></span>
+          {{ nameOf(module) }}
+        </a>
+      }
+    </div>
+  </ng-template>
+</ng-container>
