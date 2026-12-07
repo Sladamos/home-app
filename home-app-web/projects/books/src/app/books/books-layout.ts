@@ -83,8 +83,8 @@ export class BooksLayout implements OnInit {
     this.phoneScannerService.checkAvailability();
   }
 
-  protected choose(shelf: BookShelf): void {
-    this.shelfService.choose(shelf);
+  protected showAllBooks(): void {
+    this.shelfService.showAllBooks();
     void this.router.navigateByUrl('/');
   }
 
