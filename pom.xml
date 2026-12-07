@@ -25,7 +25,7 @@
 		<spotless.version>2.44.4</spotless.version>
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 		<archunit.version>1.5.1</archunit.version>
-		<aws-sdk.version>2.59.15</aws-sdk.version>
+		<aws-sdk.version>2.59.16</aws-sdk.version>
 		<springdoc.version>3.2.1</springdoc.version>
 		<fastexcel.version>0.20.3</fastexcel.version>
 		<zxing.version>3.5.4</zxing.version>
