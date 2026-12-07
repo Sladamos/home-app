@@ -374,6 +374,58 @@ class BookShelfServiceTest {
     }
 
     @Test
+    void shouldListEveryPublisherOnceInPolishOrder() {
+        List<BookSummary> books = List.of(
+                book("A", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("Znak")
+                        .build(),
+                book("B", "X", CopyStatus.WISHLIST, ReadingStatus.NOT_READ)
+                        .publishedBy("Świat Książki")
+                        .build(),
+                book("C", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("Albatros")
+                        .build(),
+                book("D", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("Sonia Draga")
+                        .build());
+        BookShelfService shelfService = new BookShelfService(new ShelfBookQueries(books, List.of()));
+
+        assertThat(shelfService.publishers()).containsExactly("Albatros", "Sonia Draga", "Świat Książki", "Znak");
+    }
+
+    @Test
+    void shouldSkipBooksWithoutAPublisher() {
+        List<BookSummary> books = List.of(
+                book("A", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("MAG")
+                        .build(),
+                book("B", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("  ")
+                        .build(),
+                book("C", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ).build());
+        BookShelfService shelfService = new BookShelfService(new ShelfBookQueries(books, List.of()));
+
+        assertThat(shelfService.publishers()).containsExactly("MAG");
+    }
+
+    @Test
+    void shouldOfferOnePublisherWrittenDifferentlyInItsMostCommonSpelling() {
+        List<BookSummary> books = List.of(
+                book("A", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("superNOWA")
+                        .build(),
+                book("B", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("SuperNowa ")
+                        .build(),
+                book("C", "X", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                        .publishedBy("superNOWA")
+                        .build());
+        BookShelfService shelfService = new BookShelfService(new ShelfBookQueries(books, List.of()));
+
+        assertThat(shelfService.publishers()).containsExactly("superNOWA");
+    }
+
+    @Test
     void shouldAnswerEmptyShelfWithNoPages() {
         BookShelfService emptyShelfService = new BookShelfService(new ShelfBookQueries(List.of(), List.of()));
         BookShelfPageQuery query =
@@ -388,6 +440,7 @@ class BookShelfServiceTest {
         assertThat(shelves.readingCounts())
                 .containsExactly(
                         new ReadingCount(ReadingShelf.FINISHED, 0), new ReadingCount(ReadingShelf.NOT_FINISHED, 0));
+        assertThat(emptyShelfService.publishers()).isEmpty();
     }
 
     @Test
@@ -419,6 +472,7 @@ class BookShelfServiceTest {
         private SeriesPlacementView series;
         private Integer volume;
         private String isbn;
+        private String publisher;
 
         private SummaryBuilder(String title, String author, CopyStatus copy, ReadingStatus reading) {
             this.title = title;
@@ -463,6 +517,11 @@ class BookShelfServiceTest {
             return this;
         }
 
+        private SummaryBuilder publishedBy(String bookPublisher) {
+            this.publisher = bookPublisher;
+            return this;
+        }
+
         private SummaryBuilder favorite() {
             this.favorite = true;
             return this;
@@ -475,7 +534,7 @@ class BookShelfServiceTest {
 
         private BookSummary build() {
             EditionView edition = new EditionView(
-                    isbn, null, null, null, binding, language, null, false, volume, volume == null ? null : 2);
+                    isbn, publisher, null, null, binding, language, null, false, volume, volume == null ? null : 2);
             DetailsView details = new DetailsView(List.of(), null, rating, favorite, color, edition, series);
             AuthorsView authors = author.isEmpty()
                     ? new AuthorsView(Authorship.UNKNOWN, List.of())
