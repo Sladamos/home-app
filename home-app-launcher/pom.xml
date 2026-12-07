@@ -18,11 +18,16 @@
 		<frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
 		<exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
 		<desktop.app.name>HomeApp</desktop.app.name>
-		<desktop.app.version>1.0.0</desktop.app.version>
+		<desktop.app.version>2.0.0</desktop.app.version>
 		<desktop.input>${project.build.directory}/jpackage-input</desktop.input>
 		<desktop.runtime>${project.build.directory}/desktop-runtime</desktop.runtime>
 		<desktop.runtime.modules>java.base,java.compiler,java.datatransfer,java.xml,java.prefs,java.desktop,java.instrument,java.logging,java.management,java.security.sasl,java.naming,java.rmi,java.management.rmi,java.net.http,java.scripting,java.security.jgss,java.smartcardio,java.transaction.xa,java.sql,java.sql.rowset,java.xml.crypto,jdk.accessibility,jdk.charsets,jdk.zipfs,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.crypto.mscapi,jdk.dynalink,jdk.httpserver,jdk.jfr,jdk.jsobject,jdk.localedata,jdk.management,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.random,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom</desktop.runtime.modules>
 		<desktop.training>${project.build.directory}/cds-training</desktop.training>
+		<core.libraries>${project.build.directory}/core-libraries</core.libraries>
+		<modules.directory>${project.build.directory}/modules</modules.directory>
+		<books.module.directory>${project.basedir}/../home-app-books/target/module</books.module.directory>
+		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
 		<desktop.installer.skip>true</desktop.installer.skip>
 		<desktop.upgrade.uuid>010467ba-2f00-44f6-9980-54cddac8bf7c</desktop.upgrade.uuid>
 		<jna.version>5.19.1</jna.version>
@@ -31,8 +36,26 @@
 	<dependencies>
 		<dependency>
 			<groupId>com.sladamos</groupId>
-			<artifactId>home-app-books</artifactId>
+			<artifactId>home-app-core</artifactId>
 			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>software.amazon.awssdk</groupId>
+					<artifactId>netty-nio-client</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>software.amazon.awssdk</groupId>
+					<artifactId>apache-client</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>url-connection-client</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>net.java.dev.jna</groupId>
@@ -40,6 +63,12 @@
 			<version>${jna.version}</version>
 		</dependency>
 
+		<dependency>
+			<groupId>com.sladamos</groupId>
+			<artifactId>home-app-books</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
@@ -84,6 +113,54 @@
 						<goals>
 							<goal>repackage</goal>
 						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>${maven-dependency-plugin.version}</version>
+				<executions>
+					<execution>
+						<id>list-core-libraries</id>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<phase>package</phase>
+						<configuration>
+							<includeScope>runtime</includeScope>
+							<outputDirectory>${core.libraries}</outputDirectory>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<version>${maven-antrun-plugin.version}</version>
+				<executions>
+					<execution>
+						<id>assemble-books-module</id>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<phase>package</phase>
+						<configuration>
+							<target>
+								<delete dir="${modules.directory}/books" />
+								<copy todir="${modules.directory}/books">
+									<fileset dir="${books.module.directory}" excludes="lib/**" />
+								</copy>
+								<copy todir="${modules.directory}/books/lib">
+									<fileset dir="${books.module.directory}/lib">
+										<present present="srconly" targetdir="${core.libraries}" />
+									</fileset>
+								</copy>
+								<copy todir="${modules.directory}/books/web/books">
+									<fileset dir="${web.directory}/dist/books/browser" erroronmissingdir="false" />
+								</copy>
+							</target>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
@@ -172,21 +249,6 @@
 						<artifactId>maven-resources-plugin</artifactId>
 						<executions>
 							<execution>
-								<id>copy-web</id>
-								<goals>
-									<goal>copy-resources</goal>
-								</goals>
-								<phase>process-resources</phase>
-								<configuration>
-									<outputDirectory>${project.build.outputDirectory}/static/books</outputDirectory>
-									<resources>
-										<resource>
-											<directory>${web.directory}/dist/books/browser</directory>
-										</resource>
-									</resources>
-								</configuration>
-							</execution>
-							<execution>
 								<id>copy-training-config</id>
 								<goals>
 									<goal>copy-resources</goal>
@@ -217,6 +279,27 @@
 											</includes>
 										</resource>
 									</resources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<version>${maven-antrun-plugin.version}</version>
+						<executions>
+							<execution>
+								<id>bundle-modules</id>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<target>
+										<copy todir="${desktop.input}/modules">
+											<fileset dir="${modules.directory}" />
+										</copy>
+									</target>
 								</configuration>
 							</execution>
 						</executions>
