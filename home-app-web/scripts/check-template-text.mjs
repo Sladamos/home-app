@@ -2,7 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SOURCE_ROOT = fileURLToPath(new URL('../src/app/', import.meta.url));
+const PROJECTS = fileURLToPath(new URL('../projects/', import.meta.url));
+const SOURCE_ROOTS = ['books/src/app/', 'shell/src/lib/'].map((folder) => join(PROJECTS, folder));
 const TRANSLATED_ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'alt'];
 const LETTER = /\p{L}/u;
 
@@ -37,7 +38,10 @@ function problemsIn(template) {
     .replace(/<svg[\s\S]*?<\/svg>/g, '')
     .replace(/\{\{[\s\S]*?\}\}/g, '')
     .replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, '\n')
-    .replace(/@(if|else|for|switch|case|default|empty|defer)\b[^{]*\{/g, '')
+    .replace(
+      /@(if|else|for|switch|case|default|empty|defer|placeholder|loading|error)\b[^{]*\{/g,
+      '',
+    )
     .replace(/[{}]/g, '');
   for (const line of text.split('\n')) {
     const trimmed = line.trim();
@@ -48,17 +52,17 @@ function problemsIn(template) {
   return problems;
 }
 
-const files = filesIn(SOURCE_ROOT).filter(
+const files = SOURCE_ROOTS.flatMap(filesIn).filter(
   (path) => (path.endsWith('.html') || path.endsWith('.ts')) && !path.endsWith('.spec.ts'),
 );
 const failures = files.flatMap((path) =>
   templatesOf(path)
     .flatMap(problemsIn)
-    .map((problem) => `${relative(SOURCE_ROOT, path)}: ${problem}`),
+    .map((problem) => `${relative(PROJECTS, path)}: ${problem}`),
 );
 
 if (failures.length > 0) {
-  console.error('Text must come from translations (public/i18n/*.json):');
+  console.error('Text must come from translations (i18n/*.json):');
   failures.forEach((failure) => console.error(`  ${failure}`));
   process.exit(1);
 }

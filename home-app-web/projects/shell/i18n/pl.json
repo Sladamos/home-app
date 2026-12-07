@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "HomeApp",
+    "documentTitle": "HomeApp",
+    "undo": "Cofnij",
+    "cancel": "Anuluj",
+    "close": "Zamknij"
+  },
+  "language": {
+    "label": "Język",
+    "name": {
+      "pl": "Polski",
+      "en": "Angielski"
+    },
+    "code": {
+      "pl": "PL",
+      "en": "EN"
+    },
+    "loading": "Wczytuję język…"
+  },
+  "theme": {
+    "toDark": "Włącz tryb ciemny",
+    "toLight": "Włącz tryb jasny"
+  },
+  "modules": {
+    "choose": "Moduły HomeApp"
+  }
+}

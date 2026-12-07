@@ -7,30 +7,36 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "home-app-web": {
+    "books": {
       "projectType": "application",
       "schematics": {},
-      "root": "",
-      "sourceRoot": "src",
+      "root": "projects/books",
+      "sourceRoot": "projects/books/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "src/main.ts",
-            "tsConfig": "tsconfig.app.json",
+            "browser": "projects/books/src/main.ts",
+            "tsConfig": "projects/books/tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "projects/books/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "projects/shell/i18n",
+                "output": "i18n/shell"
               }
             ],
             "styles": [
               "@angular/cdk/overlay-prebuilt.css",
-              "src/styles.css",
-              "src/styles/books.css",
-              "src/styles/statistics.css"
-            ]
+              "projects/shell/src/styles/base.css",
+              "projects/books/src/styles/books.css",
+              "projects/books/src/styles/statistics.css"
+            ],
+            "outputPath": "dist/books"
           },
           "configurations": {
             "production": {
@@ -60,10 +66,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "home-app-web:build:production"
+              "buildTarget": "books:build:production"
             },
             "development": {
-              "buildTarget": "home-app-web:build:development"
+              "buildTarget": "books:build:development"
             }
           },
           "defaultConfiguration": "development",
@@ -72,12 +78,36 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/books/tsconfig.spec.json"
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": ["projects/books/src/**/*.ts", "projects/books/src/**/*.html"]
+          }
+        }
+      }
+    },
+    "shell": {
+      "projectType": "library",
+      "root": "projects/shell",
+      "sourceRoot": "projects/shell/src",
+      "prefix": "app",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "books:build",
+            "tsConfig": "projects/shell/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/shell/src/**/*.ts", "projects/shell/src/**/*.html"]
           }
         }
       }

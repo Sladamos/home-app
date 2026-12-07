@@ -181,7 +181,7 @@
 									<outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
 									<resources>
 										<resource>
-											<directory>${web.directory}/dist/home-app-web/browser</directory>
+											<directory>${web.directory}/dist/books/browser</directory>
 										</resource>
 									</resources>
 								</configuration>

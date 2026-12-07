@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const BACKEND_SOURCES = fileURLToPath(
   new URL('../../home-app-books/src/main/java/', import.meta.url),
 );
-const TRANSLATIONS = fileURLToPath(new URL('../public/i18n/', import.meta.url));
+const TRANSLATIONS = fileURLToPath(new URL('../projects/books/public/i18n/', import.meta.url));
 const MESSAGE_KEY = /"(book\.[A-Za-z.]+)"/g;
 const LANGUAGES = ['pl', 'en'];
 

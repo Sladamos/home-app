@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
+    "start": "ng serve books",
+    "build": "ng build books",
+    "watch": "ng build books --watch --configuration development",
     "test": "ng test --watch=false",
     "lint": "ng lint && npm run check:text && npm run check:messages",
     "check:text": "node scripts/check-template-text.mjs",
@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "verify": "npm run format:check && npm run lint && npm run check:api && npm test && npm run build",
     "generate:api": "openapi-ts",
-    "check:api": "npm run generate:api && git diff --exit-code -- src/app/api",
+    "check:api": "npm run generate:api && git diff --exit-code -- projects/books/src/app/api",
     "e2e": "playwright test",
     "e2e:postgres": "playwright test -c playwright.postgres.config.ts",
     "check:messages": "node scripts/check-message-keys.mjs"

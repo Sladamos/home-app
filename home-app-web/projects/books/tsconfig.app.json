@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/**/*.ts", "../shell/src/**/*.ts"],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "../shell/src/**/*.spec.ts",
+    "../shell/src/testing/**",
+    "../shell/src/testing.ts"
+  ]
+}

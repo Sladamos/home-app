@@ -1,0 +1,944 @@
+{
+  "module": {
+    "name": "Library"
+  },
+  "books": {
+    "loading": "Taking the book off the shelf…",
+    "retry": "Try again",
+    "search": "Search by title or author",
+    "searchFor": "“{{search}}”",
+    "add": "Add book",
+    "toTop": "Back to top",
+    "count": "{{shown}} of {{all}}",
+    "sort": {
+      "label": "Sorting",
+      "TITLE": "Title A–Z",
+      "AUTHOR": "Author A–Z",
+      "RATING": "Highest rated",
+      "RECENTLY_ADDED": "Recently added",
+      "COLORS": "By colour"
+    },
+    "shelf": {
+      "ALL": "All",
+      "ON_SHELF": "On the shelf",
+      "LENT_TO": "Lent out",
+      "BORROWED_FROM": "Borrowed",
+      "RETURNED_TO_OWNER": "Returned",
+      "WISHLIST": "Wishlist"
+    },
+    "side": {
+      "shelves": "Shelves",
+      "tidy": "Tidying up",
+      "trash": "Trash",
+      "genres": "Genres",
+      "missingIsbn": "Complete ISBNs",
+      "missingIsbnHint": "Go through the books without an ISBN and find their editions.",
+      "scanner": "Scan with phone",
+      "scannerHint": "Scan book barcodes with your phone and add them here.",
+      "statistics": "Statistics",
+      "library": "Library",
+      "books": "Books",
+      "backup": "Backup",
+      "missingIsbnConfirm": {
+        "title": "Complete missing ISBNs?",
+        "text": {
+          "one": "{{count}} book without an ISBN – I will open it to complete.",
+          "few": "{{count}} books without an ISBN – I will open them one by one.",
+          "many": "{{count}} books without an ISBN – I will open them one by one.",
+          "other": "{{count}} books without an ISBN – I will open them one by one."
+        },
+        "ok": "Start"
+      }
+    },
+    "backup": {
+      "download": "Download backup",
+      "restore": "Load backup",
+      "formats": {
+        "ZIP": "With photos (.zip)",
+        "XLSX": "Excel sheet (.xlsx)",
+        "CSV": "CSV sheet (.csv)"
+      },
+      "downloaded": "The backup is in your downloads.",
+      "restored": "Books loaded from the backup: {{count}}.",
+      "confirm": {
+        "title": "Load the backup?",
+        "text": "Books from the backup or sheet (Excel, CSV) replace their current versions and new ones are added. Other books stay as they are.",
+        "ok": "Load backup",
+        "findIsbn": "Then look for the ISBN of books that have none",
+        "lookUp": "Then fetch data from the internet for books that have an ISBN"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "restoring": "Loading the backup… This may take a while."
+      }
+    },
+    "hero": {
+      "greeting": {
+        "day": "Hello!",
+        "evening": "Good evening!"
+      },
+      "reading": "You are reading: {{titles}}.",
+      "notReading": "You are not reading anything right now. Something from the shelf?",
+      "stat": {
+        "ALL": {
+          "one": "book",
+          "few": "books",
+          "many": "books",
+          "other": "books"
+        },
+        "ON_SHELF": {
+          "one": "on the shelf",
+          "few": "on the shelf",
+          "many": "on the shelf",
+          "other": "on the shelf"
+        },
+        "LENT_TO": {
+          "one": "lent out",
+          "few": "lent out",
+          "many": "lent out",
+          "other": "lent out"
+        },
+        "BORROWED_FROM": {
+          "one": "borrowed",
+          "few": "borrowed",
+          "many": "borrowed",
+          "other": "borrowed"
+        },
+        "RETURNED_TO_OWNER": {
+          "one": "returned",
+          "few": "returned",
+          "many": "returned",
+          "other": "returned"
+        },
+        "WISHLIST": {
+          "one": "on the wishlist",
+          "few": "on the wishlist",
+          "many": "on the wishlist",
+          "other": "on the wishlist"
+        }
+      }
+    },
+    "empty": {
+      "search": {
+        "title": "No results for “{{search}}”",
+        "text": "Searching titles and authors. Check the spelling or type a shorter part.",
+        "clear": "Clear search",
+        "onShelf": "Searching only the “{{shelf}}” shelf. Maybe the book is elsewhere?",
+        "everywhere": "Search all books"
+      },
+      "filters": {
+        "title": "No book matches the filters",
+        "text": "Change the reading, colour, binding or language, or clear the filters."
+      },
+      "shelf": {
+        "ALL": {
+          "title": "Your library is empty",
+          "text": "Add your first book and it will show up here."
+        },
+        "ON_SHELF": {
+          "title": "Nothing is on the shelf",
+          "text": "All books are lent, returned or waiting on the wishlist."
+        },
+        "LENT_TO": {
+          "title": "Nobody has your books right now",
+          "text": "When you lend a book, mark it in its details and it will show up here."
+        },
+        "BORROWED_FROM": {
+          "title": "You have no borrowed books",
+          "text": "Books borrowed from others will show up here."
+        },
+        "RETURNED_TO_OWNER": {
+          "title": "Nothing has been returned yet",
+          "text": "Borrowed books you gave back show up here."
+        },
+        "WISHLIST": {
+          "title": "Your wishlist is empty",
+          "text": "Books you want to have will show up here."
+        }
+      }
+    },
+    "more": {
+      "shown": "Showing {{shown}} of {{all}}",
+      "button": "Show more",
+      "all": "That is all the books ({{all}})."
+    },
+    "card": {
+      "LENT_TO": "Lent to: {{person}}",
+      "BORROWED_FROM": "Borrowed from: {{person}}",
+      "RETURNED_TO_OWNER": "Returned: {{person}}"
+    },
+    "copy": {
+      "heading": "Copy",
+      "status": {
+        "ON_SHELF": "On the shelf",
+        "LENT_TO": "Lent out",
+        "BORROWED_FROM": "Borrowed",
+        "RETURNED_TO_OWNER": "Returned to owner",
+        "WISHLIST": "Wishlist"
+      },
+      "option": {
+        "ON_SHELF": "On my shelf",
+        "LENT_TO": "Lent to someone",
+        "BORROWED_FROM": "Borrowed from someone",
+        "RETURNED_TO_OWNER": "Returned to owner",
+        "WISHLIST": "On the wishlist"
+      },
+      "person": {
+        "LENT_TO": "To whom",
+        "BORROWED_FROM": "From whom",
+        "RETURNED_TO_OWNER": "To whom"
+      },
+      "since": {
+        "LENT_TO": "Since",
+        "BORROWED_FROM": "Since",
+        "RETURNED_TO_OWNER": "When"
+      },
+      "personPlaceholder": "Name",
+      "correct": "Correct the person or date",
+      "summary": {
+        "ON_SHELF": {
+          "title": "On your shelf.",
+          "text": "Click “Lent to someone” when you lend it."
+        },
+        "WISHLIST": {
+          "title": "On the wishlist.",
+          "text": "When you buy it, click “On my shelf”."
+        }
+      },
+      "problem": {
+        "person": "Say to whom.",
+        "owner": "Say who lent it to you.",
+        "date": "Pick a date."
+      }
+    },
+    "reading": {
+      "heading": "Reading",
+      "option": {
+        "NOT_READ": "Not read",
+        "READING": "Reading now",
+        "FINISHED": "Finished"
+      },
+      "status": {
+        "READING": "Reading"
+      },
+      "finishedOn": "When",
+      "noDate": "no date",
+      "summary": {
+        "NOT_READ": {
+          "title": "Not read yet.",
+          "text": "Click “Reading now” when you start."
+        },
+        "READING": {
+          "title": "Reading now.",
+          "text": "It shows in “You are reading” above the shelf."
+        }
+      }
+    },
+    "rating": {
+      "of": "Rated {{rating}} of 5",
+      "none": "Not rated",
+      "rateAs": "Rate {{rating}}"
+    },
+    "field": {
+      "authors": "Authors",
+      "genres": "Genres",
+      "publisher": "Publisher",
+      "pages": "Pages",
+      "isbn": "ISBN",
+      "rating": "Rating",
+      "publicationYear": "Year published",
+      "publicationDate": "Exact date",
+      "published": "Published",
+      "binding": "Binding",
+      "language": "Language",
+      "filmCover": "Film tie-in cover",
+      "coverColor": "Cover colour",
+      "series": "Series"
+    },
+    "details": {
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "toTrash": "To trash",
+      "moreDescription": "Show the whole description",
+      "lessDescription": "Collapse description",
+      "favorite": "Favourite",
+      "addFavorite": "Add to favourites",
+      "removeRating": "Remove rating",
+      "yes": "Yes"
+    },
+    "date": {
+      "pick": "Pick a date",
+      "change": "Change date",
+      "add": "Add date",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "today": "Today",
+      "none": "No date",
+      "chooseMonth": "Choose month and year",
+      "year": "Year",
+      "previousYear": "Previous year",
+      "nextYear": "Next year"
+    },
+    "footer": {
+      "unsaved": "Unsaved:",
+      "reset": "Discard changes",
+      "save": "Save",
+      "allSaved": "Everything saved",
+      "fixInForm": "Not saved. Fix in edit:",
+      "fix": "Fix details"
+    },
+    "change": {
+      "copy": "copy",
+      "reading": "reading status",
+      "rating": "rating",
+      "favorite": "favourite",
+      "title": "title",
+      "authors": "authors",
+      "genres": "genres",
+      "publisher": "publisher",
+      "isbn": "ISBN",
+      "pages": "pages",
+      "description": "description",
+      "photo": "cover photo",
+      "authorship": "authorship",
+      "publicationYear": "year published",
+      "publicationDate": "publication date",
+      "binding": "binding",
+      "language": "language",
+      "filmCover": "film tie-in cover",
+      "color": "cover colour",
+      "series": "series"
+    },
+    "form": {
+      "editTitle": "Edit book",
+      "newTitle": "New book",
+      "backToBook": "Back to the book",
+      "title": "Title *",
+      "authors": "Authors * (separate with commas)",
+      "cover": "Cover",
+      "coverTitle": "Book title",
+      "coverAuthor": "Author",
+      "coverColor": "Cover colour",
+      "uploadPhoto": "Upload a cover photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "genres": "Genres (separate with commas)",
+      "isbnPlaceholder": "978-0-…",
+      "pages": "Number of pages",
+      "copy": "Copy",
+      "reading": "Reading",
+      "finishedOn": "Finished on",
+      "copyOnShelf": "I have it on my shelf",
+      "copyWishlist": "Wishlist",
+      "description": "Description",
+      "saveInDetails": "– save them in the book window",
+      "noChanges": "No changes",
+      "add": "Add book",
+      "authorship": "Authorship",
+      "notGiven": "Not given",
+      "customColor": "Custom colour",
+      "customColorChosen": "Custom colour (chosen)",
+      "series": "Series",
+      "seriesPlaceholder": "Series name (optional)",
+      "seriesSlot": "Place in the series",
+      "seriesPart": "Part",
+      "volume": "Volume",
+      "volumeNumber": "Volume number",
+      "volumeOf": "of",
+      "volumeCount": "Number of volumes",
+      "volumeHint": "when the book came out in several volumes",
+      "photoFromDisk": "Choose from disk",
+      "photoTitle": "Cover photo",
+      "photoOr": "or find it on the Internet:",
+      "photoByIsbn": "Search covers by ISBN",
+      "photoByIsbnNothing": "No cover found for this ISBN. Choose a photo from disk or paste one below.",
+      "photoByIsbnFailed": "Could not search for covers. Try again.",
+      "photoByIsbnNeedsIsbn": "Enter the ISBN in the form to search covers by it.",
+      "phonePhoto": "Take it with the phone"
+    },
+    "toast": {
+      "saved": "Saved changes to “{{title}}”.",
+      "added": "Added “{{title}}”.",
+      "duplicated": "Added a duplicate “{{title}}”.",
+      "trashed": "“{{title}}” is in the trash.",
+      "restored": "“{{title}}” is back on the shelf.",
+      "purged": {
+        "one": "Deleted {{count}} book for good.",
+        "few": "Deleted {{count}} books for good.",
+        "many": "Deleted {{count}} books for good.",
+        "other": "Deleted {{count}} books for good."
+      }
+    },
+    "trash": {
+      "back": "Back to the shelf",
+      "restore": "Restore",
+      "sinceToday": "In the trash since today",
+      "since": {
+        "one": "In the trash for {{days}} day",
+        "few": "In the trash for {{days}} days",
+        "many": "In the trash for {{days}} days",
+        "other": "In the trash for {{days}} days"
+      },
+      "left": {
+        "one": "gone in {{days}} day",
+        "few": "gone in {{days}} days",
+        "many": "gone in {{days}} days",
+        "other": "gone in {{days}} days"
+      },
+      "emptyState": {
+        "title": "The trash is empty.",
+        "text": "Books moved to the trash wait here for 7 days, then disappear."
+      },
+      "confirm": {
+        "title": "Move to the trash?",
+        "text": "“{{title}}” leaves the shelf. You can restore it from the trash for 7 days.",
+        "ok": "Move to trash"
+      },
+      "empty": {
+        "button": "Empty trash",
+        "title": "Empty the trash?",
+        "text": {
+          "one": "Delete {{count}} book for good? This cannot be undone.",
+          "few": "Delete {{count}} books for good? This cannot be undone.",
+          "many": "Delete {{count}} books for good? This cannot be undone.",
+          "other": "Delete {{count}} books for good? This cannot be undone."
+        },
+        "ok": "Delete for good"
+      }
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "Not saved in “{{title}}”: {{parts}}. If you leave now, these changes are lost.",
+      "back": "Back to the book",
+      "ok": "Discard changes"
+    },
+    "error": {
+      "unexpected": "Something went wrong. Please try again.",
+      "offline": "Cannot reach the library server."
+    },
+    "starting": "Opening the library…",
+    "authorship": {
+      "UNKNOWN": "Unknown author",
+      "COLLECTIVE": "Collective work",
+      "option": {
+        "NAMED": "Authors",
+        "UNKNOWN": "Unknown author",
+        "COLLECTIVE": "Collective work"
+      }
+    },
+    "binding": {
+      "PAPERBACK": "Paperback",
+      "HARDCOVER": "Hardcover"
+    },
+    "filter": {
+      "label": "Shelf filters",
+      "color": "Cover colour",
+      "binding": "Binding",
+      "language": "Language",
+      "anyColor": "Any colour",
+      "anyBinding": "Any binding",
+      "anyLanguage": "Any language",
+      "clear": "Clear filters",
+      "series": "Series",
+      "anySeries": "Any series",
+      "reading": "Reading",
+      "anyReading": "Any reading",
+      "readingShelf": {
+        "READING": "Reading",
+        "FINISHED": "Finished",
+        "NOT_READ": "Not read",
+        "FAVORITE": "Favourites"
+      }
+    },
+    "color": {
+      "BLACK": "Black",
+      "GRAY": "Grey",
+      "SILVER": "Silver",
+      "WHITE": "White",
+      "BEIGE": "Beige",
+      "BROWN": "Brown",
+      "GOLD": "Gold",
+      "YELLOW": "Yellow",
+      "ORANGE": "Orange",
+      "RED": "Red",
+      "PINK": "Pink",
+      "FUCHSIA": "Fuchsia",
+      "PURPLE": "Purple",
+      "DARK_BLUE": "Dark blue",
+      "BLUE": "Blue",
+      "TURQUOISE": "Turquoise",
+      "DARK_GREEN": "Dark green",
+      "GREEN": "Green",
+      "LIGHT_GREEN": "Light green",
+      "custom": "Custom",
+      "MULTICOLOR": "Multicoloured"
+    },
+    "series": {
+      "slot": {
+        "PART": "Part",
+        "EXTRA_BEFORE_FIRST": "Extra before part 1",
+        "EXTRA_AFTER_PART": "Extra after part",
+        "EXTRA_AT_END": "Extra at the end",
+        "UNNUMBERED": "Unnumbered"
+      },
+      "place": {
+        "PART": "{{name}}, part {{part}}",
+        "EXTRA_BEFORE_FIRST": "{{name}}, extra before part 1",
+        "EXTRA_AFTER_PART": "{{name}}, extra after part {{part}}",
+        "EXTRA_AT_END": "{{name}}, extra at the end",
+        "UNNUMBERED": "{{name}}"
+      },
+      "volume": "volume {{number}} of {{count}}",
+      "show": "Show series",
+      "nextPart": "Add next part",
+      "nextVolume": "Add next volume",
+      "name": "Series name",
+      "mainGenres": "Main genres of the series",
+      "genresHint": "Changing the series genres swaps the old series genres in all its books.",
+      "save": "Save series",
+      "close": "Back to books",
+      "stack": "Series · {{finished}} of {{books}} read",
+      "dragHint": "Drag the covers to change the order of the parts.",
+      "searchedInside": "I search the titles and authors of the books in this series.",
+      "walkSearching": "Clear the search to fill in the whole series.",
+      "dragHintSearching": "Clear the search to change the order of the parts.",
+      "discard": {
+        "text": "Changes to the series “{{title}}” are not saved. If you leave now, they will be lost.",
+        "back": "Back to the series"
+      },
+      "variousAuthors": "Various authors"
+    },
+    "genres": {
+      "newGenre": "“{{typed}}” is a new genre.",
+      "useKnown": "Did you mean “{{genre}}”?",
+      "tabKey": "Tab",
+      "page": {
+        "hint": "Renaming fixes the genre in every book and series at once.",
+        "books": {
+          "one": "{{count}} book",
+          "few": "{{count}} books",
+          "many": "{{count}} books",
+          "other": "{{count}} books"
+        },
+        "rename": "Rename",
+        "newName": "New name of the “{{genre}}” genre",
+        "save": "Save name",
+        "nameTaken": "The genre “{{genre}}” already exists.",
+        "similar": "Similar to “{{genre}}”.",
+        "mergeInto": "Merge into “{{genre}}”",
+        "mergeLabel": "Merge “{{genre}}” into another genre",
+        "mergeChoose": "Merge into…",
+        "merge": {
+          "title": "Merge genres?",
+          "text": {
+            "one": "{{count}} book with “{{from}}” gets “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "few": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "many": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”.",
+            "other": "{{count}} books with “{{from}}” get “{{into}}” and “{{from}}” disappears. Reading time stays ×{{factor}}, as in “{{into}}”."
+          },
+          "ok": "Merge"
+        },
+        "renamed": "Renamed “{{from}}” to “{{to}}” in every book.",
+        "merged": "Merged “{{from}}” into “{{into}}”.",
+        "empty": {
+          "title": "No genres yet.",
+          "text": "Genres show up here once you give them to a book."
+        },
+        "readingFactor": "Reading time ×",
+        "readingFactorReset": "restore {{factor}}",
+        "readingFactorHint": "A book with several genres gets the average of their reading time factors.",
+        "readingFactorSaved": "“{{genre}}”: reading time ×{{factor}}."
+      }
+    },
+    "lookup": {
+      "button": "Fetch data",
+      "buttonHint": "Looks up this edition on the internet",
+      "needIsbn": "Enter a valid ISBN to fetch data from the internet.",
+      "title": "Data from the internet",
+      "isbn": "ISBN {{isbn}}",
+      "searching": "Searching the National Library of Poland, e-ISBN, Wikidata and Open Library…",
+      "failed": "Could not fetch the data. Try again in a moment.",
+      "nothing": "No source knows this ISBN. Check the number or fill in the data yourself.",
+      "same": "The data from the internet matches the form.",
+      "empty": "empty",
+      "other": "Other:",
+      "part": "Volume",
+      "thisEdition": "This edition",
+      "otherEdition": "Other edition",
+      "pasted": "Pasted",
+      "coverWord": "cover",
+      "searchCover": "Search for the cover on Google",
+      "pasteCover": "Paste a picture or a link (Ctrl+V)",
+      "pasteLoading": "Fetching the picture…",
+      "pasteFailed": "That is not a picture or it could not be fetched. Copy the picture itself (Copy image) and paste it again.",
+      "pasteHint": "Yours is not here? Find it on Google, right-click → Copy image and paste it here.",
+      "coverAlt": "Cover found on the internet",
+      "coverFailed": "Could not fetch the cover. Untick it or try again.",
+      "apply": "Fill in chosen ({{count}})",
+      "source": {
+        "E_ISBN": "e-ISBN",
+        "NATIONAL_LIBRARY": "National Library of Poland",
+        "LIBRARY_OF_CONGRESS": "Library of Congress",
+        "WIKIDATA": "Wikidata",
+        "OPEN_LIBRARY": "Open Library"
+      },
+      "status": {
+        "FOUND": "found",
+        "NOT_FOUND": "nothing",
+        "FAILED": "not answering"
+      },
+      "field": {
+        "volume": "Volume",
+        "title": "Title",
+        "authors": "Authors",
+        "publisher": "Publisher",
+        "publicationYear": "Publication year",
+        "publicationDate": "Publication date",
+        "pages": "Pages",
+        "language": "Language",
+        "binding": "Binding",
+        "series": "Series",
+        "description": "Description",
+        "genres": "Genres",
+        "cover": "Cover"
+      },
+      "coversSearching": "Looking for covers…"
+    },
+    "walk": {
+      "start": "Fill in the series from the Internet",
+      "startHint": "Opens every book of the series in turn with the data found by its ISBN. You choose what to take.",
+      "label": "Filling in the series",
+      "progress": "Book {{number}} of {{count}}",
+      "series": "Filling in the series “{{series}}”",
+      "noIsbn": "This book has no ISBN. Click \"Find ISBN\", type it in or skip the book.",
+      "stop": "Stop",
+      "skip": "Skip",
+      "next": "Next",
+      "finish": "Finish",
+      "saveNext": "Save and next",
+      "saveFinish": "Save and finish",
+      "done": "You went through the whole series “{{series}}”.",
+      "saveAbove": "– save them with the button at the top",
+      "loaded": "Going through the loaded books",
+      "loadedDone": "Loaded books gone through: {{count}}.",
+      "missingIsbn": "Completing missing ISBNs",
+      "missingIsbnDone": "Books without an ISBN gone through: {{count}}."
+    },
+    "candidates": {
+      "button": "Find ISBN",
+      "buttonHint": "Looks for editions of this book by title and author in the Polish National Library and Open Library.",
+      "title": "Which edition is it?",
+      "book": "\"{{title}}\"",
+      "searching": "Looking for editions by title and author…",
+      "hint": "Editions from the same publisher and year come first. Click yours to fetch its data.",
+      "nothing": "No edition with an ISBN found. Type it in or skip the book.",
+      "noPublisher": "publisher unknown",
+      "noYear": "year unknown",
+      "best": "Same publisher and year",
+      "none": "None of these",
+      "isbn": "ISBN {{isbn}}"
+    },
+    "scanner": {
+      "title": "Scan with phone",
+      "back": "Back to shelves",
+      "addInOrder": "Add one by one",
+      "failed": "Scanning could not start. Check your internet connection and try again.",
+      "unavailable": {
+        "title": "The scanner works with the cloud library",
+        "text": "The phone passes scanned books through your Supabase database, so the scanner is off while the library is on this computer."
+      },
+      "pairing": {
+        "label": "Connecting the phone",
+        "alt": "QR code that connects the phone to HomeApp",
+        "expired": "This code has expired – the phone cannot send anything any more.",
+        "renew": "Show a new code",
+        "validUntil": "The code works until {{time}}.",
+        "scan": "Scan this code with HomeApp on the phone, then the barcodes of the books.",
+        "noApp": "Don't have it yet?",
+        "download": "Get HomeApp for Android"
+      },
+      "scanned": {
+        "label": "Scanned books",
+        "count": {
+          "one": "{{count}} scanned book",
+          "few": "{{count}} scanned books",
+          "many": "{{count}} scanned books",
+          "other": "{{count}} scanned books"
+        },
+        "none": "Nothing has come from the phone yet.",
+        "searching": "Looking for the title…",
+        "notFound": "No title found – you can fill it in when adding.",
+        "inLibrary": "You already have this book",
+        "add": "Add",
+        "skip": "Skip",
+        "isbn": "ISBN {{isbn}}",
+        "withCover": "Cover from the phone"
+      },
+      "skipped": "Skipped the book from the phone.",
+      "leave": {
+        "title": "Drop the scanned books?",
+        "text": "{{count}} books from the phone have not been added yet. If you leave now, they disappear from the list.",
+        "back": "Back to scanning",
+        "ok": "Drop them"
+      },
+      "covers": {
+        "title": "New covers from the phone",
+        "text": "The current cover and the photo from the phone.",
+        "replace": "Replace",
+        "reject": "Reject",
+        "noBook": "There is no longer a book with ISBN {{isbn}} in the library.",
+        "replaced": "The cover was replaced.",
+        "failed": "The cover could not be replaced."
+      }
+    },
+    "phoneCover": {
+      "title": "Cover from the phone",
+      "scan": "Scan this code with the HomeApp phone app and take a photo of the cover. The phone finds its edges itself.",
+      "waiting": "Waiting for the photo from the phone…",
+      "expired": "The code has expired.",
+      "renew": "New code",
+      "failed": "Could not connect to the phone.",
+      "alt": "QR code for taking the cover with the phone",
+      "received": "The cover from the phone is in the book. Save to keep it."
+    },
+    "statistics": {
+      "title": "Statistics",
+      "period": "Period",
+      "allYears": "All years",
+      "hours": "about {{hours}} h",
+      "minutes": "{{minutes}} min",
+      "stars": "{{stars}} of 5",
+      "nothingRead": "Nothing read here yet.",
+      "authors": "Most read authors",
+      "hero": {
+        "allYears": "All years · {{from}}–{{to}}",
+        "year": "Your {{year}} in books",
+        "books": {
+          "one": "book read",
+          "few": "books read",
+          "many": "books read",
+          "other": "books read"
+        },
+        "pages": "Pages",
+        "versus": "{{value}} vs {{year}}",
+        "time": "Reading time",
+        "estimate": "estimated from pages",
+        "daily": "Per day",
+        "dailyHint": "average in the period",
+        "compared": "Compared with {{year}}",
+        "booksShort": "books",
+        "perYear": "Average per year",
+        "best": "Best rated in the period"
+      },
+      "timeline": {
+        "years": "Read per year",
+        "months": "Read per month",
+        "measure": "Measure",
+        "books": "Books",
+        "pages": "Pages",
+        "hours": "Hours"
+      },
+      "genres": {
+        "title": "Genres",
+        "chart": "Read by genre",
+        "other": "Other",
+        "none": "No genre",
+        "books": {
+          "one": "book",
+          "few": "books",
+          "many": "books",
+          "other": "books"
+        }
+      },
+      "awards": {
+        "title": "Books of the month {{year}}",
+        "changeYear": "Change book of the year",
+        "tie": "Tie",
+        "tieHint": {
+          "one": "{{count}} books rated {{stars}} – choose one",
+          "few": "{{count}} books rated {{stars}} – choose one",
+          "many": "{{count}} books rated {{stars}} – choose one",
+          "other": "{{count}} books rated {{stars}} – choose one"
+        },
+        "bookOfYear": "Book of the year",
+        "nothing": "none"
+      },
+      "challenge": {
+        "title": "Challenge {{year}}",
+        "goal": {
+          "one": "Goal: {{books}} book this year",
+          "few": "Goal: {{books}} books this year",
+          "many": "Goal: {{books}} books this year",
+          "other": "Goal: {{books}} books this year"
+        },
+        "pageGoal": "{{pages}} pages",
+        "set": "Set a goal",
+        "change": "Change goal",
+        "ahead": "{{books}} ahead of plan",
+        "behind": "{{books}} behind plan",
+        "left": "To go",
+        "forecast": "Forecast",
+        "streak": "Streak (months)",
+        "won": "Challenge completed",
+        "missed": "{{books}} short",
+        "none": "No goal set for this year.",
+        "past": "Past challenges",
+        "pastWon": "completed",
+        "pastMissed": "missed",
+        "noGoal": "no challenge · {{books}}",
+        "discard": "The new challenge goal is not saved. If you leave now, the change is lost.",
+        "back": "Back to the challenge",
+        "booksField": "Number of books",
+        "pagesField": "Number of pages (optional)",
+        "cancel": "Cancel",
+        "save": "Save goal"
+      },
+      "month": {
+        "hint": "Month summary and ranking by rating",
+        "previous": "Previous month",
+        "next": "Next month",
+        "choose": "Choose a month",
+        "pages": "{{pages}} pages",
+        "finished": "finished {{date}}",
+        "book": "Book of the month",
+        "makeBook": "Make it the book of the month",
+        "nothing": "You finished no book this month."
+      },
+      "ratings": {
+        "title": "Ratings",
+        "average": "{{average}} of 5 on average"
+      },
+      "chooser": {
+        "month": "Book of the month – {{month}}",
+        "year": "Book of the year {{year}}",
+        "close": "Close",
+        "current": "chosen"
+      },
+      "pace": {
+        "open": "Reading pace",
+        "title": "Reading pace",
+        "SLOW": {
+          "name": "Slow",
+          "text": "2 minutes per page"
+        },
+        "AVERAGE": {
+          "name": "Average",
+          "text": "1.5 minutes per page"
+        },
+        "FAST": {
+          "name": "Fast",
+          "text": "1 minute per page"
+        },
+        "genresLink": "Genre factors"
+      },
+      "recent": {
+        "title": "Recently read"
+      }
+    },
+    "random": {
+      "button": "Pick a random book",
+      "title": "How about this one?",
+      "hint": "Picked from the unread books on your shelf.",
+      "again": "Pick again",
+      "start": "Start reading",
+      "open": "Details",
+      "close": "Close",
+      "nothing": "You have no unread books on the shelf.",
+      "started": "You are starting “{{title}}”."
+    },
+    "loadingPage": "Loading…"
+  },
+  "book": {
+    "notFound": "This book is gone.",
+    "authors": {
+      "required": "Add at least one author.",
+      "unnamedWithNames": "Unknown author and collective work take no names."
+    },
+    "backup": {
+      "format": "This file cannot be loaded. Choose a .zip backup or an .xlsx or .csv sheet with a \"Title\" column."
+    },
+    "copy": {
+      "acquire": {
+        "alreadyOwned": "This book is already on your shelf."
+      },
+      "borrow": {
+        "alreadyHeld": "You cannot borrow a book you already have."
+      },
+      "giveBack": {
+        "notBorrowed": "Only a borrowed book can be returned to its owner."
+      },
+      "lend": {
+        "notOnShelf": "Only a book from your shelf can be lent."
+      },
+      "return": {
+        "notLent": "This book is not lent to anyone."
+      },
+      "wishlist": {
+        "notReachable": "A book cannot go back to the wishlist."
+      }
+    },
+    "reading": {
+      "start": {
+        "alreadyReading": "You are already reading this book."
+      }
+    },
+    "trash": {
+      "locked": "This book is in the trash. Restore it first.",
+      "notInTrash": "This book is not in the trash."
+    },
+    "validation": {
+      "authorship": "Invalid authorship.",
+      "copy": "Invalid copy state.",
+      "copyDate": "The date cannot be in the future.",
+      "cover": "The cover photo could not be read. Choose a JPG or PNG file.",
+      "coverColor": "Invalid cover colour.",
+      "description": "The description can have at most 300 characters.",
+      "edition": "Invalid edition details.",
+      "id": "Invalid book id.",
+      "isbn": "This ISBN has a wrong check digit. Check the digits.",
+      "language": "Invalid language.",
+      "page": "Invalid page number.",
+      "pageSize": "Invalid page size.",
+      "pages": "Pages must be a positive number.",
+      "person": "Enter the person's name.",
+      "publicationDate": "The exact date must be in the year published.",
+      "publicationYear": "The year published must be a number from 1 to 9999.",
+      "publisher": "Invalid publisher.",
+      "query": "Invalid query.",
+      "rating": "The rating must be from 1 to 5.",
+      "readDate": "The read date cannot be in the future.",
+      "reading": "Invalid reading status.",
+      "series": "Choose a series.",
+      "seriesId": "Invalid series id.",
+      "seriesName": "Give the series a name (up to 120 characters).",
+      "seriesPosition": "Give a part number from 1 to 999.",
+      "shelf": "Unknown shelf.",
+      "sort": "Unknown sorting.",
+      "title": "Enter a title.",
+      "trashedAt": "Invalid trash date.",
+      "volume": "The volume number must be between 1 and the number of volumes (at most 99).",
+      "genre": "Enter the genre name.",
+      "genreId": "Invalid genre id.",
+      "genreComma": "A genre name cannot contain a comma – commas separate genres.",
+      "challenge": "A challenge goal is 1 to 1000 books (pages from 1).",
+      "awardPeriod": "Unknown month or year.",
+      "readingFactor": "A genre factor must be between 0.1 and 3.",
+      "readingPace": "Unknown reading pace.",
+      "year": "Unknown year."
+    },
+    "series": {
+      "notFound": "There is no such series.",
+      "nameTaken": "A series with this name already exists.",
+      "unknown": "The chosen series no longer exists.",
+      "order": "The order of parts does not match the series. Refresh and try again."
+    },
+    "genre": {
+      "notFound": "This genre is gone. Refresh the list.",
+      "nameTaken": "A genre with this name already exists. Merge them instead of renaming.",
+      "mergeIntoItself": "A genre cannot be merged into itself."
+    },
+    "award": {
+      "notReadThen": "This book was not read then."
+    }
+  }
+}

@@ -1,0 +1,178 @@
+<ng-container *transloco="let t">
+  @if (starting()) {
+    <div class="splash" role="status" data-testid="splash">
+      <div class="spines" aria-hidden="true">
+        @for (spine of spines; track $index) {
+          <span [style.--c]="spine.color" [style.--i]="$index" [style.--h]="spine.height"></span>
+        }
+      </div>
+      <strong>{{ t('module.name') }}</strong>
+      <p>{{ t('books.starting') }}</p>
+    </div>
+  } @else {
+    <div class="chips" role="toolbar" [attr.aria-label]="t('books.side.shelves')">
+      @for (shelf of sideShelves; track shelf) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
+          (click)="choose(shelf)"
+        >
+          {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
+        </button>
+      }
+      <a
+        class="chip"
+        routerLink="/books/statistics"
+        routerLinkActive
+        #statisticsChip="routerLinkActive"
+        [attr.aria-pressed]="statisticsChip.isActive"
+      >
+        {{ t('books.side.statistics') }}
+      </a>
+      <a
+        class="chip"
+        routerLink="/books/trash"
+        routerLinkActive
+        #trashChip="routerLinkActive"
+        [attr.aria-pressed]="trashChip.isActive"
+      >
+        {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+      </a>
+      <a
+        class="chip"
+        routerLink="/books/genres"
+        routerLinkActive
+        #genresChip="routerLinkActive"
+        [attr.aria-pressed]="genresChip.isActive"
+      >
+        {{ t('books.side.genres') }}
+      </a>
+      <button
+        type="button"
+        class="chip"
+        data-testid="chip-missing-isbn"
+        [disabled]="!shelfService.booksWithoutIsbn().length"
+        (click)="completeMissingIsbns()"
+      >
+        {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
+      </button>
+    </div>
+    <div class="body">
+      <aside class="side" [attr.aria-label]="t('books.side.shelves')">
+        <h3>{{ t('books.side.library') }}</h3>
+        @for (shelf of sideShelves; track shelf) {
+          <button
+            type="button"
+            [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
+            [attr.data-testid]="'shelf-' + shelf"
+            (click)="choose(shelf)"
+          >
+            {{ t('books.side.books') }} <b>{{ shelfService.countOf(shelf) }}</b>
+          </button>
+        }
+        <button
+          type="button"
+          data-testid="shelf-statistics"
+          [attr.aria-pressed]="onStatisticsPage()"
+          (click)="openStatistics()"
+        >
+          {{ t('books.side.statistics') }}
+        </button>
+        <h3>{{ t('books.side.tidy') }}</h3>
+        <button
+          type="button"
+          data-testid="shelf-genres"
+          [attr.aria-pressed]="onGenresPage()"
+          (click)="openGenres()"
+        >
+          {{ t('books.side.genres') }}
+        </button>
+        <button
+          type="button"
+          data-testid="missing-isbn"
+          [attr.title]="t('books.side.missingIsbnHint')"
+          [disabled]="!shelfService.booksWithoutIsbn().length"
+          (click)="completeMissingIsbns()"
+        >
+          {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
+        </button>
+        @if (phoneScannerService.available()) {
+          <button
+            type="button"
+            data-testid="shelf-scanner"
+            [attr.title]="t('books.side.scannerHint')"
+            [attr.aria-pressed]="onScannerPage()"
+            (click)="openScanner()"
+          >
+            {{ t('books.side.scanner') }}
+          </button>
+        }
+        <button
+          type="button"
+          data-testid="shelf-trash"
+          [attr.aria-pressed]="onTrashPage()"
+          (click)="openTrash()"
+        >
+          {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+        </button>
+        <h3>{{ t('books.side.backup') }}</h3>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-download"
+          aria-controls="backup-formats"
+          [attr.aria-expanded]="choosingBackupFormat()"
+          [disabled]="bookBackupService.busy()"
+          (click)="toggleBackupFormats()"
+        >
+          {{ t('books.backup.download') }} <app-icon name="download" />
+        </button>
+        @if (choosingBackupFormat()) {
+          <div class="backup-formats" id="backup-formats">
+            @for (format of backupFormats; track format) {
+              <button
+                type="button"
+                class="side-action backup-format"
+                [attr.data-testid]="'backup-download-' + format"
+                [disabled]="bookBackupService.busy()"
+                (click)="downloadBackup(format)"
+              >
+                {{ t('books.backup.formats.' + format) }}
+              </button>
+            }
+          </div>
+        }
+        <label class="side-action side-label" for="backup-file" data-testid="backup-restore">
+          {{ t('books.backup.restore') }} <app-icon name="upload" />
+        </label>
+        <input
+          id="backup-file"
+          class="backup-input"
+          type="file"
+          accept=".zip,.xlsx,.csv"
+          data-testid="backup-file"
+          [disabled]="bookBackupService.busy()"
+          (change)="restoreBackup($event)"
+        />
+      </aside>
+      <div class="main" id="main">
+        <router-outlet />
+      </div>
+    </div>
+  }
+
+  @if (bookBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      <span class="btn-spinner" aria-hidden="true"></span>
+      {{ t('books.backup.working.' + work) }}
+    </div>
+  }
+  @if (bookDialogService.current(); as opened) {
+    @if (opened.kind === 'book') {
+      <app-book-dialog [bookId]="opened.bookId" />
+    } @else {
+      <app-new-book-dialog [prefill]="opened.prefill" [lookUpAtStart]="opened.lookUpAtStart" />
+    }
+  }
+</ng-container>
