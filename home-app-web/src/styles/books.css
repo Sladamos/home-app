@@ -1694,15 +1694,6 @@
   .main {
     padding: 20px 18px 28px;
   }
-  .search {
-    width: 100%;
-  }
-  .tools {
-    width: 100%;
-  }
-  .tools .field-wrap {
-    flex: 1 1 100%;
-  }
 }
 @media (max-width: 760px) {
   .status-grid,
@@ -2092,16 +2083,48 @@ a.chip {
 }
 .shelf-tools {
   display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
   align-items: center;
   gap: 12px;
   flex-wrap: nowrap;
+  min-width: 0;
+}
+.shelf-tools .field-wrap {
+  flex: 0 1 320px;
+  min-width: 170px;
 }
 .shelf-tools .search {
-  width: 320px;
+  width: 100%;
+}
+.shelf-tools .sort {
+  flex: 0 1 200px;
+  min-width: 130px;
+}
+.shelf-tools .btn {
+  flex: none;
+  white-space: nowrap;
 }
 @media (max-width: 1180px) {
   .shelf-tools {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .shelf-tools .field-wrap {
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 760px) {
+  .shelf-tools {
     flex-wrap: wrap;
+  }
+  .shelf-tools .sort,
+  .shelf-tools .btn {
+    flex: 1 1 auto;
+  }
+  .shelf-tools .field-wrap {
+    flex: 1 1 100%;
   }
 }
 .hero-covers > :nth-child(1) .cover {
