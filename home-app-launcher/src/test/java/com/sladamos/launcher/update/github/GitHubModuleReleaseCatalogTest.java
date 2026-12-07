@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -52,6 +53,54 @@ class GitHubModuleReleaseCatalogTest {
         assertThat(release.signature()).isEqualTo(URI.create("https://example.org/HomeApp-books-2.1.0.zip.sig"));
         assertThat(release.notes())
                 .isEqualTo(Optional.of(URI.create("https://example.org/HomeApp-books-2.1.0-changes.json")));
+        assertThat(release.description())
+                .isEqualTo(Optional.of(URI.create("https://example.org/HomeApp-books-2.1.0.properties")));
+    }
+
+    @Test
+    void findsTheNewestSignedReleaseOfEveryPublishedModule() throws IOException {
+        List<ModuleRelease> releases = catalog().newestOfEach();
+
+        assertThat(releases).extracting(ModuleRelease::moduleId).containsExactly("books", "garden");
+        assertThat(releases)
+                .extracting(ModuleRelease::version)
+                .containsExactly(new AppVersion(2, 1, 0), new AppVersion(1, 0, 0));
+    }
+
+    @Test
+    void knowsWhereToReadAboutAModuleThatIsNotInstalled() throws IOException {
+        List<ModuleRelease> releases = catalog().newestOfEach();
+
+        ModuleRelease garden = releases.getLast();
+        assertThat(garden.description())
+                .isEqualTo(Optional.of(URI.create("https://example.org/HomeApp-garden-1.0.0.properties")));
+        assertThat(garden.packageFile().size()).isEqualTo(2097152L);
+        assertThat(garden.notes()).isEmpty();
+    }
+
+    @Test
+    void leavesTheDescriptionOutWhenTheReleaseHasNone() throws IOException {
+        URI releaseList = stubServer.answering(RELEASES, new StubAnswer(200, olderBooksOnly()));
+        ReleaseSource releaseSource = new ReleaseSource(releaseList, "books-pc-");
+        GitHubModuleReleaseCatalog catalog =
+                new GitHubModuleReleaseCatalog(httpClient, new GitHubReleaseFeed(releaseSource, false));
+
+        List<ModuleRelease> releases = catalog.newestOfEach();
+
+        assertThat(releases).extracting(ModuleRelease::description).containsExactly(Optional.empty());
+    }
+
+    private byte[] olderBooksOnly() {
+        String release =
+                """
+                [{"tag_name":"books-v2.0.0","html_url":"https://example.org/books-v2.0.0","draft":false,
+                  "prerelease":false,"assets":[
+                  {"name":"HomeApp-books-2.0.0.zip","size":10,"digest":"sha256:dd44",
+                   "browser_download_url":"https://example.org/HomeApp-books-2.0.0.zip"},
+                  {"name":"HomeApp-books-2.0.0.zip.sig","size":4,"digest":"sha256:ee55",
+                   "browser_download_url":"https://example.org/HomeApp-books-2.0.0.zip.sig"}]}]
+                """;
+        return release.getBytes(StandardCharsets.UTF_8);
     }
 
     @Test
@@ -63,7 +112,7 @@ class GitHubModuleReleaseCatalogTest {
 
     @Test
     void looksOnlyForModulesThatAreInstalled() throws IOException {
-        List<ModuleRelease> releases = catalog().newestReleases(List.of("garden"));
+        List<ModuleRelease> releases = catalog().newestReleases(List.of("orchard"));
 
         assertThat(releases).isEmpty();
     }

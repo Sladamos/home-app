@@ -6,6 +6,7 @@ import com.sladamos.launcher.module.ModuleNames;
 import com.sladamos.launcher.module.ModulePackage;
 import com.sladamos.launcher.update.module.AvailableModuleUpdate;
 import com.sladamos.launcher.update.module.ModuleRelease;
+import com.sladamos.launcher.update.module.ModuleReleaseFiles;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
@@ -146,7 +147,8 @@ class UpdatePriorityTest {
         ReleaseInstaller packageFile = new ReleaseInstaller(
                 "HomeApp-" + id + ".zip", URI.create("https://example.org/" + id + ".zip"), 1L, "bb");
         URI signature = URI.create("https://example.org/" + id + ".zip.sig");
-        ModuleRelease release = new ModuleRelease(id, newVersion, packageFile, signature, Optional.empty());
+        ModuleReleaseFiles releaseFiles = new ModuleReleaseFiles(signature, Optional.empty(), Optional.empty());
+        ModuleRelease release = new ModuleRelease(id, newVersion, packageFile, releaseFiles);
         return new AvailableModuleUpdate(installed, release);
     }
 }

@@ -1,15 +1,19 @@
 package com.sladamos.launcher;
 
 import com.sladamos.launcher.module.InstalledModules;
+import com.sladamos.launcher.module.ModulePlaces;
 import com.sladamos.launcher.module.ModuleSearch;
+import com.sladamos.launcher.module.choice.ModuleChoiceService;
 import com.sladamos.launcher.setup.CloudCheck;
 import com.sladamos.launcher.setup.ConfigFiles;
 import com.sladamos.launcher.setup.CoverStorageCheck;
 import com.sladamos.launcher.setup.DatabaseCheck;
 import com.sladamos.launcher.setup.FirstStart;
+import com.sladamos.launcher.setup.SetupParts;
 import com.sladamos.launcher.setup.SetupResult;
 import com.sladamos.launcher.setup.SetupWindow;
 import com.sladamos.launcher.update.InstalledHomeApp;
+import com.sladamos.launcher.update.ModuleChoiceAssembly;
 import com.sladamos.launcher.update.UpdatePlaces;
 import com.sladamos.launcher.update.Updates;
 import com.sladamos.launcher.update.UpdatesAssembly;
@@ -17,6 +21,7 @@ import com.sladamos.launcher.update.module.ModuleVersions;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class HomeAppLauncher {
 
@@ -33,25 +38,29 @@ public class HomeAppLauncher {
         Path installedApplication = homeAppFolderLocator.installedApplication(environment);
         String installedVersion = System.getProperty(INSTALLED_VERSION, "");
         String application = System.getProperty(APPLICATION, "");
-        ModuleSearch moduleSearch = new ModuleSearch(application, installedVersion, homeAppFolder.modulesFolder());
-        ModuleVersions moduleVersions = new InstalledModules().find(moduleSearch);
+        ModulePlaces modulePlaces = new ModulePlaces(homeAppFolder.modulesFolder(), homeAppFolder.chosenModulesFile());
+        ModuleSearch moduleSearch = new ModuleSearch(application, installedVersion, modulePlaces);
         UpdatePlaces updatePlaces =
                 new UpdatePlaces(homeAppFolder.updatesFolder(), installedApplication, homeAppFolder.modulesFolder());
-        InstalledHomeApp installedHomeApp = new InstalledHomeApp(installedVersion, moduleVersions);
-        UpdatesAssembly updatesAssembly = new UpdatesAssembly();
-        Updates updates = updatesAssembly.updatesFor(installedHomeApp, updatePlaces);
+        ModuleChoiceAssembly moduleChoiceAssembly = new ModuleChoiceAssembly(moduleSearch, updatePlaces);
         FirstStart firstStart = new FirstStart(homeAppFolder);
         if (firstStart.needsSetup()) {
             ConfigFiles configFiles = new ConfigFiles(homeAppFolder.configFolder());
             CloudCheck cloudCheck = new CloudCheck(new DatabaseCheck(), new CoverStorageCheck());
-            SetupWindow setupWindow = new SetupWindow(configFiles, cloudCheck);
+            Optional<ModuleChoiceService> moduleChoiceService = moduleChoiceAssembly.service();
+            SetupWindow setupWindow = new SetupWindow(new SetupParts(configFiles, cloudCheck, moduleChoiceService));
             SetupResult setupResult = setupWindow.showAndWait();
             if (setupResult == SetupResult.CANCELLED) {
                 System.exit(0);
             }
         }
+        ModuleVersions moduleVersions = new InstalledModules().find(moduleSearch);
+        InstalledHomeApp installedHomeApp = new InstalledHomeApp(installedVersion, moduleVersions);
+        UpdatesAssembly updatesAssembly = new UpdatesAssembly();
+        Updates updates = updatesAssembly.updatesFor(installedHomeApp, updatePlaces);
         InstanceRegistry instanceRegistry = new InstanceRegistry(homeAppFolder);
-        TrayDesktopShell trayDesktopShell = new TrayDesktopShell(homeAppFolder, updates);
+        TrayParts trayParts = new TrayParts(homeAppFolder, updates, moduleChoiceAssembly);
+        TrayDesktopShell trayDesktopShell = new TrayDesktopShell(trayParts);
         DesktopStart desktopStart = new DesktopStart(instanceRegistry, trayDesktopShell);
         try {
             StartSettings startSettings = new StartSettings(List.of(args), homeAppFolder, moduleVersions.loaded());

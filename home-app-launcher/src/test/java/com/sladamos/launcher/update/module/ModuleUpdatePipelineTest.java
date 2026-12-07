@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.launcher.module.InstalledModules;
 import com.sladamos.launcher.module.ModulePackage;
+import com.sladamos.launcher.module.ModulePlaces;
 import com.sladamos.launcher.module.ModuleSearch;
 import com.sladamos.launcher.update.InstallerDownload;
 import com.sladamos.launcher.update.ReleaseSource;
@@ -114,8 +115,12 @@ class ModuleUpdatePipelineTest {
 
     private ModuleVersions installedModules() {
         Path executable = application.resolve("HomeApp.exe");
-        ModuleSearch moduleSearch = new ModuleSearch(executable.toString(), CORE_VERSION, modulesFolder());
+        ModuleSearch moduleSearch = new ModuleSearch(executable.toString(), CORE_VERSION, modulePlaces());
         return new InstalledModules().find(moduleSearch);
+    }
+
+    private ModulePlaces modulePlaces() {
+        return new ModulePlaces(modulesFolder(), modulesFolder().resolve("chosen.properties"));
     }
 
     private Path modulesFolder() {

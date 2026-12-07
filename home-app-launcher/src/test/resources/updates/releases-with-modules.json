@@ -7,7 +7,19 @@
     "assets": [
       {"name": "HomeApp-books-2.1.0.zip", "size": 1048576, "digest": "sha256:aa11", "browser_download_url": "https://example.org/HomeApp-books-2.1.0.zip"},
       {"name": "HomeApp-books-2.1.0.zip.sig", "size": 384, "digest": "sha256:bb22", "browser_download_url": "https://example.org/HomeApp-books-2.1.0.zip.sig"},
-      {"name": "HomeApp-books-2.1.0-changes.json", "size": 120, "digest": "sha256:cc33", "browser_download_url": "https://example.org/HomeApp-books-2.1.0-changes.json"}
+      {"name": "HomeApp-books-2.1.0-changes.json", "size": 120, "digest": "sha256:cc33", "browser_download_url": "https://example.org/HomeApp-books-2.1.0-changes.json"},
+      {"name": "HomeApp-books-2.1.0.properties", "size": 90, "digest": "sha256:ff66", "browser_download_url": "https://example.org/HomeApp-books-2.1.0.properties"}
+    ]
+  },
+  {
+    "tag_name": "garden-v1.0.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/garden-v1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {"name": "HomeApp-garden-1.0.0.zip", "size": 2097152, "digest": "sha256:1111", "browser_download_url": "https://example.org/HomeApp-garden-1.0.0.zip"},
+      {"name": "HomeApp-garden-1.0.0.zip.sig", "size": 384, "digest": "sha256:2222", "browser_download_url": "https://example.org/HomeApp-garden-1.0.0.zip.sig"},
+      {"name": "HomeApp-garden-1.0.0.properties", "size": 90, "digest": "sha256:3333", "browser_download_url": "https://example.org/HomeApp-garden-1.0.0.properties"}
     ]
   },
   {

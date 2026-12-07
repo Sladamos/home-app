@@ -43,3 +43,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0018](0018-phone-scanner-through-supabase.md) | Phone scanner that passes barcodes through Supabase | Accepted |
 | [0019](0019-core-and-modules-loaded-from-folders.md) | HomeApp core and modules loaded from folders | Accepted |
 | [0020](0020-module-updates-signed-packages.md) | Module updates from signed packages | Accepted |
+| [0021](0021-choosing-modules.md) | Choosing modules | Accepted |
