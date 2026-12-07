@@ -33,7 +33,14 @@ public class DesktopButtons {
     }
 
     public String wrapped(String text) {
-        String lines = text.replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br>");
-        return "<html><div style='width:" + TEXT_WIDTH + "px'>" + lines + "</div></html>";
+        return wrappedHtml(escaped(text));
+    }
+
+    public String escaped(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br>");
+    }
+
+    public String wrappedHtml(String html) {
+        return "<html><div style='width:" + TEXT_WIDTH + "px'>" + html + "</div></html>";
     }
 }
