@@ -2,14 +2,14 @@ name: Release
 
 on:
   push:
-    tags: ['books-pc-v*.*.*', 'books-mobile-v*.*.*', 'books-v*.*.*', 'finance-v*.*.*', 'v*.*.*']
+    tags: ['core-pc-v*.*.*', 'books-pc-v*.*.*', 'finance-pc-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
   workflow_dispatch:
     inputs:
       app:
-        description: 'What changed: books-pc (HomeApp on the computer), books (the library module), finance (the finance module), books-mobile (HomeApp on the phone) or both apps'
+        description: 'What changed: core-pc (HomeApp on the computer), books-pc (the library module), finance-pc (the finance module), books-mobile (HomeApp on the phone) or both apps'
         type: choice
-        options: [books-pc, books, finance, books-mobile, both]
-        default: books-pc
+        options: [core-pc, books-pc, finance-pc, books-mobile, both]
+        default: core-pc
       version:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
         required: false
@@ -29,6 +29,7 @@ jobs:
     outputs:
       number: ${{ steps.version.outputs.number }}
       app: ${{ steps.version.outputs.app }}
+      module: ${{ steps.version.outputs.module }}
       tag: ${{ steps.version.outputs.tag }}
       publish: ${{ steps.version.outputs.publish }}
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -50,20 +51,22 @@ jobs:
           echo "prerelease=false" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             case "$GITHUB_REF_NAME" in
+              core-pc-v*) app=core-pc ;;
               books-pc-v*) app=books-pc ;;
+              finance-pc-v*) app=finance-pc ;;
               books-mobile-v*) app=books-mobile ;;
-              books-v*) app=books ;;
-              finance-v*) app=finance ;;
               *) app=both ;;
             esac
             echo "app=$app" >> "$GITHUB_OUTPUT"
+            echo "module=${app%-pc}" >> "$GITHUB_OUTPUT"
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
             echo "number=${GITHUB_REF_NAME##*v}" >> "$GITHUB_OUTPUT"
             echo "publish=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          app="${REQUESTED_APP:-books-pc}"
+          app="${REQUESTED_APP:-core-pc}"
           echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "module=${app%-pc}" >> "$GITHUB_OUTPUT"
           if [[ "$app" == "both" ]]; then
             prefix="v"
           else
@@ -95,14 +98,14 @@ jobs:
           fi
           if [[ "$app" != "both" ]]; then
             previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | grep -vE '(^|-)v0[.]0[.]' | head -1)
-            if [[ "$app" == "books" || "$app" == "finance" ]]; then
+            if [[ "$app" == "books-pc" || "$app" == "finance-pc" ]]; then
               previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1)
             fi
             if [[ "$app" == "books-mobile" ]]; then
               app_files=(home-app-scanner)
-            elif [[ "$app" == "books" ]]; then
+            elif [[ "$app" == "books-pc" ]]; then
               app_files=(home-app-books home-app-web/projects/books changes/books)
-            elif [[ "$app" == "finance" ]]; then
+            elif [[ "$app" == "finance-pc" ]]; then
               app_files=(home-app-finance home-app-web/projects/finance changes/finance)
             else
               app_files=(. ':!home-app-scanner')
@@ -191,7 +194,7 @@ jobs:
 
   desktop:
     needs: version
-    if: needs.version.outputs.app == 'books-pc' || needs.version.outputs.app == 'both'
+    if: needs.version.outputs.app == 'core-pc' || needs.version.outputs.app == 'both'
     runs-on: windows-latest
     env:
       CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
@@ -228,7 +231,7 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.number }}
         run: |
-          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-pc-v*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/core-pc-v*' 'refs/tags/books-pc-v1.*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
           mkdir -p home-app-launcher/target/release-notes
           node .github/scripts/module-notes.mjs core "$VERSION" "$previous" home-app-launcher/target/release-notes/changes.json
           cp home-app-launcher/target/release-notes/changes.json "HomeApp-$VERSION-changes.json"
@@ -236,6 +239,15 @@ jobs:
       - name: Build HomeApp and its installer for Windows
         shell: bash
         run: ./mvnw -B -ntp -Plauncher,desktop package -DskipTests -Ddesktop.app.version=${{ needs.version.outputs.number }} -Ddesktop.installer.skip=false
+
+      - name: Bundle no module but the library
+        shell: bash
+        run: |
+          bundled=$(ls home-app-launcher/target/desktop/HomeApp/app/modules)
+          if [[ "$bundled" != "books" ]]; then
+            echo "::error::The installer must bundle only the library module, found: $bundled"
+            exit 1
+          fi
 
       - name: Sign the installer
         if: env.CODE_SIGNING_AVAILABLE == 'true'
@@ -276,11 +288,12 @@ jobs:
 
   module:
     needs: version
-    if: needs.version.outputs.app == 'books' || needs.version.outputs.app == 'finance'
+    if: needs.version.outputs.app == 'books-pc' || needs.version.outputs.app == 'finance-pc'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
-      MODULE: ${{ needs.version.outputs.app }}
+      APP: ${{ needs.version.outputs.app }}
+      MODULE: ${{ needs.version.outputs.module }}
       CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
       CODE_SIGNING_THUMBPRINT: DDCD336027AADDD43E96FB88C154B099B268ACDD
 
@@ -315,7 +328,7 @@ jobs:
 
       - name: Collect what is new in the module
         run: |
-          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$MODULE-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$APP-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
           node .github/scripts/module-notes.mjs "$MODULE" "$VERSION" "$previous" home-app-launcher/target/modules/${{ env.MODULE }}/changes.json
           cp home-app-launcher/target/modules/${{ env.MODULE }}/changes.json "HomeApp-$MODULE-$VERSION-changes.json"
 
@@ -391,10 +404,10 @@ jobs:
         id: name
         run: |
           case "$APP" in
-            books-pc) echo "title=HomeApp na komputer $VERSION" >> "$GITHUB_OUTPUT" ;;
+            core-pc) echo "title=HomeApp na komputer $VERSION" >> "$GITHUB_OUTPUT" ;;
             books-mobile) echo "title=HomeApp na telefon $VERSION" >> "$GITHUB_OUTPUT" ;;
-            books) echo "title=Biblioteka (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
-            finance) echo "title=Finanse (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
+            books-pc) echo "title=Biblioteka (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
+            finance-pc) echo "title=Finanse (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
           esac
           mkdir release-files

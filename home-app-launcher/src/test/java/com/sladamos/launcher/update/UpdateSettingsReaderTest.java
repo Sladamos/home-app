@@ -14,7 +14,7 @@ class UpdateSettingsReaderTest {
 
         ReleaseSource releaseSource = updateSettings.releaseSource();
         assertThat(releaseSource.releases()).hasScheme("https");
-        assertThat(releaseSource.tagPrefix()).isEqualTo("books-pc-");
+        assertThat(releaseSource.tagPrefix()).isEqualTo("core-pc-");
         assertThat(updateSettings.signerThumbprint()).matches("[0-9A-F]{40}");
     }
 }

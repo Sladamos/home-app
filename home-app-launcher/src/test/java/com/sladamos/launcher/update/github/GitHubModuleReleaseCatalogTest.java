@@ -113,7 +113,7 @@ class GitHubModuleReleaseCatalogTest {
     private byte[] testRelease() {
         String release =
                 """
-                [{"tag_name":"books-v0.0.41","html_url":"https://example.org/books-v0.0.41","draft":false,
+                [{"tag_name":"books-pc-v0.0.41","html_url":"https://example.org/books-pc-v0.0.41","draft":false,
                   "prerelease":true,"assets":[
                   {"name":"HomeApp-books-0.0.41.zip","size":10,"digest":"sha256:dd44",
                    "browser_download_url":"https://example.org/HomeApp-books-0.0.41.zip"},
@@ -126,7 +126,7 @@ class GitHubModuleReleaseCatalogTest {
     private byte[] olderBooksOnly() {
         String release =
                 """
-                [{"tag_name":"books-v2.0.0","html_url":"https://example.org/books-v2.0.0","draft":false,
+                [{"tag_name":"books-pc-v2.0.0","html_url":"https://example.org/books-pc-v2.0.0","draft":false,
                   "prerelease":false,"assets":[
                   {"name":"HomeApp-books-2.0.0.zip","size":10,"digest":"sha256:dd44",
                    "browser_download_url":"https://example.org/HomeApp-books-2.0.0.zip"},
@@ -134,6 +134,39 @@ class GitHubModuleReleaseCatalogTest {
                    "browser_download_url":"https://example.org/HomeApp-books-2.0.0.zip.sig"}]}]
                 """;
         return release.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void findsModulesOnlyInDesktopReleasesThatCarryAModulePackage() throws IOException {
+        byte[] afterTheRename;
+        try (InputStream input = getClass().getResourceAsStream("/updates/releases-after-the-rename.json")) {
+            afterTheRename = input.readAllBytes();
+        }
+
+        List<ModuleRelease> releases = catalogOf(afterTheRename, false).newestOfEach();
+
+        assertThat(releases).extracting(ModuleRelease::moduleId).containsExactly("books", "finance");
+        assertThat(releases)
+                .extracting(ModuleRelease::version)
+                .containsExactly(new AppVersion(2, 1, 0), new AppVersion(1, 0, 0));
+    }
+
+    @Test
+    void ignoresAModuleReleaseTaggedWithoutTheComputerMark() {
+        String oldStyle =
+                """
+                [{"tag_name":"books-v2.3.0","html_url":"https://example.org/books-v2.3.0","draft":false,
+                  "prerelease":false,"assets":[
+                  {"name":"HomeApp-books-2.3.0.zip","size":10,"digest":"sha256:dd44",
+                   "browser_download_url":"https://example.org/HomeApp-books-2.3.0.zip"},
+                  {"name":"HomeApp-books-2.3.0.zip.sig","size":4,"digest":"sha256:ee55",
+                   "browser_download_url":"https://example.org/HomeApp-books-2.3.0.zip.sig"}]}]
+                """;
+
+        List<ModuleRelease> releases =
+                catalogOf(oldStyle.getBytes(StandardCharsets.UTF_8), false).newestOfEach();
+
+        assertThat(releases).isEmpty();
     }
 
     @Test

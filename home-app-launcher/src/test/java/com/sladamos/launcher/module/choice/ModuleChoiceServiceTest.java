@@ -278,7 +278,7 @@ class ModuleChoiceServiceTest {
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(signedPackage.content()));
         publishedReleases.add(
                 """
-                {"tag_name":"%s-v%s","html_url":"https://example.org/%s","draft":false,"prerelease":false,"assets":[
+                {"tag_name":"%s-pc-v%s","html_url":"https://example.org/%s","draft":false,"prerelease":false,"assets":[
                  {"name":"%s.zip","size":%d,"digest":"sha256:%s","browser_download_url":"%s"},
                  {"name":"%s.zip.sig","size":%d,"digest":"sha256:00","browser_download_url":"%s"},
                  {"name":"%s.properties","size":%d,"digest":"sha256:00","browser_download_url":"%s"}]}

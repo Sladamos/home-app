@@ -134,7 +134,7 @@ class ModuleUpdatePipelineTest {
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(modulePackage));
         String releaseJson =
                 """
-                [{"tag_name":"books-v2.1.0","html_url":"https://example.org/books-v2.1.0","draft":false,
+                [{"tag_name":"books-pc-v2.1.0","html_url":"https://example.org/books-v2.1.0","draft":false,
                   "prerelease":false,"assets":[
                   {"name":"HomeApp-books-2.1.0.zip","size":%d,"digest":"sha256:%s","browser_download_url":"%s"},
                   {"name":"HomeApp-books-2.1.0.zip.sig","size":%d,"digest":"sha256:00","browser_download_url":"%s"}]}]

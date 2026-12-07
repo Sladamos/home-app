@@ -22,6 +22,7 @@ class GitHubReleaseCatalogTest {
 
     private static final String RELEASES = "/repos/Sladamos/home-app/releases";
     private static final String DESKTOP_TAG_PREFIX = "books-pc-";
+    private static final String CORE_TAG_PREFIX = "core-pc-";
     private static final boolean REAL_VERSION = false;
     private static final boolean TEST_BUILD = true;
 
@@ -34,8 +35,12 @@ class GitHubReleaseCatalogTest {
     }
 
     private GitHubReleaseCatalog catalogOf(byte[] releases, boolean withTestBuilds) {
+        return catalogOf(releases, DESKTOP_TAG_PREFIX, withTestBuilds);
+    }
+
+    private GitHubReleaseCatalog catalogOf(byte[] releases, String tagPrefix, boolean withTestBuilds) {
         URI releaseList = stubServer.answering(RELEASES, new StubAnswer(200, releases));
-        ReleaseSource releaseSource = new ReleaseSource(releaseList, DESKTOP_TAG_PREFIX);
+        ReleaseSource releaseSource = new ReleaseSource(releaseList, tagPrefix);
         return new GitHubReleaseCatalog(httpClient, new GitHubReleaseFeed(releaseSource, withTestBuilds));
     }
 
@@ -92,6 +97,30 @@ class GitHubReleaseCatalogTest {
 
         assertThat(newestRelease).map(PublishedRelease::version).contains(new AppVersion(1, 6, 0));
         assertThat(newestRelease.get().installer().name()).isEqualTo("HomeApp-1.6.0.msi");
+    }
+
+    @Test
+    void givesTheCoreTheNewestCoreReleaseAndNotTheBridgeForOlderVersions() throws IOException {
+        GitHubReleaseCatalog releaseCatalog =
+                catalogOf(fixture("releases-after-the-rename.json"), CORE_TAG_PREFIX, REAL_VERSION);
+
+        Optional<PublishedRelease> newestRelease = releaseCatalog.newestRelease();
+
+        assertThat(newestRelease).map(PublishedRelease::version).contains(new AppVersion(2, 1, 0));
+        assertThat(newestRelease.get().page())
+                .hasToString("https://github.com/Sladamos/home-app/releases/tag/core-pc-v2.1.0");
+    }
+
+    @Test
+    void bringsAVersionReadingDesktopReleasesToTheCoreThroughTheBridgeRelease() throws IOException {
+        GitHubReleaseCatalog releaseCatalog = catalogOf(fixture("releases-after-the-rename.json"), REAL_VERSION);
+
+        Optional<PublishedRelease> newestRelease = releaseCatalog.newestRelease();
+
+        assertThat(newestRelease).map(PublishedRelease::version).contains(new AppVersion(2, 0, 0));
+        assertThat(newestRelease.get().installer().name()).isEqualTo("HomeApp-2.0.0.msi");
+        assertThat(newestRelease.get().page())
+                .hasToString("https://github.com/Sladamos/home-app/releases/tag/books-pc-v2.0.0");
     }
 
     @Test

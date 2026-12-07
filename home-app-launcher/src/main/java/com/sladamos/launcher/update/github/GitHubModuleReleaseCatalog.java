@@ -22,7 +22,7 @@ import tools.jackson.databind.JsonNode;
 
 public class GitHubModuleReleaseCatalog implements ModuleReleaseCatalog, PublishedModules {
 
-    private static final Pattern MODULE_TAG = Pattern.compile("^([a-z][a-z0-9-]*)-v(\\d+\\.\\d+\\.\\d+)$");
+    private static final Pattern MODULE_TAG = Pattern.compile("^([a-z][a-z0-9-]*)-pc-v(\\d+\\.\\d+\\.\\d+)$");
     private static final BinaryOperator<ModuleRelease> NEWER =
             BinaryOperator.maxBy(Comparator.comparing(ModuleRelease::version));
 
