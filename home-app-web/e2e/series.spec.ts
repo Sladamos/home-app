@@ -35,6 +35,41 @@ test.describe('book series', () => {
     await expect(library.card(second).getByTestId('card-series')).toHaveText(`${series}, cz. 2`);
   });
 
+  test('adds the next part from the series panel with the details of the last part', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('Saga');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    await seedBook(request, {
+      title: uniqueTitle('Ostatnie życzenie'),
+      authors: ['Andrzej Sapkowski'],
+      genres: ['Fantasy'],
+      publisher: 'Reporter',
+      series: { id: seriesId, slot: 'PART', part: 1 },
+    });
+    await seedBook(request, {
+      title: uniqueTitle('Miecz przeznaczenia'),
+      authors: ['Andrzej Sapkowski'],
+      genres: ['Fantasy', 'Klasyka'],
+      publisher: 'superNOWA',
+      series: { id: seriesId, slot: 'PART', part: 2 },
+    });
+    await library.open();
+
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    await expect(page.getByTestId('book-card')).toHaveCount(2);
+    await page.getByTestId('series-add-part').click();
+    const next = page.getByTestId('new-book-dialog');
+
+    await expect(next.getByTestId('field-series')).toHaveValue(name);
+    await expect(next.getByTestId('field-series-part')).toHaveValue('3');
+    await expect(next.getByTestId('field-authors')).toHaveValue('Andrzej Sapkowski');
+    await expect(next.locator('#book-genres')).toHaveValue('Fantasy, Klasyka');
+    await expect(next.locator('#book-publisher')).toHaveValue('superNOWA');
+  });
+
   test('adds the next volume of a part split into volumes', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const name = uniqueTitle('Wiedźmin');

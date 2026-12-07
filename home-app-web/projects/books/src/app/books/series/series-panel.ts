@@ -14,13 +14,14 @@ import { BookApiService } from '../data/book-api.service';
 import { BookSummary, STARTING_COVER_COLORS } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookDialogService } from '../dialog/book-dialog.service';
-import { NO_SERIES, emptyDraft, splitList } from '../dialog/book-draft';
+import { splitList } from '../dialog/book-draft';
 import { BookCard } from '../shelf/book-card';
 import { GenreField } from '../genres/genre-field';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookSeriesService } from './book-series.service';
 import { BookWalkService } from '../walk/book-walk.service';
 import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
+import { nextPartDraft } from './next-part-draft';
 import { AppIcon } from '@home-app/shell';
 
 @Component({
@@ -289,21 +290,13 @@ export class SeriesPanel {
 
   protected addPart(): void {
     const series = this.series();
-    const lastPart = this.parts().at(-1)?.part ?? 0;
     const color = STARTING_COVER_COLORS[Math.floor(Math.random() * STARTING_COVER_COLORS.length)];
-    const authors = this.books()[0]?.authors;
-    this.bookDialogService.openNewBook({
-      ...emptyDraft(color),
-      authorship: authors?.authorship ?? 'NAMED',
-      authors: (authors?.names ?? []).join(', '),
-      genres: (series?.mainGenres ?? []).join(', '),
-      series: {
-        ...NO_SERIES,
-        id: this.seriesId(),
-        name: series?.name ?? '',
-        part: String(lastPart + 1),
-      },
-    });
+    const seriesToContinue = {
+      id: this.seriesId(),
+      name: series?.name ?? '',
+      mainGenres: series?.mainGenres ?? [],
+    };
+    this.bookDialogService.openNewBook(nextPartDraft(this.books(), seriesToContinue, color));
   }
 
   private move(from: number, to: number): void {
