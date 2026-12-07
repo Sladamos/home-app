@@ -12,6 +12,7 @@ import com.sladamos.launcher.setup.FirstStart;
 import com.sladamos.launcher.setup.SetupParts;
 import com.sladamos.launcher.setup.SetupResult;
 import com.sladamos.launcher.setup.SetupWindow;
+import com.sladamos.launcher.update.InstallationHistory;
 import com.sladamos.launcher.update.InstalledHomeApp;
 import com.sladamos.launcher.update.ModuleChoiceAssembly;
 import com.sladamos.launcher.update.UpdatePlaces;
@@ -44,7 +45,9 @@ public class HomeAppLauncher {
                 new UpdatePlaces(homeAppFolder.updatesFolder(), installedApplication, homeAppFolder.modulesFolder());
         ModuleChoiceAssembly moduleChoiceAssembly = new ModuleChoiceAssembly(moduleSearch, updatePlaces);
         FirstStart firstStart = new FirstStart(homeAppFolder);
-        if (firstStart.needsSetup()) {
+        boolean needsSetup = firstStart.needsSetup();
+        InstallationHistory installationHistory = needsSetup ? InstallationHistory.NEW : InstallationHistory.EARLIER;
+        if (needsSetup) {
             ConfigFiles configFiles = new ConfigFiles(homeAppFolder.configFolder());
             CloudCheck cloudCheck = new CloudCheck(new DatabaseCheck(), new CoverStorageCheck());
             Optional<ModuleChoiceService> moduleChoiceService = moduleChoiceAssembly.service();
@@ -55,7 +58,7 @@ public class HomeAppLauncher {
             }
         }
         ModuleVersions moduleVersions = new InstalledModules().find(moduleSearch);
-        InstalledHomeApp installedHomeApp = new InstalledHomeApp(installedVersion, moduleVersions);
+        InstalledHomeApp installedHomeApp = new InstalledHomeApp(installedVersion, moduleVersions, installationHistory);
         UpdatesAssembly updatesAssembly = new UpdatesAssembly();
         Updates updates = updatesAssembly.updatesFor(installedHomeApp, updatePlaces);
         InstanceRegistry instanceRegistry = new InstanceRegistry(homeAppFolder);

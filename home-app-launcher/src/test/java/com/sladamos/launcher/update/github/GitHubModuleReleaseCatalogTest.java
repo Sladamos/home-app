@@ -90,6 +90,39 @@ class GitHubModuleReleaseCatalogTest {
         assertThat(releases).extracting(ModuleRelease::description).containsExactly(Optional.empty());
     }
 
+    @Test
+    void skipsATestReleaseForAnInstalledHomeApp() {
+        List<ModuleRelease> releases = catalogOf(testRelease(), false).newestOfEach();
+
+        assertThat(releases).isEmpty();
+    }
+
+    @Test
+    void offersATestReleaseToATestBuildOfHomeApp() {
+        List<ModuleRelease> releases = catalogOf(testRelease(), true).newestOfEach();
+
+        assertThat(releases).extracting(ModuleRelease::version).containsExactly(new AppVersion(0, 0, 41));
+    }
+
+    private GitHubModuleReleaseCatalog catalogOf(byte[] releaseList, boolean withTestBuilds) {
+        URI address = stubServer.answering(RELEASES, new StubAnswer(200, releaseList));
+        ReleaseSource releaseSource = new ReleaseSource(address, "books-pc-");
+        return new GitHubModuleReleaseCatalog(httpClient, new GitHubReleaseFeed(releaseSource, withTestBuilds));
+    }
+
+    private byte[] testRelease() {
+        String release =
+                """
+                [{"tag_name":"books-v0.0.41","html_url":"https://example.org/books-v0.0.41","draft":false,
+                  "prerelease":true,"assets":[
+                  {"name":"HomeApp-books-0.0.41.zip","size":10,"digest":"sha256:dd44",
+                   "browser_download_url":"https://example.org/HomeApp-books-0.0.41.zip"},
+                  {"name":"HomeApp-books-0.0.41.zip.sig","size":4,"digest":"sha256:ee55",
+                   "browser_download_url":"https://example.org/HomeApp-books-0.0.41.zip.sig"}]}]
+                """;
+        return release.getBytes(StandardCharsets.UTF_8);
+    }
+
     private byte[] olderBooksOnly() {
         String release =
                 """

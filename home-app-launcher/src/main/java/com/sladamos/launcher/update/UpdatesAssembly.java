@@ -37,7 +37,7 @@ public class UpdatesAssembly {
         ApplicationRestart applicationRestart = new ScriptedRestart(updatePlaces);
         UpdateParts updateParts =
                 new UpdateParts(coreUpdates, moduleUpdates, moduleVersions, moduleRollback, applicationRestart);
-        UpdateMemory updateMemory = updateMemory(updateContext);
+        UpdateMemory updateMemory = updateMemory(updateContext, installedHomeApp.installationHistory());
         return new HomeAppUpdates(updateParts, updateMemory);
     }
 
@@ -66,7 +66,7 @@ public class UpdatesAssembly {
         return new ModuleUpdates(moduleUpdateCheck, moduleInstallation);
     }
 
-    private UpdateMemory updateMemory(UpdateContext updateContext) {
+    private UpdateMemory updateMemory(UpdateContext updateContext, InstallationHistory installationHistory) {
         UpdatePlaces updatePlaces = updateContext.updatePlaces();
         Path updatesFolder = updatePlaces.updatesFolder();
         VersionMemory putOffVersions = new VersionMemory(updatesFolder.resolve(PUT_OFF_FILE));
@@ -77,7 +77,8 @@ public class UpdatesAssembly {
         ReleaseNotesSource releaseNotesSource = new ReleaseNotesSource(smallDownload);
         Path coreNotesFile = updatePlaces.coreNotesFile();
         Locale locale = Locale.getDefault();
-        return new UpdateMemory(dismissedUpdates, seenVersions, releaseNotesSource, coreNotesFile, locale);
+        UpdateNotesSettings notesSettings = new UpdateNotesSettings(coreNotesFile, locale, installationHistory);
+        return new UpdateMemory(dismissedUpdates, seenVersions, releaseNotesSource, notesSettings);
     }
 
     private Path windowsPowerShell() {

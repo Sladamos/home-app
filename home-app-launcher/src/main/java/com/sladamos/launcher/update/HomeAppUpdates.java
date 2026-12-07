@@ -33,7 +33,7 @@ public class HomeAppUpdates implements Updates {
         this.updateParts = updateParts;
         this.updateMemory = updateMemory;
         this.updatePriority = new UpdatePriority(updateMemory.dismissedUpdates());
-        this.locale = updateMemory.locale();
+        this.locale = updateMemory.notesSettings().locale();
     }
 
     @Override
@@ -50,14 +50,17 @@ public class HomeAppUpdates implements Updates {
     public List<FreshUpdate> freshUpdates() {
         List<FreshUpdate> freshUpdates = new ArrayList<>();
         AppVersion coreVersion = updateParts.coreUpdates().installedVersion();
-        ReleaseNotes coreNotes = releaseNotesReader.readFile(updateMemory.coreNotesFile());
-        freshUpdate(CORE, new FreshUpdate(CORE_NAME, coreVersion, coreNotes.in(locale)))
+        UpdateNotesSettings notesSettings = updateMemory.notesSettings();
+        ReleaseNotes coreNotes = releaseNotesReader.readFile(notesSettings.coreNotesFile());
+        FreshUpdate coreCandidate = new FreshUpdate(CORE_NAME, coreVersion, coreNotes.in(locale));
+        freshUpdate(new FreshCandidate(CORE, coreCandidate, notesSettings.installationHistory()))
                 .ifPresent(freshUpdates::add);
         for (ModulePackage loaded : updateParts.moduleVersions().loaded()) {
             ReleaseNotes moduleNotes = releaseNotesReader.readFile(loaded.notesFile());
             FreshUpdate candidate =
                     new FreshUpdate(loaded.names().in(locale), loaded.version(), moduleNotes.in(locale));
-            freshUpdate(loaded.id(), candidate).ifPresent(freshUpdates::add);
+            freshUpdate(new FreshCandidate(loaded.id(), candidate, InstallationHistory.NEW))
+                    .ifPresent(freshUpdates::add);
         }
         return freshUpdates;
     }
@@ -114,12 +117,15 @@ public class HomeAppUpdates implements Updates {
         updateParts.applicationRestart().startAgainAfterThisProgramEnds();
     }
 
-    private Optional<FreshUpdate> freshUpdate(String subject, FreshUpdate candidate) {
+    private Optional<FreshUpdate> freshUpdate(FreshCandidate freshCandidate) {
         SeenVersions seenVersions = updateMemory.seenVersions();
-        boolean fresh = seenVersions.isNewSinceLastStart(subject, candidate.version());
-        seenVersions.see(subject, candidate.version());
-        return fresh ? Optional.of(candidate) : Optional.empty();
+        FreshUpdate update = freshCandidate.update();
+        boolean fresh = seenVersions.isNewSince(freshCandidate.subject(), update.version(), freshCandidate.history());
+        seenVersions.see(freshCandidate.subject(), update.version());
+        return fresh ? Optional.of(update) : Optional.empty();
     }
+
+    private record FreshCandidate(String subject, FreshUpdate update, InstallationHistory history) {}
 
     private Optional<Runnable> nextOffer(RunningApplication runningApplication, boolean skipPutOff) {
         Optional<PublishedRelease> coreRelease = updateParts.coreUpdates().newerRelease();

@@ -100,6 +100,28 @@ class HomeAppUpdatesTest {
     }
 
     @Test
+    void tellsAboutTheCoreOnTheFirstStartAfterAnOlderHomeApp() throws IOException {
+        Files.writeString(coreNotesFile(), CORE_NOTES);
+        ModulePackage library = module(BOOKS_2_0, false);
+
+        List<FreshUpdate> freshUpdates = updates(
+                        CORE_2_0, List.of(library), List.of(library), InstallationHistory.EARLIER)
+                .freshUpdates();
+
+        assertThat(freshUpdates).containsExactly(new FreshUpdate("HomeApp", CORE_2_0, List.of("Nowe okno")));
+    }
+
+    @Test
+    void tellsAboutTheMoveFromAnOlderHomeAppOnlyOnce() {
+        updates(CORE_2_0, List.of(), List.of(), InstallationHistory.EARLIER).freshUpdates();
+
+        List<FreshUpdate> freshUpdates = updates(CORE_2_0, List.of(), List.of(), InstallationHistory.EARLIER)
+                .freshUpdates();
+
+        assertThat(freshUpdates).isEmpty();
+    }
+
+    @Test
     void staysQuietAboutAModuleAddedSinceTheLastStart() throws IOException {
         updates(CORE_2_0, List.of(), List.of()).freshUpdates();
         ModulePackage library = module(BOOKS_2_1, false);
@@ -165,6 +187,14 @@ class HomeAppUpdatesTest {
     }
 
     private Updates updates(AppVersion coreVersion, List<ModulePackage> loaded, List<ModulePackage> available) {
+        return updates(coreVersion, loaded, available, InstallationHistory.NEW);
+    }
+
+    private Updates updates(
+            AppVersion coreVersion,
+            List<ModulePackage> loaded,
+            List<ModulePackage> available,
+            InstallationHistory installationHistory) {
         ModuleVersions moduleVersions = new ModuleVersions(loaded, available);
         ReleaseCatalog noRelease = Optional::empty;
         UpdateCheck updateCheck = new UpdateCheck(noRelease, coreVersion);
@@ -186,8 +216,11 @@ class HomeAppUpdatesTest {
         SeenVersions seenVersions =
                 new SeenVersions(new VersionMemory(updatesFolder().resolve("seen.properties")));
         ReleaseNotesSource releaseNotesSource = new ReleaseNotesSource(smallDownload);
-        UpdateMemory updateMemory =
-                new UpdateMemory(dismissedUpdates(), seenVersions, releaseNotesSource, coreNotesFile(), POLISH);
+        UpdateMemory updateMemory = new UpdateMemory(
+                dismissedUpdates(),
+                seenVersions,
+                releaseNotesSource,
+                new UpdateNotesSettings(coreNotesFile(), POLISH, installationHistory));
         return new HomeAppUpdates(updateParts, updateMemory);
     }
 

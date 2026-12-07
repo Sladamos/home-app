@@ -22,7 +22,8 @@ class SeenVersionsTest {
     void tellsAboutAVersionNewerThanAtTheLastStart() {
         seenVersions().see("books", EARLIER);
 
-        assertThat(seenVersions().isNewSinceLastStart("books", CURRENT)).isTrue();
+        assertThat(seenVersions().isNewSince("books", CURRENT, InstallationHistory.NEW))
+                .isTrue();
     }
 
     @Test
@@ -30,11 +31,41 @@ class SeenVersionsTest {
         seenVersions().see("books", EARLIER);
         seenVersions().see("books", CURRENT);
 
-        assertThat(seenVersions().isNewSinceLastStart("books", CURRENT)).isFalse();
+        assertThat(seenVersions().isNewSince("books", CURRENT, InstallationHistory.NEW))
+                .isFalse();
     }
 
     @Test
     void staysQuietOnTheFirstStartEver() {
-        assertThat(seenVersions().isNewSinceLastStart("books", CURRENT)).isFalse();
+        assertThat(seenVersions().isNewSince("books", CURRENT, InstallationHistory.NEW))
+                .isFalse();
+    }
+
+    @Test
+    void treatsTheFirstStartAfterAnOlderHomeAppAsAnUpdate() {
+        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.EARLIER))
+                .isTrue();
+    }
+
+    @Test
+    void staysQuietOnTheFirstStartOfANewInstallation() {
+        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.NEW))
+                .isFalse();
+    }
+
+    @Test
+    void trustsTheRememberedVersionOverTheInstallationHistory() {
+        seenVersions().see("core", CURRENT);
+
+        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.EARLIER))
+                .isFalse();
+    }
+
+    @Test
+    void tellsAboutANewerVersionWhateverTheInstallationHistory() {
+        seenVersions().see("core", EARLIER);
+
+        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.NEW))
+                .isTrue();
     }
 }
