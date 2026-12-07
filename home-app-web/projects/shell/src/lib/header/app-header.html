@@ -4,7 +4,9 @@
       <app-module-menu [modules]="modules()" [currentModule]="currentModule" />
     } @placeholder {
       <span class="brand">
-        <span class="logo" aria-hidden="true"><app-icon [name]="currentModule.icon" /></span>
+        <span class="logo" aria-hidden="true" [attr.data-accent]="currentModule.accent"
+          ><app-icon [name]="currentModule.icon"
+        /></span>
         <span>
           {{ nameOf(currentModule) }}
           <small>{{ t('app.name') }}</small>
@@ -13,7 +15,9 @@
     }
   } @else {
     <a class="brand" routerLink="/">
-      <span class="logo" aria-hidden="true"><app-icon [name]="currentModule.icon" /></span>
+      <span class="logo" aria-hidden="true" [attr.data-accent]="currentModule.accent"
+        ><app-icon [name]="currentModule.icon"
+      /></span>
       <span>
         {{ nameOf(currentModule) }}
         <small>{{ t('app.name') }}</small>

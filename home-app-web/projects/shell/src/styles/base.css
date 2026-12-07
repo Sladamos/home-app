@@ -225,3 +225,13 @@ select:disabled {
   width: 18px;
   height: 18px;
 }
+
+[data-accent='violet'] {
+  --logo-bg: linear-gradient(135deg, #9d6bff, #6d28d9);
+  --logo-glow: 0 8px 24px #7c3aed59;
+}
+
+[data-accent='teal'] {
+  --logo-bg: linear-gradient(135deg, #2dd4bf, #0f766e);
+  --logo-glow: 0 8px 24px #0f766e59;
+}

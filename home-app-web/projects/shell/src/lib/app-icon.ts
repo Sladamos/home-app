@@ -20,6 +20,7 @@ export type IconName =
   | 'dice'
   | 'gear'
   | 'book'
+  | 'dollar'
   | 'down';
 
 @Component({
@@ -100,6 +101,10 @@ export type IconName =
           @case ('book') {
             <path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5" />
             <path d="M8 7h7" />
+          }
+          @case ('dollar') {
+            <path d="M12 2v20" />
+            <path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
           }
           @case ('down') {
             <path d="M6 9l6 6 6-6" />

@@ -26,6 +26,7 @@
 		<core.libraries>${project.build.directory}/core-libraries</core.libraries>
 		<modules.directory>${project.build.directory}/modules</modules.directory>
 		<books.module.directory>${project.basedir}/../home-app-books/target/module</books.module.directory>
+		<finance.module.directory>${project.basedir}/../home-app-finance/target/module</finance.module.directory>
 		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
 		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
 		<desktop.installer.skip>true</desktop.installer.skip>
@@ -66,6 +67,12 @@
 		<dependency>
 			<groupId>com.sladamos</groupId>
 			<artifactId>home-app-books</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.sladamos</groupId>
+			<artifactId>home-app-finance</artifactId>
 			<version>${project.version}</version>
 			<scope>test</scope>
 		</dependency>
@@ -158,6 +165,29 @@
 								</copy>
 								<copy todir="${modules.directory}/books/web/books">
 									<fileset dir="${web.directory}/dist/books/browser" erroronmissingdir="false" />
+								</copy>
+							</target>
+						</configuration>
+					</execution>
+					<execution>
+						<id>assemble-finance-module</id>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<phase>package</phase>
+						<configuration>
+							<target>
+								<delete dir="${modules.directory}/finance" />
+								<copy todir="${modules.directory}/finance">
+									<fileset dir="${finance.module.directory}" excludes="lib/**" />
+								</copy>
+								<copy todir="${modules.directory}/finance/lib">
+									<fileset dir="${finance.module.directory}/lib">
+										<present present="srconly" targetdir="${core.libraries}" />
+									</fileset>
+								</copy>
+								<copy todir="${modules.directory}/finance/web/finance">
+									<fileset dir="${web.directory}/dist/finance/browser" erroronmissingdir="false" />
 								</copy>
 							</target>
 						</configuration>
@@ -303,7 +333,7 @@
 								<configuration>
 									<target>
 										<copy todir="${desktop.input}/modules">
-											<fileset dir="${modules.directory}" />
+											<fileset dir="${modules.directory}" includes="books/**" />
 										</copy>
 									</target>
 								</configuration>

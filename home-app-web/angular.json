@@ -112,6 +112,90 @@
           }
         }
       }
+    },
+    "finance": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/finance",
+      "sourceRoot": "projects/finance/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/finance/src/main.ts",
+            "tsConfig": "projects/finance/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/finance/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "projects/shell/i18n",
+                "output": "i18n/shell"
+              }
+            ],
+            "styles": [
+              "@angular/cdk/overlay-prebuilt.css",
+              "projects/shell/src/styles/base.css",
+              "projects/finance/src/styles/finance.css"
+            ],
+            "outputPath": "dist/finance",
+            "baseHref": "/finance/"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "finance:build:production"
+            },
+            "development": {
+              "buildTarget": "finance:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/finance/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/finance/src/**/*.ts", "projects/finance/src/**/*.html"]
+          }
+        }
+      }
     }
   }
 }

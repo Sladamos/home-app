@@ -8,13 +8,15 @@ const LIBRARY: HomeAppModule = {
   id: 'books',
   path: '/books',
   icon: 'book',
+  accent: 'violet',
   names: { pl: 'Biblioteka', en: 'Library' },
 };
 
 const FINANCE: HomeAppModule = {
   id: 'finance',
   path: '/finance',
-  icon: 'gear',
+  icon: 'dollar',
+  accent: 'teal',
   names: { pl: 'Finanse', en: 'Finance' },
 };
 

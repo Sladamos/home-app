@@ -2,13 +2,13 @@ name: Release
 
 on:
   push:
-    tags: ['books-pc-v*.*.*', 'books-mobile-v*.*.*', 'books-v*.*.*', 'v*.*.*']
+    tags: ['books-pc-v*.*.*', 'books-mobile-v*.*.*', 'books-v*.*.*', 'finance-v*.*.*', 'v*.*.*']
   workflow_dispatch:
     inputs:
       app:
-        description: 'What changed: books-pc (HomeApp on the computer), books (the library module), books-mobile (HomeApp on the phone) or both apps'
+        description: 'What changed: books-pc (HomeApp on the computer), books (the library module), finance (the finance module), books-mobile (HomeApp on the phone) or both apps'
         type: choice
-        options: [books-pc, books, books-mobile, both]
+        options: [books-pc, books, finance, books-mobile, both]
         default: books-pc
       version:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
@@ -53,6 +53,7 @@ jobs:
               books-pc-v*) app=books-pc ;;
               books-mobile-v*) app=books-mobile ;;
               books-v*) app=books ;;
+              finance-v*) app=finance ;;
               *) app=both ;;
             esac
             echo "app=$app" >> "$GITHUB_OUTPUT"
@@ -94,13 +95,15 @@ jobs:
           fi
           if [[ "$app" != "both" ]]; then
             previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | grep -vE '(^|-)v0[.]0[.]' | head -1)
-            if [[ "$app" == "books" ]]; then
-              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-v*' | grep -vE '(^|-)v0[.]0[.]' | head -1)
+            if [[ "$app" == "books" || "$app" == "finance" ]]; then
+              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1)
             fi
             if [[ "$app" == "books-mobile" ]]; then
               app_files=(home-app-scanner)
             elif [[ "$app" == "books" ]]; then
               app_files=(home-app-books home-app-web/projects/books changes/books)
+            elif [[ "$app" == "finance" ]]; then
+              app_files=(home-app-finance home-app-web/projects/finance changes/finance)
             else
               app_files=(. ':!home-app-scanner')
             fi
@@ -273,10 +276,11 @@ jobs:
 
   module:
     needs: version
-    if: needs.version.outputs.app == 'books'
+    if: needs.version.outputs.app == 'books' || needs.version.outputs.app == 'finance'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
+      MODULE: ${{ needs.version.outputs.app }}
       CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
       CODE_SIGNING_THUMBPRINT: DDCD336027AADDD43E96FB88C154B099B268ACDD
 
@@ -300,29 +304,29 @@ jobs:
           cache: npm
           cache-dependency-path: home-app-web/package-lock.json
 
-      - name: Build the library web client
+      - name: Build the web clients
         working-directory: home-app-web
         run: |
           npm ci --no-audit --no-fund
           npm run build
 
-      - name: Build the library module
+      - name: Build the module
         run: ./mvnw -B -ntp -Plauncher package -DskipTests -Djacoco.skip=true -Dmodule.version="$VERSION"
 
-      - name: Collect what is new in the library
+      - name: Collect what is new in the module
         run: |
-          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-v*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
-          node .github/scripts/module-notes.mjs books "$VERSION" "$previous" home-app-launcher/target/modules/books/changes.json
-          cp home-app-launcher/target/modules/books/changes.json "HomeApp-books-$VERSION-changes.json"
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$MODULE-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+          node .github/scripts/module-notes.mjs "$MODULE" "$VERSION" "$previous" home-app-launcher/target/modules/${{ env.MODULE }}/changes.json
+          cp home-app-launcher/target/modules/${{ env.MODULE }}/changes.json "HomeApp-$MODULE-$VERSION-changes.json"
 
-      - name: Pack the library module
-        working-directory: home-app-launcher/target/modules/books
+      - name: Pack the module
+        working-directory: home-app-launcher/target/modules/${{ env.MODULE }}
         run: |
           test -f module.properties
-          test -f web/books/index.html
-          ls lib/home-app-books-*.jar
-          zip -r -q "$GITHUB_WORKSPACE/HomeApp-books-$VERSION.zip" .
-          cp module.properties "$GITHUB_WORKSPACE/HomeApp-books-$VERSION.properties"
+          test -f "web/$MODULE/index.html"
+          ls lib/home-app-$MODULE-*.jar
+          zip -r -q "$GITHUB_WORKSPACE/HomeApp-$MODULE-$VERSION.zip" .
+          cp module.properties "$GITHUB_WORKSPACE/HomeApp-$MODULE-$VERSION.properties"
 
       - name: Refuse to publish an unsigned module
         if: needs.version.outputs.publish == 'true' && env.CODE_SIGNING_AVAILABLE != 'true'
@@ -330,13 +334,13 @@ jobs:
           echo "::error::The CODE_SIGNING_PFX secret is missing, so the module cannot be signed."
           exit 1
 
-      - name: Sign the library module
+      - name: Sign the module
         if: env.CODE_SIGNING_AVAILABLE == 'true'
         shell: pwsh
         env:
           CODE_SIGNING_PFX: ${{ secrets.CODE_SIGNING_PFX }}
           CODE_SIGNING_PASSWORD: ${{ secrets.CODE_SIGNING_PASSWORD }}
-          MODULE_PACKAGE: HomeApp-books-${{ env.VERSION }}.zip
+          MODULE_PACKAGE: HomeApp-${{ env.MODULE }}-${{ env.VERSION }}.zip
         run: |
           $pfx = [Convert]::FromBase64String($env:CODE_SIGNING_PFX)
           $flags = [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::EphemeralKeySet
@@ -356,15 +360,15 @@ jobs:
             throw "The module signature does not match the published HomeApp certificate"
           }
 
-      - name: Keep the library module
+      - name: Keep the module
         uses: actions/upload-artifact@v4
         with:
-          name: HomeApp-books-${{ env.VERSION }}
+          name: HomeApp-${{ env.MODULE }}-${{ env.VERSION }}
           path: |
-            HomeApp-books-${{ env.VERSION }}.zip
-            HomeApp-books-${{ env.VERSION }}.zip.sig
-            HomeApp-books-${{ env.VERSION }}.properties
-            HomeApp-books-${{ env.VERSION }}-changes.json
+            HomeApp-${{ env.MODULE }}-${{ env.VERSION }}.zip
+            HomeApp-${{ env.MODULE }}-${{ env.VERSION }}.zip.sig
+            HomeApp-${{ env.MODULE }}-${{ env.VERSION }}.properties
+            HomeApp-${{ env.MODULE }}-${{ env.VERSION }}-changes.json
 
   publish:
     needs: [version, scanner, desktop, module]
@@ -390,6 +394,7 @@ jobs:
             books-pc) echo "title=HomeApp na komputer $VERSION" >> "$GITHUB_OUTPUT" ;;
             books-mobile) echo "title=HomeApp na telefon $VERSION" >> "$GITHUB_OUTPUT" ;;
             books) echo "title=Biblioteka (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
+            finance) echo "title=Finanse (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
           esac
           mkdir release-files

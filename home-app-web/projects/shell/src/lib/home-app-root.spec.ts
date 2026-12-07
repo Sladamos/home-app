@@ -10,6 +10,7 @@ const LIBRARY: HomeAppModule = {
   id: 'books',
   path: '/books',
   icon: 'book',
+  accent: 'violet',
   names: { pl: 'Biblioteka', en: 'Library' },
 };
 

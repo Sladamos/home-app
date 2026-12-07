@@ -29,6 +29,8 @@
   "references": [
     { "path": "./projects/books/tsconfig.app.json" },
     { "path": "./projects/books/tsconfig.spec.json" },
+    { "path": "./projects/finance/tsconfig.app.json" },
+    { "path": "./projects/finance/tsconfig.spec.json" },
     { "path": "./projects/shell/tsconfig.spec.json" }
   ]
 }
