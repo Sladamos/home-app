@@ -86,7 +86,7 @@ public class CsvText {
     }
 
     private String quoted(String cell) {
-        boolean needsQuotes = cell.indexOf(WRITTEN_SEPARATOR) >= 0
+        boolean needsQuotes = SEPARATORS.stream().anyMatch(separator -> cell.indexOf(separator) >= 0)
                 || cell.indexOf(QUOTE) >= 0
                 || cell.indexOf('\n') >= 0
                 || cell.indexOf('\r') >= 0;
@@ -96,11 +96,26 @@ public class CsvText {
     private char separatorOf(String text) {
         int lineEnd = text.indexOf('\n');
         String firstLines = text.substring(0, lineEnd < 0 ? text.length() : Math.min(text.length(), lineEnd * 5 + 1));
+        String outsideQuotes = outsideQuotes(firstLines);
         return SEPARATORS.stream()
-                .max(Comparator.comparingLong(separator -> firstLines
+                .max(Comparator.comparingLong(separator -> outsideQuotes
                         .chars()
                         .filter(character -> character == separator)
                         .count()))
                 .orElse(WRITTEN_SEPARATOR);
+    }
+
+    private String outsideQuotes(String text) {
+        StringBuilder outside = new StringBuilder();
+        boolean quoted = false;
+        for (int index = 0; index < text.length(); index++) {
+            char current = text.charAt(index);
+            if (current == QUOTE) {
+                quoted = !quoted;
+            } else if (!quoted) {
+                outside.append(current);
+            }
+        }
+        return outside.toString();
     }
 }
