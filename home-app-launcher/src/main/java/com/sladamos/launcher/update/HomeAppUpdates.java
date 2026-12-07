@@ -3,8 +3,6 @@ package com.sladamos.launcher.update;
 import com.sladamos.launcher.RunningApplication;
 import com.sladamos.launcher.module.ModulePackage;
 import com.sladamos.launcher.update.module.AvailableModuleUpdate;
-import com.sladamos.launcher.update.module.ModuleOffer;
-import com.sladamos.launcher.update.module.ModuleOfferReplies;
 import com.sladamos.launcher.update.module.ModuleRelease;
 import com.sladamos.launcher.update.module.ModuleStep;
 import java.util.ArrayList;
@@ -28,12 +26,14 @@ public class HomeAppUpdates implements Updates {
     private final UpdatePriority updatePriority;
     private final Locale locale;
     private final ReleaseNotesReader releaseNotesReader = new ReleaseNotesReader();
+    private final CombinedUpdates combinedUpdates;
 
     public HomeAppUpdates(UpdateParts updateParts, UpdateMemory updateMemory) {
         this.updateParts = updateParts;
         this.updateMemory = updateMemory;
         this.updatePriority = new UpdatePriority(updateMemory.dismissedUpdates());
         this.locale = updateMemory.notesSettings().locale();
+        this.combinedUpdates = new CombinedUpdates(updateParts);
     }
 
     @Override
@@ -132,31 +132,40 @@ public class HomeAppUpdates implements Updates {
         List<AvailableModuleUpdate> moduleUpdates = updateParts.moduleUpdates().newerReleases();
         UpdateCandidates candidates = new UpdateCandidates(coreRelease, moduleUpdates);
         ChosenUpdate chosen = updatePriority.choose(candidates, skipPutOff);
-        if (chosen.coreRelease().isPresent()) {
-            return Optional.of(coreOffer(chosen.coreRelease().get(), runningApplication));
+        if (chosen.isEmpty()) {
+            return Optional.empty();
         }
-        return chosen.moduleUpdate().map(update -> moduleOffer(update, runningApplication));
+        UpdateBundle updateBundle = bundleOf(chosen);
+        return Optional.of(() -> combinedUpdates.offer(updateBundle, runningApplication));
     }
 
-    private Runnable coreOffer(PublishedRelease release, RunningApplication runningApplication) {
+    private UpdateBundle bundleOf(ChosenUpdate chosen) {
+        List<FreshUpdate> parts = new ArrayList<>();
+        chosen.coreRelease().map(this::corePart).ifPresent(parts::add);
+        chosen.moduleUpdates().stream().map(this::modulePart).forEach(parts::add);
+        boolean withCore = chosen.coreRelease().isPresent();
+        BundleOfferView view = new BundleOfferView(parts, chosen.totalBytes(), withCore);
+        return new UpdateBundle(chosen, view, () -> putOff(chosen));
+    }
+
+    private FreshUpdate corePart(PublishedRelease release) {
         ReleaseNotes notes = updateMemory.releaseNotesSource().notesAt(release.notes());
-        Runnable later = () -> updateMemory.dismissedUpdates().dismiss(CORE, release.version());
-        CoreOffer coreOffer = new CoreOffer(release, notes.in(locale), later);
-        return () -> updateParts.coreUpdates().offer(coreOffer, runningApplication);
+        return new FreshUpdate(CORE_NAME, release.version(), notes.in(locale));
     }
 
-    private Runnable moduleOffer(AvailableModuleUpdate update, RunningApplication runningApplication) {
+    private FreshUpdate modulePart(AvailableModuleUpdate update) {
         ModuleRelease release = update.release();
         ReleaseNotes notes = updateMemory.releaseNotesSource().notesAt(release.notes());
         String name = update.installed().names().in(locale);
-        long packageBytes = release.packageFile().size();
-        ModuleOfferView view = new ModuleOfferView(name, release.version(), packageBytes, notes.in(locale));
-        Runnable later = () -> updateMemory.dismissedUpdates().dismiss(release.moduleId(), release.version());
-        Runnable restartNow = () -> {
-            updateParts.applicationRestart().startAgainAfterThisProgramEnds();
-            runningApplication.close();
-        };
-        ModuleOffer moduleOffer = new ModuleOffer(update, view, new ModuleOfferReplies(later, restartNow));
-        return () -> updateParts.moduleUpdates().offer(moduleOffer);
+        return new FreshUpdate(name, release.version(), notes.in(locale));
+    }
+
+    private void putOff(ChosenUpdate chosen) {
+        DismissedUpdates dismissedUpdates = updateMemory.dismissedUpdates();
+        chosen.coreRelease().ifPresent(release -> dismissedUpdates.dismiss(CORE, release.version()));
+        for (AvailableModuleUpdate update : chosen.moduleUpdates()) {
+            ModuleRelease release = update.release();
+            dismissedUpdates.dismiss(release.moduleId(), release.version());
+        }
     }
 }
