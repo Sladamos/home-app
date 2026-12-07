@@ -1,29 +1,32 @@
 package com.sladamos.scanner
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Matrix
-import android.graphics.Paint
 import java.io.ByteArrayOutputStream
+import kotlin.math.ceil
+import kotlin.math.floor
 
 class CoverPhotos(private val coverSize: CoverSize) {
 
     private val jpegQuality = 85
-    private val cornerCount = 4
 
     fun straightened(coverEdit: CoverEdit): Bitmap {
         val corners = coverEdit.corners
         val straight = corners.straightSize()
         val size = coverSize.scaled(straight.width, straight.height)
-        val width = size.width.toFloat()
-        val height = size.height.toFloat()
-        val photoCorners = corners.points().flatMap { corner -> listOf(corner.x, corner.y) }.toFloatArray()
-        val coverCorners = floatArrayOf(0f, 0f, width, 0f, width, height, 0f, height)
-        val straightening = Matrix()
-        straightening.setPolyToPoly(photoCorners, 0, coverCorners, 0, cornerCount)
-        val cover = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
-        Canvas(cover).drawBitmap(coverEdit.photo, straightening, Paint(Paint.FILTER_BITMAP_FLAG))
-        return cover
+        val photo = coverEdit.photo
+        val points = corners.points()
+        val left = floor(points.minOf { point -> point.x }).toInt().coerceIn(0, photo.width - 1)
+        val top = floor(points.minOf { point -> point.y }).toInt().coerceIn(0, photo.height - 1)
+        val right = ceil(points.maxOf { point -> point.x }).toInt().coerceIn(left + 1, photo.width)
+        val bottom = ceil(points.maxOf { point -> point.y }).toInt().coerceIn(top + 1, photo.height)
+        val areaWidth = right - left
+        val areaHeight = bottom - top
+        val area = IntArray(areaWidth * areaHeight)
+        photo.getPixels(area, 0, areaWidth, left, top, areaWidth, areaHeight)
+        val cornersInArea = corners.mapped { point -> CornerPoint(point.x - left, point.y - top) }
+        val straightening = CoverStraightening(cornersInArea, size)
+        val cover = straightening.straightened(PixelGrid(areaWidth, areaHeight, area))
+        return Bitmap.createBitmap(cover.pixels, cover.width, cover.height, Bitmap.Config.ARGB_8888)
     }
 
     fun jpegOf(cover: Bitmap): ByteArray {
