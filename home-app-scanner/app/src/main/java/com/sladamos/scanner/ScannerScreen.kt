@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,6 +40,12 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -60,6 +68,7 @@ class ScannerScreen(private val scannerController: ScannerController, private va
     private val coverEditor = CoverEditor(scannerController, homeAppParts, homeAppColors)
     private val panelShape = RoundedCornerShape(24.dp)
     private val rowShape = RoundedCornerShape(14.dp)
+    private val coverFrame = CoverFrame(0.7f, 0.94f)
 
     @Composable
     fun Content() {
@@ -109,7 +118,7 @@ class ScannerScreen(private val scannerController: ScannerController, private va
             val coverRequest = scannerState.coverRequest
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (coverRequest != null) {
-                    Viewfinder(0.7f, 0.6f, Modifier.onGloballyPositioned { frame -> coverFrameRect = frame.boundsInRoot() })
+                    CoverViewfinder()
                 } else if (scannerState.pairingCode == null) {
                     Viewfinder(1f, 0.65f, Modifier)
                 } else {
@@ -230,6 +239,44 @@ class ScannerScreen(private val scannerController: ScannerController, private va
                 color = homeAppColors.text,
             )
         }
+    }
+
+    @Composable
+    private fun CoverViewfinder() {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            val frameSize = coverFrame.sizeIn(maxWidth.value, maxHeight.value)
+            val cornerColor = homeAppColors.viewfinder
+            Box(
+                modifier = Modifier.size(frameSize.width.dp, frameSize.height.dp)
+                    .onGloballyPositioned { frame -> coverFrameRect = frame.boundsInRoot() }
+                    .drawBehind { drawCorners(cornerColor) },
+            )
+        }
+    }
+
+    private fun DrawScope.drawCorners(cornerColor: Color) {
+        val stroke = 5.dp.toPx()
+        val arm = minOf(size.width, size.height) * 0.18f
+        val inset = stroke / 2
+        val left = inset
+        val top = inset
+        val right = size.width - inset
+        val bottom = size.height - inset
+        val corners = Path().apply {
+            moveTo(left, top + arm)
+            lineTo(left, top)
+            lineTo(left + arm, top)
+            moveTo(right - arm, top)
+            lineTo(right, top)
+            lineTo(right, top + arm)
+            moveTo(right, bottom - arm)
+            lineTo(right, bottom)
+            lineTo(right - arm, bottom)
+            moveTo(left + arm, bottom)
+            lineTo(left, bottom)
+            lineTo(left, bottom - arm)
+        }
+        drawPath(corners, cornerColor, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 
     @Composable
