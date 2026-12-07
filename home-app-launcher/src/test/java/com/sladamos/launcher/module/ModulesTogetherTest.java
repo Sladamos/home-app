@@ -30,15 +30,13 @@ class ModulesTogetherTest {
     }
 
     @Test
-    void migratesFinanceIntoItsOwnSchemaNextToTheLibrary() {
-        List<String> financeHistory = jdbcTemplate.queryForList(
-                "SELECT \"version\" FROM \"flyway_finance_history\" WHERE \"success\" = TRUE", String.class);
-        List<String> schemas = jdbcTemplate.queryForList(
-                "SELECT schema_name FROM information_schema.schemata WHERE LOWER(schema_name) = 'finance'",
+    void leavesNoFinanceTracesInTheDatabaseWhileFinanceKeepsNoData() {
+        List<String> financeTraces = jdbcTemplate.queryForList(
+                "SELECT table_name FROM information_schema.tables WHERE LOWER(table_name) LIKE '%finance%'"
+                        + " OR LOWER(table_schema) = 'finance'",
                 String.class);
 
-        assertThat(financeHistory).contains("1");
-        assertThat(schemas).hasSize(1);
+        assertThat(financeTraces).isEmpty();
     }
 
     @Test

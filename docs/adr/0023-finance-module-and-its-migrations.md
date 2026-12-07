@@ -25,7 +25,7 @@ ADR-0006 gives every module its own migration history. The library still migrate
 We will choose option 2.
 
 - `home-app-finance` is a Maven module that depends only on `home-app-core`. `FinanceModule` describes it as `finance` at `/finance`, with a dollar icon and the teal accent.
-- `FinanceMigrations` (an `InitializingBean`) migrates `classpath:finance/migration` into the `finance` schema and records it in `flyway_finance_history`. The scripts live outside `db/migration`, so the auto-configuration never sees them.
+- While finance keeps no data it has no migrations: it creates no schema and no table, not even a migration history. Its migrations (own schema `finance`, own history `flyway_finance_history`, run by a bean that is not a `Flyway`, scripts outside `db/migration`) arrive with its first table.
 - The core turns the Flyway auto-configuration off unless a module asks for it with `home-app.migrations.shared=true`. The library asks for it; a HomeApp with only finance therefore creates no `flyway_schema_history`.
 - Every module now has a look: `ModuleLook(icon, accent)`. The module menu shows each module in its own colour, and the finance web client uses the teal accent.
 - The finance package is built and released like the library (`finance-v*` tags, signed zip, description, notes) but is not bundled into the MSI: owners choose it in the wizard or in the modules window.
@@ -33,8 +33,8 @@ We will choose option 2.
 ## Consequences
 
 ### Positive
-- The library migrates exactly as before; tests check it with and without finance, on H2 and PostgreSQL.
-- Removing finance only stops loading it; its schema stays, as ADR-0021 promises.
+- The library migrates exactly as before; tests check it with and without finance.
+- Choosing finance leaves the database untouched until finance has something to keep; removing it later only stops loading it, as ADR-0021 promises.
 
 ### Negative / trade-offs
 - Two ways of running Flyway exist until the library moves to its own bean.

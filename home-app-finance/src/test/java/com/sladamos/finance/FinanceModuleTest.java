@@ -43,37 +43,20 @@ class FinanceModuleTest {
     }
 
     @Test
-    void keepsItsDataInItsOwnSchema() {
+    void createsNoSchemaWhileItKeepsNoData() {
         List<String> schemas = jdbcTemplate.queryForList(
                 "SELECT schema_name FROM information_schema.schemata WHERE LOWER(schema_name) = 'finance'",
                 String.class);
 
-        assertThat(schemas).hasSize(1);
+        assertThat(schemas).isEmpty();
     }
 
     @Test
-    void recordsItsMigrationsInItsOwnHistory() {
-        List<String> applied = jdbcTemplate.queryForList(
-                "SELECT \"version\" FROM \"flyway_finance_history\" WHERE \"success\" = TRUE", String.class);
-
-        assertThat(applied).contains("1");
-    }
-
-    @Test
-    void isNotMigratedAgainByTheSharedMigrationHistory() {
-        List<String> sharedHistory = jdbcTemplate.queryForList(
-                "SELECT table_name FROM information_schema.tables WHERE LOWER(table_name) = 'flyway_schema_history'",
+    void createsNoTablesWhileItKeepsNoData() {
+        List<String> tables = jdbcTemplate.queryForList(
+                "SELECT table_name FROM information_schema.tables WHERE LOWER(table_schema) NOT IN ('information_schema', 'pg_catalog')",
                 String.class);
 
-        assertThat(sharedHistory).isEmpty();
-    }
-
-    @Test
-    void leavesTheLibraryHistoryAlone() {
-        List<String> libraryHistory = jdbcTemplate.queryForList(
-                "SELECT table_name FROM information_schema.tables WHERE LOWER(table_name) = 'flyway_books_history'",
-                String.class);
-
-        assertThat(libraryHistory).isEmpty();
+        assertThat(tables).isEmpty();
     }
 }
