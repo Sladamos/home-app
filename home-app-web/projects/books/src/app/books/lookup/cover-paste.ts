@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { BookApiService } from '../data/book-api.service';
 import { AppIcon } from '@home-app/shell';
+import { pictureOfData } from './picture-data';
 
 type PasteState = 'idle' | 'loading' | 'failed';
 
@@ -83,10 +84,12 @@ export class CoverPaste {
 
   private useLink(link: string): void {
     if (PICTURE_DATA.test(link)) {
-      fetch(link)
-        .then((answer) => answer.blob())
-        .then((picture) => this.use(picture))
-        .catch(() => this.pasteState.set('failed'));
+      const picture = pictureOfData(link);
+      if (picture) {
+        this.use(picture);
+      } else {
+        this.pasteState.set('failed');
+      }
       return;
     }
     if (!WEB_LINK.test(link)) {
