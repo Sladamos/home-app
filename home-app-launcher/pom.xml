@@ -27,8 +27,8 @@
 		<modules.directory>${project.build.directory}/modules</modules.directory>
 		<books.module.directory>${project.basedir}/../home-app-books/target/module</books.module.directory>
 		<finance.module.directory>${project.basedir}/../home-app-finance/target/module</finance.module.directory>
-		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
-		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
+		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+		<maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
 		<desktop.installer.skip>true</desktop.installer.skip>
 		<desktop.upgrade.uuid>010467ba-2f00-44f6-9980-54cddac8bf7c</desktop.upgrade.uuid>
 		<jna.version>5.19.1</jna.version>

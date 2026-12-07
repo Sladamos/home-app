@@ -12,7 +12,7 @@
 	<properties>
 		<module.directory>${project.build.directory}/module</module.directory>
 		<module.version>1.0.0</module.version>
-		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 	</properties>
 	<dependencies>
 		<dependency>
