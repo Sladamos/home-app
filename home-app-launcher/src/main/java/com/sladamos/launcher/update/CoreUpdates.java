@@ -10,44 +10,36 @@ import javax.swing.SwingUtilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ReleaseUpdates implements Updates {
+public class CoreUpdates {
 
-    private static final Logger log = LoggerFactory.getLogger(ReleaseUpdates.class);
+    private static final Logger log = LoggerFactory.getLogger(CoreUpdates.class);
 
     private final UpdateCheck updateCheck;
     private final UpdateInstallation updateInstallation;
     private final ForegroundHandover foregroundHandover = new ForegroundHandover();
 
-    public ReleaseUpdates(UpdateCheck updateCheck, UpdateInstallation updateInstallation) {
+    public CoreUpdates(UpdateCheck updateCheck, UpdateInstallation updateInstallation) {
         this.updateCheck = updateCheck;
         this.updateInstallation = updateInstallation;
     }
 
-    @Override
-    public boolean available() {
-        return true;
+    public AppVersion installedVersion() {
+        return updateCheck.installedVersion();
     }
 
-    @Override
-    public void offerWhenNewer(RunningApplication runningApplication) {
-        Thread.ofVirtual().name("update-check").start(() -> {
-            try {
-                updateInstallation.keepNewestInstallers();
-                Optional<PublishedRelease> newerRelease = updateCheck.newerRelease();
-                newerRelease.ifPresent(release -> SwingUtilities.invokeLater(() -> offer(release, runningApplication)));
-            } catch (UpdateFailedException exception) {
-                log.info("Could not check for a newer HomeApp: {}", exception.getMessage());
-            }
-        });
+    public Optional<PublishedRelease> newerRelease() {
+        return updateCheck.newerRelease();
     }
 
-    @Override
+    public void keepNewestInstallers() {
+        updateInstallation.keepNewestInstallers();
+    }
+
     public Optional<AppVersion> rollbackVersion() {
         AppVersion installedVersion = updateCheck.installedVersion();
         return updateInstallation.installerBefore(installedVersion).map(SavedInstaller::version);
     }
 
-    @Override
     public void rollBack() {
         AppVersion installedVersion = updateCheck.installedVersion();
         Optional<SavedInstaller> previous = updateInstallation.installerBefore(installedVersion);
@@ -60,25 +52,11 @@ public class ReleaseUpdates implements Updates {
                 installer.version().text());
     }
 
-    @Override
-    public void checkOnRequest(RunningApplication runningApplication, UpdateNotice updateNotice) {
-        Thread.ofVirtual().name("update-check").start(() -> {
-            try {
-                Optional<PublishedRelease> newerRelease = updateCheck.newerRelease();
-                AppVersion installedVersion = updateCheck.installedVersion();
-                SwingUtilities.invokeLater(() -> newerRelease.ifPresentOrElse(
-                        release -> offer(release, runningApplication), () -> updateNotice.upToDate(installedVersion)));
-            } catch (UpdateFailedException exception) {
-                log.warn("Could not check for a newer HomeApp: {}", exception.getMessage());
-                SwingUtilities.invokeLater(updateNotice::checkFailed);
-            }
-        });
-    }
-
-    private void offer(PublishedRelease release, RunningApplication runningApplication) {
+    public void offer(CoreOffer coreOffer, RunningApplication runningApplication) {
         UpdateWindow updateWindow = new UpdateWindow();
-        UpdateOfferView view = new UpdateOfferView(release, updateCheck.installedVersion());
-        OfferedUpdate offeredUpdate = new OfferedUpdate(release, runningApplication);
+        PublishedRelease release = coreOffer.release();
+        UpdateOfferView view = new UpdateOfferView(release, updateCheck.installedVersion(), coreOffer.notes());
+        OfferedUpdate offeredUpdate = new OfferedUpdate(coreOffer, runningApplication);
         updateWindow.offer(view, new WindowChoices(updateWindow, offeredUpdate));
     }
 
@@ -89,13 +67,13 @@ public class ReleaseUpdates implements Updates {
         updateWindow.startDownload(cancellableProgress::cancel);
         Thread.ofVirtual().name("update-download").start(() -> {
             try {
-                ReleaseInstaller installer = offeredUpdate.release().installer();
-                Path downloaded = updateInstallation.download(installer, cancellableProgress);
+                PublishedRelease release = offeredUpdate.coreOffer().release();
+                Path downloaded = updateInstallation.download(release.installer(), cancellableProgress);
                 if (cancellableProgress.cancelled()) {
                     return;
                 }
                 DownloadedUpdate downloadedUpdate = new DownloadedUpdate(downloaded, offeredUpdate);
-                AppVersion version = offeredUpdate.release().version();
+                AppVersion version = release.version();
                 SwingUtilities.invokeLater(
                         () -> updateWindow.ready(version, () -> installNow(updateWindow, downloadedUpdate)));
             } catch (DownloadCancelledException exception) {
@@ -114,9 +92,10 @@ public class ReleaseUpdates implements Updates {
             try {
                 updateInstallation.startAfterThisProgramEnds(downloadedUpdate.installer());
                 OfferedUpdate offeredUpdate = downloadedUpdate.offeredUpdate();
+                PublishedRelease release = offeredUpdate.coreOffer().release();
                 log.info(
                         "Closing HomeApp to install version {}",
-                        offeredUpdate.release().version().text());
+                        release.version().text());
                 offeredUpdate.runningApplication().close();
             } catch (UpdateFailedException exception) {
                 log.warn("Could not start the installer of the newer HomeApp", exception);
@@ -133,7 +112,7 @@ public class ReleaseUpdates implements Updates {
         }
     }
 
-    private record OfferedUpdate(PublishedRelease release, RunningApplication runningApplication) {}
+    private record OfferedUpdate(CoreOffer coreOffer, RunningApplication runningApplication) {}
 
     private record DownloadedUpdate(Path installer, OfferedUpdate offeredUpdate) {}
 
@@ -151,13 +130,18 @@ public class ReleaseUpdates implements Updates {
         @Override
         public void install() {
             if (installing.compareAndSet(false, true)) {
-                ReleaseUpdates.this.install(updateWindow, offeredUpdate);
+                CoreUpdates.this.install(updateWindow, offeredUpdate);
             }
         }
 
         @Override
         public void showReleasePage() {
-            showPage(offeredUpdate.release());
+            showPage(offeredUpdate.coreOffer().release());
+        }
+
+        @Override
+        public void later() {
+            offeredUpdate.coreOffer().later().run();
         }
     }
 }

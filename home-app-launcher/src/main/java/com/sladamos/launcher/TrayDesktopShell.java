@@ -1,8 +1,10 @@
 package com.sladamos.launcher;
 
 import com.sladamos.launcher.update.AppVersion;
+import com.sladamos.launcher.update.FreshUpdate;
 import com.sladamos.launcher.update.UpdateFailedException;
 import com.sladamos.launcher.update.UpdateNotice;
+import com.sladamos.launcher.update.UpdateRollback;
 import com.sladamos.launcher.update.Updates;
 import java.awt.AWTException;
 import java.awt.Desktop;
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.swing.SwingUtilities;
 import org.slf4j.Logger;
@@ -32,6 +35,7 @@ public class TrayDesktopShell implements DesktopShell {
 
     private static final Logger log = LoggerFactory.getLogger(TrayDesktopShell.class);
     private static final int SPLASH_STATUS_COUNT = 5;
+    private static final int BUBBLE_NOTES = 3;
     private static final String OPEN_GLYPH = "";
     private static final String UPDATE_GLYPH = "";
     private static final String CLOSE_GLYPH = "";
@@ -55,6 +59,7 @@ public class TrayDesktopShell implements DesktopShell {
 
     @Override
     public void welcome(RunningApplication runningApplication) {
+        updates.confirmStart();
         showTray(runningApplication);
         open(runningApplication.address());
         updates.offerWhenNewer(runningApplication);
@@ -101,10 +106,13 @@ public class TrayDesktopShell implements DesktopShell {
     private List<AnswerButton> answersWith(AnswerButton close, List<AnswerButton> retries) {
         List<AnswerButton> answers = new ArrayList<>();
         answers.add(close);
-        Optional<AppVersion> rollbackVersion = updates.rollbackVersion();
-        rollbackVersion.ifPresent(version -> answers.add(new AnswerButton(
+        Optional<UpdateRollback> rollback = updates.rollback();
+        rollback.ifPresent(previous -> answers.add(new AnswerButton(
                 FailureAnswer.ROLL_BACK,
-                MessageFormat.format(texts.getString("start.failed.rollBack"), version.text()))));
+                MessageFormat.format(
+                        texts.getString("start.failed.rollBack"),
+                        previous.name(),
+                        previous.version().text()))));
         answers.addAll(retries);
         return answers;
     }
@@ -169,8 +177,23 @@ public class TrayDesktopShell implements DesktopShell {
     }
 
     private void showHint(TrayIcon trayIcon) {
-        trayIcon.displayMessage(
-                texts.getString("tray.hint.title"), texts.getString("tray.hint.text"), TrayIcon.MessageType.INFO);
+        List<FreshUpdate> freshUpdates = updates.freshUpdates();
+        if (freshUpdates.isEmpty()) {
+            trayIcon.displayMessage(
+                    texts.getString("tray.hint.title"), texts.getString("tray.hint.text"), TrayIcon.MessageType.INFO);
+            return;
+        }
+        String updated = freshUpdates.stream()
+                .map(freshUpdate ->
+                        freshUpdate.name() + " " + freshUpdate.version().text())
+                .collect(Collectors.joining(", "));
+        String title = MessageFormat.format(texts.getString("update.fresh.title"), updated);
+        String notes = freshUpdates.stream()
+                .flatMap(freshUpdate -> freshUpdate.notes().stream())
+                .limit(BUBBLE_NOTES)
+                .map(note -> "• " + note)
+                .collect(Collectors.joining("\n"));
+        trayIcon.displayMessage(title, notes, TrayIcon.MessageType.INFO);
     }
 
     private TrayMenu trayMenu(TrayMenuParts trayMenuParts, RunningApplication runningApplication) {
