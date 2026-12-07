@@ -34,7 +34,11 @@ public class CombinedUpdates {
         CancellableProgress cancellableProgress = new CancellableProgress(new ChangedPercent(windowProgress));
         ChosenUpdate chosen = offeredBundle.updateBundle().chosen();
         BundleProgress bundleProgress = new BundleProgress(cancellableProgress, chosen.totalBytes());
-        updateWindow.startDownload(cancellableProgress::cancel);
+        log.info("Installing the update");
+        updateWindow.startDownload(() -> {
+            log.info("The update download was cancelled by the user");
+            cancellableProgress.cancel();
+        });
         Thread.ofVirtual().name("update-download").start(() -> {
             try {
                 installModules(chosen, bundleProgress);
@@ -78,6 +82,9 @@ public class CombinedUpdates {
     }
 
     private void installNow(UpdateWindow updateWindow, DownloadedBundle downloadedBundle) {
+        log.info(
+                "Finishing the update: HomeApp installer {}",
+                downloadedBundle.installer().isPresent());
         updateWindow.installing();
         Thread.ofVirtual().name("update-install").start(() -> {
             try {

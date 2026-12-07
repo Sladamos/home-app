@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -50,5 +51,51 @@ class RequestLogFilterTest {
         assertThatThrownBy(() -> requestLogFilter.doFilter(request, new MockHttpServletResponse(), failingChain))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(output).contains("PUT /api/books/7 failed after", "database is gone");
+    }
+
+    @Test
+    void shouldLogTheBodyOfAChange(CapturedOutput output) throws ServletException, IOException {
+        MockHttpServletRequest request = new MockHttpServletRequest("PATCH", "/api/books/42");
+        request.setContentType("application/merge-patch+json");
+        request.setContent("{\"title\":\"Diuna\"}".getBytes(StandardCharsets.UTF_8));
+
+        requestLogFilter.doFilter(request, new MockHttpServletResponse(), readingChain());
+
+        assertThat(output).contains("PATCH /api/books/42 -> 200 in", "body {\"title\":\"Diuna\"}");
+    }
+
+    @Test
+    void shouldShortenALongBody(CapturedOutput output) throws ServletException, IOException {
+        MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/api/books/7");
+        request.setContentType("application/json");
+        request.setContent(("{\"description\":\"" + "a".repeat(5000) + "\"}").getBytes(StandardCharsets.UTF_8));
+
+        requestLogFilter.doFilter(request, new MockHttpServletResponse(), readingChain());
+
+        assertThat(output).contains("… (5018 chars)").doesNotContain("a".repeat(2001));
+    }
+
+    @Test
+    void shouldNotLogPicturesSent(CapturedOutput output) throws ServletException, IOException {
+        MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/api/books/7/cover");
+        request.setContentType("image/jpeg");
+        request.setContent(new byte[] {1, 2, 3});
+
+        requestLogFilter.doFilter(request, new MockHttpServletResponse(), readingChain());
+
+        assertThat(output).contains("PUT /api/books/7/cover -> 200 in", "body 3 bytes of image/jpeg");
+    }
+
+    @Test
+    void shouldNotLogABodyOfAReading(CapturedOutput output) throws ServletException, IOException {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/books");
+
+        requestLogFilter.doFilter(request, new MockHttpServletResponse(), readingChain());
+
+        assertThat(output).contains("GET /api/books -> 200 in").doesNotContain("body");
+    }
+
+    private FilterChain readingChain() {
+        return (readRequest, readResponse) -> readRequest.getInputStream().readAllBytes();
     }
 }

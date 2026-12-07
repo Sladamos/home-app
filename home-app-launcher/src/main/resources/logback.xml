@@ -1,0 +1,14 @@
+<configuration>
+	<include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+	<property name="HOME_APP_LOGS" value="${LOCALAPPDATA:-${user.home}}/HomeApp/logs"/>
+	<property name="LOG_FILE" value="${LOG_FILE:-${HOME_APP_LOGS}/home-app.log}"/>
+	<property name="LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN" value="${LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN:-${HOME_APP_LOGS}/home-app.%d{yyyy-MM-dd}.%i.log}"/>
+	<property name="LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE" value="${LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE:-10MB}"/>
+	<property name="LOGBACK_ROLLINGPOLICY_MAX_HISTORY" value="${LOGBACK_ROLLINGPOLICY_MAX_HISTORY:-3}"/>
+	<include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+	<include resource="org/springframework/boot/logging/logback/file-appender.xml"/>
+	<root level="INFO">
+		<appender-ref ref="CONSOLE"/>
+		<appender-ref ref="FILE"/>
+	</root>
+</configuration>

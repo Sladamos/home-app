@@ -192,6 +192,7 @@ public class TrayDesktopShell implements DesktopShell {
         }
         String updated = freshUpdateNames.namesOf(freshUpdates);
         String title = MessageFormat.format(texts.getString("update.fresh.title"), updated);
+        log.info("Showing the notification after the update: {}", updated);
         trayIcon.displayMessage(title, texts.getString("tray.hint.text"), TrayIcon.MessageType.INFO);
     }
 

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -61,11 +62,27 @@ public class ModuleChoiceService {
         for (ModuleOption option : chosenOptions) {
             if (option.installedVersion().isEmpty()) {
                 ModuleRelease release = option.release().orElseThrow(() -> new UnavailableModuleException(option.id()));
+                log.info(
+                        "Downloading the module {} {} chosen for the first time",
+                        release.moduleId(),
+                        release.version().text());
                 parts.moduleInstallation().installFirst(release, downloadProgress);
             }
         }
-        Set<String> chosenIds = chosenOptions.stream().map(ModuleOption::id).collect(Collectors.toSet());
+        Set<String> chosenIds =
+                chosenOptions.stream().map(ModuleOption::id).collect(Collectors.toCollection(TreeSet::new));
+        ModuleChoice previousChoice = parts.chosenModules().read();
         parts.chosenModules().remember(chosenIds);
+        logChange(previousChoice, chosenIds);
+    }
+
+    private void logChange(ModuleChoice previousChoice, Set<String> chosenIds) {
+        Set<String> previousIds = new TreeSet<>(previousChoice.chosenIds().orElse(Set.of()));
+        Set<String> added = new TreeSet<>(chosenIds);
+        added.removeAll(previousIds);
+        Set<String> removed = new TreeSet<>(previousIds);
+        removed.removeAll(chosenIds);
+        log.info("Modules chosen {} (before {}): added {}, removed {}", chosenIds, previousIds, added, removed);
     }
 
     private Map<String, ModulePackage> newestInstalled() {
