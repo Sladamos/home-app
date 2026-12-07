@@ -32,7 +32,10 @@ public class UpdateWindow {
     private final JLabel title = desktopButtons.label("", DesktopPalette.TITLE_FONT);
     private final JLabel body = desktopButtons.label("", DesktopPalette.BODY_FONT);
     private final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+    private final BundleNotes bundleNotes = new BundleNotes();
+    private final FreshUpdateNames freshUpdateNames = new FreshUpdateNames();
     private int shownPercent = -1;
+    private boolean withCore;
 
     public UpdateWindow() {
         JLabel logo = new JLabel(new ImageIcon(hamsterImage.scaledTo(LOGO_SIZE)));
@@ -59,13 +62,14 @@ public class UpdateWindow {
         dialog.setContentPane(content);
     }
 
-    public void offer(UpdateOfferView view, UpdateChoices choices) {
-        String newVersion = view.release().version().text();
-        String installedVersion = view.installedVersion().text();
-        String title = MessageFormat.format(texts.getString("update.title"), newVersion);
-        String text = MessageFormat.format(texts.getString("update.text"), installedVersion, view.installerMegabytes());
-        show(title, withNotes(view.notes(), text));
-        if (view.notes().isEmpty() || releaseNotesList.hiddenOf(view.notes()) > 0) {
+    public void offerBundle(BundleOfferView view, UpdateChoices choices) {
+        withCore = view.withCore();
+        List<FreshUpdate> parts = view.parts();
+        List<String> notes = bundleNotes.notesOf(parts);
+        String textKey = withCore ? "update.bundle.text" : "update.module.text";
+        String text = MessageFormat.format(texts.getString(textKey), view.megabytes());
+        show(titleOf(parts), withNotes(notes, text));
+        if (withCore && (notes.isEmpty() || releaseNotesList.hiddenOf(notes) > 0)) {
             buttons.add(desktopButtons.button(
                     texts.getString("update.whatsNew"), DesktopButtons.QUIET, choices::showReleasePage));
         }
@@ -77,37 +81,24 @@ public class UpdateWindow {
         showResized();
     }
 
-    public void offerModule(ModuleOfferView view, ModuleChoices choices) {
-        String title = MessageFormat.format(
-                texts.getString("update.module.title"),
-                view.name(),
-                view.version().text());
-        String text = MessageFormat.format(texts.getString("update.module.text"), view.packageMegabytes());
-        show(title, withNotes(view.notes(), text));
-        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, () -> {
-            choices.later();
-            dialog.dispose();
-        }));
-        buttons.add(desktopButtons.button(texts.getString("update.install"), DesktopButtons.ACCENT, choices::install));
-        showResized();
-    }
-
-    public void moduleReady(ModuleOfferView view, Runnable restartNow) {
-        String text = MessageFormat.format(
-                texts.getString("update.module.ready"),
-                view.name(),
-                view.version().text());
-        body.setText(desktopButtons.wrapped(text));
+    public void bundleReady(Runnable installNow) {
+        body.setText(desktopButtons.wrapped(texts.getString("update.bundle.ready")));
         buttons.removeAll();
         buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, dialog::dispose));
-        buttons.add(desktopButtons.button(texts.getString("update.restartNow"), DesktopButtons.ACCENT, restartNow));
+        String buttonKey = withCore ? "update.installNow" : "update.restartNow";
+        buttons.add(desktopButtons.button(texts.getString(buttonKey), DesktopButtons.ACCENT, installNow));
         showResized();
     }
 
-    public void restarting() {
-        body.setText(desktopButtons.wrapped(texts.getString("update.restarting")));
-        buttons.removeAll();
-        showResized();
+    private String titleOf(List<FreshUpdate> parts) {
+        if (parts.size() == 1) {
+            FreshUpdate part = parts.getFirst();
+            return MessageFormat.format(
+                    texts.getString("update.module.title"),
+                    part.name(),
+                    part.version().text());
+        }
+        return MessageFormat.format(texts.getString("update.bundle.title"), freshUpdateNames.namesOf(parts));
     }
 
     private void show(String titleText, String bodyHtml) {
@@ -147,16 +138,9 @@ public class UpdateWindow {
         body.setText(desktopButtons.wrapped(MessageFormat.format(texts.getString("update.downloading"), percent)));
     }
 
-    public void ready(AppVersion version, Runnable installNow) {
-        body.setText(desktopButtons.wrapped(MessageFormat.format(texts.getString("update.ready"), version.text())));
-        buttons.removeAll();
-        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, dialog::dispose));
-        buttons.add(desktopButtons.button(texts.getString("update.installNow"), DesktopButtons.ACCENT, installNow));
-        showResized();
-    }
-
     public void installing() {
-        body.setText(desktopButtons.wrapped(texts.getString("update.installing")));
+        String textKey = withCore ? "update.installing" : "update.restarting";
+        body.setText(desktopButtons.wrapped(texts.getString(textKey)));
         buttons.removeAll();
         showResized();
     }

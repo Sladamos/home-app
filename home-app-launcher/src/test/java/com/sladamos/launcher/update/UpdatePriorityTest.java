@@ -37,17 +37,21 @@ class UpdatePriorityTest {
         ChosenUpdate chosen = priority().choose(new UpdateCandidates(Optional.empty(), List.of()), AUTOMATIC);
 
         assertThat(chosen.coreRelease()).isEmpty();
-        assertThat(chosen.moduleUpdate()).isEmpty();
+        assertThat(chosen.moduleUpdates()).isEmpty();
+        assertThat(chosen.isEmpty()).isTrue();
     }
 
     @Test
-    void offersTheCoreFirstWhenTheCoreAndAModuleAreNewer() {
-        UpdateCandidates candidates = new UpdateCandidates(Optional.of(core(CORE_2_1)), List.of(module("books", 2)));
+    void offersTheCoreAndEveryNewerModuleTogether() {
+        AvailableModuleUpdate library = module("books", 2);
+        AvailableModuleUpdate finance = module("finance", 1);
+        UpdateCandidates candidates = new UpdateCandidates(Optional.of(core(CORE_2_1)), List.of(library, finance));
 
         ChosenUpdate chosen = priority().choose(candidates, AUTOMATIC);
 
         assertThat(chosen.coreRelease()).map(PublishedRelease::version).contains(CORE_2_1);
-        assertThat(chosen.moduleUpdate()).isEmpty();
+        assertThat(chosen.moduleUpdates()).containsExactly(library, finance);
+        assertThat(chosen.isEmpty()).isFalse();
     }
 
     @Test
@@ -56,7 +60,7 @@ class UpdatePriorityTest {
 
         ChosenUpdate chosen = priority().choose(new UpdateCandidates(Optional.empty(), List.of(library)), AUTOMATIC);
 
-        assertThat(chosen.moduleUpdate()).contains(library);
+        assertThat(chosen.moduleUpdates()).containsExactly(library);
     }
 
     @Test
@@ -78,7 +82,7 @@ class UpdatePriorityTest {
                 priority().choose(new UpdateCandidates(Optional.of(core(CORE_2_1)), List.of(library)), AUTOMATIC);
 
         assertThat(chosen.coreRelease()).isEmpty();
-        assertThat(chosen.moduleUpdate()).contains(library);
+        assertThat(chosen.moduleUpdates()).containsExactly(library);
     }
 
     @Test
@@ -102,7 +106,7 @@ class UpdatePriorityTest {
     }
 
     @Test
-    void skipsAPutOffModuleAndOffersTheNextOne() {
+    void skipsAPutOffModuleAndOffersTheOthers() {
         AvailableModuleUpdate library = module("books", 2);
         AvailableModuleUpdate finance = module("finance", 2);
         dismissedUpdates().dismiss("books", library.release().version());
@@ -110,7 +114,7 @@ class UpdatePriorityTest {
         ChosenUpdate chosen =
                 priority().choose(new UpdateCandidates(Optional.empty(), List.of(library, finance)), AUTOMATIC);
 
-        assertThat(chosen.moduleUpdate()).contains(finance);
+        assertThat(chosen.moduleUpdates()).containsExactly(finance);
     }
 
     @Test
@@ -120,7 +124,7 @@ class UpdatePriorityTest {
 
         ChosenUpdate chosen = priority().choose(new UpdateCandidates(Optional.empty(), List.of(library)), AUTOMATIC);
 
-        assertThat(chosen.moduleUpdate()).isEmpty();
+        assertThat(chosen.moduleUpdates()).isEmpty();
     }
 
     @Test
@@ -130,7 +134,17 @@ class UpdatePriorityTest {
 
         ChosenUpdate chosen = priority().choose(new UpdateCandidates(Optional.empty(), List.of(library)), ON_REQUEST);
 
-        assertThat(chosen.moduleUpdate()).contains(library);
+        assertThat(chosen.moduleUpdates()).containsExactly(library);
+    }
+
+    @Test
+    void countsTheSizeOfEveryChosenPart() {
+        UpdateCandidates candidates =
+                new UpdateCandidates(Optional.of(core(CORE_2_1)), List.of(module("books", 2), module("finance", 1)));
+
+        ChosenUpdate chosen = priority().choose(candidates, AUTOMATIC);
+
+        assertThat(chosen.totalBytes()).isEqualTo(3L);
     }
 
     private PublishedRelease core(AppVersion version) {

@@ -2,6 +2,7 @@ package com.sladamos.launcher.update;
 
 import com.sladamos.launcher.update.module.AvailableModuleUpdate;
 import com.sladamos.launcher.update.module.ModuleRelease;
+import java.util.List;
 import java.util.Optional;
 
 public class UpdatePriority {
@@ -18,13 +19,10 @@ public class UpdatePriority {
         Optional<PublishedRelease> coreRelease = candidates
                 .coreRelease()
                 .filter(release -> !skipPutOff || !dismissedUpdates.isDismissed(CORE, release.version()));
-        if (coreRelease.isPresent()) {
-            return new ChosenUpdate(coreRelease, Optional.empty());
-        }
-        Optional<AvailableModuleUpdate> moduleUpdate = candidates.moduleUpdates().stream()
+        List<AvailableModuleUpdate> moduleUpdates = candidates.moduleUpdates().stream()
                 .filter(update -> !skipPutOff || !isPutOff(update.release()))
-                .findFirst();
-        return new ChosenUpdate(Optional.empty(), moduleUpdate);
+                .toList();
+        return new ChosenUpdate(coreRelease, moduleUpdates);
     }
 
     private boolean isPutOff(ModuleRelease release) {
