@@ -9,6 +9,7 @@ import {
   BookShelvesView,
   BookSummary,
   NO_SHELF_FILTERS,
+  ReadingShelf,
   ShelfEntry,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
@@ -64,6 +65,23 @@ export class ShelfService {
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
   readonly currentlyReading = computed(() => this.overview()?.currentlyReading ?? []);
   readonly booksWithoutIsbn = computed(() => this.overview()?.booksWithoutIsbn ?? []);
+
+  readingCountOf(reading: ReadingShelf): number {
+    const counts = this.overview()?.readingCounts ?? [];
+    return counts.find((count) => count.reading === reading)?.books ?? 0;
+  }
+
+  readingChosen(reading: ReadingShelf): boolean {
+    return this.shelf() === 'EXCEPT_WISHLIST' && this.filters().reading === reading;
+  }
+
+  chooseReading(reading: ReadingShelf): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.shelf.set('EXCEPT_WISHLIST');
+      this.filters.set({ ...NO_SHELF_FILTERS, reading });
+      this.reloadBooks();
+    });
+  }
 
   countOf(shelf: BookShelf): number {
     const counts = this.overview()?.shelves ?? [];

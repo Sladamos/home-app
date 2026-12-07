@@ -60,6 +60,37 @@ test.describe('shelf', () => {
     await expect(library.card(prefix)).toHaveCount(2);
   });
 
+  test('counts the read and unread books outside the wishlist and shows them', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const read = page.getByTestId('reading-FINISHED');
+    const unread = page.getByTestId('reading-NOT_FINISHED');
+    await library.open();
+    const readBefore = Number(await read.locator('b').textContent());
+    const unreadBefore = Number(await unread.locator('b').textContent());
+    const prefix = uniqueTitle('Postęp');
+    await seedBook(request, { title: `${prefix} przeczytana`, reading: 'FINISHED' });
+    await seedBook(request, { title: `${prefix} czytana`, reading: 'READING' });
+    await seedBook(request, { title: `${prefix} nieruszona` });
+    await seedBook(request, { title: `${prefix} wymarzona`, copy: 'WISHLIST' });
+
+    await library.open();
+
+    await expect(read.locator('b')).toHaveText(String(readBefore + 1));
+    await expect(unread.locator('b')).toHaveText(String(unreadBefore + 2));
+    await unread.click();
+    await expect(unread).toHaveAttribute('aria-pressed', 'true');
+    await library.search(prefix);
+    await expect(library.card(prefix)).toHaveCount(2);
+    await expect(library.card(`${prefix} czytana`)).toBeVisible();
+    await expect(library.card(`${prefix} nieruszona`)).toBeVisible();
+    await read.click();
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(library.card(`${prefix} przeczytana`)).toBeVisible();
+  });
+
   test('filters by a cover colour together with its shades', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const prefix = uniqueTitle('Kolory');

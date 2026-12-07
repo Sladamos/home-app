@@ -39,6 +39,10 @@ describe('ShelfService', () => {
         { shelf: 'ALL', books: 14 },
         { shelf: 'WISHLIST', books: 2 },
       ],
+      readingCounts: [
+        { reading: 'FINISHED', books: 9 },
+        { reading: 'NOT_FINISHED', books: 4 },
+      ],
       currentlyReading: booksNamed('Solaris'),
       trashedBooks: 3,
     });
@@ -58,6 +62,43 @@ describe('ShelfService', () => {
     expect(shelfService.countOf('LENT_TO')).toBe(0);
     expect(shelfService.trashedBooks()).toBe(3);
     expect(shelfService.currentlyReading().map((book) => book.title)).toEqual(['Solaris']);
+  });
+
+  it('counts the read and unread books', () => {
+    expect(shelfService.readingCountOf('FINISHED')).toBe(0);
+
+    shelfService.refresh();
+    answerShelves();
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    expect(shelfService.readingCountOf('FINISHED')).toBe(9);
+    expect(shelfService.readingCountOf('NOT_FINISHED')).toBe(4);
+    expect(shelfService.readingCountOf('FAVORITE')).toBe(0);
+  });
+
+  it('shows the unread books outside the wishlist and drops the other filters', () => {
+    shelfService.changeFilters({ color: 'BLUE' });
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    shelfService.chooseReading('NOT_FINISHED');
+
+    const request = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(request.request.params.toString()).toBe(
+      'shelf=EXCEPT_WISHLIST&search=&sort=TITLE&page=0&size=12&reading=NOT_FINISHED',
+    );
+    request.flush(page(booksNamed('Lalka'), 0, 1));
+    expect(shelfService.readingChosen('NOT_FINISHED')).toBe(true);
+    expect(shelfService.readingChosen('FINISHED')).toBe(false);
+  });
+
+  it('stops showing a reading choice once another shelf is chosen', () => {
+    shelfService.chooseReading('FINISHED');
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    shelfService.choose('ALL');
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    expect(shelfService.readingChosen('FINISHED')).toBe(false);
   });
 
   it('knows which series its books were loaded for and asks for the whole series', () => {

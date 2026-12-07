@@ -369,15 +369,10 @@ export type BookReference = {
 
 export type BookShelvesView = {
   shelves?: Array<ShelfCount>;
-  readingCounts?: Array<ReadingCount>;
   currentlyReading?: Array<BookSummary>;
   trashedBooks?: number;
   booksWithoutIsbn?: Array<BookReference>;
-};
-
-export type ReadingCount = {
-  reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'NOT_FINISHED' | 'FAVORITE';
-  books?: number;
+  readingCounts?: Array<ReadingCount>;
 };
 
 export type ShelfCount = {
@@ -483,6 +478,11 @@ export type GenreView = {
   books?: number;
   readingFactor?: number;
   defaultReadingFactor?: number;
+};
+
+export type ReadingCount = {
+  reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'NOT_FINISHED' | 'FAVORITE';
+  books?: number;
 };
 
 export type BookData = {
