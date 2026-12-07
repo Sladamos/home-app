@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { LibraryPage, uniqueTitle } from './library';
+import { LibraryPage, seedBook, uniqueTitle } from './library';
 
 test.describe('adding a book', () => {
   test('adds a book that then stands on the shelf', async ({ page }) => {
@@ -195,5 +195,18 @@ test.describe('adding a book', () => {
     await dialog.getByTestId('add-book').click();
     await library.search(title);
     await expect(library.card(title).locator('.cover img')).toBeVisible();
+  });
+
+  test('suggests a publisher already in the library', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const publisher = uniqueTitle('Prószyński i S-ka');
+    await seedBook(request, { title: uniqueTitle('Kontakt'), authors: ['Carl Sagan'], publisher });
+    await library.open();
+
+    await page.getByTestId('add-book-open').click();
+    const dialog = page.getByTestId('new-book-dialog');
+
+    const suggestion = dialog.locator(`#known-publishers option[value="${publisher}"]`);
+    await expect(suggestion).toHaveCount(1);
   });
 });
