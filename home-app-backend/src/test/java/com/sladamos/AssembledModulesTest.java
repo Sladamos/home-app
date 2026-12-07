@@ -3,10 +3,10 @@ package com.sladamos;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
-class ModularityTest {
+class AssembledModulesTest {
 
     @Test
-    void shouldRespectModuleBoundaries() {
+    void keepsTheBoundariesBetweenAllAssembledModules() {
         ApplicationModules.of(HomeApp.class).verify();
     }
 }
