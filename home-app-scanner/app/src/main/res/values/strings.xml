@@ -31,7 +31,7 @@
     <string name="status_in_library">Już masz tę książkę</string>
     <string name="status_failed">Nie wysłano – zeskanuj jeszcze raz</string>
     <string name="scan_covers">Skanuj też okładki</string>
-    <string name="scan_covers_hint">Po kodzie kreskowym kliknij „Zrób okładkę”, zrób zdjęcie i dociągnij rogi do brzegów okładki.</string>
+    <string name="scan_covers_hint">Po kodzie kreskowym od razu robisz zdjęcie okładki i dociągasz rogi do jej brzegów.</string>
     <string name="cover_for_title">Okładka dla</string>
     <string name="cover_for_hint">Kliknij „Zrób okładkę”, zrób zdjęcie i dociągnij rogi do brzegów okładki.</string>
     <string name="cover_take">Zrób okładkę</string>
