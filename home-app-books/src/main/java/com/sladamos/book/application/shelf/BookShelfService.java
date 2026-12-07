@@ -15,9 +15,11 @@ import com.sladamos.book.domain.series.SeriesPosition;
 import java.text.Collator;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -118,6 +120,29 @@ public class BookShelfService {
                 readingCountOf(exceptWishlist, ReadingShelf.FINISHED),
                 readingCountOf(exceptWishlist, ReadingShelf.NOT_FINISHED));
         return new BookShelvesView(counts, readingCounts, currentlyReading, trashedBooks, booksWithoutIsbn);
+    }
+
+    public List<String> publishers() {
+        Collator polishOrder = Collator.getInstance(POLISH);
+        Map<String, List<String>> spellingsByName = bookQueries.shelf().stream()
+                .map(book -> book.details().edition().publisher())
+                .filter(publisher -> publisher != null && !publisher.isBlank())
+                .map(String::strip)
+                .collect(Collectors.groupingBy(publisher -> publisher.toLowerCase(POLISH)));
+        Collection<List<String>> spellings = spellingsByName.values();
+        return spellings.stream()
+                .map(this::mostCommonSpelling)
+                .sorted(polishOrder)
+                .toList();
+    }
+
+    private String mostCommonSpelling(List<String> spellings) {
+        Map<String, Long> uses =
+                spellings.stream().collect(Collectors.groupingBy(spelling -> spelling, Collectors.counting()));
+        Comparator<String> byUses = Comparator.comparing(uses::get);
+        Comparator<String> byUsesThenName = byUses.reversed().thenComparing(Comparator.naturalOrder());
+        Set<String> distinct = uses.keySet();
+        return distinct.stream().min(byUsesThenName).orElseThrow();
     }
 
     private boolean lacksIsbn(BookSummary book) {
