@@ -13,6 +13,7 @@ import {
   ShelfEntry,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
+import { ShelfFilterOptionsService } from './shelf-filter-options.service';
 import { BookSeriesService } from '../series/book-series.service';
 import { ConfirmService } from '@home-app/shell';
 
@@ -20,6 +21,7 @@ import { ConfirmService } from '@home-app/shell';
 export class ShelfService {
   private readonly bookApiService = inject(BookApiService);
   private readonly bookSeriesService = inject(BookSeriesService);
+  private readonly shelfFilterOptionsService = inject(ShelfFilterOptionsService);
   private readonly confirmService = inject(ConfirmService);
   private readonly unsavedSeries = signal<string | null>(null);
   private readonly discardedSeries = signal(0);
@@ -192,6 +194,7 @@ export class ShelfService {
 
   refresh(): void {
     this.bookSeriesService.load();
+    this.shelfFilterOptionsService.load();
     this.reloadOverview();
     this.reloadBooks();
   }

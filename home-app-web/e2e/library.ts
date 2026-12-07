@@ -24,6 +24,7 @@ export interface SeedBook {
   readonly finishedOn?: string;
   readonly pages?: number;
   readonly publisher?: string;
+  readonly language?: string;
 }
 
 export function uniqueTitle(base: string): string {
@@ -43,10 +44,11 @@ export async function seedBook(request: APIRequestContext, book: SeedBook): Prom
         description: book.description,
         coverColor: book.coverColor ?? '#1f9894',
         edition:
-          book.volume || book.isbn || book.pages || book.publisher
+          book.volume || book.isbn || book.pages || book.publisher || book.language
             ? {
                 isbn: book.isbn,
                 publisher: book.publisher,
+                language: book.language,
                 volumeNumber: book.volume?.[0],
                 volumeCount: book.volume?.[1],
                 pageCount: book.pages,

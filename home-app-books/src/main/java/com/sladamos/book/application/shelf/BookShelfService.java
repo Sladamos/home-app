@@ -20,9 +20,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -60,6 +62,34 @@ public class BookShelfService {
                 .limit(query.size())
                 .toList();
         return new BookShelfPage(pageEntries, query.page(), query.size(), totalBooks, totalPages);
+    }
+
+    public ShelfFilterOptions filterOptions() {
+        List<BookSummary> shelf = bookQueries.shelf();
+        Set<PaletteColor> shades = shelf.stream().map(this::shadeOf).collect(Collectors.toSet());
+        List<PaletteColor> colors = Arrays.stream(PaletteColor.values())
+                .filter(color -> shades.stream().anyMatch(shade -> shade.belongsTo(color)))
+                .toList();
+        Set<Binding> usedBindings = shelf.stream()
+                .map(book -> book.details().edition().binding())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        List<Binding> bindings =
+                Arrays.stream(Binding.values()).filter(usedBindings::contains).toList();
+        return new ShelfFilterOptions(colors, bindings, languagesByUse(shelf));
+    }
+
+    private List<String> languagesByUse(List<BookSummary> shelf) {
+        Map<String, Long> booksByLanguage = shelf.stream()
+                .map(book -> book.details().edition().language())
+                .filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        Comparator<Map.Entry<String, Long>> mostUsed =
+                Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey());
+        return booksByLanguage.entrySet().stream()
+                .sorted(mostUsed)
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
     private List<BookSummary> matchingText(List<BookSummary> books, BookShelfFilter filter) {

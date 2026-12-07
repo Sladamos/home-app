@@ -66,6 +66,46 @@ class BookShelfServiceTest {
     private final BookShelfService bookShelfService = new BookShelfService(
             new ShelfBookQueries(List.of(zemsta, lalka, lodz, diuna, emancypantki), List.of(trashed)));
 
+    @Test
+    void offersOnlyTheFilterValuesOfBooksInTheLibrary() {
+        ShelfFilterOptions options = bookShelfService.filterOptions();
+
+        assertThat(options.colors())
+                .containsExactly(
+                        PaletteColor.BLACK,
+                        PaletteColor.RED,
+                        PaletteColor.PURPLE,
+                        PaletteColor.DARK_BLUE,
+                        PaletteColor.BLUE);
+        assertThat(options.bindings()).containsExactly(Binding.PAPERBACK, Binding.HARDCOVER);
+        assertThat(options.languages()).containsExactly("pl", "en");
+    }
+
+    @Test
+    void offersTheColourFamilyOfALightShade() {
+        BookSummary meadow = book("Łąka", "Ktoś", CopyStatus.ON_SHELF, ReadingStatus.NOT_READ)
+                .colored("#86bd45")
+                .build();
+        BookShelfService meadowShelf = new BookShelfService(new ShelfBookQueries(List.of(meadow), List.of()));
+
+        ShelfFilterOptions options = meadowShelf.filterOptions();
+
+        assertThat(options.colors()).containsExactly(PaletteColor.GREEN, PaletteColor.LIGHT_GREEN);
+        assertThat(options.bindings()).isEmpty();
+        assertThat(options.languages()).isEmpty();
+    }
+
+    @Test
+    void offersNoFilterValuesForAnEmptyLibrary() {
+        BookShelfService emptyShelf = new BookShelfService(new ShelfBookQueries(List.of(), List.of()));
+
+        ShelfFilterOptions options = emptyShelf.filterOptions();
+
+        assertThat(options.colors()).isEmpty();
+        assertThat(options.bindings()).isEmpty();
+        assertThat(options.languages()).isEmpty();
+    }
+
     private SummaryBuilder book(String title, String author, CopyStatus copy, ReadingStatus reading) {
         return new SummaryBuilder(title, author, copy, reading);
     }

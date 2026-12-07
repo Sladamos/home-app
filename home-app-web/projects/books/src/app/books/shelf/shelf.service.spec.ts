@@ -34,6 +34,7 @@ describe('ShelfService', () => {
 
   function answerShelves(): void {
     http.expectOne('/api/books/series').flush([]);
+    http.expectOne('/api/books/filter-options').flush({ colors: [], bindings: [], languages: [] });
     http.expectOne('/api/books/shelves').flush({
       shelves: [
         { shelf: 'ALL', books: 14 },
