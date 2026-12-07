@@ -16,7 +16,7 @@
           type="button"
           class="chip"
           [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
-          (click)="choose(shelf)"
+          (click)="showAllBooks()"
         >
           {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
         </button>
@@ -76,7 +76,7 @@
             type="button"
             [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
             [attr.data-testid]="'shelf-' + shelf"
-            (click)="choose(shelf)"
+            (click)="showAllBooks()"
           >
             {{ t('books.side.books') }} <b>{{ shelfService.countOf(shelf) }}</b>
           </button>

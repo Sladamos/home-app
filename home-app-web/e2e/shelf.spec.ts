@@ -89,6 +89,9 @@ test.describe('shelf', () => {
     await read.click();
     await expect(library.card(prefix)).toHaveCount(1);
     await expect(library.card(`${prefix} przeczytana`)).toBeVisible();
+    await page.getByTestId('shelf-ALL').click();
+    await expect(read).toHaveAttribute('aria-pressed', 'false');
+    await expect(library.card(prefix)).toHaveCount(4);
   });
 
   test('filters by a cover colour together with its shades', async ({ page, request }) => {

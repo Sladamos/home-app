@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { BookShelfPage, BookSummary } from '../data/book-models';
+import { BookShelfPage, BookSummary, NO_SHELF_FILTERS } from '../data/book-models';
 import { ShelfService } from './shelf.service';
 
 function booksNamed(...titles: string[]): BookSummary[] {
@@ -99,6 +99,22 @@ describe('ShelfService', () => {
     http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
 
     expect(shelfService.readingChosen('FINISHED')).toBe(false);
+  });
+
+  it('shows all books without any filter left from before', () => {
+    shelfService.chooseReading('NOT_FINISHED');
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+    shelfService.changeFilters({ binding: 'HARDCOVER' });
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    shelfService.showAllBooks();
+    const request = http.expectOne((candidate) => candidate.url === '/api/books');
+    request.flush(page([], 0, 0));
+
+    expect(shelfService.shelf()).toBe('ALL');
+    expect(shelfService.filters()).toEqual(NO_SHELF_FILTERS);
+    expect(request.request.params.has('reading')).toBe(false);
+    expect(request.request.params.has('binding')).toBe(false);
   });
 
   it('knows which series its books were loaded for and asks for the whole series', () => {

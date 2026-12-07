@@ -88,6 +88,14 @@ export class ShelfService {
     return counts.find((count) => count.shelf === shelf)?.books ?? 0;
   }
 
+  showAllBooks(): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.shelf.set('ALL');
+      this.filters.set(NO_SHELF_FILTERS);
+      this.reloadBooks();
+    });
+  }
+
   choose(shelf: BookShelf): Promise<boolean> {
     return this.afterLeavingSeries(() => {
       this.shelf.set(shelf);
