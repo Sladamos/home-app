@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 class ScannerController(private val scannerTools: ScannerTools, private val coroutineScope: CoroutineScope) {
 
     val scannerState = ScannerState()
+    private val coverStart = CoverStart()
 
     init {
         scannerState.scanCovers = scannerTools.coverTools.scanCoversPreference.isOn()
@@ -34,6 +35,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.scannedIsbns = scannerState.scannedIsbns.sending(isbn)
         scannerTools.scanFeedback.scanned()
         coroutineScope.launch { deliver(currentPairing, isbn) }
+        scannerState.coverRequest = coverStart.afterScan(isbn, scannerState.scanCovers)
     }
 
     fun finish() {
@@ -126,6 +128,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.bookCoverStatus = CoverStatus.NONE
         scannerTools.scanFeedback.paired()
         scannerState.notice = if (pairingCode.coverFor == null) ScannerNotice.PAIRED else null
+        scannerState.coverRequest = coverStart.afterPairing(pairingCode)
     }
 
     private suspend fun deliver(pairingCode: PairingCode, isbn: String) {
