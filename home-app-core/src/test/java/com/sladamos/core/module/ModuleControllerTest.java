@@ -29,8 +29,11 @@ class ModuleControllerTest {
                 .andExpect(jsonPath("$[0].id").value("books"))
                 .andExpect(jsonPath("$[0].path").value("/books"))
                 .andExpect(jsonPath("$[0].icon").value("book"))
+                .andExpect(jsonPath("$[0].accent").value("violet"))
                 .andExpect(jsonPath("$[0].names.pl").value("Biblioteka"))
                 .andExpect(jsonPath("$[1].id").value("finance"))
+                .andExpect(jsonPath("$[1].icon").value("dollar"))
+                .andExpect(jsonPath("$[1].accent").value("teal"))
                 .andExpect(jsonPath("$[1].names.en").value("Finance"));
     }
 

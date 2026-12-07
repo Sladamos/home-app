@@ -2,6 +2,7 @@ package com.sladamos.book;
 
 import com.sladamos.core.HomeAppModule;
 import com.sladamos.core.ModuleDescription;
+import com.sladamos.core.ModuleLook;
 import com.sladamos.core.ModuleNames;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
@@ -13,7 +14,7 @@ import org.springframework.context.annotation.PropertySource;
 public class BooksModule implements HomeAppModule {
 
     private static final ModuleDescription DESCRIPTION =
-            new ModuleDescription("books", "book", new ModuleNames("Biblioteka", "Library"));
+            new ModuleDescription("books", new ModuleLook("book", "violet"), new ModuleNames("Biblioteka", "Library"));
 
     @Override
     public ModuleDescription description() {

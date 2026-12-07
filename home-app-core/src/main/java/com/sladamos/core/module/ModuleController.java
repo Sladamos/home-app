@@ -20,7 +20,12 @@ public class ModuleController {
     @GetMapping
     public List<ModuleView> installedModules() {
         return moduleCatalog.installedModules().stream()
-                .map(module -> new ModuleView(module.id(), module.path(), module.icon(), module.names()))
+                .map(module -> new ModuleView(
+                        module.id(),
+                        module.path(),
+                        module.look().icon(),
+                        module.look().accent(),
+                        module.names()))
                 .toList();
     }
 }

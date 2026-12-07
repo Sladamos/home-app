@@ -15,13 +15,15 @@ const LIBRARY: HomeAppModule = {
   id: 'books',
   path: '/books',
   icon: 'book',
+  accent: 'violet',
   names: { pl: 'Biblioteka', en: 'Library' },
 };
 
 const FINANCE: HomeAppModule = {
   id: 'finance',
   path: '/finance',
-  icon: 'gear',
+  icon: 'dollar',
+  accent: 'teal',
   names: { pl: 'Finanse', en: 'Finance' },
 };
 
@@ -114,5 +116,21 @@ describe('AppHeader', () => {
     expect(options.map((option) => option.textContent?.trim())).toEqual(['Biblioteka', 'Finanse']);
     expect(options[0].getAttribute('aria-current')).toBe('page');
     expect(options[1].getAttribute('href')).toBe('/finance');
+  });
+
+  it('marks every module in the menu and the current one with its own accent', async () => {
+    const header = await renderHeader([LIBRARY, FINANCE]);
+    const [moduleMenu] = await fixture.getDeferBlocks();
+    await moduleMenu.render(DeferBlockState.Complete);
+
+    header.querySelector<HTMLButtonElement>('[data-testid="module-menu"]')?.click();
+    await fixture.whenStable();
+    const accents = [
+      ...document.querySelectorAll<HTMLElement>('[data-testid="module-option"] .logo'),
+    ].map((logo) => logo.dataset['accent']);
+    const currentLogo = header.querySelector<HTMLElement>('[data-testid="module-menu"] .logo');
+
+    expect(accents).toEqual(['violet', 'teal']);
+    expect(currentLogo?.dataset['accent']).toBe('violet');
   });
 });

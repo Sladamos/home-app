@@ -5,7 +5,9 @@
     data-testid="module-menu"
     [cdkMenuTriggerFor]="moduleMenu"
   >
-    <span class="logo" aria-hidden="true"><app-icon [name]="currentModule().icon" /></span>
+    <span class="logo" aria-hidden="true" [attr.data-accent]="currentModule().accent"
+      ><app-icon [name]="currentModule().icon"
+    /></span>
     <span>
       <span class="module-name">{{ nameOf(currentModule()) }}<app-icon name="down" /></span>
       <small>{{ t('app.name') }}</small>
@@ -21,7 +23,9 @@
           [href]="module.path"
           [attr.aria-current]="module.id === currentModule().id ? 'page' : null"
         >
-          <span class="logo" aria-hidden="true"><app-icon [name]="module.icon" /></span>
+          <span class="logo" aria-hidden="true" [attr.data-accent]="module.accent"
+            ><app-icon [name]="module.icon"
+          /></span>
           {{ nameOf(module) }}
         </a>
       }

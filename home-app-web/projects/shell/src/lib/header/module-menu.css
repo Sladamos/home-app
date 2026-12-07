@@ -21,11 +21,11 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--primary);
+  background: var(--logo-bg, var(--primary));
   display: grid;
   place-items: center;
   color: #fff;
-  box-shadow: var(--primary-glow);
+  box-shadow: var(--logo-glow, var(--primary-glow));
 }
 
 .brand-menu {

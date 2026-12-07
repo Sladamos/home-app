@@ -1,0 +1,15 @@
+:root {
+  --accent: #5eead4;
+  --accent-strong: #14b8a6;
+  --primary: linear-gradient(135deg, #2dd4bf, #0f766e);
+  --primary-hover: linear-gradient(135deg, #5eead4, #0d9488);
+  --primary-glow: 0 8px 24px #0f766e59;
+}
+
+:root[data-theme='light'] {
+  --accent: #0f766e;
+  --accent-strong: #0f766e;
+  --primary: linear-gradient(135deg, #14b8a6, #0f766e);
+  --primary-hover: linear-gradient(135deg, #2dd4bf, #0d9488);
+  --primary-glow: 0 8px 22px #0f766e40;
+}

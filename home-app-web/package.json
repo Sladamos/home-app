@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve books",
-    "build": "ng build books",
+    "build": "ng build books && ng build finance",
     "watch": "ng build books --watch --configuration development",
     "test": "ng test --watch=false",
     "lint": "ng lint && npm run check:text && npm run check:messages",
