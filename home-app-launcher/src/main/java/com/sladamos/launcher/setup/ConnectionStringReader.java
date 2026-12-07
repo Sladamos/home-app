@@ -8,8 +8,8 @@ public class ConnectionStringReader {
     private static final List<String> SCHEMES = List.of("postgresql://", "postgres://");
     private static final String JDBC_SCHEME = "jdbc:postgresql://";
     private static final String PASSWORD_PLACEHOLDER = "[YOUR-PASSWORD]";
-    private static final String SSL_MODE = "sslmode=";
-    private static final String REQUIRED_SSL = "sslmode=require";
+    private static final List<RequiredParameter> REQUIRED_PARAMETERS =
+            List.of(new RequiredParameter("sslmode", "require"), new RequiredParameter("prepareThreshold", "0"));
 
     public Optional<DatabaseSettings> read(String connectionString, String password) {
         String trimmed = connectionString.strip();
@@ -31,14 +31,15 @@ public class ConnectionStringReader {
         if (username.isBlank() || chosenPassword.isEmpty() || chosenPassword.equals(PASSWORD_PLACEHOLDER)) {
             return Optional.empty();
         }
-        return Optional.of(new DatabaseSettings(JDBC_SCHEME + withSsl(address), username, chosenPassword));
+        return Optional.of(
+                new DatabaseSettings(JDBC_SCHEME + withRequiredParameters(address), username, chosenPassword));
     }
 
-    private String withSsl(String address) {
-        if (address.contains(SSL_MODE)) {
-            return address;
+    private String withRequiredParameters(String address) {
+        String completed = address;
+        for (RequiredParameter parameter : REQUIRED_PARAMETERS) {
+            completed = parameter.addedTo(completed);
         }
-        String separator = address.contains("?") ? "&" : "?";
-        return address + separator + REQUIRED_SSL;
+        return completed;
     }
 }
