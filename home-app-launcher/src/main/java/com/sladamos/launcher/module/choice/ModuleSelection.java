@@ -33,9 +33,10 @@ public class ModuleSelection {
         if (!canBeChosen) {
             return;
         }
+        boolean lastChecked = checked.size() == 1 && checked.contains(moduleId);
         if (chosen) {
             checked.add(moduleId);
-        } else {
+        } else if (!lastChecked) {
             checked.remove(moduleId);
         }
     }
