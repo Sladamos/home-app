@@ -1,0 +1,144 @@
+[
+  {
+    "tag_name": "core-pc-v2.1.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/core-pc-v2.1.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-2.1.0.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/core-pc-v2.1.0/HomeApp-2.1.0.msi",
+        "size": 1000,
+        "digest": "sha256:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+      }
+    ]
+  },
+  {
+    "tag_name": "books-pc-v2.1.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v2.1.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-books-2.1.0.zip",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v2.1.0/HomeApp-books-2.1.0.zip",
+        "size": 1000,
+        "digest": "sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      },
+      {
+        "name": "HomeApp-books-2.1.0.zip.sig",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v2.1.0/HomeApp-books-2.1.0.zip.sig",
+        "size": 1000,
+        "digest": "sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    ]
+  },
+  {
+    "tag_name": "books-mobile-v1.8.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-mobile-v1.8.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-Android-1.8.0.apk",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-mobile-v1.8.0/HomeApp-Android-1.8.0.apk",
+        "size": 1000,
+        "digest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      }
+    ]
+  },
+  {
+    "tag_name": "books-pc-v2.0.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v2.0.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-2.0.0.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v2.0.0/HomeApp-2.0.0.msi",
+        "size": 1000,
+        "digest": "sha256:b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+      },
+      {
+        "name": "HomeApp-books-2.0.0.zip",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v2.0.0/HomeApp-books-2.0.0.zip",
+        "size": 1000,
+        "digest": "sha256:b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+      },
+      {
+        "name": "HomeApp-books-2.0.0.zip.sig",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v2.0.0/HomeApp-books-2.0.0.zip.sig",
+        "size": 1000,
+        "digest": "sha256:b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+      }
+    ]
+  },
+  {
+    "tag_name": "core-pc-v2.0.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/core-pc-v2.0.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-2.0.0.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/core-pc-v2.0.0/HomeApp-2.0.0.msi",
+        "size": 1000,
+        "digest": "sha256:c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0"
+      }
+    ]
+  },
+  {
+    "tag_name": "finance-pc-v1.0.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/finance-pc-v1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-finance-1.0.0.zip",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/finance-pc-v1.0.0/HomeApp-finance-1.0.0.zip",
+        "size": 1000,
+        "digest": "sha256:f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1"
+      },
+      {
+        "name": "HomeApp-finance-1.0.0.zip.sig",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/finance-pc-v1.0.0/HomeApp-finance-1.0.0.zip.sig",
+        "size": 1000,
+        "digest": "sha256:f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1"
+      }
+    ]
+  },
+  {
+    "tag_name": "books-pc-v1.8.5",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v1.8.5",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-1.8.5.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/books-pc-v1.8.5/HomeApp-1.8.5.msi",
+        "size": 1000,
+        "digest": "sha256:b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.7.4",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/v1.7.4",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "HomeApp-1.7.4.msi",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/v1.7.4/HomeApp-1.7.4.msi",
+        "size": 1000,
+        "digest": "sha256:0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+      },
+      {
+        "name": "HomeApp-Android-1.7.4.apk",
+        "browser_download_url": "https://github.com/Sladamos/home-app/releases/download/v1.7.4/HomeApp-Android-1.7.4.apk",
+        "size": 1000,
+        "digest": "sha256:0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+      }
+    ]
+  }
+]

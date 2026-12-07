@@ -1,7 +1,7 @@
 [
   {
-    "tag_name": "books-v2.1.0",
-    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-v2.1.0",
+    "tag_name": "books-pc-v2.1.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v2.1.0",
     "draft": false,
     "prerelease": false,
     "assets": [
@@ -12,8 +12,8 @@
     ]
   },
   {
-    "tag_name": "garden-v1.0.0",
-    "html_url": "https://github.com/Sladamos/home-app/releases/tag/garden-v1.0.0",
+    "tag_name": "garden-pc-v1.0.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/garden-pc-v1.0.0",
     "draft": false,
     "prerelease": false,
     "assets": [
@@ -23,8 +23,8 @@
     ]
   },
   {
-    "tag_name": "books-v2.0.0",
-    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-v2.0.0",
+    "tag_name": "books-pc-v2.0.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v2.0.0",
     "draft": false,
     "prerelease": false,
     "assets": [
@@ -33,8 +33,8 @@
     ]
   },
   {
-    "tag_name": "finance-v1.2.0",
-    "html_url": "https://github.com/Sladamos/home-app/releases/tag/finance-v1.2.0",
+    "tag_name": "finance-pc-v1.2.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/finance-pc-v1.2.0",
     "draft": false,
     "prerelease": false,
     "assets": [
@@ -42,8 +42,8 @@
     ]
   },
   {
-    "tag_name": "books-v2.2.0",
-    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-v2.2.0",
+    "tag_name": "books-pc-v2.2.0",
+    "html_url": "https://github.com/Sladamos/home-app/releases/tag/books-pc-v2.2.0",
     "draft": true,
     "prerelease": false,
     "assets": [

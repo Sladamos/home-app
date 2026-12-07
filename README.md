@@ -58,7 +58,9 @@ released separately, each with its own version:
 
 | App | Tag | Files |
 | --- | --- | --- |
-| `books-pc` – HomeApp on the computer | `books-pc-vX.Y.Z` | `HomeApp-X.Y.Z.msi`, `HomeApp-X.Y.Z-windows.zip` |
+| `core-pc` – HomeApp on the computer | `core-pc-vX.Y.Z` | `HomeApp-X.Y.Z.msi`, `HomeApp-X.Y.Z-windows.zip` |
+| `books-pc` – the library module | `books-pc-vX.Y.Z` | `HomeApp-books-X.Y.Z.zip` and its signature |
+| `finance-pc` – the finance module | `finance-pc-vX.Y.Z` | `HomeApp-finance-X.Y.Z.zip` and its signature |
 | `books-mobile` – HomeApp on the phone | `books-mobile-vX.Y.Z` | `HomeApp-Android-X.Y.Z.apk` |
 | `both` | `vX.Y.Z` | all of the above |
 
