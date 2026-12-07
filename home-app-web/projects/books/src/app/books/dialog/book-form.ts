@@ -24,6 +24,7 @@ import {
   isLightColor,
   paletteColorOf,
 } from '../data/book-models';
+import { BookPublisherService } from '../publishers/book-publisher.service';
 import { BookSeriesService } from '../series/book-series.service';
 import { BookCover } from '../shared/book-cover';
 import { hasPerson } from '../shared/book-labels';
@@ -108,6 +109,7 @@ export class BookForm implements OnInit {
   protected readonly phoneScannerService = inject(PhoneScannerService);
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly bookSeriesService = inject(BookSeriesService);
+  protected readonly bookPublisherService = inject(BookPublisherService);
 
   protected readonly paletteColors = PALETTE_COLORS;
   protected readonly paletteHex = PALETTE_HEX;
@@ -303,6 +305,7 @@ export class BookForm implements OnInit {
   }
 
   ngOnInit(): void {
+    this.bookPublisherService.load();
     if (!this.lookUpAtStart()) {
       return;
     }

@@ -2143,3 +2143,40 @@ export type ForgetScannedBookResponses = {
 
 export type ForgetScannedBookResponse =
   ForgetScannedBookResponses[keyof ForgetScannedBookResponses];
+
+export type PublishersData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/publishers';
+};
+
+export type PublishersErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PublishersError = PublishersErrors[keyof PublishersErrors];
+
+export type PublishersResponses = {
+  /**
+   * OK
+   */
+  200: Array<string>;
+};
+
+export type PublishersResponse = PublishersResponses[keyof PublishersResponses];
