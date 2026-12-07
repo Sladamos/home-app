@@ -1,6 +1,7 @@
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   EnvironmentProviders,
+  ErrorHandler,
   Provider,
   inject,
   isDevMode,
@@ -8,6 +9,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideTransloco } from '@jsverse/transloco';
+import { ReportingErrorHandler } from './core/errors/reporting-error-handler';
 import { APP_LANGUAGES, DEFAULT_LANGUAGE } from './core/i18n/app-language';
 import { LanguageService } from './core/i18n/language.service';
 import { TranslationHttpLoader } from './core/i18n/translation-http-loader';
@@ -20,6 +22,7 @@ export function provideHomeAppShell(
 ): (Provider | EnvironmentProviders)[] {
   return [
     provideBrowserGlobalErrorListeners(),
+    { provide: ErrorHandler, useClass: ReportingErrorHandler },
     provideHttpClient(withFetch()),
     { provide: CURRENT_MODULE, useValue: currentModule },
     provideTransloco({

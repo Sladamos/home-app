@@ -5,6 +5,7 @@ import com.sladamos.launcher.module.ModulePackage;
 import com.sladamos.launcher.update.module.AvailableModuleUpdate;
 import com.sladamos.launcher.update.module.ModuleRelease;
 import com.sladamos.launcher.update.module.ModuleStep;
+import com.sladamos.launcher.update.module.ModuleVersions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +27,7 @@ public class HomeAppUpdates implements Updates {
     private final UpdatePriority updatePriority;
     private final Locale locale;
     private final ReleaseNotesReader releaseNotesReader = new ReleaseNotesReader();
+    private final FreshUpdateNames freshUpdateNames = new FreshUpdateNames();
     private final CombinedUpdates combinedUpdates;
 
     public HomeAppUpdates(UpdateParts updateParts, UpdateMemory updateMemory) {
@@ -50,6 +52,12 @@ public class HomeAppUpdates implements Updates {
     public List<FreshUpdate> freshUpdates() {
         List<FreshUpdate> freshUpdates = new ArrayList<>();
         AppVersion coreVersion = updateParts.coreUpdates().installedVersion();
+        ModuleVersions moduleVersions = updateParts.moduleVersions();
+        log.info(
+                "HomeApp {} runs with the modules {}, installed {}",
+                coreVersion.text(),
+                namesOf(moduleVersions.loaded()),
+                namesOf(moduleVersions.available()));
         UpdateNotesSettings notesSettings = updateMemory.notesSettings();
         ReleaseNotes coreNotes = releaseNotesReader.readFile(notesSettings.coreNotesFile());
         FreshUpdate coreCandidate = new FreshUpdate(CORE_NAME, coreVersion, coreNotes.in(locale));
@@ -117,6 +125,13 @@ public class HomeAppUpdates implements Updates {
         updateParts.applicationRestart().startAgainAfterThisProgramEnds();
     }
 
+    private List<String> namesOf(List<ModulePackage> modulePackages) {
+        return modulePackages.stream()
+                .map(modulePackage ->
+                        modulePackage.id() + " " + modulePackage.version().text())
+                .toList();
+    }
+
     private Optional<FreshUpdate> freshUpdate(FreshCandidate freshCandidate) {
         SeenVersions seenVersions = updateMemory.seenVersions();
         FreshUpdate update = freshCandidate.update();
@@ -136,6 +151,9 @@ public class HomeAppUpdates implements Updates {
             return Optional.empty();
         }
         UpdateBundle updateBundle = bundleOf(chosen);
+        log.info(
+                "Offering the update {}",
+                freshUpdateNames.namesOf(updateBundle.view().parts()));
         return Optional.of(() -> combinedUpdates.offer(updateBundle, runningApplication));
     }
 
@@ -161,6 +179,7 @@ public class HomeAppUpdates implements Updates {
     }
 
     private void putOff(ChosenUpdate chosen) {
+        log.info("The update was put off with Later");
         DismissedUpdates dismissedUpdates = updateMemory.dismissedUpdates();
         chosen.coreRelease().ifPresent(release -> dismissedUpdates.dismiss(CORE, release.version()));
         for (AvailableModuleUpdate update : chosen.moduleUpdates()) {
