@@ -97,9 +97,9 @@ jobs:
             exit 1
           fi
           if [[ "$app" != "both" ]]; then
-            previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | grep -vE '(^|-)v0[.]0[.]' | head -1)
+            previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
             if [[ "$app" == "books-pc" || "$app" == "finance-pc" ]]; then
-              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1)
+              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
             fi
             if [[ "$app" == "books-mobile" ]]; then
               app_files=(home-app-scanner)
