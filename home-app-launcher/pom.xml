@@ -178,7 +178,7 @@
 								</goals>
 								<phase>process-resources</phase>
 								<configuration>
-									<outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+									<outputDirectory>${project.build.outputDirectory}/static/books</outputDirectory>
 									<resources>
 										<resource>
 											<directory>${web.directory}/dist/books/browser</directory>

@@ -125,7 +125,7 @@ test.describe('scanning books with a phone', () => {
     await expect(page.getByTestId('scanned-book')).toHaveCount(1);
     await page.getByRole('link', { name: 'Wróć do półek' }).click();
     await library.confirm().getByRole('button', { name: 'Porzuć' }).click();
-    await expect(page).toHaveURL(/\/books$/);
+    await expect(page).toHaveURL(/\/books\/?$/);
   });
 
   test('adds a scanned book with the cover photo taken by the phone', async ({ page }) => {

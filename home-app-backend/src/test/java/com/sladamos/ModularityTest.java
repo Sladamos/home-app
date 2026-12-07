@@ -7,6 +7,6 @@ class ModularityTest {
 
     @Test
     void shouldRespectModuleBoundaries() {
-        ApplicationModules.of(Main.class).verify();
+        ApplicationModules.of(HomeApp.class).verify();
     }
 }

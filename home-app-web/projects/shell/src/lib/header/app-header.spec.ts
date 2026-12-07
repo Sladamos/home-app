@@ -5,7 +5,10 @@ import { translationTesting } from '../../testing/translation-testing';
 import { APP_STORAGE, BROWSER_LANGUAGES, PREFERS_LIGHT_THEME } from '../core/browser-tokens';
 import { LanguageService } from '../core/i18n/language.service';
 import { ThemeService } from '../core/theme/theme.service';
-import { CURRENT_MODULE, HOME_APP_MODULES, HomeAppModule } from '../modules/home-app-module';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { CURRENT_MODULE, HomeAppModule } from '../modules/home-app-module';
+import { InstalledModulesService } from '../modules/installed-modules.service';
 import { AppHeader } from './app-header';
 
 const LIBRARY: HomeAppModule = {
@@ -34,11 +37,14 @@ describe('AppHeader', () => {
         { provide: BROWSER_LANGUAGES, useValue: ['pl-PL'] },
         { provide: PREFERS_LIGHT_THEME, useValue: false },
         { provide: CURRENT_MODULE, useValue: LIBRARY },
-        { provide: HOME_APP_MODULES, useValue: modules },
+        provideHttpClient(),
+        provideHttpClientTesting(),
       ],
     });
     TestBed.inject(ThemeService).start();
     TestBed.inject(LanguageService).start().subscribe();
+    TestBed.inject(InstalledModulesService).load();
+    TestBed.inject(HttpTestingController).expectOne('/api/core/modules').flush(modules);
     fixture = TestBed.createComponent(AppHeader);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;

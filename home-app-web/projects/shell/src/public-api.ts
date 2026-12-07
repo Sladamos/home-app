@@ -17,3 +17,4 @@ export * from './lib/header/app-header';
 export * from './lib/home-app-root';
 export * from './lib/home-app-shell';
 export * from './lib/modules/home-app-module';
+export * from './lib/modules/installed-modules.service';

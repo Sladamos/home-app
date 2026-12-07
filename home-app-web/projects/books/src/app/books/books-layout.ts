@@ -65,10 +65,10 @@ export class BooksLayout implements OnInit {
   protected readonly starting = computed(
     () => !this.shelfService.overview() && !this.shelfService.problem(),
   );
-  protected readonly onTrashPage = computed(() => this.url().startsWith('/books/trash'));
-  protected readonly onGenresPage = computed(() => this.url().startsWith('/books/genres'));
-  protected readonly onStatisticsPage = computed(() => this.url().startsWith('/books/statistics'));
-  protected readonly onScannerPage = computed(() => this.url().startsWith('/books/scanner'));
+  protected readonly onTrashPage = computed(() => this.url().startsWith('/trash'));
+  protected readonly onGenresPage = computed(() => this.url().startsWith('/genres'));
+  protected readonly onStatisticsPage = computed(() => this.url().startsWith('/statistics'));
+  protected readonly onScannerPage = computed(() => this.url().startsWith('/scanner'));
   protected readonly onShelfPage = computed(
     () =>
       !this.onTrashPage() &&
@@ -84,23 +84,23 @@ export class BooksLayout implements OnInit {
 
   protected choose(shelf: BookShelf): void {
     this.shelfService.choose(shelf);
-    void this.router.navigateByUrl('/books');
+    void this.router.navigateByUrl('/');
   }
 
   protected openTrash(): void {
-    void this.router.navigateByUrl('/books/trash');
+    void this.router.navigateByUrl('/trash');
   }
 
   protected openStatistics(): void {
-    void this.router.navigateByUrl('/books/statistics');
+    void this.router.navigateByUrl('/statistics');
   }
 
   protected openGenres(): void {
-    void this.router.navigateByUrl('/books/genres');
+    void this.router.navigateByUrl('/genres');
   }
 
   protected openScanner(): void {
-    void this.router.navigateByUrl('/books/scanner');
+    void this.router.navigateByUrl('/scanner');
   }
 
   protected completeMissingIsbns(): void {

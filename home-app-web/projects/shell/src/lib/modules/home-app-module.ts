@@ -9,6 +9,4 @@ export interface HomeAppModule {
   readonly names: Readonly<Record<AppLanguage, string>>;
 }
 
-export const HOME_APP_MODULES = new InjectionToken<readonly HomeAppModule[]>('HOME_APP_MODULES');
-
 export const CURRENT_MODULE = new InjectionToken<HomeAppModule>('CURRENT_MODULE');

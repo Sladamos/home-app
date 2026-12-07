@@ -5,9 +5,8 @@ import { ShelfService } from './books/shelf/shelf.service';
 import { PendingChangesService } from './books/shared/pending-changes.service';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'books' },
   {
-    path: 'books',
+    path: '',
     loadComponent: () => import('./books/books-layout').then((module) => module.BooksLayout),
     children: [
       {
@@ -38,5 +37,5 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'books' },
+  { path: '**', redirectTo: '' },
 ];

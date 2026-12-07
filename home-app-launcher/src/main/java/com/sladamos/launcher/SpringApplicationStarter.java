@@ -1,6 +1,6 @@
 package com.sladamos.launcher;
 
-import com.sladamos.Main;
+import com.sladamos.HomeApp;
 import java.net.InetAddress;
 import java.nio.file.Path;
 import java.util.List;
@@ -30,7 +30,7 @@ public class SpringApplicationStarter implements ApplicationStarter {
     public RunningApplication start() {
         int port = portChoice.choose(PREFERRED_PORTS);
         DEVELOPER_TOOLS_OFF.forEach(System::setProperty);
-        SpringApplication application = new SpringApplication(Main.class);
+        SpringApplication application = new SpringApplication(HomeApp.class);
         application.setHeadless(false);
         RunMarker runMarker = new RunMarker(homeAppFolder.runMarkerFile());
         CrashReports crashReports = new CrashReports(crashReportFolders(), homeAppFolder.crashFolder());

@@ -36,7 +36,8 @@
               "projects/books/src/styles/books.css",
               "projects/books/src/styles/statistics.css"
             ],
-            "outputPath": "dist/books"
+            "outputPath": "dist/books",
+            "baseHref": "/books/"
           },
           "configurations": {
             "production": {

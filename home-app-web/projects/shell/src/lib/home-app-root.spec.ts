@@ -4,7 +4,7 @@ import { MemoryStorage } from '../testing/memory-storage';
 import { translationTesting } from '../testing/translation-testing';
 import { APP_STORAGE } from './core/browser-tokens';
 import { HomeAppRoot } from './home-app-root';
-import { CURRENT_MODULE, HOME_APP_MODULES, HomeAppModule } from './modules/home-app-module';
+import { CURRENT_MODULE, HomeAppModule } from './modules/home-app-module';
 
 const LIBRARY: HomeAppModule = {
   id: 'books',
@@ -21,7 +21,6 @@ describe('HomeAppRoot', () => {
         provideRouter([]),
         { provide: APP_STORAGE, useValue: new MemoryStorage() },
         { provide: CURRENT_MODULE, useValue: LIBRARY },
-        { provide: HOME_APP_MODULES, useValue: [LIBRARY] },
       ],
     });
     const fixture = TestBed.createComponent(HomeAppRoot);
