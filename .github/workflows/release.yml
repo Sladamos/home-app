@@ -2,13 +2,13 @@ name: Release
 
 on:
   push:
-    tags: ['books-pc-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
+    tags: ['books-pc-v*.*.*', 'books-mobile-v*.*.*', 'books-v*.*.*', 'v*.*.*']
   workflow_dispatch:
     inputs:
       app:
-        description: 'What changed: books-pc (HomeApp on the computer), books-mobile (HomeApp on the phone) or both'
+        description: 'What changed: books-pc (HomeApp on the computer), books (the library module), books-mobile (HomeApp on the phone) or both apps'
         type: choice
-        options: [books-pc, books-mobile, both]
+        options: [books-pc, books, books-mobile, both]
         default: books-pc
       version:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
@@ -52,6 +52,7 @@ jobs:
             case "$GITHUB_REF_NAME" in
               books-pc-v*) app=books-pc ;;
               books-mobile-v*) app=books-mobile ;;
+              books-v*) app=books ;;
               *) app=both ;;
             esac
             echo "app=$app" >> "$GITHUB_OUTPUT"
@@ -93,8 +94,13 @@ jobs:
           fi
           if [[ "$app" != "both" ]]; then
             previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | grep -vE '(^|-)v0[.]0[.]' | head -1)
+            if [[ "$app" == "books" ]]; then
+              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-v*' | grep -vE '(^|-)v0[.]0[.]' | head -1)
+            fi
             if [[ "$app" == "books-mobile" ]]; then
               app_files=(home-app-scanner)
+            elif [[ "$app" == "books" ]]; then
+              app_files=(home-app-books home-app-web/projects/books changes/books)
             else
               app_files=(. ':!home-app-scanner')
             fi
@@ -110,7 +116,7 @@ jobs:
 
   scanner:
     needs: version
-    if: needs.version.outputs.app != 'books-pc'
+    if: needs.version.outputs.app == 'books-mobile' || needs.version.outputs.app == 'both'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
@@ -182,7 +188,7 @@ jobs:
 
   desktop:
     needs: version
-    if: needs.version.outputs.app != 'books-mobile'
+    if: needs.version.outputs.app == 'books-pc' || needs.version.outputs.app == 'both'
     runs-on: windows-latest
     env:
       CODE_SIGNING_AVAILABLE: ${{ secrets.CODE_SIGNING_PFX != '' }}
@@ -254,8 +260,66 @@ jobs:
             HomeApp-${{ needs.version.outputs.number }}-windows.zip
             home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi
 
+  module:
+    needs: version
+    if: needs.version.outputs.app == 'books'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: home-app-web/.nvmrc
+          cache: npm
+          cache-dependency-path: home-app-web/package-lock.json
+
+      - name: Build the library web client
+        working-directory: home-app-web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Build the library module
+        run: ./mvnw -B -ntp -Plauncher package -DskipTests -Djacoco.skip=true -Dmodule.version="$VERSION"
+
+      - name: Collect what is new in the library
+        run: |
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-v*' | grep -vE '(^|-)v0[.]0[.]' | head -1 || true)
+          node .github/scripts/module-notes.mjs books "$VERSION" "$previous" home-app-launcher/target/modules/books/changes.json
+          cp home-app-launcher/target/modules/books/changes.json "HomeApp-books-$VERSION-changes.json"
+
+      - name: Pack the library module
+        working-directory: home-app-launcher/target/modules/books
+        run: |
+          test -f module.properties
+          test -f web/books/index.html
+          ls lib/home-app-books-*.jar
+          zip -r -q "$GITHUB_WORKSPACE/HomeApp-books-$VERSION.zip" .
+
+      - name: Keep the library module
+        uses: actions/upload-artifact@v4
+        with:
+          name: HomeApp-books-${{ env.VERSION }}
+          path: |
+            HomeApp-books-${{ env.VERSION }}.zip
+            HomeApp-books-${{ env.VERSION }}-changes.json
+
   publish:
-    needs: [version, scanner, desktop]
+    needs: [version, scanner, desktop, module]
     if: >-
       always() && needs.version.result == 'success' && needs.version.outputs.publish == 'true'
       && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
@@ -277,6 +341,7 @@ jobs:
           case "$APP" in
             books-pc) echo "title=HomeApp na komputer $VERSION" >> "$GITHUB_OUTPUT" ;;
             books-mobile) echo "title=HomeApp na telefon $VERSION" >> "$GITHUB_OUTPUT" ;;
+            books) echo "title=Biblioteka (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
           esac
           mkdir release-files

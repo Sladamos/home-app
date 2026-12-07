@@ -32,6 +32,10 @@ public record HomeAppFolder(Path path) {
         return path.resolve("data");
     }
 
+    public Path modulesFolder() {
+        return path.resolve("modules");
+    }
+
     public Path updatesFolder() {
         return path.resolve("updates");
     }

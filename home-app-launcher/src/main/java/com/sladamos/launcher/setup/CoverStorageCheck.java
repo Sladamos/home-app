@@ -1,7 +1,5 @@
 package com.sladamos.launcher.setup;
 
-import com.sladamos.book.infrastructure.cover.S3CoverFiles;
-import com.sladamos.book.infrastructure.cover.S3StorageProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.core.exception.SdkClientException;
@@ -18,14 +16,8 @@ public class CoverStorageCheck {
     private static final int NOT_FOUND = 404;
 
     public CheckOutcome check(CoverStorageSettings coverStorageSettings) {
-        S3StorageProperties properties = new S3StorageProperties(
-                coverStorageSettings.endpoint(),
-                coverStorageSettings.region(),
-                coverStorageSettings.bucket(),
-                coverStorageSettings.accessKeyId(),
-                coverStorageSettings.secretAccessKey());
-        try (S3CoverFiles s3CoverFiles = new S3CoverFiles(properties)) {
-            s3CoverFiles.read(PROBE);
+        try (CoverStorageProbe coverStorageProbe = new CoverStorageProbe(coverStorageSettings)) {
+            coverStorageProbe.look(PROBE);
             return CheckOutcome.CONNECTED;
         } catch (IllegalStateException | IllegalArgumentException exception) {
             return CheckOutcome.MISSING_SETTINGS;
