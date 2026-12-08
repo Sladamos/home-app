@@ -74,7 +74,7 @@ export class BookWalkService {
   }
 
   looksUpAtStart(bookId: string): boolean {
-    return this.isWalking(bookId) && this.step()?.purpose.kind === 'series';
+    return this.isWalking(bookId) && this.step()?.purpose.kind !== 'missingData';
   }
 
   next(): void {
@@ -102,7 +102,7 @@ export class BookWalkService {
     }
     this.bookDialogService.openBook(book.id);
     const following = walk.books[walk.position + 1];
-    if (following && walk.purpose.kind === 'series') {
+    if (following && walk.purpose.kind !== 'missingData') {
       this.prepareLookupOf(following);
     }
   }
