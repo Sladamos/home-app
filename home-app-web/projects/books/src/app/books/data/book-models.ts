@@ -241,6 +241,6 @@ export const MISSING_DATA: readonly MissingData[] = [
   'BINDING',
   'LANGUAGE',
   'GENRES',
-  'DESCRIPTION',
+  'RATING',
   'COVER',
 ];

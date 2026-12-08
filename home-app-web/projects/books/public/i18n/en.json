@@ -851,10 +851,10 @@
       "title": "Complete data",
       "start": "Start ({{count}})",
       "books": {
-        "one": "{{count}} book",
-        "few": "{{count}} books",
-        "many": "{{count}} books",
-        "other": "{{count}} books"
+        "one": "book",
+        "few": "books",
+        "many": "books",
+        "other": "books"
       },
       "data": {
         "ISBN": "ISBN",
@@ -864,8 +864,8 @@
         "BINDING": "Binding",
         "LANGUAGE": "Language",
         "GENRES": "Genres",
-        "DESCRIPTION": "Description",
-        "COVER": "Cover"
+        "COVER": "Cover",
+        "RATING": "Rating"
       }
     }
   },

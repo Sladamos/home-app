@@ -2,26 +2,23 @@
   <div class="page-top">
     <h2>{{ t('books.complete.title') }}</h2>
   </div>
-  <div class="missing-list" role="group" [attr.aria-label]="t('books.complete.title')">
+  <div class="missing-grid" role="group" [attr.aria-label]="t('books.complete.title')">
     @for (count of counts(); track count.data) {
-      <label
-        class="missing-row"
-        [class.none]="!count.books"
+      <button
+        type="button"
+        class="missing-tile"
+        [class.chosen]="isChosen(count.data)"
+        [attr.aria-pressed]="isChosen(count.data)"
         [attr.data-testid]="'missing-' + count.data"
+        [disabled]="!count.books"
+        (click)="toggle(count.data)"
       >
-        <input
-          type="checkbox"
-          [checked]="isChosen(count.data)"
-          [disabled]="!count.books"
-          (change)="toggle(count.data)"
-        />
-        <span class="name">{{ t('books.complete.data.' + count.data) }}</span>
-        <span class="missing-books">{{
-          t(localFormatService.pluralKey('books.complete.books', count.books), {
-            count: count.books,
-          })
-        }}</span>
-      </label>
+        <span class="tile-name">{{ nameOf(count.data) }}</span>
+        <span class="tile-count">
+          <b>{{ count.books }}</b>
+          {{ t(localFormatService.pluralKey('books.complete.books', count.books)) }}
+        </span>
+      </button>
     }
   </div>
   <button

@@ -7,6 +7,11 @@ export interface MissingDataCount {
   readonly books: number;
 }
 
+export interface MissingDataNames {
+  readonly language: string;
+  nameOf(data: MissingData): string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MissingDataService {
   countsOf(books: readonly IncompleteBook[]): readonly MissingDataCount[] {
@@ -14,6 +19,16 @@ export class MissingDataService {
       data,
       books: books.filter((book) => book.missing?.includes(data)).length,
     }));
+  }
+
+  byName(
+    counts: readonly MissingDataCount[],
+    dataNames: MissingDataNames,
+  ): readonly MissingDataCount[] {
+    const collator = new Intl.Collator(dataNames.language);
+    return [...counts].sort((first, second) =>
+      collator.compare(dataNames.nameOf(first.data), dataNames.nameOf(second.data)),
+    );
   }
 
   booksMissing(

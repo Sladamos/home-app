@@ -851,10 +851,10 @@
       "title": "Uzupełnij dane",
       "start": "Rozpocznij ({{count}})",
       "books": {
-        "one": "{{count}} książka",
-        "few": "{{count}} książki",
-        "many": "{{count}} książek",
-        "other": "{{count}} książki"
+        "one": "książka",
+        "few": "książki",
+        "many": "książek",
+        "other": "książki"
       },
       "data": {
         "ISBN": "ISBN",
@@ -864,8 +864,8 @@
         "BINDING": "Oprawa",
         "LANGUAGE": "Język",
         "GENRES": "Gatunki",
-        "DESCRIPTION": "Opis",
-        "COVER": "Okładka"
+        "COVER": "Okładka",
+        "RATING": "Ocena"
       }
     }
   },

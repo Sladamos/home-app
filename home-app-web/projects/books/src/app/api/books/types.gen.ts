@@ -518,7 +518,7 @@ export type IncompleteBook = {
     | 'BINDING'
     | 'LANGUAGE'
     | 'GENRES'
-    | 'DESCRIPTION'
+    | 'RATING'
     | 'COVER'
   >;
 };
