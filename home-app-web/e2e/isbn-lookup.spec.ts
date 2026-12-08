@@ -243,19 +243,25 @@ test.describe('book data from the internet', () => {
     );
   });
 
-  test('goes through the books without an ISBN from the side menu', async ({ page, request }) => {
+  test('completes the chosen missing data book by book from the side menu', async ({
+    page,
+    request,
+  }) => {
     await seedBook(request, { title: uniqueTitle('Bez numeru') });
     const library = new LibraryPage(page);
     await library.open();
 
-    await page.getByTestId('missing-isbn').click();
-    const question = page.getByRole('alertdialog');
-    await expect(question).toContainText('Uzupełnić brakujące ISBN?');
-    await question.getByRole('button', { name: 'Zacznij' }).click();
+    await page.getByTestId('complete-data').click();
+    const isbnRow = page.getByTestId('missing-ISBN');
+    await expect(isbnRow).toContainText(/\d+ książ/);
+    await expect(page.getByTestId('complete-start')).toBeDisabled();
+    await isbnRow.getByRole('checkbox').check();
+    await page.getByTestId('complete-start').click();
 
     const walk = page.getByTestId('book-dialog').getByTestId('book-walk');
-    await expect(walk).toContainText('Uzupełniasz brakujące ISBN');
+    await expect(walk).toContainText('Uzupełniasz brakujące dane');
     await expect(walk).toContainText(/Książka 1 z \d+/);
+    await expect(walk.getByTestId('book-walk-missing')).toHaveText('Brakuje: ISBN');
     await expect(page.getByTestId('isbn-candidates')).toBeVisible();
     await page.getByTestId('candidates-close').click();
     await walk.getByTestId('book-walk-stop').click();

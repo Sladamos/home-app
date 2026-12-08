@@ -58,15 +58,16 @@
       >
         {{ t('books.side.genres') }}
       </a>
-      <button
-        type="button"
+      <a
         class="chip"
-        data-testid="chip-missing-isbn"
-        [disabled]="!shelfService.booksWithoutIsbn().length"
-        (click)="completeMissingIsbns()"
+        data-testid="chip-complete-data"
+        routerLink="/complete"
+        routerLinkActive
+        #completeChip="routerLinkActive"
+        [attr.aria-pressed]="completeChip.isActive"
       >
-        {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
-      </button>
+        {{ t('books.side.completeData') }} <b>{{ shelfService.incompleteBooks().length }}</b>
+      </a>
     </div>
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
@@ -111,12 +112,11 @@
         </button>
         <button
           type="button"
-          data-testid="missing-isbn"
-          [attr.title]="t('books.side.missingIsbnHint')"
-          [disabled]="!shelfService.booksWithoutIsbn().length"
-          (click)="completeMissingIsbns()"
+          data-testid="complete-data"
+          [attr.aria-pressed]="onCompletePage()"
+          (click)="openCompleteData()"
         >
-          {{ t('books.side.missingIsbn') }} <b>{{ shelfService.booksWithoutIsbn().length }}</b>
+          {{ t('books.side.completeData') }} <b>{{ shelfService.incompleteBooks().length }}</b>
         </button>
         @if (phoneScannerService.available()) {
           <button

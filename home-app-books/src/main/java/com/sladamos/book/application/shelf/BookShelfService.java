@@ -34,6 +34,7 @@ public class BookShelfService {
     private static final Locale POLISH = Locale.of("pl");
 
     private final BookQueries bookQueries;
+    private final MissingDataCheck missingDataCheck = new MissingDataCheck();
 
     public BookShelfService(BookQueries bookQueries) {
         this.bookQueries = bookQueries;
@@ -138,10 +139,10 @@ public class BookShelfService {
                 .sorted(byTitle)
                 .toList();
         int trashedBooks = bookQueries.trash().size();
-        List<BookReference> booksWithoutIsbn = shelf.stream()
-                .filter(this::lacksIsbn)
+        List<IncompleteBook> incompleteBooks = shelf.stream()
                 .sorted(byTitle)
-                .map(book -> new BookReference(book.id(), book.title()))
+                .map(book -> new IncompleteBook(book.id(), book.title(), missingDataCheck.missingIn(book)))
+                .filter(book -> !book.missing().isEmpty())
                 .toList();
         List<BookSummary> exceptWishlist = shelf.stream()
                 .filter(book -> belongsTo(book, BookShelf.EXCEPT_WISHLIST))
@@ -149,7 +150,7 @@ public class BookShelfService {
         List<ReadingCount> readingCounts = List.of(
                 readingCountOf(exceptWishlist, ReadingShelf.FINISHED),
                 readingCountOf(exceptWishlist, ReadingShelf.NOT_FINISHED));
-        return new BookShelvesView(counts, readingCounts, currentlyReading, trashedBooks, booksWithoutIsbn);
+        return new BookShelvesView(counts, readingCounts, currentlyReading, trashedBooks, incompleteBooks);
     }
 
     public List<String> publishers() {
@@ -173,11 +174,6 @@ public class BookShelfService {
         Comparator<String> byUsesThenName = byUses.reversed().thenComparing(Comparator.naturalOrder());
         Set<String> distinct = uses.keySet();
         return distinct.stream().min(byUsesThenName).orElseThrow();
-    }
-
-    private boolean lacksIsbn(BookSummary book) {
-        String isbn = book.details().edition().isbn();
-        return isbn == null || isbn.isBlank();
     }
 
     private ReadingCount readingCountOf(List<BookSummary> books, ReadingShelf readingShelf) {

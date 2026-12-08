@@ -1,17 +1,19 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { EMPTY, catchError, switchMap } from 'rxjs';
 import { BookApiService } from '../data/book-api.service';
+import { MissingData } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { ToastService } from '@home-app/shell';
 
 export type BookWalkPurpose =
   | { readonly kind: 'series'; readonly seriesName: string }
   | { readonly kind: 'loaded' }
-  | { readonly kind: 'missingIsbn' };
+  | { readonly kind: 'missingData' };
 
 export interface BookWalkBook {
   readonly id: string;
   readonly title: string;
+  readonly missing?: readonly MissingData[];
 }
 
 interface BookWalk {

@@ -362,17 +362,12 @@ export type YearAwardsView = {
   tie?: boolean;
 };
 
-export type BookReference = {
-  id?: string;
-  title?: string;
-};
-
 export type BookShelvesView = {
   shelves?: Array<ShelfCount>;
   currentlyReading?: Array<BookSummary>;
   trashedBooks?: number;
-  booksWithoutIsbn?: Array<BookReference>;
   readingCounts?: Array<ReadingCount>;
+  incompleteBooks?: Array<IncompleteBook>;
 };
 
 export type ShelfCount = {
@@ -510,6 +505,22 @@ export type ShelfFilterOptions = {
   >;
   bindings?: Array<'PAPERBACK' | 'HARDCOVER'>;
   languages?: Array<string>;
+};
+
+export type IncompleteBook = {
+  id?: string;
+  title?: string;
+  missing?: Array<
+    | 'ISBN'
+    | 'PUBLISHER'
+    | 'PUBLICATION_YEAR'
+    | 'PAGE_COUNT'
+    | 'BINDING'
+    | 'LANGUAGE'
+    | 'GENRES'
+    | 'DESCRIPTION'
+    | 'COVER'
+  >;
 };
 
 export type BookData = {

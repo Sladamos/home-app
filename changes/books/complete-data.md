@@ -1,0 +1,2 @@
+pl: „Uzupełnij ISBN” to teraz „Uzupełnij dane”: wybierasz, czego brakuje (ISBN, wydawnictwo, rok, strony, oprawa, język, gatunki, opis, okładka), widzisz, w ilu książkach, i przechodzisz je po kolei.
+en: “Complete ISBN” is now “Complete data”: choose what is missing (ISBN, publisher, year, pages, binding, language, genres, description, cover), see in how many books, and go through them one by one.

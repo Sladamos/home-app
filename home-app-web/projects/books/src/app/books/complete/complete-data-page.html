@@ -1,0 +1,36 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('books.complete.title') }}</h2>
+  </div>
+  <div class="missing-list" role="group" [attr.aria-label]="t('books.complete.title')">
+    @for (count of counts(); track count.data) {
+      <label
+        class="missing-row"
+        [class.none]="!count.books"
+        [attr.data-testid]="'missing-' + count.data"
+      >
+        <input
+          type="checkbox"
+          [checked]="isChosen(count.data)"
+          [disabled]="!count.books"
+          (change)="toggle(count.data)"
+        />
+        <span class="name">{{ t('books.complete.data.' + count.data) }}</span>
+        <span class="missing-books">{{
+          t(localFormatService.pluralKey('books.complete.books', count.books), {
+            count: count.books,
+          })
+        }}</span>
+      </label>
+    }
+  </div>
+  <button
+    type="button"
+    class="btn primary"
+    data-testid="complete-start"
+    [disabled]="!booksToReview().length"
+    (click)="start()"
+  >
+    {{ t('books.complete.start', { count: booksToReview().length }) }}
+  </button>
+</ng-container>

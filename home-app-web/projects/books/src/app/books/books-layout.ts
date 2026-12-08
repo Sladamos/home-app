@@ -19,7 +19,7 @@ import { PhoneScannerService } from './scanner/phone-scanner.service';
 import { BOOK_SPINES } from './shared/book-loader';
 import { ShelfService } from './shelf/shelf.service';
 import { BookWalkService } from './walk/book-walk.service';
-import { AppIcon, ConfirmService, LocalFormatService } from '@home-app/shell';
+import { AppIcon } from '@home-app/shell';
 
 @Component({
   selector: 'app-books-layout',
@@ -46,8 +46,6 @@ export class BooksLayout implements OnInit {
   protected readonly bookBackupService = inject(BookBackupService);
   protected readonly phoneScannerService = inject(PhoneScannerService);
   private readonly bookWalkService = inject(BookWalkService);
-  private readonly confirmService = inject(ConfirmService);
-  private readonly localFormatService = inject(LocalFormatService);
   private readonly router = inject(Router);
 
   protected readonly backupFormats = BOOK_BACKUP_FORMATS;
@@ -70,11 +68,13 @@ export class BooksLayout implements OnInit {
   protected readonly onGenresPage = computed(() => this.url().startsWith('/genres'));
   protected readonly onStatisticsPage = computed(() => this.url().startsWith('/statistics'));
   protected readonly onScannerPage = computed(() => this.url().startsWith('/scanner'));
+  protected readonly onCompletePage = computed(() => this.url().startsWith('/complete'));
   protected readonly onShelfPage = computed(
     () =>
       !this.onTrashPage() &&
       !this.onGenresPage() &&
       !this.onScannerPage() &&
+      !this.onCompletePage() &&
       !this.onStatisticsPage(),
   );
 
@@ -109,23 +109,8 @@ export class BooksLayout implements OnInit {
     void this.router.navigateByUrl('/scanner');
   }
 
-  protected completeMissingIsbns(): void {
-    const books = this.shelfService.booksWithoutIsbn().map((book) => ({
-      id: book.id ?? '',
-      title: book.title ?? '',
-    }));
-    this.confirmService.ask({
-      titleKey: 'books.side.missingIsbnConfirm.title',
-      textKey: this.localFormatService.pluralKey(
-        'books.side.missingIsbnConfirm.text',
-        books.length,
-      ),
-      params: { count: books.length },
-      cancelKey: 'app.cancel',
-      confirmKey: 'books.side.missingIsbnConfirm.ok',
-      danger: false,
-      onConfirm: () => this.bookWalkService.start({ kind: 'missingIsbn' }, books),
-    });
+  protected openCompleteData(): void {
+    void this.router.navigateByUrl('/complete');
   }
 
   protected toggleBackupFormats(): void {

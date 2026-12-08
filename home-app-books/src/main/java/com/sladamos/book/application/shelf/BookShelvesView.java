@@ -8,4 +8,4 @@ public record BookShelvesView(
         List<ReadingCount> readingCounts,
         List<BookSummary> currentlyReading,
         int trashedBooks,
-        List<BookReference> booksWithoutIsbn) {}
+        List<IncompleteBook> incompleteBooks) {}
