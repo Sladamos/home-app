@@ -11,7 +11,6 @@
           [class.chosen]="isChosen(count.data)"
           [attr.aria-pressed]="isChosen(count.data)"
           [attr.data-testid]="'missing-' + count.data"
-          [disabled]="!count.books"
           (click)="toggle(count.data)"
         >
           <span class="tile-head">

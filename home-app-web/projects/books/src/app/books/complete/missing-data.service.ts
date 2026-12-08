@@ -21,7 +21,7 @@ export class MissingDataService {
     return MISSING_DATA.map((data) => {
       const missing = books.filter((book) => book.missing?.includes(data));
       return { data, books: missing.length, samples: missing.slice(0, SAMPLES) };
-    });
+    }).filter((count) => count.books > 0);
   }
 
   byName(

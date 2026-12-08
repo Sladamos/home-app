@@ -19,26 +19,26 @@ import { MissingDataService } from './missing-data.service';
       container-type: inline-size;
     }
     .complete {
-      max-width: 1480px;
+      max-width: 1720px;
       margin: 0 auto;
     }
     .missing-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 22px;
       margin: 8px 0 28px;
     }
-    @container (min-width: 600px) {
+    @container (min-width: 720px) {
       .missing-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
-    @container (min-width: 940px) {
+    @container (min-width: 1150px) {
       .missing-grid {
         grid-template-columns: repeat(3, 1fr);
       }
     }
-    @container (min-width: 1300px) {
+    @container (min-width: 1700px) {
       .missing-grid {
         grid-template-columns: repeat(4, 1fr);
       }
@@ -46,8 +46,8 @@ import { MissingDataService } from './missing-data.service';
     .missing-tile {
       display: flex;
       flex-direction: column;
-      gap: 18px;
-      padding: 22px 24px 24px;
+      gap: 20px;
+      padding: 24px 28px 28px;
       border: 1px solid var(--line);
       border-radius: 22px;
       background: var(--surface);
@@ -58,18 +58,14 @@ import { MissingDataService } from './missing-data.service';
         background 0.15s,
         box-shadow 0.15s;
     }
-    .missing-tile:hover:not(:disabled) {
+    .missing-tile:hover {
       border-color: var(--accent);
       box-shadow: var(--shadow);
     }
-    .missing-tile.chosen:not(:disabled) {
+    .missing-tile.chosen {
       border-color: var(--accent-strong);
       background: var(--surface-2);
       box-shadow: 0 0 0 2px var(--accent-strong) inset;
-    }
-    .missing-tile:disabled {
-      opacity: 0.45;
-      cursor: default;
     }
     .tile-head {
       display: flex;
@@ -99,7 +95,7 @@ import { MissingDataService } from './missing-data.service';
     .tile-samples {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: 14px;
     }
     .tile-sample {
       display: block;
