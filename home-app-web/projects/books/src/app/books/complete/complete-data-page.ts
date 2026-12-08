@@ -19,7 +19,7 @@ import { MissingDataService } from './missing-data.service';
       container-type: inline-size;
     }
     .complete {
-      max-width: 1720px;
+      max-width: 2400px;
       margin: 0 auto;
     }
     .missing-grid {
@@ -38,7 +38,7 @@ import { MissingDataService } from './missing-data.service';
         grid-template-columns: repeat(3, 1fr);
       }
     }
-    @container (min-width: 1700px) {
+    @container (min-width: 2150px) {
       .missing-grid {
         grid-template-columns: repeat(4, 1fr);
       }
