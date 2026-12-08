@@ -9,7 +9,8 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { MissingData } from '../data/book-models';
 import { BookWalkService } from '../walk/book-walk.service';
 import { BookDetails } from './book-details';
 import { BookDraft } from './book-draft';
@@ -50,6 +51,11 @@ import { AppIcon, ConfirmService } from '@home-app/shell';
                   <span>{{ t('books.walk.series', { series: step.purpose.seriesName }) }}</span>
                 } @else {
                   <span>{{ t('books.walk.' + step.purpose.kind) }}</span>
+                }
+                @if (step.book.missing?.length) {
+                  <span class="walk-note" data-testid="book-walk-missing">{{
+                    t('books.walk.missing', { data: missingNames(step.book.missing) })
+                  }}</span>
                 }
                 @if (editor.loaded() && !editor.draft().isbn.trim()) {
                   <span class="walk-note" data-testid="book-walk-no-isbn">{{
@@ -131,6 +137,7 @@ export class BookDialog {
   protected readonly editor = inject(BookEditorService);
   protected readonly walk = inject(BookWalkService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly translocoService = inject(TranslocoService);
 
   readonly bookId = input.required<string>();
 
@@ -151,6 +158,12 @@ export class BookDialog {
       const bookId = this.bookId();
       untracked(() => this.editor.open(bookId));
     });
+  }
+
+  protected missingNames(missing: readonly MissingData[]): string {
+    return missing
+      .map((data) => this.translocoService.translate(`books.complete.data.${data}`))
+      .join(', ');
   }
 
   protected changeDraft(draft: BookDraft): void {

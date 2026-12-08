@@ -36,24 +36,13 @@
         "FINISHED": "Przeczytane",
         "NOT_FINISHED": "Nieprzeczytane"
       },
-      "missingIsbn": "Uzupełnij ISBN",
-      "missingIsbnHint": "Przejdź po kolei książki bez ISBN i znajdź ich wydania.",
       "scanner": "Skanuj telefonem",
       "scannerHint": "Skanuj kody kreskowe książek telefonem i dodawaj je tutaj.",
       "statistics": "Statystyki",
       "library": "Biblioteka",
       "books": "Książki",
       "backup": "Kopia zapasowa",
-      "missingIsbnConfirm": {
-        "title": "Uzupełnić brakujące ISBN?",
-        "text": {
-          "one": "{{count}} książka bez ISBN – otworzę ją do uzupełnienia.",
-          "few": "{{count}} książki bez ISBN – otworzę je po kolei do uzupełnienia.",
-          "many": "{{count}} książek bez ISBN – otworzę je po kolei do uzupełnienia.",
-          "other": "{{count}} książki bez ISBN – otworzę je po kolei do uzupełnienia."
-        },
-        "ok": "Zacznij"
-      }
+      "completeData": "Uzupełnij dane"
     },
     "backup": {
       "download": "Pobierz kopię",
@@ -631,8 +620,9 @@
       "saveAbove": "– zapiszesz je przyciskiem na górze okna",
       "loaded": "Przeglądasz wczytane książki",
       "loadedDone": "Przejrzano wczytane książki: {{count}}.",
-      "missingIsbn": "Uzupełniasz brakujące ISBN",
-      "missingIsbnDone": "Przejrzano książki bez ISBN: {{count}}."
+      "missingData": "Uzupełniasz brakujące dane",
+      "missingDataDone": "Przejrzano książki z brakami: {{count}}.",
+      "missing": "Brakuje: {{data}}"
     },
     "candidates": {
       "button": "Znajdź ISBN",
@@ -856,7 +846,28 @@
       "nothing": "Nie masz nieprzeczytanych książek na półce.",
       "started": "Zaczynasz czytać „{{title}}”."
     },
-    "loadingPage": "Wczytuję…"
+    "loadingPage": "Wczytuję…",
+    "complete": {
+      "title": "Uzupełnij dane",
+      "start": "Rozpocznij ({{count}})",
+      "books": {
+        "one": "{{count}} książka",
+        "few": "{{count}} książki",
+        "many": "{{count}} książek",
+        "other": "{{count}} książki"
+      },
+      "data": {
+        "ISBN": "ISBN",
+        "PUBLISHER": "Wydawnictwo",
+        "PUBLICATION_YEAR": "Rok wydania",
+        "PAGE_COUNT": "Liczba stron",
+        "BINDING": "Oprawa",
+        "LANGUAGE": "Język",
+        "GENRES": "Gatunki",
+        "DESCRIPTION": "Opis",
+        "COVER": "Okładka"
+      }
+    }
   },
   "book": {
     "notFound": "Tej książki już nie ma.",

@@ -4069,18 +4069,6 @@
           }
         }
       },
-      "BookReference" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "title" : {
-            "type" : "string"
-          }
-        }
-      },
       "BookShelvesView" : {
         "type" : "object",
         "properties" : {
@@ -4100,16 +4088,16 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "booksWithoutIsbn" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BookReference"
-            }
-          },
           "readingCounts" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReadingCount"
+            }
+          },
+          "incompleteBooks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IncompleteBook"
             }
           }
         }
@@ -4440,6 +4428,25 @@
             "type" : "array",
             "items" : {
               "type" : "string"
+            }
+          }
+        }
+      },
+      "IncompleteBook" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "missing" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ISBN", "PUBLISHER", "PUBLICATION_YEAR", "PAGE_COUNT", "BINDING", "LANGUAGE", "GENRES", "DESCRIPTION", "COVER" ]
             }
           }
         }

@@ -242,12 +242,11 @@ class BookShelfServiceTest {
                         new ReadingCount(ReadingShelf.FINISHED, 1), new ReadingCount(ReadingShelf.NOT_FINISHED, 3));
         assertThat(shelves.currentlyReading()).containsExactly(diuna, emancypantki);
         assertThat(shelves.trashedBooks()).isEqualTo(1);
-        assertThat(shelves.booksWithoutIsbn())
-                .containsExactly(
-                        new BookReference(diuna.id(), "Diuna"),
-                        new BookReference(emancypantki.id(), "Emancypantki"),
-                        new BookReference(lalka.id(), "Lalka"),
-                        new BookReference(lodz.id(), "Łódź"));
+        assertThat(shelves.incompleteBooks())
+                .extracting(IncompleteBook::title)
+                .containsExactly("Diuna", "Emancypantki", "Lalka", "Łódź", "Zemsta");
+        assertThat(shelves.incompleteBooks().getFirst().missing()).contains(MissingData.ISBN, MissingData.COVER);
+        assertThat(shelves.incompleteBooks().getLast().missing()).doesNotContain(MissingData.ISBN);
     }
 
     @Test

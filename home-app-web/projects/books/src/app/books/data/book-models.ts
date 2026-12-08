@@ -30,6 +30,7 @@ import {
   SeriesStack,
   SeriesView,
   ShelfCount,
+  IncompleteBook,
   ShelfEntry,
   ShelfFilterOptions,
   TrashedBook,
@@ -71,6 +72,7 @@ export type {
   SeriesStack,
   SeriesView,
   ShelfCount,
+  IncompleteBook,
   ShelfEntry,
   ShelfFilterOptions,
   TrashedBook,
@@ -229,3 +231,16 @@ export interface BookShelfQuery {
   readonly filters: BookShelfFilters;
   readonly page: number;
 }
+
+export type MissingData = NonNullable<IncompleteBook['missing']>[number];
+export const MISSING_DATA: readonly MissingData[] = [
+  'ISBN',
+  'PUBLISHER',
+  'PUBLICATION_YEAR',
+  'PAGE_COUNT',
+  'BINDING',
+  'LANGUAGE',
+  'GENRES',
+  'DESCRIPTION',
+  'COVER',
+];

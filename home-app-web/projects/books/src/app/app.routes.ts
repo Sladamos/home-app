@@ -31,6 +31,11 @@ export const routes: Routes = [
         canDeactivate: [() => inject(PendingChangesService).leave()],
       },
       {
+        path: 'complete',
+        loadComponent: () =>
+          import('./books/complete/complete-data-page').then((module) => module.CompleteDataPage),
+      },
+      {
         path: 'genres',
         loadComponent: () =>
           import('./books/genres/genres-page').then((module) => module.GenresPage),

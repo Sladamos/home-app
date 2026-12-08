@@ -36,24 +36,13 @@
         "FINISHED": "Read",
         "NOT_FINISHED": "Unread"
       },
-      "missingIsbn": "Complete ISBNs",
-      "missingIsbnHint": "Go through the books without an ISBN and find their editions.",
       "scanner": "Scan with phone",
       "scannerHint": "Scan book barcodes with your phone and add them here.",
       "statistics": "Statistics",
       "library": "Library",
       "books": "Books",
       "backup": "Backup",
-      "missingIsbnConfirm": {
-        "title": "Complete missing ISBNs?",
-        "text": {
-          "one": "{{count}} book without an ISBN – I will open it to complete.",
-          "few": "{{count}} books without an ISBN – I will open them one by one.",
-          "many": "{{count}} books without an ISBN – I will open them one by one.",
-          "other": "{{count}} books without an ISBN – I will open them one by one."
-        },
-        "ok": "Start"
-      }
+      "completeData": "Complete data"
     },
     "backup": {
       "download": "Download backup",
@@ -631,8 +620,9 @@
       "saveAbove": "– save them with the button at the top",
       "loaded": "Going through the loaded books",
       "loadedDone": "Loaded books gone through: {{count}}.",
-      "missingIsbn": "Completing missing ISBNs",
-      "missingIsbnDone": "Books without an ISBN gone through: {{count}}."
+      "missingData": "You are completing missing data",
+      "missingDataDone": "Books with gaps reviewed: {{count}}.",
+      "missing": "Missing: {{data}}"
     },
     "candidates": {
       "button": "Find ISBN",
@@ -856,7 +846,28 @@
       "nothing": "You have no unread books on the shelf.",
       "started": "You are starting “{{title}}”."
     },
-    "loadingPage": "Loading…"
+    "loadingPage": "Loading…",
+    "complete": {
+      "title": "Complete data",
+      "start": "Start ({{count}})",
+      "books": {
+        "one": "{{count}} book",
+        "few": "{{count}} books",
+        "many": "{{count}} books",
+        "other": "{{count}} books"
+      },
+      "data": {
+        "ISBN": "ISBN",
+        "PUBLISHER": "Publisher",
+        "PUBLICATION_YEAR": "Publication year",
+        "PAGE_COUNT": "Page count",
+        "BINDING": "Binding",
+        "LANGUAGE": "Language",
+        "GENRES": "Genres",
+        "DESCRIPTION": "Description",
+        "COVER": "Cover"
+      }
+    }
   },
   "book": {
     "notFound": "This book is gone.",

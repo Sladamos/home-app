@@ -66,7 +66,7 @@ export class ShelfService {
   });
   readonly trashedBooks = computed(() => this.overview()?.trashedBooks ?? 0);
   readonly currentlyReading = computed(() => this.overview()?.currentlyReading ?? []);
-  readonly booksWithoutIsbn = computed(() => this.overview()?.booksWithoutIsbn ?? []);
+  readonly incompleteBooks = computed(() => this.overview()?.incompleteBooks ?? []);
 
   readingCountOf(reading: ReadingShelf): number {
     const counts = this.overview()?.readingCounts ?? [];
