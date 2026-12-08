@@ -267,7 +267,7 @@ export class BookEditorService {
   private acceptOpened(bookId: string, book: BookView): void {
     this.accept(book);
     if (this.bookWalkService.isWalking(bookId)) {
-      this.lookUpAtStart.set(true);
+      this.lookUpAtStart.set(this.bookWalkService.looksUpAtStart(bookId));
       this.view.set('form');
     }
   }

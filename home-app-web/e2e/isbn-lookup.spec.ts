@@ -263,8 +263,9 @@ test.describe('book data from the internet', () => {
     await expect(walk).toContainText('Uzupełniasz brakujące dane');
     await expect(walk).toContainText(/Książka 1 z \d+/);
     await expect(walk.getByTestId('book-walk-missing')).toHaveText('Brakuje: ISBN');
-    await expect(page.getByTestId('isbn-candidates')).toBeVisible();
-    await page.getByTestId('candidates-close').click();
+    await expect(page.getByTestId('book-dialog').getByTestId('field-title')).toBeVisible();
+    await expect(page.getByTestId('isbn-candidates')).toBeHidden();
+    await expect(page.getByTestId('isbn-lookup-panel')).toBeHidden();
     await walk.getByTestId('book-walk-stop').click();
     await expect(walk).toBeHidden();
   });
