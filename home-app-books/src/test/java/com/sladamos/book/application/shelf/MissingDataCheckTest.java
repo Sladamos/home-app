@@ -27,7 +27,7 @@ class MissingDataCheckTest {
     void findsNothingMissingInACompleteBook() {
         EditionView edition =
                 new EditionView("9788375780635", "Znak", 2019, null, Binding.HARDCOVER, "pl", 320, false, null, null);
-        DetailsView details = new DetailsView(List.of("Fantastyka"), "Opis.", null, false, "#b3262d", edition, null);
+        DetailsView details = new DetailsView(List.of("Fantastyka"), null, 4, false, "#b3262d", edition, null);
 
         assertThat(missingDataCheck.missingIn(book(details, UUID.randomUUID()))).isEmpty();
     }
@@ -46,8 +46,17 @@ class MissingDataCheckTest {
                         MissingData.BINDING,
                         MissingData.LANGUAGE,
                         MissingData.GENRES,
-                        MissingData.DESCRIPTION,
+                        MissingData.RATING,
                         MissingData.COVER);
+    }
+
+    @Test
+    void doesNotAskForADescription() {
+        EditionView edition =
+                new EditionView("9788375780635", "Znak", 2019, null, Binding.HARDCOVER, "pl", 320, false, null, null);
+        DetailsView details = new DetailsView(List.of("Fantastyka"), null, 4, false, "#b3262d", edition, null);
+
+        assertThat(missingDataCheck.missingIn(book(details, UUID.randomUUID()))).isEmpty();
     }
 
     @Test
@@ -63,14 +72,14 @@ class MissingDataCheckTest {
                 false,
                 null,
                 null);
-        DetailsView details = new DetailsView(List.of("Fantastyka"), "Opis.", null, false, "#b3262d", edition, null);
+        DetailsView details = new DetailsView(List.of("Fantastyka"), null, 4, false, "#b3262d", edition, null);
 
         assertThat(missingDataCheck.missingIn(book(details, UUID.randomUUID()))).isEmpty();
     }
 
     @Test
     void findsMissingDataOfABookWithoutAnEdition() {
-        DetailsView details = new DetailsView(List.of("Fantastyka"), "Opis.", null, false, "#b3262d", null, null);
+        DetailsView details = new DetailsView(List.of("Fantastyka"), null, 4, false, "#b3262d", null, null);
 
         assertThat(missingDataCheck.missingIn(book(details, UUID.randomUUID())))
                 .containsExactly(

@@ -4446,7 +4446,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "ISBN", "PUBLISHER", "PUBLICATION_YEAR", "PAGE_COUNT", "BINDING", "LANGUAGE", "GENRES", "DESCRIPTION", "COVER" ]
+              "enum" : [ "ISBN", "PUBLISHER", "PUBLICATION_YEAR", "PAGE_COUNT", "BINDING", "LANGUAGE", "GENRES", "RATING", "COVER" ]
             }
           }
         }

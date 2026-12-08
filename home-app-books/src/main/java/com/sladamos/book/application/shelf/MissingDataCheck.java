@@ -26,7 +26,7 @@ public class MissingDataCheck {
         addWhen(missing, edition.binding() == null, MissingData.BINDING);
         addWhen(missing, isBlank(edition.language()), MissingData.LANGUAGE);
         addWhen(missing, details.genres() == null || details.genres().isEmpty(), MissingData.GENRES);
-        addWhen(missing, isBlank(details.description()), MissingData.DESCRIPTION);
+        addWhen(missing, details.rating() == null, MissingData.RATING);
         addWhen(missing, book.coverId() == null, MissingData.COVER);
         return missing;
     }

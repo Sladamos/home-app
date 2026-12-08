@@ -8,6 +8,6 @@ public enum MissingData {
     BINDING,
     LANGUAGE,
     GENRES,
-    DESCRIPTION,
+    RATING,
     COVER
 }

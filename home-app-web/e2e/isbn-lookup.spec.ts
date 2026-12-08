@@ -253,9 +253,10 @@ test.describe('book data from the internet', () => {
 
     await page.getByTestId('complete-data').click();
     const isbnRow = page.getByTestId('missing-ISBN');
-    await expect(isbnRow).toContainText(/\d+ książ/);
+    await expect(isbnRow).toContainText(/\d+\s*książ/);
     await expect(page.getByTestId('complete-start')).toBeDisabled();
-    await isbnRow.getByRole('checkbox').check();
+    await isbnRow.click();
+    await expect(isbnRow).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('complete-start').click();
 
     const walk = page.getByTestId('book-dialog').getByTestId('book-walk');
