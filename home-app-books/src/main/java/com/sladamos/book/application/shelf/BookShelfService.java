@@ -141,7 +141,8 @@ public class BookShelfService {
         int trashedBooks = bookQueries.trash().size();
         List<IncompleteBook> incompleteBooks = shelf.stream()
                 .sorted(byTitle)
-                .map(book -> new IncompleteBook(book.id(), book.title(), missingDataCheck.missingIn(book)))
+                .map(book -> new IncompleteBook(
+                        book.id(), book.title(), coverLookOf(book), missingDataCheck.missingIn(book)))
                 .filter(book -> !book.missing().isEmpty())
                 .toList();
         List<BookSummary> exceptWishlist = shelf.stream()
@@ -174,6 +175,10 @@ public class BookShelfService {
         Comparator<String> byUsesThenName = byUses.reversed().thenComparing(Comparator.naturalOrder());
         Set<String> distinct = uses.keySet();
         return distinct.stream().min(byUsesThenName).orElseThrow();
+    }
+
+    private CoverLook coverLookOf(BookSummary book) {
+        return new CoverLook(firstAuthor(book), book.details().coverColor(), book.coverId());
     }
 
     private ReadingCount readingCountOf(List<BookSummary> books, ReadingShelf readingShelf) {

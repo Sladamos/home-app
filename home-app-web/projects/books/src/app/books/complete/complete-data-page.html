@@ -1,33 +1,51 @@
 <ng-container *transloco="let t">
-  <div class="page-top">
-    <h2>{{ t('books.complete.title') }}</h2>
-  </div>
-  <div class="missing-grid" role="group" [attr.aria-label]="t('books.complete.title')">
-    @for (count of counts(); track count.data) {
+  <div class="complete">
+    <div class="page-top">
+      <h2>{{ t('books.complete.title') }}</h2>
+    </div>
+    <div class="missing-grid" role="group" [attr.aria-label]="t('books.complete.title')">
+      @for (count of counts(); track count.data) {
+        <button
+          type="button"
+          class="missing-tile"
+          [class.chosen]="isChosen(count.data)"
+          [attr.aria-pressed]="isChosen(count.data)"
+          [attr.data-testid]="'missing-' + count.data"
+          [disabled]="!count.books"
+          (click)="toggle(count.data)"
+        >
+          <span class="tile-head">
+            <span class="tile-name">{{ nameOf(count.data) }}</span>
+            <span class="tile-count">
+              <b>{{ count.books }}</b>
+              {{ t(localFormatService.pluralKey('books.complete.books', count.books)) }}
+            </span>
+          </span>
+          <span class="tile-samples" aria-hidden="true">
+            @for (book of count.samples; track book.id) {
+              <span class="tile-sample">
+                <app-book-cover
+                  [title]="book.title ?? ''"
+                  [author]="book.cover?.author ?? ''"
+                  [color]="book.cover?.color"
+                  [photoUrl]="thumbnailOf(book)"
+                />
+              </span>
+            }
+          </span>
+        </button>
+      }
+    </div>
+    <div class="complete-actions">
       <button
         type="button"
-        class="missing-tile"
-        [class.chosen]="isChosen(count.data)"
-        [attr.aria-pressed]="isChosen(count.data)"
-        [attr.data-testid]="'missing-' + count.data"
-        [disabled]="!count.books"
-        (click)="toggle(count.data)"
+        class="btn primary"
+        data-testid="complete-start"
+        [disabled]="!booksToReview().length"
+        (click)="start()"
       >
-        <span class="tile-name">{{ nameOf(count.data) }}</span>
-        <span class="tile-count">
-          <b>{{ count.books }}</b>
-          {{ t(localFormatService.pluralKey('books.complete.books', count.books)) }}
-        </span>
+        {{ t('books.complete.start', { count: booksToReview().length }) }}
       </button>
-    }
+    </div>
   </div>
-  <button
-    type="button"
-    class="btn primary"
-    data-testid="complete-start"
-    [disabled]="!booksToReview().length"
-    (click)="start()"
-  >
-    {{ t('books.complete.start', { count: booksToReview().length }) }}
-  </button>
 </ng-container>

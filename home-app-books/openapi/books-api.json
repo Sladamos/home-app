@@ -4448,6 +4448,24 @@
               "type" : "string",
               "enum" : [ "ISBN", "PUBLISHER", "PUBLICATION_YEAR", "PAGE_COUNT", "BINDING", "LANGUAGE", "GENRES", "RATING", "COVER" ]
             }
+          },
+          "cover" : {
+            "$ref" : "#/components/schemas/CoverLook"
+          }
+        }
+      },
+      "CoverLook" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "coverId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       }

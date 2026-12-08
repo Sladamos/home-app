@@ -246,6 +246,8 @@ class BookShelfServiceTest {
                 .extracting(IncompleteBook::title)
                 .containsExactly("Diuna", "Emancypantki", "Lalka", "Łódź", "Zemsta");
         assertThat(shelves.incompleteBooks().getFirst().missing()).contains(MissingData.ISBN, MissingData.COVER);
+        assertThat(shelves.incompleteBooks().getFirst().cover())
+                .isEqualTo(new CoverLook("Frank Herbert", "#3a6fd8", null));
         assertThat(shelves.incompleteBooks().getLast().missing()).doesNotContain(MissingData.ISBN);
     }
 

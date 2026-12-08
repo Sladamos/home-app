@@ -5,7 +5,10 @@ import { BookWalkBook } from '../walk/book-walk.service';
 export interface MissingDataCount {
   readonly data: MissingData;
   readonly books: number;
+  readonly samples: readonly IncompleteBook[];
 }
+
+const SAMPLES = 4;
 
 export interface MissingDataNames {
   readonly language: string;
@@ -15,10 +18,10 @@ export interface MissingDataNames {
 @Injectable({ providedIn: 'root' })
 export class MissingDataService {
   countsOf(books: readonly IncompleteBook[]): readonly MissingDataCount[] {
-    return MISSING_DATA.map((data) => ({
-      data,
-      books: books.filter((book) => book.missing?.includes(data)).length,
-    }));
+    return MISSING_DATA.map((data) => {
+      const missing = books.filter((book) => book.missing?.includes(data));
+      return { data, books: missing.length, samples: missing.slice(0, SAMPLES) };
+    });
   }
 
   byName(
