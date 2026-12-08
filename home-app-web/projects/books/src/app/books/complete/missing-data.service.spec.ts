@@ -17,8 +17,31 @@ describe('MissingDataService', () => {
 
     expect(counts.find((count) => count.data === 'COVER')?.books).toBe(2);
     expect(counts.find((count) => count.data === 'ISBN')?.books).toBe(1);
-    expect(counts.find((count) => count.data === 'PUBLISHER')?.books).toBe(0);
     expect(counts.map((count) => count.data)[0]).toBe('ISBN');
+  });
+
+  it('shows up to four books missing each kind of data as examples', () => {
+    const more: IncompleteBook[] = ['A', 'B', 'C', 'D'].map((title) => ({
+      id: title,
+      title,
+      missing: ['COVER'],
+    }));
+
+    const counts = missingDataService.countsOf([dune, doll, ...more]);
+
+    const cover = counts.find((count) => count.data === 'COVER');
+    expect(cover?.books).toBe(6);
+    expect(cover?.samples.map((book) => book.title)).toEqual(['Diuna', 'Lalka', 'A', 'B']);
+  });
+
+  it('leaves out the kinds of data no book misses', () => {
+    const counts = missingDataService.countsOf([dune, doll, revenge]);
+
+    expect(counts.map((count) => count.data)).toEqual(['ISBN', 'RATING', 'COVER']);
+  });
+
+  it('has nothing to complete when no book misses anything', () => {
+    expect(missingDataService.countsOf([])).toEqual([]);
   });
 
   it('picks the books missing any chosen data with only the chosen gaps', () => {
@@ -42,9 +65,12 @@ describe('MissingDataService', () => {
       BINDING: 'Oprawa',
       LANGUAGE: 'Język',
     };
-    const counts = missingDataService
-      .countsOf([dune])
-      .filter((count) => names[count.data] !== undefined);
+    const bare: IncompleteBook = {
+      id: '4',
+      title: 'Faraon',
+      missing: ['ISBN', 'BINDING', 'LANGUAGE', 'RATING', 'COVER'],
+    };
+    const counts = missingDataService.countsOf([bare]);
 
     const ordered = missingDataService.byName(counts, {
       language: 'pl',

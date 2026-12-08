@@ -521,6 +521,13 @@ export type IncompleteBook = {
     | 'RATING'
     | 'COVER'
   >;
+  cover?: CoverLook;
+};
+
+export type CoverLook = {
+  author?: string;
+  color?: string;
+  coverId?: string;
 };
 
 export type BookData = {

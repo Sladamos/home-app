@@ -59,6 +59,7 @@ export type {
   ClientOptions,
   CopyView,
   CoveredBook,
+  CoverLook,
   CoverOption,
   CoverView,
   DetailsView,
