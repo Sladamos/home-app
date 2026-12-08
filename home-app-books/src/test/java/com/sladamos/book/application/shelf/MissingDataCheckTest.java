@@ -37,7 +37,7 @@ class MissingDataCheckTest {
         EditionView edition = new EditionView(" ", "", null, null, null, null, null, false, null, null);
         DetailsView details = new DetailsView(List.of(), " ", null, false, "#b3262d", edition, null);
 
-        assertThat(missingDataCheck.missingIn(book(details, null)))
+        assertThat(missingDataCheck.missingIn(finished(book(details, null))))
                 .containsExactly(
                         MissingData.ISBN,
                         MissingData.PUBLISHER,
@@ -89,6 +89,38 @@ class MissingDataCheckTest {
                         MissingData.PAGE_COUNT,
                         MissingData.BINDING,
                         MissingData.LANGUAGE);
+    }
+
+    @Test
+    void doesNotAskForTheRatingOfABookNotReadYet() {
+        EditionView edition =
+                new EditionView("9788375780635", "Znak", 2019, null, Binding.HARDCOVER, "pl", 320, false, null, null);
+        DetailsView details = new DetailsView(List.of("Fantastyka"), null, null, false, "#b3262d", edition, null);
+
+        assertThat(missingDataCheck.missingIn(book(details, UUID.randomUUID()))).isEmpty();
+    }
+
+    @Test
+    void asksForTheRatingOfAReadBook() {
+        EditionView edition =
+                new EditionView("9788375780635", "Znak", 2019, null, Binding.HARDCOVER, "pl", 320, false, null, null);
+        DetailsView details = new DetailsView(List.of("Fantastyka"), null, null, false, "#b3262d", edition, null);
+
+        assertThat(missingDataCheck.missingIn(finished(book(details, UUID.randomUUID()))))
+                .containsExactly(MissingData.RATING);
+    }
+
+    private BookSummary finished(BookSummary book) {
+        ReadingView reading = new ReadingView(ReadingStatus.FINISHED, null);
+        return new BookSummary(
+                book.id(),
+                book.title(),
+                book.authors(),
+                book.details(),
+                book.copy(),
+                reading,
+                book.coverId(),
+                book.times());
     }
 
     private BookSummary book(DetailsView details, UUID coverId) {

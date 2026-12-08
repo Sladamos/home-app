@@ -3,6 +3,7 @@ package com.sladamos.book.application.shelf;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.DetailsView;
 import com.sladamos.book.application.query.EditionView;
+import com.sladamos.book.domain.reading.ReadingStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,7 +27,7 @@ public class MissingDataCheck {
         addWhen(missing, edition.binding() == null, MissingData.BINDING);
         addWhen(missing, isBlank(edition.language()), MissingData.LANGUAGE);
         addWhen(missing, details.genres() == null || details.genres().isEmpty(), MissingData.GENRES);
-        addWhen(missing, details.rating() == null, MissingData.RATING);
+        addWhen(missing, isRead(book) && details.rating() == null, MissingData.RATING);
         addWhen(missing, book.coverId() == null, MissingData.COVER);
         return missing;
     }
@@ -35,6 +36,10 @@ public class MissingDataCheck {
         if (lacking) {
             missing.add(missingData);
         }
+    }
+
+    private boolean isRead(BookSummary book) {
+        return book.reading().status() == ReadingStatus.FINISHED;
     }
 
     private boolean isBlank(String text) {
