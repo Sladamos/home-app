@@ -134,6 +134,17 @@ export class ShelfPage implements OnDestroy {
     );
   }
 
+  protected clearSearch(field: HTMLInputElement): void {
+    this.stopSearchTimer();
+    field.value = '';
+    field.focus();
+    if (this.shelfService.hasUnsavedSeries()) {
+      this.searchAfterLeavingSeries(field);
+      return;
+    }
+    void this.shelfService.changeSearch('');
+  }
+
   protected sort(event: Event): void {
     const field = { element: event.target as HTMLSelectElement, shown: this.shelfService.sort() };
     const change = this.shelfService.changeSort(field.element.value as BookShelfSort);

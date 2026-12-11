@@ -14,6 +14,7 @@
           <path d="m20 20-3.5-3.5" />
         </svg>
         <input
+          #searchField
           class="search"
           type="search"
           data-testid="search"
@@ -22,6 +23,16 @@
           [attr.aria-label]="t('books.search')"
           (input)="search($event)"
         />
+        <button
+          type="button"
+          class="search-clear"
+          data-testid="search-clear"
+          [attr.aria-label]="t('books.empty.search.clear')"
+          [attr.title]="t('books.empty.search.clear')"
+          (click)="clearSearch(searchField)"
+        >
+          <app-icon name="close" />
+        </button>
       </div>
       <select
         class="sort"
