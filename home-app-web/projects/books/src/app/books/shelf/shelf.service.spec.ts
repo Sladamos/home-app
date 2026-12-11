@@ -1,5 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { BookShelfPage, BookSummary, NO_SHELF_FILTERS } from '../data/book-models';
 import { ShelfService } from './shelf.service';
@@ -177,6 +181,107 @@ describe('ShelfService', () => {
     );
     requests[1].flush(page(booksNamed('Z'), 0, 1));
     expect(shelfService.books().map((book) => book.title)).toEqual(['Z']);
+  });
+
+  function books(): TestRequest {
+    return http.expectOne((candidate) => candidate.url === '/api/books');
+  }
+
+  function shownTitles(): (string | undefined)[] {
+    return shelfService.books().map((book) => book.title);
+  }
+
+  function loadTwoPagesOfThree(): void {
+    shelfService.showAllBooks();
+    books().flush(page(booksNamed('A'), 0, 3));
+    shelfService.loadMore();
+    books().flush(page(booksNamed('B'), 1, 3));
+  }
+
+  it('keeps every loaded page when the books are refreshed', () => {
+    loadTwoPagesOfThree();
+
+    shelfService.refresh();
+    answerShelves();
+    const refreshed = books();
+    expect(refreshed.request.params.get('page')).toBe('0');
+    expect(refreshed.request.params.get('size')).toBe('24');
+    refreshed.flush(page(booksNamed('A', 'B'), 0, 2));
+
+    expect(shelfService.hasMore()).toBe(true);
+    shelfService.loadMore();
+    const next = books();
+    expect(next.request.params.get('page')).toBe('2');
+    expect(next.request.params.get('size')).toBe('12');
+    next.flush(page(booksNamed('C'), 2, 3));
+    expect(shownTitles()).toEqual(['A', 'B', 'C']);
+    expect(shelfService.hasMore()).toBe(false);
+  });
+
+  it('has nothing more to load when the refresh brought every book', () => {
+    loadTwoPagesOfThree();
+
+    shelfService.refresh();
+    answerShelves();
+    books().flush(page(booksNamed('A', 'B'), 0, 1));
+
+    expect(shelfService.hasMore()).toBe(false);
+  });
+
+  it('returns from a series to the same books, search, filters and scroll position', () => {
+    shelfService.changeSearch('saga');
+    books().flush(page([], 0, 0));
+    shelfService.changeFilters({ binding: 'HARDCOVER' });
+    books().flush(page(booksNamed('A'), 0, 3));
+    shelfService.loadMore();
+    books().flush(page(booksNamed('B'), 1, 3));
+    shelfService.scrolledTo(1800);
+
+    shelfService.changeFilters({ series: 's1' });
+    books().flush(page(booksNamed('S'), 0, 1));
+    shelfService.scrolledTo(300);
+    const returns = shelfService.returns();
+    shelfService.changeFilters({ series: null });
+
+    expect(shownTitles()).toEqual(['A', 'B']);
+    expect(shelfService.search()).toBe('saga');
+    expect(shelfService.filters()).toEqual({ ...NO_SHELF_FILTERS, binding: 'HARDCOVER' });
+    expect(shelfService.scrollTop()).toBe(1800);
+    expect(shelfService.returns()).toBe(returns + 1);
+    const refreshed = books();
+    expect(refreshed.request.params.get('size')).toBe('24');
+    refreshed.flush(page(booksNamed('A', 'B2'), 0, 2));
+    expect(shownTitles()).toEqual(['A', 'B2']);
+  });
+
+  it('returns to the place from before the first of the series visited one after another', () => {
+    loadTwoPagesOfThree();
+    shelfService.scrolledTo(900);
+    shelfService.changeFilters({ series: 's1' });
+    books().flush(page(booksNamed('S'), 0, 1));
+    shelfService.changeFilters({ series: 's2' });
+    books().flush(page(booksNamed('T'), 0, 1));
+
+    shelfService.showAllBooks();
+
+    expect(shownTitles()).toEqual(['A', 'B']);
+    expect(shelfService.scrollTop()).toBe(900);
+    books().flush(page(booksNamed('A', 'B'), 0, 2));
+  });
+
+  it('shows all books from the start when the place before the series was filtered', () => {
+    shelfService.changeFilters({ binding: 'HARDCOVER' });
+    books().flush(page(booksNamed('A'), 0, 1));
+    shelfService.changeFilters({ series: 's1' });
+    books().flush(page(booksNamed('S'), 0, 1));
+
+    shelfService.clearFilters();
+
+    expect(shelfService.filters()).toEqual(NO_SHELF_FILTERS);
+    const request = books();
+    expect(request.request.params.has('binding')).toBe(false);
+    request.flush(page(booksNamed('Z'), 0, 1));
+    expect(shownTitles()).toEqual(['Z']);
   });
 
   it('remembers the problem when the shelf cannot be read', () => {

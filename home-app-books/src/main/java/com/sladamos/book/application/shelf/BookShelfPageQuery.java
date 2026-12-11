@@ -4,7 +4,7 @@ import com.sladamos.book.domain.exception.InvalidValueException;
 
 public record BookShelfPageQuery(BookShelfFilter filter, BookShelfSort sort, int page, int size) {
 
-    public static final int MAX_SIZE = 100;
+    public static final int MAX_SIZE = 1000;
 
     public BookShelfPageQuery {
         if (filter == null) {

@@ -6,12 +6,14 @@ export interface Toast {
   readonly messageKey: string;
   readonly params: Record<string, string | number>;
   readonly undo: (() => void) | null;
+  readonly gone: (() => void) | null;
 }
 
 export interface ToastRequest {
   readonly messageKey: string;
   readonly params?: Record<string, string | number>;
   readonly undo?: () => void;
+  readonly gone?: () => void;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -22,28 +24,36 @@ export class ToastService {
   readonly current = this.shown.asReadonly();
 
   show(request: ToastRequest): void {
+    this.dismiss();
     this.shown.set({
       messageKey: request.messageKey,
       params: request.params ?? {},
       undo: request.undo ?? null,
+      gone: request.gone ?? null,
     });
     this.restartTimer();
   }
 
   undo(): void {
-    const toast = this.shown();
-    this.dismiss();
+    const toast = this.hide();
     toast?.undo?.();
   }
 
   dismiss(): void {
+    const toast = this.hide();
+    toast?.gone?.();
+  }
+
+  private hide(): Toast | null {
+    const toast = this.shown();
     this.shown.set(null);
     this.stopTimer();
+    return toast;
   }
 
   private restartTimer(): void {
     this.stopTimer();
-    this.hideTimer = setTimeout(() => this.shown.set(null), TOAST_DURATION_MS);
+    this.hideTimer = setTimeout(() => this.dismiss(), TOAST_DURATION_MS);
   }
 
   private stopTimer(): void {

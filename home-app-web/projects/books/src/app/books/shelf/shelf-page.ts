@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   OnDestroy,
   TemplateRef,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -63,6 +65,7 @@ export class ShelfPage implements OnDestroy {
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly bookSeriesService = inject(BookSeriesService);
   private readonly headerToolsService = inject(HeaderToolsService);
+  private readonly injector = inject(Injector);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly sorts = SHELF_SORTS;
@@ -95,11 +98,18 @@ export class ShelfPage implements OnDestroy {
 
   constructor() {
     afterNextRender(() => this.headerToolsService.show(this.tools()));
+    effect(() => {
+      this.shelfService.returns();
+      afterNextRender(() => window.scrollTo({ top: this.shelfService.scrollTop() }), {
+        injector: this.injector,
+      });
+    });
   }
 
   ngOnDestroy(): void {
     this.headerToolsService.hide(this.tools());
     this.stopSearchTimer();
+    window.scrollTo({ top: 0 });
   }
 
   protected openSeries(seriesId: string | null): void {
@@ -201,6 +211,7 @@ export class ShelfPage implements OnDestroy {
   }
 
   protected onScroll(): void {
+    this.shelfService.scrolledTo(window.scrollY);
     this.showToTop.set(window.scrollY > TO_TOP_FROM_PX);
   }
 

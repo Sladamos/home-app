@@ -221,6 +221,7 @@ export class PhoneScannerService {
     this.toastService.show({
       messageKey: 'books.scanner.skipped',
       undo: () => this.bringBack(skipped),
+      gone: () => this.forget(isbn),
     });
   }
 
@@ -364,7 +365,18 @@ export class PhoneScannerService {
     this.hide(isbn);
     const session = this.session();
     if (session) {
-      this.bookScannerApiService.forgetBook(session.id, isbn).subscribe({ error: () => undefined });
+      this.bookScannerApiService.forgetBook(session.id, isbn).subscribe({
+        next: () => this.forgotten(isbn),
+        error: () => undefined,
+      });
+    }
+  }
+
+  private forgotten(isbn: string): void {
+    this.forgottenIsbns.delete(isbn);
+    const session = this.session();
+    if (session && this.refreshing) {
+      this.watch(session.id);
     }
   }
 

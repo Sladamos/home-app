@@ -29,7 +29,11 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         if (!scannerTools.barcodeConfirmations.isConfirmed(isbn)) {
             return
         }
-        if (scannerTools.barcodeSightings.isStillInView(isbn) || scannerState.scannedIsbns.isSentOrSending(isbn)) {
+        if (scannerTools.barcodeSightings.isStillInView(isbn) || scannerState.scannedIsbns.isSending(isbn)) {
+            return
+        }
+        if (scannerState.scannedIsbns.reachedComputer(isbn)) {
+            coroutineScope.launch { deliverAgain(currentPairing, isbn) }
             return
         }
         scannerState.scannedIsbns = scannerState.scannedIsbns.sending(isbn)
@@ -140,6 +144,25 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         if (relayAnswer == RelayAnswer.IN_LIBRARY) {
             scannerTools.scanFeedback.alreadyInLibrary()
         }
+        showSessionProblem(relayAnswer)
+    }
+
+    private suspend fun deliverAgain(pairingCode: PairingCode, isbn: String) {
+        val relayAnswer = withContext(Dispatchers.IO) { scannerTools.scanRelay.send(pairingCode, isbn) }
+        if (scannerState.pairingCode != pairingCode) {
+            return
+        }
+        if (relayAnswer == RelayAnswer.ADDED) {
+            scannerState.scannedIsbns = scannerState.scannedIsbns.sending(isbn).answered(isbn, relayAnswer.status)
+            scannerTools.scanFeedback.scanned()
+            if (scannerState.coverRequest == null && scannerState.coverEdit == null) {
+                scannerState.coverRequest = coverStart.afterScan(isbn, scannerState.scanCovers)
+            }
+        }
+        showSessionProblem(relayAnswer)
+    }
+
+    private fun showSessionProblem(relayAnswer: RelayAnswer) {
         if (relayAnswer == RelayAnswer.SESSION_ENDED) {
             endSession()
         }

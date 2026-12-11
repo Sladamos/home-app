@@ -92,12 +92,18 @@
   min-height: 0;
 }
 .side {
+  background: var(--side-bg);
+  border-right: 1px solid var(--soft-line);
+}
+.side-menu {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 3px;
   padding: 24px 14px;
-  background: var(--side-bg);
-  border-right: 1px solid var(--soft-line);
 }
 .side h3 {
   margin: 18px 14px 8px;

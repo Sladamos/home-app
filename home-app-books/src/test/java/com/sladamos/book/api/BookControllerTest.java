@@ -207,7 +207,7 @@ class BookControllerTest {
             shelf=UNKNOWN | book.validation.query
             sort=NEWEST   | book.validation.query
             page=-1       | book.validation.page
-            size=500      | book.validation.pageSize
+            size=1001     | book.validation.pageSize
             """)
     void shouldRejectWrongShelfQuery(String query, String messageKey) throws Exception {
         mockMvc.perform(get("/api/books?" + query))

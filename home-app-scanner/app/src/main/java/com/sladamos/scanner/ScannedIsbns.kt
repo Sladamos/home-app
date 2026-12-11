@@ -2,9 +2,10 @@ package com.sladamos.scanner
 
 class ScannedIsbns(val entries: List<ScannedIsbn>) {
 
-    fun isSentOrSending(isbn: String): Boolean {
-        return entries.any { entry -> entry.isbn == isbn && entry.status != ScanStatus.FAILED }
-    }
+    fun isSending(isbn: String): Boolean = statusOf(isbn) == ScanStatus.SENDING
+
+    fun reachedComputer(isbn: String): Boolean =
+        statusOf(isbn) == ScanStatus.SENT || statusOf(isbn) == ScanStatus.IN_LIBRARY
 
     fun sending(isbn: String): ScannedIsbns {
         val others = entries.filterNot { entry -> entry.isbn == isbn }
@@ -14,6 +15,8 @@ class ScannedIsbns(val entries: List<ScannedIsbn>) {
     fun answered(isbn: String, status: ScanStatus): ScannedIsbns {
         return ScannedIsbns(entries.map { entry -> if (entry.isbn == isbn) entry.copy(status = status) else entry })
     }
+
+    private fun statusOf(isbn: String): ScanStatus? = entries.firstOrNull { entry -> entry.isbn == isbn }?.status
 
     fun newestWithoutCover(): ScannedIsbn? {
         val newest = entries.firstOrNull() ?: return null
