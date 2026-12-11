@@ -254,6 +254,77 @@ describe('ShelfService', () => {
     expect(shownTitles()).toEqual(['A', 'B2']);
   });
 
+  it('names the read and unread books instead of the shelf behind them', () => {
+    expect(shelfService.titleKey()).toBe('books.shelf.ALL');
+    shelfService.chooseReading('FINISHED');
+    books().flush(page([], 0, 0));
+    expect(shelfService.titleKey()).toBe('books.filter.readingShelf.FINISHED');
+
+    shelfService.changeFilters({ reading: 'NOT_FINISHED' });
+    books().flush(page([], 0, 0));
+    expect(shelfService.titleKey()).toBe('books.filter.readingShelf.NOT_FINISHED');
+  });
+
+  it('goes back to all books when the reading of the read books is cleared or changed', () => {
+    const leaving: (() => void)[] = [
+      () => shelfService.clearFilters(),
+      () => shelfService.changeFilters({ reading: null }),
+      () => shelfService.changeFilters({ reading: 'FAVORITE' }),
+      () => shelfService.changeFilters({ series: 's1' }),
+    ];
+    for (const leave of leaving) {
+      shelfService.chooseReading('FINISHED');
+      books().flush(page([], 0, 0));
+
+      leave();
+
+      const request = books();
+      expect(request.request.params.get('shelf')).toBe('ALL');
+      request.flush(page([], 0, 0));
+    }
+  });
+
+  it('names the chosen reading or state of the books, the state first', () => {
+    shelfService.changeFilters({ reading: 'FAVORITE' });
+    books().flush(page([], 0, 0));
+    expect(shelfService.titleKey()).toBe('books.filter.readingShelf.FAVORITE');
+
+    shelfService.choose('WISHLIST');
+    books().flush(page([], 0, 0));
+    expect(shelfService.titleKey()).toBe('books.shelf.WISHLIST');
+
+    shelfService.clearFilters();
+    books().flush(page([], 0, 0));
+    expect(shelfService.titleKey()).toBe('books.shelf.ALL');
+  });
+
+  it('treats the state of a book as a filter that can be cleared', () => {
+    shelfService.choose('WISHLIST');
+    books().flush(page(booksNamed('A'), 0, 1));
+    expect(shelfService.copyStatus()).toBe('WISHLIST');
+    expect(shelfService.filtered()).toBe(true);
+
+    shelfService.clearFilters();
+
+    expect(books().request.params.get('shelf')).toBe('ALL');
+    expect(shelfService.copyStatus()).toBeNull();
+    expect(shelfService.filtered()).toBe(false);
+  });
+
+  it('returns from a series to the wishlist it was opened from', () => {
+    shelfService.choose('WISHLIST');
+    books().flush(page(booksNamed('A'), 0, 1));
+    shelfService.changeFilters({ series: 's1' });
+    const series = books();
+    expect(series.request.params.get('shelf')).toBe('ALL');
+    series.flush(page(booksNamed('S'), 0, 1));
+
+    shelfService.changeFilters({ series: null });
+
+    expect(shelfService.copyStatus()).toBe('WISHLIST');
+    books().flush(page(booksNamed('A'), 0, 1));
+  });
+
   it('starts from the top when all, read or unread books are chosen', () => {
     for (const choose of [
       () => shelfService.showAllBooks(),

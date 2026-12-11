@@ -13,6 +13,7 @@ import {
   BookShelfSort,
   BookShelvesView,
   BookSummary,
+  COPY_STATUSES,
   NO_SHELF_FILTERS,
   ReadingShelf,
   ShelfEntry,
@@ -79,10 +80,20 @@ export class ShelfService {
   private readonly loadedPage = signal(-1);
   private readonly totalPages = signal(0);
 
+  readonly copyStatus = computed(
+    () => COPY_STATUSES.find((status) => status === this.shelf()) ?? null,
+  );
+  readonly inReading = computed(() => this.shelf() === 'EXCEPT_WISHLIST');
+  readonly titleKey = computed(() => {
+    const reading = this.filters().reading;
+    return reading && !this.copyStatus()
+      ? `books.filter.readingShelf.${reading}`
+      : `books.shelf.${this.shelf()}`;
+  });
   readonly hasMore = computed(() => this.loadedPage() + 1 < this.totalPages());
   readonly filtered = computed(() => {
     const { reading, color, binding, language, series } = this.filters();
-    return !!(reading || color || binding || language || series);
+    return !!(this.copyStatus() || reading || color || binding || language || series);
   });
   readonly allBooks = computed(() => this.countOf('ALL'));
   readonly inSeries = computed(() => this.filters().series !== null);
@@ -100,7 +111,7 @@ export class ShelfService {
   }
 
   readingChosen(reading: ReadingShelf): boolean {
-    return this.shelf() === 'EXCEPT_WISHLIST' && this.filters().reading === reading;
+    return this.inReading() && this.filters().reading === reading;
   }
 
   chooseReading(reading: ReadingShelf): Promise<boolean> {
@@ -126,7 +137,7 @@ export class ShelfService {
 
   showAllBooks(): Promise<boolean> {
     return this.afterLeavingSeries(() => {
-      if (this.placeBeforeSeries?.shelf === 'ALL' && this.returnToUnfilteredPlace()) {
+      if (this.returnToUnfilteredPlace()) {
         return;
       }
       this.shelf.set('ALL');
@@ -169,6 +180,9 @@ export class ShelfService {
         this.rememberPlace();
       }
       this.filters.update((filters) => this.filtersAfter(filters, change));
+      if (this.inReading() && !this.hasReadingPage()) {
+        this.shelf.set('ALL');
+      }
       this.reloadBooks();
     });
   }
@@ -178,6 +192,7 @@ export class ShelfService {
       if (this.returnToUnfilteredPlace()) {
         return;
       }
+      this.shelf.set('ALL');
       this.filters.set(NO_SHELF_FILTERS);
       this.reloadBooks();
     });
@@ -223,9 +238,10 @@ export class ShelfService {
   }
 
   private returnToUnfilteredPlace(): boolean {
-    const filters = this.placeBeforeSeries?.filters;
-    const filtered = !!filters && Object.values(filters).some((filter) => filter !== null);
-    return !filtered && this.returnToPlace();
+    const place = this.placeBeforeSeries;
+    const unfiltered =
+      place?.shelf === 'ALL' && Object.values(place.filters).every((filter) => filter === null);
+    return unfiltered && this.returnToPlace();
   }
 
   private returnToPlace(): boolean {
@@ -247,6 +263,11 @@ export class ShelfService {
     return true;
   }
 
+  private hasReadingPage(): boolean {
+    const reading = this.filters().reading;
+    return reading === 'FINISHED' || reading === 'NOT_FINISHED';
+  }
+
   private filtersAfter(
     filters: BookShelfFilters,
     change: Partial<BookShelfFilters>,
@@ -255,6 +276,7 @@ export class ShelfService {
       return { ...filters, ...change };
     }
     this.search.set('');
+    this.shelf.set('ALL');
     return { ...NO_SHELF_FILTERS, series: change.series };
   }
 

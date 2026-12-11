@@ -76,7 +76,7 @@
   } @else {
     <app-shelf-hero />
     <p #shelfTop class="count" data-testid="count">
-      <strong>{{ t('books.shelf.' + shelfService.shelf()) }}</strong>
+      <strong>{{ t(shelfService.titleKey()) }}</strong>
       {{ t('books.count', { shown: shelfService.totalBooks(), all: shelfService.booksToCount() }) }}
       @if (shelfService.search()) {
         · {{ t('books.searchFor', { search: shelfService.search() }) }}
@@ -96,6 +96,22 @@
         @for (reading of readingShelves; track reading) {
           <option [value]="reading" [selected]="shelfService.filters().reading === reading">
             {{ t('books.filter.readingShelf.' + reading) }}
+          </option>
+        }
+      </select>
+      <select
+        data-testid="filter-copy"
+        [disabled]="shelfService.inSeries()"
+        [class.active]="!!shelfService.copyStatus()"
+        [attr.aria-label]="t('books.filter.copy')"
+        (change)="filterByCopy($event)"
+      >
+        <option value="" [selected]="!shelfService.copyStatus()">
+          {{ t('books.filter.anyCopy') }}
+        </option>
+        @for (status of copyStatuses(); track status) {
+          <option [value]="status" [selected]="shelfService.copyStatus() === status">
+            {{ t('books.shelf.' + status) }}
           </option>
         }
       </select>
@@ -199,7 +215,7 @@
             </button>
           } @else {
             <span>{{
-              t('books.empty.search.onShelf', { shelf: t('books.shelf.' + shelfService.shelf()) })
+              t('books.empty.search.onShelf', { shelf: t(shelfService.titleKey()) })
             }}</span>
             <button type="button" class="btn" (click)="shelfService.choose('ALL')">
               {{ t('books.empty.search.everywhere') }}
@@ -212,13 +228,11 @@
             {{ t('books.filter.clear') }}
           </button>
         } @else {
-          <strong>{{ t('books.empty.shelf.' + shelfService.shelf() + '.title') }}</strong>
-          <span>{{ t('books.empty.shelf.' + shelfService.shelf() + '.text') }}</span>
-          @if (shelfService.shelf() === 'ALL') {
-            <button type="button" class="btn" (click)="bookDialogService.openNewBook(null)">
-              {{ t('books.add') }}
-            </button>
-          }
+          <strong>{{ t('books.empty.library.title') }}</strong>
+          <span>{{ t('books.empty.library.text') }}</span>
+          <button type="button" class="btn" (click)="bookDialogService.openNewBook(null)">
+            {{ t('books.add') }}
+          </button>
         }
       </div>
     } @else {
