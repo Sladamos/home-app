@@ -1,5 +1,6 @@
-import { Locator, Page, expect, test } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { LibraryPage, seedBook, seedSeries, uniqueTitle } from './library';
+import { test } from './test';
 
 async function scrollUntilVisible(page: Page, book: Locator): Promise<void> {
   await expect(async () => {

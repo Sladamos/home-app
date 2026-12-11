@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { LibraryPage, seedBook, uniqueTitle } from './library';
+import { test } from './test';
 
 test.describe('statistics', () => {
   test('sums up a chosen year and ranks the books of a month', async ({ page, request }) => {

@@ -292,7 +292,9 @@
       "language": "język",
       "filmCover": "okładka filmowa",
       "color": "kolor okładki",
-      "series": "seria"
+      "series": "seria",
+      "volumeNumber": "numer tomu",
+      "volumeCount": "liczba tomów"
     },
     "form": {
       "editTitle": "Edytuj książkę",

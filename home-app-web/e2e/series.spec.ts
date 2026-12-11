@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { LibraryPage, seedBook, seedSeries, uniqueTitle } from './library';
+import { test } from './test';
 
 test.describe('book series', () => {
   test('adds a book to a new series and then its next part', async ({ page }) => {

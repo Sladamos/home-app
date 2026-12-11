@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { LibraryPage, seedBook, uniqueTitle } from './library';
+import { test } from './test';
 
 test.describe('trash', () => {
   test('moves a book to the trash after confirming and undoes it from the toast', async ({
