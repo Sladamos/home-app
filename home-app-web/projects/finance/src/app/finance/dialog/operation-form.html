@@ -1,0 +1,266 @@
+<app-finance-modal
+  *transloco="let t"
+  testId="operation-form"
+  [heading]="operationId() ? t('finance.form.edit') : t('finance.form.new')"
+  (closed)="leave()"
+>
+  <form class="form" novalidate (submit)="save($event)">
+    @if (!operationId()) {
+      <div class="seg full" role="group" [attr.aria-label]="t('finance.field.type')">
+        @for (type of types; track type) {
+          <button
+            type="button"
+            [attr.data-testid]="'type-' + type"
+            [attr.aria-pressed]="draft().type === type"
+            (click)="changeType(type)"
+          >
+            {{ t('finance.type.' + type) }}
+          </button>
+        }
+      </div>
+    }
+    <div class="f" [class.err]="errors().amount">
+      <label for="amount">{{ t('finance.field.amount') }}</label>
+      <div class="amount-field">
+        <input
+          id="amount"
+          inputmode="decimal"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="amount"
+          [value]="draft().amount"
+          (input)="changeText('amount', $event)"
+        />
+        <span aria-hidden="true">{{ t('finance.currency') }}</span>
+      </div>
+      @if (errors().amount; as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
+    <div class="f">
+      <span class="f-label" id="date-label">{{ t('finance.field.date') }}</span>
+      <app-date-field
+        labelledBy="date-label"
+        testId="date"
+        [value]="draft().date"
+        (valueChange)="change({ date: $event })"
+      />
+    </div>
+    <div class="f" [class.full]="draft().type === 'TRANSFER'" [class.err]="errors().title">
+      <label for="title">{{
+        draft().type === 'TRANSFER' ? t('finance.field.titleOptional') : t('finance.field.title')
+      }}</label>
+      <input
+        id="title"
+        maxlength="200"
+        autocomplete="off"
+        data-testid="title"
+        [value]="draft().title"
+        (input)="changeText('title', $event)"
+      />
+      @if (errors().title; as error) {
+        <span class="msg">{{ t(error) }}</span>
+      }
+    </div>
+    @if (draft().type !== 'INCOME') {
+      <div class="f" [class.err]="errors().from">
+        <label for="from">{{ t('finance.field.from') }}</label>
+        <select id="from" data-testid="from" (change)="changeText('fromId', $event)">
+          <option value="" hidden [selected]="!draft().fromId">{{ t('finance.choose') }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id" [selected]="draft().fromId === account.id">
+              {{ account.name }}
+            </option>
+          }
+        </select>
+        @if (errors().from; as error) {
+          <span class="msg">{{ t(error) }}</span>
+        }
+      </div>
+    }
+    @if (draft().type !== 'EXPENSE') {
+      <div class="f" [class.err]="errors().to">
+        <label for="to">{{ t('finance.field.to') }}</label>
+        <select id="to" data-testid="to" (change)="changeText('toId', $event)">
+          <option value="" hidden [selected]="!draft().toId">{{ t('finance.choose') }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id" [selected]="draft().toId === account.id">
+              {{ account.name }}
+            </option>
+          }
+        </select>
+        @if (errors().to; as error) {
+          <span class="msg">{{ t(error) }}</span>
+        }
+      </div>
+    }
+    @if (draft().type === 'INCOME') {
+      <div class="f">
+        <label for="source">{{ t('finance.field.source') }}</label>
+        <select id="source" data-testid="source" (change)="changeSource($event)">
+          @for (source of sources; track source) {
+            <option [value]="source" [selected]="draft().source === source">
+              {{ t('finance.source.' + source) }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="f">
+        <span class="f-label">{{ t('finance.field.purpose') }}</span>
+        <div class="switch" role="group" [attr.aria-label]="t('finance.field.purpose')">
+          @for (purpose of purposes; track purpose) {
+            <button
+              type="button"
+              [class]="purpose"
+              [attr.data-testid]="'purpose-' + purpose"
+              [attr.aria-pressed]="draft().purpose === purpose"
+              (click)="change({ purpose })"
+            >
+              {{ t('finance.purpose.' + purpose) }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @if (draft().type === 'EXPENSE') {
+      <div class="f full">
+        <span class="f-label">{{ t('finance.parts.title') }}</span>
+        <div class="parts">
+          @for (part of draft().parts; track part.id) {
+            <div class="part-row" data-testid="part">
+              <select
+                data-testid="part-kind"
+                [attr.aria-label]="t('finance.field.kind')"
+                (change)="changePartKind(part.id, $event)"
+              >
+                @for (kind of kinds(); track kind.id) {
+                  <option [value]="kind.id" [selected]="part.kindId === kind.id">
+                    {{ kind.name }}
+                  </option>
+                }
+              </select>
+              <input
+                autocomplete="off"
+                data-testid="part-name"
+                maxlength="200"
+                [attr.aria-label]="t('finance.parts.name')"
+                [attr.placeholder]="t('finance.parts.name')"
+                [value]="part.name"
+                (input)="changePartText(part.id, 'name', $event)"
+              />
+              <div class="switch" role="group" [attr.aria-label]="t('finance.field.purpose')">
+                @for (purpose of expensePurposes; track purpose) {
+                  <button
+                    type="button"
+                    [class]="purpose"
+                    [attr.data-testid]="'part-' + purpose"
+                    [attr.aria-pressed]="part.purpose === purpose"
+                    (click)="changePart(part.id, { purpose })"
+                  >
+                    {{ t('finance.purpose.' + purpose) }}
+                  </button>
+                }
+              </div>
+              @if (draft().parts.length > 1) {
+                <input
+                  class="part-amount"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  data-testid="part-amount"
+                  [class.err]="errors().parts && operationDraftService.wrongPart(draft(), part)"
+                  [attr.aria-label]="t('finance.field.amount')"
+                  [attr.placeholder]="
+                    part.id === restPartId() && rest() > 0
+                      ? moneyService.number(rest())
+                      : t('finance.field.amount')
+                  "
+                  [value]="part.amount"
+                  (input)="changePartText(part.id, 'amount', $event)"
+                />
+                <button
+                  type="button"
+                  class="remove"
+                  data-testid="part-remove"
+                  [attr.aria-label]="t('finance.parts.remove')"
+                  [attr.title]="t('finance.parts.remove')"
+                  (click)="removePart(part.id)"
+                >
+                  <app-icon name="close" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <div class="parts-foot">
+          <button type="button" class="link-btn" data-testid="part-add" (click)="addPart()">
+            <app-icon name="plus" />{{ t('finance.parts.add') }}
+          </button>
+          @if (errors().parts; as error) {
+            <span class="msg" data-testid="parts-error">{{
+              t(error, { rest: moneyService.text(rest() < 0 ? -rest() : rest()) })
+            }}</span>
+          }
+        </div>
+      </div>
+      <div class="f">
+        <label for="shop">{{ t('finance.field.shop') }}</label>
+        <input
+          id="shop"
+          maxlength="100"
+          list="known-shops"
+          autocomplete="off"
+          data-testid="shop"
+          [value]="draft().shop"
+          (input)="changeText('shop', $event)"
+        />
+        <datalist id="known-shops">
+          @for (shop of financeService.shops(); track shop) {
+            <option [value]="shop"></option>
+          }
+        </datalist>
+      </div>
+      <div class="f">
+        <span class="f-label">{{ t('finance.field.markers') }}</span>
+        <div class="seg" role="group" [attr.aria-label]="t('finance.field.markers')">
+          @for (marker of markers; track marker) {
+            <button
+              type="button"
+              [attr.data-testid]="'marker-' + marker"
+              [attr.aria-pressed]="draft().markers.includes(marker)"
+              (click)="toggleMarker(marker)"
+            >
+              {{ t('finance.marker.' + marker) }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    <div class="f full">
+      <label for="description">{{ t('finance.field.description') }}</label>
+      <textarea
+        id="description"
+        rows="2"
+        data-testid="description"
+        maxlength="2000"
+        [value]="draft().description"
+        (input)="changeText('description', $event)"
+      ></textarea>
+    </div>
+    <div class="d-footer full" [class.dirty]="changed()">
+      @if (changed()) {
+        <span class="note">{{ t('finance.form.unsaved') }}</span>
+      }
+      <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+        {{ t('app.cancel') }}
+      </button>
+      <button
+        type="submit"
+        class="btn primary"
+        data-testid="save"
+        [disabled]="financeSavingService.saving()"
+      >
+        {{ t('finance.save') }}
+      </button>
+    </div>
+  </form>
+</app-finance-modal>

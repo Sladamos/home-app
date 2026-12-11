@@ -1,0 +1,274 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
+import { Observable, catchError, forkJoin, map, switchMap, tap, throwError } from 'rxjs';
+import { FinanceApiService } from './finance-api.service';
+import {
+  EVERYDAY_ACCOUNT_TYPES,
+  Account,
+  ExpenseKind,
+  HeroKinds,
+  Operation,
+} from './finance-models';
+
+export type FinanceLoading = 'LOADING' | 'READY' | 'FAILED';
+
+export interface DepositReturn {
+  readonly depositId: string;
+  readonly transferId: string;
+  readonly interestId: string;
+  readonly toId: string;
+  readonly amount: number;
+  readonly interest: number;
+  readonly date: string;
+  readonly interestTitle: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class FinanceService {
+  private readonly financeApiService = inject(FinanceApiService);
+  private readonly translocoService = inject(TranslocoService);
+
+  private readonly currentLoading = signal<FinanceLoading>('LOADING');
+  private readonly storedAccounts = signal<readonly Account[]>([]);
+  private readonly storedKinds = signal<readonly ExpenseKind[]>([]);
+  private readonly storedOperations = signal<readonly Operation[]>([]);
+  private readonly storedHeroKinds = signal<HeroKinds>({ mode: 'BIGGEST', kindIds: [] });
+  private readonly cashName = toSignal(
+    this.translocoService.selectTranslate<string>('finance.cash'),
+    { initialValue: '' },
+  );
+
+  readonly loading = this.currentLoading.asReadonly();
+  readonly heroKinds = this.storedHeroKinds.asReadonly();
+  readonly kinds = this.storedKinds.asReadonly();
+  readonly accounts = computed(() =>
+    this.storedAccounts().map((account) =>
+      account.type === 'CASH' ? { ...account, name: this.cashName() } : account,
+    ),
+  );
+  readonly operations = computed(() =>
+    [...this.storedOperations()].sort((first, second) => second.date.localeCompare(first.date)),
+  );
+  readonly activeAccounts = computed(() => this.accounts().filter((account) => !account.archived));
+  readonly activeKinds = computed(() => this.kinds().filter((kind) => !kind.archived));
+  readonly shops = computed(() => {
+    const names = this.operations().map((operation) => operation.shop);
+    return [...new Set(names)].filter(Boolean);
+  });
+
+  readonly bankAccounts = computed(() =>
+    this.accounts().filter((account) => account.type !== 'CASH'),
+  );
+  readonly ownIcons = computed(() => {
+    const icons = [...this.accounts(), ...this.kinds()].map((item) => item.icon);
+    return [...new Set(icons)].filter((icon) => icon.startsWith('data:'));
+  });
+
+  showsPaidIn(account: Account): boolean {
+    return !account.archived && !this.isEveryday(account);
+  }
+
+  paidInto(accountId: string): number {
+    const payments = this.operations().filter((operation) => !this.isInterest(operation));
+    const paid = payments.reduce((sum, operation) => {
+      const incoming = operation.toId === accountId ? operation.amount : 0;
+      const outgoing = operation.fromId === accountId ? operation.amount : 0;
+      return sum + incoming - outgoing;
+    }, 0);
+    return Math.max(0, paid);
+  }
+
+  isEveryday(account: Account): boolean {
+    return EVERYDAY_ACCOUNT_TYPES.includes(account.type);
+  }
+
+  accountOf(id: string | null): Account | undefined {
+    return this.accounts().find((account) => account.id === id);
+  }
+
+  kindOf(id: string): ExpenseKind | undefined {
+    return this.kinds().find((kind) => kind.id === id);
+  }
+
+  operationOf(id: string): Operation | undefined {
+    return this.operations().find((operation) => operation.id === id);
+  }
+
+  savingsOf(operation: Operation): number {
+    const from = this.accountOf(operation.fromId);
+    const to = this.accountOf(operation.toId);
+    if (operation.type !== 'TRANSFER' || !from || !to) {
+      return 0;
+    }
+    if (this.isEveryday(from) === this.isEveryday(to)) {
+      return 0;
+    }
+    return this.isEveryday(from) ? operation.amount : -operation.amount;
+  }
+
+  accountUses(accountId: string): number {
+    return this.operations().filter(
+      (operation) => operation.fromId === accountId || operation.toId === accountId,
+    ).length;
+  }
+
+  kindUses(kindId: string): number {
+    return this.operations().filter((operation) =>
+      operation.parts.some((part) => part.kindId === kindId),
+    ).length;
+  }
+
+  load(): void {
+    this.currentLoading.set('LOADING');
+    this.refresh().subscribe({
+      next: () => this.currentLoading.set('READY'),
+      error: () => this.currentLoading.set('FAILED'),
+    });
+  }
+
+  saveOperation(operation: Operation): Observable<Operation> {
+    const known = this.operationOf(operation.id) !== undefined;
+    const saving = known
+      ? this.financeApiService.updateOperation(operation)
+      : this.financeApiService.insertOperation(operation);
+    return saving.pipe(
+      tap((saved) =>
+        this.storedOperations.update((operations) =>
+          known ? this.withReplaced(operations, saved) : [saved, ...operations],
+        ),
+      ),
+    );
+  }
+
+  removeOperation(id: string): Observable<void> {
+    return this.financeApiService
+      .removeOperation(id)
+      .pipe(tap(() => this.storedOperations.update((operations) => this.without(operations, id))));
+  }
+
+  saveAccount(account: Account): Observable<Account> {
+    const known = this.accountOf(account.id) !== undefined;
+    const saving = known
+      ? this.financeApiService.updateAccount(account)
+      : this.financeApiService.insertAccount(account);
+    return saving.pipe(
+      tap((saved) =>
+        this.storedAccounts.update((accounts) =>
+          known ? this.withReplaced(accounts, saved) : [...accounts, saved],
+        ),
+      ),
+    );
+  }
+
+  moveAccount(movedId: string, targetId: string): Observable<void> {
+    const order = this.accounts().map((account) => account.id);
+    const others = order.filter((id) => id !== movedId);
+    const targetIndex = order.indexOf(targetId);
+    return this.saveAccountOrder([
+      ...others.slice(0, targetIndex),
+      movedId,
+      ...others.slice(targetIndex),
+    ]);
+  }
+
+  removeAccount(id: string): Observable<void> {
+    return this.financeApiService
+      .removeAccount(id)
+      .pipe(tap(() => this.storedAccounts.update((accounts) => this.without(accounts, id))));
+  }
+
+  bringBackAccount(account: Account, order: readonly string[]): Observable<void> {
+    return this.saveAccount(account).pipe(switchMap(() => this.saveAccountOrder(order)));
+  }
+
+  saveHeroKinds(heroKinds: HeroKinds): Observable<void> {
+    return this.financeApiService
+      .saveHeroKinds(heroKinds)
+      .pipe(tap(() => this.storedHeroKinds.set(heroKinds)));
+  }
+
+  saveKind(kind: ExpenseKind): Observable<ExpenseKind> {
+    const known = this.kindOf(kind.id) !== undefined;
+    const saving = known
+      ? this.financeApiService.updateKind(kind)
+      : this.financeApiService.insertKind(kind);
+    return saving.pipe(
+      tap((saved) =>
+        this.storedKinds.update((kinds) =>
+          known ? this.withReplaced(kinds, saved) : [...kinds, saved],
+        ),
+      ),
+    );
+  }
+
+  removeKind(id: string): Observable<unknown> {
+    return this.financeApiService.removeKind(id).pipe(
+      tap(() => this.storedKinds.update((kinds) => this.without(kinds, id))),
+      switchMap(() => this.financeApiService.heroKinds()),
+      tap((heroKinds) => this.storedHeroKinds.set(heroKinds)),
+    );
+  }
+
+  bringBackKind(kind: ExpenseKind, heroKinds: HeroKinds): Observable<void> {
+    return this.saveKind(kind).pipe(switchMap(() => this.saveHeroKinds(heroKinds)));
+  }
+
+  endDeposit(ending: DepositReturn): Observable<void> {
+    const { transferId, interestId, date, interest, interestTitle } = ending;
+    const request = {
+      transferId,
+      interestId,
+      date,
+      interest,
+      interestTitle,
+      toAccountId: ending.toId,
+      returnedAmount: ending.amount,
+    };
+    return this.financeApiService
+      .endDeposit(ending.depositId, request)
+      .pipe(switchMap(() => this.refresh()));
+  }
+
+  private refresh(): Observable<void> {
+    return forkJoin({
+      accounts: this.financeApiService.accounts(),
+      kinds: this.financeApiService.kinds(),
+      operations: this.financeApiService.operations(),
+      heroKinds: this.financeApiService.heroKinds(),
+    }).pipe(
+      map(({ accounts, kinds, operations, heroKinds }) => {
+        this.storedAccounts.set(accounts);
+        this.storedKinds.set(kinds);
+        this.storedOperations.set(operations);
+        this.storedHeroKinds.set(heroKinds);
+      }),
+    );
+  }
+
+  private saveAccountOrder(order: readonly string[]): Observable<void> {
+    const before = this.storedAccounts();
+    const sorted = [...before].sort(
+      (first, second) => order.indexOf(first.id) - order.indexOf(second.id),
+    );
+    this.storedAccounts.set(sorted);
+    return this.financeApiService.saveAccountOrder(order).pipe(
+      catchError((problem: unknown) => {
+        this.storedAccounts.set(before);
+        return throwError(() => problem);
+      }),
+    );
+  }
+
+  private isInterest(operation: Operation): boolean {
+    return operation.type === 'INCOME' && operation.source === 'INTEREST';
+  }
+
+  private withReplaced<T extends { readonly id: string }>(items: readonly T[], saved: T): T[] {
+    return items.map((item) => (item.id === saved.id ? saved : item));
+  }
+
+  private without<T extends { readonly id: string }>(items: readonly T[], id: string): T[] {
+    return items.filter((item) => item.id !== id);
+  }
+}

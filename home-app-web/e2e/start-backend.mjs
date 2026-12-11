@@ -5,7 +5,8 @@ import { startLookupStub } from './lookup-stub.mjs';
 
 const port = process.argv[2] ?? '8090';
 const databaseKind = process.argv[3] ?? 'h2';
-const dataFolder = resolve(`../home-app-books/target/e2e-${databaseKind}`);
+const module = process.argv[4] ?? 'books';
+const dataFolder = resolve(`../home-app-${module}/target/e2e-${databaseKind}`);
 const stubPort = Number(port) + 1;
 const stub = startLookupStub(stubPort);
 const onPostgres = databaseKind === 'postgres';
@@ -22,6 +23,7 @@ if (onPostgres) {
   );
 }
 const backend = startBackend({
+  module,
   port,
   database,
   dataFolder,

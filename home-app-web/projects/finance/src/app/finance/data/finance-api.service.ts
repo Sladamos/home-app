@@ -1,0 +1,138 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import {
+  FinanceAccountView,
+  FinanceExpenseKindView,
+  FinanceHighlightedKindsView,
+  FinanceMoneyFlowRequest,
+  FinanceOperationView,
+  PutFinanceDepositEndRequest,
+  PutFinanceOperationRequest,
+} from '../../api/finance';
+import { Account, ExpenseKind, HeroKinds, Operation } from './finance-models';
+
+const API = '/api/finance';
+
+@Injectable({ providedIn: 'root' })
+export class FinanceApiService {
+  private readonly httpClient = inject(HttpClient);
+
+  accounts(): Observable<readonly Account[]> {
+    return this.httpClient.get<FinanceAccountView[]>(`${API}/accounts`);
+  }
+
+  insertAccount({ id, name, icon, type }: Account): Observable<Account> {
+    return this.httpClient.put<FinanceAccountView>(`${API}/accounts/${id}`, { name, icon, type });
+  }
+
+  updateAccount({ id, ...changes }: Account): Observable<Account> {
+    return this.httpClient.patch<FinanceAccountView>(`${API}/accounts/${id}`, changes);
+  }
+
+  removeAccount(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/accounts/${id}`);
+  }
+
+  saveAccountOrder(accountIds: readonly string[]): Observable<void> {
+    return this.httpClient.put<void>(`${API}/accounts/order`, { accountIds });
+  }
+
+  endDeposit(depositId: string, ending: PutFinanceDepositEndRequest): Observable<void> {
+    return this.httpClient.put<void>(`${API}/accounts/${depositId}/deposit-end`, ending);
+  }
+
+  kinds(): Observable<readonly ExpenseKind[]> {
+    return this.httpClient.get<FinanceExpenseKindView[]>(`${API}/kinds`);
+  }
+
+  insertKind({ id, name, icon, purpose }: ExpenseKind): Observable<ExpenseKind> {
+    return this.httpClient.put<FinanceExpenseKindView>(`${API}/kinds/${id}`, {
+      name,
+      icon,
+      purpose,
+    });
+  }
+
+  updateKind({ id, ...changes }: ExpenseKind): Observable<ExpenseKind> {
+    return this.httpClient.patch<FinanceExpenseKindView>(`${API}/kinds/${id}`, changes);
+  }
+
+  removeKind(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/kinds/${id}`);
+  }
+
+  heroKinds(): Observable<HeroKinds> {
+    return this.httpClient.get<FinanceHighlightedKindsView>(`${API}/highlighted-kinds`);
+  }
+
+  saveHeroKinds(heroKinds: HeroKinds): Observable<void> {
+    return this.httpClient.put<void>(`${API}/highlighted-kinds`, heroKinds);
+  }
+
+  operations(): Observable<readonly Operation[]> {
+    return this.httpClient
+      .get<FinanceOperationView[]>(`${API}/operations`)
+      .pipe(map((views) => views.map((view) => this.operationOf(view))));
+  }
+
+  insertOperation(operation: Operation): Observable<Operation> {
+    return this.httpClient
+      .put<FinanceOperationView>(`${API}/operations/${operation.id}`, this.requestOf(operation))
+      .pipe(map((view) => this.operationOf(view)));
+  }
+
+  updateOperation(operation: Operation): Observable<Operation> {
+    return this.httpClient
+      .patch<FinanceOperationView>(`${API}/operations/${operation.id}`, this.requestOf(operation))
+      .pipe(map((view) => this.operationOf(view)));
+  }
+
+  removeOperation(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/operations/${id}`);
+  }
+
+  private requestOf(operation: Operation): PutFinanceOperationRequest {
+    const { date, title, description } = operation;
+    return { date, title, description, flow: this.flowOf(operation) };
+  }
+
+  private flowOf(operation: Operation): FinanceMoneyFlowRequest {
+    const { type, amount, source, purpose, shop } = operation;
+    const fromAccountId = operation.fromId ?? undefined;
+    const toAccountId = operation.toId ?? undefined;
+    switch (type) {
+      case 'INCOME':
+        return { type, amount, toAccountId, source, purpose };
+      case 'TRANSFER':
+        return { type, amount, fromAccountId, toAccountId };
+      case 'EXPENSE':
+        return {
+          type,
+          amount,
+          fromAccountId,
+          shop,
+          markers: [...operation.markers],
+          parts: [...operation.parts],
+        };
+    }
+  }
+
+  private operationOf({ id, date, title, description, flow }: FinanceOperationView): Operation {
+    return {
+      id,
+      date,
+      title,
+      description,
+      type: flow.type,
+      amount: flow.amount,
+      fromId: flow.fromAccountId ?? null,
+      toId: flow.toAccountId ?? null,
+      purpose: flow.purpose ?? 'UNKNOWN',
+      source: flow.source ?? 'OTHER',
+      shop: flow.shop ?? '',
+      markers: flow.markers,
+      parts: flow.parts,
+    };
+  }
+}

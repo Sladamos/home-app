@@ -1,0 +1,58 @@
+import { A11yModule } from '@angular/cdk/a11y';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { AppIcon } from '@home-app/shell';
+import { TranslocoDirective } from '@jsverse/transloco';
+
+@Component({
+  selector: 'app-finance-modal',
+  imports: [A11yModule, AppIcon, TranslocoDirective],
+  template: `
+    <div class="scrim" *transloco="let t">
+      <div
+        class="dialog narrow"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="finance-dialog-title"
+        [attr.data-testid]="testId()"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+      >
+        <div class="d-head">
+          <h2 id="finance-dialog-title">{{ heading() }}</h2>
+          <button
+            type="button"
+            class="icon-btn"
+            data-testid="dialog-close"
+            [attr.aria-label]="t('app.close')"
+            [attr.title]="t('app.close')"
+            (click)="closed.emit()"
+          >
+            <app-icon name="close" />
+          </button>
+        </div>
+        <ng-content />
+      </div>
+    </div>
+  `,
+  host: { '(click)': 'onScrimClick($event)', '(document:keydown.escape)': 'onEscape($event)' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FinanceModal {
+  readonly heading = input.required<string>();
+  readonly testId = input.required<string>();
+  readonly closed = output();
+
+  protected onEscape(event: Event): void {
+    if (event.defaultPrevented) {
+      return;
+    }
+    event.preventDefault();
+    this.closed.emit();
+  }
+
+  protected onScrimClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).classList.contains('scrim')) {
+      this.closed.emit();
+    }
+  }
+}

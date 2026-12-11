@@ -1,0 +1,59 @@
+<app-finance-modal
+  *transloco="let t"
+  testId="hero-kinds-form"
+  [heading]="t('finance.heroKinds.title')"
+  (closed)="leave()"
+>
+  <form class="form" novalidate (submit)="save($event)">
+    <div class="seg full" role="group" [attr.aria-label]="t('finance.heroKinds.choose')">
+      @for (option of modes; track option) {
+        <button
+          type="button"
+          [attr.data-testid]="'hero-kinds-' + option"
+          [attr.aria-pressed]="mode() === option"
+          (click)="mode.set(option)"
+        >
+          {{ t('finance.heroKinds.mode.' + option, { max }) }}
+        </button>
+      }
+    </div>
+    @if (mode() !== 'BIGGEST') {
+      <div class="f full" [class.err]="submitted() && missing()">
+        <span class="f-label">{{
+          mode() === 'CHOSEN'
+            ? t('finance.heroKinds.count', { chosen: chosen().length, max })
+            : t('finance.heroKinds.skipped')
+        }}</span>
+        @if (submitted() && missing()) {
+          <span class="msg">{{ t('finance.heroKinds.missing') }}</span>
+        }
+        <div class="seg kind-choices" role="group" [attr.aria-label]="t('finance.kinds.title')">
+          @for (kind of financeService.activeKinds(); track kind.id) {
+            <button
+              type="button"
+              data-testid="hero-kind"
+              [disabled]="full() && !marked().includes(kind.id)"
+              [attr.aria-pressed]="marked().includes(kind.id)"
+              (click)="toggle(kind.id)"
+            >
+              <app-finance-icon [name]="kind.icon" />{{ kind.name }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    <div class="d-footer full">
+      <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+        {{ t('app.cancel') }}
+      </button>
+      <button
+        type="submit"
+        class="btn primary"
+        data-testid="save"
+        [disabled]="financeSavingService.saving()"
+      >
+        {{ t('finance.save') }}
+      </button>
+    </div>
+  </form>
+</app-finance-modal>

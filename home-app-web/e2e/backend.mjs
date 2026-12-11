@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 
-const BACKEND_JAR = resolve('../home-app-books/target/home-app-books-1.0-exec.jar');
 const POSTGRES_IMAGE = 'postgres:17-alpine';
 const HEALTH_TRIES = 240;
 const HEALTH_PAUSE_MS = 500;
@@ -29,6 +28,7 @@ export async function postgresDatabase() {
 }
 
 export function startBackend({
+  module = 'books',
   port,
   database,
   dataFolder,
@@ -36,13 +36,14 @@ export function startBackend({
   lookupUrl,
   scannerRelay,
 }) {
+  const backendJar = resolve(`../home-app-${module}/target/home-app-${module}-1.0-exec.jar`);
   const javaHome = process.env.JAVA_HOME;
   const java = javaHome ? join(javaHome, 'bin', 'java') : 'java';
   const backend = spawn(
     java,
     [
       '-jar',
-      BACKEND_JAR,
+      backendJar,
       `--server.port=${port}`,
       `--spring.datasource.url=${database.url}`,
       `--spring.datasource.username=${database.username}`,
@@ -54,7 +55,7 @@ export function startBackend({
       '--books.covers.storage=local',
       `--books.covers.directory=${dataFolder}/covers`,
       `--books.backup.directory=${dataFolder}/backup`,
-      `--logging.file.name=${dataFolder}/books.log`,
+      `--logging.file.name=${dataFolder}/${module}.log`,
       ...(lookupUrl ? lookupArguments(lookupUrl) : []),
       ...(scannerRelay ? scannerArguments() : []),
     ],

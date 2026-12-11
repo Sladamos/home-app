@@ -251,19 +251,6 @@
       "removeRating": "Usuń ocenę",
       "yes": "Tak"
     },
-    "date": {
-      "pick": "Wybierz datę",
-      "change": "Zmień datę",
-      "add": "Dodaj datę",
-      "previousMonth": "Poprzedni miesiąc",
-      "nextMonth": "Następny miesiąc",
-      "today": "Dzisiaj",
-      "none": "Bez daty",
-      "chooseMonth": "Wybierz miesiąc i rok",
-      "year": "Rok",
-      "previousYear": "Poprzedni rok",
-      "nextYear": "Następny rok"
-    },
     "footer": {
       "unsaved": "Niezapisane:",
       "reset": "Anuluj zmiany",

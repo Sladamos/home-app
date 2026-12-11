@@ -43,20 +43,28 @@ class FinanceModuleTest {
     }
 
     @Test
-    void createsNoSchemaWhileItKeepsNoData() {
-        List<String> schemas = jdbcTemplate.queryForList(
-                "SELECT schema_name FROM information_schema.schemata WHERE LOWER(schema_name) = 'finance'",
+    void keepsItsTablesInItsOwnSchema() {
+        List<String> tables = jdbcTemplate.queryForList(
+                "SELECT LOWER(table_name) FROM information_schema.tables WHERE LOWER(table_schema) = 'finance'",
                 String.class);
 
-        assertThat(schemas).isEmpty();
+        assertThat(tables)
+                .containsExactlyInAnyOrder(
+                        "account",
+                        "expense_kind",
+                        "operation",
+                        "expense_part",
+                        "highlight_setting",
+                        "highlighted_kind");
     }
 
     @Test
-    void createsNoTablesWhileItKeepsNoData() {
+    void leavesNothingButItsHistoryOutsideItsSchema() {
         List<String> tables = jdbcTemplate.queryForList(
-                "SELECT table_name FROM information_schema.tables WHERE LOWER(table_schema) NOT IN ('information_schema', 'pg_catalog')",
+                "SELECT LOWER(table_name) FROM information_schema.tables"
+                        + " WHERE LOWER(table_schema) NOT IN ('information_schema', 'pg_catalog', 'finance')",
                 String.class);
 
-        assertThat(tables).isEmpty();
+        assertThat(tables).containsExactly("flyway_finance_history");
     }
 }

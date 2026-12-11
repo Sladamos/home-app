@@ -108,8 +108,8 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build the books backend
-        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books -am
+      - name: Build the backends
+        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books,home-app-finance -am
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -154,8 +154,8 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build the books backend
-        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books -am
+      - name: Build the backends
+        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books,home-app-finance -am
 
       - name: Set up Node.js
         uses: actions/setup-node@v7

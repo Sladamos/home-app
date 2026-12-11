@@ -2,21 +2,27 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BACKEND_SOURCES = fileURLToPath(
-  new URL('../../home-app-books/src/main/java/', import.meta.url),
-);
-const TRANSLATIONS = fileURLToPath(new URL('../projects/books/public/i18n/', import.meta.url));
-const MESSAGE_KEY = /"(book\.[A-Za-z.]+)"/g;
-const WEB_SOURCES = fileURLToPath(new URL('../projects/books/src/app/books/', import.meta.url));
-const WEB_KEY = /['"`](books\.[A-Za-z][A-Za-z.]*[A-Za-z])['"`]/g;
-const WEB_PREFIX = /['`](books\.[A-Za-z.]*[A-Za-z])\.(?:' ?\+|\$\{)/g;
-const VALUES_TEST = join(WEB_SOURCES, 'shared', 'message-keys.spec.ts');
+const MODULES = [
+  { name: 'books', backendPrefix: 'book' },
+  { name: 'finance', backendPrefix: 'finance' },
+].map(({ name, backendPrefix }) => ({
+  name,
+  backendSources: pathOf(`../../home-app-${name}/src/main/java/`),
+  webSources: pathOf(`../projects/${name}/src/app/${name}/`),
+  translations: pathOf(`../projects/${name}/public/i18n/`),
+  backendKey: new RegExp(`"(${backendPrefix}\\.[A-Za-z.]+)"`, 'g'),
+  webKey: new RegExp(`['"\`](${name}\\.[A-Za-z][A-Za-z.]*[A-Za-z])['"\`]`, 'g'),
+  webPrefix: new RegExp(`['\`](${name}\\.[A-Za-z.]*[A-Za-z])\\.(?:' ?\\+|\\$\\{)`, 'g'),
+}));
 const TRANSLATION_FOLDERS = [
-  TRANSLATIONS,
-  fileURLToPath(new URL('../projects/finance/public/i18n/', import.meta.url)),
-  fileURLToPath(new URL('../projects/shell/i18n/', import.meta.url)),
+  ...MODULES.map((module) => module.translations),
+  pathOf('../projects/shell/i18n/'),
 ];
 const LANGUAGES = ['pl', 'en'];
+
+function pathOf(address) {
+  return fileURLToPath(new URL(address, import.meta.url));
+}
 
 function javaFilesIn(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -42,30 +48,12 @@ function textOf(translation, key) {
   return key.split('.').reduce((node, part) => (node ? node[part] : undefined), translation);
 }
 
-const backendKeys = new Set(
-  javaFilesIn(BACKEND_SOURCES).flatMap((path) =>
-    [...readFileSync(path, 'utf8').matchAll(MESSAGE_KEY)].map((match) => match[1]),
-  ),
-);
-
-const webKeys = new Set(
-  webFilesIn(WEB_SOURCES).flatMap((path) =>
-    [...readFileSync(path, 'utf8').matchAll(WEB_KEY)].map((match) => match[1]),
-  ),
-);
-
-const testedPrefixes = readFileSync(VALUES_TEST, 'utf8');
-const untested = [
-  ...new Set(
-    webFilesIn(WEB_SOURCES).flatMap((path) =>
-      [...readFileSync(path, 'utf8').matchAll(WEB_PREFIX)].map((match) => match[1]),
+function keysIn(files, pattern) {
+  return new Set(
+    files.flatMap((path) =>
+      [...readFileSync(path, 'utf8').matchAll(pattern)].map((match) => match[1]),
     ),
-  ),
-].filter((prefix) => !testedPrefixes.includes(`'${prefix}':`));
-if (untested.length > 0) {
-  console.error('Message keys built from values, missing in message-keys.spec.ts:');
-  untested.forEach((prefix) => console.error(`  ${prefix}`));
-  process.exit(1);
+  );
 }
 
 function keysOf(node, prefix = '') {
@@ -87,18 +75,42 @@ if (onlyInOne.length > 0) {
   process.exit(1);
 }
 
-const missing = LANGUAGES.flatMap((language) => {
-  const translation = JSON.parse(readFileSync(join(TRANSLATIONS, `${language}.json`), 'utf8'));
-  const withoutText = [...backendKeys].filter(
-    (key) => typeof textOf(translation, key) !== 'string',
+function checkModule(module) {
+  const webFiles = webFilesIn(module.webSources);
+  const backendKeys = keysIn(javaFilesIn(module.backendSources), module.backendKey);
+  const webKeys = keysIn(webFiles, module.webKey);
+  const testedPrefixes = readFileSync(
+    join(module.webSources, 'shared', 'message-keys.spec.ts'),
+    'utf8',
   );
-  const unknown = [...webKeys].filter((key) => textOf(translation, key) === undefined);
-  return [...withoutText, ...unknown].map((key) => `${language}: ${key}`);
-});
-
-if (missing.length > 0) {
-  console.error('Message keys without a translation:');
-  missing.forEach((key) => console.error(`  ${key}`));
-  process.exit(1);
+  const untested = [...keysIn(webFiles, module.webPrefix)].filter(
+    (prefix) => !testedPrefixes.includes(`'${prefix}':`),
+  );
+  if (untested.length > 0) {
+    console.error(
+      `Message keys built from values, missing in ${module.name} message-keys.spec.ts:`,
+    );
+    untested.forEach((prefix) => console.error(`  ${prefix}`));
+    process.exit(1);
+  }
+  const missing = LANGUAGES.flatMap((language) => {
+    const translation = JSON.parse(
+      readFileSync(join(module.translations, `${language}.json`), 'utf8'),
+    );
+    const withoutText = [...backendKeys].filter(
+      (key) => typeof textOf(translation, key) !== 'string',
+    );
+    const unknown = [...webKeys].filter((key) => textOf(translation, key) === undefined);
+    return [...withoutText, ...unknown].map((key) => `${language}: ${key}`);
+  });
+  if (missing.length > 0) {
+    console.error('Message keys without a translation:');
+    missing.forEach((key) => console.error(`  ${key}`));
+    process.exit(1);
+  }
+  console.log(
+    `${module.name}: message key check passed (${backendKeys.size} backend and ${webKeys.size} web keys).`,
+  );
 }
-console.log(`Message key check passed (${backendKeys.size} backend and ${webKeys.size} web keys).`);
+
+MODULES.forEach(checkModule);

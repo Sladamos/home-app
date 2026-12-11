@@ -1,0 +1,72 @@
+export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER';
+export type AccountType = 'CASH' | 'CURRENT' | 'SAVINGS' | 'DEPOSIT' | 'INVESTMENT';
+export type ExpensePurpose = 'MUST' | 'WANT';
+export type Purpose = ExpensePurpose | 'UNKNOWN';
+export type IncomeSource = 'SALARY' | 'INTEREST' | 'GIFT' | 'SALE' | 'OTHER';
+export type HeroKindsMode = 'BIGGEST' | 'EXCEPT' | 'CHOSEN';
+export type ExpenseMarker = 'UNEXPECTED' | 'BIG';
+
+export const OPERATION_TYPES: readonly OperationType[] = ['EXPENSE', 'INCOME', 'TRANSFER'];
+export const ACCOUNT_TYPES: readonly AccountType[] = [
+  'CURRENT',
+  'SAVINGS',
+  'DEPOSIT',
+  'INVESTMENT',
+];
+export const EXPENSE_PURPOSES: readonly ExpensePurpose[] = ['MUST', 'WANT'];
+export const PURPOSES: readonly Purpose[] = ['MUST', 'WANT', 'UNKNOWN'];
+export const INCOME_SOURCES: readonly IncomeSource[] = [
+  'SALARY',
+  'INTEREST',
+  'GIFT',
+  'SALE',
+  'OTHER',
+];
+export const HERO_KINDS_MODES: readonly HeroKindsMode[] = ['BIGGEST', 'EXCEPT', 'CHOSEN'];
+export const MAX_HERO_KINDS = 3;
+export const EXPENSE_MARKERS: readonly ExpenseMarker[] = ['UNEXPECTED', 'BIG'];
+export const EVERYDAY_ACCOUNT_TYPES: readonly AccountType[] = ['CASH', 'CURRENT'];
+
+export interface Account {
+  readonly id: string;
+  readonly name: string;
+  readonly icon: string;
+  readonly type: AccountType;
+  readonly archived: boolean;
+}
+
+export interface ExpenseKind {
+  readonly id: string;
+  readonly name: string;
+  readonly icon: string;
+  readonly purpose: ExpensePurpose;
+  readonly archived: boolean;
+}
+
+export interface HeroKinds {
+  readonly mode: HeroKindsMode;
+  readonly kindIds: readonly string[];
+}
+
+export interface ExpensePart {
+  readonly kindId: string;
+  readonly name: string;
+  readonly purpose: ExpensePurpose;
+  readonly amount: number;
+}
+
+export interface Operation {
+  readonly id: string;
+  readonly type: OperationType;
+  readonly date: string;
+  readonly title: string;
+  readonly description: string;
+  readonly amount: number;
+  readonly fromId: string | null;
+  readonly toId: string | null;
+  readonly purpose: Purpose;
+  readonly source: IncomeSource;
+  readonly shop: string;
+  readonly markers: readonly ExpenseMarker[];
+  readonly parts: readonly ExpensePart[];
+}

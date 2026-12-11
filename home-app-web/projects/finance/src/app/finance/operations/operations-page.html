@@ -1,0 +1,278 @@
+<ng-container *transloco="let t">
+  <ng-template #tools>
+    <div class="tools shelf-tools">
+      <div class="field-wrap">
+        <app-icon name="search" />
+        <input
+          #searchField
+          class="search"
+          type="search"
+          data-testid="search"
+          [value]="operationFiltersService.search()"
+          [attr.placeholder]="t('finance.search')"
+          [attr.aria-label]="t('finance.search')"
+          (input)="search($event)"
+        />
+        <button
+          type="button"
+          class="search-clear"
+          data-testid="search-clear"
+          [attr.aria-label]="t('finance.clearSearch')"
+          [attr.title]="t('finance.clearSearch')"
+          (click)="clearSearch(searchField)"
+        >
+          <app-icon name="close" />
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="add-operation"
+        (click)="financeDialogService.addOperation()"
+      >
+        <app-icon name="plus" />{{ t('finance.add') }}
+      </button>
+    </div>
+  </ng-template>
+
+  <section class="hero" data-testid="hero">
+    <div>
+      <app-period-picker />
+      <div class="hero-stats">
+        @for (shelf of heroShelves; track shelf) {
+          <button
+            type="button"
+            class="hero-stat"
+            [attr.data-testid]="'stat-' + shelf"
+            [attr.aria-pressed]="operationFiltersService.shelf() === shelf"
+            (click)="toggleShelf(shelf)"
+          >
+            <strong>{{ operationFiltersService.countOf(shelf) }}</strong>
+            <span>{{ t('finance.shelf.' + shelf) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+    <div class="hero-kinds">
+      <div class="hero-kinds-head">
+        <h3>{{ t('finance.heroKinds.title') }}</h3>
+        <button
+          type="button"
+          data-testid="hero-kinds-settings"
+          [attr.aria-label]="t('finance.heroKinds.choose')"
+          [attr.title]="t('finance.heroKinds.choose')"
+          (click)="financeDialogService.chooseHeroKinds()"
+        >
+          <app-icon name="gear" />
+        </button>
+      </div>
+      @for (sum of operationFiltersService.kindSums(); track sum.kind.id) {
+        <button
+          type="button"
+          class="kind-sum"
+          data-testid="kind-sum"
+          [attr.aria-pressed]="operationFiltersService.filters().kindId === sum.kind.id"
+          (click)="toggleKind(sum.kind.id)"
+        >
+          <app-finance-icon [name]="sum.kind.icon" />
+          <span class="name">{{ sum.kind.name }}</span>
+          <b class="money">{{ moneyService.text(sum.amount) }}</b>
+          <span class="track"><span [style.width.%]="barWidth(sum.amount)"></span></span>
+        </button>
+      } @empty {
+        <p>{{ t('finance.heroKinds.none') }}</p>
+      }
+    </div>
+  </section>
+
+  <div class="accounts-head">
+    <h2>{{ t('finance.accounts.withCash') }}</h2>
+  </div>
+  <div
+    class="accounts"
+    cdkDropList
+    cdkDropListOrientation="mixed"
+    (cdkDropListDropped)="dropAccount($event)"
+  >
+    @for (account of tiles(); track account.id) {
+      <button
+        type="button"
+        class="account-tile"
+        cdkDrag
+        aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+        [cdkDragStartDelay]="dragDelay"
+        (keydown.alt.arrowLeft)="moveWithKeyboard($event, $index, $index - 1)"
+        (keydown.alt.arrowRight)="moveWithKeyboard($event, $index, $index + 1)"
+        [attr.data-testid]="'account-' + account.id"
+        [attr.aria-pressed]="operationFiltersService.filters().accountId === account.id"
+        (click)="toggleAccount(account.id)"
+      >
+        <span class="badge"><app-finance-icon [name]="account.icon" /></span>
+        <span class="name">{{ account.name }}</span>
+        @if (financeService.showsPaidIn(account)) {
+          <span class="paid"
+            >{{ t('finance.accounts.paidIn') }}
+            <b class="money">{{ moneyService.text(financeService.paidInto(account.id)) }}</b></span
+          >
+        } @else if (operationFiltersService.usedInPeriod(account.id)) {
+          <strong class="money">{{ netOf(account.id) }}</strong>
+          @if (
+            operationFiltersService.incomingTo(account.id) &&
+            operationFiltersService.outgoingFrom(account.id)
+          ) {
+            <span class="flow">
+              <span class="money"
+                >+{{ moneyService.number(operationFiltersService.incomingTo(account.id)) }}</span
+              >
+              <span class="money"
+                >−{{ moneyService.number(operationFiltersService.outgoingFrom(account.id)) }}</span
+              >
+            </span>
+          }
+        }
+      </button>
+    }
+  </div>
+
+  <p class="count" data-testid="count">
+    <strong>{{ t('finance.shelf.' + operationFiltersService.shelf()) }}</strong>
+    {{
+      t(localFormatService.pluralKey('finance.count', operationFiltersService.matching().length), {
+        count: operationFiltersService.matching().length,
+      })
+    }}
+    @if (operationFiltersService.searching()) {
+      · {{ t('finance.wholeHistory') }}
+    }
+    @if (operationFiltersService.matchingSum(); as sum) {
+      · {{ t('finance.together', { sum: moneyService.text(sum) }) }}
+    }
+  </p>
+  <div class="shelf-filters" role="group" [attr.aria-label]="t('finance.filter.label')">
+    <select
+      data-testid="filter-account"
+      [class.active]="!!operationFiltersService.filters().accountId"
+      [attr.aria-label]="t('finance.filter.account')"
+      (change)="filterByAccount($event)"
+    >
+      <option value="" [selected]="!operationFiltersService.filters().accountId">
+        {{ t('finance.filter.anyAccount') }}
+      </option>
+      @for (account of shownAccounts(); track account.id) {
+        <option
+          [value]="account.id"
+          [selected]="operationFiltersService.filters().accountId === account.id"
+        >
+          {{ account.name }}
+        </option>
+      }
+    </select>
+    <select
+      data-testid="filter-kind"
+      [class.active]="!!operationFiltersService.filters().kindId"
+      [attr.aria-label]="t('finance.filter.kind')"
+      (change)="filterByKind($event)"
+    >
+      <option value="" [selected]="!operationFiltersService.filters().kindId">
+        {{ t('finance.filter.anyKind') }}
+      </option>
+      @for (kind of financeService.kinds(); track kind.id) {
+        <option [value]="kind.id" [selected]="operationFiltersService.filters().kindId === kind.id">
+          {{ kind.name }}
+        </option>
+      }
+    </select>
+    <select
+      data-testid="filter-purpose"
+      [class.active]="!!operationFiltersService.filters().purpose"
+      [attr.aria-label]="t('finance.filter.purpose')"
+      (change)="filterByPurpose($event)"
+    >
+      <option value="" [selected]="!operationFiltersService.filters().purpose">
+        {{ t('finance.filter.anyPurpose') }}
+      </option>
+      @for (purpose of purposes; track purpose) {
+        <option
+          [value]="purpose"
+          [selected]="operationFiltersService.filters().purpose === purpose"
+        >
+          {{ t('finance.purpose.' + purpose) }}
+        </option>
+      }
+    </select>
+    <select
+      data-testid="filter-marker"
+      [class.active]="!!operationFiltersService.filters().marker"
+      [attr.aria-label]="t('finance.filter.marker')"
+      (change)="filterByMarker($event)"
+    >
+      <option value="" [selected]="!operationFiltersService.filters().marker">
+        {{ t('finance.filter.anyMarker') }}
+      </option>
+      @for (marker of markers; track marker) {
+        <option [value]="marker" [selected]="operationFiltersService.filters().marker === marker">
+          {{ t('finance.marker.' + marker) }}
+        </option>
+      }
+    </select>
+    @if (operationFiltersService.filtered()) {
+      <button
+        type="button"
+        class="btn text"
+        data-testid="clear-filters"
+        (click)="operationFiltersService.clear()"
+      >
+        {{ t('finance.filter.clear') }}
+      </button>
+    }
+  </div>
+
+  @for (day of operationFiltersService.days(); track day.date) {
+    <h3 class="day">{{ localFormatService.longDate(day.date) }}</h3>
+    <div class="operations">
+      @for (operation of day.operations; track operation.id) {
+        <button
+          type="button"
+          class="operation"
+          data-testid="operation"
+          (click)="financeDialogService.openOperation(operation.id)"
+        >
+          <span class="badge"><app-finance-icon [name]="iconOf(operation)" /></span>
+          <span class="what">
+            <b>{{ titleOf(operation) }}</b>
+            @if (detailsOf(operation); as details) {
+              <span>{{ details }}</span>
+            }
+          </span>
+          <span class="tags">
+            @for (marker of operation.markers; track marker) {
+              <span class="tag marker">{{ t('finance.marker.' + marker) }}</span>
+            }
+            @if (purposeOf(operation); as purpose) {
+              <span [class]="'tag ' + purpose">{{ t('finance.purpose.' + purpose) }}</span>
+            }
+          </span>
+          <span class="sum">
+            <b class="money" [class.in]="operation.type === 'INCOME'">{{ amountOf(operation) }}</b>
+            @if (partial(operation)) {
+              <span>{{ t('finance.outOf', { amount: moneyService.text(operation.amount) }) }}</span>
+            }
+          </span>
+        </button>
+      }
+    </div>
+  } @empty {
+    <div class="empty" data-testid="empty">
+      <strong>{{ t('finance.empty.title') }}</strong>
+      @if (operationFiltersService.filtered() || operationFiltersService.search()) {
+        <button type="button" class="btn" (click)="operationFiltersService.clearEverything()">
+          {{ t('finance.empty.clear') }}
+        </button>
+      } @else {
+        <button type="button" class="btn" (click)="financeDialogService.addOperation()">
+          {{ t('finance.add') }}
+        </button>
+      }
+    </div>
+  }
+</ng-container>

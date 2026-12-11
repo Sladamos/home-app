@@ -1,5 +1,273 @@
 {
   "module": {
     "name": "Finance"
+  },
+  "finance": {
+    "search": "Search operations",
+    "clearSearch": "Clear search",
+    "add": "Add operation",
+    "currency": "zł",
+    "choose": "Choose",
+    "save": "Save",
+    "edit": "Edit",
+    "remove": "Delete",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
+    "side": {
+      "operations": "Operations",
+      "settings": "Settings",
+      "analysis": "Analysis"
+    },
+    "shelf": {
+      "ALL": "All operations",
+      "EXPENSE": "Expenses",
+      "INCOME": "Income",
+      "TRANSFER": "Transfers",
+      "SAVINGS": "Savings"
+    },
+    "count": {
+      "one": "{{count}} operation",
+      "few": "{{count}} operations",
+      "many": "{{count}} operations",
+      "other": "{{count}} operations"
+    },
+    "together": "{{sum}} in total",
+    "outOf": "of {{amount}}",
+    "period": {
+      "previous": "Previous period",
+      "next": "Next period",
+      "choose": "Choose a period",
+      "unit": {
+        "MONTH": "Month",
+        "QUARTER": "Quarter",
+        "HALF_YEAR": "Half-year",
+        "YEAR": "Year",
+        "RANGE": "Range"
+      },
+      "short": {
+        "QUARTER": "Q{{number}}",
+        "HALF_YEAR": "H{{number}}"
+      },
+      "show": "Show",
+      "wrongRange": "\"From\" must be before \"To\"",
+      "from": "From",
+      "to": "To"
+    },
+    "stat": {
+      "income": "Received",
+      "spent": "Spent",
+      "saved": "Savings",
+      "left": "Left"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "add": "Add account",
+      "new": "New account",
+      "edit": "Edit account",
+      "everyday": "Everyday",
+      "savings": "Savings",
+      "withCash": "Accounts and cash",
+      "paidIn": "Paid in"
+    },
+    "kinds": {
+      "title": "Expense kinds",
+      "add": "Add kind",
+      "new": "New kind",
+      "edit": "Edit kind"
+    },
+    "filter": {
+      "label": "Filters",
+      "account": "Account or cash",
+      "anyAccount": "All accounts and cash",
+      "kind": "Kind",
+      "anyKind": "Any kind",
+      "purpose": "Purpose",
+      "anyPurpose": "Any purpose",
+      "marker": "Marker",
+      "anyMarker": "Any marker",
+      "clear": "Clear filters"
+    },
+    "type": {
+      "EXPENSE": "Expense",
+      "INCOME": "Income",
+      "TRANSFER": "Transfer"
+    },
+    "purpose": {
+      "MUST": "Must",
+      "WANT": "Want",
+      "UNKNOWN": "Don't know",
+      "MIXED": "Mixed"
+    },
+    "marker": {
+      "UNEXPECTED": "Unexpected",
+      "BIG": "Big purchase"
+    },
+    "source": {
+      "SALARY": "Salary",
+      "INTEREST": "Interest",
+      "GIFT": "Gift",
+      "SALE": "Sale",
+      "OTHER": "Other"
+    },
+    "accountType": {
+      "CURRENT": "Current account",
+      "SAVINGS": "Savings account",
+      "DEPOSIT": "Deposit",
+      "INVESTMENT": "Investment"
+    },
+    "field": {
+      "type": "Type",
+      "amount": "Amount",
+      "date": "Date",
+      "title": "Title",
+      "titleOptional": "Title (optional)",
+      "description": "Description",
+      "from": "From",
+      "to": "To",
+      "source": "Source",
+      "purpose": "Purpose",
+      "defaultPurpose": "Default purpose",
+      "shop": "Shop",
+      "markers": "Markers",
+      "kind": "Kind",
+      "name": "Name",
+      "accountType": "Account type",
+      "icon": "Icon"
+    },
+    "parts": {
+      "title": "What for",
+      "name": "What it was",
+      "add": "Add item",
+      "remove": "Remove item"
+    },
+    "form": {
+      "new": "New operation",
+      "edit": "Edit operation",
+      "unsaved": "Unsaved changes"
+    },
+    "deposit": {
+      "end": "End deposit",
+      "title": "Ending: {{name}}",
+      "returned": "Amount returned",
+      "interestTitle": "Interest: {{name}}",
+      "interestPart": "Including interest",
+      "interest": "Interest must be lower than the whole amount",
+      "notOpen": "This deposit has already ended"
+    },
+    "error": {
+      "amount": "Enter an amount above zero, e.g. 12.50",
+      "title": "Enter a title",
+      "account": "Choose an account or cash",
+      "sameAccount": "From and To must be different",
+      "partAmount": "Enter an amount for every item",
+      "partsFull": "The items already add up to the amount, fill in the empty one or remove it",
+      "partsTooMuch": "The items exceed the amount by {{rest}}",
+      "partsTooLittle": "{{rest}} left to split",
+      "name": "Enter a name",
+      "nameTaken": "This name is already taken",
+      "interest": "Enter a correct amount or leave it empty",
+      "interestTooMuch": "Interest must be lower than the whole amount",
+      "unexpected": "Something went wrong. Try again.",
+      "offline": "No connection to the app. Check that it is running.",
+      "load": "Your finances could not be loaded"
+    },
+    "empty": {
+      "title": "No operations",
+      "clear": "Show all"
+    },
+    "toast": {
+      "saved": "Saved",
+      "removed": "Deleted: {{title}}",
+      "removedItem": "Deleted: {{name}}",
+      "archived": "Archived: {{name}}",
+      "depositEnded": "Ended: {{name}}"
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "If you leave now, unsaved changes will be lost.",
+      "back": "Back to editing",
+      "ok": "Discard changes"
+    },
+    "icon": {
+      "wallet": "Wallet",
+      "bank": "Bank",
+      "card": "Card",
+      "home": "Home",
+      "lock": "Padlock",
+      "chart": "Chart",
+      "coins": "Coins",
+      "safe": "Safe",
+      "food": "Food",
+      "receipt": "Receipt",
+      "bag": "Bag",
+      "star": "Star",
+      "shirt": "Shirt",
+      "wrench": "Wrench",
+      "gift": "Gift",
+      "plane": "Plane",
+      "film": "Film",
+      "health": "Health",
+      "bus": "Bus"
+    },
+    "ownIcon": {
+      "upload": "Upload your own",
+      "name": "Own icon {{number}}",
+      "unreadable": "This file could not be read as an image"
+    },
+    "summary": "Summary",
+    "wholeHistory": "in the whole history",
+    "heroKinds": {
+      "title": "Where it went",
+      "choose": "Choose what to show here",
+      "none": "Nothing to show",
+      "count": "{{chosen}} of {{max}} chosen",
+      "missing": "Choose at least one kind",
+      "skipped": "Do not show",
+      "mode": {
+        "BIGGEST": "{{max}} biggest",
+        "EXCEPT": "{{max}} biggest except",
+        "CHOSEN": "Chosen by me"
+      }
+    },
+    "cash": "Cash",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "validation": {
+      "request": "The sent data could not be read",
+      "name": "Enter a name of at most 60 characters",
+      "icon": "Choose another icon",
+      "accountType": "Choose the account type",
+      "accountId": "Choose an account or cash",
+      "kindId": "Choose the kind of expense",
+      "operationId": "The operation was not recognised",
+      "purpose": "Choose the purpose",
+      "amount": "Enter an amount above zero and below a billion",
+      "date": "Enter the date",
+      "title": "Enter a title",
+      "text": "The text is too long",
+      "parts": "An expense needs 1 to 100 items",
+      "flow": "Choose the type of operation",
+      "highlightedKinds": "Choose 1 to 3 kinds"
+    },
+    "account": {
+      "notFound": "This account no longer exists",
+      "nameTaken": "This name is already taken",
+      "used": "The account has operations, so it can only be archived",
+      "cash": "Cash cannot be changed or removed",
+      "order": "The list of accounts has changed in the meantime. Refresh the page."
+    },
+    "kind": {
+      "notFound": "This kind no longer exists",
+      "nameTaken": "This name is already taken",
+      "used": "The kind is used by expenses, so it can only be archived"
+    },
+    "operation": {
+      "notFound": "This operation no longer exists",
+      "unknownAccount": "The chosen account no longer exists",
+      "unknownKind": "The chosen kind no longer exists",
+      "sameAccount": "From and To must be different",
+      "partsSum": "The items must add up to the whole amount"
+    }
   }
 }

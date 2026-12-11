@@ -41,13 +41,18 @@ import {
 } from './book-draft';
 import { GenreField } from '../genres/genre-field';
 import { BookState } from './book-state';
-import { DateField } from './date-field';
 import { CoverPhotoPanel } from '../lookup/cover-photo-panel';
 import { IsbnCandidatesPanel } from '../lookup/isbn-candidates-panel';
 import { IsbnLookupPanel } from '../lookup/isbn-lookup-panel';
 import { PhoneCoverPanel } from '../scanner/phone-cover-panel';
 import { PhoneScannerService } from '../scanner/phone-scanner.service';
-import { AppIcon, ClockService, LocalFormatService, ToastService } from '@home-app/shell';
+import {
+  AppIcon,
+  ClockService,
+  DateField,
+  LocalFormatService,
+  ToastService,
+} from '@home-app/shell';
 
 export type BookFormMode = 'new' | 'edit';
 export type DraftTextField =

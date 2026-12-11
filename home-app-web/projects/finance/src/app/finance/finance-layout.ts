@@ -1,0 +1,73 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { EventType, Router, RouterOutlet } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { filter, map } from 'rxjs/operators';
+import { AccountForm } from './accounts/account-form';
+import { DepositEnd } from './accounts/deposit-end';
+import { FinanceService } from './data/finance.service';
+import { FinanceDialogService } from './dialog/finance-dialog.service';
+import { OperationDetails } from './dialog/operation-details';
+import { OperationForm } from './dialog/operation-form';
+import { HeroKindsForm } from './kinds/hero-kinds-form';
+import { KindForm } from './kinds/kind-form';
+import { OperationFiltersService, OperationShelf } from './operations/operation-filters.service';
+
+@Component({
+  selector: 'app-finance-layout',
+  imports: [
+    AccountForm,
+    DepositEnd,
+    HeroKindsForm,
+    KindForm,
+    OperationDetails,
+    OperationForm,
+    RouterOutlet,
+    TranslocoDirective,
+  ],
+  templateUrl: './finance-layout.html',
+  styles: `
+    :host {
+      display: contents;
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FinanceLayout {
+  protected readonly financeService = inject(FinanceService);
+  protected readonly financeDialogService = inject(FinanceDialogService);
+  protected readonly operationFiltersService = inject(OperationFiltersService);
+  private readonly router = inject(Router);
+
+  protected readonly shelves: readonly OperationShelf[] = ['ALL', 'EXPENSE', 'INCOME', 'TRANSFER'];
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event.type === EventType.NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly onAccountsPage = computed(() => this.url().startsWith('/accounts'));
+  protected readonly onKindsPage = computed(() => this.url().startsWith('/kinds'));
+  protected readonly onSummaryPage = computed(() => this.url().startsWith('/summary'));
+  protected readonly onOperationsPage = computed(
+    () => !this.onAccountsPage() && !this.onKindsPage() && !this.onSummaryPage(),
+  );
+
+  protected readonly accountCount = computed(
+    () => this.financeService.bankAccounts().filter((account) => !account.archived).length,
+  );
+
+  constructor() {
+    this.financeService.load();
+  }
+
+  protected openShelf(shelf: OperationShelf): void {
+    this.operationFiltersService.shelf.set(shelf);
+    this.open('/');
+  }
+
+  protected open(address: string): void {
+    void this.router.navigateByUrl(address);
+  }
+}

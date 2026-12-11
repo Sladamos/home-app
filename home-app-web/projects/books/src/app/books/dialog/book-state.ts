@@ -3,8 +3,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { COPY_STATUSES, CopyStatus, READING_STATUSES, ReadingStatus } from '../data/book-models';
 import { hasPerson, reachableCopy } from '../shared/book-labels';
 import { BookEditorService } from './book-editor.service';
-import { DateField } from './date-field';
-import { AppIcon, ClockService, LocalFormatService } from '@home-app/shell';
+import { AppIcon, ClockService, DateField, LocalFormatService } from '@home-app/shell';
 
 @Component({
   selector: 'app-book-state',

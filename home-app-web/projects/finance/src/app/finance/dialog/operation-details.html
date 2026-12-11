@@ -1,0 +1,84 @@
+<ng-container *transloco="let t">
+  @if (operation(); as shown) {
+    <app-finance-modal
+      testId="operation-details"
+      [heading]="heading()"
+      (closed)="financeDialogService.close()"
+    >
+      <div class="big-amount money" [class.in]="shown.type === 'INCOME'">
+        {{ moneyService.text(shown.amount) }}
+      </div>
+      <dl class="facts">
+        <dt>{{ t('finance.field.type') }}</dt>
+        <dd>{{ t('finance.type.' + shown.type) }}</dd>
+        <dt>{{ t('finance.field.date') }}</dt>
+        <dd>{{ localFormatService.longDate(shown.date) }}</dd>
+        @if (from(); as account) {
+          <dt>{{ t('finance.field.from') }}</dt>
+          <dd>{{ account.name }}</dd>
+        }
+        @if (to(); as account) {
+          <dt>{{ t('finance.field.to') }}</dt>
+          <dd>{{ account.name }}</dd>
+        }
+        @if (shown.type === 'INCOME') {
+          <dt>{{ t('finance.field.source') }}</dt>
+          <dd>{{ t('finance.source.' + shown.source) }}</dd>
+          <dt>{{ t('finance.field.purpose') }}</dt>
+          <dd>{{ t('finance.purpose.' + shown.purpose) }}</dd>
+        }
+        @if (shown.shop) {
+          <dt>{{ t('finance.field.shop') }}</dt>
+          <dd>{{ shown.shop }}</dd>
+        }
+        @if (shown.markers.length) {
+          <dt>{{ t('finance.field.markers') }}</dt>
+          <dd class="tags">
+            @for (marker of shown.markers; track marker) {
+              <span class="tag marker">{{ t('finance.marker.' + marker) }}</span>
+            }
+          </dd>
+        }
+        @if (shown.description) {
+          <dt>{{ t('finance.field.description') }}</dt>
+          <dd>{{ shown.description }}</dd>
+        }
+      </dl>
+      @if (shown.parts.length) {
+        <section class="section">
+          <h3>{{ t('finance.parts.title') }}</h3>
+          <div class="part-list">
+            @for (part of shown.parts; track $index) {
+              <div class="part-line">
+                <app-finance-icon [name]="financeService.kindOf(part.kindId)?.icon ?? 'bag'" />
+                <span
+                  >{{ financeService.kindOf(part.kindId)?.name }}
+                  @if (part.name) {
+                    <small>{{ part.name }}</small>
+                  }
+                </span>
+                <span [class]="'tag ' + part.purpose">{{
+                  t('finance.purpose.' + part.purpose)
+                }}</span>
+                <span class="money">{{ moneyService.text(part.amount) }}</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+      <div class="d-footer">
+        <button type="button" class="btn danger" data-testid="remove" (click)="remove()">
+          <app-icon name="trash" />{{ t('finance.remove') }}
+        </button>
+        <button
+          type="button"
+          class="btn primary"
+          data-testid="edit"
+          (click)="financeDialogService.editOperation(shown.id)"
+        >
+          <app-icon name="edit" />{{ t('finance.edit') }}
+        </button>
+      </div>
+    </app-finance-modal>
+  }
+</ng-container>

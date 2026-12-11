@@ -1,0 +1,71 @@
+<app-finance-modal
+  *transloco="let t"
+  testId="account-form"
+  [heading]="accountId() ? t('finance.accounts.edit') : t('finance.accounts.new')"
+  (closed)="leave()"
+>
+  <form class="form" novalidate (submit)="save($event)">
+    <div class="f full" [class.err]="submitted() && error()">
+      <label for="account-name">{{ t('finance.field.name') }}</label>
+      <input
+        id="account-name"
+        maxlength="60"
+        autocomplete="off"
+        cdkFocusInitial
+        data-testid="name"
+        [value]="draft().name"
+        (input)="changeName($event)"
+      />
+      @if (submitted() && error(); as problem) {
+        <span class="msg">{{ t(problem) }}</span>
+      }
+    </div>
+    <div class="f full">
+      <span class="f-label">{{ t('finance.field.accountType') }}</span>
+      <div class="seg" role="group" [attr.aria-label]="t('finance.field.accountType')">
+        @for (type of types; track type) {
+          <button
+            type="button"
+            [attr.data-testid]="'account-type-' + type"
+            [attr.aria-pressed]="draft().type === type"
+            (click)="change({ type })"
+          >
+            {{ t('finance.accountType.' + type) }}
+          </button>
+        }
+      </div>
+    </div>
+    <div class="f full">
+      <span class="f-label">{{ t('finance.field.icon') }}</span>
+      <app-icon-field
+        [icons]="icons"
+        [chosen]="draft().icon"
+        (chosenChange)="change({ icon: $event })"
+      />
+    </div>
+    <div class="d-footer full">
+      @if (accountId()) {
+        @if (used()) {
+          <button type="button" class="btn danger" data-testid="archive" (click)="archive()">
+            {{ t('finance.archive') }}
+          </button>
+        } @else {
+          <button type="button" class="btn danger" data-testid="remove" (click)="remove()">
+            <app-icon name="trash" />{{ t('finance.remove') }}
+          </button>
+        }
+      }
+      <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+        {{ t('app.cancel') }}
+      </button>
+      <button
+        type="submit"
+        class="btn primary"
+        data-testid="save"
+        [disabled]="financeSavingService.saving()"
+      >
+        {{ t('finance.save') }}
+      </button>
+    </div>
+  </form>
+</app-finance-modal>

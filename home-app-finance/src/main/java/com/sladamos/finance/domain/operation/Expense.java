@@ -1,0 +1,43 @@
+package com.sladamos.finance.domain.operation;
+
+import com.sladamos.finance.domain.MoneyAmount;
+import com.sladamos.finance.domain.account.AccountId;
+import java.util.Optional;
+
+public record Expense(AccountId account, Purchase bought) implements MoneyFlow {
+
+    @Override
+    public OperationType type() {
+        return OperationType.EXPENSE;
+    }
+
+    @Override
+    public MoneyAmount amount() {
+        return bought.total();
+    }
+
+    @Override
+    public Optional<AccountId> from() {
+        return Optional.of(account);
+    }
+
+    @Override
+    public Optional<AccountId> to() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<IncomeOrigin> origin() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<Purchase> purchase() {
+        return Optional.of(bought);
+    }
+
+    @Override
+    public boolean needsTitle() {
+        return true;
+    }
+}
