@@ -15,7 +15,6 @@ import { SHELF_PAGE_SIZE } from '../data/book-api.service';
 import {
   BookShelfFilters,
   BINDINGS,
-  BookShelf,
   BookShelfSort,
   PALETTE_COLORS,
   READING_SHELVES,
@@ -199,10 +198,6 @@ export class ShelfPage implements OnDestroy {
         field.element.value = field.shown;
       }
     });
-  }
-
-  protected choose(shelf: BookShelf): void {
-    this.shelfService.choose(shelf);
   }
 
   protected onScroll(): void {

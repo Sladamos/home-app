@@ -117,14 +117,6 @@ export const SHELF_SORTS: readonly BookShelfSort[] = [
   'RECENTLY_ADDED',
   'COLORS',
 ];
-export const COPY_SHELVES: readonly BookShelf[] = [
-  'ALL',
-  'ON_SHELF',
-  'LENT_TO',
-  'BORROWED_FROM',
-  'RETURNED_TO_OWNER',
-  'WISHLIST',
-];
 export type ReadingShelf = NonNullable<NonNullable<BookShelfData['query']>['reading']>;
 export const READING_SHELVES: readonly ReadingShelf[] = [
   'READING',

@@ -35,6 +35,7 @@ import com.sladamos.book.domain.details.PublicationDate;
 import com.sladamos.book.domain.details.Publisher;
 import com.sladamos.book.domain.details.Rating;
 import com.sladamos.book.domain.details.Title;
+import com.sladamos.book.domain.details.Volume;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingStatus;
 import java.time.Clock;
@@ -182,6 +183,7 @@ class JpaBookQueriesTest {
         UUID coverId = UUID.randomUUID();
         trashed.changeCover(new CoverId(coverId));
         trashed.recolorCover(new CoverColor("#1d2f6b"));
+        trashed.changeEdition(new Edition(null, null, null, null, null, null, false, new Volume(2, 3)));
         trashed.moveToTrash(Instant.parse("2026-11-28T09:00:00Z"));
         saveAll(kept, trashed);
 
@@ -190,7 +192,7 @@ class JpaBookQueriesTest {
                         trashed.id().value(),
                         "Kolor magii",
                         new AuthorsView(Authorship.NAMED, List.of("Neil Gaiman", "Terry Pratchett")),
-                        new CoverView(coverId, "#1d2f6b"),
+                        new CoverView(coverId, "#1d2f6b", 2),
                         new TrashView(Instant.parse("2026-11-28T09:00:00Z"), Instant.parse("2026-12-05T09:00:00Z"))));
     }
 }

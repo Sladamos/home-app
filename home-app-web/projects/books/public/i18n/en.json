@@ -69,7 +69,7 @@
       "changes": {
         "new": "New books: {{count}}.",
         "none": "None of the current books will change.",
-        "changed": "Changed books: {{count}} – {{books}}.",
+        "changed": "Changed books ({{count}}):\n{{books}}",
         "more": "and {{count}} more",
         "covers": "Cover photos will come back from the backup too."
       },
@@ -112,35 +112,17 @@
           "many": "books",
           "other": "books"
         },
-        "ON_SHELF": {
-          "one": "on the shelf",
-          "few": "on the shelf",
-          "many": "on the shelf",
-          "other": "on the shelf"
+        "FINISHED": {
+          "one": "read",
+          "few": "read",
+          "many": "read",
+          "other": "read"
         },
-        "LENT_TO": {
-          "one": "lent out",
-          "few": "lent out",
-          "many": "lent out",
-          "other": "lent out"
-        },
-        "BORROWED_FROM": {
-          "one": "borrowed",
-          "few": "borrowed",
-          "many": "borrowed",
-          "other": "borrowed"
-        },
-        "RETURNED_TO_OWNER": {
-          "one": "returned",
-          "few": "returned",
-          "many": "returned",
-          "other": "returned"
-        },
-        "WISHLIST": {
-          "one": "on the wishlist",
-          "few": "on the wishlist",
-          "many": "on the wishlist",
-          "other": "on the wishlist"
+        "NOT_FINISHED": {
+          "one": "unread",
+          "few": "unread",
+          "many": "unread",
+          "other": "unread"
         }
       }
     },

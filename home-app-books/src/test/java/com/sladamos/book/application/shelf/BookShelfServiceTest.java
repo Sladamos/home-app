@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.book.application.query.AuthorsView;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.CopyView;
+import com.sladamos.book.application.query.CoverLook;
 import com.sladamos.book.application.query.DetailsView;
 import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
@@ -247,7 +248,7 @@ class BookShelfServiceTest {
                 .containsExactly("Diuna", "Emancypantki", "Lalka", "Łódź", "Zemsta");
         assertThat(shelves.incompleteBooks().getFirst().missing()).contains(MissingData.ISBN, MissingData.COVER);
         assertThat(shelves.incompleteBooks().getFirst().cover())
-                .isEqualTo(new CoverLook("Frank Herbert", "#3a6fd8", null));
+                .isEqualTo(new CoverLook("Frank Herbert", "#3a6fd8", null, null));
         assertThat(shelves.incompleteBooks().getLast().missing()).doesNotContain(MissingData.ISBN);
     }
 

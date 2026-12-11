@@ -163,7 +163,7 @@ test.describe('scanning books with a phone', () => {
   }) => {
     test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
     const title = uniqueTitle('Pan Wołodyjowski');
-    await seedBook(request, { title, isbn: '9788373271890' });
+    await seedBook(request, { title, isbn: '9788373271890', volume: [2, 3] });
     const library = new LibraryPage(page);
     await library.open();
     await page.getByTestId('shelf-scanner').click();
@@ -173,6 +173,7 @@ test.describe('scanning books with a phone', () => {
 
     const newCover = page.getByTestId('new-cover').filter({ hasText: title });
     await expect(newCover).toHaveCount(1);
+    await expect(newCover.getByTestId('cover-title')).toHaveText(`${title} II`);
     await newCover.getByTestId('new-cover-replace').click();
     await expect(page.getByTestId('toast')).toContainText('Podmieniono okładkę.');
     await expect(newCover).toHaveCount(0);

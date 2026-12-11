@@ -3,7 +3,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BookApiService } from '../data/book-api.service';
 import { BookSummary, SeriesStack } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
-import { Translate, firstAuthorText, titleWithVolume } from '../shared/book-labels';
+import { Translate, firstAuthorText } from '../shared/book-labels';
 
 const MOST_NAMED_AUTHORS = 2;
 
@@ -17,7 +17,8 @@ const MOST_NAMED_AUTHORS = 2;
           @for (book of coversOf(stack()); track book.id) {
             <span class="stack-cover">
               <app-book-cover
-                [title]="titleWithVolume(book.title, book.details?.edition?.volumeNumber)"
+                [title]="book.title ?? ''"
+                [volume]="book.details?.edition?.volumeNumber"
                 [author]="firstAuthorText(book.authors, t)"
                 [color]="book.details?.coverColor"
                 [photoUrl]="photoUrlOf(book)"
@@ -48,7 +49,6 @@ const MOST_NAMED_AUTHORS = 2;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeriesStackCard {
-  protected readonly titleWithVolume = titleWithVolume;
   protected readonly firstAuthorText = firstAuthorText;
 
   private readonly bookApiService = inject(BookApiService);

@@ -27,7 +27,7 @@ test.describe('trash', () => {
     const library = new LibraryPage(page);
     const kept = uniqueTitle('Zbrodnia i kara');
     const purged = uniqueTitle('Sklepy cynamonowe');
-    await seedBook(request, { title: kept });
+    await seedBook(request, { title: kept, volume: [2, 3] });
     await seedBook(request, { title: purged });
     await library.open();
 
@@ -41,6 +41,7 @@ test.describe('trash', () => {
     await page.getByTestId('shelf-trash').click();
     const keptItem = page.getByTestId('trash-item').filter({ hasText: kept });
     await expect(keptItem).toContainText('zniknie za 7 dni');
+    await expect(keptItem.getByTestId('cover-title')).toHaveText(`${kept} II`);
     await keptItem.getByTestId('restore').click();
     await expect(library.toast()).toContainText(`Przywrócono „${kept}” na półkę.`);
     await expect(keptItem).toHaveCount(0);

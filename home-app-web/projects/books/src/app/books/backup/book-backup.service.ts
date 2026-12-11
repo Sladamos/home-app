@@ -75,7 +75,7 @@ export class BookBackupService {
     if (changes.replacesCovers) {
       sentences.push(this.translocoService.translate('books.backup.changes.covers'));
     }
-    return sentences.join(' ');
+    return sentences.join('\n');
   }
 
   private describeChanged(books: readonly ChangedBookResponse[]): string {
@@ -91,7 +91,7 @@ export class BookBackupService {
     }
     return this.translocoService.translate('books.backup.changes.changed', {
       count: books.length,
-      books: listed.join('; '),
+      books: listed.map((book) => `• ${book}`).join('\n'),
     });
   }
 

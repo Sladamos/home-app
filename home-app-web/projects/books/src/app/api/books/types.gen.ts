@@ -236,6 +236,7 @@ export type ShelfEntry = {
 export type CoverView = {
   coverId?: string;
   color?: string;
+  volumeNumber?: number;
 };
 
 export type TrashedBook = {
@@ -390,7 +391,7 @@ export type ScannerStatus = {
 export type CoveredBook = {
   id?: string;
   title?: string;
-  coverId?: string;
+  cover?: CoverLook;
 };
 
 export type NewCover = {
@@ -528,6 +529,7 @@ export type CoverLook = {
   author?: string;
   color?: string;
   coverId?: string;
+  volumeNumber?: number;
 };
 
 export type BookBackupChangesResponse = {

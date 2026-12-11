@@ -42,7 +42,7 @@ describe('BookBackupService', () => {
       .flush({ newBooks: 2, replacesCovers: false, changedBooks: [dune] });
 
     expect(askedChanges()).toBe(
-      'Nowe książki: 2. Zmienione książki: 1 – Diuna (tytuł, liczba stron).',
+      'Nowe książki: 2.\nZmienione książki (1):\n• Diuna (tytuł, liczba stron)',
     );
     expect(bookBackupService.busy()).toBe(false);
     http.expectNone('/api/books/backup');
@@ -64,7 +64,7 @@ describe('BookBackupService', () => {
       .flush({ newBooks: 0, replacesCovers: true, changedBooks: [] });
 
     expect(askedChanges()).toBe(
-      'Nowe książki: 0. Żadna z obecnych książek się nie zmieni. Zdjęcia okładek też wrócą z kopii.',
+      'Nowe książki: 0.\nŻadna z obecnych książek się nie zmieni.\nZdjęcia okładek też wrócą z kopii.',
     );
   });
 
@@ -73,8 +73,8 @@ describe('BookBackupService', () => {
     bookBackupService.restore(sheet);
     http.expectOne('/api/books/backup/changes').flush({ newBooks: 0, changedBooks });
 
-    expect(askedChanges()).toContain('Zmienione książki: 10 – ');
-    expect(askedChanges()).toContain('; i jeszcze 2.');
+    expect(askedChanges()).toContain('Zmienione książki (10):');
+    expect(askedChanges()).toContain('\n• i jeszcze 2');
   });
 
   it('does not ask about a file that cannot be read', () => {

@@ -69,7 +69,7 @@
       "changes": {
         "new": "Nowe książki: {{count}}.",
         "none": "Żadna z obecnych książek się nie zmieni.",
-        "changed": "Zmienione książki: {{count}} – {{books}}.",
+        "changed": "Zmienione książki ({{count}}):\n{{books}}",
         "more": "i jeszcze {{count}}",
         "covers": "Zdjęcia okładek też wrócą z kopii."
       },
@@ -112,35 +112,17 @@
           "many": "książek",
           "other": "książki"
         },
-        "ON_SHELF": {
-          "one": "na półce",
-          "few": "na półce",
-          "many": "na półce",
-          "other": "na półce"
+        "FINISHED": {
+          "one": "przeczytana",
+          "few": "przeczytane",
+          "many": "przeczytanych",
+          "other": "przeczytane"
         },
-        "LENT_TO": {
-          "one": "pożyczona komuś",
-          "few": "pożyczone komuś",
-          "many": "pożyczonych komuś",
-          "other": "pożyczone komuś"
-        },
-        "BORROWED_FROM": {
-          "one": "od innych",
-          "few": "od innych",
-          "many": "od innych",
-          "other": "od innych"
-        },
-        "RETURNED_TO_OWNER": {
-          "one": "oddana",
-          "few": "oddane",
-          "many": "oddanych",
-          "other": "oddane"
-        },
-        "WISHLIST": {
-          "one": "na liście życzeń",
-          "few": "na liście życzeń",
-          "many": "na liście życzeń",
-          "other": "na liście życzeń"
+        "NOT_FINISHED": {
+          "one": "nieprzeczytana",
+          "few": "nieprzeczytane",
+          "many": "nieprzeczytanych",
+          "other": "nieprzeczytane"
         }
       }
     },

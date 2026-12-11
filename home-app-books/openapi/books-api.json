@@ -3768,6 +3768,10 @@
           },
           "color" : {
             "type" : "string"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -4223,9 +4227,8 @@
           "title" : {
             "type" : "string"
           },
-          "coverId" : {
-            "type" : "string",
-            "format" : "uuid"
+          "cover" : {
+            "$ref" : "#/components/schemas/CoverLook"
           }
         }
       },
@@ -4553,6 +4556,10 @@
           "coverId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

@@ -58,9 +58,8 @@ interface Drawn {
             <div class="drawn">
               <span class="drawn-cover">
                 <app-book-cover
-                  [title]="
-                    titleWithVolume(current.book.title, current.book.details?.edition?.volumeNumber)
-                  "
+                  [title]="current.book.title ?? ''"
+                  [volume]="current.book.details?.edition?.volumeNumber"
                   [author]="authorsText(current.book.authors, t)"
                   [color]="current.book.details?.coverColor"
                   [photoUrl]="photoUrl()"

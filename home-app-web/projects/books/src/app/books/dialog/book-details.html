@@ -45,7 +45,8 @@
 
   <div class="details">
     <app-book-cover
-      [title]="titleWithVolume(draft().title, draft().volumeNumber)"
+      [title]="draft().title"
+      [volume]="draft().volumeNumber"
       [author]="
         draft().authorship === 'NAMED'
           ? (authors()[0] ?? '')
