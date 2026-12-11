@@ -226,4 +226,25 @@ test.describe('shelf', () => {
     await expect(page.getByTestId('search')).toHaveValue('');
     await expect(page.getByTestId('empty-shelf')).toHaveCount(0);
   });
+
+  test('goes to the very top when the books are chosen again from the menu', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Góra');
+    for (let number = 10; number < 40; number++) {
+      await seedBook(request, { title: `${prefix} ${number}`, reading: 'FINISHED' });
+    }
+    await library.open();
+    await library.search(prefix);
+
+    for (const choice of ['shelf-ALL', 'reading-FINISHED', 'reading-FINISHED']) {
+      await scrollUntilVisible(page, library.card(`${prefix} 39`));
+      await page.getByTestId(choice).click();
+      await expect(library.card(prefix)).toHaveCount(12);
+      await expect(page.getByTestId('hero')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId('search')).toBeInViewport({ ratio: 1 });
+    }
+  });
 });

@@ -240,18 +240,35 @@ describe('ShelfService', () => {
     shelfService.changeFilters({ series: 's1' });
     books().flush(page(booksNamed('S'), 0, 1));
     shelfService.scrolledTo(300);
-    const returns = shelfService.returns();
+    const scrollRequests = shelfService.scrollRequests();
     shelfService.changeFilters({ series: null });
 
     expect(shownTitles()).toEqual(['A', 'B']);
     expect(shelfService.search()).toBe('saga');
     expect(shelfService.filters()).toEqual({ ...NO_SHELF_FILTERS, binding: 'HARDCOVER' });
     expect(shelfService.scrollTop()).toBe(1800);
-    expect(shelfService.returns()).toBe(returns + 1);
+    expect(shelfService.scrollRequests()).toBe(scrollRequests + 1);
     const refreshed = books();
     expect(refreshed.request.params.get('size')).toBe('24');
     refreshed.flush(page(booksNamed('A', 'B2'), 0, 2));
     expect(shownTitles()).toEqual(['A', 'B2']);
+  });
+
+  it('starts from the top when all, read or unread books are chosen', () => {
+    for (const choose of [
+      () => shelfService.showAllBooks(),
+      () => shelfService.chooseReading('FINISHED'),
+    ]) {
+      loadTwoPagesOfThree();
+      shelfService.scrolledTo(1800);
+      const scrollRequests = shelfService.scrollRequests();
+
+      void choose();
+
+      expect(shelfService.scrollTop()).toBe(0);
+      expect(shelfService.scrollRequests()).toBe(scrollRequests + 1);
+      books().flush(page(booksNamed('A'), 0, 3));
+    }
   });
 
   it('returns to the place from before the first of the series visited one after another', () => {

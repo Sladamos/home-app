@@ -99,7 +99,7 @@ export class ShelfPage implements OnDestroy {
   constructor() {
     afterNextRender(() => this.headerToolsService.show(this.tools()));
     effect(() => {
-      this.shelfService.returns();
+      this.shelfService.scrollRequests();
       afterNextRender(() => window.scrollTo({ top: this.shelfService.scrollTop() }), {
         injector: this.injector,
       });

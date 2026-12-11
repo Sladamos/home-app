@@ -47,14 +47,14 @@ export class ShelfService {
   private readonly unsavedSeries = signal<string | null>(null);
   private readonly discardedSeries = signal(0);
   readonly hasUnsavedSeries = computed(() => this.unsavedSeries() !== null);
-  private readonly returnedPlaces = signal(0);
+  private readonly requestedScrolls = signal(0);
   private pageRequest: Subscription | null = null;
   private placeBeforeSeries: ShelfPlace | null = null;
   private lastScrollTop = 0;
 
   readonly seriesDiscards = this.discardedSeries.asReadonly();
 
-  readonly returns = this.returnedPlaces.asReadonly();
+  readonly scrollRequests = this.requestedScrolls.asReadonly();
 
   readonly shelf = signal<BookShelf>('ALL');
   readonly search = signal('');
@@ -107,7 +107,7 @@ export class ShelfService {
     return this.afterLeavingSeries(() => {
       this.shelf.set('EXCEPT_WISHLIST');
       this.filters.set({ ...NO_SHELF_FILTERS, reading });
-      this.reloadBooks();
+      this.startFromTop();
     });
   }
 
@@ -131,7 +131,7 @@ export class ShelfService {
       }
       this.shelf.set('ALL');
       this.filters.set(NO_SHELF_FILTERS);
-      this.reloadBooks();
+      this.startFromTop();
     });
   }
 
@@ -242,8 +242,7 @@ export class ShelfService {
     this.loadedPage.set(place.loadedPage);
     this.totalPages.set(place.totalPages);
     this.totalBooks.set(place.totalBooks);
-    this.lastScrollTop = place.scrollTop;
-    this.returnedPlaces.update((returns) => returns + 1);
+    this.scrollTo(place.scrollTop);
     this.reloadLoadedBooks();
     return true;
   }
@@ -297,6 +296,16 @@ export class ShelfService {
       next: (overview) => this.overview.set(overview),
       error: (error: unknown) => this.problem.set(messageKeyOf(error)),
     });
+  }
+
+  private startFromTop(): void {
+    this.scrollTo(0);
+    this.reloadBooks();
+  }
+
+  private scrollTo(scrollTop: number): void {
+    this.lastScrollTop = scrollTop;
+    this.requestedScrolls.update((requests) => requests + 1);
   }
 
   private reloadBooks(): void {
