@@ -5,13 +5,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.HomeApp;
 import com.sladamos.finance.domain.MoneyAmount;
 import com.sladamos.finance.domain.account.Account;
+import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.account.AccountRepository;
+import com.sladamos.finance.domain.contents.FinanceContents;
+import com.sladamos.finance.domain.contents.FinanceContentsRepository;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindRepository;
 import com.sladamos.finance.domain.kind.ExpensePurpose;
 import com.sladamos.finance.domain.operation.Expense;
 import com.sladamos.finance.domain.operation.ExpenseMarker;
 import com.sladamos.finance.domain.operation.ExpensePart;
+import com.sladamos.finance.domain.operation.Income;
+import com.sladamos.finance.domain.operation.IncomeOrigin;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
@@ -48,6 +53,9 @@ class FinancePostgresTest {
     private OperationRepository operationRepository;
 
     @Autowired
+    private FinanceContentsRepository financeContentsRepository;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Test
@@ -65,6 +73,25 @@ class FinancePostgresTest {
         assertThat(operationRepository.findById(id)).contains(saved);
         operationRepository.remove(id);
         assertThat(operationRepository.findById(id)).isEmpty();
+    }
+
+    @Test
+    void replacesEverythingOnPostgresAndKeepsTheOrderWithinADay() {
+        FinanceContents empty = financeContentsRepository.current();
+        AccountId account = empty.accounts().getFirst().id();
+        for (String title : List.of("pierwsza", "druga", "trzecia")) {
+            OperationNote note = new OperationNote(LocalDate.of(2026, 12, 1), title, "");
+            Income income = new Income(account, new MoneyAmount(100), new IncomeOrigin(null, null));
+            operationRepository.save(new Operation(new OperationId(UUID.randomUUID()), note, income));
+        }
+        FinanceContents filled = financeContentsRepository.current();
+
+        financeContentsRepository.replace(empty);
+        assertThat(financeContentsRepository.current()).isEqualTo(empty);
+        financeContentsRepository.replace(filled);
+        assertThat(financeContentsRepository.current()).isEqualTo(filled);
+
+        financeContentsRepository.replace(empty);
     }
 
     @Test

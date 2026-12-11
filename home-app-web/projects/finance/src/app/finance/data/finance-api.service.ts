@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import {
   FinanceAccountView,
+  FinanceBackupSummaryView,
   FinanceExpenseKindView,
   FinanceHighlightedKindsView,
   FinanceMoneyFlowRequest,
@@ -10,9 +11,15 @@ import {
   PutFinanceDepositEndRequest,
   PutFinanceOperationRequest,
 } from '../../api/finance';
-import { Account, ExpenseKind, HeroKinds, Operation } from './finance-models';
+import { Account, BackupSummary, ExpenseKind, HeroKinds, Operation } from './finance-models';
 
 const API = '/api/finance';
+const BINARY = { 'Content-Type': 'application/octet-stream' };
+
+export interface FinanceBackupFile {
+  readonly name: string;
+  readonly content: Blob;
+}
 
 @Injectable({ providedIn: 'root' })
 export class FinanceApiService {
@@ -90,6 +97,30 @@ export class FinanceApiService {
 
   removeOperation(id: string): Observable<void> {
     return this.httpClient.delete<void>(`${API}/operations/${id}`);
+  }
+
+  downloadBackup(): Observable<FinanceBackupFile> {
+    return this.httpClient.get(`${API}/backup`, { observe: 'response', responseType: 'blob' }).pipe(
+      map((response) => ({
+        name: this.fileNameOf(response.headers.get('Content-Disposition')),
+        content: response.body ?? new Blob(),
+      })),
+    );
+  }
+
+  backupSummary(file: Blob): Observable<BackupSummary> {
+    return this.httpClient.post<FinanceBackupSummaryView>(`${API}/backup/summary`, file, {
+      headers: BINARY,
+    });
+  }
+
+  restoreBackup(file: Blob): Observable<void> {
+    return this.httpClient.put<void>(`${API}/backup`, file, { headers: BINARY });
+  }
+
+  private fileNameOf(contentDisposition: string | null): string {
+    const fileName = /filename="?([^";]+)"?/.exec(contentDisposition ?? '');
+    return fileName?.[1] ?? 'finance-backup.json';
   }
 
   private requestOf(operation: Operation): PutFinanceOperationRequest {

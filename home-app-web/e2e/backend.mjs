@@ -55,6 +55,7 @@ export function startBackend({
       '--books.covers.storage=local',
       `--books.covers.directory=${dataFolder}/covers`,
       `--books.backup.directory=${dataFolder}/backup`,
+      `--finance.backup.directory=${dataFolder}/backup`,
       `--logging.file.name=${dataFolder}/${module}.log`,
       ...(lookupUrl ? lookupArguments(lookupUrl) : []),
       ...(scannerRelay ? scannerArguments() : []),

@@ -10,8 +10,10 @@ import java.util.List;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
 
 @Configuration
+@PropertySource("classpath:finance-module.properties")
 public class FinanceModule implements HomeAppModule {
 
     private static final ModuleDescription DESCRIPTION =

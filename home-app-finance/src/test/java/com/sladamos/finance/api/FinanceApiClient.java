@@ -3,6 +3,7 @@ package com.sladamos.finance.api;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,6 +44,18 @@ class FinanceApiClient {
 
     ResultActions remove(String path) throws Exception {
         return mockMvc.perform(delete(API + path));
+    }
+
+    ResultActions restore(byte[] backup) throws Exception {
+        return mockMvc.perform(put(API + "/backup")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(backup));
+    }
+
+    ResultActions inspect(byte[] backup) throws Exception {
+        return mockMvc.perform(post(API + "/backup/summary")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(backup));
     }
 
     String account(String name, String type) {

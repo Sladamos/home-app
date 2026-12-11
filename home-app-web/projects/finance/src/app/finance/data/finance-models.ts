@@ -1,3 +1,8 @@
+export interface BackupSummary {
+  readonly createdAt: string;
+  readonly operations: number;
+}
+
 export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER';
 export type AccountType = 'CASH' | 'CURRENT' | 'SAVINGS' | 'DEPOSIT' | 'INVESTMENT';
 export type ExpensePurpose = 'MUST' | 'WANT';

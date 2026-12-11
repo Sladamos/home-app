@@ -1,0 +1,102 @@
+package com.sladamos.finance.infrastructure.backup;
+
+import com.sladamos.finance.domain.FinanceIcon;
+import com.sladamos.finance.domain.FinanceName;
+import com.sladamos.finance.domain.account.Account;
+import com.sladamos.finance.domain.account.AccountDetails;
+import com.sladamos.finance.domain.account.AccountId;
+import com.sladamos.finance.domain.contents.FinanceContents;
+import com.sladamos.finance.domain.kind.ExpenseKind;
+import com.sladamos.finance.domain.kind.ExpenseKindDetails;
+import com.sladamos.finance.domain.kind.ExpenseKindId;
+import com.sladamos.finance.domain.kind.HighlightedKinds;
+import com.sladamos.finance.domain.operation.Operation;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FinanceBackupDocumentMapper {
+
+    private final OperationDocumentMapper operationDocumentMapper;
+
+    public FinanceBackupDocumentMapper(OperationDocumentMapper operationDocumentMapper) {
+        this.operationDocumentMapper = operationDocumentMapper;
+    }
+
+    public List<AccountDocument> accountDocuments(FinanceContents contents) {
+        return contents.accounts().stream().map(this::accountDocument).toList();
+    }
+
+    public List<KindDocument> kindDocuments(FinanceContents contents) {
+        return contents.kinds().stream().map(this::kindDocument).toList();
+    }
+
+    public HighlightedKindsDocument highlightedKindsDocument(FinanceContents contents) {
+        HighlightedKinds highlighted = contents.highlightedKinds();
+        Set<UUID> kindIds =
+                highlighted.kindIds().stream().map(ExpenseKindId::value).collect(Collectors.toSet());
+        return new HighlightedKindsDocument(highlighted.mode(), kindIds);
+    }
+
+    public List<OperationDocument> operationDocuments(FinanceContents contents) {
+        return contents.operations().stream()
+                .map(operationDocumentMapper::toDocument)
+                .toList();
+    }
+
+    public FinanceContents toContents(FinanceBackupDocument document) {
+        List<Account> accounts =
+                document.accounts().stream().map(this::accountOf).toList();
+        List<ExpenseKind> kinds = document.kinds().stream().map(this::kindOf).toList();
+        HighlightedKinds highlighted = highlightedOf(document.highlightedKinds());
+        List<Operation> operations = document.operations().stream()
+                .map(operationDocumentMapper::toOperation)
+                .toList();
+        return new FinanceContents(accounts, kinds, highlighted, operations);
+    }
+
+    private AccountDocument accountDocument(Account account) {
+        AccountDetails details = account.details();
+        return new AccountDocument(
+                account.id().value(),
+                details.name().value(),
+                details.icon().value(),
+                details.type(),
+                account.archived());
+    }
+
+    private KindDocument kindDocument(ExpenseKind kind) {
+        ExpenseKindDetails details = kind.details();
+        return new KindDocument(
+                kind.id().value(), details.name().value(), details.icon().value(), details.purpose(), kind.archived());
+    }
+
+    private Account accountOf(AccountDocument document) {
+        AccountId id = new AccountId(document.id());
+        FinanceName name = new FinanceName(document.name());
+        FinanceIcon icon = new FinanceIcon(document.icon());
+        AccountDetails details = new AccountDetails(name, icon, document.type());
+        return new Account(id, details, document.archived());
+    }
+
+    private ExpenseKind kindOf(KindDocument document) {
+        ExpenseKindId id = new ExpenseKindId(document.id());
+        FinanceName name = new FinanceName(document.name());
+        FinanceIcon icon = new FinanceIcon(document.icon());
+        ExpenseKindDetails details = new ExpenseKindDetails(name, icon, document.purpose());
+        return new ExpenseKind(id, details, document.archived());
+    }
+
+    private HighlightedKinds highlightedOf(HighlightedKindsDocument document) {
+        Set<ExpenseKindId> kindIds =
+                document.kindIds().stream().map(ExpenseKindId::new).collect(Collectors.toSet());
+        return new HighlightedKinds(document.mode(), kindIds);
+    }
+}

@@ -38,6 +38,15 @@ export class LocalFormatService {
     });
   }
 
+  dateAndTime(isoDateTime: string): string {
+    const date = new Date(isoDateTime).toLocaleDateString(this.locale(), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    return `${date}, ${this.time(isoDateTime)}`;
+  }
+
   monthTitle(isoMonth: string): string {
     return this.dateOf(`${isoMonth}-01`).toLocaleDateString(this.locale(), {
       month: 'long',

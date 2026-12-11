@@ -17,7 +17,8 @@
     "side": {
       "operations": "Operacje",
       "settings": "Ustawienia",
-      "analysis": "Analiza"
+      "analysis": "Analiza",
+      "backup": "Kopia zapasowa"
     },
     "shelf": {
       "ALL": "Wszystkie operacje",
@@ -268,6 +269,23 @@
       "unknownKind": "Wybranego rodzaju już nie ma",
       "sameAccount": "Skąd i Dokąd muszą się różnić",
       "partsSum": "Pozycje muszą dawać razem całą kwotę"
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano kopię.",
+      "format": "To nie jest kopia Finansów",
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Kopia z {{date}}: {{operations}}.\nTeraz w Finansach: {{current}}.\n\nOperacje, konta i rodzaje wydatków zostaną zastąpione tymi z kopii.",
+        "ok": "Wczytaj kopię"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "checking": "Sprawdzam plik…",
+        "restoring": "Wczytuję kopię…"
+      }
     }
   }
 }

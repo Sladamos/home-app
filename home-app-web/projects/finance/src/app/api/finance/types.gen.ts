@@ -124,6 +124,11 @@ export type PutFinanceAccountOrderRequest = {
   accountIds?: Array<string>;
 };
 
+export type FinanceBackupSummaryView = {
+  createdAt: string;
+  operations: number;
+};
+
 export type PatchFinanceOperationRequest = {
   date?: string;
   title?: string;
@@ -444,6 +449,76 @@ export type PutFinanceHighlightedKindsResponses = {
 export type PutFinanceHighlightedKindsResponse =
   PutFinanceHighlightedKindsResponses[keyof PutFinanceHighlightedKindsResponses];
 
+export type DownloadFinanceBackupData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/backup';
+};
+
+export type DownloadFinanceBackupErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DownloadFinanceBackupError =
+  DownloadFinanceBackupErrors[keyof DownloadFinanceBackupErrors];
+
+export type DownloadFinanceBackupResponses = {
+  /**
+   * One file with everything finance keeps
+   */
+  200: string;
+};
+
+export type DownloadFinanceBackupResponse =
+  DownloadFinanceBackupResponses[keyof DownloadFinanceBackupResponses];
+
+export type RestoreFinanceBackupData = {
+  body: string;
+  path?: never;
+  query?: never;
+  url: '/api/finance/backup';
+};
+
+export type RestoreFinanceBackupErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * The file is not a backup of finance
+   */
+  422: ProblemDetail;
+};
+
+export type RestoreFinanceBackupError =
+  RestoreFinanceBackupErrors[keyof RestoreFinanceBackupErrors];
+
+export type RestoreFinanceBackupResponses = {
+  /**
+   * Everything was replaced with the content of the file; the previous state was saved in the backup folder first
+   */
+  204: void;
+};
+
+export type RestoreFinanceBackupResponse =
+  RestoreFinanceBackupResponses[keyof RestoreFinanceBackupResponses];
+
 export type DeleteFinanceAccountData = {
   body?: never;
   path: {
@@ -628,6 +703,41 @@ export type PutFinanceAccountOrderResponses = {
 
 export type PutFinanceAccountOrderResponse =
   PutFinanceAccountOrderResponses[keyof PutFinanceAccountOrderResponses];
+
+export type InspectFinanceBackupData = {
+  body: string;
+  path?: never;
+  query?: never;
+  url: '/api/finance/backup/summary';
+};
+
+export type InspectFinanceBackupErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * The file is not a backup of finance
+   */
+  422: ProblemDetail;
+};
+
+export type InspectFinanceBackupError =
+  InspectFinanceBackupErrors[keyof InspectFinanceBackupErrors];
+
+export type InspectFinanceBackupResponses = {
+  /**
+   * What the file contains, without changing anything
+   */
+  200: FinanceBackupSummaryView;
+};
+
+export type InspectFinanceBackupResponse =
+  InspectFinanceBackupResponses[keyof InspectFinanceBackupResponses];
 
 export type FinanceOperationsData = {
   body?: never;

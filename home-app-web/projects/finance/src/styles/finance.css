@@ -209,6 +209,13 @@
   background: #0f766e;
   color: #fff;
 }
+.side .side-action {
+  color: var(--muted);
+}
+.side .side-action svg {
+  width: 18px;
+  height: 18px;
+}
 .main {
   min-width: 0;
   padding: 26px 32px 36px;

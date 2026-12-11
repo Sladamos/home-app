@@ -1,5 +1,6 @@
 import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
+import { BACKUP_WORKS } from '../backup/finance-backup.service';
 import {
   ACCOUNT_TYPES,
   EXPENSE_MARKERS,
@@ -21,6 +22,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'finance.purpose': [...PURPOSES, 'MIXED'],
   'finance.marker': EXPENSE_MARKERS,
   'finance.shelf': ['ALL', ...OPERATION_TYPES, 'SAVINGS'],
+  'finance.backup.working': BACKUP_WORKS,
   'finance.count': ['one', 'few', 'many', 'other'],
   'finance.heroKinds.mode': HERO_KINDS_MODES,
   'finance.period.unit': PERIOD_UNITS,

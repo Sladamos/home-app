@@ -1,0 +1,55 @@
+package com.sladamos.finance.infrastructure.backup;
+
+import com.sladamos.finance.domain.account.AccountType;
+import com.sladamos.finance.domain.kind.ExpensePurpose;
+import com.sladamos.finance.domain.kind.HighlightMode;
+import com.sladamos.finance.domain.operation.ExpenseMarker;
+import com.sladamos.finance.domain.operation.IncomePurpose;
+import com.sladamos.finance.domain.operation.IncomeSource;
+import com.sladamos.finance.domain.operation.OperationType;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+public record FinanceBackupDocument(
+        int formatVersion,
+        Instant createdAt,
+        List<AccountDocument> accounts,
+        List<KindDocument> kinds,
+        HighlightedKindsDocument highlightedKinds,
+        List<OperationDocument> operations) {
+
+    public record AccountDocument(UUID id, String name, String icon, AccountType type, boolean archived) {}
+
+    public record KindDocument(UUID id, String name, String icon, ExpensePurpose purpose, boolean archived) {}
+
+    public record HighlightedKindsDocument(HighlightMode mode, Set<UUID> kindIds) {
+
+        public HighlightedKindsDocument {
+            kindIds = kindIds == null ? Set.of() : kindIds;
+        }
+    }
+
+    public record OperationDocument(
+            UUID id, LocalDate date, String title, String description, MoneyFlowDocument flow) {}
+
+    public record MoneyFlowDocument(
+            OperationType type,
+            long amount,
+            UUID fromAccountId,
+            UUID toAccountId,
+            IncomeSource source,
+            IncomePurpose purpose,
+            String shop,
+            Set<ExpenseMarker> markers,
+            List<ExpensePartDocument> parts) {
+
+        public MoneyFlowDocument {
+            parts = parts == null ? List.of() : parts;
+        }
+    }
+
+    public record ExpensePartDocument(UUID kindId, ExpensePurpose purpose, String name, long amount) {}
+}

@@ -1,0 +1,232 @@
+package com.sladamos.finance.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.sladamos.HomeApp;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest(classes = HomeApp.class)
+@AutoConfigureMockMvc
+@Transactional
+class FinanceBackupControllerTest {
+
+    private static final String CASH = FinanceApiClient.CASH;
+    private static final String FIRST = FinanceApiClient.FIRST_ACCOUNT;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Value("${finance.backup.directory}")
+    private Path backupDirectory;
+
+    private FinanceApiClient finance;
+
+    @BeforeEach
+    void emptyBackupFolder() throws IOException {
+        finance = new FinanceApiClient(mockMvc);
+        for (Path backup : backups()) {
+            Files.delete(backup);
+        }
+    }
+
+    private List<Path> backups() throws IOException {
+        if (Files.notExists(backupDirectory)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(backupDirectory)) {
+            return files.toList();
+        }
+    }
+
+    private String read(String path) throws Exception {
+        return finance.read(path).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    private List<String> everything() throws Exception {
+        return List.of(read("/accounts"), read("/kinds"), read("/operations"), read("/highlighted-kinds"));
+    }
+
+    private byte[] download() throws Exception {
+        return finance.read("/backup").andReturn().getResponse().getContentAsByteArray();
+    }
+
+    private void fillFinance() throws Exception {
+        String food = finance.kindNamed("Jedzenie");
+        String trips = finance.kindNamed("Wycieczki");
+        String deposit = finance.addAccount("Lokata", "DEPOSIT");
+        finance.addOperation(finance.income("Wypłata", 500_000, FIRST));
+        finance.addOperation(finance.transfer(100_000, FIRST, deposit));
+        finance.addOperation(finance.expense(CASH, finance.part(food, 2_000) + "," + finance.part(trips, 1_000)));
+        finance.patchJson("/accounts/" + deposit, "{\"archived\":true}");
+        finance.patchJson("/kinds/" + trips, "{\"archived\":true,\"purpose\":\"MUST\"}");
+        finance.putJson("/accounts/order", "{\"accountIds\":[\"" + CASH + "\",\"" + deposit + "\",\"" + FIRST + "\"]}");
+        finance.putJson("/highlighted-kinds", "{\"mode\":\"EXCEPT\",\"kindIds\":[\"" + food + "\"]}");
+    }
+
+    @Test
+    void downloadsOneFileNamedAfterItsTime() throws Exception {
+        finance.read("/backup")
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(header().string("Content-Disposition", containsString("attachment; filename=\"finance-")))
+                .andExpect(jsonPath("$.formatVersion").value(1))
+                .andExpect(jsonPath("$.accounts", hasSize(2)))
+                .andExpect(jsonPath("$.operations", hasSize(0)));
+    }
+
+    @Test
+    void bringsEverythingBackAfterItWasChangedAndRemoved() throws Exception {
+        fillFinance();
+        List<String> before = everything();
+        byte[] backup = download();
+
+        String added = finance.addAccount("Nowe", "SAVINGS");
+        finance.addOperation(finance.income("Po kopii", 100, added));
+        finance.patchJson("/accounts/" + FIRST, "{\"name\":\"Zmienione\"}").andExpect(status().isOk());
+        finance.putJson("/highlighted-kinds", "{\"mode\":\"BIGGEST\",\"kindIds\":[]}");
+        finance.restore(backup).andExpect(status().isNoContent());
+
+        assertThat(everything()).isEqualTo(before);
+    }
+
+    @Test
+    void restoresTheSameBackupTwice() throws Exception {
+        fillFinance();
+        List<String> before = everything();
+        byte[] backup = download();
+
+        finance.restore(backup).andExpect(status().isNoContent());
+        finance.restore(backup).andExpect(status().isNoContent());
+
+        assertThat(everything()).isEqualTo(before);
+    }
+
+    @Test
+    void acceptsNewOperationsAfterRestoringAndShowsThemFirst() throws Exception {
+        fillFinance();
+        byte[] backup = download();
+
+        finance.restore(backup);
+        finance.addOperation(finance.income("Najnowsza", 100, FIRST));
+
+        finance.read("/operations")
+                .andExpect(jsonPath("$", hasSize(4)))
+                .andExpect(jsonPath("$[0].title").value("Najnowsza"));
+    }
+
+    @Test
+    void keepsTheCurrentStateInTheBackupFolderBeforeReplacingIt() throws Exception {
+        byte[] empty = download();
+        finance.addOperation(finance.income("Tylko tutaj", 100, FIRST));
+
+        finance.restore(empty).andExpect(status().isNoContent());
+
+        assertThat(backups()).hasSize(1);
+        byte[] kept = Files.readAllBytes(backups().getFirst());
+        finance.restore(kept).andExpect(status().isNoContent());
+        finance.read("/operations").andExpect(jsonPath("$[*].title", contains("Tylko tutaj")));
+    }
+
+    @Test
+    void tellsWhatTheFileContainsWithoutChangingAnything() throws Exception {
+        fillFinance();
+        byte[] backup = download();
+        finance.addOperation(finance.income("Po kopii", 100, FIRST));
+
+        finance.inspect(backup)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.operations").value(3))
+                .andExpect(jsonPath("$.createdAt").isNotEmpty());
+
+        finance.read("/operations").andExpect(jsonPath("$[*].title", hasItem("Po kopii")));
+        assertThat(backups()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "not a backup",
+                "null",
+                "[]",
+                "{}",
+                "{\"formatVersion\":1}",
+                "{\"formatVersion\":2,\"createdAt\":\"2026-12-11T10:00:00Z\"}"
+            })
+    void refusesAFileThatIsNotABackupAndChangesNothing(String file) throws Exception {
+        fillFinance();
+        List<String> before = everything();
+        byte[] content = file.getBytes(StandardCharsets.UTF_8);
+
+        finance.inspect(content)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.backup.format"));
+        finance.restore(content)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.backup.format"));
+
+        assertThat(everything()).isEqualTo(before);
+        assertThat(backups()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "\"type\" : \"CASH\"|\"type\" : \"SAVINGS\"",
+                "\"type\" : \"CASH\"|\"type\" : \"UNKNOWN\"",
+                "\"amount\" : 2000|\"amount\" : -2000",
+                "\"name\" : \"Lokata\"|\"name\" : \"KONTO\"",
+                "\"name\" : \"Dom\"|\"name\" : \"ubiór\"",
+                "\"mode\" : \"EXCEPT\"|\"mode\" : null"
+            })
+    void refusesADamagedBackupAndChangesNothing(String damage) throws Exception {
+        fillFinance();
+        List<String> before = everything();
+        String[] change = damage.split("\\|");
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String damaged = backup.replace(change[0], change[1]);
+        assertThat(damaged).isNotEqualTo(backup);
+
+        finance.restore(damaged.getBytes(StandardCharsets.UTF_8))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.backup.format"));
+
+        assertThat(everything()).isEqualTo(before);
+    }
+
+    @Test
+    void refusesAnOperationOfAnAccountMissingInTheBackup() throws Exception {
+        String lost = finance.addAccount("Zgubione", "SAVINGS");
+        finance.addOperation(finance.income("Wypłata", 100, lost));
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String damaged = backup.replace(
+                "\"toAccountId\" : \"" + lost, "\"toAccountId\" : \"11111111-1111-4111-8111-111111111111");
+        assertThat(damaged).isNotEqualTo(backup);
+
+        finance.restore(damaged.getBytes(StandardCharsets.UTF_8))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.backup.format"));
+    }
+}

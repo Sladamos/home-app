@@ -79,6 +79,34 @@
         >
           {{ t('finance.kinds.title') }} <b>{{ financeService.activeKinds().length }}</b>
         </button>
+        <h3>{{ t('finance.side.backup') }}</h3>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-download"
+          [disabled]="financeBackupService.busy()"
+          (click)="financeBackupService.download()"
+        >
+          {{ t('finance.backup.download') }} <app-icon name="download" />
+        </button>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-restore"
+          [disabled]="financeBackupService.busy()"
+          (click)="backupFile.click()"
+        >
+          {{ t('finance.backup.restore') }} <app-icon name="upload" />
+        </button>
+        <input
+          #backupFile
+          type="file"
+          accept=".json"
+          hidden
+          data-testid="backup-file"
+          [attr.aria-label]="t('finance.backup.restore')"
+          (change)="restoreBackup($event)"
+        />
       </div>
     </aside>
     <div class="main" id="main" data-testid="finance-page">
@@ -100,6 +128,11 @@
       }
     </div>
   </div>
+  @if (financeBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      {{ t('finance.backup.working.' + work) }}
+    </div>
+  }
   @if (financeDialogService.current(); as opened) {
     @switch (opened.kind) {
       @case ('details') {

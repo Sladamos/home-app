@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterOutlet } from '@angular/router';
+import { AppIcon } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, map } from 'rxjs/operators';
 import { AccountForm } from './accounts/account-form';
 import { DepositEnd } from './accounts/deposit-end';
+import { FinanceBackupService } from './backup/finance-backup.service';
 import { FinanceService } from './data/finance.service';
 import { FinanceDialogService } from './dialog/finance-dialog.service';
 import { OperationDetails } from './dialog/operation-details';
@@ -17,6 +19,7 @@ import { OperationFiltersService, OperationShelf } from './operations/operation-
   selector: 'app-finance-layout',
   imports: [
     AccountForm,
+    AppIcon,
     DepositEnd,
     HeroKindsForm,
     KindForm,
@@ -37,6 +40,7 @@ export class FinanceLayout {
   protected readonly financeService = inject(FinanceService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly operationFiltersService = inject(OperationFiltersService);
+  protected readonly financeBackupService = inject(FinanceBackupService);
   private readonly router = inject(Router);
 
   protected readonly shelves: readonly OperationShelf[] = ['ALL', 'EXPENSE', 'INCOME', 'TRANSFER'];
@@ -65,6 +69,15 @@ export class FinanceLayout {
   protected openShelf(shelf: OperationShelf): void {
     this.operationFiltersService.shelf.set(shelf);
     this.open('/');
+  }
+
+  protected restoreBackup(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) {
+      this.financeBackupService.restore(file);
+    }
   }
 
   protected open(address: string): void {

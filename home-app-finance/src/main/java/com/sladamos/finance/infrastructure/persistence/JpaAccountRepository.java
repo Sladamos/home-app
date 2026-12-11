@@ -1,9 +1,6 @@
 package com.sladamos.finance.infrastructure.persistence;
 
-import com.sladamos.finance.domain.FinanceIcon;
-import com.sladamos.finance.domain.FinanceName;
 import com.sladamos.finance.domain.account.Account;
-import com.sladamos.finance.domain.account.AccountDetails;
 import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.account.AccountRepository;
 import com.sladamos.finance.domain.exception.FinanceNotFoundException;
@@ -16,21 +13,24 @@ import org.springframework.stereotype.Repository;
 public class JpaAccountRepository implements AccountRepository {
 
     private final AccountJpaEntityRepository accountJpaEntityRepository;
+    private final AccountPersistenceMapper accountPersistenceMapper;
 
-    public JpaAccountRepository(AccountJpaEntityRepository accountJpaEntityRepository) {
+    public JpaAccountRepository(
+            AccountJpaEntityRepository accountJpaEntityRepository, AccountPersistenceMapper accountPersistenceMapper) {
         this.accountJpaEntityRepository = accountJpaEntityRepository;
+        this.accountPersistenceMapper = accountPersistenceMapper;
     }
 
     @Override
     public List<Account> all() {
         return accountJpaEntityRepository.findAllByOrderByPlace().stream()
-                .map(this::toAccount)
+                .map(accountPersistenceMapper::toAccount)
                 .toList();
     }
 
     @Override
     public Optional<Account> findById(AccountId id) {
-        return accountJpaEntityRepository.findById(id.value()).map(this::toAccount);
+        return accountJpaEntityRepository.findById(id.value()).map(accountPersistenceMapper::toAccount);
     }
 
     @Override
@@ -42,12 +42,7 @@ public class JpaAccountRepository implements AccountRepository {
     public void save(Account account) {
         UUID id = account.id().value();
         AccountJpaEntity entity = accountJpaEntityRepository.findById(id).orElseGet(() -> newEntity(id));
-        AccountDetails details = account.details();
-        entity.setName(details.name().value());
-        entity.setNameKey(details.name().key());
-        entity.setIcon(details.icon().value());
-        entity.setType(details.type());
-        entity.setArchived(account.archived());
+        accountPersistenceMapper.copy(account, entity);
         accountJpaEntityRepository.save(entity);
     }
 
@@ -69,13 +64,5 @@ public class JpaAccountRepository implements AccountRepository {
                 .map(last -> last.getPlace() + 1)
                 .orElse(0);
         return new AccountJpaEntity(id, place);
-    }
-
-    private Account toAccount(AccountJpaEntity entity) {
-        AccountId id = new AccountId(entity.getId());
-        FinanceName name = new FinanceName(entity.getName());
-        FinanceIcon icon = new FinanceIcon(entity.getIcon());
-        AccountDetails details = new AccountDetails(name, icon, entity.getType());
-        return new Account(id, details, entity.isArchived());
     }
 }

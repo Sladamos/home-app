@@ -17,7 +17,8 @@
     "side": {
       "operations": "Operations",
       "settings": "Settings",
-      "analysis": "Analysis"
+      "analysis": "Analysis",
+      "backup": "Backup"
     },
     "shelf": {
       "ALL": "All operations",
@@ -268,6 +269,23 @@
       "unknownKind": "The chosen kind no longer exists",
       "sameAccount": "From and To must be different",
       "partsSum": "The items must add up to the whole amount"
+    },
+    "backup": {
+      "download": "Download backup",
+      "restore": "Load backup",
+      "downloaded": "The backup is in your downloads.",
+      "restored": "The backup has been loaded.",
+      "format": "This is not a backup of Finance",
+      "confirm": {
+        "title": "Load the backup?",
+        "text": "Backup from {{date}}: {{operations}}.\nFinance now: {{current}}.\n\nOperations, accounts and kinds of expenses will be replaced with those from the backup.",
+        "ok": "Load backup"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "checking": "Checking the file…",
+        "restoring": "Loading the backup…"
+      }
     }
   }
 }

@@ -30,6 +30,16 @@ describe('LocalFormatService', () => {
     expect(localFormatService.longDate('2026-10-10')).toBe('10 October 2026');
   });
 
+  it('formats a moment in the chosen language', () => {
+    expect(localFormatService.dateAndTime('2026-10-10T08:05:00')).toBe(
+      '10 października 2026, 08:05',
+    );
+
+    languageService.use('en');
+
+    expect(localFormatService.dateAndTime('2026-10-10T18:05:00')).toBe('10 October 2026, 18:05');
+  });
+
   it('starts the week on Monday', () => {
     languageService.use('en');
 
