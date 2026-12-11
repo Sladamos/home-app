@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { Page, expect, test } from '@playwright/test';
+import { Page, expect } from '@playwright/test';
 import { LibraryPage, seedBook, uniqueTitle } from './library';
+import { test } from './test';
 
 async function expectAccessible(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page })

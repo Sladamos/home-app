@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { LibraryPage, seedBook, uniqueTitle } from './library';
+import { test } from './test';
 
 test.describe('book details', () => {
   test('saves rating, favourite and reading together with one Save', async ({ page, request }) => {
@@ -199,5 +200,19 @@ test.describe('book details', () => {
     const longDialog = await library.openBook(longTitle);
     await longDialog.getByRole('button', { name: 'Pokaż cały opis' }).click();
     await expect(longDialog.getByRole('button', { name: 'Zwiń opis' })).toBeVisible();
+  });
+
+  test('names the changed volume while it is not saved', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Potop');
+    await seedBook(request, { title, volume: [1, 3] });
+    await library.open();
+    const dialog = await library.openBook(title);
+    await dialog.getByTestId('edit').click();
+
+    await dialog.getByTestId('field-volume-number').fill('2');
+    await dialog.getByTestId('field-volume-count').fill('4');
+
+    await expect(dialog).toContainText('numer tomu, liczba tomów');
   });
 });

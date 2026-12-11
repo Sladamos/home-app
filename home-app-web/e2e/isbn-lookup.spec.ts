@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { LibraryPage, seedBook, seedSeries, uniqueTitle } from './library';
+import { test } from './test';
 
 test.describe('book data from the internet', () => {
   test('fills a new book with the chosen and corrected data', async ({ page }) => {

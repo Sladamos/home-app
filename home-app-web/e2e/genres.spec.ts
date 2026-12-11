@@ -1,5 +1,6 @@
-import { Locator, Page, expect, test } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { LibraryPage, seedBook, uniqueTitle } from './library';
+import { test } from './test';
 
 function genreRow(page: Page, name: string): Locator {
   return page

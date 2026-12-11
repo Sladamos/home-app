@@ -1,8 +1,9 @@
-import { APIRequestContext, expect, test } from '@playwright/test';
+import { APIRequestContext, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileDatabase, startBackend } from './backend.mjs';
 import { uniqueTitle } from './library';
+import { test } from './test';
 
 const PORT = 8096;
 const BOOKS_API = `http://localhost:${PORT}/api/books`;

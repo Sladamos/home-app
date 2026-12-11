@@ -292,7 +292,9 @@
       "language": "language",
       "filmCover": "film tie-in cover",
       "color": "cover colour",
-      "series": "series"
+      "series": "series",
+      "volumeNumber": "volume number",
+      "volumeCount": "number of volumes"
     },
     "form": {
       "editTitle": "Edit book",
