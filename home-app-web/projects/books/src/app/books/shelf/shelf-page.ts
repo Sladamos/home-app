@@ -18,6 +18,7 @@ import {
   BookShelfFilters,
   BINDINGS,
   BookShelfSort,
+  COPY_STATUSES,
   PALETTE_COLORS,
   READING_SHELVES,
   SHELF_SORTS,
@@ -77,6 +78,12 @@ export class ShelfPage implements OnDestroy {
     ),
   );
   protected readonly readingShelves = READING_SHELVES;
+  protected readonly copyStatuses = computed(() =>
+    COPY_STATUSES.filter(
+      (status) =>
+        this.shelfService.countOf(status) > 0 || status === this.shelfService.copyStatus(),
+    ),
+  );
   protected readonly bindings = computed(() =>
     this.shelfFilterOptionsService.withChosen(
       this.shelfFilterOptionsService.bindings(),
@@ -167,6 +174,14 @@ export class ShelfPage implements OnDestroy {
       { element: field, shown: this.shelfService.filters().reading ?? '' },
       { reading },
     );
+  }
+
+  protected filterByCopy(event: Event): void {
+    const field = event.target as HTMLSelectElement;
+    const status = COPY_STATUSES.find((candidate) => candidate === field.value);
+    const shown = this.shelfService.copyStatus() ?? '';
+    const change = this.shelfService.choose(status ?? 'ALL');
+    this.showAgainWhenStaying({ element: field, shown }, change);
   }
 
   protected filterByBinding(event: Event): void {

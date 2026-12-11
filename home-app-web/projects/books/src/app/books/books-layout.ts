@@ -84,7 +84,7 @@ export class BooksLayout implements OnInit {
   }
 
   protected showAllBooks(): void {
-    if (this.onShelfPage() || this.shelfService.shelf() !== 'ALL') {
+    if (this.onShelfPage() || this.shelfService.inReading()) {
       this.shelfService.showAllBooks();
     }
     void this.router.navigateByUrl('/');

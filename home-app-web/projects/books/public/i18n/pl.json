@@ -24,8 +24,7 @@
       "LENT_TO": "Pożyczone komuś",
       "BORROWED_FROM": "Pożyczone od kogoś",
       "RETURNED_TO_OWNER": "Oddane",
-      "WISHLIST": "Lista życzeń",
-      "EXCEPT_WISHLIST": "Bez listy życzeń"
+      "WISHLIST": "Lista życzeń"
     },
     "side": {
       "shelves": "Półki",
@@ -136,37 +135,11 @@
       },
       "filters": {
         "title": "Żadna książka nie pasuje do filtrów",
-        "text": "Zmień czytanie, kolor, oprawę albo język, albo wyczyść filtry."
+        "text": "Zmień czytanie, stan, kolor, oprawę albo język, albo wyczyść filtry."
       },
-      "shelf": {
-        "ALL": {
-          "title": "Biblioteka jest jeszcze pusta",
-          "text": "Dodaj pierwszą książkę, a pojawi się tutaj."
-        },
-        "ON_SHELF": {
-          "title": "Na półce nic nie stoi",
-          "text": "Wszystkie książki są pożyczone, oddane albo czekają na liście życzeń."
-        },
-        "LENT_TO": {
-          "title": "Nikt nie ma teraz Twojej książki",
-          "text": "Gdy komuś pożyczysz książkę, zaznacz to w jej szczegółach, a trafi tutaj."
-        },
-        "BORROWED_FROM": {
-          "title": "Nie masz cudzych książek",
-          "text": "Książki pożyczone od innych pojawią się tutaj."
-        },
-        "RETURNED_TO_OWNER": {
-          "title": "Nic jeszcze nie wróciło do właściciela",
-          "text": "Tutaj trafiają pożyczone książki, które już oddano."
-        },
-        "WISHLIST": {
-          "title": "Lista życzeń jest pusta",
-          "text": "Książki, które chcesz mieć, pojawią się tutaj."
-        },
-        "EXCEPT_WISHLIST": {
-          "title": "Tu nic nie ma",
-          "text": "Wszystkie książki czekają na liście życzeń."
-        }
+      "library": {
+        "title": "Biblioteka jest jeszcze pusta",
+        "text": "Dodaj pierwszą książkę, a pojawi się tutaj."
       }
     },
     "more": {
@@ -461,7 +434,9 @@
         "NOT_READ": "Nierozpoczęte",
         "NOT_FINISHED": "Nieprzeczytane",
         "FAVORITE": "Ulubione"
-      }
+      },
+      "copy": "Stan książki",
+      "anyCopy": "Każdy stan"
     },
     "color": {
       "BLACK": "Czarny",

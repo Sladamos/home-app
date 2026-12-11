@@ -247,4 +247,27 @@ test.describe('shelf', () => {
       await expect(page.getByTestId('search')).toBeInViewport({ ratio: 1 });
     }
   });
+
+  test('filters the wishlist and names the read books plainly', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Życzenie');
+    await seedBook(request, { title: `${prefix} wymarzona`, copy: 'WISHLIST' });
+    await seedBook(request, { title: `${prefix} przeczytana`, reading: 'FINISHED' });
+    await library.open();
+    await library.search(prefix);
+    const state = page.getByTestId('filter-copy');
+
+    await state.selectOption('WISHLIST');
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(library.card(prefix)).toContainText('wymarzona');
+    await expect(page.getByTestId('count')).toContainText('Lista życzeń');
+
+    await page.getByTestId('clear-filters').click();
+    await expect(library.card(prefix)).toHaveCount(2);
+    await expect(state).toHaveValue('');
+
+    await page.getByTestId('hero-FINISHED').click();
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(page.getByTestId('count')).toContainText('Przeczytane');
+  });
 });

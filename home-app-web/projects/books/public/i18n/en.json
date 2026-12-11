@@ -24,8 +24,7 @@
       "LENT_TO": "Lent out",
       "BORROWED_FROM": "Borrowed",
       "RETURNED_TO_OWNER": "Returned",
-      "WISHLIST": "Wishlist",
-      "EXCEPT_WISHLIST": "Without the wishlist"
+      "WISHLIST": "Wishlist"
     },
     "side": {
       "shelves": "Shelves",
@@ -136,37 +135,11 @@
       },
       "filters": {
         "title": "No book matches the filters",
-        "text": "Change the reading, colour, binding or language, or clear the filters."
+        "text": "Change the reading, state, colour, binding or language, or clear the filters."
       },
-      "shelf": {
-        "ALL": {
-          "title": "Your library is empty",
-          "text": "Add your first book and it will show up here."
-        },
-        "ON_SHELF": {
-          "title": "Nothing is on the shelf",
-          "text": "All books are lent, returned or waiting on the wishlist."
-        },
-        "LENT_TO": {
-          "title": "Nobody has your books right now",
-          "text": "When you lend a book, mark it in its details and it will show up here."
-        },
-        "BORROWED_FROM": {
-          "title": "You have no borrowed books",
-          "text": "Books borrowed from others will show up here."
-        },
-        "RETURNED_TO_OWNER": {
-          "title": "Nothing has been returned yet",
-          "text": "Borrowed books you gave back show up here."
-        },
-        "WISHLIST": {
-          "title": "Your wishlist is empty",
-          "text": "Books you want to have will show up here."
-        },
-        "EXCEPT_WISHLIST": {
-          "title": "Nothing here",
-          "text": "Every book is waiting on the wishlist."
-        }
+      "library": {
+        "title": "Your library is empty",
+        "text": "Add your first book and it will show up here."
       }
     },
     "more": {
@@ -457,11 +430,13 @@
       "anyReading": "Any reading",
       "readingShelf": {
         "READING": "Reading",
-        "FINISHED": "Finished",
+        "FINISHED": "Read",
         "NOT_READ": "Not started",
         "NOT_FINISHED": "Unread",
         "FAVORITE": "Favourites"
-      }
+      },
+      "copy": "Book state",
+      "anyCopy": "Any state"
     },
     "color": {
       "BLACK": "Black",
