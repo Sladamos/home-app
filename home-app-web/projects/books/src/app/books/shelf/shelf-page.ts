@@ -99,7 +99,7 @@ export class ShelfPage implements OnDestroy {
   constructor() {
     afterNextRender(() => this.headerToolsService.show(this.tools()));
     effect(() => {
-      this.shelfService.returns();
+      this.shelfService.scrollRequests();
       afterNextRender(() => window.scrollTo({ top: this.shelfService.scrollTop() }), {
         injector: this.injector,
       });
@@ -132,6 +132,17 @@ export class ShelfPage implements OnDestroy {
       () => this.shelfService.changeSearch(field.value),
       SEARCH_DELAY_MS,
     );
+  }
+
+  protected clearSearch(field: HTMLInputElement): void {
+    this.stopSearchTimer();
+    field.value = '';
+    field.focus();
+    if (this.shelfService.hasUnsavedSeries()) {
+      this.searchAfterLeavingSeries(field);
+      return;
+    }
+    void this.shelfService.changeSearch('');
   }
 
   protected sort(event: Event): void {

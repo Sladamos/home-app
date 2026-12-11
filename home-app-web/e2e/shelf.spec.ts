@@ -156,7 +156,10 @@ test.describe('shelf', () => {
     const missing = uniqueTitle('nie ma takiej');
     await library.search(missing);
     await expect(page.getByTestId('empty-shelf')).toContainText(`Brak wyników dla „${missing}”`);
-    await page.getByRole('button', { name: 'Wyczyść wyszukiwanie' }).click();
+    await page
+      .getByTestId('empty-shelf')
+      .getByRole('button', { name: 'Wyczyść wyszukiwanie' })
+      .click();
     await expect(page.getByTestId('search')).toHaveValue('');
   });
 
@@ -193,5 +196,55 @@ test.describe('shelf', () => {
     await page.getByTestId('series-close').click();
     await expect(stack).toBeInViewport();
     await expect(library.card(prefix)).toHaveCount(30);
+  });
+
+  test('clears the search with one click', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Krzyżyk');
+    await seedBook(request, { title });
+    await library.open();
+    const clear = page.getByTestId('search-clear');
+    await expect(clear).toBeHidden();
+    await library.search(title);
+    await expect(library.card(title)).toBeVisible();
+
+    await clear.click();
+
+    await expect(page.getByTestId('search')).toHaveValue('');
+    await expect(page.getByTestId('search')).toBeFocused();
+    await expect(page.getByTestId('count')).not.toContainText(title);
+    await expect(clear).toBeHidden();
+  });
+
+  test('keeps the typed search away when it is cleared before it starts', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+
+    await page.getByTestId('search').fill('nic takiego nie ma');
+    await page.getByTestId('search-clear').click();
+
+    await expect(page.getByTestId('search')).toHaveValue('');
+    await expect(page.getByTestId('empty-shelf')).toHaveCount(0);
+  });
+
+  test('goes to the very top when the books are chosen again from the menu', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Góra');
+    for (let number = 10; number < 40; number++) {
+      await seedBook(request, { title: `${prefix} ${number}`, reading: 'FINISHED' });
+    }
+    await library.open();
+    await library.search(prefix);
+
+    for (const choice of ['shelf-ALL', 'reading-FINISHED', 'reading-FINISHED']) {
+      await scrollUntilVisible(page, library.card(`${prefix} 39`));
+      await page.getByTestId(choice).click();
+      await expect(library.card(prefix)).toHaveCount(12);
+      await expect(page.getByTestId('hero')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId('search')).toBeInViewport({ ratio: 1 });
+    }
   });
 });
