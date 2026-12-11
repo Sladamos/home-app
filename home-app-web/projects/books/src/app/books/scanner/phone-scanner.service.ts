@@ -15,6 +15,7 @@ export type PairingState = 'starting' | 'ready' | 'failed';
 
 export interface ScannedBookFound {
   readonly title: string;
+  readonly volume: number | undefined;
   readonly authors: string;
   readonly coverUrl: string | null;
 }
@@ -33,6 +34,9 @@ export interface ScannedBookRow {
 export interface CoveredBookRow {
   readonly id: string;
   readonly title: string;
+  readonly volume: number | undefined;
+  readonly author: string;
+  readonly color: string | undefined;
   readonly coverUrl: string | null;
 }
 
@@ -103,7 +107,12 @@ export class PhoneScannerService {
       books: (cover.books ?? []).map((book) => ({
         id: book.id ?? '',
         title: book.title ?? '',
-        coverUrl: book.coverId ? this.bookApiService.coverThumbnailUrl(book.coverId) : null,
+        volume: book.cover?.volumeNumber,
+        author: book.cover?.author ?? '',
+        color: book.cover?.color,
+        coverUrl: book.cover?.coverId
+          ? this.bookApiService.coverThumbnailUrl(book.cover.coverId)
+          : null,
       })),
     })),
   );
@@ -300,6 +309,7 @@ export class PhoneScannerService {
         const found: ScannedBookLookup = title
           ? {
               title,
+              volume: proposal?.volume,
               authors: (proposal?.authors ?? []).join(', '),
               coverUrl: cover ? this.bookApiService.lookupCoverUrl(isbn, cover) : null,
             }

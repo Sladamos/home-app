@@ -1,7 +1,9 @@
 import {
   BookShelfData,
   AuthorsView,
+  BookBackupChangesResponse,
   BookBackupRestoreResponse,
+  ChangedBookResponse,
   RestoredBookResponse,
   ScannedBook,
   ScannerStatus,
@@ -40,6 +42,8 @@ type BookBackupQuery = NonNullable<DownloadBookBackupData['query']>;
 
 export type BookBackupFormat = NonNullable<BookBackupQuery['format']>;
 
+export type BookPart = NonNullable<ChangedBookResponse['parts']>[number];
+
 export type BookBackupLanguage = NonNullable<BookBackupQuery['language']>;
 
 export type IsbnCandidatesQuery = NonNullable<IsbnCandidatesData['query']>;
@@ -54,7 +58,9 @@ export type {
   StartedScanSessionResponse,
   StartScanSessionRequest,
   NewCover,
+  BookBackupChangesResponse,
   BookBackupRestoreResponse,
+  ChangedBookResponse,
   RestoredBookResponse,
   IsbnCandidate,
   IsbnCandidates,
@@ -110,14 +116,6 @@ export const SHELF_SORTS: readonly BookShelfSort[] = [
   'RATING',
   'RECENTLY_ADDED',
   'COLORS',
-];
-export const COPY_SHELVES: readonly BookShelf[] = [
-  'ALL',
-  'ON_SHELF',
-  'LENT_TO',
-  'BORROWED_FROM',
-  'RETURNED_TO_OWNER',
-  'WISHLIST',
 ];
 export type ReadingShelf = NonNullable<NonNullable<BookShelfData['query']>['reading']>;
 export const READING_SHELVES: readonly ReadingShelf[] = [

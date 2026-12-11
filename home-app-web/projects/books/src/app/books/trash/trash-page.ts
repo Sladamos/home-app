@@ -5,7 +5,7 @@ import { BookApiService } from '../data/book-api.service';
 import { TrashedBook } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
 import { BookCover } from '../shared/book-cover';
-import { authorsText, firstAuthorText } from '../shared/book-labels';
+import { authorsText, firstAuthorText, titleWithVolume } from '../shared/book-labels';
 import { ShelfService } from '../shelf/shelf.service';
 import {
   AppIcon,
@@ -24,6 +24,7 @@ const DAY_MS = 86_400_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrashPage implements OnInit {
+  protected readonly titleWithVolume = titleWithVolume;
   protected readonly authorsText = authorsText;
   protected readonly firstAuthorText = firstAuthorText;
 

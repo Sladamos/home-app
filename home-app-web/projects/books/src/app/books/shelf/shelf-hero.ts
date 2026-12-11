@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { BookApiService } from '../data/book-api.service';
-import { BookShelf, BookSummary, COPY_SHELVES } from '../data/book-models';
+import { BookSummary, ReadingShelf } from '../data/book-models';
 import { BookCover } from '../shared/book-cover';
 import { authorsText, firstAuthorText, titleWithVolume } from '../shared/book-labels';
 import { ShelfService } from './shelf.service';
@@ -9,6 +9,15 @@ import { ClockService, LocalFormatService } from '@home-app/shell';
 
 const MORNING_STARTS = 5;
 const DAY_ENDS = 18;
+const READING_TILES: readonly ReadingShelf[] = ['FINISHED', 'NOT_FINISHED'];
+
+type HeroTileId = 'ALL' | ReadingShelf;
+
+interface HeroTile {
+  readonly id: HeroTileId;
+  readonly books: number;
+  readonly chosen: boolean;
+}
 
 @Component({
   selector: 'app-shelf-hero',
@@ -26,22 +35,17 @@ const DAY_ENDS = 18;
             }
           </p>
           <div class="hero-stats">
-            @for (shelf of shelves; track shelf) {
+            @for (tile of tiles(); track tile.id) {
               <button
                 type="button"
                 class="hero-stat"
-                [attr.data-testid]="'hero-shelf-' + shelf"
-                [attr.aria-pressed]="shelfService.shelf() === shelf"
-                (click)="chosen.emit(shelf)"
+                [attr.data-testid]="'hero-' + tile.id"
+                [attr.aria-pressed]="tile.chosen"
+                (click)="show(tile.id)"
               >
-                <strong>{{ shelfService.countOf(shelf) }}</strong>
+                <strong>{{ tile.books }}</strong>
                 <span>{{
-                  t(
-                    localFormatService.pluralKey(
-                      'books.hero.stat.' + shelf,
-                      shelfService.countOf(shelf)
-                    )
-                  )
+                  t(localFormatService.pluralKey('books.hero.stat.' + tile.id, tile.books))
                 }}</span>
               </button>
             }
@@ -50,7 +54,8 @@ const DAY_ENDS = 18;
         <div class="hero-covers" aria-hidden="true">
           @for (book of covers(); track book.id) {
             <app-book-cover
-              [title]="titleWithVolume(book.title, book.details?.edition?.volumeNumber)"
+              [title]="book.title ?? ''"
+              [volume]="book.details?.edition?.volumeNumber"
               [author]="firstAuthorText(book.authors, t)"
               [color]="book.details?.coverColor"
               [photoUrl]="book.coverId ? bookApiService.coverThumbnailUrl(book.coverId) : null"
@@ -68,7 +73,6 @@ const DAY_ENDS = 18;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShelfHero {
-  protected readonly titleWithVolume = titleWithVolume;
   protected readonly authorsText = authorsText;
   protected readonly firstAuthorText = firstAuthorText;
 
@@ -77,9 +81,18 @@ export class ShelfHero {
   protected readonly bookApiService = inject(BookApiService);
   private readonly clockService = inject(ClockService);
 
-  readonly chosen = output<BookShelf>();
-
-  protected readonly shelves = COPY_SHELVES;
+  protected readonly tiles = computed<readonly HeroTile[]>(() => [
+    {
+      id: 'ALL',
+      books: this.shelfService.allBooks(),
+      chosen: this.shelfService.shelf() === 'ALL' && !this.shelfService.filters().reading,
+    },
+    ...READING_TILES.map((reading) => ({
+      id: reading,
+      books: this.shelfService.readingCountOf(reading),
+      chosen: this.shelfService.readingChosen(reading),
+    })),
+  ]);
 
   protected readonly greeting = computed(() => {
     const hour = this.clockService.now().getHours();
@@ -92,6 +105,14 @@ export class ShelfHero {
       .map((book) => titleWithVolume(book.title, book.details?.edition?.volumeNumber))
       .join(', '),
   );
+
+  protected show(tile: HeroTileId): void {
+    if (tile === 'ALL') {
+      void this.shelfService.showAllBooks();
+    } else {
+      void this.shelfService.chooseReading(tile);
+    }
+  }
 
   protected readonly covers = computed<BookSummary[]>(() => {
     const reading = this.shelfService.currentlyReading();

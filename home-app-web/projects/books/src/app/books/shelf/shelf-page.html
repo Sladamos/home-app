@@ -63,7 +63,7 @@
       </button>
     </div>
   } @else {
-    <app-shelf-hero (chosen)="choose($event)" />
+    <app-shelf-hero />
     <p #shelfTop class="count" data-testid="count">
       <strong>{{ t('books.shelf.' + shelfService.shelf()) }}</strong>
       {{ t('books.count', { shown: shelfService.totalBooks(), all: shelfService.booksToCount() }) }}

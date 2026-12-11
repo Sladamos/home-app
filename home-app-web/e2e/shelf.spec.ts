@@ -18,27 +18,24 @@ test.describe('shelf', () => {
     await expect(page.getByText('To już wszystkie książki (14).')).toBeVisible();
   });
 
-  test('filters by shelf and sorts by rating', async ({ page, request }) => {
+  test('filters by reading and sorts by rating', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const prefix = uniqueTitle('Półka');
     await seedBook(request, { title: `${prefix} A`, rating: 2 });
     await seedBook(request, { title: `${prefix} B`, rating: 5 });
-    await seedBook(request, { title: `${prefix} C`, copy: 'WISHLIST' });
+    await seedBook(request, { title: `${prefix} C`, reading: 'FINISHED' });
     await library.open();
 
     await library.search(prefix);
     await page.getByTestId('sort').selectOption('RATING');
     await expect(library.card(prefix).first()).toContainText(`${prefix} B`);
 
-    await page.getByTestId('hero-shelf-WISHLIST').click();
+    await page.getByTestId('filter-reading').selectOption('FINISHED');
     await expect(library.card(prefix)).toHaveCount(1);
     await expect(library.card(prefix)).toContainText(`${prefix} C`);
   });
 
-  test('shows the read books of one shelf from the hero and the reading filter', async ({
-    page,
-    request,
-  }) => {
+  test('shows all, read and unread books from the hero', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const prefix = uniqueTitle('Czytanie');
     await seedBook(request, { title: `${prefix} przeczytana`, reading: 'FINISHED' });
@@ -51,13 +48,19 @@ test.describe('shelf', () => {
     await library.open();
     await library.search(prefix);
 
-    await page.getByTestId('hero-shelf-ON_SHELF').click();
-    await page.getByTestId('filter-reading').selectOption('FINISHED');
-
+    await expect(page.getByTestId('hero').getByRole('button')).toHaveCount(3);
+    await page.getByTestId('hero-FINISHED').click();
     await expect(library.card(prefix)).toHaveCount(1);
     await expect(library.card(prefix)).toContainText(`${prefix} przeczytana`);
-    await page.getByTestId('clear-filters').click();
-    await expect(library.card(prefix)).toHaveCount(2);
+    await expect(page.getByTestId('hero-FINISHED')).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByTestId('hero-NOT_FINISHED').click();
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(library.card(prefix)).toContainText(`${prefix} nieprzeczytana`);
+
+    await page.getByTestId('hero-ALL').click();
+    await expect(library.card(prefix)).toHaveCount(3);
+    await expect(page.getByTestId('hero-ALL')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('counts the read and unread books outside the wishlist and shows them', async ({

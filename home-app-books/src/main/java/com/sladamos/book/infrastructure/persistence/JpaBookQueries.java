@@ -69,7 +69,7 @@ public class JpaBookQueries implements BookQueries {
 
     private TrashedBook toTrashedBook(BookJpaEntity book) {
         AuthorsView authors = authorsOf(book);
-        CoverView cover = new CoverView(book.getCoverId(), book.getCoverColor());
+        CoverView cover = new CoverView(book.getCoverId(), book.getCoverColor(), book.getVolumeNumber());
         TrashView trash = trashOf(book);
         return new TrashedBook(book.getId(), book.getTitle(), authors, cover, trash);
     }

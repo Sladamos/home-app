@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -128,6 +129,51 @@ class BookBackupControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalBooks").value(1))
                 .andExpect(jsonPath("$.entries[0].book.authors.names[0]").value("Jan Nowak"));
+    }
+
+    @Test
+    void shouldKeepFilledDataWhenASheetWithEmptyCellsIsLoadedAgain() throws Exception {
+        String title = "Puste komórki " + UUID.randomUUID();
+        byte[] full = ("Lp.;Tytuł;Autor;Język;Oprawa;Str.;Data wydania;Seria;Część;Czytanie\n1;" + title
+                        + ";Jan Nowak;polski;twarda;120;2023-08-23;Seria " + title + ";3;Przeczytana\n")
+                .getBytes(StandardCharsets.UTF_8);
+        byte[] emptied = ("Lp.;Tytuł;Autor;Język;Oprawa;Str.;Data wydania;Seria;Część;Czytanie\n1;" + title
+                        + ";Jan Nowak;;;121;;;;\n")
+                .getBytes(StandardCharsets.UTF_8);
+        mockMvc.perform(put("/api/books/backup").contentType("text/csv").content(full))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/books/backup/changes")
+                        .contentType("text/csv")
+                        .content(emptied))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.newBooks").value(0))
+                .andExpect(jsonPath("$.replacesCovers").value(false))
+                .andExpect(jsonPath("$.changedBooks.length()").value(1))
+                .andExpect(jsonPath("$.changedBooks[0].title").value(title))
+                .andExpect(jsonPath("$.changedBooks[0].parts.length()").value(1))
+                .andExpect(jsonPath("$.changedBooks[0].parts[0]").value("PAGE_COUNT"));
+        mockMvc.perform(put("/api/books/backup").contentType("text/csv").content(emptied))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/books").param("search", title))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalBooks").value(1))
+                .andExpect(
+                        jsonPath("$.entries[0].book.details.edition.language").value("pl"))
+                .andExpect(jsonPath("$.entries[0].book.details.edition.binding").value("HARDCOVER"))
+                .andExpect(
+                        jsonPath("$.entries[0].book.details.edition.pageCount").value(121))
+                .andExpect(jsonPath("$.entries[0].book.details.edition.publicationDate")
+                        .value("2023-08-23"))
+                .andExpect(jsonPath("$.entries[0].book.details.series.part").value(3))
+                .andExpect(jsonPath("$.entries[0].book.reading.status").value("FINISHED"));
+    }
+
+    @Test
+    void shouldRefuseToTellTheChangesOfAFileThatIsNotABackup() throws Exception {
+        mockMvc.perform(post("/api/books/backup/changes").contentType(ZIP).content(new byte[] {1, 2, 3}))
+                .andExpect(status().is4xxClientError());
     }
 
     @Test

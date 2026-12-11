@@ -7,6 +7,7 @@ import com.sladamos.book.application.query.AuthorsView;
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
 import com.sladamos.book.application.query.CopyView;
+import com.sladamos.book.application.query.CoverLook;
 import com.sladamos.book.application.query.DetailsView;
 import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.application.query.ReadingView;
@@ -146,7 +147,8 @@ class ScanSessionServiceTest {
 
         assertThat(view.books()).containsExactly(new ScannedBook("9788328708051", false, true));
         assertThat(view.covers().forShelvedBooks())
-                .containsExactly(new NewCover(POTOP, List.of(new CoveredBook(potop.id(), "Potop", potop.coverId()))));
+                .containsExactly(
+                        new NewCover(POTOP, List.of(new CoveredBook(potop.id(), "Potop", new CoverLook(potop)))));
         assertThat(view.covers().forBook()).isTrue();
         assertThat(scanSessionService.cover(sessionId, POTOP)).contains(PHOTO);
         assertThat(scanSessionService.bookCover(sessionId)).contains(PHOTO);

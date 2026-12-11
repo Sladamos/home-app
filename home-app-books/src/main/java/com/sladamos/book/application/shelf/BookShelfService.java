@@ -2,6 +2,7 @@ package com.sladamos.book.application.shelf;
 
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
+import com.sladamos.book.application.query.CoverLook;
 import com.sladamos.book.application.query.RecordTimes;
 import com.sladamos.book.application.query.SeriesPlacementView;
 import com.sladamos.book.domain.copy.CopyStatus;
@@ -142,7 +143,7 @@ public class BookShelfService {
         List<IncompleteBook> incompleteBooks = shelf.stream()
                 .sorted(byTitle)
                 .map(book -> new IncompleteBook(
-                        book.id(), book.title(), coverLookOf(book), missingDataCheck.missingIn(book)))
+                        book.id(), book.title(), new CoverLook(book), missingDataCheck.missingIn(book)))
                 .filter(book -> !book.missing().isEmpty())
                 .toList();
         List<BookSummary> exceptWishlist = shelf.stream()
@@ -175,10 +176,6 @@ public class BookShelfService {
         Comparator<String> byUsesThenName = byUses.reversed().thenComparing(Comparator.naturalOrder());
         Set<String> distinct = uses.keySet();
         return distinct.stream().min(byUsesThenName).orElseThrow();
-    }
-
-    private CoverLook coverLookOf(BookSummary book) {
-        return new CoverLook(firstAuthor(book), book.details().coverColor(), book.coverId());
     }
 
     private ReadingCount readingCountOf(List<BookSummary> books, ReadingShelf readingShelf) {

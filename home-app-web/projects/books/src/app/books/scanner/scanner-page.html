@@ -96,12 +96,13 @@
             <div class="trash-item" data-testid="scanned-book">
               <app-book-cover
                 [title]="book.found?.title ?? book.isbn"
+                [volume]="book.found?.volume"
                 [author]="book.found?.authors ?? ''"
                 [photoUrl]="book.phoneCoverUrl ?? book.found?.coverUrl ?? null"
               />
               <div class="meta">
                 @if (book.found; as found) {
-                  <span class="title">{{ found.title }}</span>
+                  <span class="title">{{ titleWithVolume(found.title, found.volume) }}</span>
                   <span class="authors">{{ found.authors }}</span>
                 } @else if (book.lookup === 'searching') {
                   <span class="hint">{{ t('books.scanner.scanned.searching') }}</span>
@@ -147,12 +148,22 @@
               @for (book of cover.books; track book.id) {
                 <div class="trash-item" data-testid="new-cover">
                   <div class="cover-pair">
-                    <app-book-cover [title]="book.title" author="" [photoUrl]="book.coverUrl" />
+                    <app-book-cover
+                      [title]="book.title"
+                      [volume]="book.volume"
+                      [author]="book.author"
+                      [color]="book.color"
+                      [photoUrl]="book.coverUrl"
+                    />
                     <app-icon name="next" />
-                    <app-book-cover [title]="book.title" author="" [photoUrl]="cover.photoUrl" />
+                    <app-book-cover
+                      [title]="book.title"
+                      [volume]="book.volume"
+                      [photoUrl]="cover.photoUrl"
+                    />
                   </div>
                   <div class="meta">
-                    <span class="title">{{ book.title }}</span>
+                    <span class="title">{{ titleWithVolume(book.title, book.volume) }}</span>
                     <span class="hint">{{ t('books.scanner.covers.text') }}</span>
                   </div>
                   <button
@@ -174,7 +185,11 @@
                 </div>
               } @empty {
                 <div class="trash-item" data-testid="new-cover">
-                  <app-book-cover [title]="cover.isbn" author="" [photoUrl]="cover.photoUrl" />
+                  <app-book-cover
+                    [title]="cover.isbn"
+                    [volume]="undefined"
+                    [photoUrl]="cover.photoUrl"
+                  />
                   <div class="meta">
                     <span class="hint">{{
                       t('books.scanner.covers.noBook', { isbn: cover.isbn })

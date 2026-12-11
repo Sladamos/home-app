@@ -2,9 +2,11 @@ import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BookApiService, BookBackupFile } from '../data/book-api.service';
 import {
+  BookBackupChangesResponse,
   BookBackupFormat,
   BookBackupLanguage,
   BookBackupRestoreResponse,
+  ChangedBookResponse,
   RestoredBookResponse,
 } from '../data/book-models';
 import { messageKeyOf } from '../data/problem-message';
@@ -12,10 +14,11 @@ import { ShelfService } from '../shelf/shelf.service';
 import { BookWalkBook, BookWalkService } from '../walk/book-walk.service';
 import { ConfirmService, ToastService } from '@home-app/shell';
 
-export type BackupWork = 'downloading' | 'restoring';
+export type BackupWork = 'downloading' | 'checking' | 'restoring';
 
 const FIND_ISBN = 'findIsbn';
 const LOOK_UP = 'lookUp';
+const LISTED_BOOKS = 8;
 
 @Injectable({ providedIn: 'root' })
 export class BookBackupService {
@@ -40,9 +43,19 @@ export class BookBackupService {
   }
 
   restore(file: Blob): void {
+    this.work.set('checking');
+    this.bookApiService.backupChanges(file).subscribe({
+      next: (changes) => this.askToRestore(file, changes),
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  private askToRestore(file: Blob, changes: BookBackupChangesResponse): void {
+    this.work.set(null);
     this.confirmService.ask({
       titleKey: 'books.backup.confirm.title',
       textKey: 'books.backup.confirm.text',
+      params: { changes: this.describe(changes) },
       cancelKey: 'app.cancel',
       confirmKey: 'books.backup.confirm.ok',
       danger: true,
@@ -52,6 +65,41 @@ export class BookBackupService {
       ],
       onConfirm: (checkedOptions) => this.upload(file, checkedOptions),
     });
+  }
+
+  private describe(changes: BookBackupChangesResponse): string {
+    const newBooks = this.translocoService.translate('books.backup.changes.new', {
+      count: changes.newBooks ?? 0,
+    });
+    const sentences = [newBooks, this.describeChanged(changes.changedBooks ?? [])];
+    if (changes.replacesCovers) {
+      sentences.push(this.translocoService.translate('books.backup.changes.covers'));
+    }
+    return sentences.join('\n');
+  }
+
+  private describeChanged(books: readonly ChangedBookResponse[]): string {
+    if (!books.length) {
+      return this.translocoService.translate('books.backup.changes.none');
+    }
+    const listed = books.slice(0, LISTED_BOOKS).map((book) => this.describeBook(book));
+    const unlisted = books.length - listed.length;
+    if (unlisted) {
+      listed.push(
+        this.translocoService.translate('books.backup.changes.more', { count: unlisted }),
+      );
+    }
+    return this.translocoService.translate('books.backup.changes.changed', {
+      count: books.length,
+      books: listed.map((book) => `• ${book}`).join('\n'),
+    });
+  }
+
+  private describeBook(book: ChangedBookResponse): string {
+    const parts = (book.parts ?? []).map((part) =>
+      this.translocoService.translate(`books.backup.parts.${part}`),
+    );
+    return `${book.title} (${parts.join(', ')})`;
   }
 
   private sheetLanguage(): BookBackupLanguage {

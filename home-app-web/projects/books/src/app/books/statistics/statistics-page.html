@@ -109,6 +109,7 @@
               <div class="fan-cover" [style.--i]="i - (highlights().length - 1) / 2">
                 <app-book-cover
                   [title]="book.title ?? ''"
+                  [volume]="book.volumeNumber"
                   [author]="book.authors ?? ''"
                   [color]="book.coverColor"
                   [photoUrl]="coverOf(book.coverId)"
@@ -288,11 +289,12 @@
                   } @else if (pick.award; as award) {
                     <app-book-cover
                       [title]="award.title ?? ''"
+                      [volume]="award.volumeNumber"
                       [author]="award.authors ?? ''"
                       [color]="award.coverColor"
                       [photoUrl]="coverOf(award.coverId)"
                     />
-                    @if (award.volumeNumber) {
+                    @if (award.volumeNumber && award.coverId) {
                       <span class="volume-badge">{{ romanNumeral(award.volumeNumber ?? 0) }}</span>
                     }
                     @if (award.bookId === bookOfYear()?.bookId) {
@@ -328,6 +330,7 @@
                     >
                       <app-book-cover
                         [title]="book.title ?? ''"
+                        [volume]="book.volumeNumber"
                         [author]="book.authors ?? ''"
                         [color]="book.coverColor"
                         [photoUrl]="thumbnailOf(book.coverId)"
@@ -518,6 +521,7 @@
                     <span class="thumb">
                       <app-book-cover
                         [title]="book.title ?? ''"
+                        [volume]="book.volumeNumber"
                         [author]="book.authors ?? ''"
                         [color]="book.coverColor"
                         [photoUrl]="thumbnailOf(book.coverId)"
@@ -671,6 +675,7 @@
               <span class="choice-cover">
                 <app-book-cover
                   [title]="book.title ?? ''"
+                  [volume]="book.volumeNumber"
                   [author]="book.authors ?? ''"
                   [color]="book.coverColor"
                   [photoUrl]="thumbnailOf(book.coverId)"

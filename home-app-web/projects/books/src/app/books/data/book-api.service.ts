@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 import {
   BookBackupFormat,
   BookBackupLanguage,
+  BookBackupChangesResponse,
   BookBackupRestoreResponse,
   BookLookup,
   BookShelfPage,
@@ -216,6 +217,12 @@ export class BookApiService {
           content: response.body ?? new Blob(),
         })),
       );
+  }
+
+  backupChanges(file: Blob): Observable<BookBackupChangesResponse> {
+    return this.http.post<BookBackupChangesResponse>(`${BOOKS}/backup/changes`, file, {
+      headers: { 'Content-Type': 'application/octet-stream' },
+    });
   }
 
   restoreBackup(file: Blob): Observable<BookBackupRestoreResponse> {

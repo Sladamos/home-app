@@ -79,7 +79,7 @@ describe('PhoneScannerService', () => {
         withCover: false,
         phoneCoverUrl: null,
         lookup: { title: 'Diuna', authors: 'Frank Herbert', coverUrl: null },
-        found: { title: 'Diuna', authors: 'Frank Herbert', coverUrl: null },
+        found: { title: 'Diuna', volume: undefined, authors: 'Frank Herbert', coverUrl: null },
       },
       {
         isbn: SOLARIS,
@@ -131,7 +131,18 @@ describe('PhoneScannerService', () => {
     refresh({
       ...sessionWith(),
       covers: {
-        forShelvedBooks: [{ isbn: SOLARIS, books: [{ id: 'book-1', title: 'Solaris' }] }],
+        forShelvedBooks: [
+          {
+            isbn: SOLARIS,
+            books: [
+              {
+                id: 'book-1',
+                title: 'Solaris',
+                cover: { author: 'Stanisław Lem', color: '#1f9894', volumeNumber: 2 },
+              },
+            ],
+          },
+        ],
         forBook: false,
       },
     });
@@ -139,7 +150,16 @@ describe('PhoneScannerService', () => {
       {
         isbn: SOLARIS,
         photoUrl: `${SESSION}/covers/${SOLARIS}`,
-        books: [{ id: 'book-1', title: 'Solaris', coverUrl: null }],
+        books: [
+          {
+            id: 'book-1',
+            title: 'Solaris',
+            volume: 2,
+            author: 'Stanisław Lem',
+            color: '#1f9894',
+            coverUrl: null,
+          },
+        ],
       },
     ]);
 

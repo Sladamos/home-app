@@ -18,7 +18,8 @@ import { BookStars } from '../shared/book-stars';
     <ng-container *transloco="let t">
       <button type="button" class="card" data-testid="book-card" (click)="opened.emit()">
         <app-book-cover
-          [title]="title()"
+          [title]="book().title ?? ''"
+          [volume]="book().details?.edition?.volumeNumber"
           [author]="firstAuthorText(book().authors, t)"
           [color]="book().details?.coverColor"
           [photoUrl]="photoUrl()"

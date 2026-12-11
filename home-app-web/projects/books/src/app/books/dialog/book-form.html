@@ -78,6 +78,7 @@
       <div class="cover-pick">
         <app-book-cover
           [title]="draft().title || t('books.form.coverTitle')"
+          [volume]="draft().volumeNumber"
           [author]="
             draft().authorship === 'NAMED'
               ? firstAuthor() || t('books.form.coverAuthor')

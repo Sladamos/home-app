@@ -38,12 +38,13 @@
         <div class="trash-item" data-testid="trash-item">
           <app-book-cover
             [title]="book.title ?? ''"
+            [volume]="book.cover?.volumeNumber"
             [author]="firstAuthorText(book.authors, t)"
             [color]="book.cover?.color"
             [photoUrl]="photoUrlOf(book)"
           />
           <div class="meta">
-            <span class="title">{{ book.title }}</span>
+            <span class="title">{{ titleWithVolume(book.title, book.cover?.volumeNumber) }}</span>
             <span class="authors">{{ authorsText(book.authors, t) }}</span>
             <span class="hint">
               {{

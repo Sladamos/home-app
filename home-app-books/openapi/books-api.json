@@ -1566,7 +1566,7 @@
             }
           },
           "200" : {
-            "description" : "Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again replaces its book; lists the loaded books in the order of the file and whether they have an ISBN",
+            "description" : "Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced; spreadsheet rows without an ID become new books, the same row again changes its book, and empty cells keep what the book already has; lists the loaded books in the order of the file and whether they have an ISBN",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -3018,6 +3018,93 @@
           }
         }
       }
+    },
+    "/api/books/backup/changes" : {
+      "post" : {
+        "tags" : [ "Book backup" ],
+        "operationId" : "previewBookBackup",
+        "requestBody" : {
+          "content" : {
+            "application/zip" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            },
+            "text/csv" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            },
+            "application/octet-stream" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "The file is not a backup nor a spreadsheet of books",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "What loading the file would change, without changing anything: how many books are new and which parts of the books already in the library would change; empty cells of a spreadsheet change nothing",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookBackupChangesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -3681,6 +3768,10 @@
           },
           "color" : {
             "type" : "string"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -4136,9 +4227,8 @@
           "title" : {
             "type" : "string"
           },
-          "coverId" : {
-            "type" : "string",
-            "format" : "uuid"
+          "cover" : {
+            "$ref" : "#/components/schemas/CoverLook"
           }
         }
       },
@@ -4466,6 +4556,47 @@
           "coverId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "volumeNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "BookBackupChangesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "newBooks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "replacesCovers" : {
+            "type" : "boolean"
+          },
+          "changedBooks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangedBookResponse"
+            }
+          }
+        }
+      },
+      "ChangedBookResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TITLE", "AUTHORS", "GENRES", "SERIES", "PLACE_IN_SERIES", "VOLUME", "PUBLISHER", "PUBLICATION_DATE", "PAGE_COUNT", "BINDING", "LANGUAGE", "ISBN", "COVER_COLOR", "FILM_COVER", "RATING", "FAVORITE", "COPY", "COPY_SINCE", "READING", "READ_ON", "DESCRIPTION", "TRASH" ]
+            }
           }
         }
       }

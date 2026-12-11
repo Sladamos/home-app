@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.application.statistics.InMemoryReadingStatistics;
 import com.sladamos.book.domain.Book;
+import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.InMemoryBookRepository;
 import com.sladamos.book.domain.InitialBookState;
 import com.sladamos.book.domain.cover.CoverId;
@@ -25,6 +26,7 @@ import com.sladamos.book.domain.series.SeriesPosition;
 import com.sladamos.book.domain.series.SeriesSlot;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -47,7 +49,8 @@ class LibraryBackupServiceTest {
             seriesRepository,
             coverStorage,
             List.of(backupFormat, spreadsheetFormat),
-            new InMemoryReadingStatistics().historyBackup());
+            new InMemoryReadingStatistics().historyBackup(),
+            new LibraryRestorePlanner(bookRepository, seriesRepository, new BlankPartsMerge()));
 
     private static final ExportLibraryCommand ZIP_EXPORT =
             new ExportLibraryCommand(LibraryFileFormat.ZIP, TableLanguage.EN);
@@ -168,7 +171,8 @@ class LibraryBackupServiceTest {
                 otherLibrary,
                 coverStorage,
                 List.of(backupFormat),
-                new InMemoryReadingStatistics().historyBackup());
+                new InMemoryReadingStatistics().historyBackup(),
+                new LibraryRestorePlanner(bookRepository, otherLibrary, new BlankPartsMerge()));
 
         otherBackupService.restore(new RestoreLibraryCommand(ZIP_FILE));
 
@@ -218,6 +222,91 @@ class LibraryBackupServiceTest {
         assertThat(restoredBook.title()).isEqualTo(new Title("Diuna"));
         assertThat(restoredBook.cover()).contains(currentCover);
         assertThat(coverStorage.load(currentCover, CoverVariant.FULL)).isPresent();
+    }
+
+    @Test
+    void shouldKeepEveryPartOfABookThatTheSheetLeavesBlank() {
+        Series dune = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("Diuna"), Set.of(new Genre("SF")));
+        seriesRepository.save(dune);
+        Book book = storedBook("Diuna");
+        book.rate(new Rating(5));
+        book.placeInSeries(new SeriesPlacement(dune.id(), new SeriesPosition(SeriesSlot.PART, 1)));
+        BookSnapshot current = book.snapshot();
+        loadedSheet(sheetRow(book, "Dune", EnumSet.complementOf(EnumSet.of(BookPart.TITLE))));
+
+        libraryBackupService.restore(new RestoreLibraryCommand(SPREADSHEET_FILE));
+
+        Book restored = bookRepository.get(book.id());
+        assertThat(restored.title()).isEqualTo(new Title("Dune"));
+        assertThat(restored.snapshot())
+                .usingRecursiveComparison()
+                .ignoringFields("title")
+                .isEqualTo(current);
+    }
+
+    @Test
+    void shouldReplaceThePartsThatTheSheetFillsIn() {
+        Book book = storedBook("Diuna");
+        book.rate(new Rating(5));
+        loadedSheet(sheetRow(book, "Diuna", EnumSet.noneOf(BookPart.class)));
+
+        libraryBackupService.restore(new RestoreLibraryCommand(SPREADSHEET_FILE));
+
+        assertThat(bookRepository.get(book.id()).rating()).isEmpty();
+    }
+
+    @Test
+    void shouldAddABookThatIsOnlyInTheSheetDespiteItsBlankParts() {
+        Book book = storedBook("Diuna");
+        loadedSheet(sheetRow(book, "Diuna", EnumSet.of(BookPart.RATING, BookPart.SERIES)));
+        bookRepository.remove(book);
+
+        libraryBackupService.restore(new RestoreLibraryCommand(SPREADSHEET_FILE));
+
+        assertThat(bookRepository.findById(book.id())).isPresent();
+    }
+
+    @Test
+    void shouldNotChangeAnExistingSeriesWhenASheetNamesIt() {
+        Series dune = new Series(new SeriesId(UUID.randomUUID()), new SeriesName("Diuna"), Set.of(new Genre("SF")));
+        seriesRepository.save(dune);
+        Series namedInSheet = new Series(dune.id(), new SeriesName("Diuna"), Set.of());
+        spreadsheetFormat.library = new BackedUpLibrary(List.of(namedInSheet), List.of(), false, null);
+
+        libraryBackupService.restore(new RestoreLibraryCommand(SPREADSHEET_FILE));
+
+        assertThat(seriesRepository.get(dune.id()).mainGenres()).containsExactly(new Genre("SF"));
+    }
+
+    @Test
+    void shouldTellWhatASheetWouldChangeWithoutChangingIt() {
+        Book changed = storedBook("Diuna");
+        changed.rate(new Rating(5));
+        Book same = storedBook("Mesjasz Diuny");
+        Book onlyInSheet = storedBook("Dzieci Diuny");
+        loadedSheet(
+                sheetRow(changed, "Dune", EnumSet.of(BookPart.RATING)),
+                sheetRow(same, "Mesjasz Diuny", EnumSet.noneOf(BookPart.class)),
+                sheetRow(onlyInSheet, "Dzieci Diuny", EnumSet.noneOf(BookPart.class)));
+        bookRepository.remove(onlyInSheet);
+
+        LibraryChanges changes = libraryBackupService.changesOf(new RestoreLibraryCommand(SPREADSHEET_FILE));
+
+        assertThat(changes.newBooks()).isEqualTo(1);
+        assertThat(changes.replacesCovers()).isFalse();
+        assertThat(changes.changedBooks())
+                .containsExactly(new ChangedBook(changed.id(), new Title("Diuna"), List.of(BookPart.TITLE)));
+        assertThat(bookRepository.get(changed.id()).title()).isEqualTo(new Title("Diuna"));
+        assertThat(bookRepository.findById(onlyInSheet.id())).isEmpty();
+    }
+
+    private void loadedSheet(BackedUpBook... rows) {
+        spreadsheetFormat.library = new BackedUpLibrary(List.of(), List.of(rows), false, null);
+    }
+
+    private BackedUpBook sheetRow(Book book, String title, Set<BookPart> blankParts) {
+        InitialBookState written = new InitialBookState(new Title(title), book.authors());
+        return new BackedUpBook(new Book(book.id(), written).snapshot(), null, blankParts);
     }
 
     @Test

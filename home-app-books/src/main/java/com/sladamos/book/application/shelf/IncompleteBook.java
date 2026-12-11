@@ -1,5 +1,6 @@
 package com.sladamos.book.application.shelf;
 
+import com.sladamos.book.application.query.CoverLook;
 import java.util.List;
 import java.util.UUID;
 

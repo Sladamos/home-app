@@ -2,6 +2,7 @@ package com.sladamos.book.application.scanner;
 
 import com.sladamos.book.application.query.BookQueries;
 import com.sladamos.book.application.query.BookSummary;
+import com.sladamos.book.application.query.CoverLook;
 import com.sladamos.book.application.query.EditionView;
 import com.sladamos.book.domain.details.Isbn;
 import java.time.Clock;
@@ -107,7 +108,7 @@ public class ScanSessionService {
     private List<CoveredBook> booksWithIsbn(List<BookSummary> shelf, String isbn) {
         return shelf.stream()
                 .filter(book -> isbn.equals(isbn13Of(book).orElse(null)))
-                .map(book -> new CoveredBook(book.id(), book.title(), book.coverId()))
+                .map(book -> new CoveredBook(book.id(), book.title(), new CoverLook(book)))
                 .toList();
     }
 
