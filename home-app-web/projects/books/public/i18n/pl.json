@@ -56,14 +56,46 @@
       "restored": "Wczytano książki z kopii: {{count}}.",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Książki z kopii albo arkusza (Excel, CSV) zastąpią swoje obecne wersje, a nowe zostaną dodane. Pozostałe książki zostaną bez zmian.",
+        "text": "{{changes}}",
         "ok": "Wczytaj kopię",
         "findIsbn": "Potem poszukaj ISBN dla książek, które go nie mają",
         "lookUp": "Potem pobierz dane z internetu dla książek, które mają ISBN"
       },
       "working": {
         "downloading": "Przygotowuję plik…",
-        "restoring": "Wczytuję kopię… To może chwilę potrwać."
+        "restoring": "Wczytuję kopię… To może chwilę potrwać.",
+        "checking": "Sprawdzam, co się zmieni…"
+      },
+      "changes": {
+        "new": "Nowe książki: {{count}}.",
+        "none": "Żadna z obecnych książek się nie zmieni.",
+        "changed": "Zmienione książki: {{count}} – {{books}}.",
+        "more": "i jeszcze {{count}}",
+        "covers": "Zdjęcia okładek też wrócą z kopii."
+      },
+      "parts": {
+        "TITLE": "tytuł",
+        "AUTHORS": "autorzy",
+        "GENRES": "gatunki",
+        "SERIES": "seria",
+        "PLACE_IN_SERIES": "miejsce w serii",
+        "VOLUME": "tom",
+        "PUBLISHER": "wydawnictwo",
+        "PUBLICATION_DATE": "data wydania",
+        "PAGE_COUNT": "liczba stron",
+        "BINDING": "oprawa",
+        "LANGUAGE": "język",
+        "ISBN": "ISBN",
+        "COVER_COLOR": "kolor okładki",
+        "FILM_COVER": "okładka filmowa",
+        "RATING": "ocena",
+        "FAVORITE": "ulubiona",
+        "COPY": "stan książki",
+        "COPY_SINCE": "data wypożyczenia",
+        "READING": "status przeczytania",
+        "READ_ON": "data przeczytania",
+        "DESCRIPTION": "opis",
+        "TRASH": "wróci z kosza"
       }
     },
     "hero": {

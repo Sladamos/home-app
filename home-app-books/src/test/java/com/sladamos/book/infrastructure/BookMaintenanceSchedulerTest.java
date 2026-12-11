@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.sladamos.book.application.BookTrashService;
+import com.sladamos.book.application.backup.BlankPartsMerge;
 import com.sladamos.book.application.backup.LibraryBackupService;
+import com.sladamos.book.application.backup.LibraryRestorePlanner;
 import com.sladamos.book.application.scanner.InMemoryScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionService;
 import com.sladamos.book.application.scanner.StartScanSessionCommand;
@@ -80,7 +82,8 @@ class BookMaintenanceSchedulerTest {
                 new InMemorySeriesRepository(),
                 coverStorage,
                 List.of(zipBackupFormat),
-                new InMemoryReadingStatistics().historyBackup());
+                new InMemoryReadingStatistics().historyBackup(),
+                new LibraryRestorePlanner(bookRepository, new InMemorySeriesRepository(), new BlankPartsMerge()));
         AutomaticBackupService automaticBackupService =
                 new AutomaticBackupService(libraryBackupService, directory, clock);
         InMemorySeriesRepository seriesRepository = new InMemorySeriesRepository();

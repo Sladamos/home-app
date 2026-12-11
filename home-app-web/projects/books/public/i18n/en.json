@@ -56,14 +56,46 @@
       "restored": "Books loaded from the backup: {{count}}.",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Books from the backup or sheet (Excel, CSV) replace their current versions and new ones are added. Other books stay as they are.",
+        "text": "{{changes}}",
         "ok": "Load backup",
         "findIsbn": "Then look for the ISBN of books that have none",
         "lookUp": "Then fetch data from the internet for books that have an ISBN"
       },
       "working": {
         "downloading": "Preparing the file…",
-        "restoring": "Loading the backup… This may take a while."
+        "restoring": "Loading the backup… This may take a while.",
+        "checking": "Checking what will change…"
+      },
+      "changes": {
+        "new": "New books: {{count}}.",
+        "none": "None of the current books will change.",
+        "changed": "Changed books: {{count}} – {{books}}.",
+        "more": "and {{count}} more",
+        "covers": "Cover photos will come back from the backup too."
+      },
+      "parts": {
+        "TITLE": "title",
+        "AUTHORS": "authors",
+        "GENRES": "genres",
+        "SERIES": "series",
+        "PLACE_IN_SERIES": "place in series",
+        "VOLUME": "volume",
+        "PUBLISHER": "publisher",
+        "PUBLICATION_DATE": "publication date",
+        "PAGE_COUNT": "page count",
+        "BINDING": "binding",
+        "LANGUAGE": "language",
+        "ISBN": "ISBN",
+        "COVER_COLOR": "cover colour",
+        "FILM_COVER": "film cover",
+        "RATING": "rating",
+        "FAVORITE": "favourite",
+        "COPY": "copy",
+        "COPY_SINCE": "loan date",
+        "READING": "reading status",
+        "READ_ON": "read on",
+        "DESCRIPTION": "description",
+        "TRASH": "back from the trash"
       }
     },
     "hero": {

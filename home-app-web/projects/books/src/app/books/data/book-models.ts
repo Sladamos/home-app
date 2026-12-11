@@ -1,7 +1,9 @@
 import {
   BookShelfData,
   AuthorsView,
+  BookBackupChangesResponse,
   BookBackupRestoreResponse,
+  ChangedBookResponse,
   RestoredBookResponse,
   ScannedBook,
   ScannerStatus,
@@ -40,6 +42,8 @@ type BookBackupQuery = NonNullable<DownloadBookBackupData['query']>;
 
 export type BookBackupFormat = NonNullable<BookBackupQuery['format']>;
 
+export type BookPart = NonNullable<ChangedBookResponse['parts']>[number];
+
 export type BookBackupLanguage = NonNullable<BookBackupQuery['language']>;
 
 export type IsbnCandidatesQuery = NonNullable<IsbnCandidatesData['query']>;
@@ -54,7 +58,9 @@ export type {
   StartedScanSessionResponse,
   StartScanSessionRequest,
   NewCover,
+  BookBackupChangesResponse,
   BookBackupRestoreResponse,
+  ChangedBookResponse,
   RestoredBookResponse,
   IsbnCandidate,
   IsbnCandidates,

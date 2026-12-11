@@ -52,6 +52,37 @@ test.describe('backup', () => {
     await expect(library.card(title)).toContainText('Jan Nowak');
   });
 
+  test('tells what a sheet changes and keeps the data its empty cells leave out', async ({
+    page,
+  }, testInfo) => {
+    const library = new LibraryPage(page);
+    const title = uniqueTitle('Puste komórki');
+    const header = 'Lp.;Tytuł;Autor;Język;Str.\n';
+    const full = testInfo.outputPath('full.csv');
+    const emptied = testInfo.outputPath('emptied.csv');
+    writeFileSync(full, `${header}1;${title};Jan Nowak;polski;120\n`, 'utf-8');
+    writeFileSync(emptied, `${header}1;${title};Jan Nowak;;121\n`, 'utf-8');
+    await library.open();
+
+    await page.getByTestId('backup-file').setInputFiles(full);
+    await expect(library.confirm()).toContainText('Nowe książki: 1.');
+    await library.confirm().getByTestId('confirm-option-findIsbn').uncheck();
+    await library.confirm().getByRole('button', { name: 'Wczytaj kopię' }).click();
+    await expect(library.toast()).toContainText('Wczytano książki z kopii: 1.');
+
+    await page.getByTestId('backup-file').setInputFiles(emptied);
+    await expect(library.confirm()).toContainText(`${title} (liczba stron)`);
+    await library.confirm().getByTestId('confirm-option-findIsbn').uncheck();
+    await library.confirm().getByRole('button', { name: 'Wczytaj kopię' }).click();
+    await expect(library.confirm()).toBeHidden();
+
+    await library.search(title);
+    await library.card(title).click();
+    const dialog = page.getByTestId('book-dialog');
+    await expect(dialog).toContainText('121');
+    await expect(dialog).toContainText('Polski');
+  });
+
   test('loads a sheet and then finds the ISBN of its book among the editions', async ({
     page,
   }, testInfo) => {

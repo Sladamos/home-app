@@ -2,8 +2,10 @@ package com.sladamos.book.infrastructure.backup.table;
 
 import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.BackedUpLibrary;
+import com.sladamos.book.application.backup.BookPart;
 import com.sladamos.book.application.backup.ReadingHistory;
 import com.sladamos.book.application.text.WordKeys;
+import com.sladamos.book.domain.BookSnapshot;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.details.CoverColor;
@@ -58,6 +60,8 @@ public class LibraryTableReader {
 
     private final SeriesCells seriesCells;
 
+    private final BlankCells blankCells;
+
     private final WordKeys wordKeys;
 
     private final BackedUpBookDocumentMapper backedUpBookDocumentMapper;
@@ -68,12 +72,14 @@ public class LibraryTableReader {
             TableWords tableWords,
             TableValues tableValues,
             SeriesCells seriesCells,
+            BlankCells blankCells,
             WordKeys wordKeys,
             BackedUpBookDocumentMapper backedUpBookDocumentMapper,
             Clock clock) {
         this.tableWords = tableWords;
         this.tableValues = tableValues;
         this.seriesCells = seriesCells;
+        this.blankCells = blankCells;
         this.wordKeys = wordKeys;
         this.backedUpBookDocumentMapper = backedUpBookDocumentMapper;
         this.clock = clock;
@@ -94,11 +100,16 @@ public class LibraryTableReader {
         List<BackedUpBookDocument> documents =
                 rows.stream().map(row -> documentOf(row, seriesIds)).toList();
         List<Series> series = seriesOf(seriesIds, documents);
-        List<BackedUpBook> books = documents.stream()
-                .map(backedUpBookDocumentMapper::toSnapshot)
-                .map(snapshot -> new BackedUpBook(snapshot, null))
+        List<BackedUpBook> books = IntStream.range(0, rows.size())
+                .mapToObj(index -> bookOf(rows.get(index), documents.get(index)))
                 .toList();
         return new BackedUpLibrary(series, books, false, new ReadingHistory());
+    }
+
+    private BackedUpBook bookOf(TableRow row, BackedUpBookDocument document) {
+        BookSnapshot snapshot = backedUpBookDocumentMapper.toSnapshot(document);
+        Set<BookPart> blankParts = blankCells.blankIn(row, document);
+        return new BackedUpBook(snapshot, null, blankParts);
     }
 
     private Optional<Integer> headerIndexOf(List<List<String>> grid) {
@@ -183,7 +194,7 @@ public class LibraryTableReader {
                         .map(Rating::value)
                         .orElse(null),
                 row.text(LibraryColumn.FAVORITE).map(tableWords::isYes).orElse(false),
-                row.text(LibraryColumn.COLOR).flatMap(this::colorOf).orElse(CoverColor.DEFAULT.value()),
+                row.text(LibraryColumn.COLOR).flatMap(this::colorOf).orElse(null),
                 series.map(cell -> seriesIds.get(cell.name())).orElse(null),
                 series.map(SeriesCell::slot).orElse(null),
                 series.map(SeriesCell::part).orElse(null),

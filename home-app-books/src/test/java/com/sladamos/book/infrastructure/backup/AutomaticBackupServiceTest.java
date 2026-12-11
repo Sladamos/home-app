@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.application.backup.BackedUpBook;
+import com.sladamos.book.application.backup.BlankPartsMerge;
 import com.sladamos.book.application.backup.LibraryBackupService;
+import com.sladamos.book.application.backup.LibraryRestorePlanner;
 import com.sladamos.book.application.statistics.InMemoryReadingStatistics;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.InMemoryBookRepository;
@@ -51,7 +53,8 @@ class AutomaticBackupServiceTest {
                 new InMemorySeriesRepository(),
                 new InMemoryCoverStorage(),
                 List.of(zipBackupFormat),
-                new InMemoryReadingStatistics().historyBackup());
+                new InMemoryReadingStatistics().historyBackup(),
+                new LibraryRestorePlanner(bookRepository, new InMemorySeriesRepository(), new BlankPartsMerge()));
         return new AutomaticBackupService(libraryBackupService, directory, time);
     }
 

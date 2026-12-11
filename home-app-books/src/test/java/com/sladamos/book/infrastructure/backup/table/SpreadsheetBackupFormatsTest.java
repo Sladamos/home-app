@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.book.application.backup.BackedUpBook;
 import com.sladamos.book.application.backup.BackedUpLibrary;
+import com.sladamos.book.application.backup.BookPart;
 import com.sladamos.book.application.backup.LibraryExport;
 import com.sladamos.book.application.backup.LibraryFileFormat;
 import com.sladamos.book.application.backup.ReadingHistory;
@@ -74,7 +75,13 @@ class SpreadsheetBackupFormatsTest {
     private final BackedUpBookDocumentMapper documentMapper = new BackedUpBookDocumentMapper(clock);
 
     private final LibraryTableReader reader = new LibraryTableReader(
-            tableWords, tableValues, new SeriesCells(tableWords, tableValues), wordKeys, documentMapper, clock);
+            tableWords,
+            tableValues,
+            new SeriesCells(tableWords, tableValues),
+            new BlankCells(tableWords),
+            wordKeys,
+            documentMapper,
+            clock);
 
     private final LibraryTableWriter writer = new LibraryTableWriter(tableWords, documentMapper);
 
@@ -199,6 +206,56 @@ class SpreadsheetBackupFormatsTest {
         assertThat(book.authors().names()).containsExactly(new AuthorName("Kowalski, Jan"));
         assertThat(book.details().genres())
                 .containsExactlyInAnyOrder(new Genre("Kryminał"), new Genre("Thriller"), new Genre("Baśń"));
+    }
+
+    @Test
+    void shouldTellWhichPartsOfABookTheSheetLeavesBlank() {
+        String text = "Tytuł;Autor;Język;Oprawa;Str.;Czytanie\nDiuna;Frank Herbert;;Twarda;0;\n";
+
+        Set<BookPart> blankParts = blankPartsOf(text);
+
+        assertThat(blankParts)
+                .contains(BookPart.LANGUAGE, BookPart.PAGE_COUNT, BookPart.READING, BookPart.SERIES, BookPart.COPY)
+                .doesNotContain(BookPart.TITLE, BookPart.AUTHORS, BookPart.BINDING);
+    }
+
+    @Test
+    void shouldTreatWordsItDoesNotKnowAsBlank() {
+        String text = "Tytuł;Autor;Czytanie;Egzemplarz;Kolor;Oprawa\nDiuna;Frank Herbert;kiedyś;gdzieś;mglisty;jakaś\n";
+
+        assertThat(blankPartsOf(text))
+                .contains(BookPart.READING, BookPart.COPY, BookPart.COVER_COLOR, BookPart.BINDING);
+    }
+
+    @Test
+    void shouldTreatALoanWithoutThePersonAsBlank() {
+        String text = "Tytuł;Autor;Egzemplarz;Osoba\nDiuna;Frank Herbert;Pożyczona komuś;\n";
+
+        assertThat(blankPartsOf(text)).contains(BookPart.COPY, BookPart.COPY_SINCE);
+    }
+
+    @Test
+    void shouldTellThatOnlyThePlaceInTheSeriesIsBlank() {
+        assertThat(blankPartsOf("Tytuł;Autor;Seria\nDiuna;Frank Herbert;Kroniki Diuny\n"))
+                .contains(BookPart.PLACE_IN_SERIES)
+                .doesNotContain(BookPart.SERIES);
+        assertThat(blankPartsOf("Tytuł;Autor;Seria\nDiuna;Frank Herbert;Kroniki Diuny 1\n"))
+                .doesNotContain(BookPart.PLACE_IN_SERIES, BookPart.SERIES);
+    }
+
+    @Test
+    void shouldFindNothingElseBlankInTheRowOfAFullUnreadBook() {
+        LibraryExport export = new LibraryExport(libraryWithOneFullBook(), TableLanguage.PL);
+        ByteArrayOutputStream csv = new ByteArrayOutputStream();
+        csvFormat.write(export, csv);
+
+        BackedUpBook fullRow = csvFormat.read(csv.toByteArray()).books().getLast();
+        assertThat(fullRow.blankParts()).containsExactly(BookPart.READ_ON);
+    }
+
+    private Set<BookPart> blankPartsOf(String text) {
+        byte[] file = text.getBytes(StandardCharsets.UTF_8);
+        return csvFormat.read(file).books().getFirst().blankParts();
     }
 
     @Test

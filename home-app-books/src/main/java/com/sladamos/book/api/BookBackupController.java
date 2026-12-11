@@ -2,6 +2,7 @@ package com.sladamos.book.api;
 
 import com.sladamos.book.application.backup.ExportLibraryCommand;
 import com.sladamos.book.application.backup.LibraryBackupService;
+import com.sladamos.book.application.backup.LibraryChanges;
 import com.sladamos.book.application.backup.LibraryFileFormat;
 import com.sladamos.book.application.backup.RestoreLibraryCommand;
 import com.sladamos.book.application.backup.RestoredLibrary;
@@ -21,6 +22,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -83,7 +85,8 @@ public class BookBackupController {
     @ApiResponse(
             responseCode = "200",
             description = "Books from a ZIP backup or a spreadsheet (XLSX, CSV) added or replaced;"
-                    + " spreadsheet rows without an ID become new books, the same row again replaces its book;"
+                    + " spreadsheet rows without an ID become new books, the same row again changes its book,"
+                    + " and empty cells keep what the book already has;"
                     + " lists the loaded books in the order of the file and whether they have an ISBN")
     @ApiResponse(responseCode = "422", description = "The file is not a backup nor a spreadsheet of books")
     public BookBackupRestoreResponse restoreBookBackup(@RequestBody byte[] file) {
@@ -94,5 +97,25 @@ public class BookBackupController {
                         new RestoredBookResponse(book.id().value(), book.title().value(), book.hasIsbn()))
                 .toList();
         return new BookBackupRestoreResponse(books.size(), books);
+    }
+
+    @PostMapping(
+            path = "/changes",
+            consumes = {ZIP, XLSX, CSV, MediaType.APPLICATION_OCTET_STREAM_VALUE},
+            produces = "application/json")
+    @ApiResponse(
+            responseCode = "200",
+            description = "What loading the file would change, without changing anything: how many books are new"
+                    + " and which parts of the books already in the library would change;"
+                    + " empty cells of a spreadsheet change nothing")
+    @ApiResponse(responseCode = "422", description = "The file is not a backup nor a spreadsheet of books")
+    public BookBackupChangesResponse previewBookBackup(@RequestBody byte[] file) {
+        RestoreLibraryCommand command = new RestoreLibraryCommand(file);
+        LibraryChanges changes = libraryBackupService.changesOf(command);
+        List<ChangedBookResponse> changedBooks = changes.changedBooks().stream()
+                .map(book ->
+                        new ChangedBookResponse(book.id().value(), book.title().value(), book.parts()))
+                .toList();
+        return new BookBackupChangesResponse(changes.newBooks(), changes.replacesCovers(), changedBooks);
     }
 }
