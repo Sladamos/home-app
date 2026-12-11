@@ -64,7 +64,11 @@ class ScannerScreen(private val scannerController: ScannerController, private va
     private val coverPreview = CoverPreview(scannerController, homeAppParts, homeAppColors)
     private var screenSize by mutableStateOf(IntSize.Zero)
     private var coverFrameRect by mutableStateOf<Rect?>(null)
-    private val cameraPreview = CameraPreview({ rawValue -> scannerController.onBarcode(rawValue) }, photoCapture)
+    private val cameraPreview = CameraPreview(
+        { rawValue -> scannerController.onBarcode(rawValue) },
+        photoCapture,
+        { scannerController.scannerState.coverRequest != null },
+    )
     private val coverEditor = CoverEditor(scannerController, homeAppParts, homeAppColors)
     private val panelShape = RoundedCornerShape(24.dp)
     private val rowShape = RoundedCornerShape(14.dp)

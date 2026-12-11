@@ -32,11 +32,16 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-class CameraPreview(private val barcodeListener: (String) -> Unit, private val photoCapture: PhotoCapture) {
+class CameraPreview(
+    private val barcodeListener: (String) -> Unit,
+    private val photoCapture: PhotoCapture,
+    private val photographing: () -> Boolean,
+) {
 
     private val focusRingSize = 72.dp
     private val focusRingWidth = 2.dp
-    private val focusRingMillis = 1_000L
+    private val markMillis = 2_000L
+    private val brightnessScale = BrightnessScale()
 
     @Composable
     fun Content(modifier: Modifier) {
@@ -45,12 +50,12 @@ class CameraPreview(private val barcodeListener: (String) -> Unit, private val p
         val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
         val barcodeAnalyzer = remember { BarcodeAnalyzer(barcodeListener) }
         val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
-        var focusPoint by remember { mutableStateOf<Offset?>(null) }
-        val tapToFocus = remember { TapToFocus { tapped -> focusPoint = tapped } }
-        LaunchedEffect(focusPoint) {
-            if (focusPoint != null) {
-                delay(focusRingMillis)
-                focusPoint = null
+        var cameraMark by remember { mutableStateOf<CameraMark?>(null) }
+        val cameraTouch = remember { CameraTouch(photographing) { mark -> cameraMark = mark } }
+        LaunchedEffect(cameraMark) {
+            if (cameraMark != null) {
+                delay(markMillis)
+                cameraMark = null
             }
         }
         DisposableEffect(lifecycleOwner) {
@@ -84,14 +89,17 @@ class CameraPreview(private val barcodeListener: (String) -> Unit, private val p
                                 imageAnalysis,
                                 photoCapture.useCase,
                             )
-                            tapToFocus.attach(previewView, camera)
+                            cameraTouch.attach(previewView, camera)
                         },
                         ContextCompat.getMainExecutor(viewContext),
                     )
                     previewView
                 },
             )
-            focusPoint?.let { tapped -> FocusRing(tapped) }
+            cameraMark?.let { mark ->
+                FocusRing(mark.point)
+                mark.brightnessPlace?.let { place -> brightnessScale.Content(mark.point, place) }
+            }
         }
     }
 
