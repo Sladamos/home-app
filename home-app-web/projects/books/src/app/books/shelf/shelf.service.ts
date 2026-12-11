@@ -1,6 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { BookApiService } from '../data/book-api.service';
+import {
+  BookApiService,
+  MOST_SHELF_PAGES_AT_ONCE,
+  SHELF_PAGE_SIZE,
+  WHOLE_SERIES_SIZE,
+} from '../data/book-api.service';
 import {
   BookShelf,
   BookShelfFilters,
@@ -17,6 +22,22 @@ import { ShelfFilterOptionsService } from './shelf-filter-options.service';
 import { BookSeriesService } from '../series/book-series.service';
 import { ConfirmService } from '@home-app/shell';
 
+interface LoadedPages {
+  readonly series: string | null;
+  readonly pagesAtOnce: number;
+}
+
+interface ShelfPlace {
+  readonly shelf: BookShelf;
+  readonly search: string;
+  readonly filters: BookShelfFilters;
+  readonly entries: ShelfEntry[];
+  readonly loadedPage: number;
+  readonly totalPages: number;
+  readonly totalBooks: number;
+  readonly scrollTop: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ShelfService {
   private readonly bookApiService = inject(BookApiService);
@@ -26,9 +47,14 @@ export class ShelfService {
   private readonly unsavedSeries = signal<string | null>(null);
   private readonly discardedSeries = signal(0);
   readonly hasUnsavedSeries = computed(() => this.unsavedSeries() !== null);
+  private readonly returnedPlaces = signal(0);
   private pageRequest: Subscription | null = null;
+  private placeBeforeSeries: ShelfPlace | null = null;
+  private lastScrollTop = 0;
 
   readonly seriesDiscards = this.discardedSeries.asReadonly();
+
+  readonly returns = this.returnedPlaces.asReadonly();
 
   readonly shelf = signal<BookShelf>('ALL');
   readonly search = signal('');
@@ -85,6 +111,14 @@ export class ShelfService {
     });
   }
 
+  scrolledTo(scrollTop: number): void {
+    this.lastScrollTop = scrollTop;
+  }
+
+  scrollTop(): number {
+    return this.lastScrollTop;
+  }
+
   countOf(shelf: BookShelf): number {
     const counts = this.overview()?.shelves ?? [];
     return counts.find((count) => count.shelf === shelf)?.books ?? 0;
@@ -92,6 +126,9 @@ export class ShelfService {
 
   showAllBooks(): Promise<boolean> {
     return this.afterLeavingSeries(() => {
+      if (this.placeBeforeSeries?.shelf === 'ALL' && this.returnToUnfilteredPlace()) {
+        return;
+      }
       this.shelf.set('ALL');
       this.filters.set(NO_SHELF_FILTERS);
       this.reloadBooks();
@@ -125,6 +162,12 @@ export class ShelfService {
 
   changeFilters(change: Partial<BookShelfFilters>): Promise<boolean> {
     return this.afterLeavingSeries(() => {
+      if (change.series === null && this.returnToPlace()) {
+        return;
+      }
+      if (change.series && !this.inSeries()) {
+        this.rememberPlace();
+      }
       this.filters.update((filters) => this.filtersAfter(filters, change));
       this.reloadBooks();
     });
@@ -132,6 +175,9 @@ export class ShelfService {
 
   clearFilters(): Promise<boolean> {
     return this.afterLeavingSeries(() => {
+      if (this.returnToUnfilteredPlace()) {
+        return;
+      }
       this.filters.set(NO_SHELF_FILTERS);
       this.reloadBooks();
     });
@@ -161,6 +207,45 @@ export class ShelfService {
         onCancel: () => resolve(false),
       }),
     );
+  }
+
+  private rememberPlace(): void {
+    this.placeBeforeSeries = {
+      shelf: this.shelf(),
+      search: this.search(),
+      filters: this.filters(),
+      entries: this.entries(),
+      loadedPage: this.loadedPage(),
+      totalPages: this.totalPages(),
+      totalBooks: this.totalBooks(),
+      scrollTop: this.lastScrollTop,
+    };
+  }
+
+  private returnToUnfilteredPlace(): boolean {
+    const filters = this.placeBeforeSeries?.filters;
+    const filtered = !!filters && Object.values(filters).some((filter) => filter !== null);
+    return !filtered && this.returnToPlace();
+  }
+
+  private returnToPlace(): boolean {
+    const place = this.placeBeforeSeries;
+    if (!place || !this.inSeries()) {
+      return false;
+    }
+    this.placeBeforeSeries = null;
+    this.shelf.set(place.shelf);
+    this.search.set(place.search);
+    this.filters.set(place.filters);
+    this.entries.set(place.entries);
+    this.loadedSeries.set(null);
+    this.loadedPage.set(place.loadedPage);
+    this.totalPages.set(place.totalPages);
+    this.totalBooks.set(place.totalBooks);
+    this.lastScrollTop = place.scrollTop;
+    this.returnedPlaces.update((returns) => returns + 1);
+    this.reloadLoadedBooks();
+    return true;
   }
 
   private filtersAfter(
@@ -196,7 +281,7 @@ export class ShelfService {
     this.bookSeriesService.load();
     this.shelfFilterOptionsService.load();
     this.reloadOverview();
-    this.reloadBooks();
+    this.reloadLoadedBooks();
   }
 
   loadMore(): void {
@@ -204,7 +289,7 @@ export class ShelfService {
       return;
     }
     this.loadingMore.set(true);
-    this.requestPage(this.loadedPage() + 1);
+    this.requestPage(this.loadedPage() + 1, 1);
   }
 
   private reloadOverview(): void {
@@ -215,12 +300,21 @@ export class ShelfService {
   }
 
   private reloadBooks(): void {
-    this.loading.set(true);
-    this.loadingMore.set(false);
-    this.requestPage(0);
+    this.reloadPages(1);
   }
 
-  private requestPage(page: number): void {
+  private reloadLoadedBooks(): void {
+    const loadedPages = Math.max(1, this.loadedPage() + 1);
+    this.reloadPages(Math.min(loadedPages, MOST_SHELF_PAGES_AT_ONCE));
+  }
+
+  private reloadPages(pages: number): void {
+    this.loading.set(true);
+    this.loadingMore.set(false);
+    this.requestPage(0, pages);
+  }
+
+  private requestPage(page: number, pagesAtOnce: number): void {
     this.pageRequest?.unsubscribe();
     const query = {
       shelf: this.shelf(),
@@ -228,20 +322,22 @@ export class ShelfService {
       sort: this.sort(),
       filters: this.filters(),
       page,
+      size: this.inSeries() ? WHOLE_SERIES_SIZE : SHELF_PAGE_SIZE * pagesAtOnce,
     };
     this.pageRequest = this.bookApiService.shelfPage(query).subscribe({
-      next: (shelfPage) => this.accept(shelfPage, query.filters.series),
+      next: (shelfPage) => this.accept(shelfPage, { series: query.filters.series, pagesAtOnce }),
       error: (error: unknown) => this.fail(error),
     });
   }
 
-  private accept(shelfPage: BookShelfPage, series: string | null): void {
+  private accept(shelfPage: BookShelfPage, { series, pagesAtOnce }: LoadedPages): void {
     const page = shelfPage.page ?? 0;
     this.loadedSeries.set(series);
     const entries = shelfPage.entries ?? [];
     this.entries.update((loaded) => (page === 0 ? entries : [...loaded, ...entries]));
-    this.loadedPage.set(page);
-    this.totalPages.set(shelfPage.totalPages ?? 0);
+    const answeredPages = shelfPage.totalPages ?? 0;
+    this.loadedPage.set(page + pagesAtOnce - 1);
+    this.totalPages.set(answeredPages > 1 ? answeredPages + pagesAtOnce - 1 : answeredPages);
     this.totalBooks.set(shelfPage.totalBooks ?? 0);
     this.problem.set(null);
     this.loading.set(false);

@@ -109,6 +109,28 @@ test.describe('scanning books with a phone', () => {
     await expect(scanned).toContainText('Andrzej Sapkowski');
   });
 
+  test('lets the phone scan a skipped book again', async ({ page }) => {
+    test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('shelf-scanner').click();
+    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+    phoneScans('9788375780598');
+    const scanned = page.getByTestId('scanned-book');
+    await expect(scanned).toHaveCount(1);
+    const forgetting = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'DELETE' && response.url().includes('/books/97'),
+    );
+    await scanned.getByTestId('scanned-skip').click();
+    await expect(scanned).toHaveCount(0);
+    await forgetting;
+
+    phoneScans('9788375780598');
+
+    await expect(scanned).toHaveCount(1);
+  });
+
   test('asks before leaving books that were not added', async ({ page }) => {
     test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
     const library = new LibraryPage(page);

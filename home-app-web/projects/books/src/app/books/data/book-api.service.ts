@@ -29,7 +29,8 @@ const PUBLISHERS = `${BOOKS}/publishers`;
 const FILTER_OPTIONS = `${BOOKS}/filter-options`;
 const ISBN_LOOKUPS = `${BOOKS}/isbn-lookups`;
 export const SHELF_PAGE_SIZE = 12;
-const WHOLE_SERIES_SIZE = 100;
+export const WHOLE_SERIES_SIZE = 100;
+export const MOST_SHELF_PAGES_AT_ONCE = 83;
 
 export interface SeriesChange {
   readonly name?: string;
@@ -58,7 +59,7 @@ export class BookApiService {
       .set('search', query.search)
       .set('sort', query.sort)
       .set('page', query.page)
-      .set('size', query.filters.series ? WHOLE_SERIES_SIZE : SHELF_PAGE_SIZE);
+      .set('size', query.size);
     if (reading) {
       params = params.set('reading', reading);
     }

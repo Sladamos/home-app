@@ -84,12 +84,16 @@ export class BooksLayout implements OnInit {
   }
 
   protected showAllBooks(): void {
-    this.shelfService.showAllBooks();
+    if (this.onShelfPage() || this.shelfService.shelf() !== 'ALL') {
+      this.shelfService.showAllBooks();
+    }
     void this.router.navigateByUrl('/');
   }
 
   protected chooseReading(reading: ReadingShelf): void {
-    this.shelfService.chooseReading(reading);
+    if (this.onShelfPage() || !this.shelfService.readingChosen(reading)) {
+      this.shelfService.chooseReading(reading);
+    }
     void this.router.navigateByUrl('/');
   }
 

@@ -197,7 +197,7 @@ describe('PhoneScannerService', () => {
     expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE]);
   });
 
-  it('skips a book, keeps it on the phone session and brings it back on undo', () => {
+  it('skips a book and brings it back on undo', () => {
     const toastService = TestBed.inject(ToastService);
     refresh(sessionWith(DUNE, SOLARIS));
     answerLookups();
@@ -215,6 +215,38 @@ describe('PhoneScannerService', () => {
     expect(phoneScannerService.books().map((book) => book.isbn)).toContain(DUNE);
     refresh(sessionWith(DUNE, SOLARIS));
     expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE, SOLARIS]);
+    vi.advanceTimersByTime(10_000);
+    http.expectNone(`${SESSION}/books/${DUNE}`);
+  });
+
+  it('forgets a skipped book once the undo is gone so the phone can scan it again', () => {
+    refresh(sessionWith(DUNE));
+    answerLookups();
+
+    phoneScannerService.skip(DUNE);
+    vi.advanceTimersByTime(5000);
+    http.match(SESSION);
+    const forgetting = http.expectOne(`${SESSION}/books/${DUNE}`);
+    expect(forgetting.request.method).toBe('DELETE');
+    forgetting.flush(null);
+    vi.advanceTimersByTime(0);
+    http.expectOne(SESSION).flush(sessionWith(DUNE));
+
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE]);
+  });
+
+  it('keeps a skipped book hidden while it is being forgotten', () => {
+    refresh(sessionWith(DUNE));
+    answerLookups();
+
+    phoneScannerService.skip(DUNE);
+    vi.advanceTimersByTime(5000);
+    http
+      .match(SESSION)
+      .filter((request) => !request.cancelled)
+      .forEach((request) => request.flush(sessionWith(DUNE)));
+
+    expect(phoneScannerService.books()).toEqual([]);
   });
 
   it('adds the books one by one and stops after the last one', () => {

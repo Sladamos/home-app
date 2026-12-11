@@ -228,6 +228,7 @@ export interface BookShelfQuery {
   readonly sort: BookShelfSort;
   readonly filters: BookShelfFilters;
   readonly page: number;
+  readonly size: number;
 }
 
 export type MissingData = NonNullable<IncompleteBook['missing']>[number];

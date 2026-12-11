@@ -71,111 +71,113 @@
     </div>
     <div class="body">
       <aside class="side" [attr.aria-label]="t('books.side.shelves')">
-        <h3>{{ t('books.side.library') }}</h3>
-        @for (shelf of sideShelves; track shelf) {
+        <div class="side-menu">
+          <h3>{{ t('books.side.library') }}</h3>
+          @for (shelf of sideShelves; track shelf) {
+            <button
+              type="button"
+              [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
+              [attr.data-testid]="'shelf-' + shelf"
+              (click)="showAllBooks()"
+            >
+              {{ t('books.side.books') }} <b>{{ shelfService.countOf(shelf) }}</b>
+            </button>
+          }
+          @for (reading of sideReadings; track reading) {
+            <button
+              type="button"
+              [attr.data-testid]="'reading-' + reading"
+              [attr.aria-pressed]="onShelfPage() && shelfService.readingChosen(reading)"
+              (click)="chooseReading(reading)"
+            >
+              {{ t('books.side.reading.' + reading) }}
+              <b>{{ shelfService.readingCountOf(reading) }}</b>
+            </button>
+          }
           <button
             type="button"
-            [attr.aria-pressed]="onShelfPage() && shelfService.shelf() === shelf"
-            [attr.data-testid]="'shelf-' + shelf"
-            (click)="showAllBooks()"
+            data-testid="shelf-statistics"
+            [attr.aria-pressed]="onStatisticsPage()"
+            (click)="openStatistics()"
           >
-            {{ t('books.side.books') }} <b>{{ shelfService.countOf(shelf) }}</b>
+            {{ t('books.side.statistics') }}
           </button>
-        }
-        @for (reading of sideReadings; track reading) {
+          <h3>{{ t('books.side.tidy') }}</h3>
           <button
             type="button"
-            [attr.data-testid]="'reading-' + reading"
-            [attr.aria-pressed]="onShelfPage() && shelfService.readingChosen(reading)"
-            (click)="chooseReading(reading)"
+            data-testid="shelf-genres"
+            [attr.aria-pressed]="onGenresPage()"
+            (click)="openGenres()"
           >
-            {{ t('books.side.reading.' + reading) }}
-            <b>{{ shelfService.readingCountOf(reading) }}</b>
+            {{ t('books.side.genres') }}
           </button>
-        }
-        <button
-          type="button"
-          data-testid="shelf-statistics"
-          [attr.aria-pressed]="onStatisticsPage()"
-          (click)="openStatistics()"
-        >
-          {{ t('books.side.statistics') }}
-        </button>
-        <h3>{{ t('books.side.tidy') }}</h3>
-        <button
-          type="button"
-          data-testid="shelf-genres"
-          [attr.aria-pressed]="onGenresPage()"
-          (click)="openGenres()"
-        >
-          {{ t('books.side.genres') }}
-        </button>
-        <button
-          type="button"
-          data-testid="complete-data"
-          [attr.aria-pressed]="onCompletePage()"
-          (click)="openCompleteData()"
-        >
-          {{ t('books.side.completeData') }} <b>{{ shelfService.incompleteBooks().length }}</b>
-        </button>
-        @if (phoneScannerService.available()) {
           <button
             type="button"
-            data-testid="shelf-scanner"
-            [attr.title]="t('books.side.scannerHint')"
-            [attr.aria-pressed]="onScannerPage()"
-            (click)="openScanner()"
+            data-testid="complete-data"
+            [attr.aria-pressed]="onCompletePage()"
+            (click)="openCompleteData()"
           >
-            {{ t('books.side.scanner') }}
+            {{ t('books.side.completeData') }} <b>{{ shelfService.incompleteBooks().length }}</b>
           </button>
-        }
-        <button
-          type="button"
-          data-testid="shelf-trash"
-          [attr.aria-pressed]="onTrashPage()"
-          (click)="openTrash()"
-        >
-          {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
-        </button>
-        <h3>{{ t('books.side.backup') }}</h3>
-        <button
-          type="button"
-          class="side-action"
-          data-testid="backup-download"
-          aria-controls="backup-formats"
-          [attr.aria-expanded]="choosingBackupFormat()"
-          [disabled]="bookBackupService.busy()"
-          (click)="toggleBackupFormats()"
-        >
-          {{ t('books.backup.download') }} <app-icon name="download" />
-        </button>
-        @if (choosingBackupFormat()) {
-          <div class="backup-formats" id="backup-formats">
-            @for (format of backupFormats; track format) {
-              <button
-                type="button"
-                class="side-action backup-format"
-                [attr.data-testid]="'backup-download-' + format"
-                [disabled]="bookBackupService.busy()"
-                (click)="downloadBackup(format)"
-              >
-                {{ t('books.backup.formats.' + format) }}
-              </button>
-            }
-          </div>
-        }
-        <label class="side-action side-label" for="backup-file" data-testid="backup-restore">
-          {{ t('books.backup.restore') }} <app-icon name="upload" />
-        </label>
-        <input
-          id="backup-file"
-          class="backup-input"
-          type="file"
-          accept=".zip,.xlsx,.csv"
-          data-testid="backup-file"
-          [disabled]="bookBackupService.busy()"
-          (change)="restoreBackup($event)"
-        />
+          @if (phoneScannerService.available()) {
+            <button
+              type="button"
+              data-testid="shelf-scanner"
+              [attr.title]="t('books.side.scannerHint')"
+              [attr.aria-pressed]="onScannerPage()"
+              (click)="openScanner()"
+            >
+              {{ t('books.side.scanner') }}
+            </button>
+          }
+          <button
+            type="button"
+            data-testid="shelf-trash"
+            [attr.aria-pressed]="onTrashPage()"
+            (click)="openTrash()"
+          >
+            {{ t('books.side.trash') }} <b>{{ shelfService.trashedBooks() }}</b>
+          </button>
+          <h3>{{ t('books.side.backup') }}</h3>
+          <button
+            type="button"
+            class="side-action"
+            data-testid="backup-download"
+            aria-controls="backup-formats"
+            [attr.aria-expanded]="choosingBackupFormat()"
+            [disabled]="bookBackupService.busy()"
+            (click)="toggleBackupFormats()"
+          >
+            {{ t('books.backup.download') }} <app-icon name="download" />
+          </button>
+          @if (choosingBackupFormat()) {
+            <div class="backup-formats" id="backup-formats">
+              @for (format of backupFormats; track format) {
+                <button
+                  type="button"
+                  class="side-action backup-format"
+                  [attr.data-testid]="'backup-download-' + format"
+                  [disabled]="bookBackupService.busy()"
+                  (click)="downloadBackup(format)"
+                >
+                  {{ t('books.backup.formats.' + format) }}
+                </button>
+              }
+            </div>
+          }
+          <label class="side-action side-label" for="backup-file" data-testid="backup-restore">
+            {{ t('books.backup.restore') }} <app-icon name="upload" />
+          </label>
+          <input
+            id="backup-file"
+            class="backup-input"
+            type="file"
+            accept=".zip,.xlsx,.csv"
+            data-testid="backup-file"
+            [disabled]="bookBackupService.busy()"
+            (change)="restoreBackup($event)"
+          />
+        </div>
       </aside>
       <div class="main" id="main">
         <router-outlet />

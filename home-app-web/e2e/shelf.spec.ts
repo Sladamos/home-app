@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test';
-import { LibraryPage, seedBook, uniqueTitle } from './library';
+import { Locator, Page, expect, test } from '@playwright/test';
+import { LibraryPage, seedBook, seedSeries, uniqueTitle } from './library';
+
+async function scrollUntilVisible(page: Page, book: Locator): Promise<void> {
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(book).toBeInViewport({ timeout: 500 });
+  }).toPass();
+}
 
 test.describe('shelf', () => {
   test('pages through a long search result', async ({ page, request }) => {
@@ -151,5 +158,40 @@ test.describe('shelf', () => {
     await expect(page.getByTestId('empty-shelf')).toContainText(`Brak wyników dla „${missing}”`);
     await page.getByRole('button', { name: 'Wyczyść wyszukiwanie' }).click();
     await expect(page.getByTestId('search')).toHaveValue('');
+  });
+
+  test('keeps the place on the shelf after another page and after a series', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const prefix = uniqueTitle('Miejsce');
+    const seriesId = await seedSeries(request, `${prefix} 30 seria`, ['Fantasy']);
+    for (let number = 10; number < 40; number++) {
+      await seedBook(request, { title: `${prefix} ${number}` });
+    }
+    for (const part of [1, 2]) {
+      await seedBook(request, {
+        title: `${prefix} tom ${part}`,
+        series: { id: seriesId, slot: 'PART', part },
+      });
+    }
+    await library.open();
+    const last = library.card(`${prefix} 39`);
+    const stack = page.getByTestId('series-stack').filter({ hasText: prefix });
+    await library.search(prefix);
+    await scrollUntilVisible(page, last);
+
+    await page.getByTestId('shelf-genres').click();
+    await expect(page.getByTestId('hero')).toHaveCount(0);
+    await page.getByTestId('shelf-ALL').click();
+    await expect(last).toBeInViewport();
+
+    await stack.scrollIntoViewIfNeeded();
+    await stack.click();
+    await expect(page.getByTestId('series-panel')).toBeVisible();
+    await page.getByTestId('series-close').click();
+    await expect(stack).toBeInViewport();
+    await expect(library.card(prefix)).toHaveCount(30);
   });
 });

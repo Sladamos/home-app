@@ -42,7 +42,7 @@ class BookShelfPageQueryTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"-1, 12, book.validation.page", "0, 0, book.validation.pageSize", "0, 101, book.validation.pageSize"})
+    @CsvSource({"-1, 12, book.validation.page", "0, 0, book.validation.pageSize", "0, 1001, book.validation.pageSize"})
     void shouldRejectWrongPaging(int page, int size, String messageKey) {
         assertThatThrownBy(() -> new BookShelfPageQuery(allBooks, BookShelfSort.TITLE, page, size))
                 .isInstanceOf(InvalidValueException.class)
