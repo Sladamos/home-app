@@ -1,0 +1,106 @@
+package com.sladamos.finance.api;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+class FinanceApiClient {
+
+    static final String CASH = "00000000-0000-4000-8000-000000000001";
+    static final String FIRST_ACCOUNT = "00000000-0000-4000-8000-000000000002";
+
+    private static final String API = "/api/finance";
+
+    private final MockMvc mockMvc;
+
+    FinanceApiClient(MockMvc mockMvc) {
+        this.mockMvc = mockMvc;
+    }
+
+    ResultActions read(String path) throws Exception {
+        return mockMvc.perform(get(API + path));
+    }
+
+    ResultActions putJson(String path, String json) throws Exception {
+        return mockMvc.perform(
+                put(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    ResultActions patchJson(String path, String json) throws Exception {
+        return mockMvc.perform(
+                patch(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    ResultActions remove(String path) throws Exception {
+        return mockMvc.perform(delete(API + path));
+    }
+
+    ResultActions restore(byte[] backup) throws Exception {
+        return mockMvc.perform(put(API + "/backup")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(backup));
+    }
+
+    ResultActions inspect(byte[] backup) throws Exception {
+        return mockMvc.perform(post(API + "/backup/summary")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(backup));
+    }
+
+    String account(String name, String type) {
+        return "{\"name\":\"" + name + "\",\"icon\":\"bank\",\"type\":\"" + type + "\"}";
+    }
+
+    String addAccount(String name, String type) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/accounts/" + id, account(name, type)).andExpect(status().isCreated());
+        return id;
+    }
+
+    String kindNamed(String name) throws Exception {
+        String kinds = read("/kinds").andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        List<String> ids = JsonPath.read(kinds, "$[?(@.name == '" + name + "')].id");
+        return ids.getFirst();
+    }
+
+    String operation(String title, String flow) {
+        return "{\"date\":\"2026-12-09\",\"title\":\"" + title + "\",\"flow\":{" + flow + "}}";
+    }
+
+    String income(String title, long amount, String toAccount) {
+        return operation(title, "\"type\":\"INCOME\",\"amount\":" + amount + ",\"toAccountId\":\"" + toAccount + "\"");
+    }
+
+    String transfer(long amount, String fromAccount, String toAccount) {
+        return operation(
+                "",
+                "\"type\":\"TRANSFER\",\"amount\":" + amount + ",\"fromAccountId\":\"" + fromAccount
+                        + "\",\"toAccountId\":\"" + toAccount + "\"");
+    }
+
+    String expense(String fromAccount, String parts) {
+        return operation(
+                "Zakupy", "\"type\":\"EXPENSE\",\"fromAccountId\":\"" + fromAccount + "\",\"parts\":[" + parts + "]");
+    }
+
+    String part(String kindId, long amount) {
+        return "{\"kindId\":\"" + kindId + "\",\"purpose\":\"MUST\",\"amount\":" + amount + "}";
+    }
+
+    String addOperation(String json) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/operations/" + id, json).andExpect(status().isCreated());
+        return id;
+    }
+}

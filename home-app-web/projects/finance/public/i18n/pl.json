@@ -1,5 +1,291 @@
 {
   "module": {
     "name": "Finanse"
+  },
+  "finance": {
+    "search": "Szukaj operacji",
+    "clearSearch": "Wyczyść wyszukiwanie",
+    "add": "Dodaj operację",
+    "currency": "zł",
+    "choose": "Wybierz",
+    "save": "Zapisz",
+    "edit": "Edytuj",
+    "remove": "Usuń",
+    "archive": "Archiwizuj",
+    "restore": "Przywróć",
+    "archived": "Zarchiwizowane",
+    "side": {
+      "operations": "Operacje",
+      "settings": "Ustawienia",
+      "analysis": "Analiza",
+      "backup": "Kopia zapasowa"
+    },
+    "shelf": {
+      "ALL": "Wszystkie operacje",
+      "EXPENSE": "Wydatki",
+      "INCOME": "Wpływy",
+      "TRANSFER": "Transfery",
+      "SAVINGS": "Oszczędności"
+    },
+    "count": {
+      "one": "{{count}} operacja",
+      "few": "{{count}} operacje",
+      "many": "{{count}} operacji",
+      "other": "{{count}} operacji"
+    },
+    "together": "razem {{sum}}",
+    "outOf": "z {{amount}}",
+    "period": {
+      "previous": "Poprzedni okres",
+      "next": "Następny okres",
+      "choose": "Wybierz okres",
+      "unit": {
+        "MONTH": "Miesiąc",
+        "QUARTER": "Kwartał",
+        "HALF_YEAR": "Półrocze",
+        "YEAR": "Rok",
+        "RANGE": "Zakres"
+      },
+      "short": {
+        "QUARTER": "{{roman}} kwartał",
+        "HALF_YEAR": "{{roman}} półrocze"
+      },
+      "show": "Pokaż",
+      "wrongRange": "Data „Od” musi być przed datą „Do”",
+      "from": "Od",
+      "to": "Do"
+    },
+    "stat": {
+      "income": "Wpłynęło",
+      "spent": "Wydane",
+      "saved": "Oszczędności",
+      "left": "Zostało"
+    },
+    "accounts": {
+      "title": "Konta",
+      "add": "Dodaj konto",
+      "new": "Nowe konto",
+      "edit": "Edycja konta",
+      "everyday": "Na co dzień",
+      "savings": "Oszczędności",
+      "withCash": "Konta i gotówka",
+      "paidIn": "Wpłacone"
+    },
+    "kinds": {
+      "title": "Rodzaje wydatków",
+      "add": "Dodaj rodzaj",
+      "new": "Nowy rodzaj",
+      "edit": "Edycja rodzaju"
+    },
+    "filter": {
+      "label": "Filtry",
+      "account": "Konto lub gotówka",
+      "anyAccount": "Wszystkie konta i gotówka",
+      "kind": "Rodzaj",
+      "anyKind": "Każdy rodzaj",
+      "purpose": "Przeznaczenie",
+      "anyPurpose": "Każde przeznaczenie",
+      "marker": "Znacznik",
+      "anyMarker": "Każdy znacznik",
+      "clear": "Wyczyść filtry"
+    },
+    "type": {
+      "EXPENSE": "Wydatek",
+      "INCOME": "Wpływ",
+      "TRANSFER": "Transfer"
+    },
+    "purpose": {
+      "MUST": "Muszę",
+      "WANT": "Chcę",
+      "UNKNOWN": "Nie wiem",
+      "MIXED": "Mieszane"
+    },
+    "marker": {
+      "UNEXPECTED": "Nieprzewidziany",
+      "BIG": "Duży zakup"
+    },
+    "source": {
+      "SALARY": "Wypłata",
+      "INTEREST": "Odsetki",
+      "GIFT": "Prezent",
+      "SALE": "Sprzedaż",
+      "OTHER": "Inne"
+    },
+    "accountType": {
+      "CURRENT": "Konto bieżące",
+      "SAVINGS": "Konto oszczędnościowe",
+      "DEPOSIT": "Lokata",
+      "INVESTMENT": "Inwestycja"
+    },
+    "field": {
+      "type": "Typ",
+      "amount": "Kwota",
+      "date": "Data",
+      "title": "Tytuł",
+      "titleOptional": "Tytuł (opcjonalnie)",
+      "description": "Opis",
+      "from": "Skąd",
+      "to": "Dokąd",
+      "source": "Źródło",
+      "purpose": "Przeznaczenie",
+      "defaultPurpose": "Domyślne przeznaczenie",
+      "shop": "Sklep",
+      "markers": "Znaczniki",
+      "kind": "Rodzaj",
+      "name": "Nazwa",
+      "accountType": "Typ konta",
+      "icon": "Ikona"
+    },
+    "parts": {
+      "title": "Na co",
+      "name": "Co to było",
+      "add": "Dodaj pozycję",
+      "remove": "Usuń pozycję"
+    },
+    "form": {
+      "new": "Nowa operacja",
+      "edit": "Edycja operacji",
+      "unsaved": "Niezapisane zmiany"
+    },
+    "deposit": {
+      "end": "Zakończ lokatę",
+      "title": "Koniec: {{name}}",
+      "returned": "Ile wróciło",
+      "interestTitle": "Odsetki: {{name}}",
+      "interestPart": "W tym odsetki",
+      "interest": "Odsetki muszą być mniejsze niż cała kwota",
+      "notOpen": "Ta lokata jest już zakończona"
+    },
+    "error": {
+      "amount": "Podaj kwotę większą od zera, np. 12,50",
+      "title": "Podaj tytuł",
+      "account": "Wybierz konto albo gotówkę",
+      "sameAccount": "Skąd i Dokąd muszą się różnić",
+      "partAmount": "Podaj kwotę każdej pozycji",
+      "partsFull": "Pozycje dają już całą kwotę, podaj kwotę tej pustej albo ją usuń",
+      "partsTooMuch": "Pozycje przekraczają kwotę o {{rest}}",
+      "partsTooLittle": "Zostało do rozdzielenia {{rest}}",
+      "name": "Podaj nazwę",
+      "nameTaken": "Ta nazwa jest już zajęta",
+      "interest": "Podaj poprawną kwotę albo zostaw puste",
+      "interestTooMuch": "Odsetki muszą być mniejsze niż cała kwota",
+      "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
+      "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa.",
+      "load": "Nie udało się wczytać finansów"
+    },
+    "empty": {
+      "title": "Brak operacji",
+      "clear": "Pokaż wszystkie"
+    },
+    "toast": {
+      "saved": "Zapisano",
+      "removed": "Usunięto: {{title}}",
+      "removedItem": "Usunięto: {{name}}",
+      "archived": "Zarchiwizowano: {{name}}",
+      "depositEnded": "Zakończono: {{name}}"
+    },
+    "discard": {
+      "title": "Porzucić zmiany?",
+      "text": "Jeśli teraz wyjdziesz, niezapisane zmiany przepadną.",
+      "back": "Wróć do edycji",
+      "ok": "Porzuć zmiany"
+    },
+    "icon": {
+      "wallet": "Portfel",
+      "bank": "Bank",
+      "card": "Karta",
+      "home": "Dom",
+      "lock": "Kłódka",
+      "chart": "Wykres",
+      "coins": "Monety",
+      "safe": "Sejf",
+      "food": "Jedzenie",
+      "receipt": "Rachunek",
+      "bag": "Torba",
+      "star": "Gwiazdka",
+      "shirt": "Koszulka",
+      "wrench": "Klucz",
+      "gift": "Prezent",
+      "plane": "Samolot",
+      "film": "Film",
+      "health": "Zdrowie",
+      "bus": "Autobus"
+    },
+    "ownIcon": {
+      "upload": "Wgraj własną",
+      "name": "Własna ikona {{number}}",
+      "unreadable": "Nie udało się odczytać tego pliku jako obrazka"
+    },
+    "summary": "Podsumowanie",
+    "wholeHistory": "w całej historii",
+    "heroKinds": {
+      "title": "Na co poszło",
+      "choose": "Wybierz, co tu widać",
+      "none": "Nic do pokazania",
+      "count": "Wybrano {{chosen}} z {{max}}",
+      "missing": "Wybierz przynajmniej jeden rodzaj",
+      "skipped": "Nie pokazuj",
+      "mode": {
+        "BIGGEST": "{{max}} największe",
+        "EXCEPT": "{{max}} największe oprócz",
+        "CHOSEN": "Wybrane przeze mnie"
+      }
+    },
+    "cash": "Gotówka",
+    "retry": "Spróbuj ponownie",
+    "loading": "Wczytuję…",
+    "validation": {
+      "request": "Nie udało się odczytać wysłanych danych",
+      "name": "Podaj nazwę, najwyżej 60 znaków",
+      "icon": "Wybierz inną ikonę",
+      "accountType": "Wybierz typ konta",
+      "accountId": "Wybierz konto albo gotówkę",
+      "kindId": "Wybierz rodzaj wydatku",
+      "operationId": "Nie rozpoznano operacji",
+      "purpose": "Wybierz przeznaczenie",
+      "amount": "Podaj kwotę większą od zera i mniejszą niż miliard złotych",
+      "date": "Podaj datę",
+      "title": "Podaj tytuł",
+      "text": "Tekst jest za długi",
+      "parts": "Wydatek musi mieć od 1 do 100 pozycji",
+      "flow": "Wybierz typ operacji",
+      "highlightedKinds": "Wybierz od 1 do 3 rodzajów"
+    },
+    "account": {
+      "notFound": "Tego konta już nie ma",
+      "nameTaken": "Ta nazwa jest już zajęta",
+      "used": "Konto ma operacje, więc można je tylko zarchiwizować",
+      "cash": "Gotówki nie można zmienić ani usunąć",
+      "order": "Lista kont zmieniła się w międzyczasie. Odśwież stronę."
+    },
+    "kind": {
+      "notFound": "Tego rodzaju już nie ma",
+      "nameTaken": "Ta nazwa jest już zajęta",
+      "used": "Rodzaj jest użyty w wydatkach, więc można go tylko zarchiwizować"
+    },
+    "operation": {
+      "notFound": "Tej operacji już nie ma",
+      "unknownAccount": "Wybranego konta już nie ma",
+      "unknownKind": "Wybranego rodzaju już nie ma",
+      "sameAccount": "Skąd i Dokąd muszą się różnić",
+      "partsSum": "Pozycje muszą dawać razem całą kwotę"
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano kopię.",
+      "format": "To nie jest kopia Finansów",
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Kopia z {{date}}: {{operations}}.\nTeraz w Finansach: {{current}}.\n\nOperacje, konta i rodzaje wydatków zostaną zastąpione tymi z kopii.",
+        "ok": "Wczytaj kopię"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "checking": "Sprawdzam plik…",
+        "restoring": "Wczytuję kopię…"
+      }
+    }
   }
 }

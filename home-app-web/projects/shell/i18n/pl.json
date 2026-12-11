@@ -4,7 +4,20 @@
     "documentTitle": "HomeApp",
     "undo": "Cofnij",
     "cancel": "Anuluj",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "date": {
+      "pick": "Wybierz datę",
+      "change": "Zmień datę",
+      "add": "Dodaj datę",
+      "previousMonth": "Poprzedni miesiąc",
+      "nextMonth": "Następny miesiąc",
+      "today": "Dzisiaj",
+      "none": "Bez daty",
+      "chooseMonth": "Wybierz miesiąc i rok",
+      "year": "Rok",
+      "previousYear": "Poprzedni rok",
+      "nextYear": "Następny rok"
+    }
   },
   "language": {
     "label": "Język",

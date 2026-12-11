@@ -13,6 +13,7 @@ export * from './lib/core/theme/app-theme';
 export * from './lib/core/theme/theme.service';
 export * from './lib/core/toast/toast-host';
 export * from './lib/core/toast/toast.service';
+export * from './lib/date-field';
 export * from './lib/header/app-header';
 export * from './lib/home-app-root';
 export * from './lib/home-app-shell';

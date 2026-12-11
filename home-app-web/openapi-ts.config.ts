@@ -1,7 +1,14 @@
 import { defineConfig } from '@hey-api/openapi-ts';
 
-export default defineConfig({
-  input: '../home-app-books/openapi/books-api.json',
-  output: { path: 'projects/books/src/app/api/books', postProcess: ['prettier'] },
-  plugins: ['@hey-api/typescript'],
-});
+function apiOf(module: string) {
+  return {
+    input: `../home-app-${module}/openapi/${module}-api.json`,
+    output: {
+      path: `projects/${module}/src/app/api/${module}`,
+      postProcess: ['prettier' as const],
+    },
+    plugins: ['@hey-api/typescript' as const],
+  };
+}
+
+export default defineConfig([apiOf('books'), apiOf('finance')]);

@@ -30,13 +30,14 @@ class ModulesTogetherTest {
     }
 
     @Test
-    void leavesNoFinanceTracesInTheDatabaseWhileFinanceKeepsNoData() {
-        List<String> financeTraces = jdbcTemplate.queryForList(
-                "SELECT table_name FROM information_schema.tables WHERE LOWER(table_name) LIKE '%finance%'"
-                        + " OR LOWER(table_schema) = 'finance'",
+    void migratesFinanceIntoItsOwnSchemaNextToTheLibrary() {
+        Integer accounts = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM finance.account", Integer.class);
+        List<String> histories = jdbcTemplate.queryForList(
+                "SELECT table_name FROM information_schema.tables WHERE LOWER(table_name) LIKE 'flyway%'",
                 String.class);
 
-        assertThat(financeTraces).isEmpty();
+        assertThat(accounts).isEqualTo(2);
+        assertThat(histories).containsExactlyInAnyOrder("flyway_books_history", "flyway_finance_history");
     }
 
     @Test

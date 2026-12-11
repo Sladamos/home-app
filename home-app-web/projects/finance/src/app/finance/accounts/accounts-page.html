@@ -1,0 +1,76 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('finance.accounts.title') }}</h2>
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-account"
+      (click)="financeDialogService.openAccount(null)"
+    >
+      <app-icon name="plus" />{{ t('finance.accounts.add') }}
+    </button>
+  </div>
+  @for (group of groups(); track group.key) {
+    @if (group.accounts.length) {
+      <div class="group-head">
+        <h3>{{ t('finance.accounts.' + group.key) }}</h3>
+      </div>
+      <div class="things">
+        @for (account of group.accounts; track account.id) {
+          <div class="thing" data-testid="account">
+            <span class="badge"><app-finance-icon [name]="account.icon" /></span>
+            <span class="what">
+              <b>{{ account.name }}</b>
+              <span>{{ t('finance.accountType.' + account.type) }}</span>
+            </span>
+            @if (financeService.showsPaidIn(account)) {
+              <span class="paid" data-testid="paid-in"
+                >{{ t('finance.accounts.paidIn') }}
+                <b class="money">{{
+                  moneyService.text(financeService.paidInto(account.id))
+                }}</b></span
+              >
+            }
+            @if (account.type === 'DEPOSIT') {
+              <button
+                type="button"
+                class="btn"
+                data-testid="end-deposit"
+                (click)="financeDialogService.endDeposit(account.id)"
+              >
+                {{ t('finance.deposit.end') }}
+              </button>
+            }
+            <button
+              type="button"
+              class="btn"
+              data-testid="edit-account"
+              (click)="financeDialogService.openAccount(account.id)"
+            >
+              <app-icon name="edit" />{{ t('finance.edit') }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+  @if (archived().length) {
+    <div class="group-head">
+      <h3>{{ t('finance.archived') }}</h3>
+    </div>
+    <div class="things">
+      @for (account of archived(); track account.id) {
+        <div class="thing archived" data-testid="archived-account">
+          <span class="badge"><app-finance-icon [name]="account.icon" /></span>
+          <span class="what">
+            <b>{{ account.name }}</b>
+            <span>{{ t('finance.accountType.' + account.type) }}</span>
+          </span>
+          <button type="button" class="btn" data-testid="restore" (click)="restore(account)">
+            {{ t('finance.restore') }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</ng-container>

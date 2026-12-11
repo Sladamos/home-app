@@ -14,7 +14,9 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AppIcon, ClockService, LocalFormatService } from '@home-app/shell';
+import { AppIcon } from './app-icon';
+import { ClockService } from './core/clock.service';
+import { LocalFormatService } from './core/i18n/local-format.service';
 
 interface CalendarMonth {
   readonly value: string;
@@ -57,7 +59,7 @@ const POSITIONS: ConnectedPosition[] = [
             (click)="toggle()"
           >
             <app-icon name="calendar" />
-            {{ value() ? t('books.date.change') : t('books.date.add') }}
+            {{ value() ? t('app.date.change') : t('app.date.add') }}
           </button>
         } @else {
           <button
@@ -72,7 +74,7 @@ const POSITIONS: ConnectedPosition[] = [
             @if (value()) {
               <span>{{ localFormatService.shortDate(value()) }}</span>
             } @else {
-              <span class="ph">{{ t('books.date.pick') }}</span>
+              <span class="ph">{{ t('app.date.pick') }}</span>
             }
           </button>
         }
@@ -87,13 +89,13 @@ const POSITIONS: ConnectedPosition[] = [
         (overlayKeydown)="onOverlayKeydown($event)"
         (detach)="close()"
       >
-        <div class="calendar" role="dialog" [attr.aria-label]="t('books.date.pick')">
+        <div class="calendar" role="dialog" [attr.aria-label]="t('app.date.pick')">
           @if (choosingMonth()) {
             <div class="cal-head">
               <button
                 type="button"
                 class="cal-nav"
-                [attr.aria-label]="t('books.date.previousYear')"
+                [attr.aria-label]="t('app.date.previousYear')"
                 [disabled]="year() <= firstYear"
                 (click)="showYear(year() - 1)"
               >
@@ -102,7 +104,7 @@ const POSITIONS: ConnectedPosition[] = [
               <select
                 class="cal-year"
                 data-testid="date-year"
-                [attr.aria-label]="t('books.date.year')"
+                [attr.aria-label]="t('app.date.year')"
                 [value]="year()"
                 (change)="chooseYear($event)"
               >
@@ -113,7 +115,7 @@ const POSITIONS: ConnectedPosition[] = [
               <button
                 type="button"
                 class="cal-nav"
-                [attr.aria-label]="t('books.date.nextYear')"
+                [attr.aria-label]="t('app.date.nextYear')"
                 [disabled]="year() >= currentYear()"
                 (click)="showYear(year() + 1)"
               >
@@ -139,7 +141,7 @@ const POSITIONS: ConnectedPosition[] = [
               <button
                 type="button"
                 class="cal-nav"
-                [attr.aria-label]="t('books.date.previousMonth')"
+                [attr.aria-label]="t('app.date.previousMonth')"
                 (click)="shiftMonth(-1)"
               >
                 <app-icon name="back" />
@@ -148,7 +150,7 @@ const POSITIONS: ConnectedPosition[] = [
                 type="button"
                 class="cal-title"
                 data-testid="date-month-year"
-                [attr.aria-label]="t('books.date.chooseMonth')"
+                [attr.aria-label]="t('app.date.chooseMonth')"
                 (click)="choosingMonth.set(true)"
               >
                 {{ localFormatService.monthTitle(month()) }}
@@ -156,7 +158,7 @@ const POSITIONS: ConnectedPosition[] = [
               <button
                 type="button"
                 class="cal-nav"
-                [attr.aria-label]="t('books.date.nextMonth')"
+                [attr.aria-label]="t('app.date.nextMonth')"
                 [disabled]="month() >= clockService.today().slice(0, 7)"
                 (click)="shiftMonth(1)"
               >
@@ -187,11 +189,11 @@ const POSITIONS: ConnectedPosition[] = [
           }
           <div class="cal-foot">
             <button type="button" class="btn text" (click)="pick(clockService.today())">
-              {{ t('books.date.today') }}
+              {{ t('app.date.today') }}
             </button>
             @if (allowEmpty()) {
               <button type="button" class="btn text" (click)="pick('')">
-                {{ t('books.date.none') }}
+                {{ t('app.date.none') }}
               </button>
             }
           </div>

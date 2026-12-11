@@ -1,11 +1,24 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { APP_STORAGE } from '@home-app/shell';
+import { MemoryStorage } from '@home-app/shell/testing';
+import { translationTesting } from '../testing/translation-testing';
 import { routes } from './app.routes';
 
 describe('finance routes', () => {
   async function open(url: string): Promise<Router> {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({
+      imports: [translationTesting],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_STORAGE, useValue: new MemoryStorage() },
+      ],
+    });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     return TestBed.inject(Router);

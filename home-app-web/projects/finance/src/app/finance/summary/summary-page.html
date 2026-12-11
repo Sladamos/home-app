@@ -1,0 +1,21 @@
+<section class="hero" data-testid="summary" *transloco="let t">
+  <app-period-picker />
+  <div class="hero-stats sums">
+    <button type="button" class="hero-stat" data-testid="stat-income" (click)="openShelf('INCOME')">
+      <strong>{{ moneyService.text(operationFiltersService.income()) }}</strong>
+      <span>{{ t('finance.stat.income') }}</span>
+    </button>
+    <button type="button" class="hero-stat" data-testid="stat-spent" (click)="openShelf('EXPENSE')">
+      <strong>{{ moneyService.text(operationFiltersService.spent()) }}</strong>
+      <span>{{ t('finance.stat.spent') }}</span>
+    </button>
+    <button type="button" class="hero-stat" data-testid="stat-saved" (click)="openShelf('SAVINGS')">
+      <strong>{{ moneyService.text(operationFiltersService.saved()) }}</strong>
+      <span>{{ t('finance.stat.saved') }}</span>
+    </button>
+    <div class="hero-stat plain" data-testid="stat-left">
+      <strong>{{ moneyService.text(operationFiltersService.left()) }}</strong>
+      <span>{{ t('finance.stat.left') }}</span>
+    </div>
+  </div>
+</section>

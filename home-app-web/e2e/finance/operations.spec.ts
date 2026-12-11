@@ -1,0 +1,61 @@
+import { expect, test } from './test';
+
+test('an operation is changed, removed and brought back', async ({ page, budget }) => {
+  await budget.open();
+  await budget.startExpense('Kino', '40', 'Konto');
+  await page.getByTestId('part-kind').selectOption({ label: 'Rozrywka' });
+  await budget.save();
+
+  await budget.operation('Kino').click();
+  await page.getByTestId('edit').click();
+  await page.getByTestId('amount').fill('45,50');
+  await budget.save();
+  await page.reload();
+  await expect(budget.operation('Kino')).toContainText('45,50');
+
+  await budget.operation('Kino').click();
+  await page.getByTestId('remove').click();
+  await expect(page.getByTestId('operation')).toHaveCount(0);
+  await page.getByTestId('toast').getByRole('button').click();
+  await expect(budget.operation('Kino')).toContainText('Rozrywka');
+  await page.reload();
+  await expect(budget.operation('Kino')).toContainText('45,50');
+});
+
+test('a form that could not be saved stays open with its data', async ({ page, budget }) => {
+  await budget.open();
+  await budget.startExpense('Kino', '40', 'Konto');
+  await page.route('**/api/finance/operations/*', (route) => route.abort());
+  await page.getByTestId('save').click();
+
+  await expect(page.getByTestId('toast')).toContainText('Brak połączenia');
+  await expect(page.getByTestId('title')).toHaveValue('Kino');
+
+  await page.unroute('**/api/finance/operations/*');
+  await budget.save();
+  await expect(page.getByTestId('operation')).toHaveCount(1);
+});
+
+test('leaving a changed form asks first', async ({ page, budget }) => {
+  await budget.open();
+  await budget.startExpense('Kino', '40', 'Konto');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('confirm')).toBeVisible();
+  await page.getByRole('button', { name: 'Wróć do edycji' }).click();
+  await expect(page.getByTestId('title')).toHaveValue('Kino');
+
+  await page.getByTestId('dialog-close').click();
+  await page.getByRole('button', { name: 'Porzuć zmiany' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('operation')).toHaveCount(0);
+});
+
+test('a failed start can be repeated', async ({ page, budget }) => {
+  await page.route('**/api/finance/operations', (route) => route.abort());
+  await budget.open();
+  await expect(page.getByTestId('load-failed')).toBeVisible();
+
+  await page.unroute('**/api/finance/operations');
+  await page.getByTestId('retry').click();
+  await expect(page.getByTestId('hero')).toBeVisible();
+});

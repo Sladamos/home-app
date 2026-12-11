@@ -7,20 +7,20 @@ Angular CDK (no component library), Polish and English from day one.
 
 - Node.js from `.nvmrc` (24.15 or newer, required by Angular 22)
 - The backend on `http://localhost:8080` for anything that calls `/api`
-- For acceptance tests: JDK 21 in `JAVA_HOME` and the books jar built with
-  `./mvnw -Pall -DskipTests package -pl home-app-books -am`
+- For acceptance tests: JDK 21 in `JAVA_HOME` and the books and finance jars built with
+  `./mvnw -Pall -DskipTests package -pl home-app-books,home-app-finance -am`
 
 ## Commands
 
-| Command                | What it does                                                           |
-| ---------------------- | ---------------------------------------------------------------------- |
-| `npm start`            | Dev server on `http://localhost:4200`, `/api` proxied to the backend   |
-| `npm test`             | Unit tests (Vitest)                                                    |
-| `npm run lint`         | ESLint, hard-coded text check, backend message keys check              |
-| `npm run generate:api` | Regenerates `src/app/api` from `home-app-books/openapi/books-api.json` |
-| `npm run e2e`          | Acceptance tests in Chromium against the real backend (ADR-0013)       |
-| `npm run format`       | Prettier                                                               |
-| `npm run verify`       | What CI runs: format, lint, API types up to date, tests, build         |
+| Command                | What it does                                                         |
+| ---------------------- | -------------------------------------------------------------------- |
+| `npm start`            | Dev server on `http://localhost:4200`, `/api` proxied to the backend |
+| `npm test`             | Unit tests (Vitest)                                                  |
+| `npm run lint`         | ESLint, hard-coded text check, backend message keys check            |
+| `npm run generate:api` | Regenerates `src/app/api` of both modules from their `openapi` files |
+| `npm run e2e`          | Acceptance tests in Chromium against the real backend (ADR-0013)     |
+| `npm run format`       | Prettier                                                             |
+| `npm run verify`       | What CI runs: format, lint, API types up to date, tests, build       |
 
 ## Structure
 

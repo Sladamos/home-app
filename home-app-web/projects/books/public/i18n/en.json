@@ -251,19 +251,6 @@
       "removeRating": "Remove rating",
       "yes": "Yes"
     },
-    "date": {
-      "pick": "Pick a date",
-      "change": "Change date",
-      "add": "Add date",
-      "previousMonth": "Previous month",
-      "nextMonth": "Next month",
-      "today": "Today",
-      "none": "No date",
-      "chooseMonth": "Choose month and year",
-      "year": "Year",
-      "previousYear": "Previous year",
-      "nextYear": "Next year"
-    },
     "footer": {
       "unsaved": "Unsaved:",
       "reset": "Discard changes",

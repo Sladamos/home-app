@@ -1,0 +1,158 @@
+<ng-container *transloco="let t">
+  <div
+    class="chips"
+    [class.unloaded]="financeService.loading() !== 'READY'"
+    role="toolbar"
+    [attr.aria-label]="t('module.name')"
+  >
+    @for (shelf of shelves; track shelf) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="onOperationsPage() && operationFiltersService.shelf() === shelf"
+        (click)="openShelf(shelf)"
+      >
+        {{ t('finance.shelf.' + shelf) }} <b>{{ operationFiltersService.countOf(shelf) }}</b>
+      </button>
+    }
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="onSummaryPage()"
+      (click)="open('/summary')"
+    >
+      {{ t('finance.summary') }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="onAccountsPage()"
+      (click)="open('/accounts')"
+    >
+      {{ t('finance.accounts.title') }}
+    </button>
+    <button type="button" class="chip" [attr.aria-pressed]="onKindsPage()" (click)="open('/kinds')">
+      {{ t('finance.kinds.title') }}
+    </button>
+  </div>
+  <div class="body">
+    <aside
+      class="side"
+      [class.unloaded]="financeService.loading() !== 'READY'"
+      [attr.aria-label]="t('module.name')"
+    >
+      <div class="side-menu">
+        <h3>{{ t('finance.side.operations') }}</h3>
+        @for (shelf of shelves; track shelf) {
+          <button
+            type="button"
+            [attr.data-testid]="'shelf-' + shelf"
+            [attr.aria-pressed]="onOperationsPage() && operationFiltersService.shelf() === shelf"
+            (click)="openShelf(shelf)"
+          >
+            {{ t('finance.shelf.' + shelf) }} <b>{{ operationFiltersService.countOf(shelf) }}</b>
+          </button>
+        }
+        <h3>{{ t('finance.side.analysis') }}</h3>
+        <button
+          type="button"
+          data-testid="open-summary"
+          [attr.aria-pressed]="onSummaryPage()"
+          (click)="open('/summary')"
+        >
+          {{ t('finance.summary') }}
+        </button>
+        <h3>{{ t('finance.side.settings') }}</h3>
+        <button
+          type="button"
+          data-testid="open-accounts"
+          [attr.aria-pressed]="onAccountsPage()"
+          (click)="open('/accounts')"
+        >
+          {{ t('finance.accounts.title') }} <b>{{ accountCount() }}</b>
+        </button>
+        <button
+          type="button"
+          data-testid="open-kinds"
+          [attr.aria-pressed]="onKindsPage()"
+          (click)="open('/kinds')"
+        >
+          {{ t('finance.kinds.title') }} <b>{{ financeService.activeKinds().length }}</b>
+        </button>
+        <h3>{{ t('finance.side.backup') }}</h3>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-download"
+          [disabled]="financeBackupService.busy()"
+          (click)="financeBackupService.download()"
+        >
+          {{ t('finance.backup.download') }} <app-icon name="download" />
+        </button>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-restore"
+          [disabled]="financeBackupService.busy()"
+          (click)="backupFile.click()"
+        >
+          {{ t('finance.backup.restore') }} <app-icon name="upload" />
+        </button>
+        <input
+          #backupFile
+          type="file"
+          accept=".json"
+          hidden
+          data-testid="backup-file"
+          [attr.aria-label]="t('finance.backup.restore')"
+          (change)="restoreBackup($event)"
+        />
+      </div>
+    </aside>
+    <div class="main" id="main" data-testid="finance-page">
+      @switch (financeService.loading()) {
+        @case ('READY') {
+          <router-outlet />
+        }
+        @case ('FAILED') {
+          <div class="empty" data-testid="load-failed">
+            <strong>{{ t('finance.error.load') }}</strong>
+            <button type="button" class="btn" data-testid="retry" (click)="financeService.load()">
+              {{ t('finance.retry') }}
+            </button>
+          </div>
+        }
+        @default {
+          <p class="count" role="status">{{ t('finance.loading') }}</p>
+        }
+      }
+    </div>
+  </div>
+  @if (financeBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      {{ t('finance.backup.working.' + work) }}
+    </div>
+  }
+  @if (financeDialogService.current(); as opened) {
+    @switch (opened.kind) {
+      @case ('details') {
+        <app-operation-details [operationId]="opened.id ?? ''" />
+      }
+      @case ('operation') {
+        <app-operation-form [operationId]="opened.id" />
+      }
+      @case ('account') {
+        <app-account-form [accountId]="opened.id" />
+      }
+      @case ('expenseKind') {
+        <app-kind-form [kindId]="opened.id" />
+      }
+      @case ('heroKinds') {
+        <app-hero-kinds-form />
+      }
+      @case ('deposit') {
+        <app-deposit-end [accountId]="opened.id ?? ''" />
+      }
+    }
+  }
+</ng-container>

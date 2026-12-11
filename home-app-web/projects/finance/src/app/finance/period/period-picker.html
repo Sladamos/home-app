@@ -1,0 +1,133 @@
+<div class="period" *transloco="let t" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+  @if (periodService.current().unit !== 'RANGE') {
+    <button
+      type="button"
+      data-testid="previous-period"
+      [disabled]="!hasPrevious()"
+      [attr.aria-label]="t('finance.period.previous')"
+      [attr.title]="t('finance.period.previous')"
+      (click)="periodService.shift(-1)"
+    >
+      <app-icon name="back" />
+    </button>
+    <button
+      type="button"
+      data-testid="next-period"
+      [disabled]="!periodService.hasNext()"
+      [attr.aria-label]="t('finance.period.next')"
+      [attr.title]="t('finance.period.next')"
+      (click)="periodService.shift(1)"
+    >
+      <app-icon name="next" />
+    </button>
+  }
+  <h2>
+    <button
+      type="button"
+      class="period-title"
+      data-testid="period"
+      [attr.aria-expanded]="open()"
+      [attr.title]="t('finance.period.choose')"
+      (click)="toggle()"
+    >
+      <span>{{ title(t) }}</span><app-icon name="down" />
+    </button>
+  </h2>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="open()"
+    [cdkConnectedOverlayPositions]="positions"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayViewportMargin]="16"
+    [cdkConnectedOverlayScrollStrategy]="closeOnScroll"
+    (overlayOutsideClick)="close()"
+    (overlayKeydown)="onOverlayKeydown($event)"
+    (detach)="close()"
+  >
+    <div
+      class="period-panel"
+      role="dialog"
+      data-testid="period-panel"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      [attr.aria-label]="t('finance.period.choose')"
+    >
+      <div class="seg" role="group" [attr.aria-label]="t('finance.period.choose')">
+        @for (option of units; track option) {
+          <button
+            type="button"
+            [attr.data-testid]="'unit-' + option"
+            [attr.aria-pressed]="unit() === option"
+            (click)="unit.set(option)"
+          >
+            {{ t('finance.period.unit.' + option) }}
+          </button>
+        }
+      </div>
+      @if (unit() === 'RANGE') {
+        <div class="period-range">
+          <div class="f">
+            <span class="f-label" id="range-from">{{ t('finance.period.from') }}</span>
+            <app-date-field labelledBy="range-from" testId="range-from" [(value)]="from" />
+          </div>
+          <div class="f">
+            <span class="f-label" id="range-to">{{ t('finance.period.to') }}</span>
+            <app-date-field labelledBy="range-to" testId="range-to" [(value)]="to" />
+          </div>
+          @if (wrongRange()) {
+            <span class="range-problem" role="alert">{{ t('finance.period.wrongRange') }}</span>
+          }
+          <button
+            type="button"
+            class="btn primary"
+            data-testid="range-show"
+            [disabled]="wrongRange()"
+            (click)="chooseRange()"
+          >
+            {{ t('finance.period.show') }}
+          </button>
+        </div>
+      } @else {
+        @if (unit() !== 'YEAR') {
+          <div class="cal-head">
+            <button
+              type="button"
+              class="cal-nav"
+              data-testid="panel-previous-year"
+              [attr.aria-label]="t('app.date.previousYear')"
+              (click)="year.set(year() - 1)"
+            >
+              <app-icon name="back" />
+            </button>
+            <strong>{{ year() }}</strong>
+            <button
+              type="button"
+              class="cal-nav"
+              data-testid="panel-next-year"
+              [disabled]="year() >= currentYear"
+              [attr.aria-label]="t('app.date.nextYear')"
+              (click)="year.set(year() + 1)"
+            >
+              <app-icon name="next" />
+            </button>
+          </div>
+        }
+        <div [class]="'period-choices ' + unit()">
+          @for (choice of choices(); track choice.from) {
+            <button
+              type="button"
+              class="cal-month"
+              data-testid="period-choice"
+              [disabled]="choice.from > periodService.today"
+              [attr.aria-pressed]="chosen(choice)"
+              (click)="choose(choice)"
+            >
+              {{ choiceLabel(choice, t) }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+</div>

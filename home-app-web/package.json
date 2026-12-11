@@ -13,9 +13,9 @@
     "format:check": "prettier --check .",
     "verify": "npm run format:check && npm run lint && npm run check:api && npm test && npm run build",
     "generate:api": "openapi-ts",
-    "check:api": "npm run generate:api && git diff --exit-code -- projects/books/src/app/api",
-    "e2e": "playwright test",
-    "e2e:postgres": "playwright test -c playwright.postgres.config.ts",
+    "check:api": "npm run generate:api && git diff --exit-code -- projects/books/src/app/api projects/finance/src/app/api",
+    "e2e": "playwright test && playwright test -c playwright.finance.config.ts",
+    "e2e:postgres": "playwright test -c playwright.postgres.config.ts && playwright test -c playwright.finance-postgres.config.ts",
     "check:messages": "node scripts/check-message-keys.mjs"
   },
   "private": true,
