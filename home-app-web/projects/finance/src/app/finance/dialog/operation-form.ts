@@ -1,3 +1,4 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,42 +8,52 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { AppIcon, DateField, ToastService } from '@home-app/shell';
+import { DateField, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
-  EXPENSE_MARKERS,
-  EXPENSE_PURPOSES,
-  ExpenseMarker,
   INCOME_SOURCES,
   IncomeSource,
-  OPERATION_TYPES,
+  LOAN_TYPES,
+  LoanType,
   OperationType,
   PURPOSES,
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
+import { DebtService } from '../debts/debt.service';
 import { FinanceModal } from '../shared/finance-modal';
-import { MoneyService } from '../shared/money.service';
 import { FinanceSavingService } from '../shared/finance-saving.service';
+import { MoneyService } from '../shared/money.service';
+import { PurposeChips } from '../shared/purpose-chips';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
+import { AccountSelect } from './account-select';
+import { AmountField } from './amount-field';
+import { ExpenseExtras } from './expense-extras';
+import { ExpenseFields } from './expense-fields';
 import { FinanceDialogService } from './finance-dialog.service';
-import {
-  DraftErrors,
-  OperationDraft,
-  OperationDraftService,
-  PartDraft,
-} from './operation-draft.service';
+import { DraftErrors, OperationDraft, OperationDraftService } from './operation-draft.service';
 
-type TextField = 'amount' | 'title' | 'description' | 'shop' | 'fromId' | 'toId';
+type TextField = 'title' | 'description' | 'person';
 
 @Component({
   selector: 'app-operation-form',
-  imports: [AppIcon, DateField, FinanceModal, TranslocoDirective],
+  imports: [
+    A11yModule,
+    AccountSelect,
+    AmountField,
+    DateField,
+    ExpenseExtras,
+    ExpenseFields,
+    FinanceModal,
+    PurposeChips,
+    TranslocoDirective,
+  ],
   templateUrl: './operation-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OperationForm implements OnInit {
-  protected readonly financeService = inject(FinanceService);
-  protected readonly moneyService = inject(MoneyService);
+  private readonly financeService = inject(FinanceService);
+  protected readonly debtService = inject(DebtService);
+  private readonly moneyService = inject(MoneyService);
   protected readonly operationDraftService = inject(OperationDraftService);
   private readonly financeDialogService = inject(FinanceDialogService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
@@ -50,57 +61,72 @@ export class OperationForm implements OnInit {
   protected readonly financeSavingService = inject(FinanceSavingService);
 
   readonly operationId = input<string | null>(null);
+  readonly startType = input<OperationType>('EXPENSE');
   private readonly newOperationId = crypto.randomUUID();
 
-  protected readonly types = OPERATION_TYPES;
+  protected readonly types: readonly OperationType[] = ['EXPENSE', 'INCOME', 'TRANSFER'];
+  protected readonly loanTypes = LOAN_TYPES;
   protected readonly purposes = PURPOSES;
-  protected readonly expensePurposes = EXPENSE_PURPOSES;
   protected readonly sources = INCOME_SOURCES;
-  protected readonly markers = EXPENSE_MARKERS;
 
   protected readonly draft = signal<OperationDraft>(this.operationDraftService.empty('EXPENSE'));
   private readonly start = signal<OperationDraft>(this.draft());
-  protected readonly submitted = signal(false);
-  private readonly allErrors = computed(() => this.operationDraftService.errors(this.draft()));
+  private readonly submitted = signal(false);
+  protected readonly isLoan = computed(() => this.debtService.isLoan(this.draft().type));
+  protected readonly headingKey = computed(() => {
+    if (!this.operationId()) {
+      return 'finance.form.new';
+    }
+    return this.isLoan() ? 'finance.debt.edit' : 'finance.form.edit';
+  });
+  private readonly settled = computed(
+    () => this.debtService.debtOf(this.operationId())?.settled ?? 0,
+  );
+  protected readonly errorParams = computed(() => ({
+    settled: this.moneyService.text(this.settled()),
+  }));
+  private readonly allErrors = computed<DraftErrors>(() => {
+    const errors = this.operationDraftService.errors(this.draft());
+    const total = this.operationDraftService.totalOf(this.draft());
+    return !errors.amount && total < this.settled()
+      ? { ...errors, amount: 'finance.error.alreadySettled' }
+      : errors;
+  });
   protected readonly errors = computed<DraftErrors>(() =>
     this.submitted() ? this.allErrors() : {},
-  );
-  protected readonly rest = computed(() => this.operationDraftService.restOf(this.draft()));
-  protected readonly restPartId = computed(() =>
-    this.operationDraftService.restPartId(this.draft()),
   );
   protected readonly changed = computed(() =>
     this.operationDraftService.changed(this.draft(), this.start()),
   );
-  protected readonly accounts = computed(() => {
-    const chosen = [this.start().fromId, this.start().toId];
-    return this.financeService
-      .accounts()
-      .filter((account) => !account.archived || chosen.includes(account.id));
-  });
-  protected readonly kinds = computed(() => {
-    const chosen = this.start().parts.map((part) => part.kindId);
-    return this.financeService.kinds().filter((kind) => !kind.archived || chosen.includes(kind.id));
-  });
+
   ngOnInit(): void {
     const edited = this.financeService.operationOf(this.operationId() ?? '');
-    if (edited) {
-      this.draft.set(this.operationDraftService.of(edited));
-      this.start.set(this.draft());
-    }
+    const draft = edited
+      ? this.operationDraftService.of(edited)
+      : this.operationDraftService.empty(this.startType());
+    this.draft.set(draft);
+    this.start.set(draft);
   }
 
   protected changeType(type: OperationType): void {
     const clean = this.operationDraftService.empty(type);
     const { fromId, toId } = clean;
     this.start.set(clean);
-    this.draft.update((draft) => ({ ...draft, type, fromId, toId }));
+    this.change({ type, fromId, toId });
     this.submitted.set(false);
   }
 
+  protected changeLoanType(type: LoanType): void {
+    const accountId = this.draft().fromId || this.draft().toId;
+    const wasLoan = this.isLoan();
+    this.changeType(type);
+    if (wasLoan) {
+      this.change(type === 'LENT' ? { fromId: accountId } : { toId: accountId });
+    }
+  }
+
   protected changeText(field: TextField, event: Event): void {
-    const { value } = event.target as HTMLInputElement;
-    this.draft.update((draft) => ({ ...draft, [field]: value }));
+    this.change({ [field]: (event.target as HTMLInputElement).value });
   }
 
   protected change(change: Partial<OperationDraft>): void {
@@ -109,41 +135,6 @@ export class OperationForm implements OnInit {
 
   protected changeSource(event: Event): void {
     this.change({ source: (event.target as HTMLSelectElement).value as IncomeSource });
-  }
-
-  protected toggleMarker(marker: ExpenseMarker): void {
-    const chosen = this.draft().markers;
-    const markers = this.markers.filter((candidate) =>
-      candidate === marker ? !chosen.includes(marker) : chosen.includes(candidate),
-    );
-    this.change({ markers });
-  }
-
-  protected changePart(id: string, change: Partial<PartDraft>): void {
-    const parts = this.draft().parts.map((part) =>
-      part.id === id ? { ...part, ...change } : part,
-    );
-    this.change({ parts });
-  }
-
-  protected changePartText(id: string, field: 'name' | 'amount', event: Event): void {
-    this.changePart(id, { [field]: (event.target as HTMLInputElement).value });
-  }
-
-  protected changePartKind(id: string, event: Event): void {
-    const kind = this.financeService.kindOf((event.target as HTMLSelectElement).value);
-    if (kind) {
-      this.changePart(id, { kindId: kind.id, purpose: kind.purpose });
-    }
-  }
-
-  protected addPart(): void {
-    this.change({ parts: [...this.draft().parts, this.operationDraftService.emptyPart()] });
-  }
-
-  protected removePart(id: string): void {
-    const parts = this.draft().parts.filter((part) => part.id !== id);
-    this.change({ parts: parts.length === 1 ? [{ ...parts[0], amount: '' }] : parts });
   }
 
   protected save(event: Event): void {

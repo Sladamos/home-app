@@ -92,7 +92,11 @@
     "type": {
       "EXPENSE": "Wydatek",
       "INCOME": "Wpływ",
-      "TRANSFER": "Transfer"
+      "TRANSFER": "Transfer",
+      "LENT": "Pożyczone ode mnie",
+      "BORROWED": "Pożyczone od kogoś",
+      "RETURNED": "Zwrot",
+      "PAID_BACK": "Spłata"
     },
     "purpose": {
       "MUST": "Muszę",
@@ -121,7 +125,6 @@
       "type": "Typ",
       "amount": "Kwota",
       "date": "Data",
-      "title": "Tytuł",
       "titleOptional": "Tytuł (opcjonalnie)",
       "description": "Opis",
       "from": "Skąd",
@@ -131,16 +134,21 @@
       "defaultPurpose": "Domyślne przeznaczenie",
       "shop": "Sklep",
       "markers": "Znaczniki",
-      "kind": "Rodzaj",
       "name": "Nazwa",
       "accountType": "Typ konta",
-      "icon": "Ikona"
+      "icon": "Ikona",
+      "mustOrWant": "Muszę / chcę"
     },
     "parts": {
       "title": "Na co",
       "name": "Co to było",
-      "add": "Dodaj pozycję",
-      "remove": "Usuń pozycję"
+      "add": "Dodaj produkt",
+      "remove": "Usuń produkt",
+      "mode": "Jak wpisać kwotę",
+      "one": "Jedna kwota",
+      "several": "Kilka produktów",
+      "sum": "Razem",
+      "purchase": "Nazwa zakupów (opcjonalnie)"
     },
     "form": {
       "new": "Nowa operacja",
@@ -158,12 +166,10 @@
     },
     "error": {
       "amount": "Podaj kwotę większą od zera, np. 12,50",
-      "title": "Podaj tytuł",
+      "title": "Podaj, co to było",
       "account": "Wybierz konto albo gotówkę",
       "sameAccount": "Skąd i Dokąd muszą się różnić",
-      "partAmount": "Podaj kwotę każdej pozycji",
-      "partsFull": "Pozycje dają już całą kwotę, podaj kwotę tej pustej albo ją usuń",
-      "partsTooMuch": "Pozycje przekraczają kwotę o {{rest}}",
+      "partsTooMuch": "Za dużo o {{rest}}",
       "partsTooLittle": "Zostało do rozdzielenia {{rest}}",
       "name": "Podaj nazwę",
       "nameTaken": "Ta nazwa jest już zajęta",
@@ -171,7 +177,13 @@
       "interestTooMuch": "Odsetki muszą być mniejsze niż cała kwota",
       "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
       "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa.",
-      "load": "Nie udało się wczytać finansów"
+      "load": "Nie udało się wczytać finansów",
+      "parts": "Każdy produkt potrzebuje: na co, kwoty oraz Muszę albo Chcę",
+      "person": "Podaj osobę",
+      "dueDate": "Wcześniej niż data pożyczki",
+      "debtLeft": "Zostało {{left}}",
+      "beforeLoan": "Wcześniej niż pożyczka",
+      "alreadySettled": "Rozliczone już {{settled}}"
     },
     "empty": {
       "title": "Brak operacji",
@@ -245,11 +257,12 @@
       "purpose": "Wybierz przeznaczenie",
       "amount": "Podaj kwotę większą od zera i mniejszą niż miliard złotych",
       "date": "Podaj datę",
-      "title": "Podaj tytuł",
+      "title": "Podaj, co to było",
       "text": "Tekst jest za długi",
       "parts": "Wydatek musi mieć od 1 do 100 pozycji",
       "flow": "Wybierz typ operacji",
-      "highlightedKinds": "Wybierz od 1 do 3 rodzajów"
+      "highlightedKinds": "Wybierz od 1 do 3 rodzajów",
+      "person": "Podaj osobę, najwyżej 60 znaków"
     },
     "account": {
       "notFound": "Tego konta już nie ma",
@@ -286,6 +299,61 @@
         "checking": "Sprawdzam plik…",
         "restoring": "Wczytuję kopię…"
       }
+    },
+    "optional": "opcjonalnie",
+    "debt": {
+      "one": "Dług",
+      "many": "Długi",
+      "add": "Dodaj dług",
+      "edit": "Edycja długu",
+      "none": "Brak długów do rozliczenia",
+      "title": "Na co (opcjonalnie)",
+      "dueOptional": "Termin zwrotu (opcjonalnie)",
+      "due": "Termin nie może być wcześniejszy niż pożyczka",
+      "dueShort": "Termin",
+      "person": {
+        "LENT": "Komu",
+        "BORROWED": "Od kogo"
+      },
+      "expense": {
+        "LENT": "z długu: {{person}}",
+        "BORROWED": "spłata długu: {{person}}"
+      },
+      "way": {
+        "LENT": {
+          "RETURNED": "Oddaje pieniądze",
+          "EXPENSE": "Przekształć na wydatek"
+        },
+        "BORROWED": {
+          "PAID_BACK": "Oddaję pieniądze",
+          "EXPENSE": "Spłać wydatkiem"
+        }
+      },
+      "status": {
+        "late": "po terminie {{date}}",
+        "due": "termin {{date}}",
+        "withoutDue": "bez terminu",
+        "settled": "rozliczone",
+        "converted": "przekształcone na wydatek"
+      },
+      "left": "zostało {{amount}}",
+      "leftOf": "zostało z {{amount}}",
+      "toSettle": "do rozliczenia",
+      "settle": "Rozlicz",
+      "settleHeading": "Rozlicz: {{person}}",
+      "settlements": "Rozliczenia",
+      "showSettled": "Rozliczone ({{count}})",
+      "hideSettled": "Ukryj rozliczone",
+      "removeSettlement": "Usuń rozliczenie",
+      "removeSettlementTitle": "Usunąć rozliczenie?",
+      "removeSettlementText": "Kwota wróci do długu.",
+      "removeTitle": "Usunąć dług?",
+      "removeText": "Znikną też jego rozliczenia, także wydatki.",
+      "unknown": "Tego długu już nie ma",
+      "direction": "To rozliczenie nie pasuje do tego długu",
+      "tooEarly": "Rozliczenie nie może być wcześniejsze niż pożyczka",
+      "conversion": "Wydatek z długu ma datę i konto pożyczki",
+      "tooMuch": "Rozliczenia przekraczają kwotę długu"
     }
   }
 }

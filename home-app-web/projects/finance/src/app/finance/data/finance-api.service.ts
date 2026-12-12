@@ -132,11 +132,22 @@ export class FinanceApiService {
     const { type, amount, source, purpose, shop } = operation;
     const fromAccountId = operation.fromId ?? undefined;
     const toAccountId = operation.toId ?? undefined;
+    const debtId = operation.debtId ?? undefined;
+    const { person } = operation;
+    const dueDate = operation.dueDate || undefined;
     switch (type) {
       case 'INCOME':
         return { type, amount, toAccountId, source, purpose };
       case 'TRANSFER':
         return { type, amount, fromAccountId, toAccountId };
+      case 'LENT':
+        return { type, amount, fromAccountId, person, dueDate };
+      case 'BORROWED':
+        return { type, amount, toAccountId, person, dueDate };
+      case 'RETURNED':
+        return { type, amount, toAccountId, debtId };
+      case 'PAID_BACK':
+        return { type, amount, fromAccountId, debtId };
       case 'EXPENSE':
         return {
           type,
@@ -145,6 +156,7 @@ export class FinanceApiService {
           shop,
           markers: [...operation.markers],
           parts: [...operation.parts],
+          debtId,
         };
     }
   }
@@ -164,6 +176,9 @@ export class FinanceApiService {
       shop: flow.shop ?? '',
       markers: flow.markers,
       parts: flow.parts,
+      person: flow.person ?? '',
+      dueDate: flow.dueDate ?? '',
+      debtId: flow.debtId ?? null,
     };
   }
 }

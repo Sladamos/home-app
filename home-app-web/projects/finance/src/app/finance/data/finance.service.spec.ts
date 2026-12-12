@@ -44,6 +44,9 @@ const SAVING: Operation = {
   shop: '',
   markers: [],
   parts: [],
+  person: '',
+  dueDate: '',
+  debtId: null,
 };
 const SAVING_VIEW = {
   id: 'saving',

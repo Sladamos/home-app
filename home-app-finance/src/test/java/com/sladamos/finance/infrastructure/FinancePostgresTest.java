@@ -12,16 +12,19 @@ import com.sladamos.finance.domain.contents.FinanceContentsRepository;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindRepository;
 import com.sladamos.finance.domain.kind.ExpensePurpose;
+import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.Expense;
 import com.sladamos.finance.domain.operation.ExpenseMarker;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.Income;
 import com.sladamos.finance.domain.operation.IncomeOrigin;
+import com.sladamos.finance.domain.operation.Lent;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.operation.Returned;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -92,6 +95,27 @@ class FinancePostgresTest {
         assertThat(financeContentsRepository.current()).isEqualTo(filled);
 
         financeContentsRepository.replace(empty);
+    }
+
+    @Test
+    void replacesDebtsWithTheirSettlementsOnPostgres() {
+        FinanceContents empty = financeContentsRepository.current();
+        AccountId account = empty.accounts().getFirst().id();
+        OperationNote note = new OperationNote(LocalDate.of(2026, 12, 1), "", "");
+        MoneyAmount amount = new MoneyAmount(30000);
+        OperationId loanId = new OperationId(UUID.randomUUID());
+        DebtTerms terms = new DebtTerms("Paulina", LocalDate.of(2026, 12, 20));
+        operationRepository.save(new Operation(loanId, note, new Lent(account, amount, terms)));
+        Returned returned = new Returned(account, amount, loanId);
+        operationRepository.save(new Operation(new OperationId(UUID.randomUUID()), note, returned));
+        FinanceContents filled = financeContentsRepository.current();
+
+        financeContentsRepository.replace(empty);
+        financeContentsRepository.replace(filled);
+        assertThat(financeContentsRepository.current()).isEqualTo(filled);
+
+        financeContentsRepository.replace(empty);
+        assertThat(financeContentsRepository.current()).isEqualTo(empty);
     }
 
     @Test

@@ -28,7 +28,7 @@
         type="button"
         class="btn primary"
         data-testid="add-operation"
-        (click)="financeDialogService.addOperation()"
+        (click)="financeDialogService.addOperation('EXPENSE')"
       >
         <app-icon name="plus" />{{ t('finance.add') }}
       </button>
@@ -233,18 +233,21 @@
       @for (operation of day.operations; track operation.id) {
         <button
           type="button"
-          class="operation"
+          [class]="'operation ' + toneOf(operation)"
           data-testid="operation"
-          (click)="financeDialogService.openOperation(operation.id)"
+          (click)="open(operation)"
         >
-          <span class="badge"><app-finance-icon [name]="iconOf(operation)" /></span>
+          <app-operation-badge [operation]="operation" />
           <span class="what">
-            <b>{{ titleOf(operation) }}</b>
-            @if (detailsOf(operation); as details) {
+            <b>{{ operationTextService.titleOf(operation) }}</b>
+            @if (operationTextService.detailsOf(operation); as details) {
               <span>{{ details }}</span>
             }
           </span>
           <span class="tags">
+            @if (operationTextService.loanTypeOf(operation)) {
+              <span class="tag debt">{{ t('finance.type.' + operation.type) }}</span>
+            }
             @for (marker of operation.markers; track marker) {
               <span class="tag marker">{{ t('finance.marker.' + marker) }}</span>
             }
@@ -253,7 +256,9 @@
             }
           </span>
           <span class="sum">
-            <b class="money" [class.in]="operation.type === 'INCOME'">{{ amountOf(operation) }}</b>
+            <b class="money" [class.in]="operationTextService.signOf(operation) === '+'">{{
+              amountOf(operation)
+            }}</b>
             @if (partial(operation)) {
               <span>{{ t('finance.outOf', { amount: moneyService.text(operation.amount) }) }}</span>
             }
@@ -269,7 +274,7 @@
           {{ t('finance.empty.clear') }}
         </button>
       } @else {
-        <button type="button" class="btn" (click)="financeDialogService.addOperation()">
+        <button type="button" class="btn" (click)="financeDialogService.addOperation('EXPENSE')">
           {{ t('finance.add') }}
         </button>
       }

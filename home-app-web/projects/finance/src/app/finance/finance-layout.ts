@@ -8,6 +8,9 @@ import { AccountForm } from './accounts/account-form';
 import { DepositEnd } from './accounts/deposit-end';
 import { FinanceBackupService } from './backup/finance-backup.service';
 import { FinanceService } from './data/finance.service';
+import { DebtDetails } from './debts/debt-details';
+import { DebtService } from './debts/debt.service';
+import { SettlementForm } from './debts/settlement-form';
 import { FinanceDialogService } from './dialog/finance-dialog.service';
 import { OperationDetails } from './dialog/operation-details';
 import { OperationForm } from './dialog/operation-form';
@@ -20,12 +23,14 @@ import { OperationFiltersService, OperationShelf } from './operations/operation-
   imports: [
     AccountForm,
     AppIcon,
+    DebtDetails,
     DepositEnd,
     HeroKindsForm,
     KindForm,
     OperationDetails,
     OperationForm,
     RouterOutlet,
+    SettlementForm,
     TranslocoDirective,
   ],
   templateUrl: './finance-layout.html',
@@ -38,6 +43,7 @@ import { OperationFiltersService, OperationShelf } from './operations/operation-
 })
 export class FinanceLayout {
   protected readonly financeService = inject(FinanceService);
+  protected readonly debtService = inject(DebtService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly operationFiltersService = inject(OperationFiltersService);
   protected readonly financeBackupService = inject(FinanceBackupService);
@@ -54,8 +60,10 @@ export class FinanceLayout {
   protected readonly onAccountsPage = computed(() => this.url().startsWith('/accounts'));
   protected readonly onKindsPage = computed(() => this.url().startsWith('/kinds'));
   protected readonly onSummaryPage = computed(() => this.url().startsWith('/summary'));
+  protected readonly onDebtsPage = computed(() => this.url().startsWith('/debts'));
   protected readonly onOperationsPage = computed(
-    () => !this.onAccountsPage() && !this.onKindsPage() && !this.onSummaryPage(),
+    () =>
+      !this.onAccountsPage() && !this.onKindsPage() && !this.onSummaryPage() && !this.onDebtsPage(),
   );
 
   protected readonly accountCount = computed(

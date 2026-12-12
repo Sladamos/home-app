@@ -71,7 +71,7 @@ class OperationTest {
     }
 
     @Test
-    void needsATitleForIncomeAndExpenseButNotForATransfer() {
+    void needsATitleOnlyForAnIncome() {
         MoneyAmount amount = new MoneyAmount(100);
         IncomeOrigin salary = new IncomeOrigin(IncomeSource.SALARY, null);
         Income income = new Income(millennium, amount, salary);
@@ -81,8 +81,8 @@ class OperationTest {
         assertThatThrownBy(() -> operationTitled(" ", income))
                 .isInstanceOf(InvalidFinanceValueException.class)
                 .hasMessage("finance.validation.title");
-        assertThatThrownBy(() -> operationTitled(null, expense(List.of(part(1)))))
-                .isInstanceOf(InvalidFinanceValueException.class);
+        assertThat(operationTitled(null, expense(List.of(part(1)))).note().title())
+                .isEmpty();
     }
 
     @Test

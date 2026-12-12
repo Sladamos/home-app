@@ -24,18 +24,29 @@ import { FinanceDialogService } from '../dialog/finance-dialog.service';
 import { FinanceIcon } from '../shared/finance-icon';
 import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
+import { OperationBadge } from './operation-badge';
+import { OperationTextService } from './operation-text.service';
 import { OperationFiltersService, OperationShelf } from './operation-filters.service';
 import { PeriodPicker } from '../period/period-picker';
 
 @Component({
   selector: 'app-operations-page',
-  imports: [AppIcon, CdkDrag, CdkDropList, FinanceIcon, PeriodPicker, TranslocoDirective],
+  imports: [
+    AppIcon,
+    CdkDrag,
+    CdkDropList,
+    FinanceIcon,
+    OperationBadge,
+    PeriodPicker,
+    TranslocoDirective,
+  ],
   templateUrl: './operations-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OperationsPage implements OnDestroy {
   protected readonly financeService = inject(FinanceService);
   protected readonly operationFiltersService = inject(OperationFiltersService);
+  protected readonly operationTextService = inject(OperationTextService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   private readonly financeSavingService = inject(FinanceSavingService);
   protected readonly localFormatService = inject(LocalFormatService);
@@ -90,46 +101,24 @@ export class OperationsPage implements OnDestroy {
     this.operationFiltersService.change({ kindId: chosen === kindId ? '' : kindId });
   }
 
-  protected titleOf(operation: Operation): string {
-    return operation.title || this.accountsOf(operation);
-  }
-
-  protected accountsOf(operation: Operation): string {
-    const names = [operation.fromId, operation.toId]
-      .map((id) => this.financeService.accountOf(id)?.name)
-      .filter(Boolean);
-    return names.join(' → ');
-  }
-
-  protected kindNamesOf(operation: Operation): string {
-    const names = operation.parts.map((part) => this.financeService.kindOf(part.kindId)?.name);
-    return [...new Set(names)].join(', ');
-  }
-
-  protected detailsOf(operation: Operation): string {
-    const accounts =
-      operation.type === 'TRANSFER' && !operation.title ? '' : this.accountsOf(operation);
-    return [operation.shop, this.kindNamesOf(operation), accounts].filter(Boolean).join(' · ');
-  }
-
-  protected iconOf(operation: Operation): string {
-    if (operation.type === 'INCOME') {
-      return 'in';
+  protected open(operation: Operation): void {
+    if (this.operationTextService.loanTypeOf(operation)) {
+      this.financeDialogService.openDebt(operation.debtId ?? operation.id);
+      return;
     }
-    if (operation.type === 'TRANSFER') {
-      return 'swap';
-    }
-    const kinds = new Set(operation.parts.map((part) => part.kindId));
-    const kind = this.financeService.kindOf(operation.parts[0].kindId);
-    return kinds.size === 1 && kind ? kind.icon : 'bag';
+    this.financeDialogService.openOperation(operation.id);
+  }
+
+  protected toneOf(operation: Operation): string {
+    return this.operationTextService.loanTypeOf(operation) ?? operation.type;
   }
 
   protected purposeOf(operation: Operation): Purpose | 'MIXED' | null {
-    if (operation.type === 'TRANSFER') {
-      return null;
-    }
     if (operation.type === 'INCOME') {
       return operation.purpose === 'UNKNOWN' ? null : operation.purpose;
+    }
+    if (operation.type !== 'EXPENSE') {
+      return null;
     }
     const purposes = new Set(operation.parts.map((part) => part.purpose));
     return purposes.size > 1 ? 'MIXED' : operation.parts[0].purpose;
@@ -137,12 +126,12 @@ export class OperationsPage implements OnDestroy {
 
   protected amountOf(operation: Operation): string {
     const text = this.moneyService.text(this.operationFiltersService.matchingAmount(operation));
-    const signs = { INCOME: '+', EXPENSE: '−', TRANSFER: '' };
-    return `${signs[operation.type]}${text}`;
+    return `${this.operationTextService.signOf(operation)}${text}`;
   }
 
   protected partial(operation: Operation): boolean {
-    return this.operationFiltersService.matchingAmount(operation) !== operation.amount;
+    const whole = this.financeService.movedAmountOf(operation);
+    return this.operationFiltersService.matchingAmount(operation) !== whole;
   }
 
   protected search(event: Event): void {

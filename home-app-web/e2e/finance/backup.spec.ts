@@ -8,7 +8,7 @@ test('a backup brings back what was removed and forgets what came later', async 
   await budget.open();
   await budget.addIncome('Wypłata', '5000', 'Konto');
   await budget.startExpense('Kino', '40', 'Konto');
-  await page.getByTestId('part-kind').selectOption({ label: 'Rozrywka' });
+  await budget.chooseKind('Rozrywka');
   await budget.save();
 
   const downloading = page.waitForEvent('download');

@@ -5,16 +5,22 @@ import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.AccountRoute;
+import com.sladamos.finance.domain.operation.Borrowed;
+import com.sladamos.finance.domain.operation.DebtExpense;
+import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.Expense;
 import com.sladamos.finance.domain.operation.ExpenseMarker;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.Income;
 import com.sladamos.finance.domain.operation.IncomeOrigin;
+import com.sladamos.finance.domain.operation.Lent;
 import com.sladamos.finance.domain.operation.MoneyFlow;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
+import com.sladamos.finance.domain.operation.PaidBack;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.operation.Returned;
 import com.sladamos.finance.domain.operation.Transfer;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.ExpensePartDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.MoneyFlowDocument;
@@ -59,7 +65,10 @@ public class OperationDocumentMapper {
                 origin.map(IncomeOrigin::purpose).orElse(null),
                 purchase.map(Purchase::shop).orElse(null),
                 markers,
-                partDocuments);
+                partDocuments,
+                flow.terms().map(DebtTerms::person).orElse(null),
+                flow.terms().map(DebtTerms::dueDate).orElse(null),
+                flow.settledDebt().map(OperationId::value).orElse(null));
     }
 
     private ExpensePartDocument partDocument(ExpensePart part) {
@@ -75,6 +84,10 @@ public class OperationDocumentMapper {
             case INCOME -> incomeOf(document);
             case TRANSFER -> transferOf(document);
             case EXPENSE -> expenseOf(document);
+            case LENT -> lentOf(document);
+            case BORROWED -> borrowedOf(document);
+            case RETURNED -> returnedOf(document);
+            case PAID_BACK -> paidBackOf(document);
         };
     }
 
@@ -93,11 +106,43 @@ public class OperationDocumentMapper {
         return new Transfer(route, amount);
     }
 
-    private Expense expenseOf(MoneyFlowDocument document) {
+    private Lent lentOf(MoneyFlowDocument document) {
+        AccountId account = new AccountId(document.fromAccountId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        DebtTerms terms = new DebtTerms(document.person(), document.dueDate());
+        return new Lent(account, amount, terms);
+    }
+
+    private Borrowed borrowedOf(MoneyFlowDocument document) {
+        AccountId account = new AccountId(document.toAccountId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        DebtTerms terms = new DebtTerms(document.person(), document.dueDate());
+        return new Borrowed(account, amount, terms);
+    }
+
+    private Returned returnedOf(MoneyFlowDocument document) {
+        AccountId account = new AccountId(document.toAccountId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        OperationId debtId = new OperationId(document.debtId());
+        return new Returned(account, amount, debtId);
+    }
+
+    private PaidBack paidBackOf(MoneyFlowDocument document) {
+        AccountId account = new AccountId(document.fromAccountId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        OperationId debtId = new OperationId(document.debtId());
+        return new PaidBack(account, amount, debtId);
+    }
+
+    private MoneyFlow expenseOf(MoneyFlowDocument document) {
         AccountId account = new AccountId(document.fromAccountId());
         List<ExpensePart> parts = document.parts().stream().map(this::partOf).toList();
         Purchase purchase = new Purchase(document.shop(), document.markers(), parts);
-        return new Expense(account, purchase);
+        if (document.debtId() == null) {
+            return new Expense(account, purchase);
+        }
+        OperationId debtId = new OperationId(document.debtId());
+        return new DebtExpense(account, purchase, debtId);
     }
 
     private ExpensePart partOf(ExpensePartDocument document) {

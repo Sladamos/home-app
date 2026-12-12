@@ -3,7 +3,8 @@ export interface BackupSummary {
   readonly operations: number;
 }
 
-export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER';
+export type LoanType = 'LENT' | 'BORROWED';
+export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER' | LoanType | 'RETURNED' | 'PAID_BACK';
 export type AccountType = 'CASH' | 'CURRENT' | 'SAVINGS' | 'DEPOSIT' | 'INVESTMENT';
 export type ExpensePurpose = 'MUST' | 'WANT';
 export type Purpose = ExpensePurpose | 'UNKNOWN';
@@ -11,7 +12,15 @@ export type IncomeSource = 'SALARY' | 'INTEREST' | 'GIFT' | 'SALE' | 'OTHER';
 export type HeroKindsMode = 'BIGGEST' | 'EXCEPT' | 'CHOSEN';
 export type ExpenseMarker = 'UNEXPECTED' | 'BIG';
 
-export const OPERATION_TYPES: readonly OperationType[] = ['EXPENSE', 'INCOME', 'TRANSFER'];
+export const LOAN_TYPES: readonly LoanType[] = ['LENT', 'BORROWED'];
+export const OPERATION_TYPES: readonly OperationType[] = [
+  'EXPENSE',
+  'INCOME',
+  'TRANSFER',
+  ...LOAN_TYPES,
+  'RETURNED',
+  'PAID_BACK',
+];
 export const ACCOUNT_TYPES: readonly AccountType[] = [
   'CURRENT',
   'SAVINGS',
@@ -74,4 +83,7 @@ export interface Operation {
   readonly shop: string;
   readonly markers: readonly ExpenseMarker[];
   readonly parts: readonly ExpensePart[];
+  readonly person: string;
+  readonly dueDate: string;
+  readonly debtId: string | null;
 }

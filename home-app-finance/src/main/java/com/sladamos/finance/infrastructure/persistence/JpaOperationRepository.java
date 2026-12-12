@@ -42,6 +42,13 @@ public class JpaOperationRepository implements OperationRepository {
     }
 
     @Override
+    public List<Operation> settlementsOf(OperationId debtId) {
+        return operationJpaEntityRepository.findAllByDebtIdOrderByDateAscEntryNumberAsc(debtId.value()).stream()
+                .map(operationPersistenceMapper::toOperation)
+                .toList();
+    }
+
+    @Override
     public void save(Operation operation) {
         UUID id = operation.id().value();
         OperationJpaEntity entity =

@@ -1,11 +1,13 @@
 package com.sladamos.finance.application.operation;
 
 import com.sladamos.finance.domain.account.AccountId;
+import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.ExpenseMarker;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.IncomeOrigin;
 import com.sladamos.finance.domain.operation.MoneyFlow;
 import com.sladamos.finance.domain.operation.Operation;
+import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.Purchase;
 import java.util.List;
@@ -34,7 +36,10 @@ public class OperationViewMapper {
                 flow.origin().map(IncomeOrigin::purpose).orElse(null),
                 flow.purchase().map(Purchase::shop).orElse(null),
                 markers,
-                partViews);
+                partViews,
+                flow.terms().map(DebtTerms::person).orElse(null),
+                flow.terms().map(DebtTerms::dueDate).orElse(null),
+                flow.settledDebt().map(OperationId::value).orElse(null));
     }
 
     private ExpensePartView partView(ExpensePart part) {

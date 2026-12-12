@@ -4,6 +4,7 @@ import com.sladamos.finance.domain.account.Account;
 import com.sladamos.finance.domain.contents.FinanceContents;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.operation.Operation;
+import com.sladamos.finance.domain.operation.OperationId;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import org.hibernate.Session;
@@ -14,9 +15,10 @@ public class FinanceTables {
 
     private static final int ROWS_SENT_TOGETHER = 100;
 
-    private static final List<String> DELETES_FROM_DEPENDENT_TABLES = List.of(
+    private static final List<String> STATEMENTS_CLEARING_TABLES = List.of(
             "DELETE FROM finance.highlighted_kind",
             "DELETE FROM finance.expense_part",
+            "UPDATE finance.operation SET debt_id = NULL",
             "DELETE FROM finance.operation",
             "DELETE FROM finance.expense_kind",
             "DELETE FROM finance.account");
@@ -39,8 +41,8 @@ public class FinanceTables {
 
     public void clear() {
         entityManager.flush();
-        DELETES_FROM_DEPENDENT_TABLES.forEach(
-                delete -> entityManager.createNativeQuery(delete).executeUpdate());
+        STATEMENTS_CLEARING_TABLES.forEach(
+                statement -> entityManager.createNativeQuery(statement).executeUpdate());
         entityManager.clear();
     }
 
@@ -51,7 +53,9 @@ public class FinanceTables {
         persistKinds(contents.kinds());
         entityManager.flush();
         List<Operation> oldestFirst = contents.operations().reversed();
-        oldestFirst.forEach(this::persist);
+        oldestFirst.forEach(this::persistWithoutDebt);
+        entityManager.flush();
+        oldestFirst.forEach(this::linkWithDebt);
         entityManager.flush();
         entityManager.clear();
     }
@@ -74,9 +78,16 @@ public class FinanceTables {
         }
     }
 
-    private void persist(Operation operation) {
+    private void persistWithoutDebt(Operation operation) {
         OperationJpaEntity entity = new OperationJpaEntity(operation.id().value());
         operationPersistenceMapper.copy(operation, entity);
+        entity.setDebtId(null);
         entityManager.persist(entity);
+    }
+
+    private void linkWithDebt(Operation operation) {
+        OperationJpaEntity entity =
+                entityManager.find(OperationJpaEntity.class, operation.id().value());
+        operation.flow().settledDebt().map(OperationId::value).ifPresent(entity::setDebtId);
     }
 }

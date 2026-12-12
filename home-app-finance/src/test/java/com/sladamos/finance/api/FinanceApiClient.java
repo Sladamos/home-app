@@ -94,6 +94,41 @@ class FinanceApiClient {
                 "Zakupy", "\"type\":\"EXPENSE\",\"fromAccountId\":\"" + fromAccount + "\",\"parts\":[" + parts + "]");
     }
 
+    String lent(long amount, String person, String fromAccount) {
+        return operation(
+                "",
+                "\"type\":\"LENT\",\"amount\":" + amount + ",\"person\":\"" + person
+                        + "\",\"dueDate\":\"2026-12-20\",\"fromAccountId\":\"" + fromAccount + "\"");
+    }
+
+    String borrowed(long amount, String person, String toAccount) {
+        return operation(
+                "Bilety",
+                "\"type\":\"BORROWED\",\"amount\":" + amount + ",\"person\":\"" + person + "\",\"toAccountId\":\""
+                        + toAccount + "\"");
+    }
+
+    String returned(long amount, String debtId, String toAccount) {
+        return operation(
+                "",
+                "\"type\":\"RETURNED\",\"amount\":" + amount + ",\"debtId\":\"" + debtId + "\",\"toAccountId\":\""
+                        + toAccount + "\"");
+    }
+
+    String paidBack(long amount, String debtId, String fromAccount) {
+        return operation(
+                "",
+                "\"type\":\"PAID_BACK\",\"amount\":" + amount + ",\"debtId\":\"" + debtId + "\",\"fromAccountId\":\""
+                        + fromAccount + "\"");
+    }
+
+    String debtExpense(String debtId, String fromAccount, String parts) {
+        return operation(
+                "",
+                "\"type\":\"EXPENSE\",\"debtId\":\"" + debtId + "\",\"fromAccountId\":\"" + fromAccount
+                        + "\",\"parts\":[" + parts + "]");
+    }
+
     String part(String kindId, long amount) {
         return "{\"kindId\":\"" + kindId + "\",\"purpose\":\"MUST\",\"amount\":" + amount + "}";
     }

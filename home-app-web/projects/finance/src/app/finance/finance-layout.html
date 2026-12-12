@@ -15,6 +15,9 @@
         {{ t('finance.shelf.' + shelf) }} <b>{{ operationFiltersService.countOf(shelf) }}</b>
       </button>
     }
+    <button type="button" class="chip" [attr.aria-pressed]="onDebtsPage()" (click)="open('/debts')">
+      {{ t('finance.debt.many') }} <b>{{ debtService.open().length }}</b>
+    </button>
     <button
       type="button"
       class="chip"
@@ -53,6 +56,14 @@
             {{ t('finance.shelf.' + shelf) }} <b>{{ operationFiltersService.countOf(shelf) }}</b>
           </button>
         }
+        <button
+          type="button"
+          data-testid="open-debts"
+          [attr.aria-pressed]="onDebtsPage()"
+          (click)="open('/debts')"
+        >
+          {{ t('finance.debt.many') }} <b>{{ debtService.open().length }}</b>
+        </button>
         <h3>{{ t('finance.side.analysis') }}</h3>
         <button
           type="button"
@@ -139,7 +150,13 @@
         <app-operation-details [operationId]="opened.id ?? ''" />
       }
       @case ('operation') {
-        <app-operation-form [operationId]="opened.id" />
+        <app-operation-form [operationId]="opened.id" [startType]="opened.type" />
+      }
+      @case ('debt') {
+        <app-debt-details [debtId]="opened.id" />
+      }
+      @case ('settlement') {
+        <app-settlement-form [debtId]="opened.id" [settlementId]="opened.settlementId" />
       }
       @case ('account') {
         <app-account-form [accountId]="opened.id" />

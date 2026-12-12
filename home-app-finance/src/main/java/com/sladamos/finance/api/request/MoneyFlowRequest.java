@@ -5,6 +5,7 @@ import com.sladamos.finance.domain.operation.IncomePurpose;
 import com.sladamos.finance.domain.operation.IncomeSource;
 import com.sladamos.finance.domain.operation.OperationType;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,4 +21,7 @@ public record MoneyFlowRequest(
         IncomePurpose purpose,
         String shop,
         List<ExpenseMarker> markers,
-        List<ExpensePartRequest> parts) {}
+        List<ExpensePartRequest> parts,
+        String person,
+        LocalDate dueDate,
+        UUID debtId) {}

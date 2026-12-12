@@ -1,0 +1,172 @@
+<ng-container *transloco="let t">
+  <div class="switch mode full" role="group" [attr.aria-label]="t('finance.parts.mode')">
+    @for (several of [false, true]; track several) {
+      <button
+        type="button"
+        [attr.data-testid]="several ? 'mode-several' : 'mode-one'"
+        [attr.aria-pressed]="draft().several === several"
+        (click)="changeMode(several)"
+      >
+        {{ several ? t('finance.parts.several') : t('finance.parts.one') }}
+      </button>
+    }
+  </div>
+  @if (draft().several) {
+    <div class="f full">
+      <div class="parts">
+        @for (part of draft().parts; track part.id) {
+          <div class="part-row" data-testid="part">
+            <select
+              #partKind
+              data-testid="part-kind"
+              [class.bad]="errors().parts && isUsed(part) && !part.kindId"
+              [attr.aria-label]="t('finance.parts.title')"
+              (change)="changeKind(part.id, $event)"
+            >
+              <option value="" hidden [selected]="!part.kindId">{{ t('finance.choose') }}</option>
+              @for (kind of kinds(); track kind.id) {
+                <option [value]="kind.id" [selected]="part.kindId === kind.id">
+                  {{ kind.name }}
+                </option>
+              }
+            </select>
+            <input
+              class="part-amount"
+              inputmode="decimal"
+              autocomplete="off"
+              data-testid="part-amount"
+              [class.bad]="errors().parts && isUsed(part) && !moneyService.centsOf(part.amount)"
+              [attr.aria-label]="t('finance.field.amount')"
+              [attr.placeholder]="t('finance.field.amount')"
+              [value]="part.amount"
+              (input)="changePartText(part.id, 'amount', $event)"
+            />
+            <input
+              autocomplete="off"
+              data-testid="part-name"
+              maxlength="200"
+              [attr.aria-label]="t('finance.parts.name')"
+              [attr.placeholder]="t('finance.parts.name')"
+              [value]="part.name"
+              (input)="changePartText(part.id, 'name', $event)"
+            />
+            <app-purpose-chips
+              testIdPrefix="part-"
+              [label]="t('finance.field.mustOrWant')"
+              [purposes]="purposes"
+              [chosen]="part.purpose"
+              (chosenChange)="changePart(part.id, { purpose: $event })"
+            />
+            @if (draft().parts.length > 1) {
+              <button
+                type="button"
+                class="remove"
+                data-testid="part-remove"
+                [attr.aria-label]="t('finance.parts.remove')"
+                [attr.title]="t('finance.parts.remove')"
+                (click)="removePart(part.id)"
+              >
+                <app-icon name="close" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="parts-foot">
+        <button type="button" class="link-btn" data-testid="part-add" (click)="addPart()">
+          <app-icon name="plus" />{{ t('finance.parts.add') }}
+        </button>
+        <span class="sum-line" data-testid="parts-sum">
+          {{ t('finance.parts.sum') }} <b class="money">{{ moneyService.text(sum()) }}</b>
+          @if (whole(); as amount) {
+            {{ t('finance.outOf', { amount: moneyService.text(amount) }) }}
+          }
+        </span>
+      </div>
+      @if (errors().parts; as error) {
+        <span class="msg rows-msg" role="alert" data-testid="parts-error">{{
+          t(error, errorParams())
+        }}</span>
+      }
+    </div>
+    <div class="f full">
+      <label for="title">{{ t('finance.parts.purchase') }}</label>
+      <input
+        id="title"
+        maxlength="200"
+        autocomplete="off"
+        data-testid="title"
+        [value]="draft().title"
+        (input)="changeText('title', $event)"
+      />
+    </div>
+  } @else {
+    <div class="line full" [class.whole]="whole() !== null">
+      <div class="f" [class.err]="errors().kind">
+        <label for="kind">{{ t('finance.parts.title') }}</label>
+        <select
+          id="kind"
+          cdkFocusInitial
+          data-testid="kind-select"
+          (change)="changeKind(draft().parts[0].id, $event)"
+        >
+          <option value="" hidden [selected]="!draft().parts[0].kindId">
+            {{ t('finance.choose') }}
+          </option>
+          @for (kind of kinds(); track kind.id) {
+            <option [value]="kind.id" [selected]="draft().parts[0].kindId === kind.id">
+              {{ kind.name }}
+            </option>
+          }
+        </select>
+        @if (errors().kind; as error) {
+          <span class="msg" role="alert">{{ t(error) }}</span>
+        }
+      </div>
+      @if (whole() === null) {
+        <div class="f" [class.err]="errors().amount">
+          <label for="amount">{{ t('finance.field.amount') }}</label>
+          <div class="amount-field">
+            <input
+              id="amount"
+              inputmode="decimal"
+              autocomplete="off"
+              data-testid="amount"
+              [value]="draft().amount"
+              (input)="changeText('amount', $event)"
+            />
+            <span aria-hidden="true">{{ t('finance.currency') }}</span>
+          </div>
+          @if (errors().amount; as error) {
+            <span class="msg" role="alert">{{ t(error, errorParams()) }}</span>
+          }
+        </div>
+      }
+      <div class="f">
+        <label for="title">{{ t('finance.parts.name') }}</label>
+        <input
+          id="title"
+          maxlength="200"
+          autocomplete="off"
+          data-testid="title"
+          [attr.placeholder]="t('finance.optional')"
+          [value]="draft().title"
+          (input)="changeText('title', $event)"
+        />
+      </div>
+      <div class="f" [class.err]="errors().purpose">
+        <span class="f-label">{{ t('finance.field.mustOrWant') }}</span>
+        <app-purpose-chips
+          testIdPrefix="purpose-"
+          [label]="t('finance.field.mustOrWant')"
+          [purposes]="purposes"
+          [chosen]="draft().parts[0].purpose"
+          (chosenChange)="changePart(draft().parts[0].id, { purpose: $event })"
+        />
+        @if (errors().purpose; as error) {
+          <span class="msg" role="alert">{{ t(error) }}</span>
+        }
+      </div>
+    </div>
+  }
+</ng-container>

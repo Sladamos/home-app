@@ -21,7 +21,7 @@ const PATHS: Readonly<Record<string, string>> = {
   film: 'M4 5h16v14H4ZM8 5v14M16 5v14M4 10h4M4 14h4M16 10h4M16 14h4',
   health: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z',
   bus: 'M5 5h14v12H5ZM5 11h14M8 17v3M16 17v3M8.500 14h.01M15.500 14h.01',
-  in: 'M12 4v12M6 11l6 6 6-6M5 20h14',
+  cash: 'M3 7h18v10H3ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6.5 12h.01M17.5 12h.01',
   swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
 };
 

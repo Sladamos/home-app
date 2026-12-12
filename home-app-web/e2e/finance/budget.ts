@@ -31,8 +31,41 @@ export class Budget {
 
   async startExpense(title: string, amount: string, from: string): Promise<void> {
     await this.start('EXPENSE', amount);
+    await this.chooseKind('Jedzenie');
     await this.page.getByTestId('title').fill(title);
     await this.page.getByTestId('from').selectOption({ label: from });
+  }
+
+  async startPurchase(title: string, from: string): Promise<void> {
+    await this.page.getByTestId('add-operation').click();
+    await this.press('mode-several');
+    await this.page.getByTestId('title').fill(title);
+    await this.page.getByTestId('from').selectOption({ label: from });
+  }
+
+  async chooseKind(name: string): Promise<void> {
+    await this.page.getByTestId('kind-select').selectOption({ label: name });
+  }
+
+  async lend(person: string, amount: string, from: string): Promise<void> {
+    await this.page.getByTestId('add-debt').click();
+    await this.page.getByTestId('person').fill(person);
+    await this.page.getByTestId('amount').fill(amount);
+    await this.page.getByTestId('from').selectOption({ label: from });
+    await this.save();
+  }
+
+  async borrow(person: string, amount: string, to: string): Promise<void> {
+    await this.page.getByTestId('add-debt').click();
+    await this.press('loan-BORROWED');
+    await this.page.getByTestId('person').fill(person);
+    await this.page.getByTestId('amount').fill(amount);
+    await this.page.getByTestId('to').selectOption({ label: to });
+    await this.save();
+  }
+
+  debt(person: string): Locator {
+    return this.page.getByTestId('debt').filter({ hasText: person });
   }
 
   async fillPart(index: number, kind: string, amount: string): Promise<void> {
@@ -71,9 +104,15 @@ export class Budget {
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   }
 
+  async press(testId: string): Promise<void> {
+    const button = this.page.getByTestId(testId);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+  }
+
   private async start(type: string, amount: string): Promise<void> {
     await this.page.getByTestId('add-operation').click();
-    await this.page.getByTestId(`type-${type}`).click();
+    await this.press(`type-${type}`);
     await this.page.getByTestId('amount').fill(amount);
   }
 }

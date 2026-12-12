@@ -113,6 +113,47 @@ class FinanceBackupControllerTest {
     }
 
     @Test
+    void bringsDebtsBackWithTheirSettlementsAlsoWhenTheLoanWasWrittenLater() throws Exception {
+        String fun = finance.kindNamed("Rozrywka");
+        String first = finance.addOperation(finance.income("Zwrot za bilet", 5_000, FIRST));
+        String loan = finance.addOperation(finance.lent(30_000, "Paulina", CASH));
+        finance.putJson("/operations/" + first, finance.returned(5_000, loan, FIRST))
+                .andExpect(status().isOk());
+        finance.addOperation(finance.debtExpense(loan, CASH, finance.part(fun, 25_000)));
+        List<String> before = everything();
+        byte[] backup = download();
+
+        finance.remove("/operations/" + loan).andExpect(status().isNoContent());
+        finance.restore(backup).andExpect(status().isNoContent());
+        finance.restore(backup).andExpect(status().isNoContent());
+
+        assertThat(everything()).isEqualTo(before);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "\"amount\" : 30000|\"amount\" : 20000",
+                "\"person\" : \"Paulina\"|\"person\" : null",
+                "\"type\" : \"LENT\"|\"type\" : \"BORROWED\""
+            })
+    void refusesABackupWithADebtThatDoesNotAddUp(String damage) throws Exception {
+        String loan = finance.addOperation(finance.lent(30_000, "Paulina", CASH));
+        finance.addOperation(finance.returned(25_000, loan, FIRST));
+        List<String> before = everything();
+        String[] change = damage.split("\\|");
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String damaged = backup.replace(change[0], change[1]);
+        assertThat(damaged).isNotEqualTo(backup);
+
+        finance.restore(damaged.getBytes(StandardCharsets.UTF_8))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.backup.format"));
+
+        assertThat(everything()).isEqualTo(before);
+    }
+
+    @Test
     void restoresTheSameBackupTwice() throws Exception {
         fillFinance();
         List<String> before = everything();

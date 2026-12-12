@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { Observable, catchError, forkJoin, map, switchMap, tap, throwError } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap, tap, throwError } from 'rxjs';
 import { FinanceApiService } from './finance-api.service';
 import {
   EVERYDAY_ACCOUNT_TYPES,
@@ -57,6 +57,16 @@ export class FinanceService {
     return [...new Set(names)].filter(Boolean);
   });
 
+  private readonly convertedAmounts = computed(() => {
+    const amounts = new Map<string, number>();
+    for (const { type, debtId, amount } of this.storedOperations()) {
+      if (type === 'EXPENSE' && debtId) {
+        amounts.set(debtId, (amounts.get(debtId) ?? 0) + amount);
+      }
+    }
+    return amounts;
+  });
+
   readonly bankAccounts = computed(() =>
     this.accounts().filter((account) => account.type !== 'CASH'),
   );
@@ -72,11 +82,19 @@ export class FinanceService {
   paidInto(accountId: string): number {
     const payments = this.operations().filter((operation) => !this.isInterest(operation));
     const paid = payments.reduce((sum, operation) => {
-      const incoming = operation.toId === accountId ? operation.amount : 0;
-      const outgoing = operation.fromId === accountId ? operation.amount : 0;
+      const amount = this.movedAmountOf(operation);
+      const incoming = operation.toId === accountId ? amount : 0;
+      const outgoing = operation.fromId === accountId ? amount : 0;
       return sum + incoming - outgoing;
     }, 0);
     return Math.max(0, paid);
+  }
+
+  movedAmountOf(operation: Operation): number {
+    if (operation.type !== 'LENT') {
+      return operation.amount;
+    }
+    return operation.amount - (this.convertedAmounts().get(operation.id) ?? 0);
   }
 
   isEveryday(account: Account): boolean {
@@ -138,13 +156,20 @@ export class FinanceService {
           known ? this.withReplaced(operations, saved) : [saved, ...operations],
         ),
       ),
+      switchMap((saved) => this.withMovedSettlements(saved)),
     );
   }
 
   removeOperation(id: string): Observable<void> {
     return this.financeApiService
       .removeOperation(id)
-      .pipe(tap(() => this.storedOperations.update((operations) => this.without(operations, id))));
+      .pipe(
+        tap(() =>
+          this.storedOperations.update((operations) =>
+            this.without(operations, id).filter((operation) => operation.debtId !== id),
+          ),
+        ),
+      );
   }
 
   saveAccount(account: Account): Observable<Account> {
@@ -228,6 +253,16 @@ export class FinanceService {
     return this.financeApiService
       .endDeposit(ending.depositId, request)
       .pipe(switchMap(() => this.refresh()));
+  }
+
+  private withMovedSettlements(saved: Operation): Observable<Operation> {
+    if (!this.convertedAmounts().has(saved.id)) {
+      return of(saved);
+    }
+    return this.financeApiService.operations().pipe(
+      tap((operations) => this.storedOperations.set(operations)),
+      map(() => saved),
+    );
   }
 
   private refresh(): Observable<void> {

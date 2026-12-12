@@ -27,6 +27,19 @@
           <dt>{{ t('finance.field.purpose') }}</dt>
           <dd>{{ t('finance.purpose.' + shown.purpose) }}</dd>
         }
+        @if (loan(); as settledLoan) {
+          <dt>{{ t('finance.debt.one') }}</dt>
+          <dd>
+            <button
+              type="button"
+              class="fact-link"
+              data-testid="open-debt"
+              (click)="financeDialogService.openDebt(settledLoan.id)"
+            >
+              {{ settledLoan.person }}
+            </button>
+          </dd>
+        }
         @if (shown.shop) {
           <dt>{{ t('finance.field.shop') }}</dt>
           <dd>{{ shown.shop }}</dd>
@@ -67,15 +80,15 @@
         </section>
       }
       <div class="d-footer">
-        <button type="button" class="btn danger" data-testid="remove" (click)="remove()">
-          <app-icon name="trash" />{{ t('finance.remove') }}
-        </button>
         <button
           type="button"
-          class="btn primary"
-          data-testid="edit"
-          (click)="financeDialogService.editOperation(shown.id)"
+          class="btn danger"
+          data-testid="remove"
+          (click)="operationRemovalService.remove(shown)"
         >
+          <app-icon name="trash" />{{ t('finance.remove') }}
+        </button>
+        <button type="button" class="btn primary" data-testid="edit" (click)="edit(shown)">
           <app-icon name="edit" />{{ t('finance.edit') }}
         </button>
       </div>
