@@ -2,9 +2,13 @@ package com.sladamos.finance.infrastructure.backup;
 
 import com.sladamos.finance.domain.FinanceIcon;
 import com.sladamos.finance.domain.FinanceName;
+import com.sladamos.finance.domain.MoneyAmount;
 import com.sladamos.finance.domain.account.Account;
 import com.sladamos.finance.domain.account.AccountDetails;
 import com.sladamos.finance.domain.account.AccountId;
+import com.sladamos.finance.domain.assignment.Assignment;
+import com.sladamos.finance.domain.assignment.AssignmentId;
+import com.sladamos.finance.domain.assignment.PurposeShare;
 import com.sladamos.finance.domain.contents.FinanceContents;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindDetails;
@@ -12,6 +16,7 @@ import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.kind.HighlightedKinds;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
@@ -51,6 +56,10 @@ public class FinanceBackupDocumentMapper {
                 .toList();
     }
 
+    public List<AssignmentDocument> assignmentDocuments(FinanceContents contents) {
+        return contents.assignments().stream().map(this::assignmentDocument).toList();
+    }
+
     public FinanceContents toContents(FinanceBackupDocument document) {
         List<Account> accounts =
                 document.accounts().stream().map(this::accountOf).toList();
@@ -59,7 +68,27 @@ public class FinanceBackupDocumentMapper {
         List<Operation> operations = document.operations().stream()
                 .map(operationDocumentMapper::toOperation)
                 .toList();
-        return new FinanceContents(accounts, kinds, highlighted, operations);
+        List<Assignment> assignments =
+                document.assignments().stream().map(this::assignmentOf).toList();
+        return new FinanceContents(accounts, kinds, highlighted, operations, assignments);
+    }
+
+    private AssignmentDocument assignmentDocument(Assignment assignment) {
+        PurposeShare share = assignment.share();
+        return new AssignmentDocument(
+                assignment.id().value(),
+                assignment.accountId().value(),
+                share.purpose(),
+                share.amount().cents(),
+                assignment.date());
+    }
+
+    private Assignment assignmentOf(AssignmentDocument document) {
+        AssignmentId id = new AssignmentId(document.id());
+        AccountId accountId = new AccountId(document.accountId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        PurposeShare share = new PurposeShare(document.purpose(), amount);
+        return new Assignment(id, accountId, share, document.date());
     }
 
     private AccountDocument accountDocument(Account account) {

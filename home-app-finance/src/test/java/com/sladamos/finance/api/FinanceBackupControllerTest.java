@@ -66,7 +66,12 @@ class FinanceBackupControllerTest {
     }
 
     private List<String> everything() throws Exception {
-        return List.of(read("/accounts"), read("/kinds"), read("/operations"), read("/highlighted-kinds"));
+        return List.of(
+                read("/accounts"),
+                read("/kinds"),
+                read("/operations"),
+                read("/highlighted-kinds"),
+                read("/assignments"));
     }
 
     private byte[] download() throws Exception {
@@ -80,6 +85,8 @@ class FinanceBackupControllerTest {
         finance.addOperation(finance.income("Wypłata", 500_000, FIRST));
         finance.addOperation(finance.transfer(100_000, FIRST, deposit));
         finance.addOperation(finance.expense(CASH, finance.part(food, 2_000) + "," + finance.part(trips, 1_000)));
+        finance.addAssignment(finance.assignment(FIRST, "MUST", 40_000));
+        finance.addAssignment(finance.assignment(CASH, "WANT", 700));
         finance.patchJson("/accounts/" + deposit, "{\"archived\":true}");
         finance.patchJson("/kinds/" + trips, "{\"archived\":true,\"purpose\":\"MUST\"}");
         finance.putJson("/accounts/order", "{\"accountIds\":[\"" + CASH + "\",\"" + deposit + "\",\"" + FIRST + "\"]}");
@@ -128,6 +135,20 @@ class FinanceBackupControllerTest {
         finance.restore(backup).andExpect(status().isNoContent());
 
         assertThat(everything()).isEqualTo(before);
+    }
+
+    @Test
+    void loadsABackupMadeBeforeAssignments() throws Exception {
+        finance.addOperation(finance.income("Wypłata", 500_000, FIRST));
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String older = backup.replaceFirst(",\\s*\"assignments\" : \\[ ]", "");
+        assertThat(older).isNotEqualTo(backup);
+        finance.addAssignment(finance.assignment(FIRST, "MUST", 40_000));
+
+        finance.restore(older.getBytes(StandardCharsets.UTF_8)).andExpect(status().isNoContent());
+
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(1)));
+        finance.read("/assignments").andExpect(jsonPath("$", hasSize(0)));
     }
 
     @ParameterizedTest

@@ -26,6 +26,7 @@ async function removeAll(
 
 async function startOver(request: APIRequestContext) {
   await removeAll(request, 'operations', () => false);
+  await removeAll(request, 'assignments', () => false);
   await removeAll(request, 'accounts', (id) => id === BANK_ID || id === CASH_ID);
   await removeAll(request, 'kinds', (id) => id <= LAST_SEEDED_KIND);
   const restored = [

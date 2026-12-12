@@ -584,6 +584,117 @@
         }
       }
     },
+    "/api/finance/assignments/{id}" : {
+      "put" : {
+        "tags" : [ "Finance assignments" ],
+        "operationId" : "putFinanceAssignment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutFinanceAssignmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Assignment created"
+          },
+          "200" : {
+            "description" : "Assignment replaced"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Finance assignments" ],
+        "operationId" : "deleteFinanceAssignment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The assignment does not exist any more"
+          }
+        }
+      }
+    },
     "/api/finance/accounts/{id}" : {
       "put" : {
         "tags" : [ "Finance accounts" ],
@@ -1046,6 +1157,57 @@
         }
       }
     },
+    "/api/finance/assignments" : {
+      "get" : {
+        "tags" : [ "Finance assignments" ],
+        "operationId" : "financeAssignments",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Every assignment, the newest first",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinanceAssignmentView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/finance/accounts" : {
       "get" : {
         "tags" : [ "Finance accounts" ],
@@ -1378,6 +1540,28 @@
           }
         }
       },
+      "PutFinanceAssignmentRequest" : {
+        "type" : "object",
+        "description" : "Money of an account meant for a purpose, in grosze",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "MUST", "WANT" ]
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "PutFinanceAccountRequest" : {
         "type" : "object",
         "properties" : {
@@ -1545,6 +1729,32 @@
           }
         },
         "required" : [ "kindIds", "mode" ]
+      },
+      "FinanceAssignmentView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "MUST", "WANT" ]
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "accountId", "amount", "date", "id", "purpose" ]
       }
     }
   }

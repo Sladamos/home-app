@@ -6,6 +6,7 @@ import com.sladamos.finance.domain.contents.FinanceContents;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
@@ -37,8 +38,9 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
         List<KindDocument> kinds = financeBackupDocumentMapper.kindDocuments(contents);
         HighlightedKindsDocument highlightedKinds = financeBackupDocumentMapper.highlightedKindsDocument(contents);
         List<OperationDocument> operations = financeBackupDocumentMapper.operationDocuments(contents);
+        List<AssignmentDocument> assignments = financeBackupDocumentMapper.assignmentDocuments(contents);
         FinanceBackupDocument document = new FinanceBackupDocument(
-                FORMAT_VERSION, backup.createdAt(), accounts, kinds, highlightedKinds, operations);
+                FORMAT_VERSION, backup.createdAt(), accounts, kinds, highlightedKinds, operations, assignments);
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(document);
     }
 

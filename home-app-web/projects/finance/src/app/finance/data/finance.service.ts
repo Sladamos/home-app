@@ -6,6 +6,7 @@ import { FinanceApiService } from './finance-api.service';
 import {
   EVERYDAY_ACCOUNT_TYPES,
   Account,
+  Assignment,
   ExpenseKind,
   HeroKinds,
   Operation,
@@ -33,6 +34,7 @@ export class FinanceService {
   private readonly storedAccounts = signal<readonly Account[]>([]);
   private readonly storedKinds = signal<readonly ExpenseKind[]>([]);
   private readonly storedOperations = signal<readonly Operation[]>([]);
+  private readonly storedAssignments = signal<readonly Assignment[]>([]);
   private readonly storedHeroKinds = signal<HeroKinds>({ mode: 'BIGGEST', kindIds: [] });
   private readonly cashName = toSignal(
     this.translocoService.selectTranslate<string>('finance.cash'),
@@ -41,6 +43,7 @@ export class FinanceService {
 
   readonly loading = this.currentLoading.asReadonly();
   readonly heroKinds = this.storedHeroKinds.asReadonly();
+  readonly assignments = this.storedAssignments.asReadonly();
   readonly kinds = this.storedKinds.asReadonly();
   readonly accounts = computed(() =>
     this.storedAccounts().map((account) =>
@@ -126,9 +129,13 @@ export class FinanceService {
   }
 
   accountUses(accountId: string): number {
-    return this.operations().filter(
+    const operations = this.operations().filter(
       (operation) => operation.fromId === accountId || operation.toId === accountId,
-    ).length;
+    );
+    const assignments = this.assignments().filter(
+      (assignment) => assignment.accountId === accountId,
+    );
+    return operations.length + assignments.length;
   }
 
   kindUses(kindId: string): number {
@@ -169,6 +176,27 @@ export class FinanceService {
             this.without(operations, id).filter((operation) => operation.debtId !== id),
           ),
         ),
+      );
+  }
+
+  saveAssignment(assignment: Assignment): Observable<void> {
+    return this.financeApiService
+      .saveAssignment(assignment)
+      .pipe(
+        tap(() =>
+          this.storedAssignments.update((assignments) => [
+            assignment,
+            ...this.without(assignments, assignment.id),
+          ]),
+        ),
+      );
+  }
+
+  removeAssignment(id: string): Observable<void> {
+    return this.financeApiService
+      .removeAssignment(id)
+      .pipe(
+        tap(() => this.storedAssignments.update((assignments) => this.without(assignments, id))),
       );
   }
 
@@ -271,12 +299,14 @@ export class FinanceService {
       kinds: this.financeApiService.kinds(),
       operations: this.financeApiService.operations(),
       heroKinds: this.financeApiService.heroKinds(),
+      assignments: this.financeApiService.assignments(),
     }).pipe(
-      map(({ accounts, kinds, operations, heroKinds }) => {
+      map(({ accounts, kinds, operations, heroKinds, assignments }) => {
         this.storedAccounts.set(accounts);
         this.storedKinds.set(kinds);
         this.storedOperations.set(operations);
         this.storedHeroKinds.set(heroKinds);
+        this.storedAssignments.set(assignments);
       }),
     );
   }

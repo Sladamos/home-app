@@ -23,6 +23,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'finance.debt.person': LOAN_TYPES,
   'finance.debt.expense': LOAN_TYPES,
   'finance.debt.way': ['LENT.RETURNED', 'LENT.EXPENSE', 'BORROWED.PAID_BACK', 'BORROWED.EXPENSE'],
+  'finance.stat': ['income', 'spent', 'saved', 'left'],
   'finance.source': INCOME_SOURCES,
   'finance.purpose': [...PURPOSES, 'MIXED'],
   'finance.marker': EXPENSE_MARKERS,

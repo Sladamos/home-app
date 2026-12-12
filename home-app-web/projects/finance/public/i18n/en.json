@@ -184,7 +184,8 @@
       "dueDate": "Earlier than the loan",
       "debtLeft": "{{left}} left",
       "beforeLoan": "Earlier than the loan",
-      "alreadySettled": "{{settled}} already settled"
+      "alreadySettled": "{{settled}} already settled",
+      "outsidePeriod": "The date is outside the chosen period"
     },
     "empty": {
       "title": "No operations",
@@ -263,7 +264,8 @@
       "parts": "An expense needs 1 to 100 items",
       "flow": "Choose the type of operation",
       "highlightedKinds": "Choose 1 to 3 kinds",
-      "person": "Enter the person, at most 60 characters"
+      "person": "Enter the person, at most 60 characters",
+      "assignmentId": "The assignment has no number"
     },
     "account": {
       "notFound": "This account no longer exists",
@@ -355,6 +357,14 @@
       "tooEarly": "A settlement cannot be earlier than the loan",
       "conversion": "An expense made of a debt keeps the date and the account of the loan",
       "tooMuch": "The settlements exceed the debt"
-    }
+    },
+    "assignment": {
+      "assign": "Assign",
+      "cover": "Even out",
+      "to": "For",
+      "assigned": "Assigned",
+      "account": "Only money on everyday accounts and cash can be assigned"
+    },
+    "previously": "previously {{amount}}"
   }
 }

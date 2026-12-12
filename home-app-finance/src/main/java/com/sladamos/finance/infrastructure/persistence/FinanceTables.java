@@ -1,6 +1,7 @@
 package com.sladamos.finance.infrastructure.persistence;
 
 import com.sladamos.finance.domain.account.Account;
+import com.sladamos.finance.domain.assignment.Assignment;
 import com.sladamos.finance.domain.contents.FinanceContents;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.operation.Operation;
@@ -20,6 +21,7 @@ public class FinanceTables {
             "DELETE FROM finance.expense_part",
             "UPDATE finance.operation SET debt_id = NULL",
             "DELETE FROM finance.operation",
+            "DELETE FROM finance.assignment",
             "DELETE FROM finance.expense_kind",
             "DELETE FROM finance.account");
 
@@ -27,16 +29,19 @@ public class FinanceTables {
     private final AccountPersistenceMapper accountPersistenceMapper;
     private final ExpenseKindPersistenceMapper expenseKindPersistenceMapper;
     private final OperationPersistenceMapper operationPersistenceMapper;
+    private final AssignmentPersistenceMapper assignmentPersistenceMapper;
 
     public FinanceTables(
             EntityManager entityManager,
             AccountPersistenceMapper accountPersistenceMapper,
             ExpenseKindPersistenceMapper expenseKindPersistenceMapper,
-            OperationPersistenceMapper operationPersistenceMapper) {
+            OperationPersistenceMapper operationPersistenceMapper,
+            AssignmentPersistenceMapper assignmentPersistenceMapper) {
         this.entityManager = entityManager;
         this.accountPersistenceMapper = accountPersistenceMapper;
         this.expenseKindPersistenceMapper = expenseKindPersistenceMapper;
         this.operationPersistenceMapper = operationPersistenceMapper;
+        this.assignmentPersistenceMapper = assignmentPersistenceMapper;
     }
 
     public void clear() {
@@ -56,6 +61,7 @@ public class FinanceTables {
         oldestFirst.forEach(this::persistWithoutDebt);
         entityManager.flush();
         oldestFirst.forEach(this::linkWithDebt);
+        contents.assignments().reversed().forEach(this::persistAssignment);
         entityManager.flush();
         entityManager.clear();
     }
@@ -82,6 +88,12 @@ public class FinanceTables {
         OperationJpaEntity entity = new OperationJpaEntity(operation.id().value());
         operationPersistenceMapper.copy(operation, entity);
         entity.setDebtId(null);
+        entityManager.persist(entity);
+    }
+
+    private void persistAssignment(Assignment assignment) {
+        AssignmentJpaEntity entity = new AssignmentJpaEntity(assignment.id().value());
+        assignmentPersistenceMapper.copy(assignment, entity);
         entityManager.persist(entity);
     }
 

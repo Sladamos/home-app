@@ -133,6 +133,17 @@ class FinanceApiClient {
         return "{\"kindId\":\"" + kindId + "\",\"purpose\":\"MUST\",\"amount\":" + amount + "}";
     }
 
+    String assignment(String accountId, String purpose, long amount) {
+        return "{\"accountId\":\"" + accountId + "\",\"purpose\":\"" + purpose + "\",\"amount\":" + amount
+                + ",\"date\":\"2026-12-09\"}";
+    }
+
+    String addAssignment(String json) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/assignments/" + id, json).andExpect(status().isCreated());
+        return id;
+    }
+
     String addOperation(String json) throws Exception {
         String id = UUID.randomUUID().toString();
         putJson("/operations/" + id, json).andExpect(status().isCreated());

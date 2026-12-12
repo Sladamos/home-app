@@ -32,6 +32,7 @@ describe('OperationDraftService', () => {
       .flush([{ id: 'food', name: 'Jedzenie', icon: 'food', purpose: 'MUST', archived: false }]);
     backend.expectOne('/api/finance/operations').flush([]);
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
+    backend.expectOne('/api/finance/assignments').flush([]);
     expense = {
       ...operationDraftService.empty('EXPENSE'),
       amount: '30',

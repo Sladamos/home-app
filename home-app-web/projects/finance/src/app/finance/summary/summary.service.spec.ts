@@ -1,0 +1,210 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { APP_STORAGE, ClockService } from '@home-app/shell';
+import { MemoryStorage } from '@home-app/shell/testing';
+import { translationTesting } from '../../../testing/translation-testing';
+import { FinanceService } from '../data/finance.service';
+import { PeriodService } from '../period/period.service';
+import { SummaryService } from './summary.service';
+
+function view(id: string, flow: object, date = '2026-12-05') {
+  return { id, date, title: '', description: '', flow: { markers: [], parts: [], ...flow } };
+}
+
+const SALARY = view('salary', { type: 'INCOME', amount: 500000, toAccountId: 'bank' });
+const SHOPPING = view('shopping', {
+  type: 'EXPENSE',
+  amount: 350000,
+  fromAccountId: 'bank',
+  parts: [
+    { kindId: 'food', name: '', purpose: 'MUST', amount: 300000 },
+    { kindId: 'fun', name: '', purpose: 'WANT', amount: 50000 },
+  ],
+});
+const SAVING = view('saving', {
+  type: 'TRANSFER',
+  amount: 100000,
+  fromAccountId: 'bank',
+  toAccountId: 'savings',
+});
+const WITHDRAWAL = view('withdrawal', {
+  type: 'TRANSFER',
+  amount: 20000,
+  fromAccountId: 'bank',
+  toAccountId: 'cash',
+});
+const LOAN = view('loan', {
+  type: 'LENT',
+  amount: 10000,
+  fromAccountId: 'cash',
+  person: 'Paulina',
+});
+
+describe('summary of a period', () => {
+  let summaryService: SummaryService;
+  let financeService: FinanceService;
+  let backend: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [translationTesting],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_STORAGE, useValue: new MemoryStorage() },
+        { provide: ClockService, useValue: { today: () => '2026-12-12' } },
+      ],
+    });
+    summaryService = TestBed.inject(SummaryService);
+    financeService = TestBed.inject(FinanceService);
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => backend.verify());
+
+  function load(operations: object[], assignments: object[] = []): void {
+    financeService.load();
+    const account = (id: string, type: string) => ({
+      id,
+      type,
+      name: id,
+      icon: 'bank',
+      archived: false,
+    });
+    backend
+      .expectOne('/api/finance/accounts')
+      .flush([account('bank', 'CURRENT'), account('cash', 'CASH'), account('savings', 'SAVINGS')]);
+    backend.expectOne('/api/finance/kinds').flush([
+      { id: 'fun', name: 'Rozrywka', icon: 'film', purpose: 'WANT', archived: false },
+      { id: 'food', name: 'Jedzenie', icon: 'food', purpose: 'MUST', archived: true },
+      { id: 'gift', name: 'Prezenty', icon: 'gift', purpose: 'WANT', archived: false },
+    ]);
+    backend.expectOne('/api/finance/operations').flush(operations);
+    backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
+    backend.expectOne('/api/finance/assignments').flush(assignments);
+  }
+
+  function assignment(id: string, date: string, amount: number) {
+    return { id, date, amount, accountId: 'bank', purpose: 'MUST' };
+  }
+
+  it('splits what is left into purposes, separately for accounts and cash', () => {
+    load([SALARY, SHOPPING, SAVING, WITHDRAWAL, LOAN]);
+
+    const pools = summaryService.accountPools();
+
+    expect(pools.map(({ account }) => account.id)).toEqual(['bank', 'cash']);
+    expect(pools[0].pools).toEqual({ MUST: -300000, WANT: -50000, UNKNOWN: 380000, total: 30000 });
+    expect(pools[1].pools).toEqual({ MUST: 0, WANT: 0, UNKNOWN: 10000, total: 10000 });
+    expect(summaryService.pools()).toEqual({
+      MUST: -300000,
+      WANT: -50000,
+      UNKNOWN: 390000,
+      total: 40000,
+    });
+    expect(summaryService.sums()).toEqual({
+      income: 500000,
+      spent: 350000,
+      saved: 100000,
+      left: 40000,
+    });
+  });
+
+  it('moves assigned money between purposes without changing the total', () => {
+    load([SALARY, SHOPPING], [assignment('december', '2026-12-31', 300000)]);
+
+    expect(summaryService.pools()).toEqual({
+      MUST: 0,
+      WANT: -50000,
+      UNKNOWN: 200000,
+      total: 150000,
+    });
+  });
+
+  it('counts an assignment in its month and in longer periods with that month', () => {
+    const november = assignment('november', '2026-11-30', 100);
+    const december = assignment('december', '2026-12-01', 1000);
+    load([SALARY], [november, december]);
+    const periodService = TestBed.inject(PeriodService);
+
+    expect(summaryService.poolsOfAccount('bank').MUST).toBe(1000);
+    expect(summaryService.assignmentsOf('bank').map(({ id }) => id)).toEqual(['december']);
+
+    periodService.choose(periodService.containing('QUARTER', '2026-12-12'));
+
+    expect(summaryService.poolsOfAccount('bank').MUST).toBe(1100);
+    expect(summaryService.assignmentsOf('bank').map(({ id }) => id)).toEqual([
+      'december',
+      'november',
+    ]);
+    expect(summaryService.assignmentsOf('cash')).toEqual([]);
+  });
+
+  it('keeps a loan that became an expense in the pool of the expense only', () => {
+    const pizza = view('pizza', {
+      type: 'EXPENSE',
+      amount: 10000,
+      fromAccountId: 'cash',
+      debtId: 'loan',
+      parts: [{ kindId: 'fun', name: '', purpose: 'WANT', amount: 10000 }],
+    });
+    load([LOAN, pizza]);
+
+    expect(summaryService.pools()).toEqual({ MUST: 0, WANT: -10000, UNKNOWN: 0, total: -10000 });
+  });
+
+  it('splits income and expenses, with kinds that are archived already', () => {
+    const gift = view('gift', {
+      type: 'INCOME',
+      amount: 7000,
+      toAccountId: 'cash',
+      purpose: 'WANT',
+    });
+    load([SALARY, SHOPPING, gift]);
+
+    expect(summaryService.incomeByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 0 },
+      { purpose: 'WANT', amount: 7000 },
+      { purpose: 'UNKNOWN', amount: 500000 },
+    ]);
+    expect(summaryService.spentByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 300000 },
+      { purpose: 'WANT', amount: 50000 },
+    ]);
+    expect(summaryService.spentByKind().map(({ kind, amount }) => [kind.id, amount])).toEqual([
+      ['food', 300000],
+      ['fun', 50000],
+    ]);
+  });
+
+  it('compares with the period before and only when something happened in it', () => {
+    const november = view(
+      'november',
+      { type: 'INCOME', amount: 100, toAccountId: 'bank' },
+      '2026-11-30',
+    );
+    load([SALARY, november]);
+    const periodService = TestBed.inject(PeriodService);
+
+    expect(summaryService.previousSums()).toEqual({ income: 100, spent: 0, saved: 0, left: 100 });
+
+    periodService.choose({ unit: 'RANGE', from: '2026-12-01', to: '2026-12-10' });
+    expect(summaryService.previousSums()?.income).toBe(100);
+
+    periodService.choose({ unit: 'RANGE', from: '2026-12-02', to: '2026-12-02' });
+    expect(summaryService.previousSums()).toBeNull();
+
+    periodService.shift(-1);
+    periodService.choose(periodService.containing('MONTH', '2026-11-30'));
+    expect(summaryService.previousSums()).toBeNull();
+  });
+
+  it('is empty without operations', () => {
+    load([]);
+
+    expect(summaryService.accountPools()).toEqual([]);
+    expect(summaryService.pools().total).toBe(0);
+    expect(summaryService.previousSums()).toBeNull();
+  });
+});

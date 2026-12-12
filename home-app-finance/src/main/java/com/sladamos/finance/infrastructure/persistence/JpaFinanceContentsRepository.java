@@ -2,6 +2,8 @@ package com.sladamos.finance.infrastructure.persistence;
 
 import com.sladamos.finance.domain.account.Account;
 import com.sladamos.finance.domain.account.AccountRepository;
+import com.sladamos.finance.domain.assignment.Assignment;
+import com.sladamos.finance.domain.assignment.AssignmentRepository;
 import com.sladamos.finance.domain.contents.FinanceContents;
 import com.sladamos.finance.domain.contents.FinanceContentsRepository;
 import com.sladamos.finance.domain.kind.ExpenseKind;
@@ -22,6 +24,7 @@ public class JpaFinanceContentsRepository implements FinanceContentsRepository {
     private final ExpenseKindRepository expenseKindRepository;
     private final HighlightedKindsRepository highlightedKindsRepository;
     private final OperationRepository operationRepository;
+    private final AssignmentRepository assignmentRepository;
     private final FinanceTables financeTables;
 
     public JpaFinanceContentsRepository(
@@ -29,11 +32,13 @@ public class JpaFinanceContentsRepository implements FinanceContentsRepository {
             ExpenseKindRepository expenseKindRepository,
             HighlightedKindsRepository highlightedKindsRepository,
             OperationRepository operationRepository,
+            AssignmentRepository assignmentRepository,
             FinanceTables financeTables) {
         this.accountRepository = accountRepository;
         this.expenseKindRepository = expenseKindRepository;
         this.highlightedKindsRepository = highlightedKindsRepository;
         this.operationRepository = operationRepository;
+        this.assignmentRepository = assignmentRepository;
         this.financeTables = financeTables;
     }
 
@@ -43,7 +48,8 @@ public class JpaFinanceContentsRepository implements FinanceContentsRepository {
         List<ExpenseKind> kinds = expenseKindRepository.all();
         HighlightedKinds highlightedKinds = highlightedKindsRepository.current();
         List<Operation> operations = operationRepository.newestFirst();
-        return new FinanceContents(accounts, kinds, highlightedKinds, operations);
+        List<Assignment> assignments = assignmentRepository.newestFirst();
+        return new FinanceContents(accounts, kinds, highlightedKinds, operations, assignments);
     }
 
     @Override

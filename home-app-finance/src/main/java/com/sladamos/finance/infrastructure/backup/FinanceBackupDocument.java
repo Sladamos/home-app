@@ -19,7 +19,12 @@ public record FinanceBackupDocument(
         List<AccountDocument> accounts,
         List<KindDocument> kinds,
         HighlightedKindsDocument highlightedKinds,
-        List<OperationDocument> operations) {
+        List<OperationDocument> operations,
+        List<AssignmentDocument> assignments) {
+
+    public FinanceBackupDocument {
+        assignments = assignments == null ? List.of() : assignments;
+    }
 
     public record AccountDocument(UUID id, String name, String icon, AccountType type, boolean archived) {}
 
@@ -34,6 +39,8 @@ public record FinanceBackupDocument(
 
     public record OperationDocument(
             UUID id, LocalDate date, String title, String description, MoneyFlowDocument flow) {}
+
+    public record AssignmentDocument(UUID id, UUID accountId, ExpensePurpose purpose, long amount, LocalDate date) {}
 
     public record MoneyFlowDocument(
             OperationType type,

@@ -68,7 +68,6 @@ export class OperationFiltersService {
   readonly saved = computed(() =>
     this.inPeriod().reduce((sum, operation) => sum + this.financeService.savingsOf(operation), 0),
   );
-  readonly left = computed(() => this.income() - this.spent() - this.saved());
 
   readonly kindSums = computed<KindSum[]>(() => {
     const { mode, kindIds } = this.financeService.heroKinds();

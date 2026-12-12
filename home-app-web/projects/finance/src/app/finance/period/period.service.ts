@@ -32,6 +32,8 @@ const MONTHS_IN: Readonly<Record<CalendarUnit, number>> = {
   YEAR: 12,
 };
 
+const DAY_IN_MILLISECONDS = 86_400_000;
+
 @Injectable({ providedIn: 'root' })
 export class PeriodService {
   readonly today = inject(ClockService).today();
@@ -55,8 +57,26 @@ export class PeriodService {
   }
 
   contains(date: string): boolean {
-    const { from, to } = this.current();
+    return this.includes(this.current(), date);
+  }
+
+  includes({ from, to }: Period, date: string): boolean {
     return from <= date && date <= to;
+  }
+
+  before(period: Period): Period {
+    const { unit, from, to } = period;
+    const [year, month, day] = from.split('-').map(Number);
+    if (unit !== 'RANGE') {
+      const earlier = new Date(year, month - 1 - MONTHS_IN[unit], 1);
+      return this.containing(unit, this.isoOf(earlier));
+    }
+    const days = Math.round((Date.parse(to) - Date.parse(from)) / DAY_IN_MILLISECONDS) + 1;
+    return {
+      unit,
+      from: this.isoOf(new Date(year, month - 1, day - days)),
+      to: this.isoOf(new Date(year, month - 1, day - 1)),
+    };
   }
 
   containing(unit: CalendarUnit, date: string): CalendarPeriod {

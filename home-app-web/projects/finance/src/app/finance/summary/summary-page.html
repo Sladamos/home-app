@@ -1,21 +1,170 @@
-<section class="hero" data-testid="summary" *transloco="let t">
-  <app-period-picker />
-  <div class="hero-stats sums">
-    <button type="button" class="hero-stat" data-testid="stat-income" (click)="openShelf('INCOME')">
-      <strong>{{ moneyService.text(operationFiltersService.income()) }}</strong>
-      <span>{{ t('finance.stat.income') }}</span>
-    </button>
-    <button type="button" class="hero-stat" data-testid="stat-spent" (click)="openShelf('EXPENSE')">
-      <strong>{{ moneyService.text(operationFiltersService.spent()) }}</strong>
-      <span>{{ t('finance.stat.spent') }}</span>
-    </button>
-    <button type="button" class="hero-stat" data-testid="stat-saved" (click)="openShelf('SAVINGS')">
-      <strong>{{ moneyService.text(operationFiltersService.saved()) }}</strong>
-      <span>{{ t('finance.stat.saved') }}</span>
-    </button>
-    <div class="hero-stat plain" data-testid="stat-left">
-      <strong>{{ moneyService.text(operationFiltersService.left()) }}</strong>
-      <span>{{ t('finance.stat.left') }}</span>
+<ng-container *transloco="let t">
+  <section class="hero" data-testid="summary">
+    <app-period-picker />
+    <div class="hero-stats sums">
+      @for (stat of stats(); track stat.key) {
+        @if (stat.shelf; as shelf) {
+          <button
+            type="button"
+            class="hero-stat"
+            [attr.data-testid]="'stat-' + stat.key"
+            (click)="open(shelf)"
+          >
+            <ng-container *ngTemplateOutlet="statText; context: { $implicit: stat }" />
+          </button>
+        } @else {
+          <div class="hero-stat plain" [attr.data-testid]="'stat-' + stat.key">
+            <ng-container *ngTemplateOutlet="statText; context: { $implicit: stat }" />
+          </div>
+        }
+      }
     </div>
-  </div>
-</section>
+  </section>
+
+  @if (summaryService.accountPools().length) {
+    <h2 class="summary-title">{{ t('finance.stat.left') }}</h2>
+    <div class="pools" role="table" [attr.aria-label]="t('finance.stat.left')" data-testid="pools">
+      <div class="pools-row head" role="row">
+        <span role="columnheader">{{ t('finance.accounts.withCash') }}</span>
+        @for (purpose of purposes; track purpose) {
+          <span role="columnheader">{{ t('finance.purpose.' + purpose) }}</span>
+        }
+        <span role="columnheader">{{ t('finance.parts.sum') }}</span>
+        <span role="columnheader"></span>
+      </div>
+      @for (row of summaryService.accountPools(); track row.account.id) {
+        <div class="pools-row" role="row" data-testid="account-pools">
+          <span role="rowheader">
+            <button
+              type="button"
+              class="account"
+              data-testid="open-account"
+              (click)="open('ALL', { accountId: row.account.id })"
+            >
+              <app-finance-icon [name]="row.account.icon" />{{ row.account.name }}
+            </button>
+          </span>
+          @for (purpose of purposes; track purpose) {
+            <span role="cell" [attr.data-testid]="'pool-' + purpose">
+              <small>{{ t('finance.purpose.' + purpose) }}</small>
+              <b class="money">{{ moneyService.text(row.pools[purpose]) }}</b>
+              @if (purpose !== 'UNKNOWN' && row.pools[purpose] < 0 && row.pools.UNKNOWN > 0) {
+                <button
+                  type="button"
+                  class="link-btn"
+                  [attr.data-testid]="'cover-' + purpose"
+                  (click)="cover(row, purpose)"
+                >
+                  {{ t('finance.assignment.cover') }}
+                </button>
+              }
+            </span>
+          }
+          <span role="cell" data-testid="pool-total">
+            <small>{{ t('finance.parts.sum') }}</small>
+            <b class="money">{{ moneyService.text(row.pools.total) }}</b>
+          </span>
+          <span role="cell">
+            <button
+              type="button"
+              class="btn"
+              data-testid="assign"
+              (click)="financeDialogService.assign({ accountId: row.account.id })"
+            >
+              {{ t('finance.assignment.assign') }}
+            </button>
+          </span>
+        </div>
+      }
+      <div class="pools-row total" role="row" data-testid="all-pools">
+        <span role="rowheader">{{ t('finance.parts.sum') }}</span>
+        @for (purpose of purposes; track purpose) {
+          <span role="cell" [attr.data-testid]="'pool-' + purpose">
+            <small>{{ t('finance.purpose.' + purpose) }}</small>
+            <b class="money">{{ moneyService.text(summaryService.pools()[purpose]) }}</b>
+          </span>
+        }
+        <span role="cell" data-testid="pool-total">
+          <small>{{ t('finance.parts.sum') }}</small>
+          <b class="money">{{ moneyService.text(summaryService.pools().total) }}</b>
+        </span>
+        <span role="cell"></span>
+      </div>
+    </div>
+  }
+
+  @if (summaryService.sums().income || summaryService.sums().spent) {
+    <div class="breakdowns">
+      @if (summaryService.sums().income) {
+        <section class="breakdown" data-testid="income-breakdown">
+          <h2>{{ t('finance.stat.income') }}</h2>
+          @for (row of summaryService.incomeByPurpose(); track row.purpose) {
+            @if (row.amount) {
+              <button
+                type="button"
+                [class]="'breakdown-row ' + row.purpose"
+                [attr.data-testid]="'income-' + row.purpose"
+                (click)="open('INCOME', { purpose: row.purpose })"
+              >
+                <span class="name">{{ t('finance.purpose.' + row.purpose) }}</span>
+                <b class="money">{{ moneyService.text(row.amount) }}</b>
+                <span class="track"
+                  ><span [style.width.%]="(100 * row.amount) / summaryService.sums().income"></span
+                ></span>
+              </button>
+            }
+          }
+        </section>
+      }
+      @if (summaryService.sums().spent) {
+        <section class="breakdown" data-testid="spent-breakdown">
+          <h2>{{ t('finance.stat.spent') }}</h2>
+          @for (row of summaryService.spentByPurpose(); track row.purpose) {
+            @if (row.amount) {
+              <button
+                type="button"
+                [class]="'breakdown-row ' + row.purpose"
+                [attr.data-testid]="'spent-' + row.purpose"
+                (click)="open('EXPENSE', { purpose: row.purpose })"
+              >
+                <span class="name">{{ t('finance.purpose.' + row.purpose) }}</span>
+                <b class="money">{{ moneyService.text(row.amount) }}</b>
+                <span class="track"
+                  ><span [style.width.%]="(100 * row.amount) / summaryService.sums().spent"></span
+                ></span>
+              </button>
+            }
+          }
+        </section>
+        <section class="breakdown" data-testid="kinds-breakdown">
+          <h2>{{ t('finance.heroKinds.title') }}</h2>
+          @for (row of summaryService.spentByKind(); track row.kind.id) {
+            <button
+              type="button"
+              class="breakdown-row with-icon"
+              data-testid="spent-kind"
+              (click)="open('EXPENSE', { kindId: row.kind.id })"
+            >
+              <app-finance-icon [name]="row.kind.icon" />
+              <span class="name">{{ row.kind.name }}</span>
+              <b class="money">{{ moneyService.text(row.amount) }}</b>
+              <span class="track"
+                ><span [style.width.%]="(100 * row.amount) / summaryService.sums().spent"></span
+              ></span>
+            </button>
+          }
+        </section>
+      }
+    </div>
+  }
+
+  <ng-template #statText let-stat>
+    <strong>{{ moneyService.text(stat.amount) }}</strong>
+    <span>{{ t('finance.stat.' + stat.key) }}</span>
+    @if (stat.previous !== null) {
+      <span class="previous">{{
+        t('finance.previously', { amount: moneyService.text(stat.previous) })
+      }}</span>
+    }
+  </ng-template>
+</ng-container>

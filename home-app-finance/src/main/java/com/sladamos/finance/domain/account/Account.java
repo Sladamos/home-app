@@ -6,6 +6,10 @@ public record Account(AccountId id, AccountDetails details, boolean archived) {
         return details.type() == AccountType.CASH;
     }
 
+    public boolean isEveryday() {
+        return isCash() || details.type() == AccountType.CURRENT;
+    }
+
     public boolean isOpenDeposit() {
         return details.type() == AccountType.DEPOSIT && !archived;
     }

@@ -184,7 +184,8 @@
       "dueDate": "Wcześniej niż data pożyczki",
       "debtLeft": "Zostało {{left}}",
       "beforeLoan": "Wcześniej niż pożyczka",
-      "alreadySettled": "Rozliczone już {{settled}}"
+      "alreadySettled": "Rozliczone już {{settled}}",
+      "outsidePeriod": "Data spoza wybranego okresu"
     },
     "empty": {
       "title": "Brak operacji",
@@ -263,7 +264,8 @@
       "parts": "Wydatek musi mieć od 1 do 100 pozycji",
       "flow": "Wybierz typ operacji",
       "highlightedKinds": "Wybierz od 1 do 3 rodzajów",
-      "person": "Podaj osobę, najwyżej 60 znaków"
+      "person": "Podaj osobę, najwyżej 60 znaków",
+      "assignmentId": "Brakuje numeru przypisania"
     },
     "account": {
       "notFound": "Tego konta już nie ma",
@@ -355,6 +357,14 @@
       "tooEarly": "Rozliczenie nie może być wcześniejsze niż pożyczka",
       "conversion": "Wydatek z długu ma datę i konto pożyczki",
       "tooMuch": "Rozliczenia przekraczają kwotę długu"
-    }
+    },
+    "assignment": {
+      "assign": "Przypisz",
+      "cover": "Wyrównaj",
+      "to": "Na co",
+      "assigned": "Przypisane",
+      "account": "Przypisywać można tylko pieniądze na kontach na co dzień i gotówkę"
+    },
+    "previously": "poprzednio {{amount}}"
   }
 }

@@ -158,6 +158,9 @@
       @case ('settlement') {
         <app-settlement-form [debtId]="opened.id" [settlementId]="opened.settlementId" />
       }
+      @case ('assignment') {
+        <app-assignment-form [start]="opened.start" />
+      }
       @case ('account') {
         <app-account-form [accountId]="opened.id" />
       }
