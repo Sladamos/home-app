@@ -33,7 +33,7 @@ We will choose option 2.
 - Cash is a fixed place: it cannot be renamed, archived or removed, and the web client translates its name.
 - An account or a kind that has been used can only be archived, so old operations never lose their names.
 - Ending a deposit is one call that adds the transfer and the interest and archives the deposit in one transaction. The client sends the ids of both operations, so repeating the call changes nothing.
-- The backup is one JSON file with everything finance keeps. It is written at the start, once a day and before a backup is loaded; the newest seven stay in the HomeApp backup folder.
+- The backup is one JSON file with everything finance keeps. It is written at the start, once a day and before a backup is loaded; the two newest of the current day and the newest of an earlier day stay in the HomeApp backup folder.
 - Loading a backup replaces everything in one transaction instead of merging. Amounts that stayed from two different moments would look correct and be wrong.
 - The web client loads everything at the start and filters, sums and searches on its own; the API has no search or statistics.
 
