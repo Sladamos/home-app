@@ -22,6 +22,15 @@ class FinanceBackupFolderTest {
         return new FinanceBackupFile("finance-2026120" + day + "-120000.json", new byte[] {1, 2});
     }
 
+    private void keepFourBackupsOfOneDay() {
+        FinanceBackupFolder financeBackupFolder = new FinanceBackupFolder(folder);
+        for (int minute = 1; minute <= 4; minute++) {
+            FinanceBackupFile backup =
+                    new FinanceBackupFile("finance-20261201-120" + minute + "00.json", new byte[] {1, 2});
+            financeBackupFolder.keep(backup);
+        }
+    }
+
     private List<String> filesIn(Path directory) throws IOException {
         try (Stream<Path> files = Files.list(directory)) {
             return files.map(file -> file.getFileName().toString()).sorted().toList();
@@ -38,7 +47,7 @@ class FinanceBackupFolderTest {
     }
 
     @Test
-    void keepsTheNewestSevenBackupsAndEveryOtherFile() throws IOException {
+    void keepsTheNewestBackupOfAnEarlierDayAndEveryOtherFile() throws IOException {
         Files.writeString(folder.resolve("books-20261101-030000.zip"), "library");
         Files.writeString(folder.resolve("finance-notes.txt"), "notes");
         FinanceBackupFolder financeBackupFolder = new FinanceBackupFolder(folder);
@@ -51,14 +60,29 @@ class FinanceBackupFolderTest {
         assertThat(filesIn(folder))
                 .containsExactly(
                         "books-20261101-030000.zip",
-                        "finance-20261203-120000.json",
-                        "finance-20261204-120000.json",
-                        "finance-20261205-120000.json",
-                        "finance-20261206-120000.json",
-                        "finance-20261207-120000.json",
                         "finance-20261208-120000.json",
                         "finance-20261209-120000.json",
                         "finance-notes.txt");
+    }
+
+    @Test
+    void keepsTwoBackupsOfTodayAndTheNewestOfAnEarlierDay() throws IOException {
+        Files.writeString(folder.resolve("finance-20261125-080000.json"), "older day");
+        Files.writeString(folder.resolve("finance-20261128-080000.json"), "earlier that day");
+        Files.writeString(folder.resolve("finance-20261128-200000.json"), "last of the previous day");
+
+        keepFourBackupsOfOneDay();
+
+        assertThat(filesIn(folder))
+                .containsExactly(
+                        "finance-20261128-200000.json", "finance-20261201-120300.json", "finance-20261201-120400.json");
+    }
+
+    @Test
+    void keepsTwoBackupsWhenAllAreOfToday() throws IOException {
+        keepFourBackupsOfOneDay();
+
+        assertThat(filesIn(folder)).containsExactly("finance-20261201-120300.json", "finance-20261201-120400.json");
     }
 
     @Test

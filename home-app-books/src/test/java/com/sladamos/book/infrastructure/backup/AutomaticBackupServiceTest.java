@@ -93,15 +93,43 @@ class AutomaticBackupServiceTest {
 
         assertThat(filesIn(backupDirectory))
                 .containsExactly(
-                        "books-20261202-120000.zip",
-                        "books-20261203-120000.zip",
-                        "books-20261204-120000.zip",
-                        "books-20261205-120000.zip",
-                        "books-20261206-120000.zip",
-                        "books-20261207-120000.zip",
-                        "books-20261208-120000.zip",
-                        "books-manual.json",
-                        "notes.txt");
+                        "books-20261207-120000.zip", "books-20261208-120000.zip", "books-manual.json", "notes.txt");
+    }
+
+    @Test
+    void shouldKeepTwoBackupsOfTodayAndTheNewestOfAnEarlierDay() throws IOException {
+        Files.writeString(backupDirectory.resolve("books-20261125-080000.zip"), "older day");
+        Files.writeString(backupDirectory.resolve("books-20261128-080000.zip"), "earlier that day");
+        Files.writeString(backupDirectory.resolve("books-20261128-200000.zip"), "last of the previous day");
+
+        for (int hour = 0; hour < 4; hour++) {
+            serviceAt(backupDirectory, Clock.offset(clock, Duration.ofHours(hour)))
+                    .createBackup();
+        }
+
+        assertThat(filesIn(backupDirectory))
+                .containsExactly("books-20261128-200000.zip", "books-20261130-140000.zip", "books-20261130-150000.zip");
+    }
+
+    @Test
+    void shouldKeepTwoBackupsWhenAllAreOfToday() throws IOException {
+        for (int hour = 0; hour < 4; hour++) {
+            serviceAt(backupDirectory, Clock.offset(clock, Duration.ofHours(hour)))
+                    .createBackup();
+        }
+
+        assertThat(filesIn(backupDirectory)).containsExactly("books-20261130-140000.zip", "books-20261130-150000.zip");
+    }
+
+    @Test
+    void shouldLeaveArchivesNamedByTheOwner() throws IOException {
+        Files.writeString(backupDirectory.resolve("books-manual.zip"), "mine");
+        Files.writeString(backupDirectory.resolve("books-before-move.zip"), "mine too");
+
+        serviceAt(backupDirectory, clock).createBackup();
+
+        assertThat(filesIn(backupDirectory))
+                .containsExactly("books-20261130-120000.zip", "books-before-move.zip", "books-manual.zip");
     }
 
     @Test
