@@ -18,6 +18,7 @@ import { FinanceService } from '../data/finance.service';
 import { MoneyService } from '../shared/money.service';
 import { PurposeChips } from '../shared/purpose-chips';
 import {
+  DraftEdit,
   DraftErrors,
   OperationDraft,
   OperationDraftService,
@@ -45,7 +46,7 @@ export class ExpenseFields {
   readonly errors = input.required<DraftErrors>();
   readonly whole = input<number | null>(null);
   readonly limit = input<number | null>(null);
-  readonly draftChange = output<Partial<OperationDraft>>();
+  readonly draftEdit = output<DraftEdit>();
 
   private readonly partKinds = viewChildren<ElementRef<HTMLSelectElement>>('partKind');
   protected readonly purposes = EXPENSE_PURPOSES;
@@ -68,20 +69,21 @@ export class ExpenseFields {
 
   protected changeMode(several: boolean): void {
     const whole = this.whole();
-    const amount = whole === null ? this.draft().amount : this.moneyService.fieldText(whole);
-    const draft = { ...this.draft(), amount };
-    this.draftChange.emit(this.operationDraftService.withSeveral(draft, several));
+    this.draftEdit.emit((draft) => {
+      const amount = whole === null ? draft.amount : this.moneyService.fieldText(whole);
+      return this.operationDraftService.withSeveral({ ...draft, amount }, several);
+    });
   }
 
   protected changeText(field: 'amount' | 'title', event: Event): void {
-    this.draftChange.emit({ [field]: (event.target as HTMLInputElement).value });
+    const text = (event.target as HTMLInputElement).value;
+    this.draftEdit.emit((draft) => ({ ...draft, [field]: text }));
   }
 
   protected changePart(id: string, change: Partial<PartDraft>): void {
-    const parts = this.draft().parts.map((part) =>
-      part.id === id ? { ...part, ...change } : part,
+    this.changeParts((parts) =>
+      parts.map((part) => (part.id === id ? { ...part, ...change } : part)),
     );
-    this.draftChange.emit({ parts });
   }
 
   protected changePartText(id: string, field: 'name' | 'amount', event: Event): void {
@@ -96,14 +98,18 @@ export class ExpenseFields {
   }
 
   protected addPart(): void {
-    const parts = [...this.draft().parts, this.operationDraftService.emptyPart()];
-    this.draftChange.emit({ parts });
+    const added = this.operationDraftService.emptyPart();
+    this.changeParts((parts) => [...parts, added]);
     afterNextRender(() => this.partKinds().at(-1)?.nativeElement.focus(), {
       injector: this.injector,
     });
   }
 
   protected removePart(id: string): void {
-    this.draftChange.emit({ parts: this.draft().parts.filter((part) => part.id !== id) });
+    this.changeParts((parts) => parts.filter((part) => part.id !== id));
+  }
+
+  private changeParts(change: (parts: readonly PartDraft[]) => readonly PartDraft[]): void {
+    this.draftEdit.emit((draft) => ({ ...draft, parts: change(draft.parts) }));
   }
 }

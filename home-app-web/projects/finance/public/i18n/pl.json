@@ -87,6 +87,7 @@
       "anyPurpose": "Każde przeznaczenie",
       "marker": "Znacznik",
       "anyMarker": "Każdy znacznik",
+      "anyDebt": "Każdy dług",
       "clear": "Wyczyść filtry"
     },
     "type": {

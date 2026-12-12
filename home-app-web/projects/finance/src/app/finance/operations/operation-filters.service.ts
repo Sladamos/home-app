@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
+  DebtRole,
   ExpenseKind,
   ExpenseMarker,
   ExpensePart,
@@ -19,6 +20,7 @@ export interface OperationFilters {
   readonly kindId: string;
   readonly purpose: Purpose | '';
   readonly marker: ExpenseMarker | '';
+  readonly debtRole: DebtRole | '';
 }
 
 export interface KindSum {
@@ -31,7 +33,13 @@ export interface OperationDay {
   readonly operations: readonly Operation[];
 }
 
-const NO_FILTERS: OperationFilters = { accountId: '', kindId: '', purpose: '', marker: '' };
+const NO_FILTERS: OperationFilters = {
+  accountId: '',
+  kindId: '',
+  purpose: '',
+  marker: '',
+  debtRole: '',
+};
 
 @Injectable({ providedIn: 'root' })
 export class OperationFiltersService {
@@ -178,11 +186,14 @@ export class OperationFiltersService {
   }
 
   private matchesFilters(operation: Operation): boolean {
-    const { accountId, kindId, purpose, marker } = this.filters();
+    const { accountId, kindId, purpose, marker, debtRole } = this.filters();
     if (accountId && operation.fromId !== accountId && operation.toId !== accountId) {
       return false;
     }
     if (marker && !operation.markers.includes(marker)) {
+      return false;
+    }
+    if (debtRole && this.debtService.roleOf(operation) !== debtRole) {
       return false;
     }
     if (operation.type === 'EXPENSE') {

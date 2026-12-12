@@ -30,7 +30,7 @@
             [errors]="errors()"
             [whole]="converting() ? settledDebt.left : null"
             [limit]="settledDebt.left"
-            (draftChange)="change($event)"
+            (draftEdit)="draft.update($event)"
           />
         } @else {
           <app-amount-field
@@ -71,7 +71,7 @@
           </div>
         }
         @if (draft().type === 'EXPENSE') {
-          <app-expense-extras [draft]="draft()" (draftChange)="change($event)" />
+          <app-expense-extras [draft]="draft()" (draftEdit)="draft.update($event)" />
         }
         <div class="d-footer full" [class.dirty]="changed()">
           @if (changed()) {

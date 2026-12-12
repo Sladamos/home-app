@@ -215,6 +215,21 @@
         </option>
       }
     </select>
+    <select
+      data-testid="filter-debt"
+      [class.active]="!!operationFiltersService.filters().debtRole"
+      [attr.aria-label]="t('finance.debt.one')"
+      (change)="filterByDebtRole($event)"
+    >
+      <option value="" [selected]="!operationFiltersService.filters().debtRole">
+        {{ t('finance.filter.anyDebt') }}
+      </option>
+      @for (role of debtRoles; track role) {
+        <option [value]="role" [selected]="operationFiltersService.filters().debtRole === role">
+          {{ t('finance.type.' + role) }}
+        </option>
+      }
+    </select>
     @if (operationFiltersService.filtered()) {
       <button
         type="button"
@@ -245,8 +260,8 @@
             }
           </span>
           <span class="tags">
-            @if (operationTextService.loanTypeOf(operation)) {
-              <span class="tag debt">{{ t('finance.type.' + operation.type) }}</span>
+            @if (debtService.roleOf(operation); as role) {
+              <span [class]="'tag debt ' + role">{{ t('finance.type.' + role) }}</span>
             }
             @for (marker of operation.markers; track marker) {
               <span class="tag marker">{{ t('finance.marker.' + marker) }}</span>

@@ -65,7 +65,11 @@
       </div>
     }
     @if (draft().type === 'EXPENSE') {
-      <app-expense-fields [draft]="draft()" [errors]="errors()" (draftChange)="change($event)" />
+      <app-expense-fields
+        [draft]="draft()"
+        [errors]="errors()"
+        (draftEdit)="draft.update($event)"
+      />
     } @else {
       <app-amount-field
         [value]="draft().amount"
@@ -175,7 +179,7 @@
       </div>
     }
     @if (draft().type === 'EXPENSE') {
-      <app-expense-extras [draft]="draft()" (draftChange)="change($event)" />
+      <app-expense-extras [draft]="draft()" (draftEdit)="draft.update($event)" />
     }
     @if (draft().type === 'TRANSFER') {
       <div class="f full">

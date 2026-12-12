@@ -30,10 +30,17 @@ test('lent money comes back in part and the rest becomes an expense', async ({ p
   await budget.open();
   await expect(budget.operation('Pizza')).toContainText('−100,00');
   await expect(budget.operation('Pizza')).toContainText('z długu: Paulina');
-  await expect(budget.operation('Zwrot')).toContainText('+200,00');
+  await expect(budget.operation('+200,00')).toContainText('Zwrot');
   await expect(budget.operation('Pożyczone ode mnie')).toContainText('−200,00');
+  await budget.startExpense('Zakupy', '30', 'Gotówka');
+  await budget.save();
+  await page.getByTestId('filter-debt').selectOption({ label: 'Zwrot' });
+  await expect(page.getByTestId('operation')).toHaveCount(2);
+  await expect(budget.operation('Pizza')).toContainText('Zwrot');
+  await page.getByTestId('clear-filters').click();
+  await expect(page.getByTestId('operation')).toHaveCount(4);
   await page.getByTestId('open-summary').click();
-  await expect(page.getByTestId('stat-spent')).toContainText('100,00');
+  await expect(page.getByTestId('stat-spent')).toContainText('130,00');
   await expect(page.getByTestId('stat-income')).toContainText('0,00');
 });
 

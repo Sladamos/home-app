@@ -18,8 +18,11 @@ import {
   Operation,
   PURPOSES,
   Purpose,
+  DebtRole,
+  DEBT_ROLES,
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
+import { DebtService } from '../debts/debt.service';
 import { FinanceDialogService } from '../dialog/finance-dialog.service';
 import { FinanceIcon } from '../shared/finance-icon';
 import { FinanceSavingService } from '../shared/finance-saving.service';
@@ -46,6 +49,7 @@ import { PeriodPicker } from '../period/period-picker';
 export class OperationsPage implements OnDestroy {
   protected readonly financeService = inject(FinanceService);
   protected readonly operationFiltersService = inject(OperationFiltersService);
+  protected readonly debtService = inject(DebtService);
   protected readonly operationTextService = inject(OperationTextService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   private readonly financeSavingService = inject(FinanceSavingService);
@@ -58,6 +62,7 @@ export class OperationsPage implements OnDestroy {
   protected readonly dragDelay = { touch: 250, mouse: 0 };
   protected readonly purposes = PURPOSES;
   protected readonly markers = EXPENSE_MARKERS;
+  protected readonly debtRoles = DEBT_ROLES;
   protected readonly shownAccounts = computed(() =>
     this.financeService
       .accounts()
@@ -186,6 +191,10 @@ export class OperationsPage implements OnDestroy {
 
   protected filterByMarker(event: Event): void {
     this.operationFiltersService.change({ marker: this.valueOf(event) as ExpenseMarker | '' });
+  }
+
+  protected filterByDebtRole(event: Event): void {
+    this.operationFiltersService.change({ debtRole: this.valueOf(event) as DebtRole | '' });
   }
 
   private valueOf(event: Event): string {

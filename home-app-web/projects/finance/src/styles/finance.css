@@ -1969,6 +1969,14 @@
   font-weight: 800;
   font-size: 1.1rem;
 }
+.tag.debt.LENT,
+.tag.debt.RETURNED {
+  --tone: var(--lent);
+}
+.tag.debt.BORROWED,
+.tag.debt.PAID_BACK {
+  --tone: var(--borrowed);
+}
 .tag.debt {
   background: color-mix(in srgb, var(--tone) 16%, transparent);
   color: var(--tone);

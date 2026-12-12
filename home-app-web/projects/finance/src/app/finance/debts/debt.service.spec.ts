@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { APP_STORAGE, ClockService } from '@home-app/shell';
 import { MemoryStorage } from '@home-app/shell/testing';
 import { translationTesting } from '../../../testing/translation-testing';
+import { DebtRole } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 import { OperationFiltersService } from '../operations/operation-filters.service';
 import { OperationTextService } from '../operations/operation-text.service';
@@ -120,6 +121,39 @@ describe('debts', () => {
     operationFiltersService.search.set('paulina');
 
     expect(operationFiltersService.matching().map(({ id }) => id)).toEqual(['returned', 'loan']);
+  });
+
+  it('finds settlements by their kind, an expense made of a debt too', () => {
+    const paidWithExpense = view('paid', '2026-12-06', {
+      type: 'EXPENSE',
+      amount: 10000,
+      fromAccountId: 'bank',
+      debtId: 'borrowed',
+      parts: [FUN],
+    });
+    const groceries = view('groceries', '2026-12-07', {
+      type: 'EXPENSE',
+      amount: 10000,
+      fromAccountId: 'bank',
+      parts: [FUN],
+    });
+    load(groceries, paidWithExpense, BORROWED, RETURNED, LOAN, CONVERTED);
+    const operationFiltersService = TestBed.inject(OperationFiltersService);
+    const found = (debtRole: DebtRole) => {
+      operationFiltersService.change({ debtRole });
+      return operationFiltersService.matching().map(({ id }) => id);
+    };
+
+    expect(found('RETURNED')).toEqual(['returned', 'converted']);
+    expect(found('PAID_BACK')).toEqual(['paid']);
+    expect(found('LENT')).toEqual(['loan']);
+    expect(found('BORROWED')).toEqual(['borrowed']);
+
+    operationFiltersService.change({ debtRole: 'RETURNED', purpose: 'WANT' });
+    expect(operationFiltersService.matching().map(({ id }) => id)).toEqual(['converted']);
+
+    operationFiltersService.clear();
+    expect(operationFiltersService.matching()).toHaveLength(6);
   });
 
   it('shows the direction of the money with a sign', () => {

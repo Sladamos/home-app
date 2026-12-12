@@ -4,7 +4,8 @@ export interface BackupSummary {
 }
 
 export type LoanType = 'LENT' | 'BORROWED';
-export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER' | LoanType | 'RETURNED' | 'PAID_BACK';
+export type DebtRole = LoanType | 'RETURNED' | 'PAID_BACK';
+export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER' | DebtRole;
 export type AccountType = 'CASH' | 'CURRENT' | 'SAVINGS' | 'DEPOSIT' | 'INVESTMENT';
 export type ExpensePurpose = 'MUST' | 'WANT';
 export type Purpose = ExpensePurpose | 'UNKNOWN';
@@ -13,13 +14,12 @@ export type HeroKindsMode = 'BIGGEST' | 'EXCEPT' | 'CHOSEN';
 export type ExpenseMarker = 'UNEXPECTED' | 'BIG';
 
 export const LOAN_TYPES: readonly LoanType[] = ['LENT', 'BORROWED'];
+export const DEBT_ROLES: readonly DebtRole[] = [...LOAN_TYPES, 'RETURNED', 'PAID_BACK'];
 export const OPERATION_TYPES: readonly OperationType[] = [
   'EXPENSE',
   'INCOME',
   'TRANSFER',
-  ...LOAN_TYPES,
-  'RETURNED',
-  'PAID_BACK',
+  ...DEBT_ROLES,
 ];
 export const ACCOUNT_TYPES: readonly AccountType[] = [
   'CURRENT',

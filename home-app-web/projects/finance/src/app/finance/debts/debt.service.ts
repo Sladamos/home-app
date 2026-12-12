@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { ClockService } from '@home-app/shell';
-import { LOAN_TYPES, LoanType, Operation, OperationType } from '../data/finance-models';
+import { DebtRole, LOAN_TYPES, LoanType, Operation, OperationType } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 
 export interface Debt {
@@ -37,6 +37,14 @@ export class DebtService {
 
   isLoan(type: OperationType): type is LoanType {
     return LOAN_TYPES.some((loanType) => loanType === type);
+  }
+
+  roleOf(operation: Operation): DebtRole | null {
+    const loan = this.debtOf(operation.debtId)?.loan;
+    if (loan) {
+      return loan.type === 'LENT' ? 'RETURNED' : 'PAID_BACK';
+    }
+    return this.isLoan(operation.type) ? operation.type : null;
   }
 
   openOf(type: LoanType): readonly Debt[] {

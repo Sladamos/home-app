@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { TranslocoDirective } from '@jsverse/transloco';
 import { EXPENSE_MARKERS, ExpenseMarker } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
-import { OperationDraft } from './operation-draft.service';
+import { DraftEdit, OperationDraft } from './operation-draft.service';
 
 @Component({
   selector: 'app-expense-extras',
@@ -56,18 +56,20 @@ export class ExpenseExtras {
   protected readonly financeService = inject(FinanceService);
 
   readonly draft = input.required<OperationDraft>();
-  readonly draftChange = output<Partial<OperationDraft>>();
+  readonly draftEdit = output<DraftEdit>();
   protected readonly markers = EXPENSE_MARKERS;
 
   protected changeShop(event: Event): void {
-    this.draftChange.emit({ shop: (event.target as HTMLInputElement).value });
+    const shop = (event.target as HTMLInputElement).value;
+    this.draftEdit.emit((draft) => ({ ...draft, shop }));
   }
 
   protected toggleMarker(marker: ExpenseMarker): void {
-    const chosen = this.draft().markers;
-    const markers = this.markers.filter((candidate) =>
-      candidate === marker ? !chosen.includes(marker) : chosen.includes(candidate),
-    );
-    this.draftChange.emit({ markers });
+    this.draftEdit.emit((draft) => {
+      const markers = this.markers.filter(
+        (candidate) => draft.markers.includes(candidate) !== (candidate === marker),
+      );
+      return { ...draft, markers };
+    });
   }
 }

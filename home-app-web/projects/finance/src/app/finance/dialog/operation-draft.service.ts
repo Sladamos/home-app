@@ -20,6 +20,8 @@ export interface PartDraft {
   readonly amount: string;
 }
 
+export type DraftEdit = (draft: OperationDraft) => OperationDraft;
+
 export interface OperationDraft {
   readonly type: OperationType;
   readonly amount: string;
