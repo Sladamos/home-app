@@ -1,8 +1,11 @@
 import { Injectable, signal } from '@angular/core';
+import { OperationType } from '../data/finance-models';
 
 export type OpenFinanceDialog =
   | { readonly kind: 'details'; readonly id: string }
-  | { readonly kind: 'operation'; readonly id: string | null }
+  | { readonly kind: 'operation'; readonly id: string | null; readonly type: OperationType }
+  | { readonly kind: 'debt'; readonly id: string }
+  | { readonly kind: 'settlement'; readonly id: string; readonly settlementId: string | null }
   | { readonly kind: 'account'; readonly id: string | null }
   | { readonly kind: 'expenseKind'; readonly id: string | null }
   | { readonly kind: 'deposit'; readonly id: string }
@@ -18,12 +21,24 @@ export class FinanceDialogService {
     this.opened.set({ kind: 'details', id });
   }
 
-  addOperation(): void {
-    this.opened.set({ kind: 'operation', id: null });
+  addOperation(type: OperationType): void {
+    this.opened.set({ kind: 'operation', id: null, type });
   }
 
   editOperation(id: string): void {
-    this.opened.set({ kind: 'operation', id });
+    this.opened.set({ kind: 'operation', id, type: 'EXPENSE' });
+  }
+
+  openDebt(id: string): void {
+    this.opened.set({ kind: 'debt', id });
+  }
+
+  settleDebt(id: string): void {
+    this.opened.set({ kind: 'settlement', id, settlementId: null });
+  }
+
+  editSettlement(id: string, settlementId: string): void {
+    this.opened.set({ kind: 'settlement', id, settlementId });
   }
 
   openAccount(id: string | null): void {

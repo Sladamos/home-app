@@ -26,6 +26,7 @@ interface CalendarMonth {
 }
 
 const FIRST_YEAR = 1900;
+const FUTURE_YEARS = 20;
 
 interface CalendarDay {
   readonly iso: string;
@@ -116,7 +117,7 @@ const POSITIONS: ConnectedPosition[] = [
                 type="button"
                 class="cal-nav"
                 [attr.aria-label]="t('app.date.nextYear')"
-                [disabled]="year() >= currentYear()"
+                [disabled]="year() >= lastYear()"
                 (click)="showYear(year() + 1)"
               >
                 <app-icon name="next" />
@@ -159,7 +160,7 @@ const POSITIONS: ConnectedPosition[] = [
                 type="button"
                 class="cal-nav"
                 [attr.aria-label]="t('app.date.nextMonth')"
-                [disabled]="month() >= clockService.today().slice(0, 7)"
+                [disabled]="month() >= lastMonth()"
                 (click)="shiftMonth(1)"
               >
                 <app-icon name="next" />
@@ -222,6 +223,7 @@ export class DateField {
 
   readonly value = model('');
   readonly allowEmpty = input(false);
+  readonly allowFuture = input(false);
   readonly asLink = input(false);
   readonly labelledBy = input<string | null>(null);
   readonly testId = input<string | null>(null);
@@ -234,22 +236,24 @@ export class DateField {
   protected readonly choosingMonth = signal(false);
   protected readonly firstYear = FIRST_YEAR;
   protected readonly year = computed(() => Number(this.month().slice(0, 4)));
-  protected readonly currentYear = computed(() => Number(this.clockService.today().slice(0, 4)));
+  protected readonly lastYear = computed(() => {
+    const currentYear = Number(this.clockService.today().slice(0, 4));
+    return this.allowFuture() ? currentYear + FUTURE_YEARS : currentYear;
+  });
+  protected readonly lastMonth = computed(() =>
+    this.allowFuture() ? `${this.lastYear()}-12` : this.clockService.today().slice(0, 7),
+  );
   protected readonly years = computed(() =>
-    Array.from(
-      { length: this.currentYear() - FIRST_YEAR + 1 },
-      (_, index) => this.currentYear() - index,
-    ),
+    Array.from({ length: this.lastYear() - FIRST_YEAR + 1 }, (_, index) => this.lastYear() - index),
   );
   protected readonly months = computed<CalendarMonth[]>(() => {
-    const thisMonth = this.clockService.today().slice(0, 7);
     return Array.from({ length: 12 }, (_, index) => {
       const value = `${this.year()}-${String(index + 1).padStart(2, '0')}`;
       return {
         value,
         number: index + 1,
         label: this.localFormatService.monthName(index + 1),
-        future: value > thisMonth,
+        future: value > this.lastMonth(),
       };
     });
   });
@@ -265,7 +269,12 @@ export class DateField {
     const today = this.clockService.today();
     return Array.from({ length }, (_, index) => {
       const iso = `${this.month()}-${String(index + 1).padStart(2, '0')}`;
-      return { iso, day: index + 1, future: iso > today, today: iso === today };
+      return {
+        iso,
+        day: index + 1,
+        future: !this.allowFuture() && iso > today,
+        today: iso === today,
+      };
     });
   });
 
@@ -300,9 +309,9 @@ export class DateField {
   }
 
   protected showYear(year: number): void {
-    const thisMonth = this.clockService.today().slice(0, 7);
+    const lastMonth = this.lastMonth();
     const chosen = `${year}-${this.month().slice(5, 7)}`;
-    this.month.set(chosen > thisMonth ? thisMonth : chosen);
+    this.month.set(chosen > lastMonth ? lastMonth : chosen);
   }
 
   protected showMonth(month: string): void {

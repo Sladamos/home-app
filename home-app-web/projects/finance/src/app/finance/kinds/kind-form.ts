@@ -17,11 +17,12 @@ import { KIND_ICONS } from '../shared/finance-icon';
 import { IconField } from '../shared/icon-field';
 import { FinanceModal } from '../shared/finance-modal';
 import { FinanceSavingService } from '../shared/finance-saving.service';
+import { PurposeChips } from '../shared/purpose-chips';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
 
 @Component({
   selector: 'app-kind-form',
-  imports: [AppIcon, FinanceModal, IconField, TranslocoDirective],
+  imports: [AppIcon, FinanceModal, IconField, PurposeChips, TranslocoDirective],
   templateUrl: './kind-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

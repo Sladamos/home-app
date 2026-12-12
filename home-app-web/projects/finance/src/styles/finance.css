@@ -1289,6 +1289,33 @@
 .operation .tags {
   justify-content: flex-end;
 }
+.op-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  border: 1px solid var(--soft-line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.op-row .operation {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.op-row .operation:hover {
+  background: var(--btn-hover);
+}
+.op-row .operation:focus-visible {
+  outline-offset: -2px;
+}
+.op-row > .btn {
+  flex: none;
+  margin: 0 16px 0 4px;
+  padding: 9px 14px;
+}
 .operation .sum {
   display: grid;
   justify-items: end;
@@ -1363,9 +1390,9 @@
   position: relative;
 }
 .f .amount-field input {
-  font-size: 1.35rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  padding-right: 46px;
+  padding-right: 40px;
   font-variant-numeric: tabular-nums;
 }
 .f .amount-field span {
@@ -1382,13 +1409,13 @@
 }
 .part-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 150px 118px 40px;
+  grid-template-columns: minmax(0, 1.1fr) 120px minmax(0, 1.2fr) 142px 36px;
   gap: 8px;
   align-items: center;
 }
 .part-row input,
 .part-row select {
-  padding: 10px 12px;
+  padding-inline: 12px;
 }
 .part-row .part-amount {
   text-align: right;
@@ -1397,7 +1424,7 @@
 .part-row .remove {
   display: grid;
   place-items: center;
-  width: 40px;
+  width: 36px;
   height: 40px;
   border: 0;
   border-radius: var(--r-sm);
@@ -1413,7 +1440,8 @@
   width: 18px;
   height: 18px;
 }
-.part-row .part-amount.err {
+.part-row .bad,
+.f.err select {
   border-color: var(--danger);
 }
 .parts {
@@ -1454,8 +1482,13 @@
   color: #fff;
   font-weight: 700;
 }
-.switch button.WANT[aria-pressed='true'] {
-  background: #8a4b0f;
+.switch.mode {
+  justify-self: start;
+  grid-auto-columns: auto;
+}
+.switch.mode button {
+  padding: 0 16px;
+  font-size: 0.92rem;
 }
 .things {
   display: grid;
@@ -1560,7 +1593,7 @@
     min-width: 0;
   }
   .part-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--soft-line);
   }
@@ -1893,4 +1926,248 @@
 
 .unloaded b {
   visibility: hidden;
+}
+
+:root[data-theme='dark'] {
+  --lent: #8fb8ff;
+  --borrowed: #ff8ccb;
+}
+:root[data-theme='light'] {
+  --lent: #2e5fa8;
+  --borrowed: #b0186b;
+}
+.operation,
+.op-row,
+.debt-group {
+  --tone: var(--muted);
+}
+.operation.INCOME {
+  --tone: var(--ok);
+}
+.operation.LENT,
+.op-row.LENT,
+.debt-group.LENT {
+  --tone: var(--lent);
+}
+.operation.BORROWED,
+.op-row.BORROWED,
+.debt-group.BORROWED {
+  --tone: var(--borrowed);
+}
+.op-row .operation {
+  --tone: inherit;
+}
+.operation .badge {
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  color: var(--tone);
+}
+.operation .badge:has(img) {
+  background: #fff;
+}
+.badge.initial {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.tag.debt.LENT,
+.tag.debt.RETURNED {
+  --tone: var(--lent);
+}
+.tag.debt.BORROWED,
+.tag.debt.PAID_BACK {
+  --tone: var(--borrowed);
+}
+.tag.debt {
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--tone);
+}
+.tag.late {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+.facts .late {
+  color: var(--danger);
+  font-weight: 600;
+}
+.fact-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.fact-link:hover {
+  text-decoration: underline;
+}
+.under-amount {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.debt-group {
+  margin-bottom: 30px;
+}
+.debt-group .group-head {
+  margin: 0 0 10px;
+}
+.debt-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.debt-group h3::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.settled-debts .link-btn {
+  margin-bottom: 10px;
+}
+.settlements {
+  display: grid;
+}
+.settlements > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 40px;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--soft-line);
+}
+.settlements > div:last-child {
+  border-bottom: 0;
+}
+.settlements button {
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  cursor: pointer;
+}
+.settlements .what {
+  display: grid;
+  gap: 2px;
+  margin-left: -10px;
+  padding: 6px 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.settlements button:hover {
+  background: var(--chip);
+}
+.settlements small {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.settlements .money {
+  font-weight: 650;
+}
+.settlements .remove {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.settlements .remove:hover {
+  color: var(--danger);
+}
+.settlements svg {
+  width: 18px;
+  height: 18px;
+}
+.form .f input:not([type='file']),
+.form .f select,
+.form .f .date-field,
+.form .switch {
+  height: 44px;
+  padding-block: 0;
+}
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) 130px minmax(0, 1.2fr) 142px;
+  gap: 8px;
+  align-items: start;
+}
+.line.whole {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 142px;
+}
+.form .line .f > .msg,
+.form .f > .rows-msg {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  text-align: left;
+}
+.rows-msg {
+  color: var(--danger);
+}
+.sum-line {
+  color: var(--muted);
+}
+.sum-line b {
+  margin-left: 6px;
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.f > .purpose-chips,
+.f > app-purpose-chips > .purpose-chips {
+  grid-column: 1 / -1;
+}
+.purpose-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+.purpose-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.purpose-chip:hover {
+  background: var(--chip);
+}
+.purpose-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-strong) 18%, transparent);
+  color: var(--accent);
+}
+.purpose-chip.WANT[aria-pressed='true'] {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+@media (max-width: 760px) {
+  .op-row {
+    flex-wrap: wrap;
+  }
+  .op-row .operation {
+    flex: 1 1 100%;
+  }
+  .op-row > .btn {
+    margin: 0 12px 12px auto;
+  }
+  .line,
+  .line.whole {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .line.whole .f:first-child {
+    grid-column: 1 / -1;
+  }
+  .purpose-chips {
+    gap: 4px;
+  }
+  .purpose-chip {
+    padding: 6px 9px;
+    font-size: 0.84rem;
+  }
 }

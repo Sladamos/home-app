@@ -13,6 +13,8 @@ public interface OperationRepository {
 
     Operation get(OperationId id);
 
+    List<Operation> settlementsOf(OperationId debtId);
+
     void save(Operation operation);
 
     void remove(OperationId id);

@@ -22,18 +22,13 @@
     </div>
     <div class="f full">
       <span class="f-label">{{ t('finance.field.defaultPurpose') }}</span>
-      <div class="seg" role="group" [attr.aria-label]="t('finance.field.defaultPurpose')">
-        @for (purpose of purposes; track purpose) {
-          <button
-            type="button"
-            [attr.data-testid]="'kind-' + purpose"
-            [attr.aria-pressed]="draft().purpose === purpose"
-            (click)="change({ purpose })"
-          >
-            {{ t('finance.purpose.' + purpose) }}
-          </button>
-        }
-      </div>
+      <app-purpose-chips
+        testIdPrefix="kind-"
+        [label]="t('finance.field.defaultPurpose')"
+        [purposes]="purposes"
+        [chosen]="draft().purpose"
+        (chosenChange)="change({ purpose: $event })"
+      />
     </div>
     <div class="f full">
       <span class="f-label">{{ t('finance.field.icon') }}</span>

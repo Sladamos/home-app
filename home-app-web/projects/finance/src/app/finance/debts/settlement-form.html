@@ -1,0 +1,95 @@
+<ng-container *transloco="let t">
+  @if (debt(); as settledDebt) {
+    <app-finance-modal
+      testId="settlement-form"
+      [heading]="t('finance.debt.settleHeading', { person: settledDebt.loan.person })"
+      (closed)="leave()"
+    >
+      <div>
+        <div class="big-amount money" data-testid="debt-left">
+          {{ moneyService.text(settledDebt.left) }}
+        </div>
+        <p class="under-amount">{{ converting() ? placeOfLoan() : t('finance.debt.toSettle') }}</p>
+      </div>
+      <form class="form" novalidate (submit)="save($event)">
+        <div class="seg full" role="group" [attr.aria-label]="t('finance.debt.settle')">
+          @for (type of types(); track type) {
+            <button
+              type="button"
+              [attr.data-testid]="'settle-' + type"
+              [attr.aria-pressed]="draft().type === type"
+              (click)="changeType(type)"
+            >
+              {{ t('finance.debt.way.' + settledDebt.loan.type + '.' + type) }}
+            </button>
+          }
+        </div>
+        @if (draft().type === 'EXPENSE') {
+          <app-expense-fields
+            [draft]="draft()"
+            [errors]="errors()"
+            [whole]="converting() ? settledDebt.left : null"
+            [limit]="settledDebt.left"
+            (draftEdit)="draft.update($event)"
+          />
+        } @else {
+          <app-amount-field
+            [value]="draft().amount"
+            [error]="errors().amount"
+            [errorParams]="errorParams()"
+            (valueChange)="change({ amount: $event })"
+          />
+        }
+        @if (operationDraftService.needsFrom(draft().type) && !converting()) {
+          <app-account-select
+            fieldId="from"
+            [chosen]="draft().fromId"
+            [error]="errors().from"
+            (chosenChange)="change({ fromId: $event })"
+          />
+        }
+        @if (operationDraftService.needsTo(draft().type)) {
+          <app-account-select
+            fieldId="to"
+            [chosen]="draft().toId"
+            [error]="errors().to"
+            (chosenChange)="change({ toId: $event })"
+          />
+        }
+        @if (!converting()) {
+          <div class="f" [class.err]="errors().date">
+            <span class="f-label" id="date-label">{{ t('finance.field.date') }}</span>
+            <app-date-field
+              labelledBy="date-label"
+              testId="date"
+              [value]="draft().date"
+              (valueChange)="change({ date: $event })"
+            />
+            @if (errors().date; as error) {
+              <span class="msg" role="alert">{{ t(error) }}</span>
+            }
+          </div>
+        }
+        @if (draft().type === 'EXPENSE') {
+          <app-expense-extras [draft]="draft()" (draftEdit)="draft.update($event)" />
+        }
+        <div class="d-footer full" [class.dirty]="changed()">
+          @if (changed()) {
+            <span class="note">{{ t('finance.form.unsaved') }}</span>
+          }
+          <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+            {{ t('app.cancel') }}
+          </button>
+          <button
+            type="submit"
+            class="btn primary"
+            data-testid="save"
+            [disabled]="financeSavingService.saving()"
+          >
+            {{ t('finance.save') }}
+          </button>
+        </div>
+      </form>
+    </app-finance-modal>
+  }
+</ng-container>

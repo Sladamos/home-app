@@ -26,7 +26,7 @@ export type FinanceExpensePartRequest = {
  * Amounts are in grosze; the amount of an expense is the sum of its parts
  */
 export type FinanceMoneyFlowRequest = {
-  type?: 'EXPENSE' | 'INCOME' | 'TRANSFER';
+  type?: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK';
   amount?: number;
   fromAccountId?: string;
   toAccountId?: string;
@@ -35,6 +35,9 @@ export type FinanceMoneyFlowRequest = {
   shop?: string;
   markers?: Array<'UNEXPECTED' | 'BIG'>;
   parts?: Array<FinanceExpensePartRequest>;
+  person?: string;
+  dueDate?: string;
+  debtId?: string;
 };
 
 export type PutFinanceOperationRequest = {
@@ -55,7 +58,7 @@ export type FinanceExpensePartView = {
  * Amounts are in grosze
  */
 export type FinanceMoneyFlowView = {
-  type: 'EXPENSE' | 'INCOME' | 'TRANSFER';
+  type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK';
   amount: number;
   fromAccountId?: string;
   toAccountId?: string;
@@ -64,6 +67,9 @@ export type FinanceMoneyFlowView = {
   shop?: string;
   markers: Array<'UNEXPECTED' | 'BIG'>;
   parts: Array<FinanceExpensePartView>;
+  person?: string;
+  dueDate?: string;
+  debtId?: string;
 };
 
 export type FinanceOperationView = {

@@ -6,12 +6,15 @@ import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.kind.HighlightedKinds;
+import com.sladamos.finance.domain.operation.Debt;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.MoneyFlow;
 import com.sladamos.finance.domain.operation.Operation;
+import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.Purchase;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -35,6 +38,20 @@ public record FinanceContents(
         ensure(flows.stream().flatMap(this::accountsOf).allMatch(accountIds::contains));
         ensure(flows.stream().flatMap(this::kindsOf).allMatch(kindIds::contains));
         ensure(kindIds.containsAll(highlightedKinds.kindIds()));
+        ensureDebtsAddUp(operations);
+    }
+
+    private void ensureDebtsAddUp(List<Operation> checked) {
+        Map<OperationId, List<Operation>> settlements = checked.stream()
+                .filter(operation -> operation.flow().settledDebt().isPresent())
+                .collect(Collectors.groupingBy(
+                        operation -> operation.flow().settledDebt().orElseThrow()));
+        List<Operation> loans = checked.stream()
+                .filter(operation -> operation.flow().terms().isPresent())
+                .toList();
+        Set<OperationId> loanIds = loans.stream().map(Operation::id).collect(Collectors.toSet());
+        ensure(loanIds.containsAll(settlements.keySet()));
+        loans.forEach(loan -> new Debt(loan, settlements.getOrDefault(loan.id(), List.of())));
     }
 
     private void ensureAccountsAreDistinct(List<Account> checked) {

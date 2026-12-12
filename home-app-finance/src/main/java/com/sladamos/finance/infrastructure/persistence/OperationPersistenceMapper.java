@@ -4,16 +4,22 @@ import com.sladamos.finance.domain.MoneyAmount;
 import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.AccountRoute;
+import com.sladamos.finance.domain.operation.Borrowed;
+import com.sladamos.finance.domain.operation.DebtExpense;
+import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.Expense;
 import com.sladamos.finance.domain.operation.ExpenseMarker;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.Income;
 import com.sladamos.finance.domain.operation.IncomeOrigin;
+import com.sladamos.finance.domain.operation.Lent;
 import com.sladamos.finance.domain.operation.MoneyFlow;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
+import com.sladamos.finance.domain.operation.PaidBack;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.operation.Returned;
 import com.sladamos.finance.domain.operation.Transfer;
 import java.util.EnumSet;
 import java.util.List;
@@ -42,6 +48,9 @@ public class OperationPersistenceMapper {
         entity.setToAccountId(flow.to().map(AccountId::value).orElse(null));
         entity.setIncomeSource(flow.origin().map(IncomeOrigin::source).orElse(null));
         entity.setIncomePurpose(flow.origin().map(IncomeOrigin::purpose).orElse(null));
+        entity.setPerson(flow.terms().map(DebtTerms::person).orElse(null));
+        entity.setDueDate(flow.terms().map(DebtTerms::dueDate).orElse(null));
+        entity.setDebtId(flow.settledDebt().map(OperationId::value).orElse(null));
         copyPurchase(flow.purchase(), entity);
     }
 
@@ -68,6 +77,10 @@ public class OperationPersistenceMapper {
             case INCOME -> incomeOf(entity);
             case TRANSFER -> transferOf(entity);
             case EXPENSE -> expenseOf(entity);
+            case LENT -> lentOf(entity);
+            case BORROWED -> borrowedOf(entity);
+            case RETURNED -> returnedOf(entity);
+            case PAID_BACK -> paidBackOf(entity);
         };
     }
 
@@ -86,11 +99,43 @@ public class OperationPersistenceMapper {
         return new Transfer(route, amount);
     }
 
-    private Expense expenseOf(OperationJpaEntity entity) {
+    private Lent lentOf(OperationJpaEntity entity) {
+        AccountId account = new AccountId(entity.getFromAccountId());
+        MoneyAmount amount = new MoneyAmount(entity.getAmount());
+        DebtTerms terms = new DebtTerms(entity.getPerson(), entity.getDueDate());
+        return new Lent(account, amount, terms);
+    }
+
+    private Borrowed borrowedOf(OperationJpaEntity entity) {
+        AccountId account = new AccountId(entity.getToAccountId());
+        MoneyAmount amount = new MoneyAmount(entity.getAmount());
+        DebtTerms terms = new DebtTerms(entity.getPerson(), entity.getDueDate());
+        return new Borrowed(account, amount, terms);
+    }
+
+    private Returned returnedOf(OperationJpaEntity entity) {
+        AccountId account = new AccountId(entity.getToAccountId());
+        MoneyAmount amount = new MoneyAmount(entity.getAmount());
+        OperationId debtId = new OperationId(entity.getDebtId());
+        return new Returned(account, amount, debtId);
+    }
+
+    private PaidBack paidBackOf(OperationJpaEntity entity) {
+        AccountId account = new AccountId(entity.getFromAccountId());
+        MoneyAmount amount = new MoneyAmount(entity.getAmount());
+        OperationId debtId = new OperationId(entity.getDebtId());
+        return new PaidBack(account, amount, debtId);
+    }
+
+    private MoneyFlow expenseOf(OperationJpaEntity entity) {
         AccountId account = new AccountId(entity.getFromAccountId());
         List<ExpensePart> parts = entity.getParts().stream().map(this::partOf).toList();
         Purchase purchase = new Purchase(entity.getShop(), markersOf(entity), parts);
-        return new Expense(account, purchase);
+        if (entity.getDebtId() == null) {
+            return new Expense(account, purchase);
+        }
+        OperationId debtId = new OperationId(entity.getDebtId());
+        return new DebtExpense(account, purchase, debtId);
     }
 
     private Set<ExpenseMarker> markersOf(OperationJpaEntity entity) {

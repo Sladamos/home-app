@@ -3,7 +3,7 @@ import { expect, test } from './test';
 test('an operation is changed, removed and brought back', async ({ page, budget }) => {
   await budget.open();
   await budget.startExpense('Kino', '40', 'Konto');
-  await page.getByTestId('part-kind').selectOption({ label: 'Rozrywka' });
+  await budget.chooseKind('Rozrywka');
   await budget.save();
 
   await budget.operation('Kino').click();

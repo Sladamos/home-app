@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
+  DebtRole,
   ExpenseKind,
   ExpenseMarker,
   ExpensePart,
@@ -9,6 +10,7 @@ import {
   Purpose,
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
+import { DebtService } from '../debts/debt.service';
 import { PeriodService } from '../period/period.service';
 
 export type OperationShelf = 'ALL' | OperationType | 'SAVINGS';
@@ -18,6 +20,7 @@ export interface OperationFilters {
   readonly kindId: string;
   readonly purpose: Purpose | '';
   readonly marker: ExpenseMarker | '';
+  readonly debtRole: DebtRole | '';
 }
 
 export interface KindSum {
@@ -30,11 +33,18 @@ export interface OperationDay {
   readonly operations: readonly Operation[];
 }
 
-const NO_FILTERS: OperationFilters = { accountId: '', kindId: '', purpose: '', marker: '' };
+const NO_FILTERS: OperationFilters = {
+  accountId: '',
+  kindId: '',
+  purpose: '',
+  marker: '',
+  debtRole: '',
+};
 
 @Injectable({ providedIn: 'root' })
 export class OperationFiltersService {
   private readonly financeService = inject(FinanceService);
+  private readonly debtService = inject(DebtService);
   private readonly periodService = inject(PeriodService);
 
   readonly shelf = signal<OperationShelf>('ALL');
@@ -47,7 +57,11 @@ export class OperationFiltersService {
   readonly inPeriod = computed(() =>
     this.financeService
       .operations()
-      .filter((operation) => this.periodService.contains(operation.date)),
+      .filter(
+        (operation) =>
+          this.periodService.contains(operation.date) &&
+          this.financeService.movedAmountOf(operation) > 0,
+      ),
   );
   readonly income = computed(() => this.sumOfType('INCOME'));
   readonly spent = computed(() => this.sumOfType('EXPENSE'));
@@ -74,6 +88,7 @@ export class OperationFiltersService {
   readonly matching = computed(() =>
     (this.searching() ? this.financeService.operations() : this.inPeriod()).filter(
       (operation) =>
+        this.financeService.movedAmountOf(operation) > 0 &&
         this.onShelf(operation, this.shelf()) &&
         this.matchesFilters(operation) &&
         this.matchesSearch(operation),
@@ -103,13 +118,13 @@ export class OperationFiltersService {
   incomingTo(accountId: string): number {
     return this.inPeriod()
       .filter((operation) => operation.toId === accountId)
-      .reduce((sum, operation) => sum + operation.amount, 0);
+      .reduce((sum, operation) => sum + this.financeService.movedAmountOf(operation), 0);
   }
 
   outgoingFrom(accountId: string): number {
     return this.inPeriod()
       .filter((operation) => operation.fromId === accountId)
-      .reduce((sum, operation) => sum + operation.amount, 0);
+      .reduce((sum, operation) => sum + this.financeService.movedAmountOf(operation), 0);
   }
 
   usedInPeriod(accountId: string): boolean {
@@ -124,7 +139,7 @@ export class OperationFiltersService {
 
   matchingAmount(operation: Operation): number {
     if (operation.type !== 'EXPENSE') {
-      return operation.amount;
+      return this.financeService.movedAmountOf(operation);
     }
     return operation.parts
       .filter((part) => this.matchesPart(part))
@@ -171,11 +186,14 @@ export class OperationFiltersService {
   }
 
   private matchesFilters(operation: Operation): boolean {
-    const { accountId, kindId, purpose, marker } = this.filters();
+    const { accountId, kindId, purpose, marker, debtRole } = this.filters();
     if (accountId && operation.fromId !== accountId && operation.toId !== accountId) {
       return false;
     }
     if (marker && !operation.markers.includes(marker)) {
+      return false;
+    }
+    if (debtRole && this.debtService.roleOf(operation) !== debtRole) {
       return false;
     }
     if (operation.type === 'EXPENSE') {
@@ -193,7 +211,16 @@ export class OperationFiltersService {
       part.name,
       this.financeService.kindOf(part.kindId)?.name ?? '',
     ]);
-    const texts = [operation.title, operation.shop, operation.description, ...accounts, ...parts];
+    const loan = this.debtService.debtOf(operation.debtId ?? operation.id)?.loan;
+    const texts = [
+      operation.title,
+      operation.shop,
+      operation.description,
+      loan?.person ?? '',
+      loan?.title ?? '',
+      ...accounts,
+      ...parts,
+    ];
     return texts.some((text) => text.toLocaleLowerCase().includes(searched));
   }
 }

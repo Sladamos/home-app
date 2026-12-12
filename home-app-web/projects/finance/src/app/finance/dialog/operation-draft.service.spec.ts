@@ -5,7 +5,7 @@ import { APP_STORAGE } from '@home-app/shell';
 import { MemoryStorage } from '@home-app/shell/testing';
 import { translationTesting } from '../../../testing/translation-testing';
 import { FinanceService } from '../data/finance.service';
-import { OperationDraft, OperationDraftService } from './operation-draft.service';
+import { OperationDraft, OperationDraftService, PartDraft } from './operation-draft.service';
 
 describe('OperationDraftService', () => {
   let operationDraftService: OperationDraftService;
@@ -32,46 +32,100 @@ describe('OperationDraftService', () => {
       .flush([{ id: 'food', name: 'Jedzenie', icon: 'food', purpose: 'MUST', archived: false }]);
     backend.expectOne('/api/finance/operations').flush([]);
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
-    expense = { ...operationDraftService.empty('EXPENSE'), title: 'Kaufland', amount: '30' };
+    expense = {
+      ...operationDraftService.empty('EXPENSE'),
+      amount: '30',
+      parts: [part({ kindId: 'food', purpose: 'MUST' })],
+    };
   });
 
-  function withParts(...amounts: string[]): OperationDraft {
-    const parts = amounts.map((amount) => ({ ...operationDraftService.emptyPart(), amount }));
-    return { ...expense, parts };
+  function part(change: Partial<PartDraft>): PartDraft {
+    return { ...operationDraftService.emptyPart(), ...change };
+  }
+
+  function food(amount: string): PartDraft {
+    return part({ kindId: 'food', purpose: 'MUST', amount });
+  }
+
+  function withParts(...parts: PartDraft[]): OperationDraft {
+    return { ...expense, several: true, parts };
   }
 
   it('starts from the first current account also when cash is first', () => {
     expect(expense.fromId).toBe('bank');
     expect(operationDraftService.empty('INCOME').toId).toBe('bank');
+    expect(operationDraftService.empty('LENT').fromId).toBe('bank');
+    expect(operationDraftService.empty('BORROWED').toId).toBe('bank');
   });
 
-  it('gives the only item the whole amount', () => {
+  it('keeps one amount as one item and needs no title', () => {
     const operation = operationDraftService.operation(expense, 'id');
 
     expect(operationDraftService.errors(expense)).toEqual({});
-    expect(operation.parts.map((part) => part.amount)).toEqual([3000]);
+    expect(operation.amount).toBe(3000);
+    expect(operation.parts).toEqual([{ kindId: 'food', name: '', purpose: 'MUST', amount: 3000 }]);
   });
 
-  it('gives the empty item what is left', () => {
-    const draft = withParts('20,50', '');
+  it('asks for the kind, the purpose and the amount of one expense', () => {
+    const empty = operationDraftService.empty('EXPENSE');
 
+    expect(operationDraftService.errors(empty)).toEqual({
+      amount: 'finance.error.amount',
+      kind: 'finance.choose',
+      purpose: 'finance.choose',
+    });
+  });
+
+  it('counts the amount of several products and skips the empty ones', () => {
+    const draft = withParts(food('20,50'), food('9,50'), part({}));
+
+    expect(operationDraftService.totalOf(draft)).toBe(3000);
     expect(operationDraftService.errors(draft)).toEqual({});
     const operation = operationDraftService.operation(draft, 'id');
-    expect(operation.parts.map((part) => part.amount)).toEqual([2050, 950]);
+    expect(operation.amount).toBe(3000);
+    expect(operation.parts.map((saved) => saved.amount)).toEqual([2050, 950]);
   });
 
-  it.each([
-    [['20', '20'], 'finance.error.partsTooMuch'],
-    [['20', '5'], 'finance.error.partsTooLittle'],
-    [['30', ''], 'finance.error.partsFull'],
-    [['30', 'x'], 'finance.error.partAmount'],
-    [['', ''], 'finance.error.partAmount'],
-  ])('refuses items %o', (amounts, error) => {
-    expect(operationDraftService.errors(withParts(...amounts)).parts).toBe(error);
+  it('refuses an unfinished product and a purchase without products', () => {
+    const unfinished = [part({}), part({ name: 'Jogurty' }), food(''), food('x'), food('0')];
+
+    for (const wrong of unfinished) {
+      const draft = wrong.name || wrong.kindId ? withParts(food('20'), wrong) : withParts(wrong);
+      expect(operationDraftService.errors(draft).parts).toBe('finance.error.parts');
+    }
   });
 
-  it('refuses an expense without an amount and a title', () => {
-    const errors = operationDraftService.errors({ ...expense, amount: '0', title: ' ' });
+  it('moves one amount to the products and their sum back', () => {
+    const one = { ...expense, title: 'Jogurty' };
+
+    const several = operationDraftService.withSeveral(one, true);
+    expect(several.title).toBe('');
+    expect(several.parts).toHaveLength(2);
+    expect(several.parts[0]).toMatchObject({ kindId: 'food', name: 'Jogurty', amount: '30' });
+
+    const added = { ...several, parts: [several.parts[0], food('12,50')] };
+    const back = operationDraftService.withSeveral(added, false);
+    expect(back.amount).toBe('42,50');
+    expect(back.title).toBe('Jogurty');
+    const { title, parts } = operationDraftService.withSeveral(back, true);
+    expect({ title, parts }).toEqual({ title: '', parts: added.parts });
+  });
+
+  it('opens a saved expense the way it was written and loses nothing', () => {
+    const one = operationDraftService.operation({ ...expense, title: 'Kino' }, 'id');
+    const named = { ...one, parts: [{ ...one.parts[0], name: 'Bilety' }] };
+
+    expect(operationDraftService.of(one)).toMatchObject({ several: false, title: 'Kino' });
+    expect(operationDraftService.of({ ...named, title: '' })).toMatchObject({
+      several: false,
+      title: 'Bilety',
+    });
+    expect(operationDraftService.of(named)).toMatchObject({ several: true, title: 'Kino' });
+    expect(operationDraftService.operation(operationDraftService.of(named), 'id')).toEqual(named);
+  });
+
+  it('refuses an income without an amount and a title', () => {
+    const errors = operationDraftService.errors(operationDraftService.empty('INCOME'));
 
     expect(errors).toEqual({ amount: 'finance.error.amount', title: 'finance.error.title' });
   });
@@ -83,5 +137,24 @@ describe('OperationDraftService', () => {
       to: 'finance.error.sameAccount',
     });
     expect(operationDraftService.errors({ ...transfer, toId: 'cash' })).toEqual({});
+  });
+
+  it('needs a person and a sensible due date for a loan', () => {
+    const loan = { ...operationDraftService.empty('LENT'), amount: '10', date: '2026-12-09' };
+
+    expect(operationDraftService.errors({ ...loan, dueDate: '2026-12-08' })).toEqual({
+      person: 'finance.error.person',
+      dueDate: 'finance.error.dueDate',
+    });
+    const complete = { ...loan, person: ' Ania ', dueDate: '2026-12-09' };
+    expect(operationDraftService.errors(complete)).toEqual({});
+    expect(operationDraftService.operation(complete, 'id')).toMatchObject({
+      type: 'LENT',
+      person: 'Ania',
+      dueDate: '2026-12-09',
+      fromId: 'bank',
+      toId: null,
+      parts: [],
+    });
   });
 });

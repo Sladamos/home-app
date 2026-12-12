@@ -44,7 +44,10 @@ public record FinanceBackupDocument(
             IncomePurpose purpose,
             String shop,
             Set<ExpenseMarker> markers,
-            List<ExpensePartDocument> parts) {
+            List<ExpensePartDocument> parts,
+            String person,
+            LocalDate dueDate,
+            UUID debtId) {
 
         public MoneyFlowDocument {
             parts = parts == null ? List.of() : parts;

@@ -1,0 +1,93 @@
+<ng-container *transloco="let t">
+  @if (debt(); as shown) {
+    <app-finance-modal
+      testId="debt-details"
+      [heading]="heading()"
+      (closed)="financeDialogService.close()"
+    >
+      <div>
+        <div class="big-amount money" data-testid="debt-left">
+          {{ moneyService.text(shown.left) }}
+        </div>
+        <p class="under-amount">
+          {{ t('finance.debt.leftOf', { amount: moneyService.text(shown.loan.amount) }) }}
+        </p>
+      </div>
+      <dl class="facts">
+        <dt>{{ t('finance.debt.person.' + shown.loan.type) }}</dt>
+        <dd>{{ shown.loan.person }}</dd>
+        <dt>{{ t('finance.field.date') }}</dt>
+        <dd>{{ localFormatService.longDate(shown.loan.date) }}</dd>
+        <dt>{{ shown.loan.fromId ? t('finance.field.from') : t('finance.field.to') }}</dt>
+        <dd>{{ accountNameOf(shown.loan) }}</dd>
+        @if (shown.loan.dueDate) {
+          <dt>{{ t('finance.debt.dueShort') }}</dt>
+          <dd [class.late]="shown.late">{{ localFormatService.longDate(shown.loan.dueDate) }}</dd>
+        }
+      </dl>
+      @if (shown.left > 0) {
+        <div>
+          <button
+            type="button"
+            class="btn primary"
+            data-testid="settle-shown"
+            (click)="financeDialogService.settleDebt(shown.loan.id)"
+          >
+            {{ t('finance.debt.settle') }}
+          </button>
+        </div>
+      }
+      @if (shown.settlements.length) {
+        <section class="section">
+          <h3>{{ t('finance.debt.settlements') }}</h3>
+          <div class="settlements">
+            @for (settlement of shown.settlements; track settlement.id) {
+              <div data-testid="settlement">
+                <button
+                  type="button"
+                  class="what"
+                  data-testid="open-settlement"
+                  (click)="openSettlement(settlement)"
+                >
+                  <b>{{
+                    settlement.type === 'EXPENSE'
+                      ? operationTextService.titleOf(settlement)
+                      : t('finance.type.' + settlement.type)
+                  }}</b>
+                  <small
+                    >{{ localFormatService.longDate(settlement.date) }} ·
+                    {{ accountNameOf(settlement) }}</small
+                  >
+                </button>
+                <span class="money">{{ moneyService.text(settlement.amount) }}</span>
+                <button
+                  type="button"
+                  class="remove"
+                  data-testid="remove-settlement"
+                  [attr.aria-label]="t('finance.debt.removeSettlement')"
+                  [attr.title]="t('finance.debt.removeSettlement')"
+                  (click)="removeSettlement(settlement)"
+                >
+                  <app-icon name="trash" />
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+      }
+      <div class="d-footer">
+        <button type="button" class="btn danger" data-testid="remove" (click)="remove(shown)">
+          <app-icon name="trash" />{{ t('finance.remove') }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-testid="edit"
+          (click)="financeDialogService.editOperation(shown.loan.id)"
+        >
+          <app-icon name="edit" />{{ t('finance.edit') }}
+        </button>
+      </div>
+    </app-finance-modal>
+  }
+</ng-container>

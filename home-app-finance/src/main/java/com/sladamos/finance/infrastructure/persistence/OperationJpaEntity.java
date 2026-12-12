@@ -67,6 +67,15 @@ public class OperationJpaEntity {
     @Column(name = "big", nullable = false)
     private boolean big;
 
+    @Column(name = "person", length = 60)
+    private String person;
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @Column(name = "debt_id")
+    private UUID debtId;
+
     @ElementCollection
     @CollectionTable(
             schema = "finance",
@@ -183,6 +192,30 @@ public class OperationJpaEntity {
 
     public void setBig(boolean big) {
         this.big = big;
+    }
+
+    public String getPerson() {
+        return person;
+    }
+
+    public void setPerson(String person) {
+        this.person = person;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public UUID getDebtId() {
+        return debtId;
+    }
+
+    public void setDebtId(UUID debtId) {
+        this.debtId = debtId;
     }
 
     public List<ExpensePartJpaValue> getParts() {

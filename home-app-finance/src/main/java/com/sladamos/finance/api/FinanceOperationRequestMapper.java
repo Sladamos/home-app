@@ -12,16 +12,22 @@ import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.AccountRoute;
+import com.sladamos.finance.domain.operation.Borrowed;
+import com.sladamos.finance.domain.operation.DebtExpense;
+import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.Expense;
 import com.sladamos.finance.domain.operation.ExpenseMarker;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.Income;
 import com.sladamos.finance.domain.operation.IncomeOrigin;
+import com.sladamos.finance.domain.operation.Lent;
 import com.sladamos.finance.domain.operation.MoneyFlow;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
+import com.sladamos.finance.domain.operation.PaidBack;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.operation.Returned;
 import com.sladamos.finance.domain.operation.Transfer;
 import java.util.List;
 import java.util.Set;
@@ -50,6 +56,10 @@ public class FinanceOperationRequestMapper {
             case INCOME -> incomeOf(request);
             case TRANSFER -> transferOf(request);
             case EXPENSE -> expenseOf(request);
+            case LENT -> lentOf(request);
+            case BORROWED -> borrowedOf(request);
+            case RETURNED -> returnedOf(request);
+            case PAID_BACK -> paidBackOf(request);
         };
     }
 
@@ -68,7 +78,35 @@ public class FinanceOperationRequestMapper {
         return new Transfer(route, amount);
     }
 
-    private Expense expenseOf(MoneyFlowRequest request) {
+    private Lent lentOf(MoneyFlowRequest request) {
+        AccountId account = new AccountId(request.fromAccountId());
+        MoneyAmount amount = amountOf(request.amount());
+        DebtTerms terms = new DebtTerms(request.person(), request.dueDate());
+        return new Lent(account, amount, terms);
+    }
+
+    private Borrowed borrowedOf(MoneyFlowRequest request) {
+        AccountId account = new AccountId(request.toAccountId());
+        MoneyAmount amount = amountOf(request.amount());
+        DebtTerms terms = new DebtTerms(request.person(), request.dueDate());
+        return new Borrowed(account, amount, terms);
+    }
+
+    private Returned returnedOf(MoneyFlowRequest request) {
+        AccountId account = new AccountId(request.toAccountId());
+        MoneyAmount amount = amountOf(request.amount());
+        OperationId debtId = new OperationId(request.debtId());
+        return new Returned(account, amount, debtId);
+    }
+
+    private PaidBack paidBackOf(MoneyFlowRequest request) {
+        AccountId account = new AccountId(request.fromAccountId());
+        MoneyAmount amount = amountOf(request.amount());
+        OperationId debtId = new OperationId(request.debtId());
+        return new PaidBack(account, amount, debtId);
+    }
+
+    private MoneyFlow expenseOf(MoneyFlowRequest request) {
         AccountId account = new AccountId(request.fromAccountId());
         List<ExpensePartRequest> sentParts = request.parts() == null ? List.of() : request.parts();
         List<ExpensePart> parts = sentParts.stream().map(this::partOf).toList();
@@ -77,7 +115,11 @@ public class FinanceOperationRequestMapper {
         if (request.amount() != null && request.amount() != purchase.total().cents()) {
             throw new FinanceRuleViolationException("finance.operation.partsSum");
         }
-        return new Expense(account, purchase);
+        if (request.debtId() == null) {
+            return new Expense(account, purchase);
+        }
+        OperationId debtId = new OperationId(request.debtId());
+        return new DebtExpense(account, purchase, debtId);
     }
 
     private ExpensePart partOf(ExpensePartRequest request) {
