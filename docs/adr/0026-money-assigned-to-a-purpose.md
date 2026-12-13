@@ -1,6 +1,6 @@
 # 0026. Money assigned to a purpose
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 
 ## Context
