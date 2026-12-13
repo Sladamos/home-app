@@ -42,7 +42,7 @@ export class RefundService {
       .reduce((sum, part) => sum + part.amount, 0);
   }
 
-  private keyOf({ kindId, purpose, name }: ExpensePart): string {
+  keyOf({ kindId, purpose, name }: ExpensePart): string {
     return [kindId, purpose, name].join('/');
   }
 }

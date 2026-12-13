@@ -437,6 +437,23 @@
       "late": "termin minął {{date}}",
       "reached": "uzbierane",
       "notFound": "Tego celu już nie ma"
+    },
+    "purchase": {
+      "many": "Zakupy",
+      "search": "Szukaj zakupu",
+      "none": "Brak zakupów",
+      "notFound": "Nic nie znaleziono",
+      "count": {
+        "one": "{{count}} zakup",
+        "few": "{{count}} zakupy",
+        "many": "{{count}} zakupów",
+        "other": "{{count}} zakupów"
+      },
+      "latest": "ostatnio {{date}}",
+      "prices": "od {{from}} do {{to}}",
+      "refunded": "zwrócone",
+      "refundedPart": "zwrócone {{amount}}",
+      "more": "Pokaż więcej"
     }
   }
 }

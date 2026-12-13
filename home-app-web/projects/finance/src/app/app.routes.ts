@@ -29,6 +29,11 @@ export const routes: Routes = [
           import('./finance/goals/goals-page').then((module) => module.GoalsPage),
       },
       {
+        path: 'purchases',
+        loadComponent: () =>
+          import('./finance/purchases/purchases-page').then((module) => module.PurchasesPage),
+      },
+      {
         path: 'summary',
         loadComponent: () =>
           import('./finance/summary/summary-page').then((module) => module.SummaryPage),

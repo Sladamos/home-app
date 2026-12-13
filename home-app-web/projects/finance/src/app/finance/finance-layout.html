@@ -34,6 +34,14 @@
     >
       {{ t('finance.summary') }}
     </button>
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="onPurchasesPage()"
+      (click)="open('/purchases')"
+    >
+      {{ t('finance.purchase.many') }}
+    </button>
     <button type="button" class="chip" [attr.aria-pressed]="onGoalsPage()" (click)="open('/goals')">
       {{ t('finance.goal.many') }} <b>{{ financePlanService.goals().length }}</b>
     </button>
@@ -92,6 +100,14 @@
           (click)="open('/summary')"
         >
           {{ t('finance.summary') }}
+        </button>
+        <button
+          type="button"
+          data-testid="open-purchases"
+          [attr.aria-pressed]="onPurchasesPage()"
+          (click)="open('/purchases')"
+        >
+          {{ t('finance.purchase.many') }}
         </button>
         <button
           type="button"

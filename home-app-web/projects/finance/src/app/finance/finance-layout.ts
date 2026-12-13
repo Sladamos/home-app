@@ -26,7 +26,15 @@ import { RecurringExpenseForm } from './recurring/recurring-expense-form';
 import { RefundForm } from './refunds/refund-form';
 import { OperationFiltersService, OperationShelf } from './operations/operation-filters.service';
 
-const OTHER_PAGES = ['/accounts', '/kinds', '/summary', '/debts', '/recurring', '/goals'];
+const OTHER_PAGES = [
+  '/accounts',
+  '/kinds',
+  '/summary',
+  '/debts',
+  '/recurring',
+  '/goals',
+  '/purchases',
+];
 
 @Component({
   selector: 'app-finance-layout',
@@ -80,6 +88,7 @@ export class FinanceLayout {
   protected readonly onSummaryPage = computed(() => this.url().startsWith('/summary'));
   protected readonly onDebtsPage = computed(() => this.url().startsWith('/debts'));
   protected readonly onRecurringPage = computed(() => this.url().startsWith('/recurring'));
+  protected readonly onPurchasesPage = computed(() => this.url().startsWith('/purchases'));
   protected readonly onGoalsPage = computed(() => this.url().startsWith('/goals'));
   protected readonly onOperationsPage = computed(
     () => !OTHER_PAGES.some((address) => this.url().startsWith(address)),
