@@ -5,16 +5,14 @@
     role="toolbar"
     [attr.aria-label]="t('module.name')"
   >
-    @for (shelf of shelves; track shelf) {
-      <button
-        type="button"
-        class="chip"
-        [attr.aria-pressed]="onOperationsPage() && operationFiltersService.shelf() === shelf"
-        (click)="openShelf(shelf)"
-      >
-        {{ t('finance.shelf.' + shelf) }} <b>{{ operationFiltersService.countOf(shelf) }}</b>
-      </button>
-    }
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="onOperationsPage()"
+      (click)="openOperations()"
+    >
+      {{ t('finance.side.operations') }} <b>{{ operationFiltersService.countOf('ALL') }}</b>
+    </button>
     <button type="button" class="chip" [attr.aria-pressed]="onDebtsPage()" (click)="open('/debts')">
       {{ t('finance.debt.many') }} <b>{{ debtService.open().length }}</b>
     </button>
@@ -40,7 +38,7 @@
       [attr.aria-pressed]="onPurchasesPage()"
       (click)="open('/purchases')"
     >
-      {{ t('finance.purchase.many') }}
+      {{ t('finance.purchase.title') }}
     </button>
     <button type="button" class="chip" [attr.aria-pressed]="onGoalsPage()" (click)="open('/goals')">
       {{ t('finance.goal.many') }} <b>{{ financePlanService.goals().length }}</b>
@@ -65,16 +63,14 @@
     >
       <div class="side-menu">
         <h3>{{ t('finance.side.operations') }}</h3>
-        @for (shelf of shelves; track shelf) {
-          <button
-            type="button"
-            [attr.data-testid]="'shelf-' + shelf"
-            [attr.aria-pressed]="onOperationsPage() && operationFiltersService.shelf() === shelf"
-            (click)="openShelf(shelf)"
-          >
-            {{ t('finance.shelf.' + shelf) }} <b>{{ operationFiltersService.countOf(shelf) }}</b>
-          </button>
-        }
+        <button
+          type="button"
+          data-testid="open-operations"
+          [attr.aria-pressed]="onOperationsPage()"
+          (click)="openOperations()"
+        >
+          {{ t('finance.side.operations') }} <b>{{ operationFiltersService.countOf('ALL') }}</b>
+        </button>
         <button
           type="button"
           data-testid="open-debts"
@@ -107,7 +103,7 @@
           [attr.aria-pressed]="onPurchasesPage()"
           (click)="open('/purchases')"
         >
-          {{ t('finance.purchase.many') }}
+          {{ t('finance.purchase.title') }}
         </button>
         <button
           type="button"

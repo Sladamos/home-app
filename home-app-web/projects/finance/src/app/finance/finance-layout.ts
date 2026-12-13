@@ -24,7 +24,7 @@ import { KindForm } from './kinds/kind-form';
 import { LimitsForm } from './limits/limits-form';
 import { RecurringExpenseForm } from './recurring/recurring-expense-form';
 import { RefundForm } from './refunds/refund-form';
-import { OperationFiltersService, OperationShelf } from './operations/operation-filters.service';
+import { OperationFiltersService } from './operations/operation-filters.service';
 
 const OTHER_PAGES = [
   '/accounts',
@@ -75,7 +75,6 @@ export class FinanceLayout {
   protected readonly financeBackupService = inject(FinanceBackupService);
   private readonly router = inject(Router);
 
-  protected readonly shelves: readonly OperationShelf[] = ['ALL', 'EXPENSE', 'INCOME', 'TRANSFER'];
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((event) => event.type === EventType.NavigationEnd),
@@ -102,8 +101,8 @@ export class FinanceLayout {
     this.financeService.load();
   }
 
-  protected openShelf(shelf: OperationShelf): void {
-    this.operationFiltersService.shelf.set(shelf);
+  protected openOperations(): void {
+    this.operationFiltersService.shelf.set('ALL');
     this.open('/');
   }
 

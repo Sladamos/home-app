@@ -439,9 +439,8 @@
       "notFound": "This goal does not exist any more"
     },
     "purchase": {
-      "many": "Purchases",
+      "title": "Find a purchase",
       "search": "Search purchases",
-      "none": "No purchases",
       "notFound": "Nothing found",
       "count": {
         "one": "{{count}} purchase",

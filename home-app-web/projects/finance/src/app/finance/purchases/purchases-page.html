@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <div class="page-top">
-    <h2>{{ t('finance.purchase.many') }}</h2>
+    <h2>{{ t('finance.purchase.title') }}</h2>
   </div>
   <div class="field-wrap purchase-search">
     <app-icon name="search" />
@@ -28,8 +28,8 @@
       </button>
     }
   </div>
-  @if (matching().length) {
-    @if (searching()) {
+  @if (searching()) {
+    @if (matching().length) {
       <p class="count" role="status" data-testid="purchase-sums">
         <strong>{{
           t(localFormatService.pluralKey('finance.purchase.count', sums().count), {
@@ -48,48 +48,48 @@
           }}
         }
       </p>
-    }
-    <div class="operations">
-      @for (purchase of shown(); track purchase.id) {
-        <button
-          type="button"
-          class="operation"
-          data-testid="purchase"
-          (click)="financeDialogService.openOperation(purchase.expense.id)"
-        >
-          <span class="badge"><app-finance-icon [name]="purchase.kind?.icon ?? 'bag'" /></span>
-          <span class="what">
-            <b>{{ purchase.name }}</b>
-            @if (detailsOf(purchase); as details) {
-              <span>{{ details }}</span>
-            }
-          </span>
-          <span class="tags">
-            @if (purchase.refunded) {
-              <span class="tag refund">{{
-                purchase.refunded === purchase.paid
-                  ? t('finance.purchase.refunded')
-                  : t('finance.purchase.refundedPart', {
-                      amount: moneyService.text(purchase.refunded),
-                    })
-              }}</span>
-            }
-          </span>
-          <span class="sum">
-            <b class="money">{{ moneyService.text(purchase.paid) }}</b>
-            <span>{{ localFormatService.longDate(purchase.expense.date) }}</span>
-          </span>
+      <div class="operations">
+        @for (purchase of shown(); track purchase.id) {
+          <button
+            type="button"
+            class="operation"
+            data-testid="purchase"
+            (click)="financeDialogService.openOperation(purchase.expense.id)"
+          >
+            <span class="badge"><app-finance-icon [name]="purchase.kind?.icon ?? 'bag'" /></span>
+            <span class="what">
+              <b>{{ purchase.name }}</b>
+              @if (detailsOf(purchase); as details) {
+                <span>{{ details }}</span>
+              }
+            </span>
+            <span class="tags">
+              @if (purchase.refunded) {
+                <span class="tag refund">{{
+                  purchase.refunded === purchase.paid
+                    ? t('finance.purchase.refunded')
+                    : t('finance.purchase.refundedPart', {
+                        amount: moneyService.text(purchase.refunded),
+                      })
+                }}</span>
+              }
+            </span>
+            <span class="sum">
+              <b class="money">{{ moneyService.text(purchase.paid) }}</b>
+              <span>{{ localFormatService.longDate(purchase.expense.date) }}</span>
+            </span>
+          </button>
+        }
+      </div>
+      @if (shown().length < matching().length) {
+        <button type="button" class="btn more" data-testid="more-purchases" (click)="showMore()">
+          {{ t('finance.purchase.more') }}
         </button>
       }
-    </div>
-    @if (shown().length < matching().length) {
-      <button type="button" class="btn more" data-testid="more-purchases" (click)="showMore()">
-        {{ t('finance.purchase.more') }}
-      </button>
+    } @else {
+      <div class="empty" data-testid="no-purchases">
+        <strong>{{ t('finance.purchase.notFound') }}</strong>
+      </div>
     }
-  } @else {
-    <div class="empty" data-testid="no-purchases">
-      <strong>{{ t(searching() ? 'finance.purchase.notFound' : 'finance.purchase.none') }}</strong>
-    </div>
   }
 </ng-container>

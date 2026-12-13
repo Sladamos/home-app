@@ -439,9 +439,8 @@
       "notFound": "Tego celu już nie ma"
     },
     "purchase": {
-      "many": "Zakupy",
+      "title": "Znajdź zakup",
       "search": "Szukaj zakupu",
-      "none": "Brak zakupów",
       "notFound": "Nic nie znaleziono",
       "count": {
         "one": "{{count}} zakup",

@@ -27,7 +27,8 @@ test('one returned product lowers the expenses and can be corrected', async ({ p
   const refund = page.getByTestId('operation').filter({ hasText: 'Zwrot towaru' });
   await expect(refund).toContainText('+150,00');
   await expect(page.getByTestId('count')).toContainText('2 operacje');
-  await page.getByTestId('shelf-EXPENSE').click();
+  await page.getByTestId('open-operations').click();
+  await stat(page, 'EXPENSE').click();
   await expect(page.getByTestId('count')).toContainText('razem 100,00');
 
   await refund.click();

@@ -4,8 +4,6 @@ test('a product is found in the whole history with its price, shop and return', 
   page,
   budget,
 }) => {
-  await budget.open('purchases');
-  await expect(page.getByTestId('no-purchases')).toHaveText('Brak zakupów');
   await budget.open();
   await budget.startPurchase('Galeria', 'Konto');
   await budget.fillPart(0, 'Ubiór', '250');
@@ -18,7 +16,8 @@ test('a product is found in the whole history with its price, shop and return', 
 
   await page.getByTestId('open-purchases').click();
   const purchases = page.getByTestId('purchase');
-  await expect(purchases).toHaveCount(3);
+  await expect(page.getByTestId('purchase-search')).toBeVisible();
+  await expect(purchases).toHaveCount(0);
   await page.getByTestId('purchase-search').fill('buty');
   await expect(purchases).toHaveCount(2);
   const sums = page.getByTestId('purchase-sums');
@@ -38,5 +37,14 @@ test('a product is found in the whole history with its price, shop and return', 
   await page.getByTestId('purchase-search').fill('rower');
   await expect(page.getByTestId('no-purchases')).toHaveText('Nic nie znaleziono');
   await page.getByTestId('purchase-search-clear').click();
-  await expect(purchases).toHaveCount(3);
+  await expect(page.getByTestId('no-purchases')).toHaveCount(0);
+  await expect(purchases).toHaveCount(0);
+
+  await page.getByTestId('open-operations').click();
+  const operations = page.getByTestId('operation');
+  await expect(operations).toHaveCount(4);
+  await page.getByTestId('stat-INCOME').click();
+  await expect(operations).toHaveCount(1);
+  await page.getByTestId('open-operations').click();
+  await expect(operations).toHaveCount(4);
 });
