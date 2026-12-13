@@ -1,6 +1,6 @@
 # 0027. Returned goods, recurring expenses and goals
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 
 ## Context
