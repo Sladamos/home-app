@@ -198,6 +198,103 @@
         }
       }
     },
+    "/api/finance/limits" : {
+      "get" : {
+        "tags" : [ "Finance limits" ],
+        "operationId" : "financeLimits",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceMonthlyLimitsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Finance limits" ],
+        "operationId" : "putFinanceLimits",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutFinanceMonthlyLimitsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "A limit is for a kind that does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The sent limits replaced all previous ones"
+          }
+        }
+      }
+    },
     "/api/finance/kinds/{id}" : {
       "put" : {
         "tags" : [ "Finance expense kinds" ],
@@ -1486,6 +1583,35 @@
         },
         "required" : [ "date", "description", "flow", "id", "title" ]
       },
+      "PutFinanceKindLimitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kindId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PutFinanceMonthlyLimitsRequest" : {
+        "type" : "object",
+        "description" : "Amounts for one month in grosze; whatever is not sent has no limit",
+        "properties" : {
+          "want" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kinds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PutFinanceKindLimitRequest"
+            }
+          }
+        }
+      },
       "PutFinanceExpenseKindRequest" : {
         "type" : "object",
         "properties" : {
@@ -1712,6 +1838,37 @@
             "type" : "boolean"
           }
         }
+      },
+      "FinanceKindLimitView" : {
+        "type" : "object",
+        "properties" : {
+          "kindId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "amount", "kindId" ]
+      },
+      "FinanceMonthlyLimitsView" : {
+        "type" : "object",
+        "description" : "Amounts for one month in grosze; kinds without a limit are not listed",
+        "properties" : {
+          "want" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kinds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceKindLimitView"
+            }
+          }
+        },
+        "required" : [ "kinds" ]
       },
       "FinanceHighlightedKindsView" : {
         "type" : "object",

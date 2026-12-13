@@ -265,7 +265,8 @@
       "flow": "Choose the type of operation",
       "highlightedKinds": "Choose 1 to 3 kinds",
       "person": "Enter the person, at most 60 characters",
-      "assignmentId": "The assignment has no number"
+      "assignmentId": "The assignment has no number",
+      "repeatedLimit": "One kind has two limits"
     },
     "account": {
       "notFound": "This account no longer exists",
@@ -356,7 +357,8 @@
       "direction": "This settlement does not fit the debt",
       "tooEarly": "A settlement cannot be earlier than the loan",
       "conversion": "An expense made of a debt keeps the date and the account of the loan",
-      "tooMuch": "The settlements exceed the debt"
+      "tooMuch": "The settlements exceed the debt",
+      "more": "and {{count}} more"
     },
     "assignment": {
       "assign": "Assign",
@@ -371,6 +373,20 @@
       "running": "Expenses day by day",
       "now": "This period",
       "before": "Previous period"
+    },
+    "limit": {
+      "title": "Limits",
+      "monthly": "Monthly limits",
+      "set": "Set limits",
+      "change": "Change",
+      "none": "no limit",
+      "wants": "Want, all kinds together",
+      "ofKind": "limit {{amount}} a month",
+      "state": {
+        "FINE": "{{amount}} left",
+        "CLOSE": "only {{amount}} left",
+        "EXCEEDED": "exceeded by {{amount}}"
+      }
     }
   }
 }

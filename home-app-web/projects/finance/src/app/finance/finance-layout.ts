@@ -17,6 +17,7 @@ import { OperationDetails } from './dialog/operation-details';
 import { OperationForm } from './dialog/operation-form';
 import { HeroKindsForm } from './kinds/hero-kinds-form';
 import { KindForm } from './kinds/kind-form';
+import { LimitsForm } from './limits/limits-form';
 import { OperationFiltersService, OperationShelf } from './operations/operation-filters.service';
 
 @Component({
@@ -29,6 +30,7 @@ import { OperationFiltersService, OperationShelf } from './operations/operation-
     DepositEnd,
     HeroKindsForm,
     KindForm,
+    LimitsForm,
     OperationDetails,
     OperationForm,
     RouterOutlet,

@@ -9,6 +9,7 @@ import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountD
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.MonthlyLimitsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +40,16 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
         HighlightedKindsDocument highlightedKinds = financeBackupDocumentMapper.highlightedKindsDocument(contents);
         List<OperationDocument> operations = financeBackupDocumentMapper.operationDocuments(contents);
         List<AssignmentDocument> assignments = financeBackupDocumentMapper.assignmentDocuments(contents);
+        MonthlyLimitsDocument monthlyLimits = financeBackupDocumentMapper.monthlyLimitsDocument(contents);
         FinanceBackupDocument document = new FinanceBackupDocument(
-                FORMAT_VERSION, backup.createdAt(), accounts, kinds, highlightedKinds, operations, assignments);
+                FORMAT_VERSION,
+                backup.createdAt(),
+                accounts,
+                kinds,
+                highlightedKinds,
+                operations,
+                assignments,
+                monthlyLimits);
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(document);
     }
 

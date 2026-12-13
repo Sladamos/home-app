@@ -2599,3 +2599,170 @@
     display: block;
   }
 }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.card-head h2 {
+  margin: 0;
+}
+.card-head .btn {
+  padding: 8px 14px;
+}
+a.card-head:hover h2,
+a.chart-row {
+  color: var(--accent);
+}
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.limits-card {
+  height: auto;
+  margin-bottom: 30px;
+}
+.limit-uses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 4px 34px;
+}
+.limit-use {
+  --tone: var(--chart-1);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 0 -10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.limit-use:hover {
+  background: var(--chip);
+}
+.limit-use.CLOSE {
+  --tone: var(--warn);
+}
+.limit-use.EXCEEDED {
+  --tone: var(--danger);
+}
+.limit-use .dot,
+.limit-field .dot {
+  justify-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chart-4);
+}
+.limit-use .name {
+  overflow-wrap: anywhere;
+}
+.limit-use .money {
+  color: var(--muted);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.limit-use .money b {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 650;
+}
+.limit-use .track {
+  grid-column: 2 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tone) 20%, transparent);
+}
+.limit-use .track span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.limit-use .state {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.limit-use:is(.CLOSE, .EXCEEDED) .state {
+  color: var(--tone);
+  font-weight: 650;
+}
+.limit-use svg,
+.limit-use img,
+.limit-field svg,
+.limit-field img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.limit-fields {
+  display: grid;
+  gap: 8px;
+}
+.form .limit-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: 4px 14px;
+  align-items: center;
+}
+.form .limit-field > .amount-field {
+  grid-column: 2;
+  grid-row: 1;
+}
+.form .limit-field > label {
+  grid-column: 1;
+  grid-row: 1;
+}
+.limit-field > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 0.98rem;
+}
+.limit-field .dot {
+  flex: none;
+  margin: 0 5px;
+}
+.form .limit-field > .msg {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  text-align: right;
+}
+.open-debts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+}
+.open-debts:has(section) {
+  margin-bottom: 18px;
+}
+@media (max-width: 560px) {
+  .form .limit-field {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+  .open-debts .chart-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+  }
+  .open-debts .chart-row .tag {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}

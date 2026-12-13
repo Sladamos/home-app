@@ -83,6 +83,7 @@ describe('summary of a period', () => {
     backend.expectOne('/api/finance/operations').flush(operations);
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
     backend.expectOne('/api/finance/assignments').flush(assignments);
+    backend.expectOne('/api/finance/limits').flush({ want: null, kinds: [] });
   }
 
   function assignment(id: string, date: string, amount: number) {

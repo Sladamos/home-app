@@ -265,7 +265,8 @@
       "flow": "Wybierz typ operacji",
       "highlightedKinds": "Wybierz od 1 do 3 rodzajów",
       "person": "Podaj osobę, najwyżej 60 znaków",
-      "assignmentId": "Brakuje numeru przypisania"
+      "assignmentId": "Brakuje numeru przypisania",
+      "repeatedLimit": "Ten sam rodzaj ma dwa limity"
     },
     "account": {
       "notFound": "Tego konta już nie ma",
@@ -356,7 +357,8 @@
       "direction": "To rozliczenie nie pasuje do tego długu",
       "tooEarly": "Rozliczenie nie może być wcześniejsze niż pożyczka",
       "conversion": "Wydatek z długu ma datę i konto pożyczki",
-      "tooMuch": "Rozliczenia przekraczają kwotę długu"
+      "tooMuch": "Rozliczenia przekraczają kwotę długu",
+      "more": "i jeszcze {{count}}"
     },
     "assignment": {
       "assign": "Przypisz",
@@ -371,6 +373,20 @@
       "running": "Wydatki dzień po dniu",
       "now": "Ten okres",
       "before": "Poprzedni okres"
+    },
+    "limit": {
+      "title": "Limity",
+      "monthly": "Limity na miesiąc",
+      "set": "Ustaw limity",
+      "change": "Zmień",
+      "none": "bez limitu",
+      "wants": "Chcę, wszystkie rodzaje razem",
+      "ofKind": "limit {{amount}} na miesiąc",
+      "state": {
+        "FINE": "zostało {{amount}}",
+        "CLOSE": "zostało tylko {{amount}}",
+        "EXCEEDED": "przekroczony o {{amount}}"
+      }
     }
   }
 }

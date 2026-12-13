@@ -22,6 +22,7 @@ public class FinanceTables {
             "UPDATE finance.operation SET debt_id = NULL",
             "DELETE FROM finance.operation",
             "DELETE FROM finance.assignment",
+            "DELETE FROM finance.kind_limit",
             "DELETE FROM finance.expense_kind",
             "DELETE FROM finance.account");
 

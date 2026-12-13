@@ -167,6 +167,9 @@
       @case ('expenseKind') {
         <app-kind-form [kindId]="opened.id" />
       }
+      @case ('limits') {
+        <app-limits-form />
+      }
       @case ('heroKinds') {
         <app-hero-kinds-form />
       }

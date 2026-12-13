@@ -6,7 +6,7 @@ import com.sladamos.finance.domain.assignment.Assignment;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
-import com.sladamos.finance.domain.kind.HighlightedKinds;
+import com.sladamos.finance.domain.limit.KindLimit;
 import com.sladamos.finance.domain.operation.Debt;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.MoneyFlow;
@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 public record FinanceContents(
         List<Account> accounts,
         List<ExpenseKind> kinds,
-        HighlightedKinds highlightedKinds,
+        FinanceSettings settings,
         List<Operation> operations,
         List<Assignment> assignments) {
 
@@ -40,7 +40,8 @@ public record FinanceContents(
         List<MoneyFlow> flows = operations.stream().map(Operation::flow).toList();
         ensure(flows.stream().flatMap(this::accountsOf).allMatch(accountIds::contains));
         ensure(flows.stream().flatMap(this::kindsOf).allMatch(kindIds::contains));
-        ensure(kindIds.containsAll(highlightedKinds.kindIds()));
+        ensure(kindIds.containsAll(settings.highlightedKinds().kindIds()));
+        ensure(settings.monthlyLimits().kinds().stream().map(KindLimit::kindId).allMatch(kindIds::contains));
         ensureDebtsAddUp(operations);
         ensure(allDifferent(assignments.stream().map(Assignment::id)));
         ensure(assignments.stream().map(Assignment::accountId).allMatch(accountIds::contains));

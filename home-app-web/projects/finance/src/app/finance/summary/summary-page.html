@@ -21,6 +21,10 @@
     </div>
   </section>
 
+  @if (limitService.uses().length) {
+    <app-limits-card (chosen)="open('EXPENSE', $event)" />
+  }
+
   @if (summaryService.accountPools().length) {
     <h2 class="summary-title">{{ t('finance.stat.left') }}</h2>
     <div class="pools" role="table" [attr.aria-label]="t('finance.stat.left')" data-testid="pools">
@@ -102,6 +106,8 @@
       </div>
     </div>
   }
+
+  <div class="open-debts"><app-open-debts-card /></div>
 
   @if (anySums()) {
     <div class="charts">

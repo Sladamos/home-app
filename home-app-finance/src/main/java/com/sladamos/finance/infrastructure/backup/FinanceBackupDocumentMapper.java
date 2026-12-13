@@ -10,15 +10,18 @@ import com.sladamos.finance.domain.assignment.Assignment;
 import com.sladamos.finance.domain.assignment.AssignmentId;
 import com.sladamos.finance.domain.assignment.PurposeShare;
 import com.sladamos.finance.domain.contents.FinanceContents;
+import com.sladamos.finance.domain.contents.FinanceSettings;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindDetails;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.kind.HighlightedKinds;
+import com.sladamos.finance.domain.limit.MonthlyLimits;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.MonthlyLimitsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
 import java.util.List;
 import java.util.Set;
@@ -30,9 +33,12 @@ import org.springframework.stereotype.Component;
 public class FinanceBackupDocumentMapper {
 
     private final OperationDocumentMapper operationDocumentMapper;
+    private final MonthlyLimitsDocumentMapper monthlyLimitsDocumentMapper;
 
-    public FinanceBackupDocumentMapper(OperationDocumentMapper operationDocumentMapper) {
+    public FinanceBackupDocumentMapper(
+            OperationDocumentMapper operationDocumentMapper, MonthlyLimitsDocumentMapper monthlyLimitsDocumentMapper) {
         this.operationDocumentMapper = operationDocumentMapper;
+        this.monthlyLimitsDocumentMapper = monthlyLimitsDocumentMapper;
     }
 
     public List<AccountDocument> accountDocuments(FinanceContents contents) {
@@ -44,7 +50,7 @@ public class FinanceBackupDocumentMapper {
     }
 
     public HighlightedKindsDocument highlightedKindsDocument(FinanceContents contents) {
-        HighlightedKinds highlighted = contents.highlightedKinds();
+        HighlightedKinds highlighted = contents.settings().highlightedKinds();
         Set<UUID> kindIds =
                 highlighted.kindIds().stream().map(ExpenseKindId::value).collect(Collectors.toSet());
         return new HighlightedKindsDocument(highlighted.mode(), kindIds);
@@ -60,17 +66,24 @@ public class FinanceBackupDocumentMapper {
         return contents.assignments().stream().map(this::assignmentDocument).toList();
     }
 
+    public MonthlyLimitsDocument monthlyLimitsDocument(FinanceContents contents) {
+        MonthlyLimits limits = contents.settings().monthlyLimits();
+        return monthlyLimitsDocumentMapper.toDocument(limits);
+    }
+
     public FinanceContents toContents(FinanceBackupDocument document) {
         List<Account> accounts =
                 document.accounts().stream().map(this::accountOf).toList();
         List<ExpenseKind> kinds = document.kinds().stream().map(this::kindOf).toList();
         HighlightedKinds highlighted = highlightedOf(document.highlightedKinds());
+        MonthlyLimits limits = monthlyLimitsDocumentMapper.toLimits(document.monthlyLimits());
+        FinanceSettings settings = new FinanceSettings(highlighted, limits);
         List<Operation> operations = document.operations().stream()
                 .map(operationDocumentMapper::toOperation)
                 .toList();
         List<Assignment> assignments =
                 document.assignments().stream().map(this::assignmentOf).toList();
-        return new FinanceContents(accounts, kinds, highlighted, operations, assignments);
+        return new FinanceContents(accounts, kinds, settings, operations, assignments);
     }
 
     private AssignmentDocument assignmentDocument(Assignment assignment) {

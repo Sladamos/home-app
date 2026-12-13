@@ -1,0 +1,69 @@
+<app-finance-modal
+  *transloco="let t"
+  testId="limits-form"
+  [heading]="t('finance.limit.monthly')"
+  (closed)="leave()"
+>
+  <form class="form" novalidate (submit)="save($event)">
+    <div class="limit-fields full">
+      <ng-container
+        *ngTemplateOutlet="
+          field;
+          context: { $implicit: want, name: t('finance.limit.wants'), icon: null }
+        "
+      />
+      @for (kind of kinds; track kind.id) {
+        <ng-container
+          *ngTemplateOutlet="
+            field;
+            context: { $implicit: kind.id, name: kind.name, icon: kind.icon }
+          "
+        />
+      }
+    </div>
+    <div class="d-footer full" [class.dirty]="changed()">
+      @if (changed()) {
+        <span class="note">{{ t('finance.form.unsaved') }}</span>
+      }
+      <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+        {{ t('app.cancel') }}
+      </button>
+      <button
+        type="submit"
+        class="btn primary"
+        data-testid="save"
+        [disabled]="financeSavingService.saving()"
+      >
+        {{ t('finance.save') }}
+      </button>
+    </div>
+  </form>
+
+  <ng-template #field let-key let-name="name" let-icon="icon">
+    <div class="f limit-field" [class.err]="submitted() && wrong().includes(key)">
+      <label [for]="'limit-' + key">
+        @if (icon) {
+          <app-finance-icon [name]="icon" />
+        } @else {
+          <i class="dot WANT"></i>
+        }
+        {{ name }}
+      </label>
+      <div class="amount-field">
+        <input
+          inputmode="decimal"
+          autocomplete="off"
+          data-testid="limit-field"
+          [id]="'limit-' + key"
+          [placeholder]="t('finance.limit.none')"
+          [value]="texts()[key]"
+          (input)="write(key, $event)"
+        />
+        <span aria-hidden="true">{{ t('finance.currency') }}</span>
+      </div>
+      @if (submitted() && wrong().includes(key)) {
+        <span class="msg" role="alert">{{ t('finance.error.amount') }}</span>
+      }
+    </div>
+  </ng-template>
+</app-finance-modal>

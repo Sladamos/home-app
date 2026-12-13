@@ -16,6 +16,7 @@ export type OpenFinanceDialog =
   | { readonly kind: 'account'; readonly id: string | null }
   | { readonly kind: 'expenseKind'; readonly id: string | null }
   | { readonly kind: 'deposit'; readonly id: string }
+  | { readonly kind: 'limits'; readonly id: null }
   | { readonly kind: 'heroKinds'; readonly id: null };
 
 @Injectable({ providedIn: 'root' })
@@ -62,6 +63,10 @@ export class FinanceDialogService {
 
   endDeposit(id: string): void {
     this.opened.set({ kind: 'deposit', id });
+  }
+
+  setLimits(): void {
+    this.opened.set({ kind: 'limits', id: null });
   }
 
   chooseHeroKinds(): void {

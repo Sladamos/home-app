@@ -80,6 +80,19 @@ export type FinanceOperationView = {
   flow: FinanceMoneyFlowView;
 };
 
+export type PutFinanceKindLimitRequest = {
+  kindId?: string;
+  amount?: number;
+};
+
+/**
+ * Amounts for one month in grosze; whatever is not sent has no limit
+ */
+export type PutFinanceMonthlyLimitsRequest = {
+  want?: number;
+  kinds?: Array<PutFinanceKindLimitRequest>;
+};
+
 export type PutFinanceExpenseKindRequest = {
   name?: string;
   icon?: string;
@@ -164,6 +177,19 @@ export type PatchFinanceAccountRequest = {
   icon?: string;
   type?: 'CASH' | 'CURRENT' | 'SAVINGS' | 'DEPOSIT' | 'INVESTMENT';
   archived?: boolean;
+};
+
+export type FinanceKindLimitView = {
+  kindId: string;
+  amount: number;
+};
+
+/**
+ * Amounts for one month in grosze; kinds without a limit are not listed
+ */
+export type FinanceMonthlyLimitsView = {
+  want?: number;
+  kinds: Array<FinanceKindLimitView>;
 };
 
 export type FinanceHighlightedKindsView = {
@@ -292,6 +318,72 @@ export type PutFinanceOperationResponses = {
 
 export type PutFinanceOperationResponse =
   PutFinanceOperationResponses[keyof PutFinanceOperationResponses];
+
+export type FinanceLimitsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/limits';
+};
+
+export type FinanceLimitsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceLimitsError = FinanceLimitsErrors[keyof FinanceLimitsErrors];
+
+export type FinanceLimitsResponses = {
+  /**
+   * OK
+   */
+  200: FinanceMonthlyLimitsView;
+};
+
+export type FinanceLimitsResponse = FinanceLimitsResponses[keyof FinanceLimitsResponses];
+
+export type PutFinanceLimitsData = {
+  body: PutFinanceMonthlyLimitsRequest;
+  path?: never;
+  query?: never;
+  url: '/api/finance/limits';
+};
+
+export type PutFinanceLimitsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * A limit is for a kind that does not exist
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceLimitsError = PutFinanceLimitsErrors[keyof PutFinanceLimitsErrors];
+
+export type PutFinanceLimitsResponses = {
+  /**
+   * The sent limits replaced all previous ones
+   */
+  204: void;
+};
+
+export type PutFinanceLimitsResponse = PutFinanceLimitsResponses[keyof PutFinanceLimitsResponses];
 
 export type DeleteFinanceKindData = {
   body?: never;

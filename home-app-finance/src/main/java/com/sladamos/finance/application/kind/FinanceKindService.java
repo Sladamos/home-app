@@ -11,6 +11,8 @@ import com.sladamos.finance.domain.kind.ExpenseKindRepository;
 import com.sladamos.finance.domain.kind.ExpensePurpose;
 import com.sladamos.finance.domain.kind.HighlightedKinds;
 import com.sladamos.finance.domain.kind.HighlightedKindsRepository;
+import com.sladamos.finance.domain.limit.MonthlyLimits;
+import com.sladamos.finance.domain.limit.MonthlyLimitsRepository;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import java.util.List;
 import java.util.Optional;
@@ -24,14 +26,17 @@ public class FinanceKindService {
 
     private final ExpenseKindRepository expenseKindRepository;
     private final HighlightedKindsRepository highlightedKindsRepository;
+    private final MonthlyLimitsRepository monthlyLimitsRepository;
     private final OperationRepository operationRepository;
 
     public FinanceKindService(
             ExpenseKindRepository expenseKindRepository,
             HighlightedKindsRepository highlightedKindsRepository,
+            MonthlyLimitsRepository monthlyLimitsRepository,
             OperationRepository operationRepository) {
         this.expenseKindRepository = expenseKindRepository;
         this.highlightedKindsRepository = highlightedKindsRepository;
+        this.monthlyLimitsRepository = monthlyLimitsRepository;
         this.operationRepository = operationRepository;
     }
 
@@ -96,6 +101,9 @@ public class FinanceKindService {
         HighlightedKinds highlighted = highlightedKindsRepository.current();
         HighlightedKinds kept = highlighted.without(id);
         highlightedKindsRepository.save(kept);
+        MonthlyLimits limits = monthlyLimitsRepository.current();
+        MonthlyLimits keptLimits = limits.without(id);
+        monthlyLimitsRepository.save(keptLimits);
         expenseKindRepository.remove(id);
     }
 

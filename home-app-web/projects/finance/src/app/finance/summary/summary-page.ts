@@ -3,7 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ExpensePurpose, PURPOSES } from '../data/finance-models';
+import { OpenDebtsCard } from '../debts/open-debts-card';
 import { FinanceDialogService } from '../dialog/finance-dialog.service';
+import { LimitService } from '../limits/limit.service';
+import { LimitsCard } from '../limits/limits-card';
 import {
   OperationFilters,
   OperationFiltersService,
@@ -38,8 +41,10 @@ const SHELVES: readonly (readonly [keyof PeriodSums, OperationShelf | null])[] =
   imports: [
     FinanceIcon,
     KindsChart,
+    LimitsCard,
     MonthsChart,
     NgTemplateOutlet,
+    OpenDebtsCard,
     PeriodPicker,
     PurposesChart,
     RunningChart,
@@ -50,6 +55,7 @@ const SHELVES: readonly (readonly [keyof PeriodSums, OperationShelf | null])[] =
 })
 export class SummaryPage {
   private readonly operationFiltersService = inject(OperationFiltersService);
+  protected readonly limitService = inject(LimitService);
   protected readonly summaryService = inject(SummaryService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly moneyService = inject(MoneyService);

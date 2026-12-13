@@ -6,6 +6,16 @@ export interface Assignment {
   readonly date: string;
 }
 
+export interface KindLimit {
+  readonly kindId: string;
+  readonly amount: number;
+}
+
+export interface MonthlyLimits {
+  readonly want: number | null;
+  readonly kinds: readonly KindLimit[];
+}
+
 export interface BackupSummary {
   readonly createdAt: string;
   readonly operations: number;

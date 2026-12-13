@@ -71,7 +71,8 @@ class FinanceBackupControllerTest {
                 read("/kinds"),
                 read("/operations"),
                 read("/highlighted-kinds"),
-                read("/assignments"));
+                read("/assignments"),
+                read("/limits"));
     }
 
     private byte[] download() throws Exception {
@@ -91,6 +92,7 @@ class FinanceBackupControllerTest {
         finance.patchJson("/kinds/" + trips, "{\"archived\":true,\"purpose\":\"MUST\"}");
         finance.putJson("/accounts/order", "{\"accountIds\":[\"" + CASH + "\",\"" + deposit + "\",\"" + FIRST + "\"]}");
         finance.putJson("/highlighted-kinds", "{\"mode\":\"EXCEPT\",\"kindIds\":[\"" + food + "\"]}");
+        finance.putJson("/limits", finance.limits(100_000L, trips, 30_000)).andExpect(status().isNoContent());
     }
 
     @Test
@@ -114,6 +116,7 @@ class FinanceBackupControllerTest {
         finance.addOperation(finance.income("Po kopii", 100, added));
         finance.patchJson("/accounts/" + FIRST, "{\"name\":\"Zmienione\"}").andExpect(status().isOk());
         finance.putJson("/highlighted-kinds", "{\"mode\":\"BIGGEST\",\"kindIds\":[]}");
+        finance.putJson("/limits", "{}").andExpect(status().isNoContent());
         finance.restore(backup).andExpect(status().isNoContent());
 
         assertThat(everything()).isEqualTo(before);
@@ -149,6 +152,19 @@ class FinanceBackupControllerTest {
 
         finance.read("/operations").andExpect(jsonPath("$", hasSize(1)));
         finance.read("/assignments").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void loadsABackupMadeBeforeLimits() throws Exception {
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String older = backup.replaceFirst("(?s),\\s*\"monthlyLimits\" : \\{.*?}", "");
+        assertThat(older).isNotEqualTo(backup);
+        String food = finance.kindNamed("Jedzenie");
+        finance.putJson("/limits", finance.limits(100_000L, food, 30_000)).andExpect(status().isNoContent());
+
+        finance.restore(older.getBytes(StandardCharsets.UTF_8)).andExpect(status().isNoContent());
+
+        finance.read("/limits").andExpect(jsonPath("$.want").isEmpty()).andExpect(jsonPath("$.kinds", hasSize(0)));
     }
 
     @ParameterizedTest
@@ -261,7 +277,8 @@ class FinanceBackupControllerTest {
                 "\"amount\" : 2000|\"amount\" : -2000",
                 "\"name\" : \"Lokata\"|\"name\" : \"KONTO\"",
                 "\"name\" : \"Dom\"|\"name\" : \"ubiór\"",
-                "\"mode\" : \"EXCEPT\"|\"mode\" : null"
+                "\"mode\" : \"EXCEPT\"|\"mode\" : null",
+                "\"want\" : 100000|\"want\" : 0"
             })
     void refusesADamagedBackupAndChangesNothing(String damage) throws Exception {
         fillFinance();

@@ -56,7 +56,9 @@ class FinanceModuleTest {
                         "expense_part",
                         "highlight_setting",
                         "highlighted_kind",
-                        "assignment");
+                        "assignment",
+                        "limit_setting",
+                        "kind_limit");
     }
 
     @Test

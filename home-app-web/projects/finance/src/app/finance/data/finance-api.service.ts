@@ -8,6 +8,7 @@ import {
   FinanceExpenseKindView,
   FinanceHighlightedKindsView,
   FinanceMoneyFlowRequest,
+  FinanceMonthlyLimitsView,
   FinanceOperationView,
   PutFinanceDepositEndRequest,
   PutFinanceOperationRequest,
@@ -18,6 +19,7 @@ import {
   BackupSummary,
   ExpenseKind,
   HeroKinds,
+  MonthlyLimits,
   Operation,
 } from './finance-models';
 
@@ -117,6 +119,16 @@ export class FinanceApiService {
 
   removeAssignment(id: string): Observable<void> {
     return this.httpClient.delete<void>(`${API}/assignments/${id}`);
+  }
+
+  monthlyLimits(): Observable<MonthlyLimits> {
+    return this.httpClient
+      .get<FinanceMonthlyLimitsView>(`${API}/limits`)
+      .pipe(map(({ want, kinds }) => ({ want: want ?? null, kinds })));
+  }
+
+  saveMonthlyLimits(monthlyLimits: MonthlyLimits): Observable<void> {
+    return this.httpClient.put<void>(`${API}/limits`, monthlyLimits);
   }
 
   downloadBackup(): Observable<FinanceBackupFile> {

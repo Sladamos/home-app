@@ -20,10 +20,12 @@ public record FinanceBackupDocument(
         List<KindDocument> kinds,
         HighlightedKindsDocument highlightedKinds,
         List<OperationDocument> operations,
-        List<AssignmentDocument> assignments) {
+        List<AssignmentDocument> assignments,
+        MonthlyLimitsDocument monthlyLimits) {
 
     public FinanceBackupDocument {
         assignments = assignments == null ? List.of() : assignments;
+        monthlyLimits = monthlyLimits == null ? new MonthlyLimitsDocument(null, null) : monthlyLimits;
     }
 
     public record AccountDocument(UUID id, String name, String icon, AccountType type, boolean archived) {}
@@ -39,6 +41,15 @@ public record FinanceBackupDocument(
 
     public record OperationDocument(
             UUID id, LocalDate date, String title, String description, MoneyFlowDocument flow) {}
+
+    public record MonthlyLimitsDocument(Long want, List<KindLimitDocument> kinds) {
+
+        public MonthlyLimitsDocument {
+            kinds = kinds == null ? List.of() : kinds;
+        }
+    }
+
+    public record KindLimitDocument(UUID kindId, long amount) {}
 
     public record AssignmentDocument(UUID id, UUID accountId, ExpensePurpose purpose, long amount, LocalDate date) {}
 

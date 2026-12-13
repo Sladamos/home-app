@@ -144,6 +144,10 @@ class FinanceApiClient {
         return id;
     }
 
+    String limits(Long want, String kindId, long amount) {
+        return "{\"want\":" + want + ",\"kinds\":[{\"kindId\":\"" + kindId + "\",\"amount\":" + amount + "}]}";
+    }
+
     String addOperation(String json) throws Exception {
         String id = UUID.randomUUID().toString();
         putJson("/operations/" + id, json).andExpect(status().isCreated());

@@ -99,11 +99,14 @@ export class KindForm implements OnInit {
 
   protected remove(): void {
     const before = this.start();
-    const heroKinds = this.financeService.heroKinds();
+    const settings = {
+      heroKinds: this.financeService.heroKinds(),
+      monthlyLimits: this.financeService.monthlyLimits(),
+    };
     const removing = this.financeService.removeKind(before.id);
     this.financeSavingService.save(removing, () =>
       this.closeWithUndo('finance.toast.removedItem', () =>
-        this.financeService.bringBackKind(before, heroKinds),
+        this.financeService.bringBackKind(before, settings),
       ),
     );
   }

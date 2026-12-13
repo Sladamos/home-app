@@ -9,6 +9,7 @@ import {
   Assignment,
   ExpenseKind,
   HeroKinds,
+  MonthlyLimits,
   Operation,
 } from './finance-models';
 
@@ -25,6 +26,11 @@ export interface DepositReturn {
   readonly interestTitle: string;
 }
 
+export interface KindSettings {
+  readonly heroKinds: HeroKinds;
+  readonly monthlyLimits: MonthlyLimits;
+}
+
 @Injectable({ providedIn: 'root' })
 export class FinanceService {
   private readonly financeApiService = inject(FinanceApiService);
@@ -35,6 +41,7 @@ export class FinanceService {
   private readonly storedKinds = signal<readonly ExpenseKind[]>([]);
   private readonly storedOperations = signal<readonly Operation[]>([]);
   private readonly storedAssignments = signal<readonly Assignment[]>([]);
+  private readonly storedMonthlyLimits = signal<MonthlyLimits>({ want: null, kinds: [] });
   private readonly storedHeroKinds = signal<HeroKinds>({ mode: 'BIGGEST', kindIds: [] });
   private readonly cashName = toSignal(
     this.translocoService.selectTranslate<string>('finance.cash'),
@@ -44,6 +51,7 @@ export class FinanceService {
   readonly loading = this.currentLoading.asReadonly();
   readonly heroKinds = this.storedHeroKinds.asReadonly();
   readonly assignments = this.storedAssignments.asReadonly();
+  readonly monthlyLimits = this.storedMonthlyLimits.asReadonly();
   readonly kinds = this.storedKinds.asReadonly();
   readonly accounts = computed(() =>
     this.storedAccounts().map((account) =>
@@ -257,14 +265,29 @@ export class FinanceService {
 
   removeKind(id: string): Observable<unknown> {
     return this.financeApiService.removeKind(id).pipe(
-      tap(() => this.storedKinds.update((kinds) => this.without(kinds, id))),
+      tap(() => {
+        this.storedKinds.update((kinds) => this.without(kinds, id));
+        this.storedMonthlyLimits.update(({ want, kinds }) => ({
+          want,
+          kinds: kinds.filter((limit) => limit.kindId !== id),
+        }));
+      }),
       switchMap(() => this.financeApiService.heroKinds()),
       tap((heroKinds) => this.storedHeroKinds.set(heroKinds)),
     );
   }
 
-  bringBackKind(kind: ExpenseKind, heroKinds: HeroKinds): Observable<void> {
-    return this.saveKind(kind).pipe(switchMap(() => this.saveHeroKinds(heroKinds)));
+  bringBackKind(kind: ExpenseKind, { heroKinds, monthlyLimits }: KindSettings): Observable<void> {
+    return this.saveKind(kind).pipe(
+      switchMap(() => this.saveHeroKinds(heroKinds)),
+      switchMap(() => this.saveMonthlyLimits(monthlyLimits)),
+    );
+  }
+
+  saveMonthlyLimits(monthlyLimits: MonthlyLimits): Observable<void> {
+    return this.financeApiService
+      .saveMonthlyLimits(monthlyLimits)
+      .pipe(tap(() => this.storedMonthlyLimits.set(monthlyLimits)));
   }
 
   endDeposit(ending: DepositReturn): Observable<void> {
@@ -300,13 +323,15 @@ export class FinanceService {
       operations: this.financeApiService.operations(),
       heroKinds: this.financeApiService.heroKinds(),
       assignments: this.financeApiService.assignments(),
+      monthlyLimits: this.financeApiService.monthlyLimits(),
     }).pipe(
-      map(({ accounts, kinds, operations, heroKinds, assignments }) => {
+      map(({ accounts, kinds, operations, heroKinds, assignments, monthlyLimits }) => {
         this.storedAccounts.set(accounts);
         this.storedKinds.set(kinds);
         this.storedOperations.set(operations);
         this.storedHeroKinds.set(heroKinds);
         this.storedAssignments.set(assignments);
+        this.storedMonthlyLimits.set(monthlyLimits);
       }),
     );
   }
