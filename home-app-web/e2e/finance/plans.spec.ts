@@ -27,7 +27,7 @@ test('a recurring expense adds itself, can be changed and removed', async ({ pag
   await page.getByTestId('amount').fill('25');
   await budget.save();
   await expect(page.getByTestId('recurring-sum')).toContainText('25,00');
-  await page.getByTestId('shelf-ALL').click();
+  await page.getByTestId('open-operations').click();
   await expect(page.getByTestId('operation')).toHaveCount(1);
   await expect(budget.operation('Spotify')).toContainText('20,00');
 
@@ -37,7 +37,7 @@ test('a recurring expense adds itself, can be changed and removed', async ({ pag
   await expect(page.getByTestId('no-recurring')).toBeVisible();
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(spotify).toBeVisible();
-  await page.getByTestId('shelf-ALL').click();
+  await page.getByTestId('open-operations').click();
   await expect(page.getByTestId('operation')).toHaveCount(1);
 });
 
@@ -88,6 +88,6 @@ test('a goal grows with money written by hand and does not touch accounts', asyn
   await expect(page.getByTestId('no-goals')).toBeVisible();
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(goal.getByTestId('goal-state')).toContainText('uzbierane');
-  await page.getByTestId('shelf-ALL').click();
+  await page.getByTestId('open-operations').click();
   await expect(page.getByTestId('empty')).toBeVisible();
 });

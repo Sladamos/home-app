@@ -437,6 +437,22 @@
       "late": "deadline passed {{date}}",
       "reached": "reached",
       "notFound": "This goal does not exist any more"
+    },
+    "purchase": {
+      "title": "Find a purchase",
+      "search": "Search purchases",
+      "notFound": "Nothing found",
+      "count": {
+        "one": "{{count}} purchase",
+        "few": "{{count}} purchases",
+        "many": "{{count}} purchases",
+        "other": "{{count}} purchases"
+      },
+      "latest": "last on {{date}}",
+      "prices": "from {{from}} to {{to}}",
+      "refunded": "returned",
+      "refundedPart": "returned {{amount}}",
+      "more": "Show more"
     }
   }
 }

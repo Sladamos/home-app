@@ -2880,3 +2880,14 @@ a.chart-row {
 .settlements > div:not(:has(.remove)) {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+.purchase-search {
+  max-width: 560px;
+  margin-bottom: 18px;
+}
+.purchase-search .search {
+  width: 100%;
+}
+.btn.more {
+  display: block;
+  margin: 18px auto 0;
+}

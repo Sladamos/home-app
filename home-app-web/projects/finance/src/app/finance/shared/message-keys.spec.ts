@@ -32,6 +32,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'finance.shelf': ['ALL', 'EXPENSE', 'INCOME', 'TRANSFER', 'SAVINGS'],
   'finance.backup.working': BACKUP_WORKS,
   'finance.count': ['one', 'few', 'many', 'other'],
+  'finance.purchase.count': ['one', 'few', 'many', 'other'],
   'finance.heroKinds.mode': HERO_KINDS_MODES,
   'finance.period.unit': PERIOD_UNITS,
   'finance.period.short': ['QUARTER', 'HALF_YEAR'],
