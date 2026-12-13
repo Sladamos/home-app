@@ -203,7 +203,11 @@ describe('summary of a period', () => {
   it('is empty without operations', () => {
     load([]);
 
-    expect(summaryService.accountPools()).toEqual([]);
+    const pools = summaryService.accountPools();
+    expect(pools.map(({ account, pools: { total } }) => [account.id, total])).toEqual([
+      ['bank', 0],
+      ['cash', 0],
+    ]);
     expect(summaryService.pools().total).toBe(0);
     expect(summaryService.previousSums()).toBeNull();
   });

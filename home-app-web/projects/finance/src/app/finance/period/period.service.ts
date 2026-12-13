@@ -64,6 +64,14 @@ export class PeriodService {
     return from <= date && date <= to;
   }
 
+  daysOf({ from, to }: Period): string[] {
+    const [year, month, day] = from.split('-').map(Number);
+    const count = Math.round((Date.parse(to) - Date.parse(from)) / DAY_IN_MILLISECONDS) + 1;
+    return Array.from({ length: count }, (_, index) =>
+      this.isoOf(new Date(year, month - 1, day + index)),
+    );
+  }
+
   before(period: Period): Period {
     const { unit, from, to } = period;
     const [year, month, day] = from.split('-').map(Number);

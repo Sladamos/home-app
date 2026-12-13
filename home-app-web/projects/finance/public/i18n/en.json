@@ -365,6 +365,12 @@
       "assigned": "Assigned",
       "account": "Only money on everyday accounts and cash can be assigned"
     },
-    "previously": "previously {{amount}}"
+    "previously": "previously {{amount}}",
+    "chart": {
+      "months": "Month by month",
+      "running": "Expenses day by day",
+      "now": "This period",
+      "before": "Previous period"
+    }
   }
 }

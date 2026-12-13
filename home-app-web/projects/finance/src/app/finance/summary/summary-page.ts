@@ -12,6 +12,11 @@ import {
 import { PeriodPicker } from '../period/period-picker';
 import { FinanceIcon } from '../shared/finance-icon';
 import { MoneyService } from '../shared/money.service';
+import { ChartService } from './chart.service';
+import { KindsChart } from './kinds-chart';
+import { MonthsChart } from './months-chart';
+import { PurposesChart } from './purposes-chart';
+import { RunningChart } from './running-chart';
 import { AccountPools, PeriodSums, SummaryService } from './summary.service';
 
 interface SummaryStat {
@@ -30,7 +35,16 @@ const SHELVES: readonly (readonly [keyof PeriodSums, OperationShelf | null])[] =
 
 @Component({
   selector: 'app-summary-page',
-  imports: [FinanceIcon, NgTemplateOutlet, PeriodPicker, TranslocoDirective],
+  imports: [
+    FinanceIcon,
+    KindsChart,
+    MonthsChart,
+    NgTemplateOutlet,
+    PeriodPicker,
+    PurposesChart,
+    RunningChart,
+    TranslocoDirective,
+  ],
   templateUrl: './summary-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -39,6 +53,7 @@ export class SummaryPage {
   protected readonly summaryService = inject(SummaryService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly moneyService = inject(MoneyService);
+  private readonly chartService = inject(ChartService);
   private readonly router = inject(Router);
 
   protected readonly purposes = PURPOSES;
@@ -52,6 +67,10 @@ export class SummaryPage {
       previous: previousSums && previousSums[key],
     }));
   });
+
+  protected readonly anySums = computed(() =>
+    this.chartService.months().some(({ income, spent }) => income > 0 || spent > 0),
+  );
 
   protected open(shelf: OperationShelf, filters: Partial<OperationFilters> = {}): void {
     this.operationFiltersService.clearEverything();

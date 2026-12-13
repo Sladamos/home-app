@@ -65,7 +65,7 @@ export class SummaryService {
         account,
         changes: this.changes().filter((change) => change.accountId === account.id),
       }))
-      .filter(({ changes }) => changes.length > 0)
+      .filter(({ account, changes }) => !account.archived || changes.length > 0)
       .map(({ account, changes }) => ({ account, pools: this.poolsOf(changes) })),
   );
   readonly incomeByPurpose = computed<PurposeSum[]>(() =>
@@ -112,7 +112,7 @@ export class SummaryService {
       .sort((first, second) => second.date.localeCompare(first.date));
   }
 
-  private sumsIn(period: Period): PeriodSums {
+  sumsIn(period: Period): PeriodSums {
     const operations = this.operationsIn(period);
     const ofType = (type: Operation['type']) =>
       this.sumOf(operations.filter((operation) => operation.type === type));
@@ -127,7 +127,7 @@ export class SummaryService {
     };
   }
 
-  private operationsIn(period: Period): readonly Operation[] {
+  operationsIn(period: Period): readonly Operation[] {
     return this.financeService
       .operations()
       .filter((operation) => this.periodService.includes(period, operation.date));

@@ -365,6 +365,12 @@
       "assigned": "Przypisane",
       "account": "Przypisywać można tylko pieniądze na kontach na co dzień i gotówkę"
     },
-    "previously": "poprzednio {{amount}}"
+    "previously": "poprzednio {{amount}}",
+    "chart": {
+      "months": "Miesiąc po miesiącu",
+      "running": "Wydatki dzień po dniu",
+      "now": "Ten okres",
+      "before": "Poprzedni okres"
+    }
   }
 }

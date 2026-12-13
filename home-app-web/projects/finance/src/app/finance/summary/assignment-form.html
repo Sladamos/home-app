@@ -11,36 +11,38 @@
     <p class="under-amount">{{ t('finance.purpose.UNKNOWN') }}</p>
   </div>
   <form class="form" novalidate (submit)="save($event)">
-    <div class="f" [class.err]="submitted() && !draft().purpose">
-      <span class="f-label">{{ t('finance.assignment.to') }}</span>
-      <app-purpose-chips
-        testIdPrefix="assign-"
-        [label]="t('finance.assignment.to')"
-        [purposes]="purposes"
-        [chosen]="draft().purpose"
-        (chosenChange)="change({ purpose: $event })"
+    @if (pools().UNKNOWN > 0) {
+      <div class="f" [class.err]="submitted() && !draft().purpose">
+        <span class="f-label">{{ t('finance.assignment.to') }}</span>
+        <app-purpose-chips
+          testIdPrefix="assign-"
+          [label]="t('finance.assignment.to')"
+          [purposes]="purposes"
+          [chosen]="draft().purpose"
+          (chosenChange)="change({ purpose: $event })"
+        />
+        @if (submitted() && !draft().purpose) {
+          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
+        }
+      </div>
+      <app-amount-field
+        [value]="draft().amount"
+        [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
+        (valueChange)="change({ amount: $event })"
       />
-      @if (submitted() && !draft().purpose) {
-        <span class="msg" role="alert">{{ t('finance.choose') }}</span>
-      }
-    </div>
-    <app-amount-field
-      [value]="draft().amount"
-      [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
-      (valueChange)="change({ amount: $event })"
-    />
-    <div class="f" [class.err]="submitted() && !dateFits()">
-      <span class="f-label" id="date-label">{{ t('finance.field.date') }}</span>
-      <app-date-field
-        labelledBy="date-label"
-        testId="date"
-        [value]="draft().date"
-        (valueChange)="change({ date: $event })"
-      />
-      @if (submitted() && !dateFits()) {
-        <span class="msg" role="alert">{{ t('finance.error.outsidePeriod') }}</span>
-      }
-    </div>
+      <div class="f" [class.err]="submitted() && !dateFits()">
+        <span class="f-label" id="date-label">{{ t('finance.field.date') }}</span>
+        <app-date-field
+          labelledBy="date-label"
+          testId="date"
+          [value]="draft().date"
+          (valueChange)="change({ date: $event })"
+        />
+        @if (submitted() && !dateFits()) {
+          <span class="msg" role="alert">{{ t('finance.error.outsidePeriod') }}</span>
+        }
+      </div>
+    }
     @if (assignments().length) {
       <section class="section full">
         <h3>{{ t('finance.assignment.assigned') }}</h3>
@@ -74,14 +76,16 @@
       <button type="button" class="btn" data-testid="cancel" (click)="leave()">
         {{ t('app.cancel') }}
       </button>
-      <button
-        type="submit"
-        class="btn primary"
-        data-testid="save"
-        [disabled]="financeSavingService.saving()"
-      >
-        {{ t('finance.assignment.assign') }}
-      </button>
+      @if (pools().UNKNOWN > 0) {
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="financeSavingService.saving()"
+        >
+          {{ t('finance.assignment.assign') }}
+        </button>
+      }
     </div>
   </form>
 </app-finance-modal>

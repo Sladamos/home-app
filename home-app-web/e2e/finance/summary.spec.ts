@@ -90,3 +90,43 @@ test('amounts of the summary lead to their operations', async ({ page, budget })
     .click();
   await expect(page.getByTestId('operation')).toHaveCount(2);
 });
+
+test('only money that is there can be assigned and every account is shown', async ({
+  page,
+  budget,
+}) => {
+  await budget.open();
+  await budget.startExpense('Obiad', '30', 'Konto');
+  await budget.save();
+  await page.getByTestId('open-summary').click();
+
+  await expect(page.getByTestId('account-pools')).toHaveCount(2);
+  await expect(page.getByTestId('assign')).toHaveCount(0);
+
+  await budget.open();
+  await budget.addIncome('Zwrot podatku', '30', 'Konto');
+  await page.getByTestId('open-summary').click();
+  await page.getByTestId('cover-MUST').click();
+  await budget.save();
+  await page.getByRole('button', { name: 'Przypisane' }).click();
+  await expect(page.getByTestId('amount')).toHaveCount(0);
+  await page.getByTestId('remove-assignment').click();
+  await expect(page.getByTestId('amount')).toBeVisible();
+});
+
+test('charts show months and days, a month can be opened from them', async ({ page, budget }) => {
+  await budget.open();
+  await budget.startExpense('Obiad', '30', 'Konto');
+  await budget.save();
+  await page.getByTestId('open-summary').click();
+
+  await expect(page.getByTestId('month')).toHaveCount(6);
+  await expect(page.getByTestId('month').last()).toHaveAccessibleName(/Wydane 30,00/);
+  await page.getByTestId('running-chart').getByRole('slider').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('running-chart').locator('.chart-tip')).toBeVisible();
+
+  await page.getByTestId('month').first().click();
+  await expect(page.getByTestId('stat-spent')).toContainText('0,00');
+  await expect(page.getByTestId('kinds-breakdown')).toHaveCount(0);
+});
