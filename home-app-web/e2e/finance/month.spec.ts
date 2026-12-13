@@ -62,4 +62,10 @@ test('a whole month is counted as in the specification and stays after a reload'
   await expect(page.getByTestId('stat-spent')).toContainText('3 630,00');
   await expect(page.getByTestId('stat-saved')).toContainText('4 000,00');
   await expect(page.getByTestId('stat-left')).toContainText('3 895,17');
+  const poolsOf = (account: string) =>
+    page.getByTestId('account-pools').filter({ hasText: account }).getByTestId('pool-total');
+  await expect(poolsOf('Millennium')).toContainText('3 295,17');
+  await expect(poolsOf('PKO osobiste')).toContainText('400,00');
+  await expect(poolsOf('Gotówka')).toContainText('200,00');
+  await expect(page.getByTestId('all-pools').getByTestId('pool-total')).toContainText('3 895,17');
 });

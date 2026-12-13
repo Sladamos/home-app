@@ -1,0 +1,2 @@
+pl: Podsumowanie pokazuje, ile na każdym koncie i w gotówce zostało na Muszę, Chcę i Nie wiem. Pieniądze z Nie wiem przypiszesz od razu na danym koncie. Nowe wykresy pokazują, na co poszły pieniądze, kolejne miesiące i wydatki dzień po dniu w porównaniu z poprzednim okresem.
+en: The summary shows how much is left for Must, Want and Don't know on every account and in cash. You can assign the money from Don't know right on the account. New charts show what the money was spent on, the months one by one and expenses day by day compared with the previous period.

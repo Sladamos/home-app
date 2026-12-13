@@ -1,0 +1,91 @@
+<app-finance-modal
+  *transloco="let t"
+  testId="assignment-form"
+  [heading]="account()?.name ?? ''"
+  (closed)="leave()"
+>
+  <div>
+    <div class="big-amount money" data-testid="unassigned">
+      {{ moneyService.text(pools().UNKNOWN) }}
+    </div>
+    <p class="under-amount">{{ t('finance.purpose.UNKNOWN') }}</p>
+  </div>
+  <form class="form" novalidate (submit)="save($event)">
+    @if (pools().UNKNOWN > 0) {
+      <div class="f" [class.err]="submitted() && !draft().purpose">
+        <span class="f-label">{{ t('finance.assignment.to') }}</span>
+        <app-purpose-chips
+          testIdPrefix="assign-"
+          [label]="t('finance.assignment.to')"
+          [purposes]="purposes"
+          [chosen]="draft().purpose"
+          (chosenChange)="change({ purpose: $event })"
+        />
+        @if (submitted() && !draft().purpose) {
+          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
+        }
+      </div>
+      <app-amount-field
+        [value]="draft().amount"
+        [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
+        (valueChange)="change({ amount: $event })"
+      />
+      <div class="f" [class.err]="submitted() && !dateFits()">
+        <span class="f-label" id="date-label">{{ t('finance.field.date') }}</span>
+        <app-date-field
+          labelledBy="date-label"
+          testId="date"
+          [value]="draft().date"
+          (valueChange)="change({ date: $event })"
+        />
+        @if (submitted() && !dateFits()) {
+          <span class="msg" role="alert">{{ t('finance.error.outsidePeriod') }}</span>
+        }
+      </div>
+    }
+    @if (assignments().length) {
+      <section class="section full">
+        <h3>{{ t('finance.assignment.assigned') }}</h3>
+        <div class="settlements">
+          @for (assignment of assignments(); track assignment.id) {
+            <div data-testid="assignment">
+              <span class="what">
+                <b>{{ t('finance.purpose.' + assignment.purpose) }}</b>
+                <small>{{ localFormatService.longDate(assignment.date) }}</small>
+              </span>
+              <span class="money">{{ moneyService.text(assignment.amount) }}</span>
+              <button
+                type="button"
+                class="remove"
+                data-testid="remove-assignment"
+                [attr.aria-label]="t('finance.remove')"
+                [attr.title]="t('finance.remove')"
+                (click)="remove(assignment)"
+              >
+                <app-icon name="trash" />
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+    <div class="d-footer full" [class.dirty]="changed()">
+      @if (changed()) {
+        <span class="note">{{ t('finance.form.unsaved') }}</span>
+      }
+      <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+        {{ t('app.cancel') }}
+      </button>
+      @if (pools().UNKNOWN > 0) {
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="financeSavingService.saving()"
+        >
+          {{ t('finance.assignment.assign') }}
+        </button>
+      }
+    </div>
+  </form>
+</app-finance-modal>

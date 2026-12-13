@@ -1,7 +1,14 @@
 import { Injectable, signal } from '@angular/core';
-import { OperationType } from '../data/finance-models';
+import { ExpensePurpose, OperationType } from '../data/finance-models';
+
+export interface AssignmentStart {
+  readonly accountId: string;
+  readonly purpose?: ExpensePurpose;
+  readonly amount?: number;
+}
 
 export type OpenFinanceDialog =
+  | { readonly kind: 'assignment'; readonly id: null; readonly start: AssignmentStart }
   | { readonly kind: 'details'; readonly id: string }
   | { readonly kind: 'operation'; readonly id: string | null; readonly type: OperationType }
   | { readonly kind: 'debt'; readonly id: string }
@@ -47,6 +54,10 @@ export class FinanceDialogService {
 
   openExpenseKind(id: string | null): void {
     this.opened.set({ kind: 'expenseKind', id });
+  }
+
+  assign(start: AssignmentStart): void {
+    this.opened.set({ kind: 'assignment', id: null, start });
   }
 
   endDeposit(id: string): void {

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import {
   FinanceAccountView,
+  FinanceAssignmentView,
   FinanceBackupSummaryView,
   FinanceExpenseKindView,
   FinanceHighlightedKindsView,
@@ -11,7 +12,14 @@ import {
   PutFinanceDepositEndRequest,
   PutFinanceOperationRequest,
 } from '../../api/finance';
-import { Account, BackupSummary, ExpenseKind, HeroKinds, Operation } from './finance-models';
+import {
+  Account,
+  Assignment,
+  BackupSummary,
+  ExpenseKind,
+  HeroKinds,
+  Operation,
+} from './finance-models';
 
 const API = '/api/finance';
 const BINARY = { 'Content-Type': 'application/octet-stream' };
@@ -97,6 +105,18 @@ export class FinanceApiService {
 
   removeOperation(id: string): Observable<void> {
     return this.httpClient.delete<void>(`${API}/operations/${id}`);
+  }
+
+  assignments(): Observable<readonly Assignment[]> {
+    return this.httpClient.get<FinanceAssignmentView[]>(`${API}/assignments`);
+  }
+
+  saveAssignment({ id, ...assignment }: Assignment): Observable<void> {
+    return this.httpClient.put<void>(`${API}/assignments/${id}`, assignment);
+  }
+
+  removeAssignment(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/assignments/${id}`);
   }
 
   downloadBackup(): Observable<FinanceBackupFile> {

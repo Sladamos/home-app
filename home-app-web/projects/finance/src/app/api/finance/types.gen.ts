@@ -99,6 +99,16 @@ export type PutFinanceHighlightedKindsRequest = {
   kindIds?: Array<string>;
 };
 
+/**
+ * Money of an account meant for a purpose, in grosze
+ */
+export type PutFinanceAssignmentRequest = {
+  accountId?: string;
+  purpose?: 'MUST' | 'WANT';
+  amount?: number;
+  date?: string;
+};
+
 export type PutFinanceAccountRequest = {
   name?: string;
   icon?: string;
@@ -159,6 +169,14 @@ export type PatchFinanceAccountRequest = {
 export type FinanceHighlightedKindsView = {
   mode: 'BIGGEST' | 'EXCEPT' | 'CHOSEN';
   kindIds: Array<string>;
+};
+
+export type FinanceAssignmentView = {
+  id: string;
+  accountId: string;
+  purpose: 'MUST' | 'WANT';
+  amount: number;
+  date: string;
 };
 
 export type DeleteFinanceOperationData = {
@@ -525,6 +543,81 @@ export type RestoreFinanceBackupResponses = {
 export type RestoreFinanceBackupResponse =
   RestoreFinanceBackupResponses[keyof RestoreFinanceBackupResponses];
 
+export type DeleteFinanceAssignmentData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/assignments/{id}';
+};
+
+export type DeleteFinanceAssignmentErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinanceAssignmentError =
+  DeleteFinanceAssignmentErrors[keyof DeleteFinanceAssignmentErrors];
+
+export type DeleteFinanceAssignmentResponses = {
+  /**
+   * The assignment does not exist any more
+   */
+  204: void;
+};
+
+export type DeleteFinanceAssignmentResponse =
+  DeleteFinanceAssignmentResponses[keyof DeleteFinanceAssignmentResponses];
+
+export type PutFinanceAssignmentData = {
+  body: PutFinanceAssignmentRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/assignments/{id}';
+};
+
+export type PutFinanceAssignmentErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceAssignmentError =
+  PutFinanceAssignmentErrors[keyof PutFinanceAssignmentErrors];
+
+export type PutFinanceAssignmentResponses = {
+  /**
+   * Assignment replaced
+   */
+  200: unknown;
+  /**
+   * Assignment created
+   */
+  201: unknown;
+};
+
 export type DeleteFinanceAccountData = {
   body?: never;
   path: {
@@ -811,6 +904,40 @@ export type FinanceKindsResponses = {
 };
 
 export type FinanceKindsResponse = FinanceKindsResponses[keyof FinanceKindsResponses];
+
+export type FinanceAssignmentsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/assignments';
+};
+
+export type FinanceAssignmentsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceAssignmentsError = FinanceAssignmentsErrors[keyof FinanceAssignmentsErrors];
+
+export type FinanceAssignmentsResponses = {
+  /**
+   * Every assignment, the newest first
+   */
+  200: Array<FinanceAssignmentView>;
+};
+
+export type FinanceAssignmentsResponse =
+  FinanceAssignmentsResponses[keyof FinanceAssignmentsResponses];
 
 export type FinanceAccountsData = {
   body?: never;

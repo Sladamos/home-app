@@ -1,21 +1,130 @@
-<section class="hero" data-testid="summary" *transloco="let t">
-  <app-period-picker />
-  <div class="hero-stats sums">
-    <button type="button" class="hero-stat" data-testid="stat-income" (click)="openShelf('INCOME')">
-      <strong>{{ moneyService.text(operationFiltersService.income()) }}</strong>
-      <span>{{ t('finance.stat.income') }}</span>
-    </button>
-    <button type="button" class="hero-stat" data-testid="stat-spent" (click)="openShelf('EXPENSE')">
-      <strong>{{ moneyService.text(operationFiltersService.spent()) }}</strong>
-      <span>{{ t('finance.stat.spent') }}</span>
-    </button>
-    <button type="button" class="hero-stat" data-testid="stat-saved" (click)="openShelf('SAVINGS')">
-      <strong>{{ moneyService.text(operationFiltersService.saved()) }}</strong>
-      <span>{{ t('finance.stat.saved') }}</span>
-    </button>
-    <div class="hero-stat plain" data-testid="stat-left">
-      <strong>{{ moneyService.text(operationFiltersService.left()) }}</strong>
-      <span>{{ t('finance.stat.left') }}</span>
+<ng-container *transloco="let t">
+  <section class="hero" data-testid="summary">
+    <app-period-picker />
+    <div class="hero-stats sums">
+      @for (stat of stats(); track stat.key) {
+        @if (stat.shelf; as shelf) {
+          <button
+            type="button"
+            class="hero-stat"
+            [attr.data-testid]="'stat-' + stat.key"
+            (click)="open(shelf)"
+          >
+            <ng-container *ngTemplateOutlet="statText; context: { $implicit: stat }" />
+          </button>
+        } @else {
+          <div class="hero-stat plain" [attr.data-testid]="'stat-' + stat.key">
+            <ng-container *ngTemplateOutlet="statText; context: { $implicit: stat }" />
+          </div>
+        }
+      }
     </div>
-  </div>
-</section>
+  </section>
+
+  @if (summaryService.accountPools().length) {
+    <h2 class="summary-title">{{ t('finance.stat.left') }}</h2>
+    <div class="pools" role="table" [attr.aria-label]="t('finance.stat.left')" data-testid="pools">
+      <div class="pools-row head" role="row">
+        <span role="columnheader">{{ t('finance.accounts.withCash') }}</span>
+        @for (purpose of purposes; track purpose) {
+          <span role="columnheader">{{ t('finance.purpose.' + purpose) }}</span>
+        }
+        <span role="columnheader">{{ t('finance.parts.sum') }}</span>
+        <span role="columnheader"></span>
+      </div>
+      @for (row of summaryService.accountPools(); track row.account.id) {
+        <div class="pools-row" role="row" data-testid="account-pools">
+          <span role="rowheader">
+            <button
+              type="button"
+              class="account"
+              data-testid="open-account"
+              (click)="open('ALL', { accountId: row.account.id })"
+            >
+              <app-finance-icon [name]="row.account.icon" />{{ row.account.name }}
+            </button>
+          </span>
+          @for (purpose of purposes; track purpose) {
+            <span role="cell" [attr.data-testid]="'pool-' + purpose">
+              <small>{{ t('finance.purpose.' + purpose) }}</small>
+              <b class="money" [class.zero]="!row.pools[purpose]">{{
+                moneyService.text(row.pools[purpose])
+              }}</b>
+              @if (purpose !== 'UNKNOWN' && row.pools[purpose] < 0 && row.pools.UNKNOWN > 0) {
+                <button
+                  type="button"
+                  class="link-btn"
+                  [attr.data-testid]="'cover-' + purpose"
+                  (click)="cover(row, purpose)"
+                >
+                  {{ t('finance.assignment.cover') }}
+                </button>
+              }
+            </span>
+          }
+          <span role="cell" data-testid="pool-total">
+            <small>{{ t('finance.parts.sum') }}</small>
+            <b class="money">{{ moneyService.text(row.pools.total) }}</b>
+          </span>
+          <span role="cell">
+            @if (row.pools.UNKNOWN > 0 || summaryService.assignmentsOf(row.account.id).length) {
+              <button
+                type="button"
+                class="btn"
+                data-testid="assign"
+                (click)="financeDialogService.assign({ accountId: row.account.id })"
+              >
+                {{
+                  t(
+                    row.pools.UNKNOWN > 0
+                      ? 'finance.assignment.assign'
+                      : 'finance.assignment.assigned'
+                  )
+                }}
+              </button>
+            }
+          </span>
+        </div>
+      }
+      <div class="pools-row total" role="row" data-testid="all-pools">
+        <span role="rowheader">{{ t('finance.parts.sum') }}</span>
+        @for (purpose of purposes; track purpose) {
+          <span role="cell" [attr.data-testid]="'pool-' + purpose">
+            <small>{{ t('finance.purpose.' + purpose) }}</small>
+            <b class="money">{{ moneyService.text(summaryService.pools()[purpose]) }}</b>
+          </span>
+        }
+        <span role="cell" data-testid="pool-total">
+          <small>{{ t('finance.parts.sum') }}</small>
+          <b class="money">{{ moneyService.text(summaryService.pools().total) }}</b>
+        </span>
+        <span role="cell"></span>
+      </div>
+    </div>
+  }
+
+  @if (anySums()) {
+    <div class="charts">
+      @if (summaryService.sums().spent) {
+        <app-kinds-chart (chosen)="open('EXPENSE', { kindId: $event })" />
+      }
+      @if (summaryService.sums().spent || summaryService.sums().income) {
+        <app-purposes-chart (chosen)="open($event.shelf, { purpose: $event.purpose })" />
+      }
+      <app-months-chart />
+      @if (summaryService.sums().spent || summaryService.previousSums()?.spent) {
+        <app-running-chart />
+      }
+    </div>
+  }
+
+  <ng-template #statText let-stat>
+    <strong>{{ moneyService.text(stat.amount) }}</strong>
+    <span>{{ t('finance.stat.' + stat.key) }}</span>
+    @if (stat.previous !== null) {
+      <span class="previous">{{
+        t('finance.previously', { amount: moneyService.text(stat.previous) })
+      }}</span>
+    }
+  </ng-template>
+</ng-container>

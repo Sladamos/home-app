@@ -2,6 +2,7 @@ package com.sladamos.finance.domain.contents;
 
 import com.sladamos.finance.domain.account.Account;
 import com.sladamos.finance.domain.account.AccountId;
+import com.sladamos.finance.domain.assignment.Assignment;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
@@ -23,12 +24,14 @@ public record FinanceContents(
         List<Account> accounts,
         List<ExpenseKind> kinds,
         HighlightedKinds highlightedKinds,
-        List<Operation> operations) {
+        List<Operation> operations,
+        List<Assignment> assignments) {
 
     public FinanceContents {
         accounts = List.copyOf(accounts);
         kinds = List.copyOf(kinds);
         operations = List.copyOf(operations);
+        assignments = List.copyOf(assignments);
         ensureAccountsAreDistinct(accounts);
         ensureKindsAreDistinct(kinds);
         ensure(allDifferent(operations.stream().map(Operation::id)));
@@ -39,6 +42,8 @@ public record FinanceContents(
         ensure(flows.stream().flatMap(this::kindsOf).allMatch(kindIds::contains));
         ensure(kindIds.containsAll(highlightedKinds.kindIds()));
         ensureDebtsAddUp(operations);
+        ensure(allDifferent(assignments.stream().map(Assignment::id)));
+        ensure(assignments.stream().map(Assignment::accountId).allMatch(accountIds::contains));
     }
 
     private void ensureDebtsAddUp(List<Operation> checked) {

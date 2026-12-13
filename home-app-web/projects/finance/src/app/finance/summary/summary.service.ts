@@ -1,0 +1,191 @@
+import { Injectable, computed, inject } from '@angular/core';
+import {
+  Account,
+  Assignment,
+  EXPENSE_PURPOSES,
+  ExpenseKind,
+  Operation,
+  PURPOSES,
+  Purpose,
+} from '../data/finance-models';
+import { FinanceService } from '../data/finance.service';
+import { Period, PeriodService } from '../period/period.service';
+
+export interface Pools extends Readonly<Record<Purpose, number>> {
+  readonly total: number;
+}
+
+export interface AccountPools {
+  readonly account: Account;
+  readonly pools: Pools;
+}
+
+export interface PeriodSums {
+  readonly income: number;
+  readonly spent: number;
+  readonly saved: number;
+  readonly left: number;
+}
+
+export interface PurposeSum {
+  readonly purpose: Purpose;
+  readonly amount: number;
+}
+
+export interface SpentKind {
+  readonly kind: ExpenseKind;
+  readonly amount: number;
+}
+
+interface PoolChange {
+  readonly accountId: string | null;
+  readonly purpose: Purpose;
+  readonly amount: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class SummaryService {
+  private readonly financeService = inject(FinanceService);
+  private readonly periodService = inject(PeriodService);
+
+  readonly sums = computed(() => this.sumsIn(this.periodService.current()));
+  readonly previousSums = computed(() => {
+    const previous = this.periodService.before(this.periodService.current());
+    return this.operationsIn(previous).length > 0 ? this.sumsIn(previous) : null;
+  });
+
+  private readonly operations = computed(() => this.operationsIn(this.periodService.current()));
+  private readonly changes = computed(() => this.changesIn(this.periodService.current()));
+  readonly pools = computed(() => this.poolsOf(this.changes()));
+  readonly accountPools = computed<AccountPools[]>(() =>
+    this.financeService
+      .accounts()
+      .filter((account) => this.financeService.isEveryday(account))
+      .map((account) => ({
+        account,
+        changes: this.changes().filter((change) => change.accountId === account.id),
+      }))
+      .filter(({ account, changes }) => !account.archived || changes.length > 0)
+      .map(({ account, changes }) => ({ account, pools: this.poolsOf(changes) })),
+  );
+  readonly incomeByPurpose = computed<PurposeSum[]>(() =>
+    PURPOSES.map((purpose) => ({
+      purpose,
+      amount: this.sumOf(
+        this.operations().filter(
+          (operation) => operation.type === 'INCOME' && operation.purpose === purpose,
+        ),
+      ),
+    })),
+  );
+  private readonly parts = computed(() =>
+    this.operations().flatMap((operation) => operation.parts),
+  );
+  readonly spentByPurpose = computed<PurposeSum[]>(() =>
+    EXPENSE_PURPOSES.map((purpose) => ({
+      purpose,
+      amount: this.sumOf(this.parts().filter((part) => part.purpose === purpose)),
+    })),
+  );
+  readonly spentByKind = computed<SpentKind[]>(() =>
+    this.financeService
+      .kinds()
+      .map((kind) => ({
+        kind,
+        amount: this.sumOf(this.parts().filter((part) => part.kindId === kind.id)),
+      }))
+      .filter(({ amount }) => amount > 0)
+      .sort((first, second) => second.amount - first.amount),
+  );
+
+  poolsOfAccount(accountId: string): Pools {
+    return this.poolsOf(this.changes().filter((change) => change.accountId === accountId));
+  }
+
+  assignmentsOf(accountId: string): readonly Assignment[] {
+    return this.financeService
+      .assignments()
+      .filter(
+        (assignment) =>
+          assignment.accountId === accountId && this.periodService.contains(assignment.date),
+      )
+      .sort((first, second) => second.date.localeCompare(first.date));
+  }
+
+  sumsIn(period: Period): PeriodSums {
+    const operations = this.operationsIn(period);
+    const ofType = (type: Operation['type']) =>
+      this.sumOf(operations.filter((operation) => operation.type === type));
+    return {
+      income: ofType('INCOME'),
+      spent: ofType('EXPENSE'),
+      saved: operations.reduce(
+        (sum, operation) => sum + this.financeService.savingsOf(operation),
+        0,
+      ),
+      left: this.poolsOf(this.changesIn(period)).total,
+    };
+  }
+
+  operationsIn(period: Period): readonly Operation[] {
+    return this.financeService
+      .operations()
+      .filter((operation) => this.periodService.includes(period, operation.date));
+  }
+
+  private changesIn(period: Period): readonly PoolChange[] {
+    const everydayIds = this.financeService
+      .accounts()
+      .filter((account) => this.financeService.isEveryday(account))
+      .map((account) => account.id);
+    const assigned = this.financeService
+      .assignments()
+      .filter((assignment) => this.periodService.includes(period, assignment.date))
+      .flatMap((assignment) => this.changesOfAssignment(assignment));
+    return this.operationsIn(period)
+      .flatMap((operation) => this.changesOfOperation(operation))
+      .concat(assigned)
+      .filter(({ accountId, amount }) => everydayIds.includes(accountId ?? '') && amount !== 0);
+  }
+
+  private changesOfOperation(operation: Operation): PoolChange[] {
+    const { type, fromId, toId, amount, purpose } = operation;
+    if (type === 'EXPENSE') {
+      return operation.parts.map((part) => ({
+        accountId: fromId,
+        purpose: part.purpose,
+        amount: -part.amount,
+      }));
+    }
+    if (type === 'INCOME') {
+      return [{ accountId: toId, purpose, amount }];
+    }
+    const moved = this.financeService.movedAmountOf(operation);
+    return [
+      { accountId: fromId, purpose: 'UNKNOWN', amount: -moved },
+      { accountId: toId, purpose: 'UNKNOWN', amount: moved },
+    ];
+  }
+
+  private changesOfAssignment({ accountId, purpose, amount }: Assignment): PoolChange[] {
+    return [
+      { accountId, purpose, amount },
+      { accountId, purpose: 'UNKNOWN', amount: -amount },
+    ];
+  }
+
+  private poolsOf(changes: readonly PoolChange[]): Pools {
+    const of = (purpose: Purpose) =>
+      this.sumOf(changes.filter((change) => change.purpose === purpose));
+    return {
+      MUST: of('MUST'),
+      WANT: of('WANT'),
+      UNKNOWN: of('UNKNOWN'),
+      total: this.sumOf(changes),
+    };
+  }
+
+  private sumOf(items: readonly { readonly amount: number }[]): number {
+    return items.reduce((sum, item) => sum + item.amount, 0);
+  }
+}

@@ -79,6 +79,7 @@ describe('debts', () => {
       .flush([{ id: 'fun', name: 'Rozrywka', icon: 'film', purpose: 'WANT', archived: false }]);
     answerOperations(...operations);
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
+    backend.expectOne('/api/finance/assignments').flush([]);
   }
 
   it('counts what is left and is late only until it is settled', () => {

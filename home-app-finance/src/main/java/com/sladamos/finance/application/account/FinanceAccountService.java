@@ -8,6 +8,7 @@ import com.sladamos.finance.domain.account.AccountDetails;
 import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.account.AccountRepository;
 import com.sladamos.finance.domain.account.AccountType;
+import com.sladamos.finance.domain.assignment.AssignmentRepository;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import java.util.HashSet;
@@ -24,10 +25,15 @@ public class FinanceAccountService {
 
     private final AccountRepository accountRepository;
     private final OperationRepository operationRepository;
+    private final AssignmentRepository assignmentRepository;
 
-    public FinanceAccountService(AccountRepository accountRepository, OperationRepository operationRepository) {
+    public FinanceAccountService(
+            AccountRepository accountRepository,
+            OperationRepository operationRepository,
+            AssignmentRepository assignmentRepository) {
         this.accountRepository = accountRepository;
         this.operationRepository = operationRepository;
+        this.assignmentRepository = assignmentRepository;
     }
 
     @Transactional(readOnly = true)
@@ -78,7 +84,7 @@ public class FinanceAccountService {
             return;
         }
         ensureNotCash(removed.get());
-        if (operationRepository.usesAccount(id)) {
+        if (operationRepository.usesAccount(id) || assignmentRepository.usesAccount(id)) {
             throw new FinanceRuleViolationException("finance.account.used");
         }
         accountRepository.remove(id);

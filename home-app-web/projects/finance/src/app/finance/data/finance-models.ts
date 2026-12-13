@@ -1,3 +1,11 @@
+export interface Assignment {
+  readonly id: string;
+  readonly accountId: string;
+  readonly purpose: ExpensePurpose;
+  readonly amount: number;
+  readonly date: string;
+}
+
 export interface BackupSummary {
   readonly createdAt: string;
   readonly operations: number;

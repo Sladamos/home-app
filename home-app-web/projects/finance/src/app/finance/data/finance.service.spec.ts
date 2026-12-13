@@ -85,6 +85,7 @@ describe('FinanceService', () => {
     backend.expectOne('/api/finance/kinds').flush([FOOD]);
     backend.expectOne('/api/finance/operations').flush([SAVING_VIEW]);
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
+    backend.expectOne('/api/finance/assignments').flush([]);
   }
 
   function load(): void {

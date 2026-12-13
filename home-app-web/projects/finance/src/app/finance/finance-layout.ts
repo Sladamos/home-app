@@ -8,6 +8,7 @@ import { AccountForm } from './accounts/account-form';
 import { DepositEnd } from './accounts/deposit-end';
 import { FinanceBackupService } from './backup/finance-backup.service';
 import { FinanceService } from './data/finance.service';
+import { AssignmentForm } from './summary/assignment-form';
 import { DebtDetails } from './debts/debt-details';
 import { DebtService } from './debts/debt.service';
 import { SettlementForm } from './debts/settlement-form';
@@ -23,6 +24,7 @@ import { OperationFiltersService, OperationShelf } from './operations/operation-
   imports: [
     AccountForm,
     AppIcon,
+    AssignmentForm,
     DebtDetails,
     DepositEnd,
     HeroKindsForm,
