@@ -22,6 +22,7 @@ import {
   DEBT_ROLES,
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
+import { SpendingService } from '../data/spending.service';
 import { DebtService } from '../debts/debt.service';
 import { FinanceDialogService } from '../dialog/finance-dialog.service';
 import { FinanceIcon } from '../shared/finance-icon';
@@ -53,6 +54,7 @@ export class OperationsPage implements OnDestroy {
   protected readonly operationTextService = inject(OperationTextService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   private readonly financeSavingService = inject(FinanceSavingService);
+  private readonly spendingService = inject(SpendingService);
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly moneyService = inject(MoneyService);
   private readonly injector = inject(Injector);
@@ -122,7 +124,7 @@ export class OperationsPage implements OnDestroy {
     if (operation.type === 'INCOME') {
       return operation.purpose === 'UNKNOWN' ? null : operation.purpose;
     }
-    if (operation.type !== 'EXPENSE') {
+    if (!this.spendingService.isSpending(operation)) {
       return null;
     }
     const purposes = new Set(operation.parts.map((part) => part.purpose));

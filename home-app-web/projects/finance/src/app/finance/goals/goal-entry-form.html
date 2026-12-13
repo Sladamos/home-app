@@ -1,0 +1,36 @@
+<ng-container *transloco="let t">
+  <app-finance-modal testId="goal-entry-form" [heading]="goal()?.name ?? ''" (closed)="leave()">
+    <form class="form" novalidate (submit)="save($event)">
+      <app-amount-field
+        [value]="draft().amount"
+        [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
+        (valueChange)="change({ amount: $event })"
+      />
+      <div class="f">
+        <span class="f-label" id="date-label">{{ t('finance.field.date') }}</span>
+        <app-date-field
+          labelledBy="date-label"
+          testId="date"
+          [value]="draft().date"
+          (valueChange)="change({ date: $event })"
+        />
+      </div>
+      <div class="d-footer full" [class.dirty]="changed()">
+        @if (changed()) {
+          <span class="note">{{ t('finance.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="financeSavingService.saving()"
+        >
+          {{ t('finance.save') }}
+        </button>
+      </div>
+    </form>
+  </app-finance-modal>
+</ng-container>

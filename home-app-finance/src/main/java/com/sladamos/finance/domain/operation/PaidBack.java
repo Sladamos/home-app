@@ -42,6 +42,11 @@ public record PaidBack(AccountId account, MoneyAmount amount, OperationId debtId
     }
 
     @Override
+    public Optional<OperationId> refundedExpense() {
+        return Optional.empty();
+    }
+
+    @Override
     public boolean needsTitle() {
         return false;
     }

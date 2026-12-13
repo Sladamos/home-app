@@ -2766,3 +2766,117 @@ a.chart-row {
     justify-self: start;
   }
 }
+.operation.REFUND {
+  --tone: var(--ok);
+}
+.tag.refund {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+.refund-items {
+  display: grid;
+  gap: 8px;
+}
+.refund-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.refund-head h3 {
+  margin: 0;
+}
+.refund-sum {
+  margin: 4px 0 0;
+  color: var(--muted);
+  text-align: right;
+}
+.refund-sum b {
+  margin-left: 8px;
+  color: var(--text);
+}
+.form .refund-items > .msg {
+  color: var(--danger);
+}
+.field-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
+}
+.goals > .empty {
+  grid-column: 1 / -1;
+}
+.goal {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 14px;
+}
+.goal-open {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.goal-open > strong {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.goal-open:hover > strong {
+  color: var(--accent);
+}
+.goal-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--muted);
+}
+.goal-amounts b {
+  color: var(--text);
+  font-size: 1.5rem;
+}
+.goal-track {
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent-strong) 20%, transparent);
+}
+.goal-track span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent-strong);
+}
+.goal-state {
+  color: var(--muted);
+}
+.goal-state.late {
+  color: var(--danger);
+}
+.form .refund-items .limit-field input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent-strong);
+  cursor: pointer;
+}
+.form .refund-items .limit-field > label {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.settlements > div:not(:has(.remove)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}

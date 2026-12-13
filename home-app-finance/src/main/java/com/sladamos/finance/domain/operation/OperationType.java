@@ -7,5 +7,6 @@ public enum OperationType {
     LENT,
     BORROWED,
     RETURNED,
-    PAID_BACK
+    PAID_BACK,
+    REFUND
 }

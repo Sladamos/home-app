@@ -10,6 +10,7 @@ import {
   Purpose,
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
+import { SpendingService } from '../data/spending.service';
 import { DebtService } from '../debts/debt.service';
 import { PeriodService } from '../period/period.service';
 
@@ -46,6 +47,7 @@ export class OperationFiltersService {
   private readonly financeService = inject(FinanceService);
   private readonly debtService = inject(DebtService);
   private readonly periodService = inject(PeriodService);
+  private readonly spendingService = inject(SpendingService);
 
   readonly shelf = signal<OperationShelf>('ALL');
   readonly search = signal('');
@@ -63,8 +65,14 @@ export class OperationFiltersService {
           this.financeService.movedAmountOf(operation) > 0,
       ),
   );
-  readonly income = computed(() => this.sumOfType('INCOME'));
-  readonly spent = computed(() => this.sumOfType('EXPENSE'));
+  readonly income = computed(() =>
+    this.inPeriod()
+      .filter((operation) => operation.type === 'INCOME')
+      .reduce((sum, operation) => sum + operation.amount, 0),
+  );
+  readonly spent = computed(() =>
+    this.inPeriod().reduce((sum, operation) => sum + this.spendingService.amountOf(operation), 0),
+  );
   readonly saved = computed(() =>
     this.inPeriod().reduce((sum, operation) => sum + this.financeService.savingsOf(operation), 0),
   );
@@ -107,6 +115,12 @@ export class OperationFiltersService {
         0,
       );
     }
+    if (this.matching().every((operation) => this.spendingService.isSpending(operation))) {
+      return this.matching()
+        .flatMap((operation) => this.spendingService.partsOf(operation))
+        .filter((part) => this.matchesPart(part))
+        .reduce((sum, part) => sum + part.amount, 0);
+    }
     const types = new Set(this.matching().map((operation) => operation.type));
     if (types.size !== 1) {
       return null;
@@ -137,7 +151,7 @@ export class OperationFiltersService {
   }
 
   matchingAmount(operation: Operation): number {
-    if (operation.type !== 'EXPENSE') {
+    if (!this.spendingService.isSpending(operation)) {
       return this.financeService.movedAmountOf(operation);
     }
     return operation.parts
@@ -159,15 +173,9 @@ export class OperationFiltersService {
     this.shelf.set('ALL');
   }
 
-  private sumOfType(type: OperationType): number {
-    return this.inPeriod()
-      .filter((operation) => operation.type === type)
-      .reduce((sum, operation) => sum + operation.amount, 0);
-  }
-
   private spentOn(kindId: string): number {
     return this.inPeriod()
-      .flatMap((operation) => operation.parts)
+      .flatMap((operation) => this.spendingService.partsOf(operation))
       .filter((part) => part.kindId === kindId)
       .reduce((sum, part) => sum + part.amount, 0);
   }
@@ -175,6 +183,9 @@ export class OperationFiltersService {
   private onShelf(operation: Operation, shelf: OperationShelf): boolean {
     if (shelf === 'SAVINGS') {
       return this.financeService.savingsOf(operation) !== 0;
+    }
+    if (shelf === 'EXPENSE') {
+      return this.spendingService.isSpending(operation);
     }
     return shelf === 'ALL' || operation.type === shelf;
   }
@@ -195,7 +206,7 @@ export class OperationFiltersService {
     if (debtRole && this.debtService.roleOf(operation) !== debtRole) {
       return false;
     }
-    if (operation.type === 'EXPENSE') {
+    if (this.spendingService.isSpending(operation)) {
       return operation.parts.some((part) => this.matchesPart(part));
     }
     return !kindId && (!purpose || (operation.type === 'INCOME' && operation.purpose === purpose));
@@ -213,6 +224,7 @@ export class OperationFiltersService {
     const loan = this.debtService.debtOf(operation.debtId ?? operation.id)?.loan;
     const texts = [
       operation.title,
+      this.financeService.operationOf(operation.expenseId ?? '')?.title ?? '',
       operation.shop,
       operation.description,
       loan?.person ?? '',

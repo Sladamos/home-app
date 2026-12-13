@@ -25,6 +25,7 @@ public class FinanceOperationService {
     private final AccountRepository accountRepository;
     private final ExpenseKindRepository expenseKindRepository;
     private final FinanceDebtService financeDebtService;
+    private final FinanceRefundService financeRefundService;
     private final OperationViewMapper operationViewMapper;
 
     public FinanceOperationService(
@@ -32,11 +33,13 @@ public class FinanceOperationService {
             AccountRepository accountRepository,
             ExpenseKindRepository expenseKindRepository,
             FinanceDebtService financeDebtService,
+            FinanceRefundService financeRefundService,
             OperationViewMapper operationViewMapper) {
         this.operationRepository = operationRepository;
         this.accountRepository = accountRepository;
         this.expenseKindRepository = expenseKindRepository;
         this.financeDebtService = financeDebtService;
+        this.financeRefundService = financeRefundService;
         this.operationViewMapper = operationViewMapper;
     }
 
@@ -73,6 +76,7 @@ public class FinanceOperationService {
     }
 
     public void remove(OperationId id) {
+        financeRefundService.removeRefundsOf(id);
         financeDebtService.remove(id);
     }
 
@@ -89,6 +93,7 @@ public class FinanceOperationService {
         if (!kindsKnown) {
             throw new FinanceRuleViolationException("finance.operation.unknownKind");
         }
+        financeRefundService.ensureFits(operation);
         financeDebtService.save(operation);
     }
 }

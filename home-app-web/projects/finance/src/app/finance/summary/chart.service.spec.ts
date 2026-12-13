@@ -28,6 +28,7 @@ function expense(date: string, amount: number, kindId = 'a'): Operation {
     person: '',
     dueDate: '',
     debtId: null,
+    expenseId: null,
   };
 }
 

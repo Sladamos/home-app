@@ -47,6 +47,7 @@ const SAVING: Operation = {
   person: '',
   dueDate: '',
   debtId: null,
+  expenseId: null,
 };
 const SAVING_VIEW = {
   id: 'saving',
@@ -87,6 +88,8 @@ describe('FinanceService', () => {
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
     backend.expectOne('/api/finance/assignments').flush([]);
     backend.expectOne('/api/finance/limits').flush({ want: null, kinds: [] });
+    backend.expectOne('/api/finance/recurring-expenses').flush([]);
+    backend.expectOne('/api/finance/goals').flush([]);
   }
 
   function load(): void {

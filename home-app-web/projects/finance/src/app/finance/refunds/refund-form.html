@@ -1,0 +1,112 @@
+<ng-container *transloco="let t">
+  <app-finance-modal
+    testId="refund-form"
+    [heading]="t('finance.refund.heading', { title: title() })"
+    (closed)="leave()"
+  >
+    <form class="form" novalidate (submit)="save($event)">
+      @if (items().length === 1) {
+        <app-amount-field
+          [value]="textOf(items()[0])"
+          [error]="
+            submitted()
+              ? nothingChosen()
+                ? 'finance.error.amount'
+                : errorOf(items()[0])
+              : undefined
+          "
+          [errorParams]="leftOf(items()[0])"
+          (valueChange)="write(items()[0], $event)"
+        />
+      } @else {
+        <div class="refund-items full">
+          <div class="refund-head">
+            <h3>{{ t('finance.refund.what') }}</h3>
+            <button
+              type="button"
+              class="link-btn"
+              data-testid="refund-everything"
+              (click)="chooseAll()"
+            >
+              {{ t('finance.refund.everything') }}
+            </button>
+          </div>
+          @for (item of items(); track item.key) {
+            <div
+              class="f limit-field"
+              data-testid="refund-item"
+              [class.err]="submitted() && errorOf(item)"
+            >
+              <label>
+                <input
+                  type="checkbox"
+                  data-testid="refund-chosen"
+                  [checked]="!!textOf(item)"
+                  (change)="toggle(item, $event)"
+                />
+                <app-finance-icon [name]="financeService.kindOf(item.part.kindId)?.icon ?? 'bag'" />
+                {{ item.part.name || financeService.kindOf(item.part.kindId)?.name }}
+              </label>
+              <div class="amount-field">
+                <input
+                  inputmode="decimal"
+                  autocomplete="off"
+                  data-testid="refund-amount"
+                  [attr.aria-label]="t('finance.field.amount')"
+                  [attr.placeholder]="moneyService.fieldText(item.left)"
+                  [value]="textOf(item)"
+                  (input)="writeFrom(item, $event)"
+                />
+                <span aria-hidden="true">{{ t('finance.currency') }}</span>
+              </div>
+              @if (submitted() && errorOf(item); as problem) {
+                <span class="msg" role="alert">{{ t(problem, leftOf(item)) }}</span>
+              }
+            </div>
+          }
+          <p class="refund-sum">
+            {{ t('finance.parts.sum') }}
+            <b class="money" data-testid="refund-sum">{{ moneyService.text(sum()) }}</b>
+          </p>
+          @if (submitted() && nothingChosen()) {
+            <span class="msg" role="alert">{{ t('finance.error.refundNothing') }}</span>
+          }
+        </div>
+      }
+      <app-account-select
+        fieldId="to"
+        [chosen]="draft().toId"
+        [error]="submitted() && !draft().toId ? 'finance.error.account' : undefined"
+        (chosenChange)="change({ toId: $event })"
+      />
+      <div class="f" [class.err]="submitted() && tooEarly()">
+        <span class="f-label" id="date-label">{{ t('finance.field.date') }}</span>
+        <app-date-field
+          labelledBy="date-label"
+          testId="date"
+          [value]="draft().date"
+          (valueChange)="change({ date: $event })"
+        />
+        @if (submitted() && tooEarly()) {
+          <span class="msg" role="alert">{{ t('finance.error.beforePurchase') }}</span>
+        }
+      </div>
+      <div class="d-footer full" [class.dirty]="changed()">
+        @if (changed()) {
+          <span class="note">{{ t('finance.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="financeSavingService.saving()"
+        >
+          {{ t('finance.save') }}
+        </button>
+      </div>
+    </form>
+  </app-finance-modal>
+</ng-container>

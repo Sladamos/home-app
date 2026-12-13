@@ -20,6 +20,7 @@ import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.PaidBack;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.operation.Refund;
 import com.sladamos.finance.domain.operation.Returned;
 import com.sladamos.finance.domain.operation.Transfer;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.ExpensePartDocument;
@@ -68,7 +69,8 @@ public class OperationDocumentMapper {
                 partDocuments,
                 flow.terms().map(DebtTerms::person).orElse(null),
                 flow.terms().map(DebtTerms::dueDate).orElse(null),
-                flow.settledDebt().map(OperationId::value).orElse(null));
+                flow.settledDebt().map(OperationId::value).orElse(null),
+                flow.refundedExpense().map(OperationId::value).orElse(null));
     }
 
     private ExpensePartDocument partDocument(ExpensePart part) {
@@ -88,6 +90,7 @@ public class OperationDocumentMapper {
             case BORROWED -> borrowedOf(document);
             case RETURNED -> returnedOf(document);
             case PAID_BACK -> paidBackOf(document);
+            case REFUND -> refundOf(document);
         };
     }
 
@@ -143,6 +146,14 @@ public class OperationDocumentMapper {
         }
         OperationId debtId = new OperationId(document.debtId());
         return new DebtExpense(account, purchase, debtId);
+    }
+
+    private Refund refundOf(MoneyFlowDocument document) {
+        AccountId account = new AccountId(document.toAccountId());
+        List<ExpensePart> parts = document.parts().stream().map(this::partOf).toList();
+        Purchase returnedGoods = new Purchase(document.shop(), Set.of(), parts);
+        OperationId expenseId = new OperationId(document.expenseId());
+        return new Refund(account, returnedGoods, expenseId);
     }
 
     private ExpensePart partOf(ExpensePartDocument document) {

@@ -16,6 +16,9 @@ public interface OperationJpaEntityRepository extends JpaRepository<OperationJpa
     List<OperationJpaEntity> findAllByDebtIdOrderByDateAscEntryNumberAsc(UUID debtId);
 
     @EntityGraph(attributePaths = "parts")
+    List<OperationJpaEntity> findAllByRefundedIdOrderByDateAscEntryNumberAsc(UUID refundedId);
+
+    @EntityGraph(attributePaths = "parts")
     Optional<OperationJpaEntity> findWithPartsById(UUID id);
 
     @Query("SELECT COUNT(operation) > 0 FROM FinanceOperation operation"

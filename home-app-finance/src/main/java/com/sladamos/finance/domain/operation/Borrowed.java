@@ -42,6 +42,11 @@ public record Borrowed(AccountId account, MoneyAmount amount, DebtTerms debtTerm
     }
 
     @Override
+    public Optional<OperationId> refundedExpense() {
+        return Optional.empty();
+    }
+
+    @Override
     public boolean needsTitle() {
         return false;
     }

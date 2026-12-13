@@ -1,0 +1,99 @@
+<ng-container *transloco="let t">
+  <app-finance-modal
+    testId="recurring-form"
+    [heading]="t(recurringExpenseId() ? 'finance.recurring.edit' : 'finance.recurring.new')"
+    (closed)="leave()"
+  >
+    <form class="form" novalidate (submit)="save($event)">
+      <div class="f" [class.err]="submitted() && !draft().title.trim()">
+        <label for="title">{{ t('finance.field.name') }}</label>
+        <input
+          id="title"
+          maxlength="200"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="title"
+          [value]="draft().title"
+          (input)="changeTitle($event)"
+        />
+        @if (submitted() && !draft().title.trim()) {
+          <span class="msg" role="alert">{{ t('finance.error.name') }}</span>
+        }
+      </div>
+      <app-amount-field
+        [value]="draft().amount"
+        [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
+        (valueChange)="change({ amount: $event })"
+      />
+      <div class="f" [class.err]="submitted() && !draft().kindId">
+        <label for="kind">{{ t('finance.parts.title') }}</label>
+        <select id="kind" data-testid="kind-select" (change)="changeKind($event)">
+          <option value="" hidden [selected]="!draft().kindId">{{ t('finance.choose') }}</option>
+          @for (kind of kinds(); track kind.id) {
+            <option [value]="kind.id" [selected]="draft().kindId === kind.id">
+              {{ kind.name }}
+            </option>
+          }
+        </select>
+        @if (submitted() && !draft().kindId) {
+          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
+        }
+      </div>
+      <div class="f" [class.err]="submitted() && !draft().purpose">
+        <span class="f-label">{{ t('finance.field.mustOrWant') }}</span>
+        <app-purpose-chips
+          testIdPrefix="purpose-"
+          [label]="t('finance.field.mustOrWant')"
+          [purposes]="purposes"
+          [chosen]="draft().purpose"
+          (chosenChange)="change({ purpose: $event })"
+        />
+        @if (submitted() && !draft().purpose) {
+          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
+        }
+      </div>
+      <app-account-select
+        fieldId="from"
+        [chosen]="draft().accountId"
+        [error]="submitted() && !draft().accountId ? 'finance.error.account' : undefined"
+        (chosenChange)="change({ accountId: $event })"
+      />
+      <div class="f">
+        <span class="f-label" id="date-label">{{ t('finance.recurring.date') }}</span>
+        <app-date-field
+          labelledBy="date-label"
+          testId="date"
+          [allowFuture]="true"
+          [value]="draft().nextDate"
+          (valueChange)="change({ nextDate: $event })"
+        />
+        @if (addedAtOnce()) {
+          <span class="field-note" data-testid="added-at-once">{{
+            t('finance.recurring.addedAtOnce', { count: addedAtOnce() })
+          }}</span>
+        }
+      </div>
+      <div class="d-footer full" [class.dirty]="changed()">
+        @if (changed()) {
+          <span class="note">{{ t('finance.form.unsaved') }}</span>
+        }
+        @if (recurringExpenseId()) {
+          <button type="button" class="btn danger" data-testid="remove" (click)="remove()">
+            <app-icon name="trash" />{{ t('finance.remove') }}
+          </button>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="financeSavingService.saving()"
+        >
+          {{ t('finance.save') }}
+        </button>
+      </div>
+    </form>
+  </app-finance-modal>
+</ng-container>

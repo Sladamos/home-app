@@ -12,7 +12,6 @@ import { LimitService } from '../limits/limit.service';
 import { FinanceIcon } from '../shared/finance-icon';
 import { MoneyService } from '../shared/money.service';
 import { ChartService } from './chart.service';
-import { SummaryService } from './summary.service';
 
 const GAP = 0.6;
 const THINNEST = 0.3;
@@ -84,7 +83,6 @@ const THINNEST = 0.3;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KindsChart {
-  private readonly summaryService = inject(SummaryService);
   protected readonly limitService = inject(LimitService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly chartService = inject(ChartService);
@@ -100,7 +98,8 @@ export class KindsChart {
   });
   protected readonly shown = computed(() => {
     const slice = this.chartService.kindSlices().find(({ key }) => key === this.pointed());
-    return slice ?? { amount: this.summaryService.sums().spent, share: 100 };
+    const whole = this.chartService.kindSlices().reduce((sum, { amount }) => sum + amount, 0);
+    return slice ?? { amount: whole, share: 100 };
   });
 
   protected percent(share: number): string {

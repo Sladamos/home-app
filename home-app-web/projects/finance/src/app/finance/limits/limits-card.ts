@@ -61,7 +61,7 @@ export class LimitsCard {
   readonly chosen = output<Partial<OperationFilters>>();
 
   protected widthOf({ share }: LimitUse): number {
-    return Math.min(FULL, share);
+    return Math.min(FULL, Math.max(0, share));
   }
 
   protected differenceOf({ limit, spent }: LimitUse): string {

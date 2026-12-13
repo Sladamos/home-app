@@ -66,6 +66,6 @@ export class LimitService {
   }
 
   private spentOn(kindId: string): number {
-    return this.summaryService.spentByKind().find(({ kind }) => kind.id === kindId)?.amount ?? 0;
+    return this.summaryService.spentOnKind(kindId);
   }
 }

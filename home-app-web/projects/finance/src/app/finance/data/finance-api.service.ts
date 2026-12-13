@@ -9,6 +9,8 @@ import {
   FinanceHighlightedKindsView,
   FinanceMoneyFlowRequest,
   FinanceMonthlyLimitsView,
+  FinanceGoalView,
+  FinanceRecurringExpenseView,
   FinanceOperationView,
   PutFinanceDepositEndRequest,
   PutFinanceOperationRequest,
@@ -20,6 +22,9 @@ import {
   ExpenseKind,
   HeroKinds,
   MonthlyLimits,
+  RecurringExpense,
+  Goal,
+  GoalEntry,
   Operation,
 } from './finance-models';
 
@@ -131,6 +136,41 @@ export class FinanceApiService {
     return this.httpClient.put<void>(`${API}/limits`, monthlyLimits);
   }
 
+  recurringExpenses(): Observable<readonly RecurringExpense[]> {
+    return this.httpClient.get<FinanceRecurringExpenseView[]>(`${API}/recurring-expenses`);
+  }
+
+  saveRecurringExpense({ id, ...recurringExpense }: RecurringExpense): Observable<void> {
+    return this.httpClient.put<void>(`${API}/recurring-expenses/${id}`, recurringExpense);
+  }
+
+  removeRecurringExpense(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/recurring-expenses/${id}`);
+  }
+
+  goals(): Observable<readonly Goal[]> {
+    return this.httpClient
+      .get<FinanceGoalView[]>(`${API}/goals`)
+      .pipe(map((goals) => goals.map((goal) => ({ ...goal, deadline: goal.deadline ?? '' }))));
+  }
+
+  saveGoal({ id, name, target, startDate, deadline }: Goal): Observable<void> {
+    const request = { name, target, startDate, deadline: deadline || undefined };
+    return this.httpClient.put<void>(`${API}/goals/${id}`, request);
+  }
+
+  removeGoal(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/goals/${id}`);
+  }
+
+  saveGoalEntry(goalId: string, { id, amount, date }: GoalEntry): Observable<void> {
+    return this.httpClient.put<void>(`${API}/goals/${goalId}/entries/${id}`, { amount, date });
+  }
+
+  removeGoalEntry(goalId: string, id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/goals/${goalId}/entries/${id}`);
+  }
+
   downloadBackup(): Observable<FinanceBackupFile> {
     return this.httpClient.get(`${API}/backup`, { observe: 'response', responseType: 'blob' }).pipe(
       map((response) => ({
@@ -165,6 +205,7 @@ export class FinanceApiService {
     const fromAccountId = operation.fromId ?? undefined;
     const toAccountId = operation.toId ?? undefined;
     const debtId = operation.debtId ?? undefined;
+    const expenseId = operation.expenseId ?? undefined;
     const { person } = operation;
     const dueDate = operation.dueDate || undefined;
     switch (type) {
@@ -180,6 +221,8 @@ export class FinanceApiService {
         return { type, amount, toAccountId, debtId };
       case 'PAID_BACK':
         return { type, amount, fromAccountId, debtId };
+      case 'REFUND':
+        return { type, amount, toAccountId, shop, parts: [...operation.parts], expenseId };
       case 'EXPENSE':
         return {
           type,
@@ -211,6 +254,7 @@ export class FinanceApiService {
       person: flow.person ?? '',
       dueDate: flow.dueDate ?? '',
       debtId: flow.debtId ?? null,
+      expenseId: flow.expenseId ?? null,
     };
   }
 }

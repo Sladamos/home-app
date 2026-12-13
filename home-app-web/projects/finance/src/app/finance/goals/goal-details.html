@@ -1,0 +1,72 @@
+<ng-container *transloco="let t">
+  @if (progress(); as shown) {
+    <app-finance-modal
+      testId="goal-details"
+      [heading]="shown.goal.name"
+      (closed)="financeDialogService.close()"
+    >
+      <app-goal-progress class="goal-shown" [progress]="shown" />
+      <dl class="facts">
+        <dt>{{ t('finance.goal.start') }}</dt>
+        <dd>{{ localFormatService.longDate(shown.goal.startDate) }}</dd>
+        @if (shown.goal.deadline) {
+          <dt>{{ t('finance.goal.deadline') }}</dt>
+          <dd [class.late]="shown.late">{{ localFormatService.longDate(shown.goal.deadline) }}</dd>
+        }
+      </dl>
+      <div>
+        <button
+          type="button"
+          class="btn primary"
+          data-testid="put-aside-shown"
+          (click)="financeDialogService.putAside(shown.goal.id, null)"
+        >
+          {{ t('finance.goal.putAside') }}
+        </button>
+      </div>
+      @if (entries().length) {
+        <section class="section">
+          <h3>{{ t('finance.goal.entries') }}</h3>
+          <div class="settlements">
+            @for (entry of entries(); track entry.id) {
+              <div data-testid="goal-entry">
+                <button
+                  type="button"
+                  class="what"
+                  data-testid="edit-goal-entry"
+                  (click)="financeDialogService.putAside(shown.goal.id, entry.id)"
+                >
+                  {{ localFormatService.longDate(entry.date) }}
+                </button>
+                <span class="money">{{ moneyService.text(entry.amount) }}</span>
+                <button
+                  type="button"
+                  class="remove"
+                  data-testid="remove-goal-entry"
+                  [attr.aria-label]="t('finance.remove')"
+                  [attr.title]="t('finance.remove')"
+                  (click)="removeEntry(entry)"
+                >
+                  <app-icon name="trash" />
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+      }
+      <div class="d-footer">
+        <button type="button" class="btn danger" data-testid="remove" (click)="remove(shown.goal)">
+          <app-icon name="trash" />{{ t('finance.remove') }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-testid="edit"
+          (click)="financeDialogService.editGoal(shown.goal.id)"
+        >
+          <app-icon name="edit" />{{ t('finance.edit') }}
+        </button>
+      </div>
+    </app-finance-modal>
+  }
+</ng-container>

@@ -17,6 +17,18 @@ export const routes: Routes = [
           import('./finance/debts/debts-page').then((module) => module.DebtsPage),
       },
       {
+        path: 'recurring',
+        loadComponent: () =>
+          import('./finance/recurring/recurring-expenses-page').then(
+            (module) => module.RecurringExpensesPage,
+          ),
+      },
+      {
+        path: 'goals',
+        loadComponent: () =>
+          import('./finance/goals/goals-page').then((module) => module.GoalsPage),
+      },
+      {
         path: 'summary',
         loadComponent: () =>
           import('./finance/summary/summary-page').then((module) => module.SummaryPage),

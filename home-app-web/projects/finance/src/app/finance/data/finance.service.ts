@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, catchError, forkJoin, map, of, switchMap, tap, throwError } from 'rxjs';
 import { FinanceApiService } from './finance-api.service';
+import { FinancePlanService } from './finance-plan.service';
 import {
   EVERYDAY_ACCOUNT_TYPES,
   Account,
@@ -11,6 +12,7 @@ import {
   HeroKinds,
   MonthlyLimits,
   Operation,
+  RecurringExpense,
 } from './finance-models';
 
 export type FinanceLoading = 'LOADING' | 'READY' | 'FAILED';
@@ -34,6 +36,7 @@ export interface KindSettings {
 @Injectable({ providedIn: 'root' })
 export class FinanceService {
   private readonly financeApiService = inject(FinanceApiService);
+  private readonly financePlanService = inject(FinancePlanService);
   private readonly translocoService = inject(TranslocoService);
 
   private readonly currentLoading = signal<FinanceLoading>('LOADING');
@@ -143,13 +146,20 @@ export class FinanceService {
     const assignments = this.assignments().filter(
       (assignment) => assignment.accountId === accountId,
     );
-    return operations.length + assignments.length;
+    const recurringExpenses = this.financePlanService
+      .recurringExpenses()
+      .filter((recurringExpense) => recurringExpense.accountId === accountId);
+    return operations.length + assignments.length + recurringExpenses.length;
   }
 
   kindUses(kindId: string): number {
-    return this.operations().filter((operation) =>
+    const operations = this.operations().filter((operation) =>
       operation.parts.some((part) => part.kindId === kindId),
-    ).length;
+    );
+    const recurringExpenses = this.financePlanService
+      .recurringExpenses()
+      .filter((recurringExpense) => recurringExpense.kindId === kindId);
+    return operations.length + recurringExpenses.length;
   }
 
   load(): void {
@@ -181,10 +191,18 @@ export class FinanceService {
       .pipe(
         tap(() =>
           this.storedOperations.update((operations) =>
-            this.without(operations, id).filter((operation) => operation.debtId !== id),
+            this.without(operations, id).filter(
+              (operation) => operation.debtId !== id && operation.expenseId !== id,
+            ),
           ),
         ),
       );
+  }
+
+  saveRecurringExpense(recurringExpense: RecurringExpense): Observable<void> {
+    return this.financeApiService
+      .saveRecurringExpense(recurringExpense)
+      .pipe(switchMap(() => this.refresh()));
   }
 
   saveAssignment(assignment: Assignment): Observable<void> {
@@ -324,6 +342,7 @@ export class FinanceService {
       heroKinds: this.financeApiService.heroKinds(),
       assignments: this.financeApiService.assignments(),
       monthlyLimits: this.financeApiService.monthlyLimits(),
+      plans: this.financePlanService.refresh(),
     }).pipe(
       map(({ accounts, kinds, operations, heroKinds, assignments, monthlyLimits }) => {
         this.storedAccounts.set(accounts);

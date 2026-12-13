@@ -17,6 +17,11 @@ export type OpenFinanceDialog =
   | { readonly kind: 'expenseKind'; readonly id: string | null }
   | { readonly kind: 'deposit'; readonly id: string }
   | { readonly kind: 'limits'; readonly id: null }
+  | { readonly kind: 'refund'; readonly id: string; readonly refundId: string | null }
+  | { readonly kind: 'recurringExpense'; readonly id: string | null }
+  | { readonly kind: 'goal'; readonly id: string }
+  | { readonly kind: 'goalForm'; readonly id: string | null }
+  | { readonly kind: 'goalEntry'; readonly id: string; readonly entryId: string | null }
   | { readonly kind: 'heroKinds'; readonly id: null };
 
 @Injectable({ providedIn: 'root' })
@@ -63,6 +68,30 @@ export class FinanceDialogService {
 
   endDeposit(id: string): void {
     this.opened.set({ kind: 'deposit', id });
+  }
+
+  refund(expenseId: string): void {
+    this.opened.set({ kind: 'refund', id: expenseId, refundId: null });
+  }
+
+  editRefund(expenseId: string, refundId: string): void {
+    this.opened.set({ kind: 'refund', id: expenseId, refundId });
+  }
+
+  openRecurringExpense(id: string | null): void {
+    this.opened.set({ kind: 'recurringExpense', id });
+  }
+
+  openGoal(id: string): void {
+    this.opened.set({ kind: 'goal', id });
+  }
+
+  editGoal(id: string | null): void {
+    this.opened.set({ kind: 'goalForm', id });
+  }
+
+  putAside(goalId: string, entryId: string | null): void {
+    this.opened.set({ kind: 'goalEntry', id: goalId, entryId });
   }
 
   setLimits(): void {

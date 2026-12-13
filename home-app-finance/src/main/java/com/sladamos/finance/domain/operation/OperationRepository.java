@@ -15,6 +15,8 @@ public interface OperationRepository {
 
     List<Operation> settlementsOf(OperationId debtId);
 
+    List<Operation> refundsOf(OperationId expenseId);
+
     void save(Operation operation);
 
     void remove(OperationId id);

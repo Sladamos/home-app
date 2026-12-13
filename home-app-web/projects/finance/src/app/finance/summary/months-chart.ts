@@ -70,7 +70,7 @@ export class MonthsChart {
       label: this.localFormatService.shortMonthName(month.month),
       inPeriod: this.periodService.contains(month.period.from),
       incomeHeight: (100 * month.income) / this.scale(),
-      spentHeight: (100 * month.spent) / this.scale(),
+      spentHeight: (100 * Math.max(0, month.spent)) / this.scale(),
     })),
   );
 

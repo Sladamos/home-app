@@ -10,6 +10,7 @@ import com.sladamos.finance.domain.assignment.Assignment;
 import com.sladamos.finance.domain.assignment.AssignmentId;
 import com.sladamos.finance.domain.assignment.PurposeShare;
 import com.sladamos.finance.domain.contents.FinanceContents;
+import com.sladamos.finance.domain.contents.FinancePlans;
 import com.sladamos.finance.domain.contents.FinanceSettings;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindDetails;
@@ -19,10 +20,12 @@ import com.sladamos.finance.domain.limit.MonthlyLimits;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.MonthlyLimitsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -34,11 +37,15 @@ public class FinanceBackupDocumentMapper {
 
     private final OperationDocumentMapper operationDocumentMapper;
     private final MonthlyLimitsDocumentMapper monthlyLimitsDocumentMapper;
+    private final FinancePlansDocumentMapper financePlansDocumentMapper;
 
     public FinanceBackupDocumentMapper(
-            OperationDocumentMapper operationDocumentMapper, MonthlyLimitsDocumentMapper monthlyLimitsDocumentMapper) {
+            OperationDocumentMapper operationDocumentMapper,
+            MonthlyLimitsDocumentMapper monthlyLimitsDocumentMapper,
+            FinancePlansDocumentMapper financePlansDocumentMapper) {
         this.operationDocumentMapper = operationDocumentMapper;
         this.monthlyLimitsDocumentMapper = monthlyLimitsDocumentMapper;
+        this.financePlansDocumentMapper = financePlansDocumentMapper;
     }
 
     public List<AccountDocument> accountDocuments(FinanceContents contents) {
@@ -71,13 +78,24 @@ public class FinanceBackupDocumentMapper {
         return monthlyLimitsDocumentMapper.toDocument(limits);
     }
 
+    public List<RecurringExpenseDocument> recurringExpenseDocuments(FinanceContents contents) {
+        FinancePlans plans = contents.settings().plans();
+        return financePlansDocumentMapper.recurringExpenseDocuments(plans);
+    }
+
+    public List<GoalDocument> goalDocuments(FinanceContents contents) {
+        FinancePlans plans = contents.settings().plans();
+        return financePlansDocumentMapper.goalDocuments(plans);
+    }
+
     public FinanceContents toContents(FinanceBackupDocument document) {
         List<Account> accounts =
                 document.accounts().stream().map(this::accountOf).toList();
         List<ExpenseKind> kinds = document.kinds().stream().map(this::kindOf).toList();
         HighlightedKinds highlighted = highlightedOf(document.highlightedKinds());
         MonthlyLimits limits = monthlyLimitsDocumentMapper.toLimits(document.monthlyLimits());
-        FinanceSettings settings = new FinanceSettings(highlighted, limits);
+        FinancePlans plans = financePlansDocumentMapper.toPlans(document);
+        FinanceSettings settings = new FinanceSettings(highlighted, limits, plans);
         List<Operation> operations = document.operations().stream()
                 .map(operationDocumentMapper::toOperation)
                 .toList();

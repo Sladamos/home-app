@@ -6,6 +6,7 @@ import { FinanceService } from '../data/finance.service';
 import { DebtService } from '../debts/debt.service';
 import { OperationRemovalService } from '../operations/operation-removal.service';
 import { OperationTextService } from '../operations/operation-text.service';
+import { RefundService } from '../refunds/refund.service';
 import { FinanceIcon } from '../shared/finance-icon';
 import { FinanceModal } from '../shared/finance-modal';
 import { MoneyService } from '../shared/money.service';
@@ -23,8 +24,9 @@ export class OperationDetails {
   protected readonly moneyService = inject(MoneyService);
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly operationRemovalService = inject(OperationRemovalService);
-  private readonly operationTextService = inject(OperationTextService);
+  protected readonly operationTextService = inject(OperationTextService);
   private readonly debtService = inject(DebtService);
+  private readonly refundService = inject(RefundService);
 
   readonly operationId = input.required<string>();
   protected readonly operation = computed(() =>
@@ -44,7 +46,24 @@ export class OperationDetails {
     () => this.debtService.debtOf(this.operation()?.debtId ?? null)?.loan,
   );
 
+  protected readonly bought = computed(() =>
+    this.financeService.operationOf(this.operation()?.expenseId ?? ''),
+  );
+  protected readonly refunds = computed(() => this.refundService.refundsOf(this.operationId()));
+  protected readonly refundable = computed(() => {
+    const operation = this.operation();
+    return !!operation && this.refundService.refundableItems(operation, null).length > 0;
+  });
+
+  protected accountNameOf(refund: Operation): string {
+    return this.financeService.accountOf(refund.toId)?.name ?? '';
+  }
+
   protected edit(edited: Operation): void {
+    if (edited.expenseId) {
+      this.financeDialogService.editRefund(edited.expenseId, edited.id);
+      return;
+    }
     if (edited.debtId) {
       this.financeDialogService.editSettlement(edited.debtId, edited.id);
       return;

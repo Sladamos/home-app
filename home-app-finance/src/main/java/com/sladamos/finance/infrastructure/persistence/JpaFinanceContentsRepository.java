@@ -9,10 +9,6 @@ import com.sladamos.finance.domain.contents.FinanceContentsRepository;
 import com.sladamos.finance.domain.contents.FinanceSettings;
 import com.sladamos.finance.domain.kind.ExpenseKind;
 import com.sladamos.finance.domain.kind.ExpenseKindRepository;
-import com.sladamos.finance.domain.kind.HighlightedKinds;
-import com.sladamos.finance.domain.kind.HighlightedKindsRepository;
-import com.sladamos.finance.domain.limit.MonthlyLimits;
-import com.sladamos.finance.domain.limit.MonthlyLimitsRepository;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import java.util.List;
@@ -25,26 +21,23 @@ public class JpaFinanceContentsRepository implements FinanceContentsRepository {
 
     private final AccountRepository accountRepository;
     private final ExpenseKindRepository expenseKindRepository;
-    private final HighlightedKindsRepository highlightedKindsRepository;
-    private final MonthlyLimitsRepository monthlyLimitsRepository;
     private final OperationRepository operationRepository;
     private final AssignmentRepository assignmentRepository;
+    private final FinanceSettingsStore financeSettingsStore;
     private final FinanceTables financeTables;
 
     public JpaFinanceContentsRepository(
             AccountRepository accountRepository,
             ExpenseKindRepository expenseKindRepository,
-            HighlightedKindsRepository highlightedKindsRepository,
-            MonthlyLimitsRepository monthlyLimitsRepository,
             OperationRepository operationRepository,
             AssignmentRepository assignmentRepository,
+            FinanceSettingsStore financeSettingsStore,
             FinanceTables financeTables) {
         this.accountRepository = accountRepository;
         this.expenseKindRepository = expenseKindRepository;
-        this.highlightedKindsRepository = highlightedKindsRepository;
-        this.monthlyLimitsRepository = monthlyLimitsRepository;
         this.operationRepository = operationRepository;
         this.assignmentRepository = assignmentRepository;
+        this.financeSettingsStore = financeSettingsStore;
         this.financeTables = financeTables;
     }
 
@@ -52,9 +45,7 @@ public class JpaFinanceContentsRepository implements FinanceContentsRepository {
     public FinanceContents current() {
         List<Account> accounts = accountRepository.all();
         List<ExpenseKind> kinds = expenseKindRepository.all();
-        HighlightedKinds highlightedKinds = highlightedKindsRepository.current();
-        MonthlyLimits monthlyLimits = monthlyLimitsRepository.current();
-        FinanceSettings settings = new FinanceSettings(highlightedKinds, monthlyLimits);
+        FinanceSettings settings = financeSettingsStore.current();
         List<Operation> operations = operationRepository.newestFirst();
         List<Assignment> assignments = assignmentRepository.newestFirst();
         return new FinanceContents(accounts, kinds, settings, operations, assignments);
@@ -64,8 +55,6 @@ public class JpaFinanceContentsRepository implements FinanceContentsRepository {
     public void replace(FinanceContents contents) {
         financeTables.clear();
         financeTables.fill(contents);
-        FinanceSettings settings = contents.settings();
-        highlightedKindsRepository.save(settings.highlightedKinds());
-        monthlyLimitsRepository.save(settings.monthlyLimits());
+        financeSettingsStore.save(contents.settings());
     }
 }

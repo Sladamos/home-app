@@ -16,6 +16,31 @@ export interface MonthlyLimits {
   readonly kinds: readonly KindLimit[];
 }
 
+export interface RecurringExpense {
+  readonly id: string;
+  readonly title: string;
+  readonly amount: number;
+  readonly accountId: string;
+  readonly kindId: string;
+  readonly purpose: ExpensePurpose;
+  readonly nextDate: string;
+}
+
+export interface GoalEntry {
+  readonly id: string;
+  readonly amount: number;
+  readonly date: string;
+}
+
+export interface Goal {
+  readonly id: string;
+  readonly name: string;
+  readonly target: number;
+  readonly startDate: string;
+  readonly deadline: string;
+  readonly entries: readonly GoalEntry[];
+}
+
 export interface BackupSummary {
   readonly createdAt: string;
   readonly operations: number;
@@ -23,7 +48,7 @@ export interface BackupSummary {
 
 export type LoanType = 'LENT' | 'BORROWED';
 export type DebtRole = LoanType | 'RETURNED' | 'PAID_BACK';
-export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER' | DebtRole;
+export type OperationType = 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | DebtRole;
 export type AccountType = 'CASH' | 'CURRENT' | 'SAVINGS' | 'DEPOSIT' | 'INVESTMENT';
 export type ExpensePurpose = 'MUST' | 'WANT';
 export type Purpose = ExpensePurpose | 'UNKNOWN';
@@ -37,6 +62,7 @@ export const OPERATION_TYPES: readonly OperationType[] = [
   'EXPENSE',
   'INCOME',
   'TRANSFER',
+  'REFUND',
   ...DEBT_ROLES,
 ];
 export const ACCOUNT_TYPES: readonly AccountType[] = [
@@ -104,4 +130,5 @@ export interface Operation {
   readonly person: string;
   readonly dueDate: string;
   readonly debtId: string | null;
+  readonly expenseId: string | null;
 }

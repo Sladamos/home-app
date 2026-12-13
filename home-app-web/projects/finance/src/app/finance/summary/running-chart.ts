@@ -154,7 +154,7 @@ export class RunningChart {
   }
 
   private heightOf(amount: number): number {
-    return (HEIGHT * amount) / this.scale();
+    return (HEIGHT * Math.max(0, amount)) / this.scale();
   }
 
   private shortDate(date: string): string {

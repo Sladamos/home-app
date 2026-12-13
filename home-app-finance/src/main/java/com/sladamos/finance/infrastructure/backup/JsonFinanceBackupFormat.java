@@ -7,10 +7,12 @@ import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.MonthlyLimitsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
@@ -41,6 +43,9 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
         List<OperationDocument> operations = financeBackupDocumentMapper.operationDocuments(contents);
         List<AssignmentDocument> assignments = financeBackupDocumentMapper.assignmentDocuments(contents);
         MonthlyLimitsDocument monthlyLimits = financeBackupDocumentMapper.monthlyLimitsDocument(contents);
+        List<RecurringExpenseDocument> recurringExpenses =
+                financeBackupDocumentMapper.recurringExpenseDocuments(contents);
+        List<GoalDocument> goals = financeBackupDocumentMapper.goalDocuments(contents);
         FinanceBackupDocument document = new FinanceBackupDocument(
                 FORMAT_VERSION,
                 backup.createdAt(),
@@ -49,7 +54,9 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
                 highlightedKinds,
                 operations,
                 assignments,
-                monthlyLimits);
+                monthlyLimits,
+                recurringExpenses,
+                goals);
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(document);
     }
 

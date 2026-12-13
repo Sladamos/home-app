@@ -49,3 +49,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0024](0024-finance-data-and-operations.md) | Finance data: accounts, operations and kinds of expenses | Accepted |
 | [0025](0025-debts-as-operations.md) | Debts as operations with their settlements | Proposed |
 | [0026](0026-money-assigned-to-a-purpose.md) | Money assigned to a purpose | Proposed |
+| [0027](0027-returned-goods-recurring-expenses-and-goals.md) | Returned goods, recurring expenses and goals | Proposed |

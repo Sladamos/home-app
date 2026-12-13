@@ -47,6 +47,11 @@ public record Expense(AccountId account, Purchase bought) implements MoneyFlow {
     }
 
     @Override
+    public Optional<OperationId> refundedExpense() {
+        return Optional.empty();
+    }
+
+    @Override
     public boolean needsTitle() {
         return false;
     }

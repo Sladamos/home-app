@@ -5,7 +5,7 @@
       [heading]="heading()"
       (closed)="financeDialogService.close()"
     >
-      <div class="big-amount money" [class.in]="shown.type === 'INCOME'">
+      <div class="big-amount money" [class.in]="operationTextService.signOf(shown) === '+'">
         {{ moneyService.text(shown.amount) }}
       </div>
       <dl class="facts">
@@ -37,6 +37,20 @@
               (click)="financeDialogService.openDebt(settledLoan.id)"
             >
               {{ settledLoan.person }}
+            </button>
+          </dd>
+        }
+        @if (bought(); as expense) {
+          <dt>{{ t('finance.type.EXPENSE') }}</dt>
+          <dd>
+            <button
+              type="button"
+              class="fact-link"
+              data-testid="open-expense"
+              (click)="financeDialogService.openOperation(expense.id)"
+            >
+              {{ operationTextService.titleOf(expense) }},
+              {{ localFormatService.longDate(expense.date) }}
             </button>
           </dd>
         }
@@ -79,7 +93,38 @@
           </div>
         </section>
       }
+      @if (refunds().length) {
+        <section class="section">
+          <h3>{{ t('finance.refund.many') }}</h3>
+          <div class="settlements">
+            @for (refund of refunds(); track refund.id) {
+              <div data-testid="refund">
+                <button
+                  type="button"
+                  class="what"
+                  data-testid="open-refund"
+                  (click)="financeDialogService.openOperation(refund.id)"
+                >
+                  <b>{{ localFormatService.longDate(refund.date) }}</b>
+                  <small>{{ accountNameOf(refund) }}</small>
+                </button>
+                <span class="money">{{ moneyService.text(refund.amount) }}</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
       <div class="d-footer">
+        @if (refundable()) {
+          <button
+            type="button"
+            class="btn"
+            data-testid="refund-goods"
+            (click)="financeDialogService.refund(shown.id)"
+          >
+            {{ t('finance.refund.one') }}
+          </button>
+        }
         <button
           type="button"
           class="btn danger"

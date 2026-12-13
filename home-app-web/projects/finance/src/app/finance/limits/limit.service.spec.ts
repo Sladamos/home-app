@@ -36,11 +36,7 @@ describe('limits of a period', () => {
         {
           provide: SummaryService,
           useValue: {
-            spentByKind: () =>
-              KINDS.filter(({ id }) => spent()[id]).map((own) => ({
-                kind: own,
-                amount: spent()[own.id],
-              })),
+            spentOnKind: (id: string) => spent()[id] ?? 0,
             spentByPurpose: () => [
               { purpose: 'MUST', amount: 999999 },
               { purpose: 'WANT', amount: spent()['WANT'] ?? 0 },

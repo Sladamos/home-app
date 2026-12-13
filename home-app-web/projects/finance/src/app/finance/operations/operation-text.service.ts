@@ -12,6 +12,7 @@ const SIGNS: Readonly<Record<OperationType, string>> = {
   BORROWED: '+',
   RETURNED: '+',
   PAID_BACK: '−',
+  REFUND: '+',
 };
 
 @Injectable({ providedIn: 'root' })
@@ -28,7 +29,9 @@ export class OperationTextService {
     if (this.loanTypeOf(operation)) {
       return this.loanOf(operation)?.person ?? '';
     }
-    return operation.title || this.kindsOf(operation) || this.accountsOf(operation);
+    const bought = this.financeService.operationOf(operation.expenseId ?? '');
+    const title = operation.title || bought?.title;
+    return title || this.kindsOf(operation) || this.accountsOf(operation);
   }
 
   detailsOf(operation: Operation): string {
@@ -74,7 +77,7 @@ export class OperationTextService {
     const transferWithoutTitle = operation.type === 'TRANSFER' && !operation.title;
     return [
       operation.shop,
-      operation.title ? this.kindsOf(operation) : '',
+      this.titleOf(operation) === this.kindsOf(operation) ? '' : this.kindsOf(operation),
       transferWithoutTitle ? '' : accounts,
       this.settledDebtText(operation),
     ];

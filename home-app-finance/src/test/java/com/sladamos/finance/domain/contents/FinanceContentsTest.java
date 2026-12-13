@@ -43,7 +43,8 @@ class FinanceContentsTest {
     private final ExpenseKind trips = kind("Wycieczki");
     private final HighlightedKinds biggest = new HighlightedKinds(HighlightMode.BIGGEST, Set.of());
     private final MonthlyLimits withoutLimits = new MonthlyLimits(Optional.empty(), List.of());
-    private final FinanceSettings plain = new FinanceSettings(biggest, withoutLimits);
+    private final FinancePlans noPlans = new FinancePlans(List.of(), List.of());
+    private final FinanceSettings plain = new FinanceSettings(biggest, withoutLimits, noPlans);
 
     private Account account(String name, AccountType type) {
         AccountDetails details = new AccountDetails(new FinanceName(name), new FinanceIcon("bank"), type);
@@ -123,7 +124,7 @@ class FinanceContentsTest {
     void refusesAnUnknownHighlightedKind() {
         HighlightedKinds highlighted = new HighlightedKinds(HighlightMode.CHOSEN, Set.of(food.id()));
 
-        FinanceSettings settings = new FinanceSettings(highlighted, withoutLimits);
+        FinanceSettings settings = new FinanceSettings(highlighted, withoutLimits, noPlans);
 
         assertRefused(() -> new FinanceContents(List.of(cash), List.of(trips), settings, List.of(), List.of()));
     }
@@ -132,7 +133,7 @@ class FinanceContentsTest {
     void refusesALimitOfAnUnknownKind() {
         KindLimit limit = new KindLimit(food.id(), new MoneyAmount(100));
         MonthlyLimits limits = new MonthlyLimits(Optional.empty(), List.of(limit));
-        FinanceSettings settings = new FinanceSettings(biggest, limits);
+        FinanceSettings settings = new FinanceSettings(biggest, limits, noPlans);
 
         assertRefused(() -> new FinanceContents(List.of(cash), List.of(trips), settings, List.of(), List.of()));
     }

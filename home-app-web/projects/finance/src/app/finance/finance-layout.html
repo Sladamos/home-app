@@ -21,10 +21,21 @@
     <button
       type="button"
       class="chip"
+      [attr.aria-pressed]="onRecurringPage()"
+      (click)="open('/recurring')"
+    >
+      {{ t('finance.recurring.many') }} <b>{{ financePlanService.recurringExpenses().length }}</b>
+    </button>
+    <button
+      type="button"
+      class="chip"
       [attr.aria-pressed]="onSummaryPage()"
       (click)="open('/summary')"
     >
       {{ t('finance.summary') }}
+    </button>
+    <button type="button" class="chip" [attr.aria-pressed]="onGoalsPage()" (click)="open('/goals')">
+      {{ t('finance.goal.many') }} <b>{{ financePlanService.goals().length }}</b>
     </button>
     <button
       type="button"
@@ -64,6 +75,15 @@
         >
           {{ t('finance.debt.many') }} <b>{{ debtService.open().length }}</b>
         </button>
+        <button
+          type="button"
+          data-testid="open-recurring"
+          [attr.aria-pressed]="onRecurringPage()"
+          (click)="open('/recurring')"
+        >
+          {{ t('finance.recurring.many') }}
+          <b>{{ financePlanService.recurringExpenses().length }}</b>
+        </button>
         <h3>{{ t('finance.side.analysis') }}</h3>
         <button
           type="button"
@@ -72,6 +92,14 @@
           (click)="open('/summary')"
         >
           {{ t('finance.summary') }}
+        </button>
+        <button
+          type="button"
+          data-testid="open-goals"
+          [attr.aria-pressed]="onGoalsPage()"
+          (click)="open('/goals')"
+        >
+          {{ t('finance.goal.many') }} <b>{{ financePlanService.goals().length }}</b>
         </button>
         <h3>{{ t('finance.side.settings') }}</h3>
         <button
@@ -166,6 +194,21 @@
       }
       @case ('expenseKind') {
         <app-kind-form [kindId]="opened.id" />
+      }
+      @case ('refund') {
+        <app-refund-form [expenseId]="opened.id" [refundId]="opened.refundId" />
+      }
+      @case ('recurringExpense') {
+        <app-recurring-expense-form [recurringExpenseId]="opened.id" />
+      }
+      @case ('goal') {
+        <app-goal-details [goalId]="opened.id" />
+      }
+      @case ('goalForm') {
+        <app-goal-form [goalId]="opened.id" />
+      }
+      @case ('goalEntry') {
+        <app-goal-entry-form [goalId]="opened.id" [entryId]="opened.entryId" />
       }
       @case ('limits') {
         <app-limits-form />
