@@ -17,8 +17,8 @@ Money for returned goods lowers expenses, rent or a subscription repeats every m
 
 - A return is an operation of the type `REFUND`, linked with its expense by `refunded_id`. It has its own date and account and repeats the returned items. It lowers the expenses of the month in which the money came back.
 - Returns of an item never exceed what was paid for it. Removing an expense removes its returns. An expense that settles a debt cannot be returned.
-- A recurring expense keeps the date of its first month and the number of booked months. Due months are saved as ordinary expenses at once, at start and every hour, with their own dates.
-- The id of a booked expense comes from the recurring expense and the date, so nothing is booked twice. A removed booked expense does not come back.
+- A recurring expense keeps its start date, the day of the month and the next date. The first one falls on the chosen day, not before the start date; in a shorter month it is the last day. A changed day counts from the next month not booked yet. Due months are saved as ordinary expenses at once, at start and every hour, with their own dates.
+- The id of a booked expense comes from the recurring expense and the month, so nothing is booked twice. A removed booked expense does not come back.
 - A goal keeps its own entries with an amount and a date. They do not change accounts or the summary.
 - The backup keeps its format version; a backup without recurring expenses and goals loads as before.
 

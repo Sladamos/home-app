@@ -140,8 +140,9 @@ export class FinanceApiService {
     return this.httpClient.get<FinanceRecurringExpenseView[]>(`${API}/recurring-expenses`);
   }
 
-  saveRecurringExpense({ id, ...recurringExpense }: RecurringExpense): Observable<void> {
-    return this.httpClient.put<void>(`${API}/recurring-expenses/${id}`, recurringExpense);
+  saveRecurringExpense({ id, nextDate, ...details }: RecurringExpense): Observable<void> {
+    const request = { ...details, resumedFrom: nextDate };
+    return this.httpClient.put<void>(`${API}/recurring-expenses/${id}`, request);
   }
 
   removeRecurringExpense(id: string): Observable<void> {

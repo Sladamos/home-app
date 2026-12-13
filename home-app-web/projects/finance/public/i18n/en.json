@@ -274,7 +274,8 @@
       "recurringId": "The number of the recurring expense is missing",
       "goalId": "The number of the goal is missing",
       "goalEntryId": "The number of the entry is missing",
-      "deadline": "The deadline must be after the start date"
+      "deadline": "The deadline must be after the start date",
+      "dayOfMonth": "Choose a day from 1 to 31"
     },
     "account": {
       "notFound": "This account no longer exists",
@@ -414,9 +415,11 @@
       "none": "No recurring expenses",
       "next": "next {{date}}",
       "monthly": "{{amount}} a month in total",
-      "date": "Every month from",
       "addedAtOnce": "Expenses added at once: {{count}}",
-      "tooEarly": "Start at most 12 months back"
+      "tooEarly": "Start at most 12 months back",
+      "day": "Day of the month",
+      "start": "Starting from",
+      "nextDate": "Next: {{date}}"
     },
     "goal": {
       "many": "Goals",

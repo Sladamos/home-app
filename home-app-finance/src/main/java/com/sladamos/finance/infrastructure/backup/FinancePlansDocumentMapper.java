@@ -12,6 +12,7 @@ import com.sladamos.finance.domain.goal.GoalId;
 import com.sladamos.finance.domain.goal.GoalPeriod;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.ExpensePart;
+import com.sladamos.finance.domain.recurring.MonthlyRhythm;
 import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
@@ -54,8 +55,9 @@ public class FinancePlansDocumentMapper {
                 details.accountId().value(),
                 part.kindId().value(),
                 part.purpose(),
-                schedule.firstDate(),
-                schedule.bookedMonths());
+                schedule.rhythm().startDate(),
+                schedule.rhythm().dayOfMonth(),
+                schedule.nextDate());
     }
 
     private RecurringExpense recurringExpenseOf(RecurringExpenseDocument document) {
@@ -65,7 +67,8 @@ public class FinancePlansDocumentMapper {
         MoneyAmount amount = new MoneyAmount(document.amount());
         ExpensePart part = new ExpensePart(kindId, document.purpose(), "", amount);
         RecurringExpenseDetails details = new RecurringExpenseDetails(document.title(), accountId, part);
-        MonthlySchedule schedule = new MonthlySchedule(document.firstDate(), document.bookedMonths());
+        MonthlyRhythm rhythm = new MonthlyRhythm(document.startDate(), document.dayOfMonth());
+        MonthlySchedule schedule = new MonthlySchedule(rhythm, document.nextDate());
         return new RecurringExpense(id, details, schedule);
     }
 

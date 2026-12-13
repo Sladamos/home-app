@@ -23,7 +23,7 @@ public record RecurringExpense(RecurringExpenseId id, RecurringExpenseDetails de
 
     public Operation nextOperation() {
         LocalDate date = schedule.nextDate();
-        byte[] seed = (id.value() + "/" + date).getBytes(StandardCharsets.UTF_8);
+        byte[] seed = (id.value() + "/" + schedule.nextMonth()).getBytes(StandardCharsets.UTF_8);
         OperationId operationId = new OperationId(UUID.nameUUIDFromBytes(seed));
         OperationNote note = new OperationNote(date, details.title(), "");
         Purchase purchase = new Purchase("", Set.of(), List.of(details.part()));

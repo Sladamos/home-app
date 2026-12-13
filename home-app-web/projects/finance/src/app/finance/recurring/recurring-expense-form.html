@@ -59,20 +59,30 @@
         (chosenChange)="change({ accountId: $event })"
       />
       <div class="f">
-        <span class="f-label" id="date-label">{{ t('finance.recurring.date') }}</span>
+        <label for="day">{{ t('finance.recurring.day') }}</label>
+        <select id="day" data-testid="day" (change)="changeDay($event)">
+          @for (day of days; track day) {
+            <option [value]="day" [selected]="draft().dayOfMonth === day">{{ day }}</option>
+          }
+        </select>
+      </div>
+      <div class="f">
+        <span class="f-label" id="date-label">{{ t('finance.recurring.start') }}</span>
         <app-date-field
           labelledBy="date-label"
           testId="date"
           [allowFuture]="true"
-          [value]="draft().nextDate"
-          (valueChange)="change({ nextDate: $event })"
+          [value]="draft().startDate"
+          (valueChange)="changeStartDate($event)"
         />
-        @if (addedAtOnce()) {
-          <span class="field-note" data-testid="added-at-once">{{
-            t('finance.recurring.addedAtOnce', { count: addedAtOnce() })
-          }}</span>
-        }
       </div>
+      <p class="field-note full" data-testid="next-date">
+        @if (addedAtOnce()) {
+          {{ t('finance.recurring.addedAtOnce', { count: addedAtOnce() }) }}
+        } @else {
+          {{ t('finance.recurring.nextDate', { date: nextDateText() }) }}
+        }
+      </p>
       <div class="d-footer full" [class.dirty]="changed()">
         @if (changed()) {
           <span class="note">{{ t('finance.form.unsaved') }}</span>

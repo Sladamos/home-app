@@ -306,7 +306,7 @@ class FinanceBackupControllerTest {
                 "\"mode\" : \"EXCEPT\"|\"mode\" : null",
                 "\"want\" : 100000|\"want\" : 0",
                 "\"amount\" : 400|\"amount\" : 4000",
-                "\"bookedMonths\" : 0|\"bookedMonths\" : -1",
+                "\"dayOfMonth\" : |\"dayOfMonth\" : 9",
                 "\"target\" : 2000000|\"target\" : 0"
             })
     void refusesADamagedBackupAndChangesNothing(String damage) throws Exception {

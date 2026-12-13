@@ -23,6 +23,8 @@ export interface RecurringExpense {
   readonly accountId: string;
   readonly kindId: string;
   readonly purpose: ExpensePurpose;
+  readonly startDate: string;
+  readonly dayOfMonth: number;
   readonly nextDate: string;
 }
 

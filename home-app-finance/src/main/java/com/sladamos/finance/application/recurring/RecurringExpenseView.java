@@ -7,6 +7,24 @@ import java.util.UUID;
 
 @Schema(
         name = "FinanceRecurringExpenseView",
-        requiredProperties = {"id", "title", "amount", "accountId", "kindId", "purpose", "nextDate"})
+        requiredProperties = {
+            "id",
+            "title",
+            "amount",
+            "accountId",
+            "kindId",
+            "purpose",
+            "startDate",
+            "dayOfMonth",
+            "nextDate"
+        })
 public record RecurringExpenseView(
-        UUID id, String title, long amount, UUID accountId, UUID kindId, ExpensePurpose purpose, LocalDate nextDate) {}
+        UUID id,
+        String title,
+        long amount,
+        UUID accountId,
+        UUID kindId,
+        ExpensePurpose purpose,
+        LocalDate startDate,
+        int dayOfMonth,
+        LocalDate nextDate) {}

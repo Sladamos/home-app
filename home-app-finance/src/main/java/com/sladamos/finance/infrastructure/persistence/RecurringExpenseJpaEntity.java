@@ -37,10 +37,13 @@ public class RecurringExpenseJpaEntity {
     private ExpensePurpose purpose;
 
     @Column(name = "first_date", nullable = false)
-    private LocalDate firstDate;
+    private LocalDate startDate;
 
-    @Column(name = "booked_months", nullable = false)
-    private int bookedMonths;
+    @Column(name = "day_of_month", nullable = false)
+    private int dayOfMonth;
+
+    @Column(name = "next_date", nullable = false)
+    private LocalDate nextDate;
 
     protected RecurringExpenseJpaEntity() {}
 
@@ -92,19 +95,27 @@ public class RecurringExpenseJpaEntity {
         this.purpose = purpose;
     }
 
-    public LocalDate getFirstDate() {
-        return firstDate;
+    public LocalDate getStartDate() {
+        return startDate;
     }
 
-    public void setFirstDate(LocalDate firstDate) {
-        this.firstDate = firstDate;
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
     }
 
-    public int getBookedMonths() {
-        return bookedMonths;
+    public int getDayOfMonth() {
+        return dayOfMonth;
     }
 
-    public void setBookedMonths(int bookedMonths) {
-        this.bookedMonths = bookedMonths;
+    public void setDayOfMonth(int dayOfMonth) {
+        this.dayOfMonth = dayOfMonth;
+    }
+
+    public LocalDate getNextDate() {
+        return nextDate;
+    }
+
+    public void setNextDate(LocalDate nextDate) {
+        this.nextDate = nextDate;
     }
 }

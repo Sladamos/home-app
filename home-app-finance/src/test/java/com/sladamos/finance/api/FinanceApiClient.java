@@ -152,9 +152,14 @@ class FinanceApiClient {
                         + "\",\"parts\":[" + parts + "]");
     }
 
-    String recurringExpense(String title, String kindId, LocalDate nextDate) {
+    String recurringExpense(String title, String kindId, LocalDate startDate) {
+        return recurringExpense(title, kindId, startDate, startDate.getDayOfMonth());
+    }
+
+    String recurringExpense(String title, String kindId, LocalDate startDate, int dayOfMonth) {
         return "{\"title\":\"" + title + "\",\"amount\":5000,\"accountId\":\"" + FIRST_ACCOUNT + "\",\"kindId\":\""
-                + kindId + "\",\"purpose\":\"MUST\",\"nextDate\":\"" + nextDate + "\"}";
+                + kindId + "\",\"purpose\":\"MUST\",\"startDate\":\"" + startDate + "\",\"dayOfMonth\":" + dayOfMonth
+                + "}";
     }
 
     String goal(String name, long target) {

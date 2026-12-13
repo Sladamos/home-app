@@ -4,6 +4,7 @@ import com.sladamos.finance.domain.MoneyAmount;
 import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.ExpensePart;
+import com.sladamos.finance.domain.recurring.MonthlyRhythm;
 import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
@@ -48,8 +49,9 @@ public class JpaRecurringExpenseRepository implements RecurringExpenseRepository
         entity.setAccountId(details.accountId().value());
         entity.setKindId(part.kindId().value());
         entity.setPurpose(part.purpose());
-        entity.setFirstDate(schedule.firstDate());
-        entity.setBookedMonths(schedule.bookedMonths());
+        entity.setStartDate(schedule.rhythm().startDate());
+        entity.setDayOfMonth(schedule.rhythm().dayOfMonth());
+        entity.setNextDate(schedule.nextDate());
         recurringExpenseJpaEntityRepository.saveAndFlush(entity);
     }
 
@@ -75,7 +77,8 @@ public class JpaRecurringExpenseRepository implements RecurringExpenseRepository
         MoneyAmount amount = new MoneyAmount(entity.getAmount());
         ExpensePart part = new ExpensePart(kindId, entity.getPurpose(), "", amount);
         RecurringExpenseDetails details = new RecurringExpenseDetails(entity.getTitle(), accountId, part);
-        MonthlySchedule schedule = new MonthlySchedule(entity.getFirstDate(), entity.getBookedMonths());
+        MonthlyRhythm rhythm = new MonthlyRhythm(entity.getStartDate(), entity.getDayOfMonth());
+        MonthlySchedule schedule = new MonthlySchedule(rhythm, entity.getNextDate());
         return new RecurringExpense(id, details, schedule);
     }
 }

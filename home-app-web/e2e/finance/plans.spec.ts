@@ -12,7 +12,13 @@ test('a recurring expense adds itself, can be changed and removed', async ({ pag
   await budget.open('recurring');
   await expect(page.getByTestId('no-recurring')).toBeVisible();
   await fillRecurring(page, 'Spotify', '20');
-  await expect(page.getByTestId('added-at-once')).toContainText('1');
+  const note = page.getByTestId('next-date');
+  await expect(note).toHaveText('Wydatki dodane od razu: 1');
+  const today = new Date().getDate();
+  const otherDay = today === 1 ? 2 : today - 1;
+  await page.getByTestId('day').selectOption(String(otherDay));
+  await expect(note).toContainText(`Najbliższa: ${otherDay} `);
+  await page.getByTestId('day').selectOption(String(today));
   await budget.save();
   const spotify = page.getByTestId('recurring').filter({ hasText: 'Spotify' });
   await expect(spotify).toContainText('20,00');

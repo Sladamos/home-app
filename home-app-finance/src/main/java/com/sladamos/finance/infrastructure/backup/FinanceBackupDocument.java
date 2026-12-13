@@ -60,8 +60,9 @@ public record FinanceBackupDocument(
             UUID accountId,
             UUID kindId,
             ExpensePurpose purpose,
-            LocalDate firstDate,
-            int bookedMonths) {}
+            LocalDate startDate,
+            int dayOfMonth,
+            LocalDate nextDate) {}
 
     public record GoalDocument(
             UUID id,

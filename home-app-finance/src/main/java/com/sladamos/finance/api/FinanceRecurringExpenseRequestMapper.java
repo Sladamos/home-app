@@ -7,6 +7,7 @@ import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.ExpensePart;
+import com.sladamos.finance.domain.recurring.MonthlyRhythm;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
 import com.sladamos.finance.domain.recurring.RecurringExpenseId;
 import org.springframework.stereotype.Component;
@@ -19,11 +20,15 @@ public class FinanceRecurringExpenseRequestMapper {
         if (request.amount() == null) {
             throw new InvalidFinanceValueException("finance.validation.amount");
         }
+        if (request.dayOfMonth() == null) {
+            throw new InvalidFinanceValueException("finance.validation.dayOfMonth");
+        }
         AccountId accountId = new AccountId(request.accountId());
         ExpenseKindId kindId = new ExpenseKindId(request.kindId());
         MoneyAmount amount = new MoneyAmount(request.amount());
         ExpensePart part = new ExpensePart(kindId, request.purpose(), "", amount);
         RecurringExpenseDetails details = new RecurringExpenseDetails(request.title(), accountId, part);
-        return new PutRecurringExpenseCommand(id, details, request.nextDate());
+        MonthlyRhythm rhythm = new MonthlyRhythm(request.startDate(), request.dayOfMonth());
+        return new PutRecurringExpenseCommand(id, details, rhythm, request.resumedFrom());
     }
 }

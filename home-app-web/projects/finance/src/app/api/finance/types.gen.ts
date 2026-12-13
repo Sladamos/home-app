@@ -24,7 +24,12 @@ export type PutFinanceRecurringExpenseRequest = {
   accountId?: string;
   kindId?: string;
   purpose?: 'MUST' | 'WANT';
-  nextDate?: string;
+  startDate?: string;
+  dayOfMonth?: number;
+  /**
+   * Where a removed recurring expense goes on, so earlier months are not booked again
+   */
+  resumedFrom?: string;
 };
 
 export type FinanceExpensePartRequest = {
@@ -214,6 +219,8 @@ export type FinanceRecurringExpenseView = {
   accountId: string;
   kindId: string;
   purpose: 'MUST' | 'WANT';
+  startDate: string;
+  dayOfMonth: number;
   nextDate: string;
 };
 

@@ -1860,9 +1860,18 @@
             "type" : "string",
             "enum" : [ "MUST", "WANT" ]
           },
-          "nextDate" : {
+          "startDate" : {
             "type" : "string",
             "format" : "date"
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resumedFrom" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Where a removed recurring expense goes on, so earlier months are not booked again"
           }
         }
       },
@@ -2386,12 +2395,20 @@
             "type" : "string",
             "enum" : [ "MUST", "WANT" ]
           },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "nextDate" : {
             "type" : "string",
             "format" : "date"
           }
         },
-        "required" : [ "accountId", "amount", "id", "kindId", "nextDate", "purpose", "title" ]
+        "required" : [ "accountId", "amount", "dayOfMonth", "id", "kindId", "nextDate", "purpose", "startDate", "title" ]
       },
       "FinanceKindLimitView" : {
         "type" : "object",

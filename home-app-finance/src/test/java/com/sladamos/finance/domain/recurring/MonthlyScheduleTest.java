@@ -3,25 +3,34 @@ package com.sladamos.finance.domain.recurring;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import org.junit.jupiter.api.Test;
 
 class MonthlyScheduleTest {
 
     @Test
     void comesBackToTheLastDayAfterAShorterMonth() {
-        MonthlySchedule january = new MonthlySchedule(LocalDate.of(2027, 1, 31), 0);
+        MonthlyRhythm lastDay = new MonthlyRhythm(LocalDate.of(2027, 2, 1), 31);
+        LocalDate first = lastDay.firstDateSince(YearMonth.of(2027, 2));
+        MonthlySchedule february = new MonthlySchedule(lastDay, first);
 
-        MonthlySchedule february = january.afterBooking();
         MonthlySchedule march = february.afterBooking();
 
-        assertThat(february.nextDate()).isEqualTo(LocalDate.of(2027, 2, 28));
+        assertThat(first).isEqualTo(LocalDate.of(2027, 2, 28));
         assertThat(march.nextDate()).isEqualTo(LocalDate.of(2027, 3, 31));
     }
 
     @Test
-    void goesOverTheEndOfTheYear() {
-        MonthlySchedule december = new MonthlySchedule(LocalDate.of(2026, 12, 5), 0);
+    void waitsForTheNextMonthWhenTheDayHasPassed() {
+        MonthlyRhythm rhythm = new MonthlyRhythm(LocalDate.of(2026, 12, 13), 10);
 
-        assertThat(december.afterBooking().nextDate()).isEqualTo(LocalDate.of(2027, 1, 5));
+        assertThat(rhythm.firstDateSince(YearMonth.of(2026, 12))).isEqualTo(LocalDate.of(2027, 1, 10));
+    }
+
+    @Test
+    void startsOnTheStartDateItself() {
+        MonthlyRhythm rhythm = new MonthlyRhythm(LocalDate.of(2026, 12, 13), 13);
+
+        assertThat(rhythm.firstDateSince(YearMonth.of(2026, 12))).isEqualTo(LocalDate.of(2026, 12, 13));
     }
 }

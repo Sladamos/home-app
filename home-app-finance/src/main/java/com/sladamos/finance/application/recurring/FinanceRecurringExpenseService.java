@@ -7,6 +7,7 @@ import com.sladamos.finance.domain.kind.ExpenseKindRepository;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationRepository;
+import com.sladamos.finance.domain.recurring.MonthlyRhythm;
 import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
@@ -14,6 +15,7 @@ import com.sladamos.finance.domain.recurring.RecurringExpenseId;
 import com.sladamos.finance.domain.recurring.RecurringExpenseRepository;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -54,9 +56,8 @@ public class FinanceRecurringExpenseService {
         RecurringExpenseDetails details = command.details();
         ensureKnown(details);
         Optional<RecurringExpense> existing = recurringExpenseRepository.findById(command.id());
-        MonthlySchedule schedule = existing.map(RecurringExpense::schedule)
-                .filter(current -> current.nextDate().equals(command.nextDate()))
-                .orElseGet(() -> scheduleFrom(command.nextDate()));
+        YearMonth nextMonth = nextMonthOf(command, existing);
+        MonthlySchedule schedule = scheduleSince(nextMonth, command.rhythm());
         RecurringExpense recurringExpense = new RecurringExpense(command.id(), details, schedule);
         book(recurringExpense);
         return existing.isPresent() ? PutOutcome.ALREADY_EXISTED : PutOutcome.CREATED;
@@ -89,13 +90,22 @@ public class FinanceRecurringExpenseService {
         }
     }
 
-    private MonthlySchedule scheduleFrom(LocalDate nextDate) {
-        MonthlySchedule schedule = new MonthlySchedule(nextDate, 0);
+    private YearMonth nextMonthOf(PutRecurringExpenseCommand command, Optional<RecurringExpense> existing) {
+        LocalDate startDate = command.rhythm().startDate();
+        LocalDate resumedFrom = command.resumedFrom() == null ? startDate : command.resumedFrom();
+        return existing.map(RecurringExpense::schedule)
+                .filter(current -> current.rhythm().startDate().equals(startDate))
+                .map(MonthlySchedule::nextMonth)
+                .orElseGet(() -> YearMonth.from(resumedFrom));
+    }
+
+    private MonthlySchedule scheduleSince(YearMonth month, MonthlyRhythm rhythm) {
+        LocalDate nextDate = rhythm.firstDateSince(month);
         LocalDate oldest = LocalDate.now(clock).minusMonths(OLDEST_START_IN_MONTHS);
         if (nextDate.isBefore(oldest)) {
             throw new FinanceRuleViolationException("finance.recurring.tooEarly");
         }
-        return schedule;
+        return new MonthlySchedule(rhythm, nextDate);
     }
 
     private void ensureKnown(RecurringExpenseDetails details) {
@@ -110,6 +120,7 @@ public class FinanceRecurringExpenseService {
     private RecurringExpenseView viewOf(RecurringExpense recurringExpense) {
         RecurringExpenseDetails details = recurringExpense.details();
         ExpensePart part = details.part();
+        MonthlySchedule schedule = recurringExpense.schedule();
         return new RecurringExpenseView(
                 recurringExpense.id().value(),
                 details.title(),
@@ -117,6 +128,8 @@ public class FinanceRecurringExpenseService {
                 details.accountId().value(),
                 part.kindId().value(),
                 part.purpose(),
-                recurringExpense.schedule().nextDate());
+                schedule.rhythm().startDate(),
+                schedule.rhythm().dayOfMonth(),
+                schedule.nextDate());
     }
 }

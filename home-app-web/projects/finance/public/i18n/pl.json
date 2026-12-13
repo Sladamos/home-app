@@ -274,7 +274,8 @@
       "recurringId": "Brakuje numeru stałej opłaty",
       "goalId": "Brakuje numeru celu",
       "goalEntryId": "Brakuje numeru wpisu",
-      "deadline": "Termin musi być po dacie rozpoczęcia"
+      "deadline": "Termin musi być po dacie rozpoczęcia",
+      "dayOfMonth": "Wybierz dzień od 1 do 31"
     },
     "account": {
       "notFound": "Tego konta już nie ma",
@@ -414,9 +415,11 @@
       "none": "Brak stałych opłat",
       "next": "następna {{date}}",
       "monthly": "Razem {{amount}} na miesiąc",
-      "date": "Co miesiąc od",
       "addedAtOnce": "Wydatki dodane od razu: {{count}}",
-      "tooEarly": "Zacznij najwyżej 12 miesięcy wstecz"
+      "tooEarly": "Zacznij najwyżej 12 miesięcy wstecz",
+      "day": "Dzień miesiąca",
+      "start": "Od kiedy",
+      "nextDate": "Najbliższa: {{date}}"
     },
     "goal": {
       "many": "Cele",
