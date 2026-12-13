@@ -97,7 +97,8 @@
       "LENT": "Pożyczone ode mnie",
       "BORROWED": "Pożyczone od kogoś",
       "RETURNED": "Zwrot",
-      "PAID_BACK": "Spłata"
+      "PAID_BACK": "Spłata",
+      "REFUND": "Zwrot towaru"
     },
     "purpose": {
       "MUST": "Muszę",
@@ -185,7 +186,10 @@
       "debtLeft": "Zostało {{left}}",
       "beforeLoan": "Wcześniej niż pożyczka",
       "alreadySettled": "Rozliczone już {{settled}}",
-      "outsidePeriod": "Data spoza wybranego okresu"
+      "outsidePeriod": "Data spoza wybranego okresu",
+      "refundNothing": "Zaznacz, co zwracasz",
+      "beforePurchase": "Wcześniej niż zakup",
+      "deadline": "Termin musi być po dacie rozpoczęcia"
     },
     "empty": {
       "title": "Brak operacji",
@@ -265,19 +269,25 @@
       "flow": "Wybierz typ operacji",
       "highlightedKinds": "Wybierz od 1 do 3 rodzajów",
       "person": "Podaj osobę, najwyżej 60 znaków",
-      "assignmentId": "Brakuje numeru przypisania"
+      "assignmentId": "Brakuje numeru przypisania",
+      "repeatedLimit": "Ten sam rodzaj ma dwa limity",
+      "recurringId": "Brakuje numeru stałej opłaty",
+      "goalId": "Brakuje numeru celu",
+      "goalEntryId": "Brakuje numeru wpisu",
+      "deadline": "Termin musi być po dacie rozpoczęcia",
+      "dayOfMonth": "Wybierz dzień od 1 do 31"
     },
     "account": {
       "notFound": "Tego konta już nie ma",
       "nameTaken": "Ta nazwa jest już zajęta",
-      "used": "Konto ma operacje, więc można je tylko zarchiwizować",
+      "used": "Konto ma operacje albo stałe opłaty, więc można je tylko zarchiwizować",
       "cash": "Gotówki nie można zmienić ani usunąć",
       "order": "Lista kont zmieniła się w międzyczasie. Odśwież stronę."
     },
     "kind": {
       "notFound": "Tego rodzaju już nie ma",
       "nameTaken": "Ta nazwa jest już zajęta",
-      "used": "Rodzaj jest użyty w wydatkach, więc można go tylko zarchiwizować"
+      "used": "Rodzaj jest użyty w wydatkach albo stałych opłatach, więc można go tylko zarchiwizować"
     },
     "operation": {
       "notFound": "Tej operacji już nie ma",
@@ -356,7 +366,8 @@
       "direction": "To rozliczenie nie pasuje do tego długu",
       "tooEarly": "Rozliczenie nie może być wcześniejsze niż pożyczka",
       "conversion": "Wydatek z długu ma datę i konto pożyczki",
-      "tooMuch": "Rozliczenia przekraczają kwotę długu"
+      "tooMuch": "Rozliczenia przekraczają kwotę długu",
+      "more": "i jeszcze {{count}}"
     },
     "assignment": {
       "assign": "Przypisz",
@@ -371,6 +382,61 @@
       "running": "Wydatki dzień po dniu",
       "now": "Ten okres",
       "before": "Poprzedni okres"
+    },
+    "limit": {
+      "title": "Limity",
+      "monthly": "Limity na miesiąc",
+      "set": "Ustaw limity",
+      "change": "Zmień",
+      "none": "bez limitu",
+      "wants": "Chcę, wszystkie rodzaje razem",
+      "ofKind": "limit {{amount}} na miesiąc",
+      "state": {
+        "FINE": "zostało {{amount}}",
+        "CLOSE": "zostało tylko {{amount}}",
+        "EXCEEDED": "przekroczony o {{amount}}"
+      }
+    },
+    "refund": {
+      "one": "Zwrot towaru",
+      "many": "Zwroty",
+      "heading": "Zwrot: {{title}}",
+      "what": "Co zwracasz",
+      "everything": "Zaznacz wszystko",
+      "unknown": "Zwrócić można tylko zwykły wydatek",
+      "tooEarly": "Zwrot nie może być wcześniejszy niż zakup",
+      "tooMuch": "Zwroty przekraczają to, co zapłacono"
+    },
+    "recurring": {
+      "many": "Stałe opłaty",
+      "add": "Dodaj stałą opłatę",
+      "new": "Nowa stała opłata",
+      "edit": "Edycja stałej opłaty",
+      "none": "Brak stałych opłat",
+      "next": "następna {{date}}",
+      "monthly": "Razem {{amount}} na miesiąc",
+      "addedAtOnce": "Wydatki dodane od razu: {{count}}",
+      "tooEarly": "Zacznij najwyżej 12 miesięcy wstecz",
+      "day": "Dzień miesiąca",
+      "start": "Od kiedy",
+      "nextDate": "Najbliższa: {{date}}"
+    },
+    "goal": {
+      "many": "Cele",
+      "add": "Dodaj cel",
+      "new": "Nowy cel",
+      "edit": "Edycja celu",
+      "none": "Brak celów",
+      "start": "Zbieram od",
+      "deadline": "Termin",
+      "deadlineOptional": "Termin (opcjonalnie)",
+      "putAside": "Dopisz odłożone",
+      "entries": "Odłożone",
+      "missing": "brakuje {{amount}}",
+      "perMonth": "{{amount}} miesięcznie do {{date}}",
+      "late": "termin minął {{date}}",
+      "reached": "uzbierane",
+      "notFound": "Tego celu już nie ma"
     }
   }
 }

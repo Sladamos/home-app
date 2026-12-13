@@ -56,7 +56,12 @@ class FinanceModuleTest {
                         "expense_part",
                         "highlight_setting",
                         "highlighted_kind",
-                        "assignment");
+                        "assignment",
+                        "limit_setting",
+                        "kind_limit",
+                        "recurring_expense",
+                        "goal",
+                        "goal_entry");
     }
 
     @Test

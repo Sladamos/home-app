@@ -4,8 +4,10 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ExpenseKind } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 import { FinanceDialogService } from '../dialog/finance-dialog.service';
+import { LimitService } from '../limits/limit.service';
 import { FinanceIcon } from '../shared/finance-icon';
 import { FinanceSavingService } from '../shared/finance-saving.service';
+import { MoneyService } from '../shared/money.service';
 
 @Component({
   selector: 'app-kinds-page',
@@ -14,14 +16,24 @@ import { FinanceSavingService } from '../shared/finance-saving.service';
     <ng-container *transloco="let t">
       <div class="page-top">
         <h2>{{ t('finance.kinds.title') }}</h2>
-        <button
-          type="button"
-          class="btn primary"
-          data-testid="add-kind"
-          (click)="financeDialogService.openExpenseKind(null)"
-        >
-          <app-icon name="plus" />{{ t('finance.kinds.add') }}
-        </button>
+        <div class="page-actions">
+          <button
+            type="button"
+            class="btn"
+            data-testid="edit-limits"
+            (click)="financeDialogService.setLimits()"
+          >
+            {{ t('finance.limit.monthly') }}
+          </button>
+          <button
+            type="button"
+            class="btn primary"
+            data-testid="add-kind"
+            (click)="financeDialogService.openExpenseKind(null)"
+          >
+            <app-icon name="plus" />{{ t('finance.kinds.add') }}
+          </button>
+        </div>
       </div>
       <div class="things">
         @for (kind of financeService.activeKinds(); track kind.id) {
@@ -29,6 +41,9 @@ import { FinanceSavingService } from '../shared/finance-saving.service';
             <span class="badge"><app-finance-icon [name]="kind.icon" /></span>
             <span class="what">
               <b>{{ kind.name }}</b>
+              @if (limitService.monthlyLimitOf(kind.id); as limit) {
+                <span>{{ t('finance.limit.ofKind', { amount: moneyService.text(limit) }) }}</span>
+              }
             </span>
             <span [class]="'tag ' + kind.purpose">{{ t('finance.purpose.' + kind.purpose) }}</span>
             <button
@@ -66,6 +81,8 @@ import { FinanceSavingService } from '../shared/finance-saving.service';
 })
 export class KindsPage {
   protected readonly financeService = inject(FinanceService);
+  protected readonly limitService = inject(LimitService);
+  protected readonly moneyService = inject(MoneyService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   private readonly financeSavingService = inject(FinanceSavingService);
   protected readonly archived = computed(() =>

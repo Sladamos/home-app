@@ -7,10 +7,11 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { FinanceDialogService } from '../dialog/finance-dialog.service';
+import { LimitService } from '../limits/limit.service';
 import { FinanceIcon } from '../shared/finance-icon';
 import { MoneyService } from '../shared/money.service';
 import { ChartService } from './chart.service';
-import { SummaryService } from './summary.service';
 
 const GAP = 0.6;
 const THINNEST = 0.3;
@@ -20,7 +21,19 @@ const THINNEST = 0.3;
   imports: [FinanceIcon, TranslocoDirective],
   template: `
     <section class="chart-card" data-testid="kinds-breakdown" *transloco="let t">
-      <h2>{{ t('finance.heroKinds.title') }}</h2>
+      <div class="card-head">
+        <h2>{{ t('finance.heroKinds.title') }}</h2>
+        @if (!limitService.uses().length) {
+          <button
+            type="button"
+            class="btn"
+            data-testid="edit-limits"
+            (click)="financeDialogService.setLimits()"
+          >
+            {{ t('finance.limit.set') }}
+          </button>
+        }
+      </div>
       <div class="donut-chart">
         <div class="donut" (pointerleave)="pointed.set(null)">
           <svg viewBox="0 0 42 42" aria-hidden="true">
@@ -70,7 +83,8 @@ const THINNEST = 0.3;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KindsChart {
-  private readonly summaryService = inject(SummaryService);
+  protected readonly limitService = inject(LimitService);
+  protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly chartService = inject(ChartService);
   protected readonly moneyService = inject(MoneyService);
 
@@ -84,7 +98,8 @@ export class KindsChart {
   });
   protected readonly shown = computed(() => {
     const slice = this.chartService.kindSlices().find(({ key }) => key === this.pointed());
-    return slice ?? { amount: this.summaryService.sums().spent, share: 100 };
+    const whole = this.chartService.kindSlices().reduce((sum, { amount }) => sum + amount, 0);
+    return slice ?? { amount: whole, share: 100 };
   });
 
   protected percent(share: number): string {

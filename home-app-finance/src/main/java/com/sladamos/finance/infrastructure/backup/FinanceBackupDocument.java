@@ -20,10 +20,16 @@ public record FinanceBackupDocument(
         List<KindDocument> kinds,
         HighlightedKindsDocument highlightedKinds,
         List<OperationDocument> operations,
-        List<AssignmentDocument> assignments) {
+        List<AssignmentDocument> assignments,
+        MonthlyLimitsDocument monthlyLimits,
+        List<RecurringExpenseDocument> recurringExpenses,
+        List<GoalDocument> goals) {
 
     public FinanceBackupDocument {
         assignments = assignments == null ? List.of() : assignments;
+        recurringExpenses = recurringExpenses == null ? List.of() : recurringExpenses;
+        goals = goals == null ? List.of() : goals;
+        monthlyLimits = monthlyLimits == null ? new MonthlyLimitsDocument(null, null) : monthlyLimits;
     }
 
     public record AccountDocument(UUID id, String name, String icon, AccountType type, boolean archived) {}
@@ -40,6 +46,41 @@ public record FinanceBackupDocument(
     public record OperationDocument(
             UUID id, LocalDate date, String title, String description, MoneyFlowDocument flow) {}
 
+    public record MonthlyLimitsDocument(Long want, List<KindLimitDocument> kinds) {
+
+        public MonthlyLimitsDocument {
+            kinds = kinds == null ? List.of() : kinds;
+        }
+    }
+
+    public record RecurringExpenseDocument(
+            UUID id,
+            String title,
+            long amount,
+            UUID accountId,
+            UUID kindId,
+            ExpensePurpose purpose,
+            LocalDate startDate,
+            int dayOfMonth,
+            LocalDate nextDate) {}
+
+    public record GoalDocument(
+            UUID id,
+            String name,
+            long target,
+            LocalDate startDate,
+            LocalDate deadline,
+            List<GoalEntryDocument> entries) {
+
+        public GoalDocument {
+            entries = entries == null ? List.of() : entries;
+        }
+    }
+
+    public record GoalEntryDocument(UUID id, long amount, LocalDate date) {}
+
+    public record KindLimitDocument(UUID kindId, long amount) {}
+
     public record AssignmentDocument(UUID id, UUID accountId, ExpensePurpose purpose, long amount, LocalDate date) {}
 
     public record MoneyFlowDocument(
@@ -54,7 +95,8 @@ public record FinanceBackupDocument(
             List<ExpensePartDocument> parts,
             String person,
             LocalDate dueDate,
-            UUID debtId) {
+            UUID debtId,
+            UUID expenseId) {
 
         public MoneyFlowDocument {
             parts = parts == null ? List.of() : parts;

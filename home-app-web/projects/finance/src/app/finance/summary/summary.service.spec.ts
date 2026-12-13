@@ -83,11 +83,35 @@ describe('summary of a period', () => {
     backend.expectOne('/api/finance/operations').flush(operations);
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
     backend.expectOne('/api/finance/assignments').flush(assignments);
+    backend.expectOne('/api/finance/limits').flush({ want: null, kinds: [] });
+    backend.expectOne('/api/finance/recurring-expenses').flush([]);
+    backend.expectOne('/api/finance/goals').flush([]);
   }
 
   function assignment(id: string, date: string, amount: number) {
     return { id, date, amount, accountId: 'bank', purpose: 'MUST' };
   }
+
+  it('lowers the expenses of the month in which the money came back', () => {
+    const refund = view('refund', {
+      type: 'REFUND',
+      amount: 60000,
+      toAccountId: 'cash',
+      expenseId: 'shopping',
+      parts: [{ kindId: 'fun', name: '', purpose: 'WANT', amount: 60000 }],
+    });
+    load([SHOPPING, refund]);
+
+    expect(summaryService.sums().spent).toBe(290000);
+    expect(summaryService.spentOnKind('fun')).toBe(-10000);
+    expect(summaryService.spentByKind().map(({ kind }) => kind.id)).toEqual(['food']);
+    expect(summaryService.poolsOfAccount('cash')).toEqual({
+      MUST: 0,
+      WANT: 60000,
+      UNKNOWN: 0,
+      total: 60000,
+    });
+  });
 
   it('splits what is left into purposes, separately for accounts and cash', () => {
     load([SALARY, SHOPPING, SAVING, WITHDRAWAL, LOAN]);

@@ -80,6 +80,9 @@ describe('debts', () => {
     answerOperations(...operations);
     backend.expectOne('/api/finance/highlighted-kinds').flush({ mode: 'BIGGEST', kindIds: [] });
     backend.expectOne('/api/finance/assignments').flush([]);
+    backend.expectOne('/api/finance/limits').flush({ want: null, kinds: [] });
+    backend.expectOne('/api/finance/recurring-expenses').flush([]);
+    backend.expectOne('/api/finance/goals').flush([]);
   }
 
   it('counts what is left and is late only until it is settled', () => {

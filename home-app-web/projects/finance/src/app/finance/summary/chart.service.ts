@@ -1,4 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
+import { SpendingService } from '../data/spending.service';
 import { Period, PeriodService } from '../period/period.service';
 import { SpentKind, SummaryService } from './summary.service';
 
@@ -42,10 +43,12 @@ const SCALE_STEPS = [1, 2, 4, 6, 8, 10];
 export class ChartService {
   private readonly summaryService = inject(SummaryService);
   private readonly periodService = inject(PeriodService);
+  private readonly spendingService = inject(SpendingService);
 
   readonly kindRows = computed<KindRow[]>(() => {
-    const { spent } = this.summaryService.sums();
-    return this.summaryService.spentByKind().map((row, index) => ({
+    const rows = this.summaryService.spentByKind();
+    const spent = rows.reduce((sum, { amount }) => sum + amount, 0);
+    return rows.map((row, index) => ({
       ...row,
       sliceKey: index < KIND_COLORS.length ? row.kind.id : REST,
       color: KIND_COLORS[index] ?? REST_COLOR,
@@ -109,7 +112,7 @@ export class ChartService {
     const days = this.periodService.daysOf(period);
     const lastExpense = this.summaryService
       .operationsIn(period)
-      .filter((operation) => operation.type === 'EXPENSE')
+      .filter((operation) => this.spendingService.isSpending(operation))
       .reduce((latest, { date }) => (date > latest ? date : latest), '');
     const lastKnown = lastExpense > today ? lastExpense : today;
     return days.filter((day) => day <= lastKnown).length;
@@ -118,9 +121,13 @@ export class ChartService {
   private runningSums(period: Period): number[] {
     const expenses = this.summaryService
       .operationsIn(period)
-      .filter((operation) => operation.type === 'EXPENSE');
+      .filter((operation) => this.spendingService.isSpending(operation));
     const spentOn = new Map<string, number>();
-    expenses.forEach(({ date, amount }) => spentOn.set(date, (spentOn.get(date) ?? 0) + amount));
+    expenses.forEach((operation) => {
+      const { date } = operation;
+      const amount = this.spendingService.amountOf(operation);
+      spentOn.set(date, (spentOn.get(date) ?? 0) + amount);
+    });
     let sum = 0;
     return this.periodService.daysOf(period).map((day) => (sum += spentOn.get(day) ?? 0));
   }

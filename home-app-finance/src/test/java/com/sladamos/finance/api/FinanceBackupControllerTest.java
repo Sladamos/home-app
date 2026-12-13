@@ -15,7 +15,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,7 +73,10 @@ class FinanceBackupControllerTest {
                 read("/kinds"),
                 read("/operations"),
                 read("/highlighted-kinds"),
-                read("/assignments"));
+                read("/assignments"),
+                read("/limits"),
+                read("/recurring-expenses"),
+                read("/goals"));
     }
 
     private byte[] download() throws Exception {
@@ -84,13 +89,23 @@ class FinanceBackupControllerTest {
         String deposit = finance.addAccount("Lokata", "DEPOSIT");
         finance.addOperation(finance.income("Wypłata", 500_000, FIRST));
         finance.addOperation(finance.transfer(100_000, FIRST, deposit));
-        finance.addOperation(finance.expense(CASH, finance.part(food, 2_000) + "," + finance.part(trips, 1_000)));
+        String shopping = finance.addOperation(
+                finance.expense(CASH, finance.part(food, 2_000) + "," + finance.part(trips, 1_000)));
+        finance.addOperation(finance.refund(shopping, FIRST, finance.part(trips, 400)));
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        finance.putJson("/recurring-expenses/" + UUID.randomUUID(), finance.recurringExpense("Klub", trips, tomorrow))
+                .andExpect(status().isCreated());
+        String goal = "/goals/" + UUID.randomUUID();
+        finance.putJson(goal, finance.goal("Auto", 2_000_000)).andExpect(status().isCreated());
+        finance.putJson(goal + "/entries/" + UUID.randomUUID(), "{\"amount\":700,\"date\":\"2026-12-09\"}")
+                .andExpect(status().isCreated());
         finance.addAssignment(finance.assignment(FIRST, "MUST", 40_000));
         finance.addAssignment(finance.assignment(CASH, "WANT", 700));
         finance.patchJson("/accounts/" + deposit, "{\"archived\":true}");
         finance.patchJson("/kinds/" + trips, "{\"archived\":true,\"purpose\":\"MUST\"}");
         finance.putJson("/accounts/order", "{\"accountIds\":[\"" + CASH + "\",\"" + deposit + "\",\"" + FIRST + "\"]}");
         finance.putJson("/highlighted-kinds", "{\"mode\":\"EXCEPT\",\"kindIds\":[\"" + food + "\"]}");
+        finance.putJson("/limits", finance.limits(100_000L, trips, 30_000)).andExpect(status().isNoContent());
     }
 
     @Test
@@ -114,6 +129,7 @@ class FinanceBackupControllerTest {
         finance.addOperation(finance.income("Po kopii", 100, added));
         finance.patchJson("/accounts/" + FIRST, "{\"name\":\"Zmienione\"}").andExpect(status().isOk());
         finance.putJson("/highlighted-kinds", "{\"mode\":\"BIGGEST\",\"kindIds\":[]}");
+        finance.putJson("/limits", "{}").andExpect(status().isNoContent());
         finance.restore(backup).andExpect(status().isNoContent());
 
         assertThat(everything()).isEqualTo(before);
@@ -149,6 +165,32 @@ class FinanceBackupControllerTest {
 
         finance.read("/operations").andExpect(jsonPath("$", hasSize(1)));
         finance.read("/assignments").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void loadsABackupMadeBeforeRecurringExpensesAndGoals() throws Exception {
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String older = backup.replaceFirst("(?s),\\s*\"recurringExpenses\" : \\[ ],\\s*\"goals\" : \\[ ]", "");
+        assertThat(older).isNotEqualTo(backup);
+        fillFinance();
+
+        finance.restore(older.getBytes(StandardCharsets.UTF_8)).andExpect(status().isNoContent());
+
+        finance.read("/recurring-expenses").andExpect(jsonPath("$", hasSize(0)));
+        finance.read("/goals").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void loadsABackupMadeBeforeLimits() throws Exception {
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String older = backup.replaceFirst("(?s),\\s*\"monthlyLimits\" : \\{.*?}", "");
+        assertThat(older).isNotEqualTo(backup);
+        String food = finance.kindNamed("Jedzenie");
+        finance.putJson("/limits", finance.limits(100_000L, food, 30_000)).andExpect(status().isNoContent());
+
+        finance.restore(older.getBytes(StandardCharsets.UTF_8)).andExpect(status().isNoContent());
+
+        finance.read("/limits").andExpect(jsonPath("$.want").isEmpty()).andExpect(jsonPath("$.kinds", hasSize(0)));
     }
 
     @ParameterizedTest
@@ -195,7 +237,7 @@ class FinanceBackupControllerTest {
         finance.addOperation(finance.income("Najnowsza", 100, FIRST));
 
         finance.read("/operations")
-                .andExpect(jsonPath("$", hasSize(4)))
+                .andExpect(jsonPath("$", hasSize(5)))
                 .andExpect(jsonPath("$[0].title").value("Najnowsza"));
     }
 
@@ -220,7 +262,7 @@ class FinanceBackupControllerTest {
 
         finance.inspect(backup)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.operations").value(3))
+                .andExpect(jsonPath("$.operations").value(4))
                 .andExpect(jsonPath("$.createdAt").isNotEmpty());
 
         finance.read("/operations").andExpect(jsonPath("$[*].title", hasItem("Po kopii")));
@@ -261,7 +303,11 @@ class FinanceBackupControllerTest {
                 "\"amount\" : 2000|\"amount\" : -2000",
                 "\"name\" : \"Lokata\"|\"name\" : \"KONTO\"",
                 "\"name\" : \"Dom\"|\"name\" : \"ubiór\"",
-                "\"mode\" : \"EXCEPT\"|\"mode\" : null"
+                "\"mode\" : \"EXCEPT\"|\"mode\" : null",
+                "\"want\" : 100000|\"want\" : 0",
+                "\"amount\" : 400|\"amount\" : 4000",
+                "\"dayOfMonth\" : |\"dayOfMonth\" : 9",
+                "\"target\" : 2000000|\"target\" : 0"
             })
     void refusesADamagedBackupAndChangesNothing(String damage) throws Exception {
         fillFinance();

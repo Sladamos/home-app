@@ -19,9 +19,13 @@ public class FinanceTables {
     private static final List<String> STATEMENTS_CLEARING_TABLES = List.of(
             "DELETE FROM finance.highlighted_kind",
             "DELETE FROM finance.expense_part",
-            "UPDATE finance.operation SET debt_id = NULL",
+            "UPDATE finance.operation SET debt_id = NULL, refunded_id = NULL",
             "DELETE FROM finance.operation",
             "DELETE FROM finance.assignment",
+            "DELETE FROM finance.kind_limit",
+            "DELETE FROM finance.recurring_expense",
+            "DELETE FROM finance.goal_entry",
+            "DELETE FROM finance.goal",
             "DELETE FROM finance.expense_kind",
             "DELETE FROM finance.account");
 
@@ -58,9 +62,9 @@ public class FinanceTables {
         persistKinds(contents.kinds());
         entityManager.flush();
         List<Operation> oldestFirst = contents.operations().reversed();
-        oldestFirst.forEach(this::persistWithoutDebt);
+        oldestFirst.forEach(this::persistWithoutLinks);
         entityManager.flush();
-        oldestFirst.forEach(this::linkWithDebt);
+        oldestFirst.forEach(this::link);
         contents.assignments().reversed().forEach(this::persistAssignment);
         entityManager.flush();
         entityManager.clear();
@@ -84,10 +88,11 @@ public class FinanceTables {
         }
     }
 
-    private void persistWithoutDebt(Operation operation) {
+    private void persistWithoutLinks(Operation operation) {
         OperationJpaEntity entity = new OperationJpaEntity(operation.id().value());
         operationPersistenceMapper.copy(operation, entity);
         entity.setDebtId(null);
+        entity.setRefundedId(null);
         entityManager.persist(entity);
     }
 
@@ -97,9 +102,10 @@ public class FinanceTables {
         entityManager.persist(entity);
     }
 
-    private void linkWithDebt(Operation operation) {
+    private void link(Operation operation) {
         OperationJpaEntity entity =
                 entityManager.find(OperationJpaEntity.class, operation.id().value());
         operation.flow().settledDebt().map(OperationId::value).ifPresent(entity::setDebtId);
+        operation.flow().refundedExpense().map(OperationId::value).ifPresent(entity::setRefundedId);
     }
 }

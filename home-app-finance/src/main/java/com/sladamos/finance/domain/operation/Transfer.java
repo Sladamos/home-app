@@ -42,6 +42,11 @@ public record Transfer(AccountRoute route, MoneyAmount amount) implements MoneyF
     }
 
     @Override
+    public Optional<OperationId> refundedExpense() {
+        return Optional.empty();
+    }
+
+    @Override
     public boolean needsTitle() {
         return false;
     }

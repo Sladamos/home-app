@@ -25,4 +25,5 @@ public record MoneyFlowView(
         List<ExpensePartView> parts,
         String person,
         LocalDate dueDate,
-        UUID debtId) {}
+        UUID debtId,
+        UUID expenseId) {}

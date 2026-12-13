@@ -8,6 +8,117 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/finance/recurring-expenses/{id}" : {
+      "put" : {
+        "tags" : [ "Finance recurring expenses" ],
+        "operationId" : "putFinanceRecurringExpense",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutFinanceRecurringExpenseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created; expenses due until today are booked at once"
+          },
+          "200" : {
+            "description" : "Replaced; expenses booked earlier stay as they are"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Finance recurring expenses" ],
+        "operationId" : "deleteFinanceRecurringExpense",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Nothing more will be booked; booked expenses stay"
+          }
+        }
+      }
+    },
     "/api/finance/operations/{id}" : {
       "put" : {
         "tags" : [ "Finance operations" ],
@@ -42,8 +153,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -52,8 +163,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -107,8 +218,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -117,8 +228,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -165,8 +276,46 @@
               }
             }
           },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "422" : {
             "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Sent fields replaced, a sent flow as a whole",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceOperationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/limits" : {
+      "get" : {
+        "tags" : [ "Finance limits" ],
+        "operationId" : "financeLimits",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -185,15 +334,74 @@
               }
             }
           },
-          "200" : {
-            "description" : "Sent fields replaced, a sent flow as a whole",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
-              "application/json" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/FinanceOperationView"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceMonthlyLimitsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Finance limits" ],
+        "operationId" : "putFinanceLimits",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutFinanceMonthlyLimitsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "A limit is for a kind that does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The sent limits replaced all previous ones"
           }
         }
       }
@@ -232,8 +440,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -242,8 +450,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -297,8 +505,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The kind is used by expenses and can only be archived",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -307,8 +515,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The kind is used by expenses and can only be archived",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -355,8 +563,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -365,8 +573,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -403,8 +611,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -413,8 +621,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -459,8 +667,58 @@
               }
             }
           },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "422" : {
             "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The start page shows the sent kinds"
+          }
+        }
+      }
+    },
+    "/api/finance/goals/{id}" : {
+      "put" : {
+        "tags" : [ "Finance goals" ],
+        "operationId" : "putFinanceGoal",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutFinanceGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -479,8 +737,196 @@
               }
             }
           },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Goal created"
+          },
+          "200" : {
+            "description" : "Goal changed, its entries stay"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Finance goals" ],
+        "operationId" : "deleteFinanceGoal",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "204" : {
-            "description" : "The start page shows the sent kinds"
+            "description" : "The goal and its entries do not exist any more"
+          }
+        }
+      }
+    },
+    "/api/finance/goals/{id}/entries/{entryId}" : {
+      "put" : {
+        "tags" : [ "Finance goals" ],
+        "operationId" : "putFinanceGoalEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "entryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutFinanceGoalEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Entry created"
+          },
+          "200" : {
+            "description" : "Entry replaced"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Finance goals" ],
+        "operationId" : "deleteFinanceGoalEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "entryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The entry does not exist any more"
           }
         }
       }
@@ -500,8 +946,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -510,8 +956,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -558,8 +1004,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup of finance",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -568,8 +1014,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The file is not a backup of finance",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -618,8 +1064,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -628,8 +1074,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -669,8 +1115,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -679,8 +1125,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -729,8 +1175,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -739,8 +1185,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -794,8 +1240,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The account has operations and can only be archived",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -804,8 +1250,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The account has operations and can only be archived",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -852,8 +1298,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -862,8 +1308,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -919,8 +1365,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -929,8 +1375,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -970,8 +1416,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -980,8 +1426,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1022,8 +1468,46 @@
               }
             }
           },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "422" : {
             "description" : "The file is not a backup of finance",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "What the file contains, without changing anything",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinanceBackupSummaryView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/recurring-expenses" : {
+      "get" : {
+        "tags" : [ "Finance recurring expenses" ],
+        "operationId" : "financeRecurringExpenses",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1042,12 +1526,25 @@
               }
             }
           },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "200" : {
-            "description" : "What the file contains, without changing anything",
+            "description" : "OK",
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/FinanceBackupSummaryView"
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinanceRecurringExpenseView"
+                  }
                 }
               }
             }
@@ -1070,8 +1567,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1080,8 +1577,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1121,8 +1618,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1131,8 +1628,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1157,13 +1654,23 @@
         }
       }
     },
-    "/api/finance/assignments" : {
+    "/api/finance/goals" : {
       "get" : {
-        "tags" : [ "Finance assignments" ],
-        "operationId" : "financeAssignments",
+        "tags" : [ "Finance goals" ],
+        "operationId" : "financeGoals",
         "responses" : {
           "404" : {
             "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1182,8 +1689,49 @@
               }
             }
           },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinanceGoalView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/assignments" : {
+      "get" : {
+        "tags" : [ "Finance assignments" ],
+        "operationId" : "financeAssignments",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1223,8 +1771,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1233,8 +1781,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1289,6 +1837,44 @@
           }
         }
       },
+      "PutFinanceRecurringExpenseRequest" : {
+        "type" : "object",
+        "description" : "An expense booked every month, in grosze",
+        "properties" : {
+          "title" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kindId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "MUST", "WANT" ]
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resumedFrom" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Where a removed recurring expense goes on, so earlier months are not booked again"
+          }
+        }
+      },
       "FinanceExpensePartRequest" : {
         "type" : "object",
         "properties" : {
@@ -1315,7 +1901,7 @@
         "properties" : {
           "type" : {
             "type" : "string",
-            "enum" : [ "EXPENSE", "INCOME", "TRANSFER", "LENT", "BORROWED", "RETURNED", "PAID_BACK" ]
+            "enum" : [ "EXPENSE", "INCOME", "TRANSFER", "LENT", "BORROWED", "RETURNED", "PAID_BACK", "REFUND" ]
           },
           "amount" : {
             "type" : "integer",
@@ -1361,6 +1947,10 @@
             "format" : "date"
           },
           "debtId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "expenseId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -1411,7 +2001,7 @@
         "properties" : {
           "type" : {
             "type" : "string",
-            "enum" : [ "EXPENSE", "INCOME", "TRANSFER", "LENT", "BORROWED", "RETURNED", "PAID_BACK" ]
+            "enum" : [ "EXPENSE", "INCOME", "TRANSFER", "LENT", "BORROWED", "RETURNED", "PAID_BACK", "REFUND" ]
           },
           "amount" : {
             "type" : "integer",
@@ -1459,6 +2049,10 @@
           "debtId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "expenseId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         },
         "required" : [ "amount", "markers", "parts", "type" ]
@@ -1485,6 +2079,35 @@
           }
         },
         "required" : [ "date", "description", "flow", "id", "title" ]
+      },
+      "PutFinanceKindLimitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kindId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PutFinanceMonthlyLimitsRequest" : {
+        "type" : "object",
+        "description" : "Amounts for one month in grosze; whatever is not sent has no limit",
+        "properties" : {
+          "want" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kinds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PutFinanceKindLimitRequest"
+            }
+          }
+        }
       },
       "PutFinanceExpenseKindRequest" : {
         "type" : "object",
@@ -1537,6 +2160,39 @@
               "type" : "string",
               "format" : "uuid"
             }
+          }
+        }
+      },
+      "PutFinanceGoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "deadline" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "PutFinanceGoalEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },
@@ -1713,6 +2369,78 @@
           }
         }
       },
+      "FinanceRecurringExpenseView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kindId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "purpose" : {
+            "type" : "string",
+            "enum" : [ "MUST", "WANT" ]
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nextDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "accountId", "amount", "dayOfMonth", "id", "kindId", "nextDate", "purpose", "startDate", "title" ]
+      },
+      "FinanceKindLimitView" : {
+        "type" : "object",
+        "properties" : {
+          "kindId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "amount", "kindId" ]
+      },
+      "FinanceMonthlyLimitsView" : {
+        "type" : "object",
+        "description" : "Amounts for one month in grosze; kinds without a limit are not listed",
+        "properties" : {
+          "want" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kinds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceKindLimitView"
+            }
+          }
+        },
+        "required" : [ "kinds" ]
+      },
       "FinanceHighlightedKindsView" : {
         "type" : "object",
         "properties" : {
@@ -1729,6 +2457,55 @@
           }
         },
         "required" : [ "kindIds", "mode" ]
+      },
+      "FinanceGoalEntryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "amount", "date", "id" ]
+      },
+      "FinanceGoalView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "deadline" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FinanceGoalEntryView"
+            }
+          }
+        },
+        "required" : [ "entries", "id", "name", "startDate", "target" ]
       },
       "FinanceAssignmentView" : {
         "type" : "object",

@@ -4,7 +4,8 @@ import com.sladamos.finance.domain.MoneyAmount;
 import com.sladamos.finance.domain.account.AccountId;
 import java.util.Optional;
 
-public sealed interface MoneyFlow permits Borrowed, DebtExpense, Expense, Income, Lent, PaidBack, Returned, Transfer {
+public sealed interface MoneyFlow
+        permits Borrowed, DebtExpense, Expense, Income, Lent, PaidBack, Refund, Returned, Transfer {
 
     OperationType type();
 
@@ -21,6 +22,8 @@ public sealed interface MoneyFlow permits Borrowed, DebtExpense, Expense, Income
     Optional<DebtTerms> terms();
 
     Optional<OperationId> settledDebt();
+
+    Optional<OperationId> refundedExpense();
 
     boolean needsTitle();
 }

@@ -263,6 +263,9 @@
             @if (debtService.roleOf(operation); as role) {
               <span [class]="'tag debt ' + role">{{ t('finance.type.' + role) }}</span>
             }
+            @if (operation.type === 'REFUND') {
+              <span class="tag refund">{{ t('finance.type.REFUND') }}</span>
+            }
             @for (marker of operation.markers; track marker) {
               <span class="tag marker">{{ t('finance.marker.' + marker) }}</span>
             }

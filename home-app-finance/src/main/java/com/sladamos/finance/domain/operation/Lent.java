@@ -42,6 +42,11 @@ public record Lent(AccountId account, MoneyAmount amount, DebtTerms debtTerms) i
     }
 
     @Override
+    public Optional<OperationId> refundedExpense() {
+        return Optional.empty();
+    }
+
+    @Override
     public boolean needsTitle() {
         return false;
     }

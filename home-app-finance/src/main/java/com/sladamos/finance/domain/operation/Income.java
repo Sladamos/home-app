@@ -42,6 +42,11 @@ public record Income(AccountId account, MoneyAmount amount, IncomeOrigin incomeO
     }
 
     @Override
+    public Optional<OperationId> refundedExpense() {
+        return Optional.empty();
+    }
+
+    @Override
     public boolean needsTitle() {
         return true;
     }

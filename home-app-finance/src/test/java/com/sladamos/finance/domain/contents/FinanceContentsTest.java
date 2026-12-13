@@ -20,6 +20,8 @@ import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.kind.ExpensePurpose;
 import com.sladamos.finance.domain.kind.HighlightMode;
 import com.sladamos.finance.domain.kind.HighlightedKinds;
+import com.sladamos.finance.domain.limit.KindLimit;
+import com.sladamos.finance.domain.limit.MonthlyLimits;
 import com.sladamos.finance.domain.operation.Expense;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.Operation;
@@ -28,6 +30,7 @@ import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.Purchase;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -39,6 +42,9 @@ class FinanceContentsTest {
     private final ExpenseKind food = kind("Jedzenie");
     private final ExpenseKind trips = kind("Wycieczki");
     private final HighlightedKinds biggest = new HighlightedKinds(HighlightMode.BIGGEST, Set.of());
+    private final MonthlyLimits withoutLimits = new MonthlyLimits(Optional.empty(), List.of());
+    private final FinancePlans noPlans = new FinancePlans(List.of(), List.of());
+    private final FinanceSettings plain = new FinanceSettings(biggest, withoutLimits, noPlans);
 
     private Account account(String name, AccountType type) {
         AccountDetails details = new AccountDetails(new FinanceName(name), new FinanceIcon("bank"), type);
@@ -69,7 +75,7 @@ class FinanceContentsTest {
         Operation operation = expense(bank, food);
 
         FinanceContents contents =
-                new FinanceContents(List.of(bank, cash), List.of(food, trips), biggest, List.of(operation), List.of());
+                new FinanceContents(List.of(bank, cash), List.of(food, trips), plain, List.of(operation), List.of());
 
         assertThat(contents.operations()).containsExactly(operation);
     }
@@ -78,16 +84,16 @@ class FinanceContentsTest {
     void needsExactlyOneCashPlace() {
         Account secondCash = account("Portfel", AccountType.CASH);
 
-        assertRefused(() -> new FinanceContents(List.of(bank), List.of(), biggest, List.of(), List.of()));
-        assertRefused(() -> new FinanceContents(List.of(cash, secondCash), List.of(), biggest, List.of(), List.of()));
+        assertRefused(() -> new FinanceContents(List.of(bank), List.of(), plain, List.of(), List.of()));
+        assertRefused(() -> new FinanceContents(List.of(cash, secondCash), List.of(), plain, List.of(), List.of()));
     }
 
     @Test
     void refusesRepeatedNamesOfAnySize() {
         assertRefused(() -> new FinanceContents(
-                List.of(cash, bank, account("KONTO", AccountType.SAVINGS)), List.of(), biggest, List.of(), List.of()));
-        assertRefused(() ->
-                new FinanceContents(List.of(cash), List.of(food, kind("jedzenie")), biggest, List.of(), List.of()));
+                List.of(cash, bank, account("KONTO", AccountType.SAVINGS)), List.of(), plain, List.of(), List.of()));
+        assertRefused(
+                () -> new FinanceContents(List.of(cash), List.of(food, kind("jedzenie")), plain, List.of(), List.of()));
     }
 
     @Test
@@ -98,27 +104,38 @@ class FinanceContentsTest {
         ExpenseKind renamedFood = new ExpenseKind(food.id(), trips.details(), false);
 
         assertRefused(() -> new FinanceContents(
-                List.of(cash, bank), List.of(food), biggest, List.of(operation, operation), List.of()));
+                List.of(cash, bank), List.of(food), plain, List.of(operation, operation), List.of()));
         assertRefused(
-                () -> new FinanceContents(List.of(cash, bank, renamedBank), List.of(), biggest, List.of(), List.of()));
+                () -> new FinanceContents(List.of(cash, bank, renamedBank), List.of(), plain, List.of(), List.of()));
         assertRefused(
-                () -> new FinanceContents(List.of(cash), List.of(food, renamedFood), biggest, List.of(), List.of()));
+                () -> new FinanceContents(List.of(cash), List.of(food, renamedFood), plain, List.of(), List.of()));
     }
 
     @Test
     void refusesOperationsOfUnknownAccountsAndKinds() {
         Operation operation = expense(bank, food);
 
-        assertRefused(() -> new FinanceContents(List.of(cash), List.of(food), biggest, List.of(operation), List.of()));
+        assertRefused(() -> new FinanceContents(List.of(cash), List.of(food), plain, List.of(operation), List.of()));
         assertRefused(
-                () -> new FinanceContents(List.of(cash, bank), List.of(trips), biggest, List.of(operation), List.of()));
+                () -> new FinanceContents(List.of(cash, bank), List.of(trips), plain, List.of(operation), List.of()));
     }
 
     @Test
     void refusesAnUnknownHighlightedKind() {
         HighlightedKinds highlighted = new HighlightedKinds(HighlightMode.CHOSEN, Set.of(food.id()));
 
-        assertRefused(() -> new FinanceContents(List.of(cash), List.of(trips), highlighted, List.of(), List.of()));
+        FinanceSettings settings = new FinanceSettings(highlighted, withoutLimits, noPlans);
+
+        assertRefused(() -> new FinanceContents(List.of(cash), List.of(trips), settings, List.of(), List.of()));
+    }
+
+    @Test
+    void refusesALimitOfAnUnknownKind() {
+        KindLimit limit = new KindLimit(food.id(), new MoneyAmount(100));
+        MonthlyLimits limits = new MonthlyLimits(Optional.empty(), List.of(limit));
+        FinanceSettings settings = new FinanceSettings(biggest, limits, noPlans);
+
+        assertRefused(() -> new FinanceContents(List.of(cash), List.of(trips), settings, List.of(), List.of()));
     }
 
     @Test
@@ -127,8 +144,8 @@ class FinanceContentsTest {
         AssignmentId id = new AssignmentId(UUID.randomUUID());
         Assignment assignment = new Assignment(id, bank.id(), share, LocalDate.of(2026, 12, 11));
 
-        assertRefused(() -> new FinanceContents(List.of(cash), List.of(), biggest, List.of(), List.of(assignment)));
-        assertRefused(() -> new FinanceContents(
-                List.of(cash, bank), List.of(), biggest, List.of(), List.of(assignment, assignment)));
+        assertRefused(() -> new FinanceContents(List.of(cash), List.of(), plain, List.of(), List.of(assignment)));
+        assertRefused(() ->
+                new FinanceContents(List.of(cash, bank), List.of(), plain, List.of(), List.of(assignment, assignment)));
     }
 }

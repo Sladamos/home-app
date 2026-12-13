@@ -24,4 +24,5 @@ public record MoneyFlowRequest(
         List<ExpensePartRequest> parts,
         String person,
         LocalDate dueDate,
-        UUID debtId) {}
+        UUID debtId,
+        UUID expenseId) {}

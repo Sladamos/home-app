@@ -97,7 +97,8 @@
       "LENT": "Lent by me",
       "BORROWED": "Borrowed from someone",
       "RETURNED": "Returned to me",
-      "PAID_BACK": "Paid back"
+      "PAID_BACK": "Paid back",
+      "REFUND": "Returned goods"
     },
     "purpose": {
       "MUST": "Must",
@@ -185,7 +186,10 @@
       "debtLeft": "{{left}} left",
       "beforeLoan": "Earlier than the loan",
       "alreadySettled": "{{settled}} already settled",
-      "outsidePeriod": "The date is outside the chosen period"
+      "outsidePeriod": "The date is outside the chosen period",
+      "refundNothing": "Select what you return",
+      "beforePurchase": "Earlier than the purchase",
+      "deadline": "The deadline must be after the start date"
     },
     "empty": {
       "title": "No operations",
@@ -265,19 +269,25 @@
       "flow": "Choose the type of operation",
       "highlightedKinds": "Choose 1 to 3 kinds",
       "person": "Enter the person, at most 60 characters",
-      "assignmentId": "The assignment has no number"
+      "assignmentId": "The assignment has no number",
+      "repeatedLimit": "One kind has two limits",
+      "recurringId": "The number of the recurring expense is missing",
+      "goalId": "The number of the goal is missing",
+      "goalEntryId": "The number of the entry is missing",
+      "deadline": "The deadline must be after the start date",
+      "dayOfMonth": "Choose a day from 1 to 31"
     },
     "account": {
       "notFound": "This account no longer exists",
       "nameTaken": "This name is already taken",
-      "used": "The account has operations, so it can only be archived",
+      "used": "The account has operations or recurring expenses, so it can only be archived",
       "cash": "Cash cannot be changed or removed",
       "order": "The list of accounts has changed in the meantime. Refresh the page."
     },
     "kind": {
       "notFound": "This kind no longer exists",
       "nameTaken": "This name is already taken",
-      "used": "The kind is used by expenses, so it can only be archived"
+      "used": "The kind is used in expenses or recurring expenses, so it can only be archived"
     },
     "operation": {
       "notFound": "This operation no longer exists",
@@ -356,7 +366,8 @@
       "direction": "This settlement does not fit the debt",
       "tooEarly": "A settlement cannot be earlier than the loan",
       "conversion": "An expense made of a debt keeps the date and the account of the loan",
-      "tooMuch": "The settlements exceed the debt"
+      "tooMuch": "The settlements exceed the debt",
+      "more": "and {{count}} more"
     },
     "assignment": {
       "assign": "Assign",
@@ -371,6 +382,61 @@
       "running": "Expenses day by day",
       "now": "This period",
       "before": "Previous period"
+    },
+    "limit": {
+      "title": "Limits",
+      "monthly": "Monthly limits",
+      "set": "Set limits",
+      "change": "Change",
+      "none": "no limit",
+      "wants": "Want, all kinds together",
+      "ofKind": "limit {{amount}} a month",
+      "state": {
+        "FINE": "{{amount}} left",
+        "CLOSE": "only {{amount}} left",
+        "EXCEEDED": "exceeded by {{amount}}"
+      }
+    },
+    "refund": {
+      "one": "Return goods",
+      "many": "Returns",
+      "heading": "Return: {{title}}",
+      "what": "What you return",
+      "everything": "Select everything",
+      "unknown": "Only an ordinary expense can be returned",
+      "tooEarly": "A return cannot be earlier than the purchase",
+      "tooMuch": "Returns exceed what was paid"
+    },
+    "recurring": {
+      "many": "Recurring expenses",
+      "add": "Add recurring expense",
+      "new": "New recurring expense",
+      "edit": "Edit recurring expense",
+      "none": "No recurring expenses",
+      "next": "next {{date}}",
+      "monthly": "{{amount}} a month in total",
+      "addedAtOnce": "Expenses added at once: {{count}}",
+      "tooEarly": "Start at most 12 months back",
+      "day": "Day of the month",
+      "start": "Starting from",
+      "nextDate": "Next: {{date}}"
+    },
+    "goal": {
+      "many": "Goals",
+      "add": "Add goal",
+      "new": "New goal",
+      "edit": "Edit goal",
+      "none": "No goals",
+      "start": "Saving since",
+      "deadline": "Deadline",
+      "deadlineOptional": "Deadline (optional)",
+      "putAside": "Add savings",
+      "entries": "Put aside",
+      "missing": "{{amount}} missing",
+      "perMonth": "{{amount}} a month until {{date}}",
+      "late": "deadline passed {{date}}",
+      "reached": "reached",
+      "notFound": "This goal does not exist any more"
     }
   }
 }

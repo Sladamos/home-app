@@ -9,6 +9,7 @@ import {
   Purpose,
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
+import { SpendingService } from '../data/spending.service';
 import { Period, PeriodService } from '../period/period.service';
 
 export interface Pools extends Readonly<Record<Purpose, number>> {
@@ -47,6 +48,7 @@ interface PoolChange {
 export class SummaryService {
   private readonly financeService = inject(FinanceService);
   private readonly periodService = inject(PeriodService);
+  private readonly spendingService = inject(SpendingService);
 
   readonly sums = computed(() => this.sumsIn(this.periodService.current()));
   readonly previousSums = computed(() => {
@@ -79,7 +81,7 @@ export class SummaryService {
     })),
   );
   private readonly parts = computed(() =>
-    this.operations().flatMap((operation) => operation.parts),
+    this.operations().flatMap((operation) => this.spendingService.partsOf(operation)),
   );
   readonly spentByPurpose = computed<PurposeSum[]>(() =>
     EXPENSE_PURPOSES.map((purpose) => ({
@@ -92,11 +94,15 @@ export class SummaryService {
       .kinds()
       .map((kind) => ({
         kind,
-        amount: this.sumOf(this.parts().filter((part) => part.kindId === kind.id)),
+        amount: this.spentOnKind(kind.id),
       }))
       .filter(({ amount }) => amount > 0)
       .sort((first, second) => second.amount - first.amount),
   );
+
+  spentOnKind(kindId: string): number {
+    return this.sumOf(this.parts().filter((part) => part.kindId === kindId));
+  }
 
   poolsOfAccount(accountId: string): Pools {
     return this.poolsOf(this.changes().filter((change) => change.accountId === accountId));
@@ -114,11 +120,12 @@ export class SummaryService {
 
   sumsIn(period: Period): PeriodSums {
     const operations = this.operationsIn(period);
-    const ofType = (type: Operation['type']) =>
-      this.sumOf(operations.filter((operation) => operation.type === type));
     return {
-      income: ofType('INCOME'),
-      spent: ofType('EXPENSE'),
+      income: this.sumOf(operations.filter((operation) => operation.type === 'INCOME')),
+      spent: operations.reduce(
+        (sum, operation) => sum + this.spendingService.amountOf(operation),
+        0,
+      ),
       saved: operations.reduce(
         (sum, operation) => sum + this.financeService.savingsOf(operation),
         0,
@@ -150,9 +157,9 @@ export class SummaryService {
 
   private changesOfOperation(operation: Operation): PoolChange[] {
     const { type, fromId, toId, amount, purpose } = operation;
-    if (type === 'EXPENSE') {
-      return operation.parts.map((part) => ({
-        accountId: fromId,
+    if (this.spendingService.isSpending(operation)) {
+      return this.spendingService.partsOf(operation).map((part) => ({
+        accountId: fromId ?? toId,
         purpose: part.purpose,
         amount: -part.amount,
       }));

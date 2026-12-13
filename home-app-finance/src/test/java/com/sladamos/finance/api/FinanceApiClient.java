@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.MediaType;
@@ -142,6 +143,32 @@ class FinanceApiClient {
         String id = UUID.randomUUID().toString();
         putJson("/assignments/" + id, json).andExpect(status().isCreated());
         return id;
+    }
+
+    String refund(String expenseId, String toAccount, String parts) {
+        return operation(
+                "",
+                "\"type\":\"REFUND\",\"expenseId\":\"" + expenseId + "\",\"toAccountId\":\"" + toAccount
+                        + "\",\"parts\":[" + parts + "]");
+    }
+
+    String recurringExpense(String title, String kindId, LocalDate startDate) {
+        return recurringExpense(title, kindId, startDate, startDate.getDayOfMonth());
+    }
+
+    String recurringExpense(String title, String kindId, LocalDate startDate, int dayOfMonth) {
+        return "{\"title\":\"" + title + "\",\"amount\":5000,\"accountId\":\"" + FIRST_ACCOUNT + "\",\"kindId\":\""
+                + kindId + "\",\"purpose\":\"MUST\",\"startDate\":\"" + startDate + "\",\"dayOfMonth\":" + dayOfMonth
+                + "}";
+    }
+
+    String goal(String name, long target) {
+        return "{\"name\":\"" + name + "\",\"target\":" + target
+                + ",\"startDate\":\"2026-12-01\",\"deadline\":\"2027-12-01\"}";
+    }
+
+    String limits(Long want, String kindId, long amount) {
+        return "{\"want\":" + want + ",\"kinds\":[{\"kindId\":\"" + kindId + "\",\"amount\":" + amount + "}]}";
     }
 
     String addOperation(String json) throws Exception {

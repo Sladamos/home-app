@@ -49,6 +49,13 @@ public class JpaOperationRepository implements OperationRepository {
     }
 
     @Override
+    public List<Operation> refundsOf(OperationId expenseId) {
+        return operationJpaEntityRepository.findAllByRefundedIdOrderByDateAscEntryNumberAsc(expenseId.value()).stream()
+                .map(operationPersistenceMapper::toOperation)
+                .toList();
+    }
+
+    @Override
     public void save(Operation operation) {
         UUID id = operation.id().value();
         OperationJpaEntity entity =

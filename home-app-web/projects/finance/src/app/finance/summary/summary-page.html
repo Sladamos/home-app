@@ -21,6 +21,10 @@
     </div>
   </section>
 
+  @if (limitService.uses().length) {
+    <app-limits-card (chosen)="open('EXPENSE', $event)" />
+  }
+
   @if (summaryService.accountPools().length) {
     <h2 class="summary-title">{{ t('finance.stat.left') }}</h2>
     <div class="pools" role="table" [attr.aria-label]="t('finance.stat.left')" data-testid="pools">
@@ -103,12 +107,14 @@
     </div>
   }
 
+  <div class="open-debts"><app-open-debts-card /></div>
+
   @if (anySums()) {
     <div class="charts">
-      @if (summaryService.sums().spent) {
+      @if (summaryService.spentByKind().length) {
         <app-kinds-chart (chosen)="open('EXPENSE', { kindId: $event })" />
       }
-      @if (summaryService.sums().spent || summaryService.sums().income) {
+      @if (summaryService.spentByKind().length || summaryService.sums().income) {
         <app-purposes-chart (chosen)="open($event.shelf, { purpose: $event.purpose })" />
       }
       <app-months-chart />

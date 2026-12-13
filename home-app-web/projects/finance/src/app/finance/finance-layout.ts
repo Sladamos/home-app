@@ -7,6 +7,7 @@ import { filter, map } from 'rxjs/operators';
 import { AccountForm } from './accounts/account-form';
 import { DepositEnd } from './accounts/deposit-end';
 import { FinanceBackupService } from './backup/finance-backup.service';
+import { FinancePlanService } from './data/finance-plan.service';
 import { FinanceService } from './data/finance.service';
 import { AssignmentForm } from './summary/assignment-form';
 import { DebtDetails } from './debts/debt-details';
@@ -15,9 +16,17 @@ import { SettlementForm } from './debts/settlement-form';
 import { FinanceDialogService } from './dialog/finance-dialog.service';
 import { OperationDetails } from './dialog/operation-details';
 import { OperationForm } from './dialog/operation-form';
+import { GoalDetails } from './goals/goal-details';
+import { GoalEntryForm } from './goals/goal-entry-form';
+import { GoalForm } from './goals/goal-form';
 import { HeroKindsForm } from './kinds/hero-kinds-form';
 import { KindForm } from './kinds/kind-form';
+import { LimitsForm } from './limits/limits-form';
+import { RecurringExpenseForm } from './recurring/recurring-expense-form';
+import { RefundForm } from './refunds/refund-form';
 import { OperationFiltersService, OperationShelf } from './operations/operation-filters.service';
+
+const OTHER_PAGES = ['/accounts', '/kinds', '/summary', '/debts', '/recurring', '/goals'];
 
 @Component({
   selector: 'app-finance-layout',
@@ -27,10 +36,16 @@ import { OperationFiltersService, OperationShelf } from './operations/operation-
     AssignmentForm,
     DebtDetails,
     DepositEnd,
+    GoalDetails,
+    GoalEntryForm,
+    GoalForm,
     HeroKindsForm,
     KindForm,
+    LimitsForm,
     OperationDetails,
     OperationForm,
+    RecurringExpenseForm,
+    RefundForm,
     RouterOutlet,
     SettlementForm,
     TranslocoDirective,
@@ -45,6 +60,7 @@ import { OperationFiltersService, OperationShelf } from './operations/operation-
 })
 export class FinanceLayout {
   protected readonly financeService = inject(FinanceService);
+  protected readonly financePlanService = inject(FinancePlanService);
   protected readonly debtService = inject(DebtService);
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly operationFiltersService = inject(OperationFiltersService);
@@ -63,9 +79,10 @@ export class FinanceLayout {
   protected readonly onKindsPage = computed(() => this.url().startsWith('/kinds'));
   protected readonly onSummaryPage = computed(() => this.url().startsWith('/summary'));
   protected readonly onDebtsPage = computed(() => this.url().startsWith('/debts'));
+  protected readonly onRecurringPage = computed(() => this.url().startsWith('/recurring'));
+  protected readonly onGoalsPage = computed(() => this.url().startsWith('/goals'));
   protected readonly onOperationsPage = computed(
-    () =>
-      !this.onAccountsPage() && !this.onKindsPage() && !this.onSummaryPage() && !this.onDebtsPage(),
+    () => !OTHER_PAGES.some((address) => this.url().startsWith(address)),
   );
 
   protected readonly accountCount = computed(

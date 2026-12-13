@@ -54,7 +54,13 @@ export interface DraftErrors {
 }
 
 const TYPES_TAKING_MONEY: readonly OperationType[] = ['EXPENSE', 'TRANSFER', 'LENT', 'PAID_BACK'];
-const TYPES_GIVING_MONEY: readonly OperationType[] = ['INCOME', 'TRANSFER', 'BORROWED', 'RETURNED'];
+const TYPES_GIVING_MONEY: readonly OperationType[] = [
+  'INCOME',
+  'TRANSFER',
+  'BORROWED',
+  'RETURNED',
+  'REFUND',
+];
 
 @Injectable({ providedIn: 'root' })
 export class OperationDraftService {
@@ -210,6 +216,7 @@ export class OperationDraftService {
       person: draft.person.trim(),
       dueDate: draft.dueDate,
       debtId: null,
+      expenseId: null,
     };
   }
 

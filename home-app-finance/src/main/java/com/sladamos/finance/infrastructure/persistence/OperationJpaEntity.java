@@ -76,6 +76,9 @@ public class OperationJpaEntity {
     @Column(name = "debt_id")
     private UUID debtId;
 
+    @Column(name = "refunded_id")
+    private UUID refundedId;
+
     @ElementCollection
     @CollectionTable(
             schema = "finance",
@@ -216,6 +219,14 @@ public class OperationJpaEntity {
 
     public void setDebtId(UUID debtId) {
         this.debtId = debtId;
+    }
+
+    public UUID getRefundedId() {
+        return refundedId;
+    }
+
+    public void setRefundedId(UUID refundedId) {
+        this.refundedId = refundedId;
     }
 
     public List<ExpensePartJpaValue> getParts() {

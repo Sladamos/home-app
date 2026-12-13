@@ -19,6 +19,7 @@ import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.PaidBack;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.operation.Refund;
 import com.sladamos.finance.domain.operation.Returned;
 import com.sladamos.finance.domain.operation.Transfer;
 import java.util.EnumSet;
@@ -51,6 +52,7 @@ public class OperationPersistenceMapper {
         entity.setPerson(flow.terms().map(DebtTerms::person).orElse(null));
         entity.setDueDate(flow.terms().map(DebtTerms::dueDate).orElse(null));
         entity.setDebtId(flow.settledDebt().map(OperationId::value).orElse(null));
+        entity.setRefundedId(flow.refundedExpense().map(OperationId::value).orElse(null));
         copyPurchase(flow.purchase(), entity);
     }
 
@@ -81,6 +83,7 @@ public class OperationPersistenceMapper {
             case BORROWED -> borrowedOf(entity);
             case RETURNED -> returnedOf(entity);
             case PAID_BACK -> paidBackOf(entity);
+            case REFUND -> refundOf(entity);
         };
     }
 
@@ -136,6 +139,14 @@ public class OperationPersistenceMapper {
         }
         OperationId debtId = new OperationId(entity.getDebtId());
         return new DebtExpense(account, purchase, debtId);
+    }
+
+    private Refund refundOf(OperationJpaEntity entity) {
+        AccountId account = new AccountId(entity.getToAccountId());
+        List<ExpensePart> parts = entity.getParts().stream().map(this::partOf).toList();
+        Purchase returnedGoods = new Purchase(entity.getShop(), Set.of(), parts);
+        OperationId expenseId = new OperationId(entity.getRefundedId());
+        return new Refund(account, returnedGoods, expenseId);
     }
 
     private Set<ExpenseMarker> markersOf(OperationJpaEntity entity) {

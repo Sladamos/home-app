@@ -1,0 +1,70 @@
+<ng-container *transloco="let t">
+  <app-finance-modal
+    testId="goal-form"
+    [heading]="t(goalId() ? 'finance.goal.edit' : 'finance.goal.new')"
+    (closed)="leave()"
+  >
+    <form class="form" novalidate (submit)="save($event)">
+      <div class="f" [class.err]="submitted() && !draft().name.trim()">
+        <label for="name">{{ t('finance.field.name') }}</label>
+        <input
+          id="name"
+          maxlength="60"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="name"
+          [value]="draft().name"
+          (input)="changeName($event)"
+        />
+        @if (submitted() && !draft().name.trim()) {
+          <span class="msg" role="alert">{{ t('finance.error.name') }}</span>
+        }
+      </div>
+      <app-amount-field
+        [value]="draft().amount"
+        [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
+        (valueChange)="change({ amount: $event })"
+      />
+      <div class="f">
+        <span class="f-label" id="start-date-label">{{ t('finance.goal.start') }}</span>
+        <app-date-field
+          labelledBy="start-date-label"
+          testId="start-date"
+          [allowFuture]="true"
+          [value]="draft().startDate"
+          (valueChange)="change({ startDate: $event })"
+        />
+      </div>
+      <div class="f" [class.err]="submitted() && deadlineTooEarly()">
+        <span class="f-label" id="deadline-label">{{ t('finance.goal.deadlineOptional') }}</span>
+        <app-date-field
+          labelledBy="deadline-label"
+          testId="deadline"
+          [allowEmpty]="true"
+          [allowFuture]="true"
+          [value]="draft().deadline"
+          (valueChange)="change({ deadline: $event })"
+        />
+        @if (submitted() && deadlineTooEarly()) {
+          <span class="msg" role="alert">{{ t('finance.error.deadline') }}</span>
+        }
+      </div>
+      <div class="d-footer full" [class.dirty]="changed()">
+        @if (changed()) {
+          <span class="note">{{ t('finance.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="financeSavingService.saving()"
+        >
+          {{ t('finance.save') }}
+        </button>
+      </div>
+    </form>
+  </app-finance-modal>
+</ng-container>

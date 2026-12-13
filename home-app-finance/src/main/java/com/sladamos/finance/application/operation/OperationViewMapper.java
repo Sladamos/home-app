@@ -39,7 +39,8 @@ public class OperationViewMapper {
                 partViews,
                 flow.terms().map(DebtTerms::person).orElse(null),
                 flow.terms().map(DebtTerms::dueDate).orElse(null),
-                flow.settledDebt().map(OperationId::value).orElse(null));
+                flow.settledDebt().map(OperationId::value).orElse(null),
+                flow.refundedExpense().map(OperationId::value).orElse(null));
     }
 
     private ExpensePartView partView(ExpensePart part) {

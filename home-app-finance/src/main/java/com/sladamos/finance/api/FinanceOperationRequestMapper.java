@@ -27,6 +27,7 @@ import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.PaidBack;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.operation.Refund;
 import com.sladamos.finance.domain.operation.Returned;
 import com.sladamos.finance.domain.operation.Transfer;
 import java.util.List;
@@ -60,6 +61,7 @@ public class FinanceOperationRequestMapper {
             case BORROWED -> borrowedOf(request);
             case RETURNED -> returnedOf(request);
             case PAID_BACK -> paidBackOf(request);
+            case REFUND -> refundOf(request);
         };
     }
 
@@ -108,6 +110,22 @@ public class FinanceOperationRequestMapper {
 
     private MoneyFlow expenseOf(MoneyFlowRequest request) {
         AccountId account = new AccountId(request.fromAccountId());
+        Purchase purchase = purchaseOf(request);
+        if (request.debtId() == null) {
+            return new Expense(account, purchase);
+        }
+        OperationId debtId = new OperationId(request.debtId());
+        return new DebtExpense(account, purchase, debtId);
+    }
+
+    private Refund refundOf(MoneyFlowRequest request) {
+        AccountId account = new AccountId(request.toAccountId());
+        Purchase returnedGoods = purchaseOf(request);
+        OperationId expenseId = new OperationId(request.expenseId());
+        return new Refund(account, returnedGoods, expenseId);
+    }
+
+    private Purchase purchaseOf(MoneyFlowRequest request) {
         List<ExpensePartRequest> sentParts = request.parts() == null ? List.of() : request.parts();
         List<ExpensePart> parts = sentParts.stream().map(this::partOf).toList();
         Set<ExpenseMarker> markers = request.markers() == null ? Set.of() : Set.copyOf(request.markers());
@@ -115,11 +133,7 @@ public class FinanceOperationRequestMapper {
         if (request.amount() != null && request.amount() != purchase.total().cents()) {
             throw new FinanceRuleViolationException("finance.operation.partsSum");
         }
-        if (request.debtId() == null) {
-            return new Expense(account, purchase);
-        }
-        OperationId debtId = new OperationId(request.debtId());
-        return new DebtExpense(account, purchase, debtId);
+        return purchase;
     }
 
     private ExpensePart partOf(ExpensePartRequest request) {

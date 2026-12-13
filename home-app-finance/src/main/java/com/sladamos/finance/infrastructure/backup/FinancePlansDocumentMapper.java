@@ -1,0 +1,108 @@
+package com.sladamos.finance.infrastructure.backup;
+
+import com.sladamos.finance.domain.FinanceName;
+import com.sladamos.finance.domain.MoneyAmount;
+import com.sladamos.finance.domain.account.AccountId;
+import com.sladamos.finance.domain.contents.FinancePlans;
+import com.sladamos.finance.domain.goal.Goal;
+import com.sladamos.finance.domain.goal.GoalDetails;
+import com.sladamos.finance.domain.goal.GoalEntry;
+import com.sladamos.finance.domain.goal.GoalEntryId;
+import com.sladamos.finance.domain.goal.GoalId;
+import com.sladamos.finance.domain.goal.GoalPeriod;
+import com.sladamos.finance.domain.kind.ExpenseKindId;
+import com.sladamos.finance.domain.operation.ExpensePart;
+import com.sladamos.finance.domain.recurring.MonthlyRhythm;
+import com.sladamos.finance.domain.recurring.MonthlySchedule;
+import com.sladamos.finance.domain.recurring.RecurringExpense;
+import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
+import com.sladamos.finance.domain.recurring.RecurringExpenseId;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalEntryDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
+import java.util.List;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FinancePlansDocumentMapper {
+
+    public List<RecurringExpenseDocument> recurringExpenseDocuments(FinancePlans plans) {
+        return plans.recurringExpenses().stream()
+                .map(this::recurringExpenseDocument)
+                .toList();
+    }
+
+    public List<GoalDocument> goalDocuments(FinancePlans plans) {
+        return plans.goals().stream().map(this::goalDocument).toList();
+    }
+
+    public FinancePlans toPlans(FinanceBackupDocument document) {
+        List<RecurringExpense> recurringExpenses = document.recurringExpenses().stream()
+                .map(this::recurringExpenseOf)
+                .toList();
+        List<Goal> goals = document.goals().stream().map(this::goalOf).toList();
+        return new FinancePlans(recurringExpenses, goals);
+    }
+
+    private RecurringExpenseDocument recurringExpenseDocument(RecurringExpense recurringExpense) {
+        RecurringExpenseDetails details = recurringExpense.details();
+        ExpensePart part = details.part();
+        MonthlySchedule schedule = recurringExpense.schedule();
+        return new RecurringExpenseDocument(
+                recurringExpense.id().value(),
+                details.title(),
+                part.amount().cents(),
+                details.accountId().value(),
+                part.kindId().value(),
+                part.purpose(),
+                schedule.rhythm().startDate(),
+                schedule.rhythm().dayOfMonth(),
+                schedule.nextDate());
+    }
+
+    private RecurringExpense recurringExpenseOf(RecurringExpenseDocument document) {
+        RecurringExpenseId id = new RecurringExpenseId(document.id());
+        AccountId accountId = new AccountId(document.accountId());
+        ExpenseKindId kindId = new ExpenseKindId(document.kindId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        ExpensePart part = new ExpensePart(kindId, document.purpose(), "", amount);
+        RecurringExpenseDetails details = new RecurringExpenseDetails(document.title(), accountId, part);
+        MonthlyRhythm rhythm = new MonthlyRhythm(document.startDate(), document.dayOfMonth());
+        MonthlySchedule schedule = new MonthlySchedule(rhythm, document.nextDate());
+        return new RecurringExpense(id, details, schedule);
+    }
+
+    private GoalDocument goalDocument(Goal goal) {
+        GoalDetails details = goal.details();
+        GoalPeriod period = details.period();
+        List<GoalEntryDocument> entries =
+                goal.entries().stream().map(this::entryDocument).toList();
+        return new GoalDocument(
+                goal.id().value(),
+                details.name().value(),
+                details.target().cents(),
+                period.start(),
+                period.deadline(),
+                entries);
+    }
+
+    private GoalEntryDocument entryDocument(GoalEntry entry) {
+        return new GoalEntryDocument(entry.id().value(), entry.amount().cents(), entry.date());
+    }
+
+    private Goal goalOf(GoalDocument document) {
+        GoalId id = new GoalId(document.id());
+        FinanceName name = new FinanceName(document.name());
+        MoneyAmount target = new MoneyAmount(document.target());
+        GoalPeriod period = new GoalPeriod(document.startDate(), document.deadline());
+        GoalDetails details = new GoalDetails(name, target, period);
+        List<GoalEntry> entries = document.entries().stream().map(this::entryOf).toList();
+        return new Goal(id, details, entries);
+    }
+
+    private GoalEntry entryOf(GoalEntryDocument document) {
+        GoalEntryId id = new GoalEntryId(document.id());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        return new GoalEntry(id, amount, document.date());
+    }
+}

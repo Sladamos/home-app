@@ -27,11 +27,14 @@ async function removeAll(
 async function startOver(request: APIRequestContext) {
   await removeAll(request, 'operations', () => false);
   await removeAll(request, 'assignments', () => false);
+  await removeAll(request, 'recurring-expenses', () => false);
+  await removeAll(request, 'goals', () => false);
   await removeAll(request, 'accounts', (id) => id === BANK_ID || id === CASH_ID);
   await removeAll(request, 'kinds', (id) => id <= LAST_SEEDED_KIND);
   const restored = [
     await request.patch(`${API}/accounts/${BANK_ID}`, { data: { name: 'Konto', archived: false } }),
     await request.put(`${API}/accounts/order`, { data: { accountIds: [BANK_ID, CASH_ID] } }),
+    await request.put(`${API}/limits`, { data: {} }),
     await request.put(`${API}/highlighted-kinds`, { data: { mode: 'BIGGEST', kindIds: [] } }),
   ];
   expect(restored.every((response) => response.ok())).toBe(true);

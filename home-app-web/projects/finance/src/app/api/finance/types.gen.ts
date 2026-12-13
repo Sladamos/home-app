@@ -15,6 +15,23 @@ export type ProblemDetail = {
   };
 };
 
+/**
+ * An expense booked every month, in grosze
+ */
+export type PutFinanceRecurringExpenseRequest = {
+  title?: string;
+  amount?: number;
+  accountId?: string;
+  kindId?: string;
+  purpose?: 'MUST' | 'WANT';
+  startDate?: string;
+  dayOfMonth?: number;
+  /**
+   * Where a removed recurring expense goes on, so earlier months are not booked again
+   */
+  resumedFrom?: string;
+};
+
 export type FinanceExpensePartRequest = {
   kindId?: string;
   purpose?: 'MUST' | 'WANT';
@@ -26,7 +43,8 @@ export type FinanceExpensePartRequest = {
  * Amounts are in grosze; the amount of an expense is the sum of its parts
  */
 export type FinanceMoneyFlowRequest = {
-  type?: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK';
+  type?:
+    'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK' | 'REFUND';
   amount?: number;
   fromAccountId?: string;
   toAccountId?: string;
@@ -38,6 +56,7 @@ export type FinanceMoneyFlowRequest = {
   person?: string;
   dueDate?: string;
   debtId?: string;
+  expenseId?: string;
 };
 
 export type PutFinanceOperationRequest = {
@@ -58,7 +77,8 @@ export type FinanceExpensePartView = {
  * Amounts are in grosze
  */
 export type FinanceMoneyFlowView = {
-  type: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK';
+  type:
+    'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK' | 'REFUND';
   amount: number;
   fromAccountId?: string;
   toAccountId?: string;
@@ -70,6 +90,7 @@ export type FinanceMoneyFlowView = {
   person?: string;
   dueDate?: string;
   debtId?: string;
+  expenseId?: string;
 };
 
 export type FinanceOperationView = {
@@ -78,6 +99,19 @@ export type FinanceOperationView = {
   title: string;
   description: string;
   flow: FinanceMoneyFlowView;
+};
+
+export type PutFinanceKindLimitRequest = {
+  kindId?: string;
+  amount?: number;
+};
+
+/**
+ * Amounts for one month in grosze; whatever is not sent has no limit
+ */
+export type PutFinanceMonthlyLimitsRequest = {
+  want?: number;
+  kinds?: Array<PutFinanceKindLimitRequest>;
 };
 
 export type PutFinanceExpenseKindRequest = {
@@ -97,6 +131,18 @@ export type FinanceExpenseKindView = {
 export type PutFinanceHighlightedKindsRequest = {
   mode?: 'BIGGEST' | 'EXCEPT' | 'CHOSEN';
   kindIds?: Array<string>;
+};
+
+export type PutFinanceGoalRequest = {
+  name?: string;
+  target?: number;
+  startDate?: string;
+  deadline?: string;
+};
+
+export type PutFinanceGoalEntryRequest = {
+  amount?: number;
+  date?: string;
 };
 
 /**
@@ -166,9 +212,49 @@ export type PatchFinanceAccountRequest = {
   archived?: boolean;
 };
 
+export type FinanceRecurringExpenseView = {
+  id: string;
+  title: string;
+  amount: number;
+  accountId: string;
+  kindId: string;
+  purpose: 'MUST' | 'WANT';
+  startDate: string;
+  dayOfMonth: number;
+  nextDate: string;
+};
+
+export type FinanceKindLimitView = {
+  kindId: string;
+  amount: number;
+};
+
+/**
+ * Amounts for one month in grosze; kinds without a limit are not listed
+ */
+export type FinanceMonthlyLimitsView = {
+  want?: number;
+  kinds: Array<FinanceKindLimitView>;
+};
+
 export type FinanceHighlightedKindsView = {
   mode: 'BIGGEST' | 'EXCEPT' | 'CHOSEN';
   kindIds: Array<string>;
+};
+
+export type FinanceGoalEntryView = {
+  id: string;
+  amount: number;
+  date: string;
+};
+
+export type FinanceGoalView = {
+  id: string;
+  name: string;
+  target: number;
+  startDate: string;
+  deadline?: string;
+  entries: Array<FinanceGoalEntryView>;
 };
 
 export type FinanceAssignmentView = {
@@ -177,6 +263,81 @@ export type FinanceAssignmentView = {
   purpose: 'MUST' | 'WANT';
   amount: number;
   date: string;
+};
+
+export type DeleteFinanceRecurringExpenseData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-expenses/{id}';
+};
+
+export type DeleteFinanceRecurringExpenseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinanceRecurringExpenseError =
+  DeleteFinanceRecurringExpenseErrors[keyof DeleteFinanceRecurringExpenseErrors];
+
+export type DeleteFinanceRecurringExpenseResponses = {
+  /**
+   * Nothing more will be booked; booked expenses stay
+   */
+  204: void;
+};
+
+export type DeleteFinanceRecurringExpenseResponse =
+  DeleteFinanceRecurringExpenseResponses[keyof DeleteFinanceRecurringExpenseResponses];
+
+export type PutFinanceRecurringExpenseData = {
+  body: PutFinanceRecurringExpenseRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-expenses/{id}';
+};
+
+export type PutFinanceRecurringExpenseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceRecurringExpenseError =
+  PutFinanceRecurringExpenseErrors[keyof PutFinanceRecurringExpenseErrors];
+
+export type PutFinanceRecurringExpenseResponses = {
+  /**
+   * Replaced; expenses booked earlier stay as they are
+   */
+  200: unknown;
+  /**
+   * Created; expenses due until today are booked at once
+   */
+  201: unknown;
 };
 
 export type DeleteFinanceOperationData = {
@@ -292,6 +453,72 @@ export type PutFinanceOperationResponses = {
 
 export type PutFinanceOperationResponse =
   PutFinanceOperationResponses[keyof PutFinanceOperationResponses];
+
+export type FinanceLimitsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/limits';
+};
+
+export type FinanceLimitsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceLimitsError = FinanceLimitsErrors[keyof FinanceLimitsErrors];
+
+export type FinanceLimitsResponses = {
+  /**
+   * OK
+   */
+  200: FinanceMonthlyLimitsView;
+};
+
+export type FinanceLimitsResponse = FinanceLimitsResponses[keyof FinanceLimitsResponses];
+
+export type PutFinanceLimitsData = {
+  body: PutFinanceMonthlyLimitsRequest;
+  path?: never;
+  query?: never;
+  url: '/api/finance/limits';
+};
+
+export type PutFinanceLimitsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * A limit is for a kind that does not exist
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceLimitsError = PutFinanceLimitsErrors[keyof PutFinanceLimitsErrors];
+
+export type PutFinanceLimitsResponses = {
+  /**
+   * The sent limits replaced all previous ones
+   */
+  204: void;
+};
+
+export type PutFinanceLimitsResponse = PutFinanceLimitsResponses[keyof PutFinanceLimitsResponses];
 
 export type DeleteFinanceKindData = {
   body?: never;
@@ -472,6 +699,155 @@ export type PutFinanceHighlightedKindsResponses = {
 
 export type PutFinanceHighlightedKindsResponse =
   PutFinanceHighlightedKindsResponses[keyof PutFinanceHighlightedKindsResponses];
+
+export type DeleteFinanceGoalData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/goals/{id}';
+};
+
+export type DeleteFinanceGoalErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinanceGoalError = DeleteFinanceGoalErrors[keyof DeleteFinanceGoalErrors];
+
+export type DeleteFinanceGoalResponses = {
+  /**
+   * The goal and its entries do not exist any more
+   */
+  204: void;
+};
+
+export type DeleteFinanceGoalResponse =
+  DeleteFinanceGoalResponses[keyof DeleteFinanceGoalResponses];
+
+export type PutFinanceGoalData = {
+  body: PutFinanceGoalRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/goals/{id}';
+};
+
+export type PutFinanceGoalErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceGoalError = PutFinanceGoalErrors[keyof PutFinanceGoalErrors];
+
+export type PutFinanceGoalResponses = {
+  /**
+   * Goal changed, its entries stay
+   */
+  200: unknown;
+  /**
+   * Goal created
+   */
+  201: unknown;
+};
+
+export type DeleteFinanceGoalEntryData = {
+  body?: never;
+  path: {
+    id: string;
+    entryId: string;
+  };
+  query?: never;
+  url: '/api/finance/goals/{id}/entries/{entryId}';
+};
+
+export type DeleteFinanceGoalEntryErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinanceGoalEntryError =
+  DeleteFinanceGoalEntryErrors[keyof DeleteFinanceGoalEntryErrors];
+
+export type DeleteFinanceGoalEntryResponses = {
+  /**
+   * The entry does not exist any more
+   */
+  204: void;
+};
+
+export type DeleteFinanceGoalEntryResponse =
+  DeleteFinanceGoalEntryResponses[keyof DeleteFinanceGoalEntryResponses];
+
+export type PutFinanceGoalEntryData = {
+  body: PutFinanceGoalEntryRequest;
+  path: {
+    id: string;
+    entryId: string;
+  };
+  query?: never;
+  url: '/api/finance/goals/{id}/entries/{entryId}';
+};
+
+export type PutFinanceGoalEntryErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceGoalEntryError = PutFinanceGoalEntryErrors[keyof PutFinanceGoalEntryErrors];
+
+export type PutFinanceGoalEntryResponses = {
+  /**
+   * Entry replaced
+   */
+  200: unknown;
+  /**
+   * Entry created
+   */
+  201: unknown;
+};
 
 export type DownloadFinanceBackupData = {
   body?: never;
@@ -838,6 +1214,41 @@ export type InspectFinanceBackupResponses = {
 export type InspectFinanceBackupResponse =
   InspectFinanceBackupResponses[keyof InspectFinanceBackupResponses];
 
+export type FinanceRecurringExpensesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/recurring-expenses';
+};
+
+export type FinanceRecurringExpensesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceRecurringExpensesError =
+  FinanceRecurringExpensesErrors[keyof FinanceRecurringExpensesErrors];
+
+export type FinanceRecurringExpensesResponses = {
+  /**
+   * OK
+   */
+  200: Array<FinanceRecurringExpenseView>;
+};
+
+export type FinanceRecurringExpensesResponse =
+  FinanceRecurringExpensesResponses[keyof FinanceRecurringExpensesResponses];
+
 export type FinanceOperationsData = {
   body?: never;
   path?: never;
@@ -904,6 +1315,39 @@ export type FinanceKindsResponses = {
 };
 
 export type FinanceKindsResponse = FinanceKindsResponses[keyof FinanceKindsResponses];
+
+export type FinanceGoalsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/goals';
+};
+
+export type FinanceGoalsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceGoalsError = FinanceGoalsErrors[keyof FinanceGoalsErrors];
+
+export type FinanceGoalsResponses = {
+  /**
+   * OK
+   */
+  200: Array<FinanceGoalView>;
+};
+
+export type FinanceGoalsResponse = FinanceGoalsResponses[keyof FinanceGoalsResponses];
 
 export type FinanceAssignmentsData = {
   body?: never;
