@@ -55,6 +55,11 @@ export class OperationDetails {
     return !!operation && this.refundService.refundableItems(operation, null).length > 0;
   });
 
+  protected readonly repeatable = computed(() => {
+    const operation = this.operation();
+    return operation?.type === 'EXPENSE' && !operation.debtId && operation.parts.length === 1;
+  });
+
   protected accountNameOf(refund: Operation): string {
     return this.financeService.accountOf(refund.toId)?.name ?? '';
   }

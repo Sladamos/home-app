@@ -31,6 +31,7 @@ import { MoneyService } from '../shared/money.service';
 import { OperationBadge } from './operation-badge';
 import { OperationTextService } from './operation-text.service';
 import { OperationFiltersService, OperationShelf } from './operation-filters.service';
+import { QuickEntry } from '../quick/quick-entry';
 import { PeriodPicker } from '../period/period-picker';
 
 @Component({
@@ -42,6 +43,7 @@ import { PeriodPicker } from '../period/period-picker';
     FinanceIcon,
     OperationBadge,
     PeriodPicker,
+    QuickEntry,
     TranslocoDirective,
   ],
   templateUrl: './operations-page.html',

@@ -20,6 +20,7 @@ import com.sladamos.finance.domain.limit.MonthlyLimits;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.ExpenseTemplateDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
@@ -86,6 +87,11 @@ public class FinanceBackupDocumentMapper {
     public List<GoalDocument> goalDocuments(FinanceContents contents) {
         FinancePlans plans = contents.settings().plans();
         return financePlansDocumentMapper.goalDocuments(plans);
+    }
+
+    public List<ExpenseTemplateDocument> expenseTemplateDocuments(FinanceContents contents) {
+        FinancePlans plans = contents.settings().plans();
+        return financePlansDocumentMapper.expenseTemplateDocuments(plans);
     }
 
     public FinanceContents toContents(FinanceBackupDocument document) {

@@ -7,6 +7,7 @@ import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AccountDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.AssignmentDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.ExpenseTemplateDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.HighlightedKindsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocument;
@@ -46,6 +47,7 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
         List<RecurringExpenseDocument> recurringExpenses =
                 financeBackupDocumentMapper.recurringExpenseDocuments(contents);
         List<GoalDocument> goals = financeBackupDocumentMapper.goalDocuments(contents);
+        List<ExpenseTemplateDocument> expenseTemplates = financeBackupDocumentMapper.expenseTemplateDocuments(contents);
         FinanceBackupDocument document = new FinanceBackupDocument(
                 FORMAT_VERSION,
                 backup.createdAt(),
@@ -56,7 +58,8 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
                 assignments,
                 monthlyLimits,
                 recurringExpenses,
-                goals);
+                goals,
+                expenseTemplates);
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(document);
     }
 

@@ -86,6 +86,7 @@ describe('summary of a period', () => {
     backend.expectOne('/api/finance/limits').flush({ want: null, kinds: [] });
     backend.expectOne('/api/finance/recurring-expenses').flush([]);
     backend.expectOne('/api/finance/goals').flush([]);
+    backend.expectOne('/api/finance/expense-templates').flush([]);
   }
 
   function assignment(id: string, date: string, amount: number) {

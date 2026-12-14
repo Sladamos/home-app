@@ -24,6 +24,8 @@ import { KindForm } from './kinds/kind-form';
 import { LimitsForm } from './limits/limits-form';
 import { RecurringExpenseForm } from './recurring/recurring-expense-form';
 import { RefundForm } from './refunds/refund-form';
+import { QuickEntryService } from './quick/quick-entry.service';
+import { ExpenseTemplateForm } from './templates/expense-template-form';
 import { OperationFiltersService } from './operations/operation-filters.service';
 
 const OTHER_PAGES = [
@@ -32,6 +34,7 @@ const OTHER_PAGES = [
   '/summary',
   '/debts',
   '/recurring',
+  '/templates',
   '/goals',
   '/purchases',
 ];
@@ -44,6 +47,7 @@ const OTHER_PAGES = [
     AssignmentForm,
     DebtDetails,
     DepositEnd,
+    ExpenseTemplateForm,
     GoalDetails,
     GoalEntryForm,
     GoalForm,
@@ -64,6 +68,7 @@ const OTHER_PAGES = [
       display: contents;
     }
   `,
+  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinanceLayout {
@@ -73,6 +78,7 @@ export class FinanceLayout {
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly operationFiltersService = inject(OperationFiltersService);
   protected readonly financeBackupService = inject(FinanceBackupService);
+  private readonly quickEntryService = inject(QuickEntryService);
   private readonly router = inject(Router);
 
   private readonly url = toSignal(
@@ -87,6 +93,7 @@ export class FinanceLayout {
   protected readonly onSummaryPage = computed(() => this.url().startsWith('/summary'));
   protected readonly onDebtsPage = computed(() => this.url().startsWith('/debts'));
   protected readonly onRecurringPage = computed(() => this.url().startsWith('/recurring'));
+  protected readonly onTemplatesPage = computed(() => this.url().startsWith('/templates'));
   protected readonly onPurchasesPage = computed(() => this.url().startsWith('/purchases'));
   protected readonly onGoalsPage = computed(() => this.url().startsWith('/goals'));
   protected readonly onOperationsPage = computed(
@@ -99,6 +106,12 @@ export class FinanceLayout {
 
   constructor() {
     this.financeService.load();
+  }
+
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.quickEntryService.changed()) {
+      event.preventDefault();
+    }
   }
 
   protected openOperations(): void {

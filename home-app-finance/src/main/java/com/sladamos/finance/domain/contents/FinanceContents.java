@@ -18,6 +18,8 @@ import com.sladamos.finance.domain.operation.Purchase;
 import com.sladamos.finance.domain.operation.RefundedExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
+import com.sladamos.finance.domain.template.ExpenseTemplate;
+import com.sladamos.finance.domain.template.ExpenseTemplateDetails;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +57,11 @@ public record FinanceContents(
                 .toList();
         ensure(recurring.stream().map(RecurringExpenseDetails::accountId).allMatch(accountIds::contains));
         ensure(recurring.stream().map(details -> details.part().kindId()).allMatch(kindIds::contains));
+        List<ExpenseTemplateDetails> templates = settings.plans().expenseTemplates().stream()
+                .map(ExpenseTemplate::details)
+                .toList();
+        ensure(templates.stream().map(ExpenseTemplateDetails::accountId).allMatch(accountIds::contains));
+        ensure(templates.stream().map(details -> details.part().kindId()).allMatch(kindIds::contains));
         ensure(allDifferent(assignments.stream().map(Assignment::id)));
         ensure(assignments.stream().map(Assignment::accountId).allMatch(accountIds::contains));
     }
@@ -87,6 +94,7 @@ public record FinanceContents(
     private void ensurePlansFit(FinancePlans plans) {
         ensure(allDifferent(plans.recurringExpenses().stream().map(RecurringExpense::id)));
         ensure(allDifferent(plans.goals().stream().map(Goal::id)));
+        ensure(allDifferent(plans.expenseTemplates().stream().map(ExpenseTemplate::id)));
         ensure(plans.goals().stream()
                 .allMatch(goal -> allDifferent(goal.entries().stream().map(GoalEntry::id))));
     }
