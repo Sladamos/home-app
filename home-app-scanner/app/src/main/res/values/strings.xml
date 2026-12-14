@@ -76,6 +76,12 @@
     <string name="update_failed">Nie udało się zaktualizować. Spróbuj jeszcze raz za chwilę.</string>
     <string name="update_install">Zaktualizuj</string>
     <string name="update_later">Później</string>
+    <string name="go_back">Wróć do wersji %s</string>
+    <string name="go_back_title">Powrót do poprzedniej wersji</string>
+    <string name="go_back_ready">Wersja %s zastąpi obecną.</string>
+    <string name="go_back_downloading">Pobieram poprzednią wersję… %d%%</string>
+    <string name="go_back_failed">Nie udało się wrócić do poprzedniej wersji. Spróbuj jeszcze raz za chwilę.</string>
+    <string name="go_back_sure">Wróć</string>
     <string name="update_channel">Aktualizacje</string>
     <string name="update_notification">Wersja %s czeka. Dotknij, żeby zaktualizować.</string>
     <string name="updated_title">HomeApp zaktualizowany</string>

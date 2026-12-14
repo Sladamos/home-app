@@ -14,6 +14,10 @@ data class AppVersion(val major: Int, val minor: Int, val patch: Int) : Comparab
         return major == 0
     }
 
+    fun code(): Long {
+        return major * 10_000L + minor * 100L + patch
+    }
+
     fun text(): String {
         return "$major.$minor.$patch"
     }

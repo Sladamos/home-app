@@ -20,7 +20,15 @@ class PhoneUpdates(private val updateTools: UpdateTools, private val coroutineSc
             if (newerRelease != null && updateState.offer == null) {
                 updateState.offer = newerRelease
             }
+            if (updateState.previous == null) {
+                updateState.previous = withContext(Dispatchers.IO) { previousRelease() }
+            }
         }
+    }
+
+    fun offerPrevious() {
+        updateState.goingBack = true
+        updateState.offer = updateState.previous
     }
 
     fun update() {
@@ -39,6 +47,7 @@ class PhoneUpdates(private val updateTools: UpdateTools, private val coroutineSc
 
     fun later() {
         updateState.offer = null
+        updateState.goingBack = false
         updateState.downloadPercent = null
         updateState.failed = false
     }
@@ -60,6 +69,14 @@ class PhoneUpdates(private val updateTools: UpdateTools, private val coroutineSc
         }
         val latest = updateTools.releaseCatalog.newestRelease() ?: return null
         return if (latest.version.isNewerThan(installed)) latest else null
+    }
+
+    private fun previousRelease(): PhoneRelease? {
+        val installed = updateTools.installedVersion.version() ?: return null
+        if (updateTools.installedVersion.wentBack()) {
+            return null
+        }
+        return updateTools.releaseCatalog.releaseBefore(installed)
     }
 
     private fun downloaded(phoneRelease: PhoneRelease): File? {

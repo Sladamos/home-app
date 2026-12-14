@@ -66,12 +66,13 @@ class MainActivity : ComponentActivity() {
         val appNavigation = AppNavigation()
         val connectionController = connectionController(databaseFunctions)
         val scannerController = ScannerController(scannerTools, connectionController, lifecycleScope)
+        val previousVersionButton = PreviousVersionButton(phoneUpdates, homeAppParts)
         val appScreens = AppScreens(
             appNavigation,
-            ConnectScreen(connectionController, cameraAccess, homeAppLook),
+            ConnectScreen(connectionController, cameraAccess, previousVersionButton, homeAppLook),
             WaitingScreen(connectionController, WhileVisible(), homeAppLook),
             StartScreen(appNavigation, pageHeader, homeAppColors),
-            SettingsScreen(appNavigation, connectionController, pageHeader, homeAppLook),
+            SettingsScreen(appNavigation, connectionController, pageHeader, previousVersionButton, homeAppLook),
             ScannerScreen(scannerController, appNavigation, cameraAccess, homeAppLook),
         )
         val updateDialog = UpdateDialog(phoneUpdates, homeAppColors)

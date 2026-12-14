@@ -40,7 +40,7 @@ class UpdateDialog(private val phoneUpdates: PhoneUpdates, private val homeAppCo
                 ) {
                     homeAppParts.Hamster(72.dp)
                     Text(
-                        stringResource(R.string.update_title),
+                        stringResource(if (updateState.goingBack) R.string.go_back_title else R.string.update_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = homeAppColors.text,
@@ -60,8 +60,10 @@ class UpdateDialog(private val phoneUpdates: PhoneUpdates, private val homeAppCo
                             trackColor = homeAppColors.raisedSurface,
                         )
                     } else {
-                        homeAppParts.PrimaryButton(stringResource(R.string.update_install)) { phoneUpdates.update() }
-                        homeAppParts.SecondaryButton(stringResource(R.string.update_later)) { phoneUpdates.later() }
+                        val install = if (updateState.goingBack) R.string.go_back_sure else R.string.update_install
+                        val leave = if (updateState.goingBack) R.string.cancel else R.string.update_later
+                        homeAppParts.PrimaryButton(stringResource(install)) { phoneUpdates.update() }
+                        homeAppParts.SecondaryButton(stringResource(leave)) { phoneUpdates.later() }
                     }
                 }
             }
@@ -72,11 +74,13 @@ class UpdateDialog(private val phoneUpdates: PhoneUpdates, private val homeAppCo
     private fun updateText(updateState: UpdateState, phoneRelease: PhoneRelease): String {
         val downloadPercent = updateState.downloadPercent
         if (updateState.failed) {
-            return stringResource(R.string.update_failed)
+            return stringResource(if (updateState.goingBack) R.string.go_back_failed else R.string.update_failed)
         }
         if (downloadPercent != null) {
-            return stringResource(R.string.update_downloading, downloadPercent)
+            val downloading = if (updateState.goingBack) R.string.go_back_downloading else R.string.update_downloading
+            return stringResource(downloading, downloadPercent)
         }
-        return stringResource(R.string.update_ready, phoneRelease.version.text())
+        val ready = if (updateState.goingBack) R.string.go_back_ready else R.string.update_ready
+        return stringResource(ready, phoneRelease.version.text())
     }
 }

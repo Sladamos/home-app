@@ -28,6 +28,7 @@ class SettingsScreen(
     private val appNavigation: AppNavigation,
     private val connectionController: ConnectionController,
     private val pageHeader: PageHeader,
+    private val previousVersionButton: PreviousVersionButton,
     private val homeAppLook: HomeAppLook,
 ) {
 
@@ -63,6 +64,7 @@ class SettingsScreen(
                     homeAppLook.homeAppParts.SecondaryButton(stringResource(R.string.disconnect)) { disconnecting = true }
                 }
             }
+            previousVersionButton.Content()
         }
     }
 

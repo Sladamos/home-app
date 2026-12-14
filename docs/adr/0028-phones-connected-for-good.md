@@ -23,6 +23,7 @@ Every scan session needed a new QR code from the computer. Expenses will be adde
 - The phone can only execute database functions: `claim_phone_pairing`, `phone_status`, `disconnect_phone` and, in the library, `open_scan_session`, `add_phone_isbn` and `add_phone_cover`. They check the phone first and cannot list books. As before, the phone learns whether a scanned ISBN is in the library.
 - The phone asks which scan session is open instead of reading it from a QR code. A session is open while the computer keeps asking about it, with two minutes of grace.
 - A phone can be disconnected on the computer or on the phone. One not used for 90 days stops working.
+- Everything can go back one version. The library keeps the old functions and `secret_hash` for one more version; a session of connected phones has an empty hash, which no secret matches. Android refuses an older version code, so every phone release also carries the previous app built with the version code of the new one (`HomeApp-Android-<previous>-previous.bin`), and the phone app offers it.
 - `home-app.phones.*` configures the connection and by default takes the values of `books.scanner.*`, so no configuration changes.
 
 ## Consequences

@@ -150,6 +150,15 @@ class SupabaseScanRelayPostgresTest {
         return answerTo("anon", "SELECT open_scan_session(?::uuid, ?) ->> ?", PHONE_ID, phoneKey, field);
     }
 
+    private String scanWithSecret(String session, String secret) throws SQLException {
+        return answerTo("anon", "SELECT add_scanned_isbn(?::uuid, ?, ?)", session, secret, "9788328708051");
+    }
+
+    private String coverWithSecret(String session, String secret) throws SQLException {
+        return answerTo(
+                "anon", "SELECT add_scanned_cover(?::uuid, ?, ?, ?)", session, secret, "9788328708051", PHOTO_BASE64);
+    }
+
     private List<String> rowsSeenBy(String role, String sql) throws SQLException {
         List<String> rows = new ArrayList<>();
         try (Connection connection = superuserConnection()) {
@@ -168,6 +177,30 @@ class SupabaseScanRelayPostgresTest {
                 .session(sessionId)
                 .map(ScanSessionRecord::isbns)
                 .orElseThrow();
+    }
+
+    @Test
+    void shouldStillServeThePreviousLibraryAndItsPhoneApp() throws SQLException {
+        String session = UUID.randomUUID().toString();
+        executeAsSuperuser(
+                "INSERT INTO scan_session (id, secret_hash, expires_at) VALUES ('" + session
+                        + "', encode(sha256('session-secret'), 'hex'), now() + interval '1 hour')"
+                        + " ON CONFLICT (id) DO UPDATE SET secret_hash = excluded.secret_hash, expires_at = excluded.expires_at");
+
+        assertThat(scanWithSecret(session, "session-secret")).isEqualTo("added");
+        assertThat(coverWithSecret(session, "session-secret")).isEqualTo("added");
+        assertThat(scanWithSecret(session, "guessed")).isEqualTo("session_ended");
+    }
+
+    @Test
+    void shouldNotOpenASessionOfConnectedPhonesWithASecret() throws SQLException {
+        for (String secret : List.of("", "guessed")) {
+            assertThat(scanWithSecret(sessionId.toString(), secret)).isEqualTo("session_ended");
+            assertThat(coverWithSecret(sessionId.toString(), secret)).isEqualTo("session_ended");
+        }
+        assertThat(scanWithSecret(sessionId.toString(), null)).isEqualTo("session_ended");
+        assertThat(coverWithSecret(sessionId.toString(), null)).isEqualTo("session_ended");
+        assertThat(isbnsOfSession()).isEmpty();
     }
 
     @Test

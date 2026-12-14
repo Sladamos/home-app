@@ -25,4 +25,10 @@ class AppVersionReaderTest {
         assertThat(AppVersion(1, 5, 1).isNewerThan(AppVersion(1, 5, 1))).isFalse()
         assertThat(AppVersion(0, 0, 25).isTestBuild()).isTrue()
     }
+
+    @Test
+    fun givesEveryVersionTheCodeThatAndroidCompares() {
+        assertThat(AppVersion(1, 8, 4).code()).isEqualTo(10804)
+        assertThat(AppVersion(2, 0, 0).code()).isEqualTo(20000)
+    }
 }

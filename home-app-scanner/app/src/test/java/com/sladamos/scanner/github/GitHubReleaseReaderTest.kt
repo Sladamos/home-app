@@ -59,6 +59,42 @@ class GitHubReleaseReaderTest {
     }
 
     @Test
+    fun findsThePreviousAppInTheReleaseOfTheInstalledOne() {
+        val releases = listOf(
+            releaseWithPrevious("2.0.1", "2.0.0"),
+            releaseWithPrevious("2.0.0", "1.8.4"),
+            phoneRelease("books-mobile-v1.8.4", "1.8.4", "sha256:$sha256"),
+        )
+
+        val previous = gitHubReleaseReader.releaseBefore(AppVersion(2, 0, 0), releases)
+
+        assertThat(previous).isEqualTo(PhoneRelease(AppVersion(1, 8, 4), previousUrl("2.0.0", "1.8.4"), "c".repeat(64)))
+    }
+
+    @Test
+    fun findsNoPreviousAppWhenTheReleaseHasNone() {
+        val releases = listOf(phoneRelease("books-mobile-v1.8.4", "1.8.4", "sha256:$sha256"))
+
+        assertThat(gitHubReleaseReader.releaseBefore(AppVersion(1, 8, 4), releases)).isNull()
+        assertThat(gitHubReleaseReader.releaseBefore(AppVersion(2, 0, 0), releases)).isNull()
+        assertThat(gitHubReleaseReader.releaseBefore(AppVersion(2, 0, 0), "<html>")).isNull()
+    }
+
+    @Test
+    fun skipsAPreviousAppWithoutAChecksum() {
+        val releases = listOf(releaseWithPrevious("2.0.0", "1.8.4").replace("sha256:${"c".repeat(64)}", ""))
+
+        assertThat(gitHubReleaseReader.releaseBefore(AppVersion(2, 0, 0), releases)).isNull()
+    }
+
+    @Test
+    fun neverTakesThePreviousAppForTheNewestOne() {
+        val newest = gitHubReleaseReader.newestOf(listOf(releaseWithPrevious("2.0.0", "1.8.4")))
+
+        assertThat(newest).isEqualTo(PhoneRelease(AppVersion(2, 0, 0), apkUrl("books-mobile-v2.0.0", "2.0.0"), sha256))
+    }
+
+    @Test
     fun skipsAnythingThatIsNotAListOfReleases() {
         assertThat(gitHubReleaseReader.newestOf("{\"message\":\"API rate limit exceeded\"}")).isNull()
         assertThat(gitHubReleaseReader.newestOf("<html>")).isNull()
@@ -70,6 +106,32 @@ class GitHubReleaseReaderTest {
 
     private fun apkUrl(tag: String, version: String): String {
         return "https://github.com/Sladamos/home-app/releases/download/$tag/HomeApp-Android-$version.apk"
+    }
+
+    private fun previousUrl(version: String, previous: String): String {
+        return "https://github.com/Sladamos/home-app/releases/download/books-mobile-v$version/HomeApp-Android-$previous-previous.bin"
+    }
+
+    private fun releaseWithPrevious(version: String, previous: String): String {
+        return """
+            {
+              "tag_name": "books-mobile-v$version",
+              "draft": false,
+              "prerelease": false,
+              "assets": [
+                {
+                  "name": "HomeApp-Android-$previous-previous.bin",
+                  "browser_download_url": "${previousUrl(version, previous)}",
+                  "digest": "sha256:${"c".repeat(64)}"
+                },
+                {
+                  "name": "HomeApp-Android-$version.apk",
+                  "browser_download_url": "${apkUrl("books-mobile-v$version", version)}",
+                  "digest": "sha256:$sha256"
+                }
+              ]
+            }
+        """.trimIndent()
     }
 
     private fun phoneRelease(tag: String, version: String, digest: String): String {

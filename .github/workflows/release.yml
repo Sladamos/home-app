@@ -133,6 +133,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -147,6 +149,16 @@ jobs:
           echo "::error::The SCANNER_KEYSTORE secret is missing, so the phone scanner cannot be signed."
           exit 1
 
+      - name: Prepare the previous phone app so that it installs over this one
+        run: |
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-mobile-v*' | awk -v current="books-mobile-v$VERSION" '!/-v0[.]0[.]/ && $0 != current && !found { print; found = 1 }')
+          IFS=. read -r major minor patch <<< "$VERSION"
+          code=$((major * 10000 + minor * 100 + patch))
+          git worktree add "$RUNNER_TEMP/previous" "$previous"
+          sed -i "s/^\( *versionCode = \).*/\1$code/" "$RUNNER_TEMP/previous/home-app-scanner/app/build.gradle.kts"
+          grep -qx " *versionCode = $code" "$RUNNER_TEMP/previous/home-app-scanner/app/build.gradle.kts"
+          echo "PREVIOUS_VERSION=${previous##*v}" >> "$GITHUB_ENV"
+
       - name: Build the phone scanner
         working-directory: home-app-scanner
         env:
@@ -159,16 +171,22 @@ jobs:
             echo "$SCANNER_KEYSTORE" | base64 --decode > "$SCANNER_KEYSTORE_FILE"
           fi
           ./gradlew --no-daemon assembleRelease -PappVersion="$VERSION"
-          rm -f "$RUNNER_TEMP/homeapp-scanner.jks"
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
           mv "$apk" "$GITHUB_WORKSPACE/HomeApp-Android-$VERSION.apk"
+          cd "$RUNNER_TEMP/previous/home-app-scanner"
+          ./gradlew --no-daemon assembleRelease -PappVersion="$PREVIOUS_VERSION"
+          rm -f "$RUNNER_TEMP/homeapp-scanner.jks"
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          mv "$apk" "$GITHUB_WORKSPACE/previous.apk"
 
       - name: Check the signature of the phone scanner
         if: env.SCANNER_SIGNING_AVAILABLE == 'true'
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          "$apksigner" verify --print-certs "HomeApp-Android-$VERSION.apk" | tee signer.txt
-          grep -q "certificate SHA-256 digest: $SCANNER_CERTIFICATE_SHA256" signer.txt
+          for apk in "HomeApp-Android-$VERSION.apk" previous.apk; do
+            "$apksigner" verify --print-certs "$apk" | tee signer.txt
+            grep -q "certificate SHA-256 digest: $SCANNER_CERTIFICATE_SHA256" signer.txt
+          done
 
       - name: Let the emulator use hardware acceleration
         if: env.SCANNER_SIGNING_AVAILABLE == 'true'
@@ -177,7 +195,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Open the phone app with the camera on an emulator
+      - name: Open the phone app with the camera on an emulator, go back and update again
         if: env.SCANNER_SIGNING_AVAILABLE == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -185,13 +203,21 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back emulated
-          script: bash home-app-scanner/smoke-test.sh "HomeApp-Android-${{ env.VERSION }}.apk"
+          script: |
+            bash home-app-scanner/smoke-test.sh "HomeApp-Android-${{ env.VERSION }}.apk"
+            bash home-app-scanner/smoke-test.sh previous.apk
+            bash home-app-scanner/smoke-test.sh "HomeApp-Android-${{ env.VERSION }}.apk"
+
+      - name: Name the previous phone app
+        run: mv previous.apk "HomeApp-Android-$PREVIOUS_VERSION-previous.bin"
 
       - name: Keep the phone scanner
         uses: actions/upload-artifact@v6
         with:
           name: HomeApp-Android-${{ env.VERSION }}
-          path: HomeApp-Android-${{ env.VERSION }}.apk
+          path: |
+            HomeApp-Android-${{ env.VERSION }}.apk
+            HomeApp-Android-${{ env.PREVIOUS_VERSION }}-previous.bin
 
   desktop:
     needs: version

@@ -22,6 +22,7 @@ import com.sladamos.scanner.connection.ConnectionController
 class ConnectScreen(
     private val connectionController: ConnectionController,
     private val cameraAccess: CameraAccess,
+    private val previousVersionButton: PreviousVersionButton,
     private val homeAppLook: HomeAppLook,
 ) {
 
@@ -64,6 +65,7 @@ class ConnectScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = homeAppLook.homeAppColors.muted,
                 )
+                previousVersionButton.Content()
             }
         }
     }
