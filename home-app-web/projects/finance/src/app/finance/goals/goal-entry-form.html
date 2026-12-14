@@ -1,5 +1,10 @@
 <ng-container *transloco="let t">
-  <app-finance-modal testId="goal-entry-form" [heading]="goal()?.name ?? ''" (closed)="leave()">
+  <app-finance-modal
+    testId="goal-entry-form"
+    [heading]="goal()?.name ?? ''"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
     <form class="form" novalidate (submit)="save($event)">
       <app-amount-field
         [value]="draft().amount"

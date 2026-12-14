@@ -3,6 +3,7 @@
     <app-finance-modal
       testId="settlement-form"
       [heading]="t('finance.debt.settleHeading', { person: settledDebt.loan.person })"
+      [changed]="changed()"
       (closed)="leave()"
     >
       <div>

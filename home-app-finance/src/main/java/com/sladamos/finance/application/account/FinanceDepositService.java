@@ -13,6 +13,7 @@ import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.operation.Transfer;
+import com.sladamos.finance.domain.recurring.RecurringExpenseRepository;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,10 +24,15 @@ public class FinanceDepositService {
 
     private final AccountRepository accountRepository;
     private final OperationRepository operationRepository;
+    private final RecurringExpenseRepository recurringExpenseRepository;
 
-    public FinanceDepositService(AccountRepository accountRepository, OperationRepository operationRepository) {
+    public FinanceDepositService(
+            AccountRepository accountRepository,
+            OperationRepository operationRepository,
+            RecurringExpenseRepository recurringExpenseRepository) {
         this.accountRepository = accountRepository;
         this.operationRepository = operationRepository;
+        this.recurringExpenseRepository = recurringExpenseRepository;
     }
 
     public void end(EndDepositCommand command) {
@@ -37,6 +43,9 @@ public class FinanceDepositService {
         }
         if (!deposit.isOpenDeposit()) {
             throw new FinanceRuleViolationException("finance.deposit.notOpen");
+        }
+        if (recurringExpenseRepository.usesAccount(deposit.id())) {
+            throw new FinanceRuleViolationException("finance.account.recurring");
         }
         if (accountRepository.findById(command.targetId()).isEmpty()) {
             throw new FinanceRuleViolationException("finance.operation.unknownAccount");

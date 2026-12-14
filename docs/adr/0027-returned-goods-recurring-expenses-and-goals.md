@@ -26,5 +26,5 @@ Money for returned goods lowers expenses, rent or a subscription repeats every m
 
 - A month can have expenses below zero when only a return falls into it.
 - Changing a recurring expense does not change the expenses booked earlier.
-- An account or a kind used by a recurring expense can only be archived.
+- An account or a kind used by a recurring expense cannot be removed. An account can be archived only when no recurring expense uses it, so nothing is booked on an archived account; a kind can be archived at any time.
 - A recurring expense can start at most 12 months back.

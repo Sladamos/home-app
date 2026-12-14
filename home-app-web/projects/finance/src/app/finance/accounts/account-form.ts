@@ -11,6 +11,7 @@ import { AppIcon, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { ACCOUNT_TYPES, Account } from '../data/finance-models';
+import { FinancePlanService } from '../data/finance-plan.service';
 import { FinanceService } from '../data/finance.service';
 import { FinanceDialogService } from '../dialog/finance-dialog.service';
 import { ACCOUNT_ICONS } from '../shared/finance-icon';
@@ -23,10 +24,17 @@ import { UnsavedChangesService } from '../shared/unsaved-changes.service';
   selector: 'app-account-form',
   imports: [AppIcon, FinanceModal, IconField, TranslocoDirective],
   templateUrl: './account-form.html',
+  styles: `
+    .problem {
+      margin: 0;
+      color: var(--danger);
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountForm implements OnInit {
   private readonly financeService = inject(FinanceService);
+  private readonly financePlanService = inject(FinancePlanService);
   private readonly financeDialogService = inject(FinanceDialogService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
   private readonly toastService = inject(ToastService);
@@ -61,6 +69,14 @@ export class AccountForm implements OnInit {
   protected readonly used = computed(
     () => this.financeService.accountUses(this.accountId() ?? '') > 0,
   );
+  protected readonly archiving = signal(false);
+  protected readonly recurringTitles = computed(() =>
+    this.financePlanService
+      .recurringExpenses()
+      .filter((recurringExpense) => recurringExpense.accountId === this.accountId())
+      .map((recurringExpense) => recurringExpense.title)
+      .join(', '),
+  );
 
   ngOnInit(): void {
     const edited = this.financeService.accountOf(this.accountId());
@@ -93,6 +109,10 @@ export class AccountForm implements OnInit {
   }
 
   protected archive(): void {
+    this.archiving.set(true);
+    if (this.recurringTitles()) {
+      return;
+    }
     const before = this.start();
     const archiving = this.financeService.saveAccount({ ...before, archived: true });
     this.financeSavingService.save(archiving, () =>

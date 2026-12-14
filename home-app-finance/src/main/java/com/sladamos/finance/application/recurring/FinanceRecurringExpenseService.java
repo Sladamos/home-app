@@ -1,6 +1,7 @@
 package com.sladamos.finance.application.recurring;
 
 import com.sladamos.finance.application.PutOutcome;
+import com.sladamos.finance.domain.account.Account;
 import com.sladamos.finance.domain.account.AccountRepository;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.kind.ExpenseKindRepository;
@@ -54,7 +55,7 @@ public class FinanceRecurringExpenseService {
 
     public PutOutcome put(PutRecurringExpenseCommand command) {
         RecurringExpenseDetails details = command.details();
-        ensureKnown(details);
+        ensureUsable(details);
         Optional<RecurringExpense> existing = recurringExpenseRepository.findById(command.id());
         YearMonth nextMonth = nextMonthOf(command, existing);
         MonthlySchedule schedule = scheduleSince(nextMonth, command.rhythm());
@@ -108,9 +109,12 @@ public class FinanceRecurringExpenseService {
         return new MonthlySchedule(rhythm, nextDate);
     }
 
-    private void ensureKnown(RecurringExpenseDetails details) {
-        if (accountRepository.findById(details.accountId()).isEmpty()) {
-            throw new FinanceRuleViolationException("finance.operation.unknownAccount");
+    private void ensureUsable(RecurringExpenseDetails details) {
+        Account account = accountRepository
+                .findById(details.accountId())
+                .orElseThrow(() -> new FinanceRuleViolationException("finance.operation.unknownAccount"));
+        if (account.archived()) {
+            throw new FinanceRuleViolationException("finance.recurring.archivedAccount");
         }
         if (expenseKindRepository.findById(details.part().kindId()).isEmpty()) {
             throw new FinanceRuleViolationException("finance.operation.unknownKind");
