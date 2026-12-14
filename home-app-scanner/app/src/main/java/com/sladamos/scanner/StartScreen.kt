@@ -17,12 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 class StartScreen(
     private val appNavigation: AppNavigation,
+    private val shownModules: ShownModules,
     private val pageHeader: PageHeader,
     private val homeAppColors: HomeAppColors,
 ) {
@@ -36,27 +38,34 @@ class StartScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             pageHeader.Start { appNavigation.open(AppPage.SETTINGS) }
-            ModuleTile(stringResource(R.string.books)) { appNavigation.open(AppPage.BOOKS) }
+            shownModules.modules.forEach { appModule -> ModuleTile(appModule) }
         }
     }
 
     @Composable
-    private fun ModuleTile(name: String, onClick: () -> Unit) {
+    private fun ModuleTile(appModule: AppModule) {
         Box(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = 120.dp)
                 .clip(tileShape)
-                .background(homeAppColors.primary)
-                .clickable(onClick = onClick)
+                .background(colorsOf(appModule))
+                .clickable { appNavigation.open(appModule.page) }
                 .padding(24.dp),
             contentAlignment = Alignment.BottomStart,
         ) {
             Text(
-                name,
+                stringResource(appModule.title),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = homeAppColors.onPrimary,
             )
+        }
+    }
+
+    private fun colorsOf(appModule: AppModule): Brush {
+        return when (appModule) {
+            AppModule.BOOKS -> homeAppColors.primary
+            AppModule.FINANCE -> homeAppColors.finance
         }
     }
 }

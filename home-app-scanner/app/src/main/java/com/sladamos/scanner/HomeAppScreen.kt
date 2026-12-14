@@ -60,6 +60,7 @@ class HomeAppScreen(
         when (appScreens.appNavigation.page) {
             AppPage.START -> appScreens.startScreen.Content()
             AppPage.BOOKS -> appScreens.scannerScreen.Content()
+            AppPage.FINANCE -> appScreens.financeScreen.Content()
             AppPage.SETTINGS -> appScreens.settingsScreen.Content()
         }
     }

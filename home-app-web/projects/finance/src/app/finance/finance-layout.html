@@ -13,6 +13,16 @@
     >
       {{ t('finance.side.operations') }} <b>{{ operationFiltersService.countOf('ALL') }}</b>
     </button>
+    @if (toCheckShown()) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="onToCheckPage()"
+        (click)="open('/to-check')"
+      >
+        {{ t('finance.phone.title') }} <b>{{ phoneExpenseService.waiting().length }}</b>
+      </button>
+    }
     <button type="button" class="chip" [attr.aria-pressed]="onDebtsPage()" (click)="open('/debts')">
       {{ t('finance.debt.many') }} <b>{{ debtService.open().length }}</b>
     </button>
@@ -79,6 +89,16 @@
         >
           {{ t('finance.side.operations') }} <b>{{ operationFiltersService.countOf('ALL') }}</b>
         </button>
+        @if (toCheckShown()) {
+          <button
+            type="button"
+            data-testid="open-to-check"
+            [attr.aria-pressed]="onToCheckPage()"
+            (click)="open('/to-check')"
+          >
+            {{ t('finance.phone.title') }} <b>{{ phoneExpenseService.waiting().length }}</b>
+          </button>
+        }
         <button
           type="button"
           data-testid="open-debts"
@@ -208,6 +228,9 @@
       }
       @case ('operation') {
         <app-operation-form [operationId]="opened.id" [startType]="opened.type" />
+      }
+      @case ('phoneExpense') {
+        <app-operation-form [phoneExpenseId]="opened.id" />
       }
       @case ('debt') {
         <app-debt-details [debtId]="opened.id" />

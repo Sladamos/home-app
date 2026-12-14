@@ -22,7 +22,16 @@ import com.sladamos.scanner.connection.PhoneKeys
 import com.sladamos.scanner.connection.PhoneName
 import com.sladamos.scanner.connection.PhonePairingCodeReader
 import com.sladamos.scanner.connection.SavedConnectionText
+import com.sladamos.scanner.finance.BackgroundExpenseSending
+import com.sladamos.scanner.finance.DatabaseExpenseRelay
+import com.sladamos.scanner.finance.ExpenseReplyReader
+import com.sladamos.scanner.finance.FinanceController
+import com.sladamos.scanner.finance.FinanceScreen
+import com.sladamos.scanner.finance.FinanceTools
+import com.sladamos.scanner.finance.PreferencesExpenseStore
+import com.sladamos.scanner.finance.WrittenExpensesText
 import java.io.File
+import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 
@@ -66,14 +75,19 @@ class MainActivity : ComponentActivity() {
         val appNavigation = AppNavigation()
         val connectionController = connectionController(databaseFunctions)
         val scannerController = ScannerController(scannerTools, connectionController, lifecycleScope)
+        val financeController =
+            FinanceController(financeTools(databaseFunctions), connectionController, lifecycleScope)
+        val shownModules = ShownModules(PreferencesHiddenModuleStore(this))
         val previousVersionButton = PreviousVersionButton(phoneUpdates, homeAppParts)
+        val settingsParts = SettingsParts(ModuleSwitches(shownModules, homeAppColors), previousVersionButton)
         val appScreens = AppScreens(
             appNavigation,
             ConnectScreen(connectionController, cameraAccess, previousVersionButton, homeAppLook),
             WaitingScreen(connectionController, WhileVisible(), homeAppLook),
-            StartScreen(appNavigation, pageHeader, homeAppColors),
-            SettingsScreen(appNavigation, connectionController, pageHeader, previousVersionButton, homeAppLook),
+            StartScreen(appNavigation, shownModules, pageHeader, homeAppColors),
+            SettingsScreen(appNavigation, connectionController, pageHeader, settingsParts, homeAppLook),
             ScannerScreen(scannerController, appNavigation, cameraAccess, homeAppLook),
+            FinanceScreen(financeController, appNavigation, pageHeader, homeAppLook),
         )
         val updateDialog = UpdateDialog(phoneUpdates, homeAppColors)
         val homeAppScreen = HomeAppScreen(connectionController, appScreens, updateDialog, homeAppColors)
@@ -130,6 +144,16 @@ class MainActivity : ComponentActivity() {
             Dispatchers.IO,
         )
         return ConnectionController(connectionTools, lifecycleScope)
+    }
+
+    private fun financeTools(databaseFunctions: DatabaseFunctions): FinanceTools {
+        return FinanceTools(
+            PreferencesExpenseStore(this, WrittenExpensesText()),
+            DatabaseExpenseRelay(databaseFunctions, ExpenseReplyReader()),
+            BackgroundExpenseSending(this),
+            LocalDate::now,
+            Dispatchers.IO,
+        )
     }
 
     private fun scheduleUpdateChecks() {

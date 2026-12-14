@@ -112,8 +112,8 @@ export class ExpenseTextService {
   private readonly operationDraftService = inject(OperationDraftService);
   private readonly clockService = inject(ClockService);
 
-  understand(text: string): UnderstoodExpense {
-    const read = this.read(text);
+  understand(text: string, writtenOn = this.clockService.today()): UnderstoodExpense {
+    const read = this.read(text, writtenOn);
     const shop = this.takeNamed(read.rest, this.shopNames());
     const kind = this.bestMatch(shop.rest, this.kindNames());
     const titleWords = kind?.exact ? this.without(shop.rest, kind.place) : shop.rest;
@@ -125,7 +125,7 @@ export class ExpenseTextService {
       this.learnedFromShop(shop.value);
     return {
       amount: read.amount ?? '',
-      date: read.date ?? this.clockService.today(),
+      date: read.date ?? writtenOn,
       title,
       shop: shop.value ?? '',
       fromId: read.fromId ?? this.operationDraftService.empty('EXPENSE').fromId,
@@ -134,8 +134,8 @@ export class ExpenseTextService {
     };
   }
 
-  writtenIn(text: string): Partial<UnderstoodExpense> {
-    const { amount, date, fromId, purpose } = this.read(text);
+  writtenIn(text: string, writtenOn = this.clockService.today()): Partial<UnderstoodExpense> {
+    const { amount, date, fromId, purpose } = this.read(text, writtenOn);
     return {
       ...(amount && { amount }),
       ...(date && { date }),
@@ -145,16 +145,16 @@ export class ExpenseTextService {
   }
 
   describingWordsOf(text: string): readonly string[] {
-    return this.read(text).rest.map((word) => word.plain);
+    return this.read(text, this.clockService.today()).rest.map((word) => word.plain);
   }
 
   plainWordsOf(text: string): readonly string[] {
     return this.wordsOf(text).map((word) => word.plain);
   }
 
-  private read(text: string): ReadText {
+  private read(text: string, writtenOn: string): ReadText {
     const amount = this.takeAmount(this.wordsOf(text));
-    const date = this.takeDate(amount.rest);
+    const date = this.takeDate(amount.rest, writtenOn);
     const account = this.takeNamed(date.rest, this.accountNames());
     const purpose = this.takePurpose(account.rest);
     return {
@@ -222,12 +222,12 @@ export class ExpenseTextService {
       : [{ start: index, length, amount }];
   }
 
-  private takeDate(words: readonly Word[]): Found<string> {
+  private takeDate(words: readonly Word[], writtenOn: string): Found<string> {
     const index = words.findIndex(({ plain }) => Object.hasOwn(DAYS_AGO, plain));
     return index < 0
       ? { value: undefined, rest: words }
       : {
-          value: this.dateBefore(DAYS_AGO[words[index].plain]),
+          value: this.dateBefore(writtenOn, DAYS_AGO[words[index].plain]),
           rest: this.without(words, { start: index, length: 1 }),
         };
   }
@@ -266,8 +266,8 @@ export class ExpenseTextService {
     return ALL_SMALL.test(first) ? title.charAt(0).toUpperCase() + title.slice(1) : title;
   }
 
-  private dateBefore(days: number): string {
-    const date = new Date(`${this.clockService.today()}T00:00:00Z`);
+  private dateBefore(day: string, days: number): string {
+    const date = new Date(`${day}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() - days);
     return date.toISOString().slice(0, 10);
   }

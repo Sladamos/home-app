@@ -11,6 +11,7 @@ export type OpenFinanceDialog =
   | { readonly kind: 'assignment'; readonly id: null; readonly start: AssignmentStart }
   | { readonly kind: 'details'; readonly id: string }
   | { readonly kind: 'operation'; readonly id: string | null; readonly type: OperationType }
+  | { readonly kind: 'phoneExpense'; readonly id: string }
   | { readonly kind: 'debt'; readonly id: string }
   | { readonly kind: 'settlement'; readonly id: string; readonly settlementId: string | null }
   | { readonly kind: 'account'; readonly id: string | null }
@@ -45,6 +46,10 @@ export class FinanceDialogService {
 
   editOperation(id: string): void {
     this.opened.set({ kind: 'operation', id, type: 'EXPENSE' });
+  }
+
+  completePhoneExpense(id: string): void {
+    this.opened.set({ kind: 'phoneExpense', id });
   }
 
   openDebt(id: string): void {

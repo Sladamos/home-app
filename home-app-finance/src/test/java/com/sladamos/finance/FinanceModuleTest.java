@@ -62,7 +62,8 @@ class FinanceModuleTest {
                         "recurring_expense",
                         "goal",
                         "goal_entry",
-                        "expense_template");
+                        "expense_template",
+                        "phone_expense");
     }
 
     @Test

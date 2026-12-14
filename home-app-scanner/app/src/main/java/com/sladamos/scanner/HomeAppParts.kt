@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,6 +73,16 @@ class HomeAppParts(private val homeAppColors: HomeAppColors) {
             contentAlignment = Alignment.Center,
         ) {
             Text(text, color = homeAppColors.text, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+
+    @Composable
+    fun IconButton(icon: Int, label: String, onClick: () -> Unit) {
+        Box(
+            modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), contentDescription = label, tint = homeAppColors.text)
         }
     }
 

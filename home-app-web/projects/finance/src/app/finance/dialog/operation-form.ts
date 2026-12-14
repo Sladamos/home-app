@@ -20,6 +20,7 @@ import {
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 import { DebtService } from '../debts/debt.service';
+import { PhoneExpenseService } from '../phone/phone-expense.service';
 import { FinanceModal } from '../shared/finance-modal';
 import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
@@ -56,11 +57,13 @@ export class OperationForm implements OnInit {
   private readonly moneyService = inject(MoneyService);
   protected readonly operationDraftService = inject(OperationDraftService);
   private readonly financeDialogService = inject(FinanceDialogService);
+  private readonly phoneExpenseService = inject(PhoneExpenseService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
   private readonly toastService = inject(ToastService);
   protected readonly financeSavingService = inject(FinanceSavingService);
 
   readonly operationId = input<string | null>(null);
+  readonly phoneExpenseId = input<string | null>(null);
   readonly startType = input<OperationType>('EXPENSE');
   private readonly newOperationId = crypto.randomUUID();
 
@@ -101,9 +104,9 @@ export class OperationForm implements OnInit {
 
   ngOnInit(): void {
     const edited = this.financeService.operationOf(this.operationId() ?? '');
-    const draft = edited
-      ? this.operationDraftService.of(edited)
-      : this.operationDraftService.empty(this.startType());
+    const written = this.phoneExpenseService.waitingOf(this.phoneExpenseId());
+    const empty = this.operationDraftService.empty(this.startType());
+    const draft = edited ? this.operationDraftService.of(edited) : (written?.draft ?? empty);
     this.draft.set(draft);
     this.start.set(draft);
   }
@@ -143,10 +146,11 @@ export class OperationForm implements OnInit {
     if (Object.keys(this.allErrors()).length > 0) {
       return;
     }
-    const id = this.operationId() ?? this.newOperationId;
+    const id = this.operationId() ?? this.phoneExpenseId() ?? this.newOperationId;
     const operation = this.operationDraftService.operation(this.draft(), id);
     const saving = this.financeService.saveOperation(operation);
     this.financeSavingService.save(saving, () => {
+      this.phoneExpenseService.forget(id);
       this.financeDialogService.close();
       this.toastService.show({ messageKey: 'finance.toast.saved' });
     });

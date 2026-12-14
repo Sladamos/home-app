@@ -1816,6 +1816,107 @@
         }
       }
     },
+    "/api/finance/phone-expenses" : {
+      "get" : {
+        "tags" : [ "Finance phone expenses" ],
+        "operationId" : "financePhoneExpenses",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Expenses written on a phone and not approved yet, oldest first",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinancePhoneExpenseView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/phone-expenses/{id}" : {
+      "delete" : {
+        "tags" : [ "Finance phone expenses" ],
+        "operationId" : "deleteFinancePhoneExpense",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The expense does not wait any more"
+          }
+        }
+      }
+    },
     "/api/finance/expense-templates" : {
       "get" : {
         "tags" : [ "Finance expense templates" ],
@@ -2696,6 +2797,23 @@
           }
         },
         "required" : [ "entries", "id", "name", "startDate", "target" ]
+      },
+      "FinancePhoneExpenseView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "writtenOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "id", "text", "writtenOn" ]
       },
       "FinanceExpenseTemplateView" : {
         "type" : "object",

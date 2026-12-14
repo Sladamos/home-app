@@ -1,0 +1,157 @@
+package com.sladamos.scanner.finance
+
+import com.sladamos.scanner.connection.ConnectionController
+import com.sladamos.scanner.connection.ConnectionNotice
+import com.sladamos.scanner.connection.ConnectionTools
+import com.sladamos.scanner.connection.InMemoryConnectionStore
+import com.sladamos.scanner.connection.PhoneConnection
+import com.sladamos.scanner.connection.PhoneKeys
+import com.sladamos.scanner.connection.PhonePairingCodeReader
+import com.sladamos.scanner.connection.PlayedConnectionRelay
+import com.sladamos.scanner.connection.SavedConnection
+import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+class FinanceControllerTest {
+
+    private val today = LocalDate.of(2026, 12, 14)
+    private val phoneConnection = PhoneConnection("https://abc.supabase.co", "k", "phone", "key")
+    private val expenseStore = InMemoryExpenseStore()
+    private val expenseRelay = PlayedExpenseRelay()
+    private val expenseSendingSchedule = CountedExpenseSendingSchedule()
+    private val coroutineScope = CoroutineScope(Dispatchers.Unconfined)
+    private val connectionController = ConnectionController(
+        ConnectionTools(
+            PhonePairingCodeReader(),
+            PlayedConnectionRelay(),
+            InMemoryConnectionStore(SavedConnection(phoneConnection, null)),
+            PhoneKeys(),
+            Dispatchers.Unconfined,
+        ),
+        coroutineScope,
+    )
+
+    @Test
+    fun savesAndSendsTheSentenceWithTheDayItWasWritten() {
+        val financeController = controller()
+
+        write(financeController, "  kebab 32 gotówką ")
+
+        val saved = financeController.financeState.expenses.single()
+        assertThat(saved.text).isEqualTo("kebab 32 gotówką")
+        assertThat(saved.writtenOn).isEqualTo(today)
+        assertThat(saved.sent).isTrue()
+        assertThat(financeController.financeState.text).isEmpty()
+        assertThat(expenseStore.draft).isEmpty()
+    }
+
+    @Test
+    fun keepsTheExpenseAndSchedulesSendingWithoutInternet() {
+        expenseRelay.answer = ExpenseAnswer.NOT_DELIVERED
+        val financeController = controller()
+
+        write(financeController, "kebab 32")
+
+        assertThat(financeController.financeState.expenses.single().sent).isFalse()
+        assertThat(financeController.financeState.sending).isFalse()
+        assertThat(financeController.financeState.notice).isNull()
+        assertThat(expenseSendingSchedule.schedules).isEqualTo(1)
+    }
+
+    @Test
+    fun savesNothingFromAnEmptyField() {
+        write(controller(), "   ")
+
+        assertThat(expenseStore.expenses).isEmpty()
+        assertThat(expenseSendingSchedule.schedules).isZero()
+    }
+
+    @Test
+    fun keepsUnfinishedTextForTheNextStart() {
+        controller().write("kebab")
+
+        assertThat(controller().financeState.text).isEqualTo("kebab")
+    }
+
+    @Test
+    fun addsDictatedWordsToTheWrittenOnes() {
+        val financeController = controller()
+
+        financeController.dictated("kebab 32")
+        financeController.dictated("gotówką")
+
+        assertThat(financeController.financeState.text).isEqualTo("kebab 32 gotówką")
+    }
+
+    @Test
+    fun cutsATextThatIsTooLong() {
+        val financeController = controller()
+
+        financeController.write("k".repeat(400))
+
+        assertThat(financeController.financeState.text).hasSize(300)
+    }
+
+    @Test
+    fun showsTheNewestExpenseFirstAndRemovesAWaitingOne() {
+        expenseRelay.answer = ExpenseAnswer.NOT_DELIVERED
+        val financeController = controller()
+        write(financeController, "chleb 5")
+        write(financeController, "lidl 80")
+        val (newest, oldest) = financeController.financeState.expenses
+        assertThat(newest.text).isEqualTo("lidl 80")
+
+        financeController.remove(newest.id)
+
+        assertThat(financeController.financeState.expenses).containsExactly(oldest)
+        assertThat(expenseStore.expenses).containsExactly(oldest)
+    }
+
+    @Test
+    fun tellsWhatToDoOnTheComputerAndStopsTellingAfterwards() {
+        val financeController = controller()
+
+        expenseRelay.answer = ExpenseAnswer.OLD_FINANCE
+        write(financeController, "chleb 5")
+        assertThat(financeController.financeState.notice).isEqualTo(FinanceNotice.OLD_FINANCE)
+
+        expenseRelay.answer = ExpenseAnswer.TOO_MANY
+        write(financeController, "lidl 80")
+        assertThat(financeController.financeState.notice).isEqualTo(FinanceNotice.TOO_MANY)
+
+        expenseRelay.answer = ExpenseAnswer.ADDED
+        write(financeController, "kino 35")
+        assertThat(financeController.financeState.notice).isNull()
+        assertThat(expenseStore.expenses.map { writtenExpense -> writtenExpense.sent }).containsOnly(true)
+    }
+
+    @Test
+    fun forgetsTheConnectionButNotTheExpenseAfterTheComputerDisconnected() {
+        expenseRelay.answer = ExpenseAnswer.DISCONNECTED
+
+        write(controller(), "chleb 5")
+
+        assertThat(connectionController.connectionState.savedConnection).isNull()
+        assertThat(connectionController.connectionState.notice).isEqualTo(ConnectionNotice.DISCONNECTED)
+        assertThat(expenseStore.expenses.single().sent).isFalse()
+    }
+
+    private fun write(financeController: FinanceController, text: String) {
+        financeController.write(text)
+        financeController.save()
+    }
+
+    private fun controller(): FinanceController {
+        val financeTools = FinanceTools(
+            expenseStore,
+            expenseRelay,
+            expenseSendingSchedule,
+            { today },
+            Dispatchers.Unconfined,
+        )
+        return FinanceController(financeTools, connectionController, coroutineScope)
+    }
+}
