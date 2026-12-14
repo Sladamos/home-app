@@ -10,6 +10,16 @@
     <string name="settings">Ustawienia</string>
     <string name="back">Wróć</string>
     <string name="books">Książki</string>
+    <string name="finance">Finanse</string>
+    <string name="finance_example">np. lidl 80 jedzenie</string>
+    <string name="finance_waiting">Czeka na wysłanie</string>
+    <string name="finance_old">Zainstaluj albo zaktualizuj Finanse na komputerze. Wydatki poczekają w telefonie.</string>
+    <string name="finance_too_many">Na komputerze czeka już 300 wydatków. Sprawdź je, a reszta dojdzie sama.</string>
+    <string name="finance_no_voice">Ten telefon nie ma rozpoznawania mowy.</string>
+    <string name="finance_remove_title">Usunąć ten wydatek?</string>
+    <string name="dictate">Podyktuj</string>
+    <string name="remove">Usuń</string>
+    <string name="save">Zapisz</string>
     <string name="computer">Komputer</string>
     <string name="computer_connected">Połączony</string>
     <string name="disconnect">Odłącz</string>

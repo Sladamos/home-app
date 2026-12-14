@@ -52,3 +52,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0027](0027-returned-goods-recurring-expenses-and-goals.md) | Returned goods, recurring expenses and goals | Accepted |
 | [0028](0028-phones-connected-for-good.md) | Phones connected for good | Accepted |
 | [0029](0029-scans-wait-for-the-computer.md) | Scans wait for the computer | Accepted |
+| [0030](0030-expenses-written-on-the-phone.md) | Expenses written on the phone | Accepted |
