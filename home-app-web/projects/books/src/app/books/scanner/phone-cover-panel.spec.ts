@@ -56,4 +56,12 @@ describe('PhoneCoverPanel', () => {
     fixture.destroy();
     expect(http.expectOne(SESSION).request.method).toBe('DELETE');
   });
+
+  it('asks the phone for a cover also when the book has no title yet', () => {
+    const fixture = TestBed.createComponent(PhoneCoverPanel);
+    fixture.componentRef.setInput('title', ' ');
+    fixture.detectChanges();
+
+    expect(http.expectOne(SESSION).request.body).toEqual({ coverFor: 'books.form.newTitle' });
+  });
 });

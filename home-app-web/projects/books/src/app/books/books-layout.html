@@ -127,7 +127,7 @@
               [attr.aria-pressed]="onScannerPage()"
               (click)="openScanner()"
             >
-              {{ t('books.side.scanner') }}
+              {{ t('books.side.scanner') }} <b>{{ phoneScannerService.waiting() }}</b>
             </button>
           }
           <button

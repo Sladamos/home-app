@@ -4192,6 +4192,22 @@
         "properties" : {
           "available" : {
             "type" : "boolean"
+          },
+          "waiting" : {
+            "$ref" : "#/components/schemas/WaitingScans"
+          }
+        }
+      },
+      "WaitingScans" : {
+        "type" : "object",
+        "properties" : {
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "books" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

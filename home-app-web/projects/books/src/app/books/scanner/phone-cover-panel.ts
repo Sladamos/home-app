@@ -9,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { EMPTY, Subscription, catchError, filter, switchMap, take, timer } from 'rxjs';
 import { BookScannerApiService } from './book-scanner-api.service';
 import { SCAN_REFRESH_MILLIS } from './phone-scanner.service';
@@ -28,6 +28,7 @@ export class PhoneCoverPanel implements OnInit {
   readonly closed = output();
 
   private readonly bookScannerApiService = inject(BookScannerApiService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly sessionId = crypto.randomUUID();
   private watching: Subscription | null = null;
 
@@ -44,7 +45,9 @@ export class PhoneCoverPanel implements OnInit {
   }
 
   private start(): void {
-    this.bookScannerApiService.startSession(this.sessionId, this.title().trim() || null).subscribe({
+    const coverFor =
+      this.title().trim() || this.translocoService.translate<string>('books.form.newTitle');
+    this.bookScannerApiService.startSession(this.sessionId, coverFor).subscribe({
       next: () => this.watch(),
       error: () => this.failed.set(true),
     });

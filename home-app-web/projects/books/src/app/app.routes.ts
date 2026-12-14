@@ -1,7 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { PHONES_ROUTE } from '@home-app/shell';
-import { PhoneScannerService } from './books/scanner/phone-scanner.service';
 import { ShelfService } from './books/shelf/shelf.service';
 import { PendingChangesService } from './books/shared/pending-changes.service';
 
@@ -23,7 +22,6 @@ export const routes: Routes = [
         path: 'scanner',
         loadComponent: () =>
           import('./books/scanner/scanner-page').then((module) => module.ScannerPage),
-        canDeactivate: [() => inject(PhoneScannerService).leave()],
       },
       {
         path: 'statistics',

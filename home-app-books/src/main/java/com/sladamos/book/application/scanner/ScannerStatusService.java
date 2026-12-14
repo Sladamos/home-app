@@ -12,7 +12,10 @@ public class ScannerStatusService {
     }
 
     public ScannerStatus status() {
-        boolean available = scanRelay.isAvailable();
-        return new ScannerStatus(available);
+        if (!scanRelay.isAvailable()) {
+            return new ScannerStatus(false, null);
+        }
+        WaitingScans waitingScans = scanRelay.waiting();
+        return new ScannerStatus(true, waitingScans);
     }
 }

@@ -41,6 +41,11 @@ public class InMemoryScanRelay implements ScanRelay {
     }
 
     @Override
+    public WaitingScans waiting() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public void open(ScanSessionOpening scanSessionOpening) {
         openings.put(scanSessionOpening.sessionId(), scanSessionOpening);
     }

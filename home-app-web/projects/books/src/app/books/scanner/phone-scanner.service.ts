@@ -2,12 +2,17 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subscription, catchError, switchMap, timer } from 'rxjs';
 import { BookApiService } from '../data/book-api.service';
-import { NewCover, STARTING_COVER_COLORS, ScanSessionView } from '../data/book-models';
+import {
+  NewCover,
+  STARTING_COVER_COLORS,
+  ScanSessionView,
+  ScannerStatus,
+} from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { emptyDraft } from '../dialog/book-draft';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookScannerApiService } from './book-scanner-api.service';
-import { ConfirmService, ToastService } from '@home-app/shell';
+import { ToastService } from '@home-app/shell';
 
 export const SCAN_REFRESH_MILLIS = 2000;
 
@@ -55,13 +60,13 @@ export class PhoneScannerService {
   private readonly bookScannerApiService = inject(BookScannerApiService);
   private readonly bookApiService = inject(BookApiService);
   private readonly bookDialogService = inject(BookDialogService);
-  private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly shelfService = inject(ShelfService);
 
   private readonly availableAnswer = signal(false);
   private readonly sessionId = signal<string | null>(null);
-  private readonly sessionFailed = signal(false);
+  private readonly loadingFailed = signal(false);
+  private readonly waitingCount = signal(0);
   private readonly scannedIsbns = signal<readonly ScannedIsbn[]>([]);
   private readonly scannedCovers = signal<readonly NewCover[]>([]);
   private readonly lookups = signal<Readonly<Record<string, ScannedBookLookup>>>({});
@@ -71,7 +76,8 @@ export class PhoneScannerService {
   private refreshing: Subscription | null = null;
 
   readonly available = this.availableAnswer.asReadonly();
-  readonly failed = this.sessionFailed.asReadonly();
+  readonly failed = this.loadingFailed.asReadonly();
+  readonly waiting = this.waitingCount.asReadonly();
   readonly adding = this.addingIsbn.asReadonly();
   readonly inOrder = this.addingInOrder.asReadonly();
   readonly books = computed<ScannedBookRow[]>(() =>
@@ -110,32 +116,34 @@ export class PhoneScannerService {
       .subscribe((closing) => this.dialogClosed(closing.added));
   }
 
-  checkAvailability(): void {
+  checkWaiting(): void {
+    if (this.refreshing) {
+      return;
+    }
     this.bookScannerApiService
       .scannerStatus()
       .pipe(catchError(() => EMPTY))
-      .subscribe((status) => this.availableAnswer.set(status.available === true));
+      .subscribe((status) => this.showStatus(status));
   }
 
   enter(): void {
-    this.bookScannerApiService.scannerStatus().subscribe({
+    this.refreshing?.unsubscribe();
+    this.refreshing = this.bookScannerApiService.scannerStatus().subscribe({
       next: (status) => {
-        this.availableAnswer.set(status.available === true);
-        if (status.available) {
-          this.open();
+        this.loadingFailed.set(false);
+        this.showStatus(status);
+        if (status.waiting?.sessionId) {
+          this.sessionId.set(status.waiting.sessionId);
+          this.watch(status.waiting.sessionId);
         }
       },
-      error: () => this.sessionFailed.set(true),
+      error: () => this.loadingFailed.set(true),
     });
   }
 
-  private open(): void {
-    const sessionId = this.sessionId();
-    if (sessionId) {
-      this.watch(sessionId);
-      return;
-    }
-    this.startSession(crypto.randomUUID());
+  leave(): void {
+    this.refreshing?.unsubscribe();
+    this.refreshing = null;
   }
 
   add(isbn: string): void {
@@ -205,37 +213,13 @@ export class PhoneScannerService {
     });
   }
 
-  leave(): Promise<boolean> {
-    if (this.scannedIsbns().length === 0) {
-      this.pause();
-      return Promise.resolve(true);
-    }
-    return new Promise((resolve) =>
-      this.confirmService.ask({
-        titleKey: 'books.scanner.leave.title',
-        textKey: 'books.scanner.leave.text',
-        params: { count: this.scannedIsbns().length },
-        cancelKey: 'books.scanner.leave.back',
-        confirmKey: 'books.scanner.leave.ok',
-        danger: true,
-        onConfirm: () => {
-          this.end();
-          resolve(true);
-        },
-        onCancel: () => resolve(false),
-      }),
-    );
+  private showStatus(status: ScannerStatus): void {
+    this.availableAnswer.set(status.available === true);
+    this.waitingCount.set(status.waiting?.books ?? 0);
   }
 
-  private startSession(sessionId: string): void {
-    this.bookScannerApiService.startSession(sessionId).subscribe({
-      next: () => {
-        this.sessionId.set(sessionId);
-        this.sessionFailed.set(false);
-        this.watch(sessionId);
-      },
-      error: () => this.sessionFailed.set(true),
-    });
+  private countWaiting(): void {
+    this.waitingCount.set(this.scannedIsbns().length + this.scannedCovers().length);
   }
 
   private watch(sessionId: string): void {
@@ -246,13 +230,10 @@ export class PhoneScannerService {
           this.bookScannerApiService.session(sessionId).pipe(catchError(() => EMPTY)),
         ),
       )
-      .subscribe((view) => this.show(sessionId, view));
+      .subscribe((view) => this.show(view));
   }
 
-  private show(sessionId: string, view: ScanSessionView): void {
-    if (view.expired) {
-      this.startSession(sessionId);
-    }
+  private show(view: ScanSessionView): void {
     const all = (view.books ?? []).map((book) => ({
       isbn: book.isbn ?? '',
       inLibrary: book.inLibrary === true,
@@ -270,6 +251,7 @@ export class PhoneScannerService {
     this.forgottenIsbns = new Set(known.filter((isbn) => this.forgottenIsbns.has(isbn)));
     const scanned = all.filter((book) => !this.forgottenIsbns.has(book.isbn));
     this.scannedIsbns.set(scanned);
+    this.countWaiting();
     scanned
       .filter((book) => this.lookups()[book.isbn] === undefined)
       .forEach((book) => this.lookUp(book.isbn));
@@ -322,6 +304,7 @@ export class PhoneScannerService {
     this.forgottenIsbns.add(isbn);
     this.scannedIsbns.update((books) => books.filter((book) => book.isbn !== isbn));
     this.scannedCovers.update((covers) => covers.filter((cover) => cover.isbn !== isbn));
+    this.countWaiting();
   }
 
   private phoneCoverUrl(isbn: string): string | null {
@@ -334,6 +317,7 @@ export class PhoneScannerService {
     this.scannedIsbns.update((books) =>
       books.some((book) => book.isbn === skipped.isbn) ? books : [...books, skipped],
     );
+    this.countWaiting();
   }
 
   private forget(isbn: string): void {
@@ -352,26 +336,6 @@ export class PhoneScannerService {
     const sessionId = this.sessionId();
     if (sessionId && this.refreshing) {
       this.watch(sessionId);
-    }
-  }
-
-  private pause(): void {
-    this.refreshing?.unsubscribe();
-    this.refreshing = null;
-  }
-
-  private end(): void {
-    this.refreshing?.unsubscribe();
-    this.refreshing = null;
-    const sessionId = this.sessionId();
-    this.sessionId.set(null);
-    this.scannedIsbns.set([]);
-    this.scannedCovers.set([]);
-    this.lookups.set({});
-    this.forgottenIsbns = new Set();
-    this.addingInOrder.set(false);
-    if (sessionId) {
-      this.bookScannerApiService.endSession(sessionId).subscribe({ error: () => undefined });
     }
   }
 }

@@ -380,6 +380,12 @@ export type ShelfCount = {
 
 export type ScannerStatus = {
   available?: boolean;
+  waiting?: WaitingScans;
+};
+
+export type WaitingScans = {
+  sessionId?: string;
+  books?: number;
 };
 
 export type CoveredBook = {
