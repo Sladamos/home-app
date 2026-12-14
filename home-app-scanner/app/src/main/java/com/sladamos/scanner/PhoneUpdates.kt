@@ -20,9 +20,15 @@ class PhoneUpdates(private val updateTools: UpdateTools, private val coroutineSc
             if (newerRelease != null && updateState.offer == null) {
                 updateState.offer = newerRelease
             }
-            if (updateState.previous == null) {
-                updateState.previous = withContext(Dispatchers.IO) { previousRelease() }
-            }
+        }
+    }
+
+    fun findPrevious() {
+        if (updateState.previous != null) {
+            return
+        }
+        coroutineScope.launch {
+            updateState.previous = withContext(Dispatchers.IO) { previousRelease() }
         }
     }
 

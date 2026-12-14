@@ -86,6 +86,11 @@ class MainActivity : ComponentActivity() {
         phoneUpdates.check()
     }
 
+    override fun onStart() {
+        super.onStart()
+        phoneUpdates.findPrevious()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action != apkInstaller.installStatusAction) {
