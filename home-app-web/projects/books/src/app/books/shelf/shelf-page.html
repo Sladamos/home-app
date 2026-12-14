@@ -49,11 +49,12 @@
       </select>
       <button
         type="button"
-        class="btn ghost"
+        class="btn ghost random-book"
         data-testid="random-book-open-dialog"
+        [attr.title]="t('books.random.button')"
         (click)="drawingBook.set(true)"
       >
-        <app-icon name="dice" />{{ t('books.random.button') }}
+        <app-icon name="dice" /><span>{{ t('books.random.button') }}</span>
       </button>
       <button
         type="button"
