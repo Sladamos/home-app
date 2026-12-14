@@ -277,7 +277,8 @@
       "goalEntryId": "Brakuje numeru wpisu",
       "deadline": "Termin musi być po dacie rozpoczęcia",
       "dayOfMonth": "Wybierz dzień od 1 do 31",
-      "templateId": "Brakuje numeru szablonu"
+      "templateId": "Brakuje numeru szablonu",
+      "phoneExpenseId": "Brakuje numeru wydatku z telefonu"
     },
     "account": {
       "recurring": "Z tego konta idą stałe opłaty. Najpierw zmień w nich konto albo je usuń.",
@@ -471,6 +472,23 @@
       "saveAs": "Zapisz jako szablon",
       "all": "Wszystkie szablony ({{count}})",
       "fewer": "Pokaż mniej"
+    },
+    "phone": {
+      "title": "Do sprawdzenia",
+      "none": "Nic nie czeka na sprawdzenie",
+      "connect": "Połącz telefon",
+      "approve": "Zatwierdź",
+      "approveReady": "Zatwierdź gotowe ({{count}})",
+      "complete": "Uzupełnij",
+      "skip": "Pomiń",
+      "skipped": "Pominięto",
+      "missing": {
+        "label": "Brakuje:",
+        "amount": "kwoty",
+        "kind": "rodzaju",
+        "purpose": "muszę albo chcę",
+        "from": "konta"
+      }
     }
   }
 }

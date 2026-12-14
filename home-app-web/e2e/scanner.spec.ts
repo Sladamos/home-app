@@ -1,17 +1,12 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect } from '@playwright/test';
+import { CloudDatabase } from './cloud-database';
 import { LibraryPage, seedBook, uniqueTitle } from './library';
 import { test } from './test';
 
 const onPostgres = process.env['E2E_DATABASE'] === 'postgres';
-
-interface E2ePostgres {
-  readonly containerId: string;
-  readonly username: string;
-  readonly databaseName: string;
-}
+const cloudDatabase = new CloudDatabase('books');
 
 const PHONE_ID = '7b0e9d52-4a1f-4c36-8f6d-2c5b8a9e1d70';
 const PHONE_KEY = 'e2e-phone-key';
@@ -79,27 +74,7 @@ function phoneSendsCover(isbn: string | null): void {
 }
 
 function onCloudDatabase(sql: string): string {
-  const postgres = JSON.parse(
-    readFileSync(resolve('../home-app-books/target/e2e-postgres/postgres.json'), 'utf-8'),
-  ) as E2ePostgres;
-  const answer = execFileSync(
-    'docker',
-    [
-      'exec',
-      '-i',
-      postgres.containerId,
-      'psql',
-      '-v',
-      'ON_ERROR_STOP=1',
-      '-qtA',
-      '-U',
-      postgres.username,
-      '-d',
-      postgres.databaseName,
-    ],
-    { input: sql, encoding: 'utf-8' },
-  );
-  return answer.trim();
+  return cloudDatabase.run(sql);
 }
 
 test.describe('connected phones', () => {

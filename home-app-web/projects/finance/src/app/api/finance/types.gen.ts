@@ -269,6 +269,12 @@ export type FinanceGoalView = {
   entries: Array<FinanceGoalEntryView>;
 };
 
+export type FinancePhoneExpenseView = {
+  id: string;
+  text: string;
+  writtenOn: string;
+};
+
 export type FinanceExpenseTemplateView = {
   id: string;
   title: string;
@@ -1445,6 +1451,78 @@ export type FinanceGoalsResponses = {
 };
 
 export type FinanceGoalsResponse = FinanceGoalsResponses[keyof FinanceGoalsResponses];
+
+export type FinancePhoneExpensesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/phone-expenses';
+};
+
+export type FinancePhoneExpensesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinancePhoneExpensesError =
+  FinancePhoneExpensesErrors[keyof FinancePhoneExpensesErrors];
+
+export type FinancePhoneExpensesResponses = {
+  /**
+   * Expenses written on a phone and not approved yet, oldest first
+   */
+  200: Array<FinancePhoneExpenseView>;
+};
+
+export type FinancePhoneExpensesResponse =
+  FinancePhoneExpensesResponses[keyof FinancePhoneExpensesResponses];
+
+export type DeleteFinancePhoneExpenseData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/phone-expenses/{id}';
+};
+
+export type DeleteFinancePhoneExpenseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinancePhoneExpenseError =
+  DeleteFinancePhoneExpenseErrors[keyof DeleteFinancePhoneExpenseErrors];
+
+export type DeleteFinancePhoneExpenseResponses = {
+  /**
+   * The expense does not wait any more
+   */
+  204: void;
+};
+
+export type DeleteFinancePhoneExpenseResponse =
+  DeleteFinancePhoneExpenseResponses[keyof DeleteFinancePhoneExpenseResponses];
 
 export type FinanceExpenseTemplatesData = {
   body?: never;

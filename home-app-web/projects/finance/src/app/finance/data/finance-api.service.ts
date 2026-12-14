@@ -11,6 +11,7 @@ import {
   FinanceMonthlyLimitsView,
   FinanceExpenseTemplateView,
   FinanceGoalView,
+  FinancePhoneExpenseView,
   FinanceRecurringExpenseView,
   FinanceOperationView,
   PutFinanceDepositEndRequest,
@@ -28,6 +29,7 @@ import {
   Goal,
   GoalEntry,
   Operation,
+  PhoneExpense,
 } from './finance-models';
 
 const API = '/api/finance';
@@ -161,6 +163,14 @@ export class FinanceApiService {
 
   removeExpenseTemplate(id: string): Observable<void> {
     return this.httpClient.delete<void>(`${API}/expense-templates/${id}`);
+  }
+
+  phoneExpenses(): Observable<readonly PhoneExpense[]> {
+    return this.httpClient.get<FinancePhoneExpenseView[]>(`${API}/phone-expenses`);
+  }
+
+  removePhoneExpense(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/phone-expenses/${id}`);
   }
 
   goals(): Observable<readonly Goal[]> {

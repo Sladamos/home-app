@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterOutlet } from '@angular/router';
-import { AppIcon } from '@home-app/shell';
+import { AppIcon, PhonesService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, map } from 'rxjs/operators';
 import { AccountForm } from './accounts/account-form';
@@ -24,6 +24,7 @@ import { KindForm } from './kinds/kind-form';
 import { LimitsForm } from './limits/limits-form';
 import { RecurringExpenseForm } from './recurring/recurring-expense-form';
 import { RefundForm } from './refunds/refund-form';
+import { PhoneExpenseService } from './phone/phone-expense.service';
 import { QuickEntryService } from './quick/quick-entry.service';
 import { ExpenseTemplateForm } from './templates/expense-template-form';
 import { OperationFiltersService } from './operations/operation-filters.service';
@@ -37,6 +38,7 @@ const OTHER_PAGES = [
   '/templates',
   '/goals',
   '/purchases',
+  '/to-check',
   '/phones',
 ];
 
@@ -69,7 +71,10 @@ const OTHER_PAGES = [
       display: contents;
     }
   `,
-  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
+  host: {
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+    '(window:focus)': 'phoneExpenseService.check()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinanceLayout {
@@ -79,6 +84,8 @@ export class FinanceLayout {
   protected readonly financeDialogService = inject(FinanceDialogService);
   protected readonly operationFiltersService = inject(OperationFiltersService);
   protected readonly financeBackupService = inject(FinanceBackupService);
+  protected readonly phoneExpenseService = inject(PhoneExpenseService);
+  private readonly phonesService = inject(PhonesService);
   private readonly quickEntryService = inject(QuickEntryService);
   private readonly router = inject(Router);
 
@@ -97,6 +104,10 @@ export class FinanceLayout {
   protected readonly onTemplatesPage = computed(() => this.url().startsWith('/templates'));
   protected readonly onPurchasesPage = computed(() => this.url().startsWith('/purchases'));
   protected readonly onGoalsPage = computed(() => this.url().startsWith('/goals'));
+  protected readonly onToCheckPage = computed(() => this.url().startsWith('/to-check'));
+  protected readonly toCheckShown = computed(
+    () => this.phonesService.available() || this.phoneExpenseService.waiting().length > 0,
+  );
   protected readonly onOperationsPage = computed(
     () => !OTHER_PAGES.some((address) => this.url().startsWith(address)),
   );
@@ -107,6 +118,7 @@ export class FinanceLayout {
 
   constructor() {
     this.financeService.load();
+    this.phoneExpenseService.check();
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {

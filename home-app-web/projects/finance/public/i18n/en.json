@@ -277,7 +277,8 @@
       "goalEntryId": "The number of the entry is missing",
       "deadline": "The deadline must be after the start date",
       "dayOfMonth": "Choose a day from 1 to 31",
-      "templateId": "The number of the template is missing"
+      "templateId": "The number of the template is missing",
+      "phoneExpenseId": "The number of the phone expense is missing"
     },
     "account": {
       "recurring": "Recurring expenses use this account. Change their account or remove them first.",
@@ -471,6 +472,23 @@
       "saveAs": "Save as template",
       "all": "All templates ({{count}})",
       "fewer": "Show fewer"
+    },
+    "phone": {
+      "title": "To check",
+      "none": "Nothing is waiting to be checked",
+      "connect": "Connect a phone",
+      "approve": "Approve",
+      "approveReady": "Approve ready ({{count}})",
+      "complete": "Complete",
+      "skip": "Skip",
+      "skipped": "Skipped",
+      "missing": {
+        "label": "Missing:",
+        "amount": "amount",
+        "kind": "kind",
+        "purpose": "must or want",
+        "from": "account"
+      }
     }
   }
 }

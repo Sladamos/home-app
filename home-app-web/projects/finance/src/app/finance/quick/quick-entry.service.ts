@@ -1,19 +1,19 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ClockService } from '@home-app/shell';
-import { ExpenseTemplate, Operation } from '../data/finance-models';
+import { Operation } from '../data/finance-models';
 import { FinancePlanService } from '../data/finance-plan.service';
-import { FinanceService } from '../data/finance.service';
 import { OperationDraft, OperationDraftService } from '../dialog/operation-draft.service';
-import { MoneyService } from '../shared/money.service';
 import { ExpenseTextService, UnderstoodExpense } from './expense-text.service';
+import { TemplateExpenseService } from './template-expense.service';
+import { UnderstoodDraftService } from './understood-draft.service';
 
 @Injectable({ providedIn: 'root' })
 export class QuickEntryService {
-  private readonly financeService = inject(FinanceService);
   private readonly financePlanService = inject(FinancePlanService);
   private readonly operationDraftService = inject(OperationDraftService);
   private readonly expenseTextService = inject(ExpenseTextService);
-  private readonly moneyService = inject(MoneyService);
+  private readonly templateExpenseService = inject(TemplateExpenseService);
+  private readonly understoodDraftService = inject(UnderstoodDraftService);
   private readonly clockService = inject(ClockService);
 
   private readonly written = signal('');
@@ -29,16 +29,14 @@ export class QuickEntryService {
   readonly expense = computed<UnderstoodExpense>(() => {
     const template = this.template();
     const start = template
-      ? this.filledFrom(template)
+      ? this.templateExpenseService.expenseOn(this.clockService.today(), template)
       : this.expenseTextService.understand(this.written());
     return { ...start, ...this.corrections() };
   });
 
-  private readonly draft = computed<OperationDraft>(() => {
-    const { kindId, purpose, ...details } = this.expense();
-    const part = { ...this.operationDraftService.emptyPart(), kindId, purpose };
-    return { ...this.operationDraftService.empty('EXPENSE'), ...details, parts: [part] };
-  });
+  private readonly draft = computed<OperationDraft>(() =>
+    this.understoodDraftService.draftOf(this.expense()),
+  );
   readonly errors = computed(() => this.operationDraftService.errors(this.draft()));
   readonly operation = computed<Operation>(() =>
     this.operationDraftService.operation(this.draft(), this.operationId()),
@@ -67,22 +65,5 @@ export class QuickEntryService {
     this.templateId.set(null);
     this.corrections.set({});
     this.operationId.set(crypto.randomUUID());
-  }
-
-  private filledFrom(template: ExpenseTemplate): UnderstoodExpense {
-    const { title, shop, purpose } = template;
-    const account = this.financeService
-      .activeAccounts()
-      .find(({ id }) => id === template.accountId);
-    const kind = this.financeService.activeKinds().find(({ id }) => id === template.kindId);
-    return {
-      title,
-      shop,
-      amount: this.moneyService.fieldText(template.amount),
-      date: this.clockService.today(),
-      fromId: account?.id ?? '',
-      kindId: kind?.id ?? '',
-      purpose: kind ? purpose : '',
-    };
   }
 }

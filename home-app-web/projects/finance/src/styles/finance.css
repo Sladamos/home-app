@@ -1524,9 +1524,18 @@
   color: var(--muted);
   font-size: 0.9rem;
 }
+.thing .what q {
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
 .thing > strong {
   min-width: 120px;
   text-align: right;
+}
+.thing-actions {
+  display: flex;
+  gap: 10px;
 }
 .thing .btn {
   padding: 8px 14px;

@@ -13,6 +13,11 @@ export const routes: Routes = [
           import('./finance/operations/operations-page').then((module) => module.OperationsPage),
       },
       {
+        path: 'to-check',
+        loadComponent: () =>
+          import('./finance/phone/phone-expenses-page').then((module) => module.PhoneExpensesPage),
+      },
+      {
         path: 'debts',
         loadComponent: () =>
           import('./finance/debts/debts-page').then((module) => module.DebtsPage),

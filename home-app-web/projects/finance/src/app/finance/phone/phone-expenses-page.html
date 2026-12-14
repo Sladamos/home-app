@@ -1,0 +1,91 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('finance.phone.title') }}</h2>
+    @if (phoneExpenseService.ready().length > 1) {
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="approve-ready"
+        [disabled]="financeSavingService.saving()"
+        (click)="phoneExpenseService.approve(phoneExpenseService.ready())"
+      >
+        {{ t('finance.phone.approveReady', { count: phoneExpenseService.ready().length }) }}
+      </button>
+    }
+  </div>
+  @if (rows().length) {
+    <div class="things">
+      @for (row of rows(); track row.id) {
+        <div class="thing" data-testid="phone-expense">
+          <span class="badge"><app-finance-icon [name]="row.icon" /></span>
+          <span class="what">
+            <b>{{ row.title }}</b>
+            <span>{{ row.details }}</span>
+            <q data-testid="phone-text">{{ row.text }}</q>
+          </span>
+          @if (row.purpose) {
+            <span [class]="'tag ' + row.purpose">{{ t('finance.purpose.' + row.purpose) }}</span>
+          }
+          @if (row.amount) {
+            <strong class="money">{{ moneyService.text(row.amount) }}</strong>
+          }
+          @if (row.missing.length) {
+            <span class="tag late" data-testid="missing">
+              {{ t('finance.phone.missing.label') }}
+              @for (field of row.missing; track field; let last = $last) {
+                {{ t('finance.phone.missing.' + field) }}{{ last ? '' : ',' }}
+              }
+            </span>
+          }
+          <span class="thing-actions">
+            @if (row.missing.length) {
+              <button
+                type="button"
+                class="btn primary"
+                data-testid="complete-phone-expense"
+                (click)="financeDialogService.completePhoneExpense(row.id)"
+              >
+                {{ t('finance.phone.complete') }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn"
+                data-testid="complete-phone-expense"
+                (click)="financeDialogService.completePhoneExpense(row.id)"
+              >
+                <app-icon name="edit" />{{ t('finance.edit') }}
+              </button>
+              <button
+                type="button"
+                class="btn primary"
+                data-testid="approve-phone-expense"
+                [disabled]="financeSavingService.saving()"
+                (click)="phoneExpenseService.approve([row])"
+              >
+                {{ t('finance.phone.approve') }}
+              </button>
+            }
+            <button
+              type="button"
+              class="btn text"
+              data-testid="skip-phone-expense"
+              (click)="phoneExpenseService.skip(row.id)"
+            >
+              {{ t('finance.phone.skip') }}
+            </button>
+          </span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty" data-testid="no-phone-expenses">
+      <strong>{{ t('finance.phone.none') }}</strong>
+      @if (phonesService.available() && !phonesService.phones().length) {
+        <button type="button" class="btn" data-testid="connect-phone" (click)="openPhones()">
+          {{ t('finance.phone.connect') }}
+        </button>
+      }
+    </div>
+  }
+</ng-container>

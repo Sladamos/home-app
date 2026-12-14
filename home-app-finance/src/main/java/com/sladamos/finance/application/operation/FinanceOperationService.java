@@ -10,6 +10,8 @@ import com.sladamos.finance.domain.operation.OperationId;
 import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.operation.Purchase;
+import com.sladamos.finance.domain.phone.PhoneExpenseId;
+import com.sladamos.finance.domain.phone.PhoneExpenseRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +28,7 @@ public class FinanceOperationService {
     private final ExpenseKindRepository expenseKindRepository;
     private final FinanceDebtService financeDebtService;
     private final FinanceRefundService financeRefundService;
+    private final PhoneExpenseRepository phoneExpenseRepository;
     private final OperationViewMapper operationViewMapper;
 
     public FinanceOperationService(
@@ -34,12 +37,14 @@ public class FinanceOperationService {
             ExpenseKindRepository expenseKindRepository,
             FinanceDebtService financeDebtService,
             FinanceRefundService financeRefundService,
+            PhoneExpenseRepository phoneExpenseRepository,
             OperationViewMapper operationViewMapper) {
         this.operationRepository = operationRepository;
         this.accountRepository = accountRepository;
         this.expenseKindRepository = expenseKindRepository;
         this.financeDebtService = financeDebtService;
         this.financeRefundService = financeRefundService;
+        this.phoneExpenseRepository = phoneExpenseRepository;
         this.operationViewMapper = operationViewMapper;
     }
 
@@ -60,6 +65,8 @@ public class FinanceOperationService {
         Operation operation = command.operation();
         Optional<Operation> existing = operationRepository.findById(operation.id());
         save(operation);
+        PhoneExpenseId phoneExpenseId = new PhoneExpenseId(operation.id().value());
+        phoneExpenseRepository.remove(phoneExpenseId);
         return existing.isPresent() ? PutOutcome.ALREADY_EXISTED : PutOutcome.CREATED;
     }
 

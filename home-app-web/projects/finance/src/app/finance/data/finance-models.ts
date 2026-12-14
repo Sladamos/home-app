@@ -38,6 +38,12 @@ export interface ExpenseTemplate {
   readonly purpose: ExpensePurpose;
 }
 
+export interface PhoneExpense {
+  readonly id: string;
+  readonly text: string;
+  readonly writtenOn: string;
+}
+
 export interface GoalEntry {
   readonly id: string;
   readonly amount: number;
