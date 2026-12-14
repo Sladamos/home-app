@@ -5,10 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -69,5 +73,32 @@ class HomeAppParts(private val homeAppColors: HomeAppColors) {
         ) {
             Text(text, color = homeAppColors.text, style = MaterialTheme.typography.titleSmall)
         }
+    }
+
+    @Composable
+    fun CameraBadge() {
+        Row(
+            modifier = Modifier.background(homeAppColors.cameraShade, RoundedCornerShape(50))
+                .padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Hamster(36.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = homeAppColors.text,
+            )
+        }
+    }
+
+    @Composable
+    fun Viewfinder(ratio: Float, widthShare: Float) {
+        Box(
+            modifier = Modifier.fillMaxWidth(widthShare)
+                .aspectRatio(ratio)
+                .border(3.dp, homeAppColors.viewfinder, RoundedCornerShape(24.dp)),
+        )
     }
 }

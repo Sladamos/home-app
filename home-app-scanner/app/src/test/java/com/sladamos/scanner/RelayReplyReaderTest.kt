@@ -14,6 +14,7 @@ class RelayReplyReaderTest {
         assertThat(relayReplyReader.answerOf("\"in_library\"")).isEqualTo(RelayAnswer.IN_LIBRARY)
         assertThat(relayReplyReader.answerOf("\"session_ended\"")).isEqualTo(RelayAnswer.SESSION_ENDED)
         assertThat(relayReplyReader.answerOf("\"session_full\"")).isEqualTo(RelayAnswer.SESSION_FULL)
+        assertThat(relayReplyReader.answerOf("\"disconnected\"")).isEqualTo(RelayAnswer.DISCONNECTED)
     }
 
     @Test

@@ -7,10 +7,25 @@
     <string name="camera_allow">Pozwól na aparat</string>
     <string name="camera_settings">Otwórz ustawienia</string>
     <string name="camera_denied">Dostęp do aparatu jest wyłączony. Włącz go w ustawieniach aplikacji, w sekcji Uprawnienia.</string>
-    <string name="pair_title">Połącz z komputerem</string>
-    <string name="pair_hint">W HomeApp na komputerze kliknij „Skanuj telefonem” i nakieruj aparat na kod QR.</string>
-    <string name="paired_title">Połączono z HomeApp</string>
-    <string name="paired_text">Teraz skanuj kody kreskowe z tyłu książek. Każda zeskanowana książka pojawi się na komputerze.</string>
+    <string name="settings">Ustawienia</string>
+    <string name="back">Wróć</string>
+    <string name="books">Książki</string>
+    <string name="computer">Komputer</string>
+    <string name="computer_connected">Połączony</string>
+    <string name="disconnect">Odłącz</string>
+    <string name="disconnect_question">Żeby znowu wysyłać z tego telefonu, trzeba będzie połączyć go od nowa.</string>
+    <string name="disconnect_sure">Na pewno odłącz</string>
+    <string name="connect_title">Zeskanuj kod z HomeApp na komputerze</string>
+    <string name="connect_where">Na komputerze wejdź w Telefony i kliknij „Połącz telefon”.</string>
+    <string name="connecting">Łączę…</string>
+    <string name="waiting_title">Potwierdź na komputerze</string>
+    <string name="connection_code_ended">Kod stracił ważność. Pokaż nowy na komputerze.</string>
+    <string name="connection_not_confirmed">Komputer nie potwierdził połączenia.</string>
+    <string name="connection_disconnected">Ten telefon został odłączony.</string>
+    <string name="connection_no_internet">Brak połączenia z internetem.</string>
+    <string name="connection_old_home_app">Zaktualizuj HomeApp na komputerze.</string>
+    <string name="books_searching">Łączę z komputerem…</string>
+    <string name="books_closed">Na komputerze otwórz Bibliotekę i kliknij „Skanuj telefonem”.</string>
     <string name="ok">OK</string>
     <string name="scanning_title">Skanuj książki</string>
     <string name="scanned_none">Nakieruj aparat na kod kreskowy z tyłu książki.</string>
@@ -22,7 +37,7 @@
     </plurals>
     <string name="finish">Zakończ</string>
     <string name="session_ended_title">Skanowanie zakończone</string>
-    <string name="session_ended">Na komputerze zakończono skanowanie albo kod wygasł. Żeby skanować dalej, zeskanuj nowy kod QR.</string>
+    <string name="session_ended">Na komputerze zakończono skanowanie, więc ostatnia książka tam nie trafiła.</string>
     <string name="session_full_title">Za dużo książek naraz</string>
     <string name="session_full">Dodaj zeskanowane książki na komputerze i zacznij nowe skanowanie.</string>
     <string name="isbn">ISBN %s</string>
@@ -41,7 +56,7 @@
     <string name="cover_none">Bez okładki</string>
     <string name="cover_sending">Wysyłam okładkę…</string>
     <string name="cover_sent">Okładka na komputerze</string>
-    <string name="cover_sent_for_book">Okładka jest już na komputerze. Możesz zakończyć.</string>
+    <string name="cover_sent_for_book">Okładka jest już na komputerze.</string>
     <string name="cover_failed">Okładka nie doszła – zrób ją jeszcze raz</string>
     <string name="covers_unavailable_title">Zdjęcie się nie udało</string>
     <string name="covers_unavailable">Aparat nie zrobił zdjęcia okładki. Spróbuj jeszcze raz.</string>

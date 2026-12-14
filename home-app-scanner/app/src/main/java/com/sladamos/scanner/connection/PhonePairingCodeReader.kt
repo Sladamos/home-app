@@ -1,27 +1,29 @@
-package com.sladamos.scanner
+package com.sladamos.scanner.connection
 
 import java.net.URLDecoder
 import java.util.UUID
 
-class PairingCodeReader {
+class PhonePairingCodeReader {
 
-    private val prefix = "homeapp-scan:1?"
+    private val prefix = "homeapp-phone:1?"
+    private val olderPrefix = "homeapp-scan:"
     private val secureScheme = "https://"
 
-    fun read(text: String): PairingCode? {
+    fun isFromOlderHomeApp(text: String): Boolean = text.startsWith(olderPrefix)
+
+    fun read(text: String): PhonePairingCode? {
         if (!text.startsWith(prefix)) {
             return null
         }
-        val values = valuesOf(text.removePrefix(prefix))
+        val values = runCatching { valuesOf(text.removePrefix(prefix)) }.getOrDefault(emptyMap())
         val projectUrl = values["url"] ?: return null
         val publishableKey = values["key"] ?: return null
-        val sessionId = values["session"] ?: return null
-        val sessionSecret = values["secret"] ?: return null
-        if (!projectUrl.startsWith(secureScheme) || !isUuid(sessionId) || sessionSecret.isBlank()) {
+        val pairingId = values["pairing"] ?: return null
+        val pairingSecret = values["secret"] ?: return null
+        if (!projectUrl.startsWith(secureScheme) || !isUuid(pairingId) || pairingSecret.isBlank()) {
             return null
         }
-        val coverFor = values["cover"]?.takeIf { title -> title.isNotBlank() }
-        return PairingCode(projectUrl.trimEnd('/'), publishableKey, sessionId, sessionSecret, coverFor)
+        return PhonePairingCode(projectUrl.trimEnd('/'), publishableKey, pairingId, pairingSecret)
     }
 
     private fun valuesOf(query: String): Map<String, String> {
