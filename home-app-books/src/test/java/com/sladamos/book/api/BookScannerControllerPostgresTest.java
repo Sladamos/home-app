@@ -65,6 +65,23 @@ class BookScannerControllerPostgresTest {
     }
 
     @Test
+    void shouldCountBooksScannedForAPageOpenedBeforeTheUpdate() throws Exception {
+        UUID earlierSessionId = UUID.randomUUID();
+        mockMvc.perform(put("/api/books/scanner/sessions/" + earlierSessionId)).andExpect(status().isNoContent());
+        jdbcClient.sql("DELETE FROM scanned_isbn").update();
+        jdbcClient
+                .sql("INSERT INTO scanned_isbn (session_id, isbn) VALUES (:id, '9788366575578')")
+                .param("id", earlierSessionId)
+                .update();
+
+        mockMvc.perform(get("/api/books/scanner"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.waiting.books").value(1));
+
+        mockMvc.perform(get("/api/books/scanner/sessions/" + earlierSessionId)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void shouldStartAScanSessionAndEndIt() throws Exception {
         UUID sessionId = UUID.randomUUID();
 

@@ -21,7 +21,7 @@ An expense is easiest to note right after paying, away from the computer and som
 - Without internet the sentence stays on the phone and is sent in the background later. The phone remembers the last 20 sent sentences.
 - At most 300 sentences of 300 characters wait in the database. Over the limit the phone gets `too_many` and keeps the rest.
 - Speech is turned into text by the recogniser of the phone system; the app only gets the text.
-- Modules can be hidden in the settings of the phone app; one always stays.
+- Modules can be hidden in the settings of the phone app; one always stays. Finance is hidden until it is switched on there.
 
 ## Consequences
 

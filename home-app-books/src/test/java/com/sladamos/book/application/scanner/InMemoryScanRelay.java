@@ -41,6 +41,11 @@ public class InMemoryScanRelay implements ScanRelay {
     }
 
     @Override
+    public void moveScansToWaiting() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public WaitingScans waiting() {
         throw new UnsupportedOperationException();
     }

@@ -38,6 +38,15 @@ public class SupabaseScanRelay implements ScanRelay {
     }
 
     @Override
+    public void moveScansToWaiting() {
+        List<UUID> sessionIds = jdbcClient
+                .sql("SELECT id FROM scan_session WHERE cover_for IS NULL AND NOT permanent ORDER BY id FOR UPDATE")
+                .query(UUID.class)
+                .list();
+        sessionIds.forEach(this::moveToWaiting);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public WaitingScans waiting() {
         return jdbcClient
@@ -149,6 +158,30 @@ public class SupabaseScanRelay implements ScanRelay {
                 .sql("DELETE FROM scan_session WHERE expires_at <= :now AND NOT permanent")
                 .param("now", timestampOf(now))
                 .update();
+    }
+
+    private void moveToWaiting(UUID sessionId) {
+        jdbcClient
+                .sql(
+                        """
+                        INSERT INTO scanned_isbn (session_id, isbn, scanned_at)
+                        SELECT s.id, i.isbn, i.scanned_at FROM scanned_isbn i, scan_session s
+                        WHERE i.session_id = :id AND s.permanent
+                        ON CONFLICT DO NOTHING
+                        """)
+                .param("id", sessionId)
+                .update();
+        jdbcClient
+                .sql(
+                        """
+                        INSERT INTO scanned_cover (session_id, isbn, photo, sent_at)
+                        SELECT s.id, c.isbn, c.photo, c.sent_at FROM scanned_cover c, scan_session s
+                        WHERE c.session_id = :id AND c.isbn IS NOT NULL AND s.permanent
+                        ON CONFLICT DO NOTHING
+                        """)
+                .param("id", sessionId)
+                .update();
+        close(sessionId);
     }
 
     private WaitingScans waitingScansOf(ResultSet row) throws SQLException {

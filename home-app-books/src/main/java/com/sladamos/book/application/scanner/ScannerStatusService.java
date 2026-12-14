@@ -15,6 +15,7 @@ public class ScannerStatusService {
         if (!scanRelay.isAvailable()) {
             return new ScannerStatus(false, null);
         }
+        scanRelay.moveScansToWaiting();
         WaitingScans waitingScans = scanRelay.waiting();
         return new ScannerStatus(true, waitingScans);
     }
