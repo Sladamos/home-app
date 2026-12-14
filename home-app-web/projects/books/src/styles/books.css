@@ -1601,8 +1601,8 @@
   gap: 8px;
   overflow-wrap: anywhere;
 }
-.connected-phones app-icon {
-  width: 20px;
+.pairing > a {
+  color: var(--accent);
 }
 .pairing p {
   margin: 0;

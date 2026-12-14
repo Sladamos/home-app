@@ -25,21 +25,20 @@ ul {
   list-style: none;
 }
 
-.card {
+.box {
   padding: 16px;
   border: 1px solid var(--soft-line);
   border-radius: var(--r);
   background: var(--surface);
 }
 
-.phone {
+.phone-row {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.phone app-icon {
-  width: 24px;
+.phone-icon {
   color: var(--muted);
 }
 

@@ -19,15 +19,15 @@
     }
   </div>
   @if (!phonesService.available()) {
-    <p class="card" data-testid="phones-unavailable">{{ t('phones.unavailable') }}</p>
+    <p class="box" data-testid="phones-unavailable">{{ t('phones.unavailable') }}</p>
   } @else {
     @if (pairing()) {
-      <app-phone-pairing class="card" (connected)="pairing.set(false)" />
+      <app-phone-pairing class="box" (connected)="pairing.set(false)" />
     }
     <ul>
       @for (phone of phonesService.phones(); track phone.id) {
-        <li class="card phone" data-testid="phone">
-          <app-icon name="phone" />
+        <li class="box phone-row" data-testid="phone">
+          <app-icon class="phone-icon" name="phone" />
           <div class="about">
             <strong>{{ phone.name }}</strong>
             <span class="quiet">{{
@@ -36,7 +36,7 @@
             @if (disconnectsSoon(phone)) {
               <span class="quiet" data-testid="phone-ends">{{
                 t('phones.disconnectsOn', {
-                  when: localFormatService.dateAndTime(phone.disconnectsAt),
+                  when: localFormatService.longDate(phone.disconnectsAt.slice(0, 10)),
                 })
               }}</span>
             }
@@ -52,7 +52,7 @@
         </li>
       } @empty {
         @if (!pairing()) {
-          <li class="card" data-testid="no-phones">{{ t('phones.none') }}</li>
+          <li class="box" data-testid="no-phones">{{ t('phones.none') }}</li>
         }
       }
     </ul>

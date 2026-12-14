@@ -34,6 +34,7 @@ const OTHER_PAGES = [
   '/recurring',
   '/goals',
   '/purchases',
+  '/phones',
 ];
 
 @Component({

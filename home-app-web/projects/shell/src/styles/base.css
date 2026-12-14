@@ -215,6 +215,12 @@ select:disabled {
   height: 22px;
 }
 
+.phone-icon svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
 .module-name svg {
   width: 20px;
   height: 20px;

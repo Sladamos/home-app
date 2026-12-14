@@ -173,6 +173,7 @@ test.describe('scanning books with a phone', () => {
     await expect(page.getByTestId('scanner-unavailable')).toBeVisible();
     await page.goto('/books/phones');
     await expect(page.getByTestId('phones-unavailable')).toBeVisible();
+    await expect(page.getByTestId('shelf-ALL')).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('adds a book that the phone scanned and ends the scanning', async ({ page }) => {

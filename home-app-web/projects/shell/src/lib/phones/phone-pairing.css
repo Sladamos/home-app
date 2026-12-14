@@ -21,6 +21,10 @@ h3 {
   background: var(--surface);
 }
 
+a {
+  color: var(--accent);
+}
+
 .quiet {
   color: var(--muted);
 }

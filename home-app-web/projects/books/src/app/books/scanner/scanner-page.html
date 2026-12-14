@@ -30,7 +30,9 @@
         @if (phonesService.phones().length) {
           <ul class="connected-phones">
             @for (phone of phonesService.phones(); track phone.id) {
-              <li data-testid="connected-phone"><app-icon name="phone" />{{ phone.name }}</li>
+              <li data-testid="connected-phone">
+                <app-icon class="phone-icon" name="phone" />{{ phone.name }}
+              </li>
             }
           </ul>
           <p>{{ t('books.scanner.onPhone') }}</p>
