@@ -24,9 +24,8 @@ export class QuickEntryService {
   readonly template = computed(() => this.financePlanService.expenseTemplateOf(this.templateId()));
   readonly text = computed(() => this.template()?.title ?? this.written());
   readonly started = computed(() => !!this.template() || !!this.written().trim());
-  readonly changed = computed(
-    () => !!this.written().trim() || Object.keys(this.corrections()).length > 0,
-  );
+  readonly corrected = computed(() => Object.keys(this.corrections()).length > 0);
+  readonly changed = computed(() => !!this.written().trim() || this.corrected());
   readonly expense = computed<UnderstoodExpense>(() => {
     const template = this.template();
     const start = template
@@ -57,8 +56,10 @@ export class QuickEntryService {
   }
 
   use(templateId: string): void {
+    const written = this.expenseTextService.writtenIn(this.written());
     this.clear();
     this.templateId.set(templateId);
+    this.corrections.set(written);
   }
 
   clear(): void {

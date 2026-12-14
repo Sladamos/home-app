@@ -16,6 +16,7 @@
         [attr.aria-label]="t('finance.quick.title')"
         [attr.placeholder]="t('finance.quick.example')"
         (input)="write($event)"
+        (keydown.tab)="useFirst($event)"
       />
       @if (quickEntryService.started()) {
         <button type="button" class="btn" data-testid="quick-cancel" (click)="leave()">
@@ -31,6 +32,40 @@
         {{ t('finance.save') }}
       </button>
     </div>
+    @if (templates().length) {
+      <div class="quick-templates" role="group" [attr.aria-label]="t('finance.template.many')">
+        @for (template of templates(); track template.id; let first = $first) {
+          <button
+            type="button"
+            data-testid="template"
+            [attr.aria-pressed]="quickEntryService.template()?.id === template.id"
+            (click)="use(template.id)"
+          >
+            <app-finance-icon [name]="template.icon" />
+            <b>{{ template.title }}</b>
+            <span class="money">{{ moneyService.text(template.amount) }}</span>
+            @if (typing() && first) {
+              <kbd>Tab</kbd>
+            }
+          </button>
+        }
+        @if (manyTemplates()) {
+          <button
+            type="button"
+            class="more"
+            data-testid="all-templates"
+            [attr.aria-expanded]="allTemplatesShown()"
+            (click)="allTemplatesShown.set(!allTemplatesShown())"
+          >
+            {{
+              allTemplatesShown()
+                ? t('finance.template.fewer')
+                : t('finance.template.all', { count: templateCount() })
+            }}
+          </button>
+        }
+      </div>
+    }
     @if (quickEntryService.started()) {
       @let expense = quickEntryService.expense();
       <div class="form quick-fields">
@@ -134,20 +169,4 @@
       </div>
     }
   </form>
-  @if (templates().length) {
-    <div class="quick-templates" role="group" [attr.aria-label]="t('finance.template.many')">
-      @for (template of templates(); track template.id) {
-        <button
-          type="button"
-          data-testid="template"
-          [attr.aria-pressed]="quickEntryService.template()?.id === template.id"
-          (click)="use(template.id)"
-        >
-          <app-finance-icon [name]="template.icon" />
-          <b>{{ template.title }}</b>
-          <span class="money">{{ moneyService.text(template.amount) }}</span>
-        </button>
-      }
-    </div>
-  }
 </section>

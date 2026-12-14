@@ -468,7 +468,9 @@
       "new": "Nowy szablon",
       "edit": "Edycja szablonu",
       "none": "Brak szablonów",
-      "saveAs": "Zapisz jako szablon"
+      "saveAs": "Zapisz jako szablon",
+      "all": "Wszystkie szablony ({{count}})",
+      "fewer": "Pokaż mniej"
     }
   }
 }

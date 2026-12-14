@@ -34,6 +34,14 @@ interface Place {
   readonly length: number;
 }
 
+interface ReadText {
+  readonly amount: string | undefined;
+  readonly date: string | undefined;
+  readonly fromId: string | undefined;
+  readonly purpose: ExpensePurpose | undefined;
+  readonly rest: readonly Word[];
+}
+
 type KindChoice = Pick<UnderstoodExpense, 'kindId' | 'purpose'>;
 
 const WHOLE_OR_WITH_GROSZE = /^\d{1,9}([.,]\d{1,2})?$/;
@@ -66,6 +74,16 @@ const WELL_KNOWN_SHOPS = [
   'Stokrotka',
   'Żabka',
 ];
+const PURPOSE_WORDS: Readonly<Record<string, ExpensePurpose>> = {
+  musze: 'MUST',
+  musialem: 'MUST',
+  musialam: 'MUST',
+  must: 'MUST',
+  chce: 'WANT',
+  chcialem: 'WANT',
+  chcialam: 'WANT',
+  want: 'WANT',
+};
 const SHORTEST_STEM = 4;
 const ENDINGS = ['', ...'aeimouy', 'ce', 'em', 'ia', 'ie', 'iu', 'ka', 'om', 'ow'];
 const EXPENSES_TO_LEARN_FROM = 5;
@@ -77,21 +95,51 @@ export class ExpenseTextService {
   private readonly clockService = inject(ClockService);
 
   understand(text: string): UnderstoodExpense {
-    const amount = this.takeAmount(this.wordsOf(text));
-    const date = this.takeDate(amount.rest);
-    const account = this.takeNamed(date.rest, this.accountNames());
-    const shop = this.takeNamed(account.rest, this.shopNames());
+    const read = this.read(text);
+    const shop = this.takeNamed(read.rest, this.shopNames());
     const kind = this.takeNamed(shop.rest, this.kindNames());
     const title = kind.rest.map((word) => word.written).join(' ');
     const learned = kind.value ?? this.learnedFromTitle(title) ?? this.learnedFromShop(shop.value);
     return {
-      amount: amount.value ?? '',
-      date: date.value ?? this.clockService.today(),
+      amount: read.amount ?? '',
+      date: read.date ?? this.clockService.today(),
       title,
       shop: shop.value ?? '',
-      fromId: account.value ?? this.operationDraftService.empty('EXPENSE').fromId,
+      fromId: read.fromId ?? this.operationDraftService.empty('EXPENSE').fromId,
       kindId: learned?.kindId ?? '',
-      purpose: learned?.purpose ?? '',
+      purpose: read.purpose ?? learned?.purpose ?? '',
+    };
+  }
+
+  writtenIn(text: string): Partial<UnderstoodExpense> {
+    const { amount, date, fromId, purpose } = this.read(text);
+    return {
+      ...(amount && { amount }),
+      ...(date && { date }),
+      ...(fromId && { fromId }),
+      ...(purpose && { purpose }),
+    };
+  }
+
+  describingWordsOf(text: string): readonly string[] {
+    return this.read(text).rest.map((word) => word.plain);
+  }
+
+  plainWordsOf(text: string): readonly string[] {
+    return this.wordsOf(text).map((word) => word.plain);
+  }
+
+  private read(text: string): ReadText {
+    const amount = this.takeAmount(this.wordsOf(text));
+    const date = this.takeDate(amount.rest);
+    const account = this.takeNamed(date.rest, this.accountNames());
+    const purpose = this.takePurpose(account.rest);
+    return {
+      amount: amount.value,
+      date: date.value,
+      fromId: account.value,
+      purpose: purpose.value,
+      rest: purpose.rest,
     };
   }
 
@@ -159,6 +207,18 @@ export class ExpenseTextService {
           value: this.dateBefore(DAYS_AGO[words[index].plain]),
           rest: this.without(words, { start: index, length: 1 }),
         };
+  }
+
+  private takePurpose(words: readonly Word[]): Found<ExpensePurpose> {
+    const places = words.flatMap(({ plain }, index) =>
+      Object.hasOwn(PURPOSE_WORDS, plain) ? [index] : [],
+    );
+    return places.length === 1
+      ? {
+          value: PURPOSE_WORDS[words[places[0]].plain],
+          rest: this.without(words, { start: places[0], length: 1 }),
+        }
+      : { value: undefined, rest: words };
   }
 
   private dateBefore(days: number): string {

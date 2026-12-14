@@ -108,20 +108,83 @@ test('an expense becomes a template that fills in the next one', async ({ page, 
   await expect(page.getByTestId('template')).toContainText('28,00');
 });
 
-test('a template does not replace typed text without asking', async ({ page, budget }) => {
+test('a template does not replace corrected fields without asking', async ({ page, budget }) => {
   await budget.open('templates');
   await addTemplate(page, 'Kebab', '32');
   await budget.save();
   await page.getByTestId('open-operations').click();
-  await write(page, 'kino 40');
+  await write(page, 'kebab 40');
+  await page.getByTestId('quick-shop').fill('U Alego');
   await page.getByTestId('template').click();
   await page.getByRole('button', { name: 'Wróć do edycji' }).click();
-  await expect(page.getByTestId('quick-amount')).toHaveValue('40');
+  await expect(page.getByTestId('quick-shop')).toHaveValue('U Alego');
   await page.getByTestId('template').click();
   await page.getByRole('button', { name: 'Porzuć zmiany' }).click();
-  await expect(page.getByTestId('quick-amount')).toHaveValue('32,00');
+  await expect(page.getByTestId('quick-amount')).toHaveValue('40');
+  await expect(page.getByTestId('quick-shop')).toHaveValue('');
   await page.getByTestId('quick-cancel').click();
+  await page.getByRole('button', { name: 'Porzuć zmiany' }).click();
   await expect(page.getByTestId('quick-text')).toHaveValue('');
+});
+
+test('must or want can be written in the sentence', async ({ page, budget }) => {
+  await budget.open();
+  await write(page, 'lidl 80 jedzenie chcę');
+
+  await expect(page.getByTestId('quick-purpose-WANT')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('quick-title')).toHaveValue('');
+});
+
+test('a template is suggested while typing and keeps what was written', async ({
+  page,
+  budget,
+}) => {
+  await budget.open('templates');
+  await addTemplate(page, 'Kebab', '32');
+  await budget.save();
+  await addTemplate(page, 'Obiad w pracy', '28');
+  await budget.save();
+  await page.getByTestId('open-operations').click();
+  await write(page, 'keb 35 chcę');
+  await expect(page.getByTestId('template')).toHaveCount(1);
+
+  await page.getByTestId('quick-text').press('Tab');
+
+  await expect(page.getByTestId('quick-text')).toHaveValue('Kebab');
+  await expect(page.getByTestId('quick-amount')).toHaveValue('35');
+  await expect(page.getByTestId('quick-purpose-WANT')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('quick-text').press('Enter');
+  await expect(budget.operation('Kebab')).toContainText('35,00');
+  await expect(page.getByTestId('template')).toHaveCount(2);
+});
+
+test('only the most used of many templates are shown until all are asked for', async ({
+  page,
+  budget,
+  request,
+}) => {
+  for (let index = 10; index < 40; index++) {
+    const added = await request.put(`/api/finance/expense-templates/${crypto.randomUUID()}`, {
+      data: {
+        title: `Szablon ${index}`,
+        amount: 1000,
+        accountId: '00000000-0000-4000-8000-000000000002',
+        kindId: '00000000-0000-4000-8000-000000000101',
+        purpose: 'MUST',
+      },
+    });
+    expect(added.ok()).toBe(true);
+  }
+  await budget.open();
+  await expect(page.getByTestId('template')).toHaveCount(6);
+
+  await page.getByTestId('all-templates').click();
+  await expect(page.getByTestId('template')).toHaveCount(30);
+  await page.getByTestId('all-templates').click();
+  await expect(page.getByTestId('template')).toHaveCount(6);
+
+  await write(page, 'szablon 37');
+  await expect(page.getByTestId('all-templates')).toHaveCount(0);
 });
 
 test('a template is changed, removed and brought back', async ({ page, budget }) => {

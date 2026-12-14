@@ -10,7 +10,6 @@ import {
 import { DateField, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { EXPENSE_PURPOSES } from '../data/finance-models';
-import { FinancePlanService } from '../data/finance-plan.service';
 import { FinanceService } from '../data/finance.service';
 import { DraftErrors } from '../dialog/operation-draft.service';
 import { FinanceIcon } from '../shared/finance-icon';
@@ -19,6 +18,9 @@ import { MoneyService } from '../shared/money.service';
 import { PurposeChips } from '../shared/purpose-chips';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
 import { QuickEntryService } from './quick-entry.service';
+import { TemplateSearchService } from './template-search.service';
+
+const MOST_USED_SHOWN = 6;
 
 type QuickTextField = 'amount' | 'title' | 'shop' | 'fromId';
 
@@ -30,7 +32,7 @@ type QuickTextField = 'amount' | 'title' | 'shop' | 'fromId';
 })
 export class QuickEntry {
   private readonly financeService = inject(FinanceService);
-  private readonly financePlanService = inject(FinancePlanService);
+  private readonly templateSearchService = inject(TemplateSearchService);
   protected readonly quickEntryService = inject(QuickEntryService);
   protected readonly financeSavingService = inject(FinanceSavingService);
   protected readonly moneyService = inject(MoneyService);
@@ -50,8 +52,27 @@ export class QuickEntry {
   protected readonly errors = computed<DraftErrors>(() =>
     this.submitted() ? this.quickEntryService.errors() : {},
   );
+  protected readonly allTemplatesShown = signal(false);
+  protected readonly templateCount = computed(() => this.templateSearchService.mostUsed().length);
+  protected readonly typing = computed(
+    () => this.quickEntryService.started() && !this.quickEntryService.template(),
+  );
+  protected readonly manyTemplates = computed(
+    () => !this.typing() && this.templateCount() > MOST_USED_SHOWN,
+  );
+  private readonly shownTemplates = computed(() => {
+    if (this.typing()) {
+      return this.templateSearchService.matching(this.quickEntryService.text());
+    }
+    const templates = this.templateSearchService.mostUsed();
+    const chosen = this.quickEntryService.template();
+    return templates.filter(
+      (template, index) =>
+        this.allTemplatesShown() || index < MOST_USED_SHOWN || template.id === chosen?.id,
+    );
+  });
   protected readonly templates = computed(() =>
-    this.financePlanService.expenseTemplates().map((template) => ({
+    this.shownTemplates().map((template) => ({
       ...template,
       icon: this.financeService.kindOf(template.kindId)?.icon ?? 'bag',
     })),
@@ -74,10 +95,19 @@ export class QuickEntry {
   }
 
   protected use(templateId: string): void {
-    this.unsavedChangesService.leave(this.quickEntryService.changed(), () => {
+    this.unsavedChangesService.leave(this.quickEntryService.corrected(), () => {
       this.submitted.set(false);
       this.quickEntryService.use(templateId);
+      this.focusLine();
     });
+  }
+
+  protected useFirst(event: Event): void {
+    const [first] = this.templates();
+    if (this.typing() && first) {
+      event.preventDefault();
+      this.use(first.id);
+    }
   }
 
   protected leave(): void {

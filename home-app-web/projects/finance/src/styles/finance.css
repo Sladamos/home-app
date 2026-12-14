@@ -2966,6 +2966,18 @@ a.chart-row {
   color: var(--muted);
   white-space: nowrap;
 }
+.quick-templates .more {
+  border-color: transparent;
+  background: none;
+  color: var(--accent);
+}
+.quick-templates kbd {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 600 0.72rem/1.5 var(--font);
+  color: var(--muted);
+}
 .quick-templates svg {
   width: 18px;
   height: 18px;

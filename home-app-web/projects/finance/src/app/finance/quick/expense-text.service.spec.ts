@@ -171,6 +171,32 @@ describe('ExpenseTextService', () => {
     expectUnderstood('gazeta 8', { title: 'gazeta', amount: '8' });
   });
 
+  it('recognises whether the expense was a must or a want', () => {
+    expectUnderstood('kebab 32 muszę', {
+      title: 'kebab',
+      amount: '32',
+      kindId: 'food',
+      purpose: 'MUST',
+    });
+    expectUnderstood('chcę 80 jedzenie', { amount: '80', kindId: 'food', purpose: 'WANT' });
+    expectUnderstood('kwiaty 40 chce', { title: 'kwiaty', amount: '40', purpose: 'WANT' });
+    expectUnderstood('chleb 5 musiałam', { title: 'chleb', amount: '5', purpose: 'MUST' });
+  });
+
+  it('does not choose between a must and a want written together', () => {
+    expectUnderstood('kwiaty 40 muszę chcę', { title: 'kwiaty muszę chcę', amount: '40' });
+  });
+
+  it('tells what was written apart from what was guessed', () => {
+    expect(expenseTextService.writtenIn('orlen 200 wczoraj gotówką chcę')).toEqual({
+      amount: '200',
+      date: '2026-02-28',
+      fromId: 'cash',
+      purpose: 'WANT',
+    });
+    expect(expenseTextService.writtenIn('orlen')).toEqual({});
+  });
+
   it('does not take a longer word for a known name', () => {
     expectUnderstood('kontakt 20', { title: 'kontakt', amount: '20' });
     expectUnderstood('transporter 20', { title: 'transporter', amount: '20' });

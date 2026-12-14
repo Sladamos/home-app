@@ -468,7 +468,9 @@
       "new": "New template",
       "edit": "Edit template",
       "none": "No templates",
-      "saveAs": "Save as template"
+      "saveAs": "Save as template",
+      "all": "All templates ({{count}})",
+      "fewer": "Show fewer"
     }
   }
 }
