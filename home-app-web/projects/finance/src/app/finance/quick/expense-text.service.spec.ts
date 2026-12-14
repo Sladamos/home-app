@@ -97,9 +97,16 @@ describe('ExpenseTextService', () => {
     expectUnderstood('80zł w Lidlu na jedzenie', expected);
   });
 
-  it('keeps the words it does not know as the title, as they were written', () => {
+  it('keeps the words it does not know as the title', () => {
     expectUnderstood('Prezent dla Oli 50', { title: 'Prezent dla Oli', amount: '50' });
     expectUnderstood('  ', {});
+  });
+
+  it('starts the title with a capital letter and keeps deliberate capitals', () => {
+    expectUnderstood('żarówki 25', { title: 'Żarówki', amount: '25' });
+    expectUnderstood('iPhone 3000', { title: 'iPhone', amount: '3000' });
+    expectUnderstood('TV 1200', { title: 'TV', amount: '1200' });
+    expectUnderstood('ŻARÓWKI DO LAMPY 25', { title: 'Żarówki do lampy', amount: '25' });
   });
 
   it('reads amounts with grosze', () => {
@@ -111,14 +118,14 @@ describe('ExpenseTextService', () => {
 
   it('prefers the number with the currency over other numbers', () => {
     expectUnderstood('2 piwa 14 zł', { title: '2 piwa', amount: '14' });
-    expectUnderstood('szynka 200 gr 15 zł', { title: 'szynka 200 gr', amount: '15' });
+    expectUnderstood('szynka 200 gr 15 zł', { title: 'Szynka 200 gr', amount: '15' });
   });
 
   it('does not guess the amount when there is more than one candidate', () => {
-    expectUnderstood('piwo 2 14', { title: 'piwo 2 14' });
-    expectUnderstood('telefon 1 200 zł', { title: 'telefon 1 200 zł' });
-    expectUnderstood('chleb 5 zł mleko 4 zł', { title: 'chleb 5 zł mleko 4 zł' });
-    expectUnderstood('guma 50 gr', { title: 'guma 50 gr' });
+    expectUnderstood('piwo 2 14', { title: 'Piwo 2 14' });
+    expectUnderstood('telefon 1 200 zł', { title: 'Telefon 1 200 zł' });
+    expectUnderstood('chleb 5 zł mleko 4 zł', { title: 'Chleb 5 zł mleko 4 zł' });
+    expectUnderstood('guma 50 gr', { title: 'Guma 50 gr' });
   });
 
   it('recognises the day, also across the end of a month', () => {
@@ -133,17 +140,17 @@ describe('ExpenseTextService', () => {
     expectUnderstood('20 z konta', { amount: '20' });
     expectUnderstood('20 w biedronce', { amount: '20', shop: 'Biedronka' });
     expectUnderstood('20 wspólne konto', { amount: '20', fromId: 'joint' });
-    expectUnderstood('20 dawne', { amount: '20', title: 'dawne' });
+    expectUnderstood('20 dawne', { amount: '20', title: 'Dawne' });
   });
 
   it('recognises a kind of several words and not an archived one', () => {
     expectUnderstood('klocki 99 dla mnie', {
-      title: 'klocki',
+      title: 'Klocki',
       amount: '99',
       kindId: 'me',
       purpose: 'WANT',
     });
-    expectUnderstood('prasa 9', { title: 'prasa', amount: '9' });
+    expectUnderstood('prasa 9', { title: 'Prasa', amount: '9' });
   });
 
   it('learns the kind from earlier expenses', () => {
@@ -153,8 +160,8 @@ describe('ExpenseTextService', () => {
       kindId: 'travel',
       purpose: 'MUST',
     });
-    expectUnderstood('KEBAB 32', { title: 'KEBAB', amount: '32', kindId: 'food', purpose: 'WANT' });
-    expectUnderstood('klocki 50', { title: 'klocki', amount: '50', kindId: 'me', purpose: 'MUST' });
+    expectUnderstood('KEBAB 32', { title: 'Kebab', amount: '32', kindId: 'food', purpose: 'WANT' });
+    expectUnderstood('klocki 50', { title: 'Klocki', amount: '50', kindId: 'me', purpose: 'MUST' });
   });
 
   it('trusts the written kind more than the history', () => {
@@ -168,23 +175,23 @@ describe('ExpenseTextService', () => {
 
   it('does not guess the kind when the history differs or the kind is archived', () => {
     expectUnderstood('sklep u basi 15', { shop: 'Sklep u Basi', amount: '15' });
-    expectUnderstood('gazeta 8', { title: 'gazeta', amount: '8' });
+    expectUnderstood('gazeta 8', { title: 'Gazeta', amount: '8' });
   });
 
   it('recognises whether the expense was a must or a want', () => {
     expectUnderstood('kebab 32 muszę', {
-      title: 'kebab',
+      title: 'Kebab',
       amount: '32',
       kindId: 'food',
       purpose: 'MUST',
     });
     expectUnderstood('chcę 80 jedzenie', { amount: '80', kindId: 'food', purpose: 'WANT' });
-    expectUnderstood('kwiaty 40 chce', { title: 'kwiaty', amount: '40', purpose: 'WANT' });
-    expectUnderstood('chleb 5 musiałam', { title: 'chleb', amount: '5', purpose: 'MUST' });
+    expectUnderstood('kwiaty 40 chce', { title: 'Kwiaty', amount: '40', purpose: 'WANT' });
+    expectUnderstood('chleb 5 musiałam', { title: 'Chleb', amount: '5', purpose: 'MUST' });
   });
 
   it('does not choose between a must and a want written together', () => {
-    expectUnderstood('kwiaty 40 muszę chcę', { title: 'kwiaty muszę chcę', amount: '40' });
+    expectUnderstood('kwiaty 40 muszę chcę', { title: 'Kwiaty muszę chcę', amount: '40' });
   });
 
   it('tells what was written apart from what was guessed', () => {
@@ -198,7 +205,7 @@ describe('ExpenseTextService', () => {
   });
 
   it('does not take a longer word for a known name', () => {
-    expectUnderstood('kontakt 20', { title: 'kontakt', amount: '20' });
-    expectUnderstood('transporter 20', { title: 'transporter', amount: '20' });
+    expectUnderstood('kontakt 20', { title: 'Kontakt', amount: '20' });
+    expectUnderstood('transporter 20', { title: 'Transporter', amount: '20' });
   });
 });

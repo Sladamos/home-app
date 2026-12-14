@@ -3,6 +3,7 @@ import { ClockService } from '@home-app/shell';
 import { ExpensePart, ExpensePurpose } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 import { OperationDraftService } from '../dialog/operation-draft.service';
+import { EVERYDAY_PURCHASES } from './everyday-purchases';
 
 export interface UnderstoodExpense {
   readonly amount: string;
@@ -22,6 +23,12 @@ interface Word {
 interface Found<T> {
   readonly value: T | undefined;
   readonly rest: readonly Word[];
+}
+
+interface Match<T> {
+  readonly value: T;
+  readonly place: Place;
+  readonly exact: boolean;
 }
 
 interface Named<T> {
@@ -76,14 +83,25 @@ const WELL_KNOWN_SHOPS = [
 ];
 const PURPOSE_WORDS: Readonly<Record<string, ExpensePurpose>> = {
   musze: 'MUST',
+  musimy: 'MUST',
   musialem: 'MUST',
   musialam: 'MUST',
+  musielismy: 'MUST',
   must: 'MUST',
   chce: 'WANT',
+  chcem: 'WANT',
+  chcemy: 'WANT',
   chcialem: 'WANT',
   chcialam: 'WANT',
+  chcialbym: 'WANT',
+  chcialabym: 'WANT',
+  chcielismy: 'WANT',
   want: 'WANT',
 };
+const NEGATION = 'nie';
+const LINKING_WORDS = ['ale', 'a', 'lecz', 'bo', 'i'];
+const SHOUTED = /^[^\p{Ll}]*\p{Lu}{4}[^\p{Ll}]*$/u;
+const ALL_SMALL = /^[^\p{Lu}]+$/u;
 const SHORTEST_STEM = 4;
 const ENDINGS = ['', ...'aeimouy', 'ce', 'em', 'ia', 'ie', 'iu', 'ka', 'om', 'ow'];
 const EXPENSES_TO_LEARN_FROM = 5;
@@ -97,9 +115,14 @@ export class ExpenseTextService {
   understand(text: string): UnderstoodExpense {
     const read = this.read(text);
     const shop = this.takeNamed(read.rest, this.shopNames());
-    const kind = this.takeNamed(shop.rest, this.kindNames());
-    const title = kind.rest.map((word) => word.written).join(' ');
-    const learned = kind.value ?? this.learnedFromTitle(title) ?? this.learnedFromShop(shop.value);
+    const kind = this.bestMatch(shop.rest, this.kindNames());
+    const titleWords = kind?.exact ? this.without(shop.rest, kind.place) : shop.rest;
+    const title = this.titleOf(titleWords);
+    const learned =
+      kind?.value ??
+      this.learnedFromTitle(title) ??
+      this.usualChoiceFor(titleWords) ??
+      this.learnedFromShop(shop.value);
     return {
       amount: read.amount ?? '',
       date: read.date ?? this.clockService.today(),
@@ -213,12 +236,34 @@ export class ExpenseTextService {
     const places = words.flatMap(({ plain }, index) =>
       Object.hasOwn(PURPOSE_WORDS, plain) ? [index] : [],
     );
-    return places.length === 1
-      ? {
-          value: PURPOSE_WORDS[words[places[0]].plain],
-          rest: this.without(words, { start: places[0], length: 1 }),
-        }
-      : { value: undefined, rest: words };
+    const [purpose, ...others] = places.map((index) => this.purposeAt(words, index));
+    if (!purpose || others.some((other) => other !== purpose)) {
+      return { value: undefined, rest: words };
+    }
+    const used = places.flatMap((index) => this.purposePhraseAt(words, index));
+    return { value: purpose, rest: words.filter((_, index) => !used.includes(index)) };
+  }
+
+  private purposeAt(words: readonly Word[], index: number): ExpensePurpose {
+    const purpose = PURPOSE_WORDS[words[index].plain];
+    if (words[index - 1]?.plain !== NEGATION) {
+      return purpose;
+    }
+    return purpose === 'MUST' ? 'WANT' : 'MUST';
+  }
+
+  private purposePhraseAt(words: readonly Word[], index: number): readonly number[] {
+    const start = words[index - 1]?.plain === NEGATION ? index - 1 : index;
+    const linked = LINKING_WORDS.includes(words[start - 1]?.plain);
+    const first = linked ? start - 1 : start;
+    return Array.from({ length: index - first + 1 }, (_, offset) => first + offset);
+  }
+
+  private titleOf(words: readonly Word[]): string {
+    const written = words.map((word) => word.written).join(' ');
+    const title = SHOUTED.test(written) ? written.toLowerCase() : written;
+    const [first = ''] = title.split(' ');
+    return ALL_SMALL.test(first) ? title.charAt(0).toUpperCase() + title.slice(1) : title;
   }
 
   private dateBefore(days: number): string {
@@ -228,19 +273,30 @@ export class ExpenseTextService {
   }
 
   private takeNamed<T>(words: readonly Word[], names: readonly Named<T>[]): Found<T> {
-    const matches = names.flatMap(({ name, value }) => {
-      const nameWords = this.wordsOf(name).map((word) => word.plain);
-      const start = words.findIndex((_, index) => this.matchesAt(words, index, nameWords));
-      const length = nameWords.length;
-      const exact = nameWords.every((word, offset) => words[start + offset]?.plain === word);
-      return start < 0 ? [] : [{ value, start, length, exact }];
-    });
-    const [best] = matches.sort(
-      (first, second) => second.length - first.length || Number(second.exact) - Number(first.exact),
-    );
+    const best = this.bestMatch(words, names);
     return best
-      ? { value: best.value, rest: this.without(words, best) }
+      ? { value: best.value, rest: this.without(words, best.place) }
       : { value: undefined, rest: words };
+  }
+
+  private bestMatch<T>(words: readonly Word[], names: readonly Named<T>[]): Match<T> | undefined {
+    const [best] = this.matchesOf(words, names).sort(
+      (first, second) =>
+        second.place.length - first.place.length || Number(second.exact) - Number(first.exact),
+    );
+    return best;
+  }
+
+  private matchesOf<T>(words: readonly Word[], names: readonly Named<T>[]): Match<T>[] {
+    return names.flatMap(({ name, value }) => {
+      const nameWords = this.plainWordsOf(name);
+      const length = nameWords.length;
+      return words.flatMap((_, start) => {
+        const exact = nameWords.every((word, offset) => words[start + offset]?.plain === word);
+        const matches = this.matchesAt(words, start, nameWords);
+        return matches ? [{ value, place: { start, length }, exact }] : [];
+      });
+    });
   }
 
   private matchesAt(words: readonly Word[], start: number, name: readonly string[]): boolean {
@@ -280,6 +336,17 @@ export class ExpenseTextService {
     return this.financeService
       .activeKinds()
       .map(({ id, name, purpose }) => ({ name, value: { kindId: id, purpose } }));
+  }
+
+  private usualChoiceFor(words: readonly Word[]): KindChoice | undefined {
+    const purchases = Object.entries(EVERYDAY_PURCHASES).flatMap(([icon, names]) =>
+      names.map((name) => ({ name, value: icon })),
+    );
+    const icons = new Set(this.matchesOf(words, purchases).map(({ value }) => value));
+    const kinds = this.financeService.activeKinds().filter(({ icon }) => icons.has(icon));
+    return icons.size === 1 && kinds.length === 1
+      ? { kindId: kinds[0].id, purpose: kinds[0].purpose }
+      : undefined;
   }
 
   private learnedFromTitle(title: string): KindChoice | undefined {

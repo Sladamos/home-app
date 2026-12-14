@@ -39,16 +39,16 @@ test('an expense typed as one sentence is filled in and saved with Enter', async
 
 test('what was not understood is asked for and then remembered', async ({ page, budget }) => {
   await budget.open();
-  await write(page, 'pierogi od babci');
+  await write(page, 'drobiazg od babci');
   await page.getByTestId('quick-save').click();
   await expect(page.getByTestId('quick-entry').getByRole('alert')).toHaveCount(3);
   await page.getByTestId('quick-amount').fill('25');
   await page.getByTestId('quick-kind').selectOption({ label: 'Jedzenie' });
   await page.getByTestId('quick-purpose-WANT').click();
   await saveQuick(page);
-  await expect(budget.operation('pierogi od babci')).toContainText('25,00');
+  await expect(budget.operation('drobiazg od babci')).toContainText('25,00');
 
-  await write(page, 'Pierogi od babci 30');
+  await write(page, 'Drobiazg od babci 30');
   await expect(page.getByTestId('quick-purpose-WANT')).toHaveAttribute('aria-pressed', 'true');
   await saveQuick(page);
   await expect(page.getByTestId('operation')).toHaveCount(2);
