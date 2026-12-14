@@ -24,6 +24,10 @@ function connectPhone(): void {
   );
 }
 
+function forgetScannedBookFromOtherTests(): void {
+  onCloudDatabase("UPDATE book SET isbn = NULL WHERE replace(isbn, '-', '') = '9788375780598'");
+}
+
 function disconnectPhones(): void {
   onCloudDatabase('DELETE FROM home_app.phone');
 }
@@ -46,20 +50,24 @@ function phoneStatus(): string {
   return onCloudDatabase(`SELECT phone_status('${PHONE_ID}', '${PHONE_KEY}')`);
 }
 
-function phoneCalls(call: string): void {
-  onCloudDatabase(
+function phoneCalls(call: string): string {
+  return onCloudDatabase(
     `SELECT ${call} FROM (SELECT (open_scan_session('${PHONE_ID}', '${PHONE_KEY}')->>'session')::uuid AS id) AS opened`,
   );
 }
 
 function phoneScans(isbn: string): void {
-  phoneCalls(`add_phone_isbn('${PHONE_ID}', '${PHONE_KEY}', opened.id, '${isbn}')`);
+  const answer = phoneCalls(`add_phone_isbn('${PHONE_ID}', '${PHONE_KEY}', opened.id, '${isbn}')`);
+  expect(answer).toBe('added');
 }
 
 function phoneSendsCover(isbn: string | null): void {
   const photo = readFileSync(resolve('e2e/fixtures/phone-cover.jpg')).toString('base64');
   const isbnValue = isbn ? `'${isbn}'` : 'NULL';
-  phoneCalls(`add_phone_cover('${PHONE_ID}', '${PHONE_KEY}', opened.id, ${isbnValue}, '${photo}')`);
+  const answer = phoneCalls(
+    `add_phone_cover('${PHONE_ID}', '${PHONE_KEY}', opened.id, ${isbnValue}, '${photo}')`,
+  );
+  expect(answer).toBe('added');
 }
 
 function onCloudDatabase(sql: string): string {
@@ -89,7 +97,10 @@ function onCloudDatabase(sql: string): string {
 test.describe('connected phones', () => {
   test.skip(!onPostgres, 'phones work with the cloud database');
 
-  test.beforeEach(() => disconnectPhones());
+  test.beforeEach(() => {
+    disconnectPhones();
+    forgetScannedBookFromOtherTests();
+  });
 
   test('a phone is connected once, after its number is confirmed, and can be disconnected', async ({
     page,
@@ -159,6 +170,7 @@ test.describe('scanning books with a phone', () => {
   test.beforeEach(() => {
     if (onPostgres) {
       connectPhone();
+      forgetScannedBookFromOtherTests();
     }
   });
 
