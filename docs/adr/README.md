@@ -51,3 +51,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0026](0026-money-assigned-to-a-purpose.md) | Money assigned to a purpose | Accepted |
 | [0027](0027-returned-goods-recurring-expenses-and-goals.md) | Returned goods, recurring expenses and goals | Accepted |
 | [0028](0028-phones-connected-for-good.md) | Phones connected for good | Accepted |
+| [0029](0029-scans-wait-for-the-computer.md) | Scans wait for the computer | Accepted |

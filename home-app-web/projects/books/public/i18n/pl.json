@@ -35,8 +35,8 @@
         "FINISHED": "Przeczytane",
         "NOT_FINISHED": "Nieprzeczytane"
       },
-      "scanner": "Skanuj telefonem",
-      "scannerHint": "Skanuj kody kreskowe książek telefonem i dodawaj je tutaj.",
+      "scanner": "Do sprawdzenia",
+      "scannerHint": "Książki i okładki z telefonu, które czekają na dodanie.",
       "statistics": "Statystyki",
       "library": "Biblioteka",
       "books": "Książki",
@@ -617,10 +617,10 @@
       "isbn": "ISBN {{isbn}}"
     },
     "scanner": {
-      "title": "Skanuj telefonem",
+      "title": "Do sprawdzenia",
       "back": "Wróć do półek",
       "addInOrder": "Dodaj po kolei",
-      "failed": "Nie udało się zacząć skanowania. Sprawdź połączenie z internetem i spróbuj jeszcze raz.",
+      "failed": "Nie udało się pobrać książek z telefonu. Sprawdź połączenie z internetem i spróbuj jeszcze raz.",
       "unavailable": {
         "title": "Skaner działa z biblioteką w chmurze",
         "text": "Telefon przekazuje zeskanowane książki przez Waszą bazę w Supabase, więc przy bibliotece na tym komputerze skaner jest wyłączony."
@@ -643,12 +643,6 @@
         "withCover": "Okładka z telefonu"
       },
       "skipped": "Pominięto książkę z telefonu.",
-      "leave": {
-        "title": "Porzucić zeskanowane książki?",
-        "text": "Nie dodano jeszcze książek z telefonu ({{count}}). Jeśli teraz wyjdziesz, znikną z listy.",
-        "back": "Wróć do skanowania",
-        "ok": "Porzuć"
-      },
       "covers": {
         "title": "Nowe okładki z telefonu",
         "text": "Obecna okładka i zdjęcie z telefonu.",

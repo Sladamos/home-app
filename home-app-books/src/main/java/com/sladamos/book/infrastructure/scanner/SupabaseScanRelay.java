@@ -4,6 +4,9 @@ import com.sladamos.book.application.scanner.ScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionOpening;
 import com.sladamos.book.application.scanner.ScanSessionRecord;
 import com.sladamos.book.application.scanner.ScannedCovers;
+import com.sladamos.book.application.scanner.WaitingScans;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -32,6 +35,26 @@ public class SupabaseScanRelay implements ScanRelay {
     @Override
     public boolean isAvailable() {
         return true;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public WaitingScans waiting() {
+        return jdbcClient
+                .sql(
+                        """
+                        SELECT s.id, (
+                            SELECT count(*) FROM (
+                                SELECT i.isbn FROM scanned_isbn i WHERE i.session_id = s.id
+                                UNION
+                                SELECT c.isbn FROM scanned_cover c WHERE c.session_id = s.id
+                            ) AS waiting
+                        ) AS books
+                        FROM scan_session s
+                        WHERE s.permanent
+                        """)
+                .query((row, position) -> waitingScansOf(row))
+                .single();
     }
 
     @Override
@@ -115,7 +138,7 @@ public class SupabaseScanRelay implements ScanRelay {
     @Override
     public void close(UUID sessionId) {
         jdbcClient
-                .sql("DELETE FROM scan_session WHERE id = :id")
+                .sql("DELETE FROM scan_session WHERE id = :id AND NOT permanent")
                 .param("id", sessionId)
                 .update();
     }
@@ -123,9 +146,15 @@ public class SupabaseScanRelay implements ScanRelay {
     @Override
     public void closeExpired(Instant now) {
         jdbcClient
-                .sql("DELETE FROM scan_session WHERE expires_at <= :now")
+                .sql("DELETE FROM scan_session WHERE expires_at <= :now AND NOT permanent")
                 .param("now", timestampOf(now))
                 .update();
+    }
+
+    private WaitingScans waitingScansOf(ResultSet row) throws SQLException {
+        UUID sessionId = row.getObject("id", UUID.class);
+        int books = row.getInt("books");
+        return new WaitingScans(sessionId, books);
     }
 
     private ScanSessionRecord recordOf(UUID sessionId, OffsetDateTime expiresAt) {

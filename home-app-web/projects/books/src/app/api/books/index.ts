@@ -291,5 +291,6 @@ export type {
   StreakView,
   TrashedBook,
   TrashView,
+  WaitingScans,
   YearAwardsView,
 } from './types.gen';

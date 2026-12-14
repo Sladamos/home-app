@@ -28,6 +28,14 @@ function forgetScannedBookFromOtherTests(): void {
   onCloudDatabase("UPDATE book SET isbn = NULL WHERE replace(isbn, '-', '') = '9788375780598'");
 }
 
+function forgetWaitingBooks(): void {
+  onCloudDatabase('DELETE FROM scanned_isbn; DELETE FROM scanned_cover');
+}
+
+function coverWanted(): string {
+  return onCloudDatabase(`SELECT open_scan_session('${PHONE_ID}', '${PHONE_KEY}')->>'coverFor'`);
+}
+
 function disconnectPhones(): void {
   onCloudDatabase('DELETE FROM home_app.phone');
 }
@@ -99,6 +107,7 @@ test.describe('connected phones', () => {
 
   test.beforeEach(() => {
     disconnectPhones();
+    forgetWaitingBooks();
     forgetScannedBookFromOtherTests();
   });
 
@@ -170,6 +179,7 @@ test.describe('scanning books with a phone', () => {
   test.beforeEach(() => {
     if (onPostgres) {
       connectPhone();
+      forgetWaitingBooks();
       forgetScannedBookFromOtherTests();
     }
   });
@@ -188,7 +198,7 @@ test.describe('scanning books with a phone', () => {
     await expect(page.getByTestId('shelf-ALL')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('adds a book that the phone scanned and ends the scanning', async ({ page }) => {
+  test('adds a book that the phone scanned', async ({ page }) => {
     test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
     const title = uniqueTitle('Sezon burz');
     const library = new LibraryPage(page);
@@ -260,23 +270,24 @@ test.describe('scanning books with a phone', () => {
     await expect(scanned).toHaveCount(1);
   });
 
-  test('asks before leaving books that were not added', async ({ page }) => {
+  test('keeps books scanned while the library was not open on the scanned list', async ({
+    page,
+  }) => {
     test.skip(!onPostgres, 'needs the cloud database that the phone writes to');
+    phoneScans('9788375780598');
     const library = new LibraryPage(page);
     await library.open();
+    await expect(page.getByTestId('shelf-scanner')).toContainText('1');
+
     await page.getByTestId('shelf-scanner').click();
-    await expect(page.getByTestId('connected-phone')).toBeVisible();
-
-    phoneScans('9788375780598');
     await expect(page.getByTestId('scanned-book')).toHaveCount(1);
     await page.getByRole('link', { name: 'Wróć do półek' }).click();
-
-    await expect(library.confirm()).toContainText('Porzucić zeskanowane książki?');
-    await library.confirm().getByRole('button', { name: 'Wróć do skanowania' }).click();
-    await expect(page.getByTestId('scanned-book')).toHaveCount(1);
-    await page.getByRole('link', { name: 'Wróć do półek' }).click();
-    await library.confirm().getByRole('button', { name: 'Porzuć' }).click();
     await expect(page).toHaveURL(/\/books\/?$/);
+    await expect(library.confirm()).toHaveCount(0);
+    await page.reload();
+
+    await page.getByTestId('shelf-scanner').click();
+    await expect(page.getByTestId('scanned-book')).toHaveCount(1);
   });
 
   test('adds a scanned book with the cover photo taken by the phone', async ({ page }) => {
@@ -350,6 +361,7 @@ test.describe('scanning books with a phone', () => {
     await expect(page.getByTestId('photo-sources')).toBeHidden();
     const phoneCover = page.getByTestId('phone-cover');
     await expect(phoneCover.getByTestId('phone-cover-waiting')).toBeVisible();
+    await expect.poll(coverWanted).toBe(title);
     phoneSendsCover(null);
 
     await expect(phoneCover).toBeHidden();

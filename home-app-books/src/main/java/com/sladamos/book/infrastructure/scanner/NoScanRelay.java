@@ -4,6 +4,7 @@ import com.sladamos.book.application.scanner.ScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionOpening;
 import com.sladamos.book.application.scanner.ScanSessionRecord;
 import com.sladamos.book.application.scanner.ScannerUnavailableException;
+import com.sladamos.book.application.scanner.WaitingScans;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,11 @@ public class NoScanRelay implements ScanRelay {
     @Override
     public boolean isAvailable() {
         return false;
+    }
+
+    @Override
+    public WaitingScans waiting() {
+        throw new ScannerUnavailableException();
     }
 
     @Override

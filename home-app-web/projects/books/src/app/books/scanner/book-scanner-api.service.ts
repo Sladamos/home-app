@@ -14,8 +14,8 @@ export class BookScannerApiService {
     return this.http.get<ScannerStatus>(SCANNER);
   }
 
-  startSession(sessionId: string, coverFor: string | null = null): Observable<void> {
-    const request: StartScanSessionRequest | null = coverFor ? { coverFor } : null;
+  startSession(sessionId: string, coverFor: string): Observable<void> {
+    const request: StartScanSessionRequest = { coverFor };
     return this.http.put<void>(`${SESSIONS}/${sessionId}`, request);
   }
 

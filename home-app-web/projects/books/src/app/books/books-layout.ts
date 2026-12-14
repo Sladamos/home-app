@@ -38,6 +38,7 @@ import { AppIcon } from '@home-app/shell';
       display: contents;
     }
   `,
+  host: { '(window:focus)': 'phoneScannerService.checkWaiting()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BooksLayout implements OnInit {
@@ -82,7 +83,7 @@ export class BooksLayout implements OnInit {
 
   ngOnInit(): void {
     this.shelfService.refresh();
-    this.phoneScannerService.checkAvailability();
+    this.phoneScannerService.checkWaiting();
   }
 
   protected showAllBooks(): void {

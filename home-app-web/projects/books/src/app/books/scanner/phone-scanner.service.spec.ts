@@ -1,13 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ScanSessionView } from '../data/book-models';
+import { ScanSessionView, ScannerStatus } from '../data/book-models';
 import { BookDialogService } from '../dialog/book-dialog.service';
 import { PhoneScannerService, SCAN_REFRESH_MILLIS } from './phone-scanner.service';
-import { ConfirmService, ToastService } from '@home-app/shell';
+import { ToastService } from '@home-app/shell';
 
 const SESSION_ID = '3f1c2a9e-8d4b-4c7a-9f0e-1b2c3d4e5f60';
 const SESSION = `/api/books/scanner/sessions/${SESSION_ID}`;
+const STATUS = '/api/books/scanner';
 const DUNE = '9780441172719';
 const SOLARIS = '9788308049402';
 
@@ -15,7 +16,6 @@ describe('PhoneScannerService', () => {
   let phoneScannerService: PhoneScannerService;
   let http: HttpTestingController;
   let bookDialogService: BookDialogService;
-  let confirmService: ConfirmService;
 
   function sessionWith(...isbns: string[]): ScanSessionView {
     return {
@@ -23,6 +23,10 @@ describe('PhoneScannerService', () => {
       expired: false,
       books: isbns.map((isbn) => ({ isbn, inLibrary: isbn === SOLARIS })),
     };
+  }
+
+  function waitingStatus(books: number): ScannerStatus {
+    return { available: true, waiting: { sessionId: SESSION_ID, books } };
   }
 
   function refresh(view: ScanSessionView): void {
@@ -43,19 +47,14 @@ describe('PhoneScannerService', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.spyOn(crypto, 'randomUUID').mockReturnValue(SESSION_ID);
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     phoneScannerService = TestBed.inject(PhoneScannerService);
     http = TestBed.inject(HttpTestingController);
     bookDialogService = TestBed.inject(BookDialogService);
-    confirmService = TestBed.inject(ConfirmService);
     phoneScannerService.enter();
-    http.expectOne('/api/books/scanner').flush({ available: true });
-    const start = http.expectOne(SESSION);
-    expect(start.request.method).toBe('PUT');
-    start.flush(null);
+    http.expectOne(STATUS).flush(waitingStatus(0));
     vi.advanceTimersByTime(0);
     http.expectOne(SESSION).flush(sessionWith());
   });
@@ -264,54 +263,78 @@ describe('PhoneScannerService', () => {
     expect(phoneScannerService.inOrder()).toBe(false);
   });
 
-  it('asks before leaving books that were not added and ends the session', async () => {
+  it('keeps waiting books after leaving and shows them again', () => {
     refresh(sessionWith(DUNE));
     answerLookups();
 
-    const leaving = phoneScannerService.leave();
-    expect(confirmService.current()?.params).toEqual({ count: 1 });
-    confirmService.confirm();
-
-    await expect(leaving).resolves.toBe(true);
-    expect(http.expectOne(SESSION).request.method).toBe('DELETE');
+    phoneScannerService.leave();
+    vi.advanceTimersByTime(SCAN_REFRESH_MILLIS * 3);
+    http.expectNone(SESSION);
+    expect(phoneScannerService.waiting()).toBe(1);
 
     phoneScannerService.enter();
-    http.expectOne('/api/books/scanner').flush({ available: true });
-    expect(http.expectOne(SESSION).request.method).toBe('PUT');
-  });
-
-  it('keeps the phone session open when leaving with nothing to add', async () => {
-    refresh(sessionWith());
-
-    await expect(phoneScannerService.leave()).resolves.toBe(true);
-
-    http.expectNone({ method: 'DELETE' });
-
-    phoneScannerService.enter();
-    http.expectOne('/api/books/scanner').flush({ available: true });
+    http.expectOne(STATUS).flush(waitingStatus(2));
     vi.advanceTimersByTime(0);
-    expect(http.expectOne(SESSION).request.method).toBe('GET');
+    http.expectOne(SESSION).flush(sessionWith(DUNE, SOLARIS));
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE, SOLARIS]);
   });
 
-  it('opens an expired session again and keeps its books', () => {
-    refresh({ ...sessionWith(DUNE), expired: true });
+  it('does not start asking about books after the page was left', () => {
+    phoneScannerService.leave();
+    phoneScannerService.enter();
+    phoneScannerService.leave();
+
+    expect(http.expectOne(STATUS).cancelled).toBe(true);
+    vi.advanceTimersByTime(SCAN_REFRESH_MILLIS);
+    http.expectNone(SESSION);
+  });
+
+  it('counts waiting books and covers, also after one is skipped and brought back', () => {
+    refresh({
+      ...sessionWith(DUNE),
+      covers: { forShelvedBooks: [{ isbn: SOLARIS, books: [] }], forBook: false },
+    });
     answerLookups();
+    expect(phoneScannerService.waiting()).toBe(2);
 
-    const renewal = http.expectOne(SESSION);
-    expect(renewal.request.method).toBe('PUT');
-    renewal.flush(null);
-    vi.advanceTimersByTime(0);
-    http.expectOne(SESSION).flush(sessionWith(DUNE));
+    phoneScannerService.skip(DUNE);
+    expect(phoneScannerService.waiting()).toBe(1);
 
-    expect(phoneScannerService.failed()).toBe(false);
-    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE]);
+    TestBed.inject(ToastService).undo();
+    expect(phoneScannerService.waiting()).toBe(2);
   });
 
-  it('tells when the scanning could not start', () => {
-    refresh({ ...sessionWith(), expired: true });
+  it('checks how many books wait while the page is closed', () => {
+    phoneScannerService.checkWaiting();
+    http.expectNone(STATUS);
 
-    http.expectOne(SESSION).flush(null, { status: 500, statusText: 'Internal Server Error' });
+    phoneScannerService.leave();
+    phoneScannerService.checkWaiting();
+    http.expectOne(STATUS).flush(waitingStatus(4));
 
+    expect(phoneScannerService.waiting()).toBe(4);
+  });
+
+  it('offers nothing while the library is on this computer', () => {
+    phoneScannerService.leave();
+    phoneScannerService.enter();
+    http.expectOne(STATUS).flush({ available: false });
+    vi.advanceTimersByTime(0);
+
+    http.expectNone(SESSION);
+    expect(phoneScannerService.available()).toBe(false);
+    expect(phoneScannerService.waiting()).toBe(0);
+  });
+
+  it('tells when the books could not be loaded and recovers on the next visit', () => {
+    phoneScannerService.leave();
+    phoneScannerService.enter();
+    http.expectOne(STATUS).flush(null, { status: 500, statusText: 'Internal Server Error' });
     expect(phoneScannerService.failed()).toBe(true);
+
+    phoneScannerService.leave();
+    phoneScannerService.enter();
+    http.expectOne(STATUS).flush(waitingStatus(0));
+    expect(phoneScannerService.failed()).toBe(false);
   });
 });

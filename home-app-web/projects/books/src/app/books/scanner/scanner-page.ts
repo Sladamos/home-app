@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { BookCover } from '../shared/book-cover';
@@ -12,7 +12,7 @@ import { AppIcon, LocalFormatService, PhonePairing, PhonesService } from '@home-
   templateUrl: './scanner-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ScannerPage implements OnInit {
+export class ScannerPage implements OnInit, OnDestroy {
   protected readonly titleWithVolume = titleWithVolume;
   protected readonly phoneScannerService = inject(PhoneScannerService);
   protected readonly phonesService = inject(PhonesService);
@@ -21,5 +21,9 @@ export class ScannerPage implements OnInit {
   ngOnInit(): void {
     this.phonesService.load();
     this.phoneScannerService.enter();
+  }
+
+  ngOnDestroy(): void {
+    this.phoneScannerService.leave();
   }
 }

@@ -41,10 +41,27 @@ class BookScannerControllerPostgresTest {
     private JdbcClient jdbcClient;
 
     @Test
-    void shouldTellThatThePhoneScannerIsAvailable() throws Exception {
+    void shouldTellHowManyScannedBooksWaitAndKeepTheirSession() throws Exception {
+        UUID waitingId = jdbcClient
+                .sql("SELECT id FROM scan_session WHERE permanent")
+                .query(UUID.class)
+                .single();
+        jdbcClient
+                .sql("INSERT INTO scanned_isbn (session_id, isbn) VALUES (:id, '9788328708051')")
+                .param("id", waitingId)
+                .update();
+
         mockMvc.perform(get("/api/books/scanner"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.available").value(true));
+                .andExpect(jsonPath("$.available").value(true))
+                .andExpect(jsonPath("$.waiting.sessionId").value(waitingId.toString()))
+                .andExpect(jsonPath("$.waiting.books").value(1));
+
+        mockMvc.perform(delete("/api/books/scanner/sessions/" + waitingId)).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/books/scanner/sessions/" + waitingId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expired").value(false))
+                .andExpect(jsonPath("$.books[0].isbn").value("9788328708051"));
     }
 
     @Test
