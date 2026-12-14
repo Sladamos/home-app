@@ -2,6 +2,7 @@
   <app-finance-modal
     testId="refund-form"
     [heading]="t('finance.refund.heading', { title: title() })"
+    [changed]="changed()"
     (closed)="leave()"
   >
     <form class="form" novalidate (submit)="save($event)">

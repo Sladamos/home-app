@@ -2,6 +2,7 @@
   *transloco="let t"
   testId="hero-kinds-form"
   [heading]="t('finance.heroKinds.title')"
+  [changed]="changed()"
   (closed)="leave()"
 >
   <form class="form" novalidate (submit)="save($event)">

@@ -68,6 +68,9 @@ public class FinanceAccountService {
         FinanceIcon icon = command.icon() == null ? current.icon() : command.icon();
         AccountType type = command.type() == null ? current.type() : command.type();
         boolean archived = command.archived() == null ? account.archived() : command.archived();
+        if (archived && !account.archived()) {
+            ensureNoRecurringExpenses(account);
+        }
         AccountDetails details = new AccountDetails(name, icon, type);
         Account changed = account.withDetails(details).withArchived(archived);
         save(changed);
@@ -106,6 +109,12 @@ public class FinanceAccountService {
     private void ensureNotCash(Account account) {
         if (account.isCash()) {
             throw new FinanceRuleViolationException("finance.account.cash");
+        }
+    }
+
+    private void ensureNoRecurringExpenses(Account account) {
+        if (recurringExpenseRepository.usesAccount(account.id())) {
+            throw new FinanceRuleViolationException("finance.account.recurring");
         }
     }
 

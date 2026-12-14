@@ -212,4 +212,32 @@ class FinanceRecurringExpenseControllerTest {
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("finance.account.used"));
     }
+
+    @Test
+    void keepsItsAccountFromBeingArchived() throws Exception {
+        String bills = finance.kindNamed("Opłaty");
+        String id = put(finance.recurringExpense("Spotify", bills, today.plusDays(1)));
+        String archive = "{\"archived\":true}";
+
+        finance.patchJson("/accounts/" + FIRST, archive)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.account.recurring"));
+        finance.read("/accounts").andExpect(jsonPath("$[?(@.id == '" + FIRST + "')].archived", contains(false)));
+        finance.patchJson("/accounts/" + FIRST, "{\"name\":\"Nowa nazwa\"}").andExpect(status().isOk());
+
+        finance.remove("/recurring-expenses/" + id).andExpect(status().isNoContent());
+        finance.patchJson("/accounts/" + FIRST, archive).andExpect(status().isOk());
+    }
+
+    @Test
+    void refusesAnArchivedAccount() throws Exception {
+        String bills = finance.kindNamed("Opłaty");
+        finance.patchJson("/accounts/" + FIRST, "{\"archived\":true}").andExpect(status().isOk());
+
+        finance.putJson("/recurring-expenses/" + UUID.randomUUID(), finance.recurringExpense("Spotify", bills, today))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.recurring.archivedAccount"));
+        finance.read("/recurring-expenses").andExpect(jsonPath("$", hasSize(0)));
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(0)));
+    }
 }

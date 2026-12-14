@@ -34,12 +34,17 @@ import { TranslocoDirective } from '@jsverse/transloco';
       </div>
     </div>
   `,
-  host: { '(click)': 'onScrimClick($event)', '(document:keydown.escape)': 'onEscape($event)' },
+  host: {
+    '(click)': 'onScrimClick($event)',
+    '(document:keydown.escape)': 'onEscape($event)',
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinanceModal {
   readonly heading = input.required<string>();
   readonly testId = input.required<string>();
+  readonly changed = input(false);
   readonly closed = output();
 
   protected onEscape(event: Event): void {
@@ -48,6 +53,12 @@ export class FinanceModal {
     }
     event.preventDefault();
     this.closed.emit();
+  }
+
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.changed()) {
+      event.preventDefault();
+    }
   }
 
   protected onScrimClick(event: MouseEvent): void {

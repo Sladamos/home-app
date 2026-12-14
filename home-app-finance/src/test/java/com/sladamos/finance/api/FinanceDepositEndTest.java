@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.sladamos.HomeApp;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,6 +78,21 @@ class FinanceDepositEndTest {
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("finance.deposit.interest"));
         finance.putJson(path(deposit), ending(2517, -1)).andExpect(status().isUnprocessableContent());
+
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(1)));
+        finance.read("/accounts").andExpect(jsonPath("$[?(@.id == '" + deposit + "')].archived", contains(false)));
+    }
+
+    @Test
+    void staysOpenWhileARecurringExpenseUsesIt() throws Exception {
+        String bills = finance.kindNamed("Opłaty");
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        String recurring = finance.recurringExpense("Spotify", bills, tomorrow).replace(FIRST, deposit);
+        finance.putJson("/recurring-expenses/" + UUID.randomUUID(), recurring).andExpect(status().isCreated());
+
+        finance.putJson(path(deposit), ending(100000, 0))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.account.recurring"));
 
         finance.read("/operations").andExpect(jsonPath("$", hasSize(1)));
         finance.read("/accounts").andExpect(jsonPath("$[?(@.id == '" + deposit + "')].archived", contains(false)));

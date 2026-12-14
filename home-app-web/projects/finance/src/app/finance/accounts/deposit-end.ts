@@ -17,6 +17,7 @@ import { UnsavedChangesService } from '../shared/unsaved-changes.service';
         <app-finance-modal
           testId="deposit-end"
           [heading]="t('finance.deposit.title', { name: ended.name })"
+          [changed]="changed()"
           (closed)="leave()"
         >
           <form class="form" novalidate (submit)="save($event)">

@@ -2,6 +2,7 @@
   <app-finance-modal
     testId="goal-form"
     [heading]="t(goalId() ? 'finance.goal.edit' : 'finance.goal.new')"
+    [changed]="changed()"
     (closed)="leave()"
   >
     <form class="form" novalidate (submit)="save($event)">

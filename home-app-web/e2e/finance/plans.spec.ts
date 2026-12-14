@@ -55,6 +55,51 @@ test('a recurring expense needs every field and is not lost by accident', async 
   await expect(page.getByTestId('title')).toHaveValue('Czynsz');
 });
 
+test('an account with recurring expenses is archived only after they leave it', async ({
+  page,
+  budget,
+}) => {
+  await budget.open('recurring');
+  await fillRecurring(page, 'Spotify', '20');
+  await page.getByTestId('from').selectOption({ label: 'Konto' });
+  await budget.save();
+  await page.getByTestId('open-accounts').click();
+  const account = page.getByTestId('account').filter({ hasText: 'Konto' });
+  await account.getByTestId('edit-account').click();
+  await page.getByTestId('archive').click();
+  await expect(page.getByRole('alert')).toContainText('Spotify');
+  await page.getByTestId('cancel').click();
+
+  await page.getByTestId('open-recurring').click();
+  await page.getByTestId('edit-recurring').click();
+  await page.getByTestId('from').selectOption({ label: 'Gotówka' });
+  await budget.save();
+  await page.getByTestId('open-accounts').click();
+  await account.getByTestId('edit-account').click();
+  await page.getByTestId('archive').click();
+  await expect(page.getByTestId('archived-account')).toContainText('Konto');
+});
+
+test('refreshing the page asks before a started form is lost', async ({ page, budget }) => {
+  const questions: string[] = [];
+  page.on('dialog', async (dialog) => {
+    questions.push(dialog.type());
+    await dialog.dismiss();
+  });
+  await budget.open('goals');
+  await page.getByTestId('add-goal').click();
+  await page.getByTestId('name').fill('Rower');
+  await page.evaluate(() => location.reload());
+  await expect.poll(() => questions).toEqual(['beforeunload']);
+  await expect(page.getByTestId('name')).toHaveValue('Rower');
+
+  await page.getByTestId('name').fill('');
+  await expect(page.getByText('Niezapisane zmiany')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(questions).toEqual(['beforeunload']);
+});
+
 test('a goal grows with money written by hand and does not touch accounts', async ({
   page,
   budget,

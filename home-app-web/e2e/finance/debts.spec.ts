@@ -131,6 +131,7 @@ test('a debt can be due in the future and leaving its form asks first', async ({
   await page.getByTestId('person').fill('Ania');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Wróć do edycji' }).click();
+  await expect(page.getByTestId('person')).toBeFocused();
   await page.getByTestId('amount').fill('10');
   await page.getByTestId('due-date').click();
   await page.getByRole('button', { name: 'Następny miesiąc' }).click();

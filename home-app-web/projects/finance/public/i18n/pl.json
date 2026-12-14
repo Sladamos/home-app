@@ -62,6 +62,7 @@
       "left": "Zostało"
     },
     "accounts": {
+      "recurring": "Z tego konta idą stałe opłaty: {{titles}}. Najpierw zmień w nich konto albo je usuń.",
       "title": "Konta",
       "add": "Dodaj konto",
       "new": "Nowe konto",
@@ -278,6 +279,7 @@
       "dayOfMonth": "Wybierz dzień od 1 do 31"
     },
     "account": {
+      "recurring": "Z tego konta idą stałe opłaty. Najpierw zmień w nich konto albo je usuń.",
       "notFound": "Tego konta już nie ma",
       "nameTaken": "Ta nazwa jest już zajęta",
       "used": "Konto ma operacje albo stałe opłaty, więc można je tylko zarchiwizować",
@@ -408,6 +410,7 @@
       "tooMuch": "Zwroty przekraczają to, co zapłacono"
     },
     "recurring": {
+      "archivedAccount": "To konto jest zarchiwizowane. Wybierz inne.",
       "many": "Stałe opłaty",
       "add": "Dodaj stałą opłatę",
       "new": "Nowa stała opłata",
@@ -430,8 +433,8 @@
       "start": "Zbieram od",
       "deadline": "Termin",
       "deadlineOptional": "Termin (opcjonalnie)",
-      "putAside": "Dopisz odłożone",
-      "entries": "Odłożone",
+      "putAside": "Dopisz wpłatę",
+      "entries": "Wpłaty",
       "missing": "brakuje {{amount}}",
       "perMonth": "{{amount}} miesięcznie do {{date}}",
       "late": "termin minął {{date}}",

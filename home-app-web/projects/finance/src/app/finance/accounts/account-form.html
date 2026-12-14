@@ -2,6 +2,7 @@
   *transloco="let t"
   testId="account-form"
   [heading]="accountId() ? t('finance.accounts.edit') : t('finance.accounts.new')"
+  [changed]="changed()"
   (closed)="leave()"
 >
   <form class="form" novalidate (submit)="save($event)">
@@ -43,6 +44,9 @@
         (chosenChange)="change({ icon: $event })"
       />
     </div>
+    @if (archiving() && recurringTitles(); as titles) {
+      <p class="full problem" role="alert">{{ t('finance.accounts.recurring', { titles }) }}</p>
+    }
     <div class="d-footer full">
       @if (accountId()) {
         @if (used()) {
