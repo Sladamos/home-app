@@ -276,20 +276,21 @@
       "goalId": "Brakuje numeru celu",
       "goalEntryId": "Brakuje numeru wpisu",
       "deadline": "Termin musi być po dacie rozpoczęcia",
-      "dayOfMonth": "Wybierz dzień od 1 do 31"
+      "dayOfMonth": "Wybierz dzień od 1 do 31",
+      "templateId": "Brakuje numeru szablonu"
     },
     "account": {
       "recurring": "Z tego konta idą stałe opłaty. Najpierw zmień w nich konto albo je usuń.",
       "notFound": "Tego konta już nie ma",
       "nameTaken": "Ta nazwa jest już zajęta",
-      "used": "Konto ma operacje albo stałe opłaty, więc można je tylko zarchiwizować",
+      "used": "Konto ma operacje, stałe opłaty albo szablony, więc można je tylko zarchiwizować",
       "cash": "Gotówki nie można zmienić ani usunąć",
       "order": "Lista kont zmieniła się w międzyczasie. Odśwież stronę."
     },
     "kind": {
       "notFound": "Tego rodzaju już nie ma",
       "nameTaken": "Ta nazwa jest już zajęta",
-      "used": "Rodzaj jest użyty w wydatkach albo stałych opłatach, więc można go tylko zarchiwizować"
+      "used": "Rodzaj jest użyty w wydatkach, stałych opłatach albo szablonach, więc można go tylko zarchiwizować"
     },
     "operation": {
       "notFound": "Tej operacji już nie ma",
@@ -456,6 +457,18 @@
       "refunded": "zwrócone",
       "refundedPart": "zwrócone {{amount}}",
       "more": "Pokaż więcej"
+    },
+    "quick": {
+      "title": "Szybki wpis",
+      "example": "np. lidl 80 jedzenie"
+    },
+    "template": {
+      "many": "Szablony",
+      "add": "Dodaj szablon",
+      "new": "Nowy szablon",
+      "edit": "Edycja szablonu",
+      "none": "Brak szablonów",
+      "saveAs": "Zapisz jako szablon"
     }
   }
 }

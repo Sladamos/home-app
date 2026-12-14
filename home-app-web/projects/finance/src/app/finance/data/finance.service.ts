@@ -149,7 +149,10 @@ export class FinanceService {
     const recurringExpenses = this.financePlanService
       .recurringExpenses()
       .filter((recurringExpense) => recurringExpense.accountId === accountId);
-    return operations.length + assignments.length + recurringExpenses.length;
+    const templates = this.financePlanService
+      .expenseTemplates()
+      .filter((template) => template.accountId === accountId);
+    return operations.length + assignments.length + recurringExpenses.length + templates.length;
   }
 
   kindUses(kindId: string): number {
@@ -159,7 +162,10 @@ export class FinanceService {
     const recurringExpenses = this.financePlanService
       .recurringExpenses()
       .filter((recurringExpense) => recurringExpense.kindId === kindId);
-    return operations.length + recurringExpenses.length;
+    const templates = this.financePlanService
+      .expenseTemplates()
+      .filter((template) => template.kindId === kindId);
+    return operations.length + recurringExpenses.length + templates.length;
   }
 
   load(): void {

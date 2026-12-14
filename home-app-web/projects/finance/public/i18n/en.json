@@ -276,20 +276,21 @@
       "goalId": "The number of the goal is missing",
       "goalEntryId": "The number of the entry is missing",
       "deadline": "The deadline must be after the start date",
-      "dayOfMonth": "Choose a day from 1 to 31"
+      "dayOfMonth": "Choose a day from 1 to 31",
+      "templateId": "The number of the template is missing"
     },
     "account": {
       "recurring": "Recurring expenses use this account. Change their account or remove them first.",
       "notFound": "This account no longer exists",
       "nameTaken": "This name is already taken",
-      "used": "The account has operations or recurring expenses, so it can only be archived",
+      "used": "The account has operations, recurring expenses or templates, so it can only be archived",
       "cash": "Cash cannot be changed or removed",
       "order": "The list of accounts has changed in the meantime. Refresh the page."
     },
     "kind": {
       "notFound": "This kind no longer exists",
       "nameTaken": "This name is already taken",
-      "used": "The kind is used in expenses or recurring expenses, so it can only be archived"
+      "used": "The kind is used in expenses, recurring expenses or templates, so it can only be archived"
     },
     "operation": {
       "notFound": "This operation no longer exists",
@@ -456,6 +457,18 @@
       "refunded": "returned",
       "refundedPart": "returned {{amount}}",
       "more": "Show more"
+    },
+    "quick": {
+      "title": "Quick entry",
+      "example": "e.g. lidl 80 food"
+    },
+    "template": {
+      "many": "Templates",
+      "add": "Add template",
+      "new": "New template",
+      "edit": "Edit template",
+      "none": "No templates",
+      "saveAs": "Save as template"
     }
   }
 }

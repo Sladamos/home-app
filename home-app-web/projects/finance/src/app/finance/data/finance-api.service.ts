@@ -9,6 +9,7 @@ import {
   FinanceHighlightedKindsView,
   FinanceMoneyFlowRequest,
   FinanceMonthlyLimitsView,
+  FinanceExpenseTemplateView,
   FinanceGoalView,
   FinanceRecurringExpenseView,
   FinanceOperationView,
@@ -20,6 +21,7 @@ import {
   Assignment,
   BackupSummary,
   ExpenseKind,
+  ExpenseTemplate,
   HeroKinds,
   MonthlyLimits,
   RecurringExpense,
@@ -147,6 +149,18 @@ export class FinanceApiService {
 
   removeRecurringExpense(id: string): Observable<void> {
     return this.httpClient.delete<void>(`${API}/recurring-expenses/${id}`);
+  }
+
+  expenseTemplates(): Observable<readonly ExpenseTemplate[]> {
+    return this.httpClient.get<FinanceExpenseTemplateView[]>(`${API}/expense-templates`);
+  }
+
+  saveExpenseTemplate({ id, ...details }: ExpenseTemplate): Observable<void> {
+    return this.httpClient.put<void>(`${API}/expense-templates/${id}`, details);
+  }
+
+  removeExpenseTemplate(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/expense-templates/${id}`);
   }
 
   goals(): Observable<readonly Goal[]> {

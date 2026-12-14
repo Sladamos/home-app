@@ -27,6 +27,14 @@
     <button
       type="button"
       class="chip"
+      [attr.aria-pressed]="onTemplatesPage()"
+      (click)="open('/templates')"
+    >
+      {{ t('finance.template.many') }} <b>{{ financePlanService.expenseTemplates().length }}</b>
+    </button>
+    <button
+      type="button"
+      class="chip"
       [attr.aria-pressed]="onSummaryPage()"
       (click)="open('/summary')"
     >
@@ -87,6 +95,15 @@
         >
           {{ t('finance.recurring.many') }}
           <b>{{ financePlanService.recurringExpenses().length }}</b>
+        </button>
+        <button
+          type="button"
+          data-testid="open-templates"
+          [attr.aria-pressed]="onTemplatesPage()"
+          (click)="open('/templates')"
+        >
+          {{ t('finance.template.many') }}
+          <b>{{ financePlanService.expenseTemplates().length }}</b>
         </button>
         <h3>{{ t('finance.side.analysis') }}</h3>
         <button
@@ -212,6 +229,9 @@
       }
       @case ('recurringExpense') {
         <app-recurring-expense-form [recurringExpenseId]="opened.id" />
+      }
+      @case ('expenseTemplate') {
+        <app-expense-template-form [templateId]="opened.id" [expenseId]="opened.expenseId" />
       }
       @case ('goal') {
         <app-goal-details [goalId]="opened.id" />

@@ -115,6 +115,16 @@
         </section>
       }
       <div class="d-footer">
+        @if (repeatable()) {
+          <button
+            type="button"
+            class="btn"
+            data-testid="save-as-template"
+            (click)="financeDialogService.saveAsTemplate(shown.id)"
+          >
+            {{ t('finance.template.saveAs') }}
+          </button>
+        }
         @if (refundable()) {
           <button
             type="button"
