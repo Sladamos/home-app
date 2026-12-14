@@ -15,6 +15,7 @@ import com.sladamos.finance.domain.limit.MonthlyLimits;
 import com.sladamos.finance.domain.limit.MonthlyLimitsRepository;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.recurring.RecurringExpenseRepository;
+import com.sladamos.finance.domain.template.ExpenseTemplateRepository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,18 +31,21 @@ public class FinanceKindService {
     private final MonthlyLimitsRepository monthlyLimitsRepository;
     private final OperationRepository operationRepository;
     private final RecurringExpenseRepository recurringExpenseRepository;
+    private final ExpenseTemplateRepository expenseTemplateRepository;
 
     public FinanceKindService(
             ExpenseKindRepository expenseKindRepository,
             HighlightedKindsRepository highlightedKindsRepository,
             MonthlyLimitsRepository monthlyLimitsRepository,
             OperationRepository operationRepository,
-            RecurringExpenseRepository recurringExpenseRepository) {
+            RecurringExpenseRepository recurringExpenseRepository,
+            ExpenseTemplateRepository expenseTemplateRepository) {
         this.expenseKindRepository = expenseKindRepository;
         this.highlightedKindsRepository = highlightedKindsRepository;
         this.monthlyLimitsRepository = monthlyLimitsRepository;
         this.operationRepository = operationRepository;
         this.recurringExpenseRepository = recurringExpenseRepository;
+        this.expenseTemplateRepository = expenseTemplateRepository;
     }
 
     @Transactional(readOnly = true)
@@ -99,7 +103,10 @@ public class FinanceKindService {
         if (expenseKindRepository.findById(id).isEmpty()) {
             return;
         }
-        if (operationRepository.usesKind(id) || recurringExpenseRepository.usesKind(id)) {
+        boolean used = operationRepository.usesKind(id)
+                || recurringExpenseRepository.usesKind(id)
+                || expenseTemplateRepository.usesKind(id);
+        if (used) {
             throw new FinanceRuleViolationException("finance.kind.used");
         }
         HighlightedKinds highlighted = highlightedKindsRepository.current();

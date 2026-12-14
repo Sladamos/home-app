@@ -1,0 +1,103 @@
+<ng-container *transloco="let t">
+  <app-finance-modal
+    testId="template-form"
+    [heading]="t(templateId() ? 'finance.template.edit' : 'finance.template.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="form" novalidate (submit)="save($event)">
+      <div class="f" [class.err]="submitted() && !draft().title.trim()">
+        <label for="title">{{ t('finance.field.name') }}</label>
+        <input
+          id="title"
+          maxlength="200"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="title"
+          [value]="draft().title"
+          (input)="changeText('title', $event)"
+        />
+        @if (submitted() && !draft().title.trim()) {
+          <span class="msg" role="alert">{{ t('finance.error.name') }}</span>
+        }
+      </div>
+      <app-amount-field
+        [value]="draft().amount"
+        [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
+        (valueChange)="change({ amount: $event })"
+      />
+      <div class="f" [class.err]="submitted() && !draft().kindId">
+        <label for="kind">{{ t('finance.parts.title') }}</label>
+        <select id="kind" data-testid="kind-select" (change)="changeKind($event)">
+          <option value="" hidden [selected]="!draft().kindId">{{ t('finance.choose') }}</option>
+          @for (kind of kinds(); track kind.id) {
+            <option [value]="kind.id" [selected]="draft().kindId === kind.id">
+              {{ kind.name }}
+            </option>
+          }
+        </select>
+        @if (submitted() && !draft().kindId) {
+          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
+        }
+      </div>
+      <div class="f" [class.err]="submitted() && !draft().purpose">
+        <span class="f-label">{{ t('finance.field.mustOrWant') }}</span>
+        <app-purpose-chips
+          testIdPrefix="purpose-"
+          [label]="t('finance.field.mustOrWant')"
+          [purposes]="purposes"
+          [chosen]="draft().purpose"
+          (chosenChange)="change({ purpose: $event })"
+        />
+        @if (submitted() && !draft().purpose) {
+          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
+        }
+      </div>
+      <app-account-select
+        fieldId="from"
+        [chosen]="draft().accountId"
+        [error]="submitted() && !draft().accountId ? 'finance.error.account' : undefined"
+        (chosenChange)="change({ accountId: $event })"
+      />
+      <div class="f">
+        <label for="shop">{{ t('finance.field.shop') }}</label>
+        <input
+          id="shop"
+          maxlength="100"
+          autocomplete="off"
+          list="shops"
+          data-testid="shop"
+          [attr.placeholder]="t('finance.optional')"
+          [value]="draft().shop"
+          (input)="changeText('shop', $event)"
+        />
+        <datalist id="shops">
+          @for (shop of shops(); track shop) {
+            <option [value]="shop"></option>
+          }
+        </datalist>
+      </div>
+      <div class="d-footer full" [class.dirty]="changed()">
+        @if (changed()) {
+          <span class="note">{{ t('finance.form.unsaved') }}</span>
+        }
+        @if (templateId()) {
+          <button type="button" class="btn danger" data-testid="remove" (click)="remove()">
+            <app-icon name="trash" />{{ t('finance.remove') }}
+          </button>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="financeSavingService.saving()"
+        >
+          {{ t('finance.save') }}
+        </button>
+      </div>
+    </form>
+  </app-finance-modal>
+</ng-container>

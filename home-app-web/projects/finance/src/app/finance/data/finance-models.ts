@@ -28,6 +28,16 @@ export interface RecurringExpense {
   readonly nextDate: string;
 }
 
+export interface ExpenseTemplate {
+  readonly id: string;
+  readonly title: string;
+  readonly shop: string;
+  readonly amount: number;
+  readonly accountId: string;
+  readonly kindId: string;
+  readonly purpose: ExpensePurpose;
+}
+
 export interface GoalEntry {
   readonly id: string;
   readonly amount: number;

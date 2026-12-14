@@ -162,6 +162,11 @@ class FinanceApiClient {
                 + "}";
     }
 
+    String expenseTemplate(String title, String kindId) {
+        return "{\"title\":\"" + title + "\",\"shop\":\"Stołówka\",\"amount\":2800,\"accountId\":\"" + FIRST_ACCOUNT
+                + "\",\"kindId\":\"" + kindId + "\",\"purpose\":\"MUST\"}";
+    }
+
     String goal(String name, long target) {
         return "{\"name\":\"" + name + "\",\"target\":" + target
                 + ",\"startDate\":\"2026-12-01\",\"deadline\":\"2027-12-01\"}";

@@ -146,6 +146,18 @@ export type PutFinanceGoalEntryRequest = {
 };
 
 /**
+ * An expense to fill in again, in grosze
+ */
+export type PutFinanceExpenseTemplateRequest = {
+  title?: string;
+  shop?: string;
+  amount?: number;
+  accountId?: string;
+  kindId?: string;
+  purpose?: 'MUST' | 'WANT';
+};
+
+/**
  * Money of an account meant for a purpose, in grosze
  */
 export type PutFinanceAssignmentRequest = {
@@ -255,6 +267,16 @@ export type FinanceGoalView = {
   startDate: string;
   deadline?: string;
   entries: Array<FinanceGoalEntryView>;
+};
+
+export type FinanceExpenseTemplateView = {
+  id: string;
+  title: string;
+  shop: string;
+  amount: number;
+  accountId: string;
+  kindId: string;
+  purpose: 'MUST' | 'WANT';
 };
 
 export type FinanceAssignmentView = {
@@ -849,6 +871,81 @@ export type PutFinanceGoalEntryResponses = {
   201: unknown;
 };
 
+export type DeleteFinanceExpenseTemplateData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/expense-templates/{id}';
+};
+
+export type DeleteFinanceExpenseTemplateErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinanceExpenseTemplateError =
+  DeleteFinanceExpenseTemplateErrors[keyof DeleteFinanceExpenseTemplateErrors];
+
+export type DeleteFinanceExpenseTemplateResponses = {
+  /**
+   * The template is removed; expenses made from it stay
+   */
+  204: void;
+};
+
+export type DeleteFinanceExpenseTemplateResponse =
+  DeleteFinanceExpenseTemplateResponses[keyof DeleteFinanceExpenseTemplateResponses];
+
+export type PutFinanceExpenseTemplateData = {
+  body: PutFinanceExpenseTemplateRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/expense-templates/{id}';
+};
+
+export type PutFinanceExpenseTemplateErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceExpenseTemplateError =
+  PutFinanceExpenseTemplateErrors[keyof PutFinanceExpenseTemplateErrors];
+
+export type PutFinanceExpenseTemplateResponses = {
+  /**
+   * The template is replaced; expenses made from it stay
+   */
+  200: unknown;
+  /**
+   * The template is created
+   */
+  201: unknown;
+};
+
 export type DownloadFinanceBackupData = {
   body?: never;
   path?: never;
@@ -1348,6 +1445,41 @@ export type FinanceGoalsResponses = {
 };
 
 export type FinanceGoalsResponse = FinanceGoalsResponses[keyof FinanceGoalsResponses];
+
+export type FinanceExpenseTemplatesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/expense-templates';
+};
+
+export type FinanceExpenseTemplatesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceExpenseTemplatesError =
+  FinanceExpenseTemplatesErrors[keyof FinanceExpenseTemplatesErrors];
+
+export type FinanceExpenseTemplatesResponses = {
+  /**
+   * OK
+   */
+  200: Array<FinanceExpenseTemplateView>;
+};
+
+export type FinanceExpenseTemplatesResponse =
+  FinanceExpenseTemplatesResponses[keyof FinanceExpenseTemplatesResponses];
 
 export type FinanceAssignmentsData = {
   body?: never;

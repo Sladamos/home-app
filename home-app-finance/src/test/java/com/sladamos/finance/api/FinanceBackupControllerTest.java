@@ -76,7 +76,8 @@ class FinanceBackupControllerTest {
                 read("/assignments"),
                 read("/limits"),
                 read("/recurring-expenses"),
-                read("/goals"));
+                read("/goals"),
+                read("/expense-templates"));
     }
 
     private byte[] download() throws Exception {
@@ -94,6 +95,10 @@ class FinanceBackupControllerTest {
         finance.addOperation(finance.refund(shopping, FIRST, finance.part(trips, 400)));
         LocalDate tomorrow = LocalDate.now().plusDays(1);
         finance.putJson("/recurring-expenses/" + UUID.randomUUID(), finance.recurringExpense("Klub", trips, tomorrow))
+                .andExpect(status().isCreated());
+        finance.putJson("/expense-templates/" + UUID.randomUUID(), finance.expenseTemplate("Kebab", food))
+                .andExpect(status().isCreated());
+        finance.putJson("/expense-templates/" + UUID.randomUUID(), finance.expenseTemplate("Obiad", food))
                 .andExpect(status().isCreated());
         String goal = "/goals/" + UUID.randomUUID();
         finance.putJson(goal, finance.goal("Auto", 2_000_000)).andExpect(status().isCreated());
@@ -178,6 +183,33 @@ class FinanceBackupControllerTest {
 
         finance.read("/recurring-expenses").andExpect(jsonPath("$", hasSize(0)));
         finance.read("/goals").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void loadsABackupMadeBeforeExpenseTemplates() throws Exception {
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String older = backup.replaceFirst("(?s),\\s*\"expenseTemplates\" : \\[ ]", "");
+        assertThat(older).isNotEqualTo(backup);
+        fillFinance();
+
+        finance.restore(older.getBytes(StandardCharsets.UTF_8)).andExpect(status().isNoContent());
+
+        finance.read("/expense-templates").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void refusesABackupWithATemplateOfAnUnknownKind() throws Exception {
+        String food = finance.kindNamed("Jedzenie");
+        finance.putJson("/expense-templates/" + UUID.randomUUID(), finance.expenseTemplate("Kebab", food))
+                .andExpect(status().isCreated());
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        int templates = backup.indexOf("\"expenseTemplates\"");
+        String damaged = backup.substring(0, templates)
+                + backup.substring(templates).replace(food, UUID.randomUUID().toString());
+
+        finance.restore(damaged.getBytes(StandardCharsets.UTF_8)).andExpect(status().isUnprocessableContent());
+
+        finance.read("/expense-templates").andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test

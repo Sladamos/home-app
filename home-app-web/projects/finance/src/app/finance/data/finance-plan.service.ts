@@ -2,25 +2,29 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, concat, forkJoin } from 'rxjs';
 import { last, map, switchMap } from 'rxjs/operators';
 import { FinanceApiService } from './finance-api.service';
-import { Goal, GoalEntry, RecurringExpense } from './finance-models';
+import { ExpenseTemplate, Goal, GoalEntry, RecurringExpense } from './finance-models';
 
 @Injectable({ providedIn: 'root' })
 export class FinancePlanService {
   private readonly financeApiService = inject(FinanceApiService);
   private readonly storedRecurringExpenses = signal<readonly RecurringExpense[]>([]);
   private readonly storedGoals = signal<readonly Goal[]>([]);
+  private readonly storedExpenseTemplates = signal<readonly ExpenseTemplate[]>([]);
 
   readonly recurringExpenses = this.storedRecurringExpenses.asReadonly();
   readonly goals = this.storedGoals.asReadonly();
+  readonly expenseTemplates = this.storedExpenseTemplates.asReadonly();
 
   refresh(): Observable<void> {
     return forkJoin({
       recurringExpenses: this.financeApiService.recurringExpenses(),
       goals: this.financeApiService.goals(),
+      expenseTemplates: this.financeApiService.expenseTemplates(),
     }).pipe(
-      map(({ recurringExpenses, goals }) => {
+      map(({ recurringExpenses, goals, expenseTemplates }) => {
         this.storedRecurringExpenses.set(recurringExpenses);
         this.storedGoals.set(goals);
+        this.storedExpenseTemplates.set(expenseTemplates);
       }),
     );
   }
@@ -31,6 +35,20 @@ export class FinancePlanService {
 
   removeRecurringExpense(id: string): Observable<void> {
     const removing = this.financeApiService.removeRecurringExpense(id);
+    return this.refreshedAfter(removing);
+  }
+
+  expenseTemplateOf(id: string | null): ExpenseTemplate | undefined {
+    return this.expenseTemplates().find((template) => template.id === id);
+  }
+
+  saveExpenseTemplate(template: ExpenseTemplate): Observable<void> {
+    const saving = this.financeApiService.saveExpenseTemplate(template);
+    return this.refreshedAfter(saving);
+  }
+
+  removeExpenseTemplate(id: string): Observable<void> {
+    const removing = this.financeApiService.removeExpenseTemplate(id);
     return this.refreshedAfter(removing);
   }
 

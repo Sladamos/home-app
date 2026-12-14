@@ -1,0 +1,172 @@
+<section
+  class="quick"
+  data-testid="quick-entry"
+  [attr.aria-label]="t('finance.quick.title')"
+  *transloco="let t"
+>
+  <form novalidate (submit)="save($event)">
+    <div class="quick-line">
+      <input
+        #line
+        maxlength="300"
+        autocomplete="off"
+        data-testid="quick-text"
+        [readonly]="!!quickEntryService.template()"
+        [value]="quickEntryService.text()"
+        [attr.aria-label]="t('finance.quick.title')"
+        [attr.placeholder]="t('finance.quick.example')"
+        (input)="write($event)"
+        (keydown.tab)="useFirst($event)"
+      />
+      @if (quickEntryService.started()) {
+        <button type="button" class="btn" data-testid="quick-cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+      }
+      <button
+        type="submit"
+        class="btn primary"
+        data-testid="quick-save"
+        [disabled]="financeSavingService.saving()"
+      >
+        {{ t('finance.save') }}
+      </button>
+    </div>
+    @if (templates().length) {
+      <div class="quick-templates" role="group" [attr.aria-label]="t('finance.template.many')">
+        @for (template of templates(); track template.id; let first = $first) {
+          <button
+            type="button"
+            data-testid="template"
+            [attr.aria-pressed]="quickEntryService.template()?.id === template.id"
+            (click)="use(template.id)"
+          >
+            <app-finance-icon [name]="template.icon" />
+            <b>{{ template.title }}</b>
+            <span class="money">{{ moneyService.text(template.amount) }}</span>
+            @if (typing() && first) {
+              <kbd>Tab</kbd>
+            }
+          </button>
+        }
+        @if (manyTemplates()) {
+          <button
+            type="button"
+            class="more"
+            data-testid="all-templates"
+            [attr.aria-expanded]="allTemplatesShown()"
+            (click)="allTemplatesShown.set(!allTemplatesShown())"
+          >
+            {{
+              allTemplatesShown()
+                ? t('finance.template.fewer')
+                : t('finance.template.all', { count: templateCount() })
+            }}
+          </button>
+        }
+      </div>
+    }
+    @if (quickEntryService.started()) {
+      @let expense = quickEntryService.expense();
+      <div class="form quick-fields">
+        <div class="f" [class.err]="errors().amount">
+          <label for="quick-amount">{{ t('finance.field.amount') }}</label>
+          <div class="amount-field">
+            <input
+              id="quick-amount"
+              inputmode="decimal"
+              autocomplete="off"
+              data-testid="quick-amount"
+              [value]="expense.amount"
+              (input)="correct('amount', $event)"
+            />
+            <span aria-hidden="true">{{ t('finance.currency') }}</span>
+          </div>
+          @if (errors().amount; as error) {
+            <span class="msg" role="alert">{{ t(error) }}</span>
+          }
+        </div>
+        <div class="f" [class.err]="errors().kind">
+          <label for="quick-kind">{{ t('finance.parts.title') }}</label>
+          <select id="quick-kind" data-testid="quick-kind" (change)="correctKind($event)">
+            <option value="" hidden [selected]="!expense.kindId">{{ t('finance.choose') }}</option>
+            @for (kind of kinds(); track kind.id) {
+              <option [value]="kind.id" [selected]="expense.kindId === kind.id">
+                {{ kind.name }}
+              </option>
+            }
+          </select>
+          @if (errors().kind; as error) {
+            <span class="msg" role="alert">{{ t(error) }}</span>
+          }
+        </div>
+        <div class="f" [class.err]="errors().purpose">
+          <span class="f-label">{{ t('finance.field.mustOrWant') }}</span>
+          <app-purpose-chips
+            testIdPrefix="quick-purpose-"
+            [label]="t('finance.field.mustOrWant')"
+            [purposes]="purposes"
+            [chosen]="expense.purpose"
+            (chosenChange)="quickEntryService.correct({ purpose: $event })"
+          />
+          @if (errors().purpose; as error) {
+            <span class="msg" role="alert">{{ t(error) }}</span>
+          }
+        </div>
+        <div class="f" [class.err]="errors().from">
+          <label for="quick-from">{{ t('finance.field.from') }}</label>
+          <select id="quick-from" data-testid="quick-from" (change)="correct('fromId', $event)">
+            <option value="" hidden [selected]="!expense.fromId">{{ t('finance.choose') }}</option>
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id" [selected]="expense.fromId === account.id">
+                {{ account.name }}
+              </option>
+            }
+          </select>
+          @if (errors().from; as error) {
+            <span class="msg" role="alert">{{ t(error) }}</span>
+          }
+        </div>
+        <div class="f">
+          <label for="quick-title">{{ t('finance.parts.name') }}</label>
+          <input
+            id="quick-title"
+            maxlength="200"
+            autocomplete="off"
+            data-testid="quick-title"
+            [attr.placeholder]="t('finance.optional')"
+            [value]="expense.title"
+            (input)="correct('title', $event)"
+          />
+        </div>
+        <div class="f">
+          <label for="quick-shop">{{ t('finance.field.shop') }}</label>
+          <input
+            id="quick-shop"
+            maxlength="100"
+            autocomplete="off"
+            list="quick-shops"
+            data-testid="quick-shop"
+            [attr.placeholder]="t('finance.optional')"
+            [value]="expense.shop"
+            (input)="correct('shop', $event)"
+          />
+          <datalist id="quick-shops">
+            @for (shop of shops(); track shop) {
+              <option [value]="shop"></option>
+            }
+          </datalist>
+        </div>
+        <div class="f">
+          <span class="f-label" id="quick-date-label">{{ t('finance.field.date') }}</span>
+          <app-date-field
+            labelledBy="quick-date-label"
+            testId="quick-date"
+            [value]="expense.date"
+            (valueChange)="quickEntryService.correct({ date: $event })"
+          />
+        </div>
+      </div>
+    }
+  </form>
+</section>

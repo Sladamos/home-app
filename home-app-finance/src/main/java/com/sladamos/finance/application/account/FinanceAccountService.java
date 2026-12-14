@@ -12,6 +12,7 @@ import com.sladamos.finance.domain.assignment.AssignmentRepository;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.recurring.RecurringExpenseRepository;
+import com.sladamos.finance.domain.template.ExpenseTemplateRepository;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -28,16 +29,19 @@ public class FinanceAccountService {
     private final OperationRepository operationRepository;
     private final AssignmentRepository assignmentRepository;
     private final RecurringExpenseRepository recurringExpenseRepository;
+    private final ExpenseTemplateRepository expenseTemplateRepository;
 
     public FinanceAccountService(
             AccountRepository accountRepository,
             OperationRepository operationRepository,
             AssignmentRepository assignmentRepository,
-            RecurringExpenseRepository recurringExpenseRepository) {
+            RecurringExpenseRepository recurringExpenseRepository,
+            ExpenseTemplateRepository expenseTemplateRepository) {
         this.accountRepository = accountRepository;
         this.operationRepository = operationRepository;
         this.assignmentRepository = assignmentRepository;
         this.recurringExpenseRepository = recurringExpenseRepository;
+        this.expenseTemplateRepository = expenseTemplateRepository;
     }
 
     @Transactional(readOnly = true)
@@ -93,7 +97,8 @@ public class FinanceAccountService {
         ensureNotCash(removed.get());
         boolean used = operationRepository.usesAccount(id)
                 || assignmentRepository.usesAccount(id)
-                || recurringExpenseRepository.usesAccount(id);
+                || recurringExpenseRepository.usesAccount(id)
+                || expenseTemplateRepository.usesAccount(id);
         if (used) {
             throw new FinanceRuleViolationException("finance.account.used");
         }

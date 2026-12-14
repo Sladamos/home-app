@@ -19,6 +19,11 @@ export type OpenFinanceDialog =
   | { readonly kind: 'limits'; readonly id: null }
   | { readonly kind: 'refund'; readonly id: string; readonly refundId: string | null }
   | { readonly kind: 'recurringExpense'; readonly id: string | null }
+  | {
+      readonly kind: 'expenseTemplate';
+      readonly id: string | null;
+      readonly expenseId: string | null;
+    }
   | { readonly kind: 'goal'; readonly id: string }
   | { readonly kind: 'goalForm'; readonly id: string | null }
   | { readonly kind: 'goalEntry'; readonly id: string; readonly entryId: string | null }
@@ -80,6 +85,14 @@ export class FinanceDialogService {
 
   openRecurringExpense(id: string | null): void {
     this.opened.set({ kind: 'recurringExpense', id });
+  }
+
+  openExpenseTemplate(id: string | null): void {
+    this.opened.set({ kind: 'expenseTemplate', id, expenseId: null });
+  }
+
+  saveAsTemplate(expenseId: string): void {
+    this.opened.set({ kind: 'expenseTemplate', id: null, expenseId });
   }
 
   openGoal(id: string): void {

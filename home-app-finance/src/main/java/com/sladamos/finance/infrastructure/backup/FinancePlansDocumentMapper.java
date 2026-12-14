@@ -17,6 +17,10 @@ import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
 import com.sladamos.finance.domain.recurring.RecurringExpenseId;
+import com.sladamos.finance.domain.template.ExpenseTemplate;
+import com.sladamos.finance.domain.template.ExpenseTemplateDetails;
+import com.sladamos.finance.domain.template.ExpenseTemplateId;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.ExpenseTemplateDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalEntryDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
@@ -36,12 +40,21 @@ public class FinancePlansDocumentMapper {
         return plans.goals().stream().map(this::goalDocument).toList();
     }
 
+    public List<ExpenseTemplateDocument> expenseTemplateDocuments(FinancePlans plans) {
+        return plans.expenseTemplates().stream()
+                .map(this::expenseTemplateDocument)
+                .toList();
+    }
+
     public FinancePlans toPlans(FinanceBackupDocument document) {
         List<RecurringExpense> recurringExpenses = document.recurringExpenses().stream()
                 .map(this::recurringExpenseOf)
                 .toList();
         List<Goal> goals = document.goals().stream().map(this::goalOf).toList();
-        return new FinancePlans(recurringExpenses, goals);
+        List<ExpenseTemplate> expenseTemplates = document.expenseTemplates().stream()
+                .map(this::expenseTemplateOf)
+                .toList();
+        return new FinancePlans(recurringExpenses, goals, expenseTemplates);
     }
 
     private RecurringExpenseDocument recurringExpenseDocument(RecurringExpense recurringExpense) {
@@ -70,6 +83,29 @@ public class FinancePlansDocumentMapper {
         MonthlyRhythm rhythm = new MonthlyRhythm(document.startDate(), document.dayOfMonth());
         MonthlySchedule schedule = new MonthlySchedule(rhythm, document.nextDate());
         return new RecurringExpense(id, details, schedule);
+    }
+
+    private ExpenseTemplateDocument expenseTemplateDocument(ExpenseTemplate template) {
+        ExpenseTemplateDetails details = template.details();
+        ExpensePart part = details.part();
+        return new ExpenseTemplateDocument(
+                template.id().value(),
+                details.title(),
+                details.shop(),
+                part.amount().cents(),
+                details.accountId().value(),
+                part.kindId().value(),
+                part.purpose());
+    }
+
+    private ExpenseTemplate expenseTemplateOf(ExpenseTemplateDocument document) {
+        ExpenseTemplateId id = new ExpenseTemplateId(document.id());
+        AccountId accountId = new AccountId(document.accountId());
+        ExpenseKindId kindId = new ExpenseKindId(document.kindId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        ExpensePart part = new ExpensePart(kindId, document.purpose(), "", amount);
+        ExpenseTemplateDetails details = new ExpenseTemplateDetails(document.title(), document.shop(), accountId, part);
+        return new ExpenseTemplate(id, details);
     }
 
     private GoalDocument goalDocument(Goal goal) {

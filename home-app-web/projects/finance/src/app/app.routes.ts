@@ -25,6 +25,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'templates',
+        loadComponent: () =>
+          import('./finance/templates/expense-templates-page').then(
+            (module) => module.ExpenseTemplatesPage,
+          ),
+      },
+      {
         path: 'goals',
         loadComponent: () =>
           import('./finance/goals/goals-page').then((module) => module.GoalsPage),
