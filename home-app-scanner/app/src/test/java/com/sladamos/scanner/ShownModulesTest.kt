@@ -8,7 +8,17 @@ class ShownModulesTest {
     private val hiddenModuleStore = InMemoryHiddenModuleStore(emptySet())
 
     @Test
-    fun showsEveryModuleAtFirst() {
+    fun showsOnlyBooksUntilFinanceIsSwitchedOn() {
+        hiddenModuleStore.hiddenModules = null
+        assertThat(ShownModules(hiddenModuleStore).modules).containsExactly(AppModule.BOOKS)
+
+        ShownModules(hiddenModuleStore).change(AppModule.FINANCE, true)
+
+        assertThat(ShownModules(hiddenModuleStore).modules).containsExactly(AppModule.BOOKS, AppModule.FINANCE)
+    }
+
+    @Test
+    fun showsEveryModuleWhenNoneIsHidden() {
         assertThat(ShownModules(hiddenModuleStore).modules).containsExactly(AppModule.BOOKS, AppModule.FINANCE)
     }
 

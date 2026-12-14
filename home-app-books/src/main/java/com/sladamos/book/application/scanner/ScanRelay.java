@@ -8,6 +8,8 @@ public interface ScanRelay {
 
     boolean isAvailable();
 
+    void moveScansToWaiting();
+
     WaitingScans waiting();
 
     void open(ScanSessionOpening scanSessionOpening);

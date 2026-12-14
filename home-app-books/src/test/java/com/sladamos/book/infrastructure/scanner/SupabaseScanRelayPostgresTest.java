@@ -313,6 +313,39 @@ class SupabaseScanRelayPostgresTest {
     }
 
     @Test
+    void shouldMoveBooksScannedForAPageOfThePreviousVersionToTheWaitingOnes() throws SQLException {
+        scanToWait("9788328708051");
+        scan("9788328708051");
+        scan("9788366575578");
+        sendCover("9788366575578", PHOTO_BASE64);
+        sendCover(null, PHOTO_BASE64);
+
+        supabaseScanRelay.moveScansToWaiting();
+
+        ScanSessionRecord waiting = supabaseScanRelay.session(waitingId()).orElseThrow();
+        assertThat(waiting.isbns()).containsExactlyInAnyOrder("9788328708051", "9788366575578");
+        assertThat(waiting.covers().isbns()).containsExactly("9788366575578");
+        assertThat(waiting.covers().forBook()).isFalse();
+        assertThat(supabaseScanRelay.session(sessionId)).isEmpty();
+        assertThat(openSessionSeenWith(PHONE_KEY, "session"))
+                .isEqualTo(waitingId().toString());
+        assertThat(scan("9788366575981")).isEqualTo("session_ended");
+    }
+
+    @Test
+    void shouldLeaveTheSessionThatWaitsForTheCoverOfOneBook() throws SQLException {
+        UUID coverSession = UUID.randomUUID();
+        Instant inAnHour = Instant.now().plus(Duration.ofHours(1));
+        supabaseScanRelay.open(new ScanSessionOpening(coverSession, Optional.of("Potop"), inAnHour));
+
+        supabaseScanRelay.moveScansToWaiting();
+        supabaseScanRelay.moveScansToWaiting();
+
+        assertThat(openSessionSeenWith(PHONE_KEY, "session")).isEqualTo(coverSession.toString());
+        assertThat(supabaseScanRelay.waiting().books()).isZero();
+    }
+
+    @Test
     void shouldNotKeepACoverThatBelongsToNoBook() throws SQLException {
         assertThat(sendCoverToWait(null)).isEqualTo("not_isbn");
 

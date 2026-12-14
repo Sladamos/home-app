@@ -122,6 +122,28 @@ class BookDataSourcesTest {
     }
 
     @Test
+    void shouldFindInTheNetworkOfLibrariesWhatTheNationalLibraryDoesNotHave() {
+        FoundEdition easternKingdoms = foundIn(nationalLibrarySource, "9788366575578");
+        FoundEdition voljin = foundIn(nationalLibrarySource, "9788366575981");
+
+        assertThat(easternKingdoms.title()).isEqualTo("Podróż przez Azeroth");
+        assertThat(easternKingdoms.authors()).containsExactly("Christie Golden");
+        assertThat(easternKingdoms.publisher()).isEqualTo("Insignis Media");
+        assertThat(easternKingdoms.publicationYear()).isEqualTo(2021);
+        assertThat(easternKingdoms.pageCount()).isEqualTo(123);
+        assertThat(easternKingdoms.language()).isEqualTo("pl");
+        assertThat(easternKingdoms.genres())
+                .containsExactly(new FoundGenre("Fantasy", true), new FoundGenre("Powieść", true));
+        assertThat(voljin.title()).isEqualTo("Vol'Jin");
+        assertThat(voljin.pageCount()).isEqualTo(330);
+    }
+
+    @Test
+    void shouldFindNothingWhenNeitherCatalogueHasTheBook() {
+        assertThat(nationalLibrarySource.find(new Isbn("9788328708051"))).isEmpty();
+    }
+
+    @Test
     void shouldSkipAnOpenLibraryTitleWithLostPolishLetters() {
         FoundEdition wiezaJaskolki = foundIn(openLibrarySource, "9788375780680");
 

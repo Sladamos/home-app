@@ -21,6 +21,11 @@ public class NoScanRelay implements ScanRelay {
     }
 
     @Override
+    public void moveScansToWaiting() {
+        throw new ScannerUnavailableException();
+    }
+
+    @Override
     public WaitingScans waiting() {
         throw new ScannerUnavailableException();
     }

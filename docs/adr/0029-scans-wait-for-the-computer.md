@@ -25,4 +25,5 @@ A phone is connected for good, yet scanning still needed the scanner page open o
 ## Consequences
 
 - The previous library 2.1.1 still works with the new database: it opens its own session, which the phone gets first.
+- A page of 2.1.1 left open in a browser would keep taking the scans. The library therefore moves scans of every session without a book to the permanent one and closes it.
 - Sessions asking for the cover of one book still last an hour and are removed at the start of the library, every day and when another one opens.
