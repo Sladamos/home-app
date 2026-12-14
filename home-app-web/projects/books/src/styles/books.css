@@ -1587,19 +1587,22 @@
   background: var(--surface);
   border: 1px solid var(--soft-line);
 }
-.pairing-code {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: var(--r);
-  background: #fff;
-  image-rendering: pixelated;
-}
-.pairing-code.waiting {
+.connected-phones {
   display: grid;
-  place-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
 }
-.pairing-code.stale {
-  opacity: 0.25;
+.connected-phones li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.connected-phones app-icon {
+  width: 20px;
 }
 .pairing p {
   margin: 0;

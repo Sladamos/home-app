@@ -3,10 +3,9 @@ package com.sladamos.book.infrastructure.scanner;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.application.scanner.ScanSecret;
-import com.sladamos.book.application.scanner.ScanSecrets;
 import com.sladamos.book.application.scanner.ScanSessionOpening;
 import com.sladamos.book.application.scanner.ScanSessionRecord;
+import com.sladamos.core.phone.infrastructure.PhoneMigrations;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -17,6 +16,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
@@ -42,11 +42,11 @@ class SupabaseScanRelayPostgresTest {
 
     private static final String OTHER_PHOTO_BASE64 = "/9j/AQ==";
 
-    private final ScanSecrets scanSecrets = new ScanSecrets();
+    private static final String PHONE_ID = "6b0f5f0e-2a53-4f0c-9a55-2f1f5d0c7a11";
+
+    private static final String PHONE_KEY = "phone-key";
 
     private final UUID sessionId = UUID.randomUUID();
-
-    private ScanSecret scanSecret;
 
     private SupabaseScanRelay supabaseScanRelay;
 
@@ -57,29 +57,41 @@ class SupabaseScanRelayPostgresTest {
                 "CREATE ROLE authenticated NOLOGIN",
                 "CREATE ROLE " + OWNER + " LOGIN PASSWORD '" + OWNER_PASSWORD + "'",
                 "GRANT ALL ON SCHEMA public TO " + OWNER,
+                "GRANT CREATE ON DATABASE " + POSTGRES.getDatabaseName() + " TO " + OWNER,
                 "GRANT USAGE ON SCHEMA public TO anon, authenticated",
                 "ALTER DEFAULT PRIVILEGES FOR ROLE " + OWNER
                         + " IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated",
                 "ALTER DEFAULT PRIVILEGES FOR ROLE " + OWNER
                         + " IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated");
+        PhoneMigrations phoneMigrations = new PhoneMigrations(ownerDataSource());
+        phoneMigrations.migrate();
         Flyway.configure()
                 .dataSource(POSTGRES.getJdbcUrl(), OWNER, OWNER_PASSWORD)
                 .locations("classpath:db/migration/books/common", "classpath:db/migration/books/postgresql")
                 .table("flyway_books_history")
+                .baselineOnMigrate(true)
+                .baselineVersion("0")
                 .load()
                 .migrate();
     }
 
     @BeforeEach
-    void openSession() {
-        DriverManagerDataSource ownerDataSource =
-                new DriverManagerDataSource(POSTGRES.getJdbcUrl(), OWNER, OWNER_PASSWORD);
-        ScannerProperties scannerProperties = new ScannerProperties(
-                "supabase", "https://abc.supabase.co", "sb_publishable_test", "https://example.org/phone-app");
-        supabaseScanRelay = new SupabaseScanRelay(JdbcClient.create(ownerDataSource), scannerProperties);
-        scanSecret = scanSecrets.newSecret();
-        Instant inAnHour = Instant.now().plus(Duration.ofHours(1));
-        supabaseScanRelay.open(new ScanSessionOpening(sessionId, scanSecret.hash(), inAnHour));
+    void openSessionForAConnectedPhone() throws SQLException {
+        supabaseScanRelay = new SupabaseScanRelay(JdbcClient.create(ownerDataSource()));
+        executeAsSuperuser(
+                "DELETE FROM scan_session",
+                "DELETE FROM home_app.phone",
+                "INSERT INTO home_app.phone (id, name, key_hash, last_seen_at) VALUES ('" + PHONE_ID
+                        + "', 'Pixel 8', encode(sha256('" + PHONE_KEY + "'), 'hex'), now())");
+        openUntil(Instant.now().plus(Duration.ofHours(1)));
+    }
+
+    private static DriverManagerDataSource ownerDataSource() {
+        return new DriverManagerDataSource(POSTGRES.getJdbcUrl(), OWNER, OWNER_PASSWORD);
+    }
+
+    private void openUntil(Instant expiresAt) {
+        supabaseScanRelay.open(new ScanSessionOpening(sessionId, Optional.empty(), expiresAt));
     }
 
     private static void executeAsSuperuser(String... statements) throws SQLException {
@@ -95,13 +107,13 @@ class SupabaseScanRelayPostgresTest {
         return DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     }
 
-    private String scanAs(String role, String secret, String isbn) throws SQLException {
+    private String answerTo(String role, String sql, String... values) throws SQLException {
         try (Connection connection = superuserConnection()) {
             connection.createStatement().execute("SET ROLE " + role);
-            try (PreparedStatement statement = connection.prepareStatement("SELECT add_scanned_isbn(?::uuid, ?, ?)")) {
-                statement.setString(1, sessionId.toString());
-                statement.setString(2, secret);
-                statement.setString(3, isbn);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                for (int index = 0; index < values.length; index++) {
+                    statement.setString(index + 1, values[index]);
+                }
                 try (ResultSet resultSet = statement.executeQuery()) {
                     resultSet.next();
                     return resultSet.getString(1);
@@ -110,21 +122,32 @@ class SupabaseScanRelayPostgresTest {
         }
     }
 
-    private String sendCoverAs(String role, String isbn, String photoBase64) throws SQLException {
-        try (Connection connection = superuserConnection()) {
-            connection.createStatement().execute("SET ROLE " + role);
-            try (PreparedStatement statement =
-                    connection.prepareStatement("SELECT add_scanned_cover(?::uuid, ?, ?, ?)")) {
-                statement.setString(1, sessionId.toString());
-                statement.setString(2, scanSecret.value());
-                statement.setString(3, isbn);
-                statement.setString(4, photoBase64);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    resultSet.next();
-                    return resultSet.getString(1);
-                }
-            }
-        }
+    private String scanWith(String phoneKey, String isbn) throws SQLException {
+        String session = sessionId.toString();
+        return answerTo("anon", "SELECT add_phone_isbn(?::uuid, ?, ?::uuid, ?)", PHONE_ID, phoneKey, session, isbn);
+    }
+
+    private String scan(String isbn) throws SQLException {
+        return scanWith(PHONE_KEY, isbn);
+    }
+
+    private String sendCoverWith(String phoneKey, String isbn, String photoBase64) throws SQLException {
+        return answerTo(
+                "anon",
+                "SELECT add_phone_cover(?::uuid, ?, ?::uuid, ?, ?)",
+                PHONE_ID,
+                phoneKey,
+                sessionId.toString(),
+                isbn,
+                photoBase64);
+    }
+
+    private String sendCover(String isbn, String photoBase64) throws SQLException {
+        return sendCoverWith(PHONE_KEY, isbn, photoBase64);
+    }
+
+    private String openSessionSeenWith(String phoneKey, String field) throws SQLException {
+        return answerTo("anon", "SELECT open_scan_session(?::uuid, ?) ->> ?", PHONE_ID, phoneKey, field);
     }
 
     private List<String> rowsSeenBy(String role, String sql) throws SQLException {
@@ -149,8 +172,8 @@ class SupabaseScanRelayPostgresTest {
 
     @Test
     void shouldLetThePhoneAddABookToItsSession() throws SQLException {
-        assertThat(scanAs("anon", scanSecret.value(), "9788328708051")).isEqualTo("added");
-        assertThat(scanAs("anon", scanSecret.value(), "9788328708051")).isEqualTo("already_scanned");
+        assertThat(scan("9788328708051")).isEqualTo("added");
+        assertThat(scan("9788328708051")).isEqualTo("already_scanned");
 
         assertThat(isbnsOfSession()).containsExactly("9788328708051");
     }
@@ -163,8 +186,8 @@ class SupabaseScanRelayPostgresTest {
                 "INSERT INTO book (id, favorite, title, isbn) VALUES ('" + UUID.randomUUID()
                         + "', false, 'Eldest', '978-83-7298-791-4')");
 
-        assertThat(scanAs("anon", scanSecret.value(), "9788372986160")).isEqualTo("in_library");
-        assertThat(scanAs("anon", scanSecret.value(), "9788372987914")).isEqualTo("in_library");
+        assertThat(scan("9788372986160")).isEqualTo("in_library");
+        assertThat(scan("9788372987914")).isEqualTo("in_library");
 
         assertThat(isbnsOfSession()).isEmpty();
     }
@@ -177,16 +200,16 @@ class SupabaseScanRelayPostgresTest {
                 "INSERT INTO book (id, favorite, title, isbn, trashed_at) VALUES ('" + UUID.randomUUID()
                         + "', false, 'Dziedzictwo', '9788375749649', now())");
 
-        assertThat(scanAs("anon", scanSecret.value(), "9788372988443")).isEqualTo("added");
-        assertThat(scanAs("anon", scanSecret.value(), "9788375749649")).isEqualTo("added");
+        assertThat(scan("9788372988443")).isEqualTo("added");
+        assertThat(scan("9788375749649")).isEqualTo("added");
     }
 
     @Test
     void shouldLetThePhoneAddABookAgainAfterItWasSkipped() throws SQLException {
-        scanAs("anon", scanSecret.value(), "9788328708051");
+        scan("9788328708051");
         supabaseScanRelay.forgetIsbn(sessionId, "9788328708051");
 
-        assertThat(scanAs("anon", scanSecret.value(), "9788328708051")).isEqualTo("added");
+        assertThat(scan("9788328708051")).isEqualTo("added");
     }
 
     @Test
@@ -196,22 +219,59 @@ class SupabaseScanRelayPostgresTest {
     }
 
     @Test
-    void shouldRefuseAWrongSecretAnExpiredSessionAndTextThatIsNotAnIsbn() throws SQLException {
-        assertThat(scanAs("anon", "guessed", "9788328708051")).isEqualTo("session_ended");
-        assertThat(scanAs("anon", scanSecret.value(), "<script>")).isEqualTo("not_isbn");
-        supabaseScanRelay.open(new ScanSessionOpening(
-                sessionId, scanSecret.hash(), Instant.now().minusSeconds(1)));
-        assertThat(scanAs("anon", scanSecret.value(), "9788328708051")).isEqualTo("session_ended");
+    void shouldRefuseAPhoneThatIsNotConnected() throws SQLException {
+        assertThat(scanWith("guessed", "9788328708051")).isEqualTo("disconnected");
+        assertThat(sendCoverWith("guessed", "9788328708051", PHOTO_BASE64)).isEqualTo("disconnected");
+        assertThat(openSessionSeenWith("guessed", "status")).isEqualTo("disconnected");
+        assertThat(openSessionSeenWith("guessed", "session")).isNull();
+
+        executeAsSuperuser("DELETE FROM home_app.phone");
+
+        assertThat(scan("9788328708051")).isEqualTo("disconnected");
+        assertThat(isbnsOfSession()).isEmpty();
+    }
+
+    @Test
+    void shouldRefuseAnExpiredSessionAndTextThatIsNotAnIsbn() throws SQLException {
+        assertThat(scan("<script>")).isEqualTo("not_isbn");
+        openUntil(Instant.now().minusSeconds(1));
+
+        assertThat(scan("9788328708051")).isEqualTo("session_ended");
+        assertThat(sendCover("9788328708051", PHOTO_BASE64)).isEqualTo("session_ended");
 
         assertThat(isbnsOfSession()).isEmpty();
     }
 
     @Test
-    void shouldKeepTheSessionOpenForAnHourAfterEveryScan() throws SQLException {
-        supabaseScanRelay.open(new ScanSessionOpening(
-                sessionId, scanSecret.hash(), Instant.now().plus(Duration.ofMinutes(5))));
+    void shouldShowThePhoneTheNewestSessionThatTheComputerWatches() throws SQLException {
+        assertThat(openSessionSeenWith(PHONE_KEY, "session")).isEqualTo(sessionId.toString());
+        assertThat(openSessionSeenWith(PHONE_KEY, "coverFor")).isNull();
+        UUID coverSession = UUID.randomUUID();
+        Instant inAnHour = Instant.now().plus(Duration.ofHours(1));
 
-        scanAs("anon", scanSecret.value(), "9788328708051");
+        supabaseScanRelay.open(new ScanSessionOpening(coverSession, Optional.of("Potop"), inAnHour));
+        assertThat(openSessionSeenWith(PHONE_KEY, "session")).isEqualTo(coverSession.toString());
+        assertThat(openSessionSeenWith(PHONE_KEY, "coverFor")).isEqualTo("Potop");
+
+        supabaseScanRelay.close(coverSession);
+        assertThat(openSessionSeenWith(PHONE_KEY, "session")).isEqualTo(sessionId.toString());
+    }
+
+    @Test
+    void shouldNotOfferASessionThatTheComputerLeft() throws SQLException {
+        executeAsSuperuser("UPDATE scan_session SET watched_at = now() - interval '3 minutes'");
+        assertThat(openSessionSeenWith(PHONE_KEY, "status")).isEqualTo("closed");
+
+        supabaseScanRelay.watch(sessionId);
+
+        assertThat(openSessionSeenWith(PHONE_KEY, "status")).isEqualTo("open");
+    }
+
+    @Test
+    void shouldKeepTheSessionOpenForAnHourAfterEveryScan() throws SQLException {
+        openUntil(Instant.now().plus(Duration.ofMinutes(5)));
+
+        scan("9788328708051");
 
         assertThat(supabaseScanRelay.session(sessionId))
                 .map(ScanSessionRecord::expiresAt)
@@ -221,9 +281,9 @@ class SupabaseScanRelayPostgresTest {
 
     @Test
     void shouldKeepTheCoverOfAScannedBookAndOfTheChosenBookAndReplaceItWhenSentAgain() throws SQLException {
-        assertThat(sendCoverAs("anon", "9788328708051", PHOTO_BASE64)).isEqualTo("added");
-        assertThat(sendCoverAs("anon", null, PHOTO_BASE64)).isEqualTo("added");
-        assertThat(sendCoverAs("anon", "9788328708051", OTHER_PHOTO_BASE64)).isEqualTo("added");
+        assertThat(sendCover("9788328708051", PHOTO_BASE64)).isEqualTo("added");
+        assertThat(sendCover(null, PHOTO_BASE64)).isEqualTo("added");
+        assertThat(sendCover("9788328708051", OTHER_PHOTO_BASE64)).isEqualTo("added");
 
         ScanSessionRecord scanSessionRecord =
                 supabaseScanRelay.session(sessionId).orElseThrow();
@@ -236,10 +296,10 @@ class SupabaseScanRelayPostgresTest {
 
     @Test
     void shouldRefuseCoversThatAreNotPhotosOrComeWithAWrongIsbn() throws SQLException {
-        assertThat(sendCoverAs("anon", "9788328708051", "PHNjcmlwdD4=")).isEqualTo("not_photo");
-        assertThat(sendCoverAs("anon", "9788328708051", "not base64 at all!")).isEqualTo("not_photo");
-        assertThat(sendCoverAs("anon", "12345", PHOTO_BASE64)).isEqualTo("not_isbn");
-        assertThat(sendCoverAs("anon", "9788328708051", "A".repeat(2_800_004))).isEqualTo("too_big");
+        assertThat(sendCover("9788328708051", "PHNjcmlwdD4=")).isEqualTo("not_photo");
+        assertThat(sendCover("9788328708051", "not base64 at all!")).isEqualTo("not_photo");
+        assertThat(sendCover("12345", PHOTO_BASE64)).isEqualTo("not_isbn");
+        assertThat(sendCover("9788328708051", "A".repeat(2_800_004))).isEqualTo("too_big");
 
         assertThat(supabaseScanRelay.session(sessionId).orElseThrow().covers().isbns())
                 .isEmpty();
@@ -247,15 +307,15 @@ class SupabaseScanRelayPostgresTest {
 
     @Test
     void shouldForgetACoverWithItsBookAndEveryCoverWhenTheSessionEnds() throws SQLException {
-        sendCoverAs("anon", "9788328708051", PHOTO_BASE64);
-        sendCoverAs("anon", null, PHOTO_BASE64);
+        sendCover("9788328708051", PHOTO_BASE64);
+        sendCover(null, PHOTO_BASE64);
 
         supabaseScanRelay.forgetIsbn(sessionId, "9788328708051");
         supabaseScanRelay.forgetBookCover(sessionId);
         assertThat(supabaseScanRelay.cover(sessionId, "9788328708051")).isEmpty();
         assertThat(supabaseScanRelay.bookCover(sessionId)).isEmpty();
 
-        sendCoverAs("anon", "9788328708051", PHOTO_BASE64);
+        sendCover("9788328708051", PHOTO_BASE64);
         supabaseScanRelay.close(sessionId);
         assertThat(rowsSeenBy(OWNER, "SELECT isbn FROM scanned_cover WHERE session_id = '" + sessionId + "'"))
                 .isEmpty();
@@ -263,10 +323,10 @@ class SupabaseScanRelayPostgresTest {
 
     @Test
     void shouldHideEveryTableFromThePublicKey() throws SQLException {
-        scanAs("anon", scanSecret.value(), "9788328708051");
+        scan("9788328708051");
 
         assertThat(rowsSeenBy("anon", "SELECT isbn FROM scanned_isbn")).isEmpty();
-        assertThat(rowsSeenBy("anon", "SELECT secret_hash FROM scan_session")).isEmpty();
+        assertThat(rowsSeenBy("anon", "SELECT id::text FROM scan_session")).isEmpty();
         assertThat(rowsSeenBy("anon", "SELECT isbn FROM scanned_cover")).isEmpty();
         assertThat(rowsSeenBy("anon", "SELECT version FROM flyway_books_history"))
                 .isEmpty();
@@ -275,16 +335,16 @@ class SupabaseScanRelayPostgresTest {
     }
 
     @Test
-    void shouldNotLetSignedInUsersCallTheScannerFunction() {
-        assertThatThrownBy(() -> scanAs("authenticated", scanSecret.value(), "9788328708051"))
+    void shouldNotLetSignedInUsersCallTheScannerFunctions() {
+        assertThatThrownBy(() -> answerTo("authenticated", "SELECT open_scan_session(gen_random_uuid(), 'x')"))
                 .isInstanceOf(SQLException.class)
                 .hasMessageContaining("permission denied");
     }
 
     @Test
     void shouldForgetBooksAndRemoveEverythingWhenTheSessionEnds() throws SQLException {
-        scanAs("anon", scanSecret.value(), "9788328708051");
-        scanAs("anon", scanSecret.value(), "9791032305690");
+        scan("9788328708051");
+        scan("9791032305690");
 
         supabaseScanRelay.forgetIsbn(sessionId, "9788328708051");
         assertThat(isbnsOfSession()).containsExactly("9791032305690");
@@ -299,7 +359,7 @@ class SupabaseScanRelayPostgresTest {
     void shouldCloseOnlyExpiredSessions() {
         UUID expired = UUID.randomUUID();
         supabaseScanRelay.open(
-                new ScanSessionOpening(expired, scanSecret.hash(), Instant.now().minusSeconds(60)));
+                new ScanSessionOpening(expired, Optional.empty(), Instant.now().minusSeconds(60)));
 
         supabaseScanRelay.closeExpired(Instant.now());
 

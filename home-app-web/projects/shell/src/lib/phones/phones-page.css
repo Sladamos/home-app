@@ -1,0 +1,55 @@
+:host {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--soft-line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.phone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.phone app-icon {
+  width: 24px;
+  color: var(--muted);
+}
+
+.about {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  color: var(--muted);
+}

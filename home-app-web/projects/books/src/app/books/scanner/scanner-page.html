@@ -17,7 +17,7 @@
     }
   </div>
 
-  @if (phoneScannerService.pairingState() === 'failed') {
+  @if (phoneScannerService.failed()) {
     <p class="hint err-msg" role="alert">{{ t('books.scanner.failed') }}</p>
   } @else if (!phoneScannerService.available()) {
     <div class="empty" data-testid="scanner-unavailable">
@@ -26,49 +26,17 @@
     </div>
   } @else {
     <div class="scanner">
-      <section class="pairing" [attr.aria-label]="t('books.scanner.pairing.label')">
-        @if (phoneScannerService.pairingCode(); as pairingCode) {
-          <img
-            class="pairing-code"
-            data-testid="scanner-pairing-code"
-            [class.stale]="phoneScannerService.expired()"
-            [src]="pairingCode"
-            [alt]="t('books.scanner.pairing.alt')"
-          />
+      <section class="pairing" [attr.aria-label]="t('phones.title')">
+        @if (phonesService.phones().length) {
+          <ul class="connected-phones">
+            @for (phone of phonesService.phones(); track phone.id) {
+              <li data-testid="connected-phone"><app-icon name="phone" />{{ phone.name }}</li>
+            }
+          </ul>
+          <p>{{ t('books.scanner.onPhone') }}</p>
+          <a routerLink="/phones" data-testid="other-phones">{{ t('phones.title') }}</a>
         } @else {
-          <div class="pairing-code waiting" aria-hidden="true">
-            <span class="btn-spinner"></span>
-          </div>
-        }
-        @if (phoneScannerService.expired()) {
-          <p class="err-msg" role="status">{{ t('books.scanner.pairing.expired') }}</p>
-          <button
-            type="button"
-            class="btn"
-            data-testid="scanner-renew"
-            (click)="phoneScannerService.renew()"
-          >
-            {{ t('books.scanner.pairing.renew') }}
-          </button>
-        } @else if (phoneScannerService.expiresAt(); as expiresAt) {
-          <p class="hint">
-            {{
-              t('books.scanner.pairing.validUntil', { time: localFormatService.time(expiresAt) })
-            }}
-          </p>
-        }
-        <p>{{ t('books.scanner.pairing.scan') }}</p>
-        @if (phoneScannerService.phoneAppUrl(); as phoneAppUrl) {
-          <p class="hint">
-            {{ t('books.scanner.pairing.noApp') }}
-            <a
-              [href]="phoneAppUrl"
-              target="_blank"
-              rel="noopener"
-              data-testid="scanner-phone-app"
-              >{{ t('books.scanner.pairing.download') }}</a
-            >
-          </p>
+          <app-phone-pairing />
         }
       </section>
 

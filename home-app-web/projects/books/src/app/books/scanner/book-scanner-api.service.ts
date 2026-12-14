@@ -1,12 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  ScanSessionView,
-  ScannerStatus,
-  StartScanSessionRequest,
-  StartedScanSessionResponse,
-} from '../data/book-models';
+import { ScanSessionView, ScannerStatus, StartScanSessionRequest } from '../data/book-models';
 
 const SCANNER = '/api/books/scanner';
 const SESSIONS = `${SCANNER}/sessions`;
@@ -19,12 +14,9 @@ export class BookScannerApiService {
     return this.http.get<ScannerStatus>(SCANNER);
   }
 
-  startSession(
-    sessionId: string,
-    coverFor: string | null = null,
-  ): Observable<StartedScanSessionResponse> {
+  startSession(sessionId: string, coverFor: string | null = null): Observable<void> {
     const request: StartScanSessionRequest | null = coverFor ? { coverFor } : null;
-    return this.http.put<StartedScanSessionResponse>(`${SESSIONS}/${sessionId}`, request);
+    return this.http.put<void>(`${SESSIONS}/${sessionId}`, request);
   }
 
   coverUrl(sessionId: string, isbn: string): string {

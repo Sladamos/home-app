@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PHONES_ROUTE } from '@home-app/shell';
 
 export const routes: Routes = [
   {
@@ -48,6 +49,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./finance/kinds/kinds-page').then((module) => module.KindsPage),
       },
+      PHONES_ROUTE,
     ],
   },
   { path: '**', redirectTo: '' },

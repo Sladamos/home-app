@@ -22,33 +22,15 @@
           <app-icon name="close" />
         </button>
       </div>
-      @if (state() === 'failed') {
+      @if (failed()) {
         <p class="err-msg" role="alert">{{ t('books.phoneCover.failed') }}</p>
+      } @else if (phonesService.phones().length) {
+        <p>{{ t('books.phoneCover.onPhone') }}</p>
+        <p class="hint" role="status" data-testid="phone-cover-waiting">
+          <span class="btn-spinner"></span> {{ t('books.phoneCover.waiting') }}
+        </p>
       } @else {
-        @if (pairingCode(); as code) {
-          <img
-            class="pairing-code"
-            data-testid="phone-cover-code"
-            [class.stale]="state() === 'expired'"
-            [src]="code"
-            [alt]="t('books.phoneCover.alt')"
-          />
-        } @else {
-          <div class="pairing-code waiting" aria-hidden="true">
-            <span class="btn-spinner"></span>
-          </div>
-        }
-        @if (state() === 'expired') {
-          <p class="err-msg" role="status">{{ t('books.phoneCover.expired') }}</p>
-          <button type="button" class="btn" (click)="start()">
-            {{ t('books.phoneCover.renew') }}
-          </button>
-        } @else {
-          <p>{{ t('books.phoneCover.scan') }}</p>
-          <p class="hint" role="status">
-            <span class="btn-spinner"></span> {{ t('books.phoneCover.waiting') }}
-          </p>
-        }
+        <app-phone-pairing />
       }
     </div>
   </div>

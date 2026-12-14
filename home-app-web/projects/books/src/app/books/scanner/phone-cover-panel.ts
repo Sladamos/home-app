@@ -13,13 +13,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { EMPTY, Subscription, catchError, filter, switchMap, take, timer } from 'rxjs';
 import { BookScannerApiService } from './book-scanner-api.service';
 import { SCAN_REFRESH_MILLIS } from './phone-scanner.service';
-import { AppIcon } from '@home-app/shell';
-
-type PhoneCoverState = 'starting' | 'waiting' | 'expired' | 'failed';
+import { AppIcon, PhonePairing, PhonesService } from '@home-app/shell';
 
 @Component({
   selector: 'app-phone-cover-panel',
-  imports: [A11yModule, AppIcon, TranslocoDirective],
+  imports: [A11yModule, AppIcon, PhonePairing, TranslocoDirective],
   templateUrl: './phone-cover-panel.html',
   host: { '(click)': 'onScrimClick($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,26 +31,22 @@ export class PhoneCoverPanel implements OnInit {
   private readonly sessionId = crypto.randomUUID();
   private watching: Subscription | null = null;
 
-  protected readonly state = signal<PhoneCoverState>('starting');
-  protected readonly pairingCode = signal<string | null>(null);
+  protected readonly phonesService = inject(PhonesService);
+  protected readonly failed = signal(false);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.end());
   }
 
   ngOnInit(): void {
+    this.phonesService.load();
     this.start();
   }
 
-  protected start(): void {
-    this.state.set('starting');
+  private start(): void {
     this.bookScannerApiService.startSession(this.sessionId, this.title().trim() || null).subscribe({
-      next: (started) => {
-        this.pairingCode.set(started.pairingCode ?? null);
-        this.state.set('waiting');
-        this.watch();
-      },
-      error: () => this.state.set('failed'),
+      next: () => this.watch(),
+      error: () => this.failed.set(true),
     });
   }
 
@@ -77,7 +71,7 @@ export class PhoneCoverPanel implements OnInit {
         ),
         filter((view) => {
           if (view.expired) {
-            this.state.set('expired');
+            this.start();
           }
           return view.covers?.forBook === true;
         }),
@@ -86,7 +80,7 @@ export class PhoneCoverPanel implements OnInit {
       )
       .subscribe({
         next: (photo) => this.picked.emit(photo),
-        error: () => this.state.set('failed'),
+        error: () => this.failed.set(true),
       });
   }
 

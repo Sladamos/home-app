@@ -37,5 +37,35 @@
   },
   "modules": {
     "choose": "HomeApp modules"
+  },
+  "phones": {
+    "title": "Phones",
+    "connect": "Connect a phone",
+    "none": "No connected phones",
+    "unavailable": "Phones work with the cloud database.",
+    "lastSeen": "Last used: {{when}}",
+    "disconnectsOn": "Disconnects if not used by: {{when}}",
+    "disconnect": {
+      "action": "Disconnect",
+      "title": "Disconnect the phone?",
+      "text": "{{name}} will no longer be able to send anything.",
+      "ok": "Disconnect",
+      "failed": "The phone could not be disconnected."
+    },
+    "pairing": {
+      "alt": "QR code that connects a phone",
+      "scan": "Scan it in the HomeApp app on the phone.",
+      "validUntil": "The code works until {{time}}.",
+      "noApp": "No app yet?",
+      "download": "Get HomeApp for Android",
+      "question": "Connect this phone?",
+      "number": "The phone must show the number",
+      "yes": "Connect",
+      "no": "No",
+      "expired": "The code is no longer valid.",
+      "newCode": "Show a new code",
+      "failed": "The phone could not be connected.",
+      "again": "Try again"
+    }
   }
 }

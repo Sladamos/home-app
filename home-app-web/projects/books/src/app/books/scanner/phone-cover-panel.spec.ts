@@ -37,10 +37,13 @@ describe('PhoneCoverPanel', () => {
     fixture.componentInstance.picked.subscribe((file) => picked.push(file));
     fixture.detectChanges();
 
+    http
+      .expectOne('/api/core/phones')
+      .flush({ available: true, phones: [{ id: 'phone-1', name: 'Pixel 8' }] });
     const start = http.expectOne(SESSION);
     expect(start.request.method).toBe('PUT');
     expect(start.request.body).toEqual({ coverFor: 'Potop' });
-    start.flush({ pairingCode: 'data:image/png;base64,AA', expiresAt: '2026-12-05T13:00:00Z' });
+    start.flush(null);
 
     vi.advanceTimersByTime(0);
     http.expectOne(SESSION).flush({ expired: false, books: [], covers: { forBook: false } });

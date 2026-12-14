@@ -19,3 +19,7 @@ export * from './lib/home-app-root';
 export * from './lib/home-app-shell';
 export * from './lib/modules/home-app-module';
 export * from './lib/modules/installed-modules.service';
+export * from './lib/phones/phone-models';
+export * from './lib/phones/phone-pairing';
+export * from './lib/phones/phones-route';
+export * from './lib/phones/phones.service';

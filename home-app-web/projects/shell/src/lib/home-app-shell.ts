@@ -16,6 +16,7 @@ import { TranslationHttpLoader } from './core/i18n/translation-http-loader';
 import { ThemeService } from './core/theme/theme.service';
 import { CURRENT_MODULE, HomeAppModule } from './modules/home-app-module';
 import { InstalledModulesService } from './modules/installed-modules.service';
+import { PhonesService } from './phones/phones.service';
 
 export function provideHomeAppShell(
   currentModule: HomeAppModule,
@@ -39,6 +40,7 @@ export function provideHomeAppShell(
     provideAppInitializer(() => {
       inject(ThemeService).start();
       inject(InstalledModulesService).load();
+      inject(PhonesService).load();
       return inject(LanguageService).start();
     }),
   ];

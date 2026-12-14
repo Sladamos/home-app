@@ -1,6 +1,5 @@
 package com.sladamos.book.api;
 
-import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -49,13 +48,10 @@ class BookScannerControllerPostgresTest {
     }
 
     @Test
-    void shouldStartAScanSessionWithAPairingCodeAndEndIt() throws Exception {
+    void shouldStartAScanSessionAndEndIt() throws Exception {
         UUID sessionId = UUID.randomUUID();
 
-        mockMvc.perform(put("/api/books/scanner/sessions/" + sessionId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.pairingCode", startsWith("data:image/png;base64,")))
-                .andExpect(jsonPath("$.expiresAt").exists());
+        mockMvc.perform(put("/api/books/scanner/sessions/" + sessionId)).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/books/scanner/sessions/" + sessionId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.expired").value(false))
@@ -77,7 +73,7 @@ class BookScannerControllerPostgresTest {
         mockMvc.perform(put("/api/books/scanner/sessions/" + sessionId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"coverFor\": \"Potop\"}"))
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
         jdbcClient
                 .sql("INSERT INTO scanned_cover (session_id, isbn, photo) VALUES (:id, '9788308060179', :photo),"
                         + " (:id, NULL, :photo)")

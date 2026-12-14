@@ -28,6 +28,16 @@
     <ng-container [ngTemplateOutlet]="tools" />
   }
   <div class="tools">
+    @if (phonesService.available()) {
+      <a
+        class="icon-btn"
+        routerLink="/phones"
+        data-testid="phones-open"
+        [attr.aria-label]="t('phones.title')"
+        [attr.title]="t('phones.title')"
+        ><app-icon name="phone"
+      /></a>
+    }
     <div class="language" role="group" [attr.aria-label]="t('language.label')">
       @for (language of languages; track language) {
         <button
