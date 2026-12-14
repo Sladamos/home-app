@@ -12,8 +12,19 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
+import com.sladamos.scanner.connection.ConnectionController
+import com.sladamos.scanner.connection.ConnectionReplyReader
+import com.sladamos.scanner.connection.ConnectionTools
+import com.sladamos.scanner.connection.DatabaseConnectionRelay
+import com.sladamos.scanner.connection.DatabaseFunctions
+import com.sladamos.scanner.connection.EncryptedConnectionStore
+import com.sladamos.scanner.connection.PhoneKeys
+import com.sladamos.scanner.connection.PhoneName
+import com.sladamos.scanner.connection.PhonePairingCodeReader
+import com.sladamos.scanner.connection.SavedConnectionText
 import java.io.File
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
 
 class MainActivity : ComponentActivity() {
 
@@ -26,10 +37,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         scanFeedback = ScanFeedback(this)
+        val databaseFunctions = DatabaseFunctions()
         val scannerTools = ScannerTools(
-            PairingCodeReader(),
             IsbnBarcode(),
-            ScanRelay(RelayReplyReader()),
+            ScanRelay(databaseFunctions, RelayReplyReader(), SessionAnswerReader()),
             scanFeedback,
             BarcodeSightings(System::currentTimeMillis),
             BarcodeConfirmations(System::currentTimeMillis),
@@ -48,8 +59,24 @@ class MainActivity : ComponentActivity() {
         phoneUpdates = PhoneUpdates(updateTools, lifecycleScope)
         val homeAppColors = HomeAppColors()
         val homeAppTheme = HomeAppTheme(homeAppColors)
-        val scannerScreen = ScannerScreen(ScannerController(scannerTools, lifecycleScope), homeAppColors)
-        val homeAppScreen = HomeAppScreen(scannerScreen, UpdateDialog(phoneUpdates, homeAppColors))
+        val homeAppParts = HomeAppParts(homeAppColors)
+        val homeAppLook = HomeAppLook(homeAppParts, homeAppColors)
+        val pageHeader = PageHeader(homeAppParts, homeAppColors)
+        val cameraAccess = CameraAccess(CameraPermissionScreen(homeAppParts, homeAppColors))
+        val appNavigation = AppNavigation()
+        val connectionController = connectionController(databaseFunctions)
+        val scannerController = ScannerController(scannerTools, connectionController, lifecycleScope)
+        val previousVersionButton = PreviousVersionButton(phoneUpdates, homeAppParts)
+        val appScreens = AppScreens(
+            appNavigation,
+            ConnectScreen(connectionController, cameraAccess, previousVersionButton, homeAppLook),
+            WaitingScreen(connectionController, WhileVisible(), homeAppLook),
+            StartScreen(appNavigation, pageHeader, homeAppColors),
+            SettingsScreen(appNavigation, connectionController, pageHeader, previousVersionButton, homeAppLook),
+            ScannerScreen(scannerController, appNavigation, cameraAccess, homeAppLook),
+        )
+        val updateDialog = UpdateDialog(phoneUpdates, homeAppColors)
+        val homeAppScreen = HomeAppScreen(connectionController, appScreens, updateDialog, homeAppColors)
         setContent {
             homeAppTheme.Content {
                 homeAppScreen.Content()
@@ -57,6 +84,11 @@ class MainActivity : ComponentActivity() {
         }
         scheduleUpdateChecks()
         phoneUpdates.check()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        phoneUpdates.findPrevious()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -84,6 +116,20 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         scanFeedback.release()
         super.onDestroy()
+    }
+
+    private fun connectionController(databaseFunctions: DatabaseFunctions): ConnectionController {
+        val phoneKeys = PhoneKeys()
+        val connectionRelay =
+            DatabaseConnectionRelay(databaseFunctions, ConnectionReplyReader(), phoneKeys, PhoneName(this))
+        val connectionTools = ConnectionTools(
+            PhonePairingCodeReader(),
+            connectionRelay,
+            EncryptedConnectionStore(this, SavedConnectionText()),
+            phoneKeys,
+            Dispatchers.IO,
+        )
+        return ConnectionController(connectionTools, lifecycleScope)
     }
 
     private fun scheduleUpdateChecks() {

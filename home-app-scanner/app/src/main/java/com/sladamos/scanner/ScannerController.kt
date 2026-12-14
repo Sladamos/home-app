@@ -1,28 +1,49 @@
 package com.sladamos.scanner
 
 import android.graphics.Bitmap
+import com.sladamos.scanner.connection.ConnectionController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class ScannerController(private val scannerTools: ScannerTools, private val coroutineScope: CoroutineScope) {
+class ScannerController(
+    private val scannerTools: ScannerTools,
+    private val connectionController: ConnectionController,
+    private val coroutineScope: CoroutineScope,
+) {
 
     val scannerState = ScannerState()
     private val coverStart = CoverStart()
+    private var lastSessionId: String? = null
 
     init {
         scannerState.scanCovers = scannerTools.coverTools.scanCoversPreference.isOn()
     }
 
-    fun onBarcode(rawValue: String) {
-        val pairingCode = scannerTools.pairingCodeReader.read(rawValue)
-        if (pairingCode != null) {
-            pair(pairingCode)
+    suspend fun refreshSession() {
+        val phoneConnection = connectionController.connectionState.savedConnection?.phoneConnection ?: return
+        val sessionAnswer = withContext(Dispatchers.IO) { scannerTools.scanRelay.openSession(phoneConnection) }
+        if (sessionAnswer.status == SessionStatus.DISCONNECTED) {
+            endConnection()
             return
         }
-        val currentPairing = scannerState.pairingCode ?: return
-        if (currentPairing.coverFor != null || scannerState.coverRequest != null || scannerState.coverEdit != null) {
+        if (scannerState.coverEdit != null) {
+            return
+        }
+        scannerState.sessionStatus = sessionAnswer.status
+        if (sessionAnswer.status == SessionStatus.CLOSED) {
+            scannerState.scanSession = null
+            scannerState.coverRequest = null
+        }
+        if (sessionAnswer.status == SessionStatus.OPEN && sessionAnswer.sessionId != null) {
+            open(ScanSession(phoneConnection, sessionAnswer.sessionId, sessionAnswer.coverFor))
+        }
+    }
+
+    fun onBarcode(rawValue: String) {
+        val currentSession = scannerState.scanSession ?: return
+        if (currentSession.coverFor != null || scannerState.coverRequest != null || scannerState.coverEdit != null) {
             return
         }
         val isbn = scannerTools.isbnBarcode.isbnOf(rawValue) ?: return
@@ -33,24 +54,26 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
             return
         }
         if (scannerState.scannedIsbns.reachedComputer(isbn)) {
-            coroutineScope.launch { deliverAgain(currentPairing, isbn) }
+            coroutineScope.launch { deliverAgain(currentSession, isbn) }
             return
         }
         scannerState.scannedIsbns = scannerState.scannedIsbns.sending(isbn)
         scannerTools.scanFeedback.scanned()
-        coroutineScope.launch { deliver(currentPairing, isbn) }
+        coroutineScope.launch { deliver(currentSession, isbn) }
         scannerState.coverRequest = coverStart.afterScan(isbn, scannerState.scanCovers)
     }
 
     fun finish() {
         scannerTools.barcodeSightings.forget()
-        scannerState.pairingCode = null
+        scannerState.scanSession = null
         scannerState.scannedIsbns = ScannedIsbns(emptyList())
         scannerState.notice = null
         scannerState.coverRequest = null
         scannerState.coverEdit = null
         scannerState.coverPreview = null
         scannerState.bookCoverStatus = CoverStatus.NONE
+        scannerState.sessionStatus = SessionStatus.SEARCHING
+        lastSessionId = null
     }
 
     fun dismissNotice() {
@@ -63,7 +86,7 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
     }
 
     fun askForCover(isbn: String?) {
-        if (scannerState.pairingCode != null) {
+        if (scannerState.scanSession != null) {
             scannerState.coverRequest = CoverRequest(isbn)
         }
     }
@@ -115,29 +138,32 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
     fun sendCover() {
         val coverEdit = scannerState.coverEdit ?: return
         val cover = scannerState.coverPreview ?: return
-        val pairingCode = scannerState.pairingCode ?: return
+        val scanSession = scannerState.scanSession ?: return
         scannerState.coverEdit = null
         scannerState.coverPreview = null
         showCover(coverEdit.isbn, CoverStatus.SENDING)
-        coroutineScope.launch { deliverCover(pairingCode, CoverPhoto(coverEdit.isbn, cover)) }
+        coroutineScope.launch { deliverCover(scanSession, CoverPhoto(coverEdit.isbn, cover)) }
     }
 
-    private fun pair(pairingCode: PairingCode) {
-        if (pairingCode == scannerState.pairingCode) {
+    private fun open(scanSession: ScanSession) {
+        if (scanSession == scannerState.scanSession) {
             return
         }
+        scannerState.scanSession = scanSession
+        if (scanSession.sessionId == lastSessionId) {
+            return
+        }
+        lastSessionId = scanSession.sessionId
         scannerTools.barcodeSightings.forget()
-        scannerState.pairingCode = pairingCode
         scannerState.scannedIsbns = ScannedIsbns(emptyList())
         scannerState.bookCoverStatus = CoverStatus.NONE
         scannerTools.scanFeedback.paired()
-        scannerState.notice = if (pairingCode.coverFor == null) ScannerNotice.PAIRED else null
-        scannerState.coverRequest = coverStart.afterPairing(pairingCode)
+        scannerState.coverRequest = coverStart.afterOpening(scanSession)
     }
 
-    private suspend fun deliver(pairingCode: PairingCode, isbn: String) {
-        val relayAnswer = withContext(Dispatchers.IO) { scannerTools.scanRelay.send(pairingCode, isbn) }
-        if (scannerState.pairingCode != pairingCode) {
+    private suspend fun deliver(scanSession: ScanSession, isbn: String) {
+        val relayAnswer = withContext(Dispatchers.IO) { scannerTools.scanRelay.send(scanSession, isbn) }
+        if (scannerState.scanSession != scanSession) {
             return
         }
         scannerState.scannedIsbns = scannerState.scannedIsbns.answered(isbn, relayAnswer.status)
@@ -147,9 +173,9 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         showSessionProblem(relayAnswer)
     }
 
-    private suspend fun deliverAgain(pairingCode: PairingCode, isbn: String) {
-        val relayAnswer = withContext(Dispatchers.IO) { scannerTools.scanRelay.send(pairingCode, isbn) }
-        if (scannerState.pairingCode != pairingCode) {
+    private suspend fun deliverAgain(scanSession: ScanSession, isbn: String) {
+        val relayAnswer = withContext(Dispatchers.IO) { scannerTools.scanRelay.send(scanSession, isbn) }
+        if (scannerState.scanSession != scanSession) {
             return
         }
         if (relayAnswer == RelayAnswer.ADDED) {
@@ -163,6 +189,9 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
     }
 
     private fun showSessionProblem(relayAnswer: RelayAnswer) {
+        if (relayAnswer == RelayAnswer.DISCONNECTED) {
+            endConnection()
+        }
         if (relayAnswer == RelayAnswer.SESSION_ENDED) {
             endSession()
         }
@@ -171,17 +200,20 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         }
     }
 
-    private suspend fun deliverCover(pairingCode: PairingCode, coverPhoto: CoverPhoto) {
+    private suspend fun deliverCover(scanSession: ScanSession, coverPhoto: CoverPhoto) {
         val isbn = coverPhoto.isbn
         val relayAnswer = withContext(Dispatchers.Default) {
             val jpeg = scannerTools.coverTools.coverPhotos.jpegOf(coverPhoto.cover)
-            withContext(Dispatchers.IO) { scannerTools.scanRelay.sendCover(pairingCode, CoverShot(isbn, jpeg)) }
+            withContext(Dispatchers.IO) { scannerTools.scanRelay.sendCover(scanSession, CoverShot(isbn, jpeg)) }
         }
-        if (scannerState.pairingCode != pairingCode) {
+        if (scannerState.scanSession != scanSession) {
             return
         }
         val sent = relayAnswer == RelayAnswer.ADDED
         showCover(isbn, if (sent) CoverStatus.SENT else CoverStatus.FAILED)
+        if (relayAnswer == RelayAnswer.DISCONNECTED) {
+            endConnection()
+        }
         if (relayAnswer == RelayAnswer.SESSION_ENDED) {
             endSession()
         }
@@ -195,8 +227,14 @@ class ScannerController(private val scannerTools: ScannerTools, private val coro
         scannerState.scannedIsbns = scannerState.scannedIsbns.withCover(isbn, coverStatus)
     }
 
+    private fun endConnection() {
+        finish()
+        connectionController.disconnectedByComputer()
+    }
+
     private fun endSession() {
-        scannerState.pairingCode = null
+        scannerState.scanSession = null
+        scannerState.sessionStatus = SessionStatus.CLOSED
         scannerState.coverRequest = null
         scannerState.coverEdit = null
         scannerState.coverPreview = null

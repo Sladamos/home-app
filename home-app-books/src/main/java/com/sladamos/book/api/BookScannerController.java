@@ -6,9 +6,7 @@ import com.sladamos.book.application.scanner.ScanSessionView;
 import com.sladamos.book.application.scanner.ScannerStatus;
 import com.sladamos.book.application.scanner.ScannerStatusService;
 import com.sladamos.book.application.scanner.StartScanSessionCommand;
-import com.sladamos.book.application.scanner.StartedScanSession;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -28,8 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(path = "/api/books/scanner", produces = MediaType.APPLICATION_JSON_VALUE)
 @Tag(name = "Book scanner")
 public class BookScannerController {
-
-    private static final String PNG_DATA_PREFIX = "data:image/png;base64,";
 
     private final ScanSessionService scanSessionService;
 
@@ -52,12 +48,11 @@ public class BookScannerController {
     }
 
     @PutMapping("/sessions/{sessionId}")
-    public StartedScanSessionResponse startScanSession(
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void startScanSession(
             @PathVariable UUID sessionId, @RequestBody(required = false) StartScanSessionRequest request) {
         StartScanSessionCommand command = scannerRequestMapper.startScanSessionCommand(sessionId, request);
-        StartedScanSession startedScanSession = scanSessionService.start(command);
-        String pairingCode = PNG_DATA_PREFIX + Base64.getEncoder().encodeToString(startedScanSession.pairingCodePng());
-        return new StartedScanSessionResponse(pairingCode, startedScanSession.expiresAt());
+        scanSessionService.start(command);
     }
 
     @GetMapping("/sessions/{sessionId}")

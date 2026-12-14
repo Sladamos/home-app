@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { PHONES_ROUTE } from '@home-app/shell';
 import { PhoneScannerService } from './books/scanner/phone-scanner.service';
 import { ShelfService } from './books/shelf/shelf.service';
 import { PendingChangesService } from './books/shared/pending-changes.service';
@@ -40,6 +41,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./books/genres/genres-page').then((module) => module.GenresPage),
       },
+      PHONES_ROUTE,
     ],
   },
   { path: '**', redirectTo: '' },

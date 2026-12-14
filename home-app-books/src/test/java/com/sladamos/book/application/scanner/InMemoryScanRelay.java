@@ -11,8 +11,6 @@ import java.util.UUID;
 
 public class InMemoryScanRelay implements ScanRelay {
 
-    private final RelayAddress relayAddress = new RelayAddress("https://abc.supabase.co", "sb_publishable_test");
-
     private final Map<UUID, ScanSessionOpening> openings = new HashMap<>();
 
     private final Map<UUID, List<String>> scannedIsbns = new HashMap<>();
@@ -38,14 +36,17 @@ public class InMemoryScanRelay implements ScanRelay {
     }
 
     @Override
-    public Optional<RelayAddress> address() {
-        return Optional.of(relayAddress);
+    public boolean isAvailable() {
+        return true;
     }
 
     @Override
     public void open(ScanSessionOpening scanSessionOpening) {
         openings.put(scanSessionOpening.sessionId(), scanSessionOpening);
     }
+
+    @Override
+    public void watch(UUID sessionId) {}
 
     @Override
     public Optional<ScanSessionRecord> session(UUID sessionId) {

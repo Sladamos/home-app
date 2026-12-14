@@ -15,7 +15,6 @@ import com.sladamos.book.application.query.RecordTimes;
 import com.sladamos.book.domain.copy.CopyStatus;
 import com.sladamos.book.domain.details.Authorship;
 import com.sladamos.book.domain.reading.ReadingStatus;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -38,8 +37,6 @@ class ScanSessionServiceTest {
 
     private static final byte[] PHOTO = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
 
-    private final ScanSecrets scanSecrets = new ScanSecrets();
-
     private final BookSummary potop = bookWithIsbn("Potop", "978-83-08-06017-9");
 
     private StartScanSessionCommand startOf(UUID id) {
@@ -58,31 +55,15 @@ class ScanSessionServiceTest {
 
     private ScanSessionService serviceAt(Instant now) {
         BookQueries bookQueries = new ShelvedIsbnBookQueries(Set.of("9791032305690", POTOP), List.of(potop));
-        return new ScanSessionService(
-                scanRelay, new TextPairingCodePicture(), bookQueries, Clock.fixed(now, ZoneOffset.UTC));
+        return new ScanSessionService(scanRelay, bookQueries, Clock.fixed(now, ZoneOffset.UTC));
     }
 
     @Test
-    void shouldShowAPairingCodeWithTheRelayAndTheSecretWhoseHashIsStored() {
-        StartedScanSession started = serviceAt(NOON).start(startOf(sessionId));
+    void shouldOpenASessionForAnHour() {
+        serviceAt(NOON).start(startOf(sessionId));
 
-        String pairingCode = new String(started.pairingCodePng(), StandardCharsets.UTF_8);
-        assertThat(pairingCode)
-                .startsWith("homeapp-scan:1?url=https%3A%2F%2Fabc.supabase.co&key=sb_publishable_test&session="
-                        + sessionId + "&secret=");
-        String secret = pairingCode.substring(pairingCode.indexOf("&secret=") + "&secret=".length());
         assertThat(scanRelay.opening(sessionId))
-                .map(ScanSessionOpening::secretHash)
-                .contains(scanSecrets.hashOf(secret));
-        assertThat(started.expiresAt()).isEqualTo(NOON.plus(Duration.ofHours(1)));
-    }
-
-    @Test
-    void shouldGiveEverySessionADifferentSecret() {
-        String first = new String(serviceAt(NOON).start(startOf(sessionId)).pairingCodePng(), StandardCharsets.UTF_8);
-        String second = new String(serviceAt(NOON).start(startOf(sessionId)).pairingCodePng(), StandardCharsets.UTF_8);
-
-        assertThat(first).isNotEqualTo(second);
+                .contains(new ScanSessionOpening(sessionId, Optional.empty(), NOON.plus(Duration.ofHours(1))));
     }
 
     @Test
@@ -126,12 +107,14 @@ class ScanSessionServiceTest {
     }
 
     @Test
-    void shouldPutTheTitleOfTheBookInThePairingCodeOfACoverSession() {
+    void shouldTellThePhoneWhichBookNeedsACover() {
         StartScanSessionCommand command = new StartScanSessionCommand(sessionId, Optional.of("Ogniem i mieczem"));
 
-        StartedScanSession started = serviceAt(NOON).start(command);
+        serviceAt(NOON).start(command);
 
-        assertThat(new String(started.pairingCodePng(), StandardCharsets.UTF_8)).endsWith("&cover=Ogniem+i+mieczem");
+        assertThat(scanRelay.opening(sessionId))
+                .flatMap(ScanSessionOpening::coverFor)
+                .contains("Ogniem i mieczem");
     }
 
     @Test

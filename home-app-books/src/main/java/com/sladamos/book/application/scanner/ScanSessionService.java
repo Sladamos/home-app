@@ -21,38 +21,25 @@ public class ScanSessionService {
 
     private final ScanRelay scanRelay;
 
-    private final PairingCodePicture pairingCodePicture;
-
     private final BookQueries bookQueries;
 
     private final Clock clock;
 
-    private final ScanSecrets scanSecrets = new ScanSecrets();
-
-    private final PairingCodeText pairingCodeText = new PairingCodeText();
-
-    public ScanSessionService(
-            ScanRelay scanRelay, PairingCodePicture pairingCodePicture, BookQueries bookQueries, Clock clock) {
+    public ScanSessionService(ScanRelay scanRelay, BookQueries bookQueries, Clock clock) {
         this.scanRelay = scanRelay;
-        this.pairingCodePicture = pairingCodePicture;
         this.bookQueries = bookQueries;
         this.clock = clock;
     }
 
-    public StartedScanSession start(StartScanSessionCommand command) {
-        RelayAddress relayAddress = scanRelay.address().orElseThrow(ScannerUnavailableException::new);
+    public void start(StartScanSessionCommand command) {
         Instant now = clock.instant();
-        ScanSecret scanSecret = scanSecrets.newSecret();
         Instant expiresAt = now.plus(SESSION_LENGTH);
-        scanRelay.open(new ScanSessionOpening(command.sessionId(), scanSecret.hash(), expiresAt));
+        scanRelay.open(new ScanSessionOpening(command.sessionId(), command.coverFor(), expiresAt));
         scanRelay.closeExpired(now);
-        ScanPairing scanPairing = new ScanPairing(command.sessionId(), scanSecret, command.coverFor());
-        String pairingCode = pairingCodeText.of(relayAddress, scanPairing);
-        byte[] pairingCodePng = pairingCodePicture.pngOf(pairingCode);
-        return new StartedScanSession(pairingCodePng, expiresAt);
     }
 
     public ScanSessionView session(UUID sessionId) {
+        scanRelay.watch(sessionId);
         ScanSessionRecord scanSessionRecord =
                 scanRelay.session(sessionId).orElseThrow(() -> new ScanSessionNotFoundException(sessionId));
         Set<String> shelvedIsbns = bookQueries.shelvedIsbn13s();

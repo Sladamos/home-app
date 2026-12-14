@@ -1,62 +1,53 @@
 package com.sladamos.scanner
 
-import org.json.JSONObject
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
+import com.sladamos.scanner.connection.DatabaseAddress
+import com.sladamos.scanner.connection.DatabaseCall
+import com.sladamos.scanner.connection.DatabaseFunctions
+import com.sladamos.scanner.connection.DatabaseReply
+import com.sladamos.scanner.connection.PhoneConnection
 import java.util.Base64
+import org.json.JSONObject
 
-class ScanRelay(private val relayReplyReader: RelayReplyReader) {
+class ScanRelay(
+    private val databaseFunctions: DatabaseFunctions,
+    private val relayReplyReader: RelayReplyReader,
+    private val sessionAnswerReader: SessionAnswerReader,
+) {
 
     private val timeoutMillis = 10_000
     private val coverTimeoutMillis = 30_000
-    private val firstErrorStatus = 300
 
-    fun send(pairingCode: PairingCode, isbn: String): RelayAnswer {
-        val body = JSONObject()
-            .put("session_id", pairingCode.sessionId)
-            .put("session_secret", pairingCode.sessionSecret)
-            .put("scanned_isbn", isbn)
-            .toString()
-        return answerOf(RelayCall(pairingCode, "add_scanned_isbn", timeoutMillis), body)
+    fun openSession(phoneConnection: PhoneConnection): SessionAnswer {
+        val databaseCall = DatabaseCall("open_scan_session", keyOf(phoneConnection), timeoutMillis)
+        return sessionAnswerReader.answerOf(replyOf(phoneConnection, databaseCall))
     }
 
-    fun sendCover(pairingCode: PairingCode, coverShot: CoverShot): RelayAnswer {
-        val body = JSONObject()
-            .put("session_id", pairingCode.sessionId)
-            .put("session_secret", pairingCode.sessionSecret)
+    fun send(scanSession: ScanSession, isbn: String): RelayAnswer {
+        val arguments = keyOf(scanSession.phoneConnection)
+            .put("session_id", scanSession.sessionId)
+            .put("scanned_isbn", isbn)
+        return answerOf(scanSession, DatabaseCall("add_phone_isbn", arguments, timeoutMillis))
+    }
+
+    fun sendCover(scanSession: ScanSession, coverShot: CoverShot): RelayAnswer {
+        val arguments = keyOf(scanSession.phoneConnection)
+            .put("session_id", scanSession.sessionId)
             .put("scanned_isbn", coverShot.isbn ?: JSONObject.NULL)
             .put("photo_base64", Base64.getEncoder().encodeToString(coverShot.jpeg))
-            .toString()
-        return answerOf(RelayCall(pairingCode, "add_scanned_cover", coverTimeoutMillis), body)
+        return answerOf(scanSession, DatabaseCall("add_phone_cover", arguments, coverTimeoutMillis))
     }
 
-    private fun answerOf(relayCall: RelayCall, body: String): RelayAnswer {
-        return try {
-            val address = URL(relayCall.pairingCode.projectUrl + "/rest/v1/rpc/" + relayCall.function)
-            answerOf(address.openConnection() as HttpURLConnection, relayCall, body)
-        } catch (exception: IOException) {
-            RelayAnswer.NOT_DELIVERED
-        }
+    private fun answerOf(scanSession: ScanSession, databaseCall: DatabaseCall): RelayAnswer {
+        val databaseReply = replyOf(scanSession.phoneConnection, databaseCall)
+        return relayReplyReader.answerOf(databaseReply?.body.orEmpty())
     }
 
-    private fun answerOf(connection: HttpURLConnection, relayCall: RelayCall, body: String): RelayAnswer {
-        try {
-            connection.requestMethod = "POST"
-            connection.connectTimeout = relayCall.timeoutMillis
-            connection.readTimeout = relayCall.timeoutMillis
-            connection.doOutput = true
-            connection.setRequestProperty("apikey", relayCall.pairingCode.publishableKey)
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("Accept", "application/json")
-            connection.outputStream.use { output -> output.write(body.toByteArray(Charsets.UTF_8)) }
-            if (connection.responseCode >= firstErrorStatus) {
-                return RelayAnswer.NOT_DELIVERED
-            }
-            val reply = connection.inputStream.use { input -> input.readBytes().toString(Charsets.UTF_8) }
-            return relayReplyReader.answerOf(reply)
-        } finally {
-            connection.disconnect()
-        }
+    private fun keyOf(phoneConnection: PhoneConnection): JSONObject {
+        return JSONObject().put("phone_id", phoneConnection.phoneId).put("phone_key", phoneConnection.phoneKey)
+    }
+
+    private fun replyOf(phoneConnection: PhoneConnection, databaseCall: DatabaseCall): DatabaseReply? {
+        val databaseAddress = DatabaseAddress(phoneConnection.projectUrl, phoneConnection.publishableKey)
+        return databaseFunctions.replyOf(databaseAddress, databaseCall)
     }
 }

@@ -1,5 +1,6 @@
 package com.sladamos.scanner
 
+import com.sladamos.scanner.connection.PhoneConnection
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -7,18 +8,19 @@ class CoverStartTest {
 
     private val coverStart = CoverStart()
 
-    private val bookPairing = PairingCode("https://relay", "key", "session", "secret", "Diuna")
-    private val scanPairing = PairingCode("https://relay", "key", "session", "secret")
+    private val phoneConnection = PhoneConnection("https://relay", "key", "phone", "secret")
+    private val bookSession = ScanSession(phoneConnection, "session", "Diuna")
+    private val scanSession = ScanSession(phoneConnection, "session")
 
     @Test
     fun opensTheCameraAtOnceWhenTheComputerAsksForACover() {
-        assertThat(coverStart.afterPairing(bookPairing)?.isbn).isNull()
-        assertThat(coverStart.afterPairing(bookPairing)).isNotNull()
+        assertThat(coverStart.afterOpening(bookSession)?.isbn).isNull()
+        assertThat(coverStart.afterOpening(bookSession)).isNotNull()
     }
 
     @Test
-    fun waitsForBarcodesWhenPairedForScanning() {
-        assertThat(coverStart.afterPairing(scanPairing)).isNull()
+    fun waitsForBarcodesWhenTheComputerScansBooks() {
+        assertThat(coverStart.afterOpening(scanSession)).isNull()
     }
 
     @Test

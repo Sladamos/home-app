@@ -37,5 +37,35 @@
   },
   "modules": {
     "choose": "Moduły HomeApp"
+  },
+  "phones": {
+    "title": "Telefony",
+    "connect": "Połącz telefon",
+    "none": "Brak połączonych telefonów",
+    "unavailable": "Telefony działają z bazą w chmurze.",
+    "lastSeen": "Ostatnio: {{when}}",
+    "disconnectsOn": "Nieużywany odłączy się: {{when}}",
+    "disconnect": {
+      "action": "Odłącz",
+      "title": "Odłączyć telefon?",
+      "text": "{{name}} nie będzie już mógł nic wysłać.",
+      "ok": "Odłącz",
+      "failed": "Nie udało się odłączyć telefonu."
+    },
+    "pairing": {
+      "alt": "Kod QR do połączenia telefonu",
+      "scan": "Zeskanuj w aplikacji HomeApp na telefonie.",
+      "validUntil": "Kod działa do {{time}}.",
+      "noApp": "Nie masz aplikacji?",
+      "download": "Pobierz HomeApp na Androida",
+      "question": "Połączyć ten telefon?",
+      "number": "Na telefonie musi być numer",
+      "yes": "Połącz",
+      "no": "Nie",
+      "expired": "Kod stracił ważność.",
+      "newCode": "Pokaż nowy kod",
+      "failed": "Nie udało się połączyć telefonu.",
+      "again": "Spróbuj jeszcze raz"
+    }
   }
 }

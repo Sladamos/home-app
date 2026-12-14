@@ -13,6 +13,7 @@
 	<artifactId>home-app-books</artifactId>
 
 	<properties>
+		<core.required.version>2.1.0</core.required.version>
 		<module.directory>${project.build.directory}/module</module.directory>
 		<module.version>2.0.0</module.version>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
@@ -72,10 +73,6 @@
 		<dependency>
 			<groupId>org.dhatim</groupId>
 			<artifactId>fastexcel-reader</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.google.zxing</groupId>
-			<artifactId>core</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

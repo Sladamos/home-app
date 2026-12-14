@@ -1,5 +1,6 @@
 package com.sladamos.scanner.github
 
+import com.sladamos.scanner.AppVersion
 import com.sladamos.scanner.PhoneRelease
 import com.sladamos.scanner.ReleaseCatalog
 import com.sladamos.scanner.ReleaseSource
@@ -17,6 +18,16 @@ class GitHubReleaseCatalog(
     private val ok = 200
 
     override fun newestRelease(): PhoneRelease? {
+        val releases = publishedReleases() ?: return null
+        return gitHubReleaseReader.newestOf(releases)
+    }
+
+    override fun releaseBefore(installed: AppVersion): PhoneRelease? {
+        val releases = publishedReleases() ?: return null
+        return gitHubReleaseReader.releaseBefore(installed, releases)
+    }
+
+    private fun publishedReleases(): String? {
         val connection = URL(releaseSource.releasesUrl).openConnection() as HttpURLConnection
         return try {
             connection.connectTimeout = timeoutMillis
@@ -26,8 +37,7 @@ class GitHubReleaseCatalog(
             if (connection.responseCode != ok) {
                 return null
             }
-            val body = connection.inputStream.use { input -> input.readBytes().toString(Charsets.UTF_8) }
-            gitHubReleaseReader.newestOf(body)
+            connection.inputStream.use { input -> input.readBytes().toString(Charsets.UTF_8) }
         } catch (exception: IOException) {
             null
         } finally {

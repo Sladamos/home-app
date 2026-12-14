@@ -1,6 +1,5 @@
 package com.sladamos.book.infrastructure.scanner;
 
-import com.sladamos.book.application.scanner.RelayAddress;
 import com.sladamos.book.application.scanner.ScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionOpening;
 import com.sladamos.book.application.scanner.ScanSessionRecord;
@@ -16,12 +15,17 @@ import org.springframework.stereotype.Component;
 public class NoScanRelay implements ScanRelay {
 
     @Override
-    public Optional<RelayAddress> address() {
-        return Optional.empty();
+    public boolean isAvailable() {
+        return false;
     }
 
     @Override
     public void open(ScanSessionOpening scanSessionOpening) {
+        throw new ScannerUnavailableException();
+    }
+
+    @Override
+    public void watch(UUID sessionId) {
         throw new ScannerUnavailableException();
     }
 

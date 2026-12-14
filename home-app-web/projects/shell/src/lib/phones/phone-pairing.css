@@ -1,0 +1,58 @@
+:host {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+p,
+h3 {
+  margin: 0;
+}
+
+.code {
+  width: min(100%, 280px);
+  aspect-ratio: 1;
+  border-radius: var(--r);
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.code.starting {
+  background: var(--surface);
+}
+
+a {
+  color: var(--accent);
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+.problem {
+  font-weight: 600;
+}
+
+.question {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.answers {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

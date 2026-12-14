@@ -37,6 +37,7 @@ const OTHER_PAGES = [
   '/templates',
   '/goals',
   '/purchases',
+  '/phones',
 ];
 
 @Component({

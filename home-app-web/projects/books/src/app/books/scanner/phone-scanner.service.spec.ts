@@ -7,7 +7,6 @@ import { PhoneScannerService, SCAN_REFRESH_MILLIS } from './phone-scanner.servic
 import { ConfirmService, ToastService } from '@home-app/shell';
 
 const SESSION_ID = '3f1c2a9e-8d4b-4c7a-9f0e-1b2c3d4e5f60';
-const PHONE_APP = 'https://example.org/phone-app';
 const SESSION = `/api/books/scanner/sessions/${SESSION_ID}`;
 const DUNE = '9780441172719';
 const SOLARIS = '9788308049402';
@@ -53,10 +52,10 @@ describe('PhoneScannerService', () => {
     bookDialogService = TestBed.inject(BookDialogService);
     confirmService = TestBed.inject(ConfirmService);
     phoneScannerService.enter();
-    http.expectOne('/api/books/scanner').flush({ available: true, phoneAppUrl: PHONE_APP });
+    http.expectOne('/api/books/scanner').flush({ available: true });
     const start = http.expectOne(SESSION);
     expect(start.request.method).toBe('PUT');
-    start.flush({ pairingCode: 'data:image/png;base64,AA', expiresAt: '2026-12-05T13:00:00Z' });
+    start.flush(null);
     vi.advanceTimersByTime(0);
     http.expectOne(SESSION).flush(sessionWith());
   });
@@ -66,12 +65,10 @@ describe('PhoneScannerService', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows the pairing code and the books that come from the phone with their titles', () => {
+  it('shows the books that come from the phone with their titles', () => {
     refresh(sessionWith(DUNE, SOLARIS));
     answerLookups();
 
-    expect(phoneScannerService.pairingCode()).toBe('data:image/png;base64,AA');
-    expect(phoneScannerService.phoneAppUrl()).toBe(PHONE_APP);
     expect(phoneScannerService.books()).toEqual([
       {
         isbn: DUNE,
@@ -277,7 +274,10 @@ describe('PhoneScannerService', () => {
 
     await expect(leaving).resolves.toBe(true);
     expect(http.expectOne(SESSION).request.method).toBe('DELETE');
-    expect(phoneScannerService.pairingCode()).toBeNull();
+
+    phoneScannerService.enter();
+    http.expectOne('/api/books/scanner').flush({ available: true });
+    expect(http.expectOne(SESSION).request.method).toBe('PUT');
   });
 
   it('keeps the phone session open when leaving with nothing to add', async () => {
@@ -286,7 +286,6 @@ describe('PhoneScannerService', () => {
     await expect(phoneScannerService.leave()).resolves.toBe(true);
 
     http.expectNone({ method: 'DELETE' });
-    expect(phoneScannerService.pairingCode()).not.toBeNull();
 
     phoneScannerService.enter();
     http.expectOne('/api/books/scanner').flush({ available: true });
@@ -294,25 +293,25 @@ describe('PhoneScannerService', () => {
     expect(http.expectOne(SESSION).request.method).toBe('GET');
   });
 
-  it('shows the later expiry after the phone keeps scanning', () => {
-    refresh({ ...sessionWith(DUNE), expiresAt: '2030-01-01T12:00:00Z' });
-
-    expect(phoneScannerService.expiresAt()).toBe('2030-01-01T12:00:00Z');
-  });
-
-  it('renews an expired code under the same session', () => {
+  it('opens an expired session again and keeps its books', () => {
     refresh({ ...sessionWith(DUNE), expired: true });
     answerLookups();
-    expect(phoneScannerService.expired()).toBe(true);
 
-    phoneScannerService.renew();
     const renewal = http.expectOne(SESSION);
     expect(renewal.request.method).toBe('PUT');
-    renewal.flush({ pairingCode: 'data:image/png;base64,BB', expiresAt: '2026-12-05T14:00:00Z' });
+    renewal.flush(null);
     vi.advanceTimersByTime(0);
     http.expectOne(SESSION).flush(sessionWith(DUNE));
 
-    expect(phoneScannerService.expired()).toBe(false);
-    expect(phoneScannerService.pairingCode()).toBe('data:image/png;base64,BB');
+    expect(phoneScannerService.failed()).toBe(false);
+    expect(phoneScannerService.books().map((book) => book.isbn)).toEqual([DUNE]);
+  });
+
+  it('tells when the scanning could not start', () => {
+    refresh({ ...sessionWith(), expired: true });
+
+    http.expectOne(SESSION).flush(null, { status: 500, statusText: 'Internal Server Error' });
+
+    expect(phoneScannerService.failed()).toBe(true);
   });
 });

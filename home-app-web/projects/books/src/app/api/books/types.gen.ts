@@ -161,11 +161,6 @@ export type StartScanSessionRequest = {
   coverFor?: string;
 };
 
-export type StartedScanSessionResponse = {
-  pairingCode?: string;
-  expiresAt?: string;
-};
-
 export type PutReadingFactorRequest = {
   factor?: number;
 };
@@ -385,7 +380,6 @@ export type ShelfCount = {
 
 export type ScannerStatus = {
   available?: boolean;
-  phoneAppUrl?: string;
 };
 
 export type CoveredBook = {
@@ -1276,9 +1270,9 @@ export type StartScanSessionError = StartScanSessionErrors[keyof StartScanSessio
 
 export type StartScanSessionResponses = {
   /**
-   * OK
+   * No Content
    */
-  200: StartedScanSessionResponse;
+  204: void;
 };
 
 export type StartScanSessionResponse = StartScanSessionResponses[keyof StartScanSessionResponses];

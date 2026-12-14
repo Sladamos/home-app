@@ -1,0 +1,60 @@
+<ng-container *transloco="let t">
+  <div class="top">
+    <h2>{{ t('phones.title') }}</h2>
+    @if (phonesService.available()) {
+      @if (pairing()) {
+        <button type="button" class="btn" data-testid="phone-cancel" (click)="pairing.set(false)">
+          {{ t('app.cancel') }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn primary"
+          data-testid="phone-connect"
+          (click)="pairing.set(true)"
+        >
+          <app-icon name="plus" />{{ t('phones.connect') }}
+        </button>
+      }
+    }
+  </div>
+  @if (!phonesService.available()) {
+    <p class="box" data-testid="phones-unavailable">{{ t('phones.unavailable') }}</p>
+  } @else {
+    @if (pairing()) {
+      <app-phone-pairing class="box" (connected)="pairing.set(false)" />
+    }
+    <ul>
+      @for (phone of phonesService.phones(); track phone.id) {
+        <li class="box phone-row" data-testid="phone">
+          <app-icon class="phone-icon" name="phone" />
+          <div class="about">
+            <strong>{{ phone.name }}</strong>
+            <span class="quiet">{{
+              t('phones.lastSeen', { when: localFormatService.dateAndTime(phone.lastSeenAt) })
+            }}</span>
+            @if (disconnectsSoon(phone)) {
+              <span class="quiet" data-testid="phone-ends">{{
+                t('phones.disconnectsOn', {
+                  when: localFormatService.longDate(phone.disconnectsAt.slice(0, 10)),
+                })
+              }}</span>
+            }
+          </div>
+          <button
+            type="button"
+            class="btn danger"
+            data-testid="phone-disconnect"
+            (click)="phonesService.disconnect(phone)"
+          >
+            {{ t('phones.disconnect.action') }}
+          </button>
+        </li>
+      } @empty {
+        @if (!pairing()) {
+          <li class="box" data-testid="no-phones">{{ t('phones.none') }}</li>
+        }
+      }
+    </ul>
+  }
+</ng-container>

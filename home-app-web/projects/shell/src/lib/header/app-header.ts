@@ -10,6 +10,7 @@ import { ThemeService } from '../core/theme/theme.service';
 import { ModuleMenu } from './module-menu';
 import { CURRENT_MODULE, HomeAppModule } from '../modules/home-app-module';
 import { InstalledModulesService } from '../modules/installed-modules.service';
+import { PhonesService } from '../phones/phones.service';
 
 @Component({
   selector: 'app-header',
@@ -22,6 +23,7 @@ export class AppHeader {
   protected readonly languageService = inject(LanguageService);
   protected readonly themeService = inject(ThemeService);
   protected readonly headerToolsService = inject(HeaderToolsService);
+  protected readonly phonesService = inject(PhonesService);
   protected readonly languages = APP_LANGUAGES;
   protected readonly modules = inject(InstalledModulesService).modules;
   protected readonly currentModule = inject(CURRENT_MODULE);

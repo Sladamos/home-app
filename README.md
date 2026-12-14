@@ -13,7 +13,7 @@ Each functional area is an independent module that can be enabled per user.
 | `home-app-backend` | Spring Boot application assembling all modules |
 | `home-app-launcher` | Desktop app: books with the web client in one process, tray icon, single instance (ADR-0016) |
 | `home-app-web` | Angular client: the library shelf, book window, trash and backup ([README](home-app-web/README.md)) |
-| `home-app-scanner` | Android app that scans book barcodes and passes them to HomeApp through Supabase (ADR-0018) |
+| `home-app-scanner` | Android app that scans book barcodes and passes them to HomeApp through Supabase (ADR-0018, ADR-0028) |
 
 ## Tech stack
 

@@ -282,7 +282,6 @@ export type {
   ShelfEntry,
   ShelfFilterOptions,
   SourceResult,
-  StartedScanSessionResponse,
   StartScanSessionData,
   StartScanSessionError,
   StartScanSessionErrors,

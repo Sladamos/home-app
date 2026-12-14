@@ -6,9 +6,11 @@ import java.util.UUID;
 
 public interface ScanRelay {
 
-    Optional<RelayAddress> address();
+    boolean isAvailable();
 
     void open(ScanSessionOpening scanSessionOpening);
+
+    void watch(UUID sessionId);
 
     Optional<ScanSessionRecord> session(UUID sessionId);
 

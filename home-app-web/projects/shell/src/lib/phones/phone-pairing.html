@@ -1,0 +1,52 @@
+<ng-container *transloco="let t">
+  @if (state() === 'failed') {
+    <p class="problem" role="alert">{{ t('phones.pairing.failed') }}</p>
+    <button type="button" class="btn" data-testid="phone-pairing-again" (click)="start()">
+      {{ t('phones.pairing.again') }}
+    </button>
+  } @else if (state() === 'expired') {
+    <p class="problem" role="status">{{ t('phones.pairing.expired') }}</p>
+    <button type="button" class="btn primary" data-testid="phone-pairing-again" (click)="start()">
+      {{ t('phones.pairing.newCode') }}
+    </button>
+  } @else if (waitingPhone(); as phone) {
+    <div class="question" role="group" aria-labelledby="phone-question" data-testid="waiting-phone">
+      <h3 id="phone-question">{{ t('phones.pairing.question') }}</h3>
+      <p class="name">{{ phone.name }}</p>
+      <p>
+        {{ t('phones.pairing.number') }} <strong class="number">{{ phone.number }}</strong>
+      </p>
+      <div class="answers">
+        <button type="button" class="btn" data-testid="phone-reject" (click)="start()">
+          {{ t('phones.pairing.no') }}
+        </button>
+        <button type="button" class="btn primary" data-testid="phone-confirm" (click)="confirm()">
+          {{ t('phones.pairing.yes') }}
+        </button>
+      </div>
+    </div>
+  } @else if (pairing(); as started) {
+    <img
+      class="code"
+      data-testid="phone-pairing-code"
+      [src]="started.code"
+      [alt]="t('phones.pairing.alt')"
+    />
+    <p>{{ t('phones.pairing.scan') }}</p>
+    <p class="quiet">
+      {{ t('phones.pairing.validUntil', { time: localFormatService.time(started.expiresAt) }) }}
+    </p>
+    <p class="quiet">
+      {{ t('phones.pairing.noApp') }}
+      <a
+        [href]="phonesService.phoneAppUrl()"
+        target="_blank"
+        rel="noopener"
+        data-testid="phone-app"
+        >{{ t('phones.pairing.download') }}</a
+      >
+    </p>
+  } @else {
+    <div class="code starting" aria-hidden="true"></div>
+  }
+</ng-container>

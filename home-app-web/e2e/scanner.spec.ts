@@ -13,47 +13,179 @@ interface E2ePostgres {
   readonly databaseName: string;
 }
 
-function phoneScans(isbn: string): void {
+const PHONE_ID = '7b0e9d52-4a1f-4c36-8f6d-2c5b8a9e1d70';
+const PHONE_KEY = 'e2e-phone-key';
+const PAIRING_SECRET = 'e2e-pairing-secret';
+
+function connectPhone(): void {
   onCloudDatabase(
-    `INSERT INTO scanned_isbn (session_id, isbn) SELECT id, '${isbn}' FROM scan_session ON CONFLICT DO NOTHING`,
+    `INSERT INTO home_app.phone (id, name, key_hash, last_seen_at)` +
+      ` VALUES ('${PHONE_ID}', 'Pixel 8', home_app.hash_of('${PHONE_KEY}'), now()) ON CONFLICT DO NOTHING`,
   );
+}
+
+function forgetScannedBookFromOtherTests(): void {
+  onCloudDatabase("UPDATE book SET isbn = NULL WHERE replace(isbn, '-', '') = '9788375780598'");
+}
+
+function disconnectPhones(): void {
+  onCloudDatabase('DELETE FROM home_app.phone');
+}
+
+function phoneReadsTheCode(): void {
+  onCloudDatabase(
+    `UPDATE home_app.phone_pairing SET secret_hash = home_app.hash_of('${PAIRING_SECRET}')`,
+  );
+  onCloudDatabase(
+    `SELECT claim_phone_pairing(id, '${PAIRING_SECRET}', '${PHONE_ID}', 'Pixel 8', home_app.hash_of('${PHONE_KEY}'))` +
+      ' FROM home_app.phone_pairing',
+  );
+}
+
+function phoneNumber(): string {
+  return onCloudDatabase('SELECT number FROM home_app.phone_pairing');
+}
+
+function phoneStatus(): string {
+  return onCloudDatabase(`SELECT phone_status('${PHONE_ID}', '${PHONE_KEY}')`);
+}
+
+function phoneCalls(call: string): string {
+  return onCloudDatabase(
+    `SELECT ${call} FROM (SELECT (open_scan_session('${PHONE_ID}', '${PHONE_KEY}')->>'session')::uuid AS id) AS opened`,
+  );
+}
+
+function phoneScans(isbn: string): void {
+  const answer = phoneCalls(`add_phone_isbn('${PHONE_ID}', '${PHONE_KEY}', opened.id, '${isbn}')`);
+  expect(answer).toBe('added');
 }
 
 function phoneSendsCover(isbn: string | null): void {
   const photo = readFileSync(resolve('e2e/fixtures/phone-cover.jpg')).toString('base64');
   const isbnValue = isbn ? `'${isbn}'` : 'NULL';
-  onCloudDatabase(
-    `INSERT INTO scanned_cover (session_id, isbn, photo) SELECT id, ${isbnValue}, decode('${photo}', 'base64')` +
-      ' FROM scan_session ON CONFLICT DO NOTHING',
+  const answer = phoneCalls(
+    `add_phone_cover('${PHONE_ID}', '${PHONE_KEY}', opened.id, ${isbnValue}, '${photo}')`,
   );
+  expect(answer).toBe('added');
 }
 
-function onCloudDatabase(sql: string): void {
+function onCloudDatabase(sql: string): string {
   const postgres = JSON.parse(
     readFileSync(resolve('../home-app-books/target/e2e-postgres/postgres.json'), 'utf-8'),
   ) as E2ePostgres;
-  execFileSync('docker', [
-    'exec',
-    postgres.containerId,
-    'psql',
-    '-U',
-    postgres.username,
-    '-d',
-    postgres.databaseName,
-    '-c',
-    sql,
-  ]);
+  const answer = execFileSync(
+    'docker',
+    [
+      'exec',
+      '-i',
+      postgres.containerId,
+      'psql',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-qtA',
+      '-U',
+      postgres.username,
+      '-d',
+      postgres.databaseName,
+    ],
+    { input: sql, encoding: 'utf-8' },
+  );
+  return answer.trim();
 }
 
+test.describe('connected phones', () => {
+  test.skip(!onPostgres, 'phones work with the cloud database');
+
+  test.beforeEach(() => {
+    disconnectPhones();
+    forgetScannedBookFromOtherTests();
+  });
+
+  test('a phone is connected once, after its number is confirmed, and can be disconnected', async ({
+    page,
+  }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('phones-open').click();
+    await expect(page.getByTestId('no-phones')).toBeVisible();
+    await page.getByTestId('phone-connect').click();
+    await expect(page.getByTestId('phone-pairing-code')).toBeVisible();
+    await expect(page.getByTestId('phone-app')).toHaveAttribute(
+      'href',
+      'https://github.com/Sladamos/home-app/releases?q=telefon',
+    );
+
+    phoneReadsTheCode();
+    const waiting = page.getByTestId('waiting-phone');
+    await expect(waiting).toContainText('Pixel 8');
+    await expect(waiting).toContainText(phoneNumber());
+    expect(phoneStatus()).toBe('waiting');
+    await waiting.getByTestId('phone-confirm').click();
+
+    const phone = page.getByTestId('phone');
+    await expect(phone).toContainText('Pixel 8');
+    await expect(waiting).toHaveCount(0);
+    expect(phoneStatus()).toBe('connected');
+
+    await phone.getByTestId('phone-disconnect').click();
+    await library.confirm().getByRole('button', { name: 'Anuluj' }).click();
+    await expect(phone).toHaveCount(1);
+    await phone.getByTestId('phone-disconnect').click();
+    await library.confirm().getByRole('button', { name: 'Odłącz' }).click();
+    await expect(page.getByTestId('no-phones')).toBeVisible();
+    expect(phoneStatus()).toBe('disconnected');
+  });
+
+  test('a rejected phone stays disconnected', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('phones-open').click();
+    await page.getByTestId('phone-connect').click();
+    await expect(page.getByTestId('phone-pairing-code')).toBeVisible();
+
+    phoneReadsTheCode();
+    await page.getByTestId('waiting-phone').getByTestId('phone-reject').click();
+
+    await expect(page.getByTestId('phone-pairing-code')).toBeVisible();
+    expect(phoneStatus()).toBe('disconnected');
+  });
+
+  test('the scanner connects a phone when there is none yet', async ({ page }) => {
+    const library = new LibraryPage(page);
+    await library.open();
+    await page.getByTestId('shelf-scanner').click();
+    await expect(page.getByTestId('phone-pairing-code')).toBeVisible();
+
+    phoneReadsTheCode();
+    await page.getByTestId('phone-confirm').click();
+
+    await expect(page.getByTestId('connected-phone')).toHaveText('Pixel 8');
+    phoneScans('9788375780598');
+    await expect(page.getByTestId('scanned-book')).toHaveCount(1);
+  });
+});
+
 test.describe('scanning books with a phone', () => {
+  test.beforeEach(() => {
+    if (onPostgres) {
+      connectPhone();
+      forgetScannedBookFromOtherTests();
+    }
+  });
+
   test('is not offered while the library is on this computer', async ({ page }) => {
     test.skip(onPostgres, 'the PostgreSQL run plays the cloud library');
     const library = new LibraryPage(page);
     await library.open();
 
     await expect(page.getByTestId('shelf-scanner')).toHaveCount(0);
+    await expect(page.getByTestId('phones-open')).toHaveCount(0);
     await page.goto('/books/scanner');
     await expect(page.getByTestId('scanner-unavailable')).toBeVisible();
+    await page.goto('/books/phones');
+    await expect(page.getByTestId('phones-unavailable')).toBeVisible();
+    await expect(page.getByTestId('shelf-ALL')).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('adds a book that the phone scanned and ends the scanning', async ({ page }) => {
@@ -62,12 +194,8 @@ test.describe('scanning books with a phone', () => {
     const library = new LibraryPage(page);
     await library.open();
     await page.getByTestId('shelf-scanner').click();
-    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+    await expect(page.getByTestId('connected-phone')).toBeVisible();
     await expect(page.getByTestId('scanner-nothing-yet')).toBeVisible();
-    await expect(page.getByTestId('scanner-phone-app')).toHaveAttribute(
-      'href',
-      'https://github.com/Sladamos/home-app/releases?q=telefon',
-    );
 
     phoneScans('9788375780598');
 
@@ -94,7 +222,7 @@ test.describe('scanning books with a phone', () => {
     const library = new LibraryPage(page);
     await library.open();
     await page.getByTestId('shelf-scanner').click();
-    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+    await expect(page.getByTestId('connected-phone')).toBeVisible();
 
     phoneScans('9788375780598');
     const scanned = page.getByTestId('scanned-book');
@@ -115,7 +243,7 @@ test.describe('scanning books with a phone', () => {
     const library = new LibraryPage(page);
     await library.open();
     await page.getByTestId('shelf-scanner').click();
-    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+    await expect(page.getByTestId('connected-phone')).toBeVisible();
     phoneScans('9788375780598');
     const scanned = page.getByTestId('scanned-book');
     await expect(scanned).toHaveCount(1);
@@ -137,7 +265,7 @@ test.describe('scanning books with a phone', () => {
     const library = new LibraryPage(page);
     await library.open();
     await page.getByTestId('shelf-scanner').click();
-    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+    await expect(page.getByTestId('connected-phone')).toBeVisible();
 
     phoneScans('9788375780598');
     await expect(page.getByTestId('scanned-book')).toHaveCount(1);
@@ -157,7 +285,7 @@ test.describe('scanning books with a phone', () => {
     const library = new LibraryPage(page);
     await library.open();
     await page.getByTestId('shelf-scanner').click();
-    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+    await expect(page.getByTestId('connected-phone')).toBeVisible();
 
     phoneScans('9788375780598');
     phoneSendsCover('9788375780598');
@@ -190,7 +318,7 @@ test.describe('scanning books with a phone', () => {
     const library = new LibraryPage(page);
     await library.open();
     await page.getByTestId('shelf-scanner').click();
-    await expect(page.getByTestId('scanner-pairing-code')).toBeVisible();
+    await expect(page.getByTestId('connected-phone')).toBeVisible();
 
     phoneSendsCover('9788373271890');
 
@@ -221,7 +349,7 @@ test.describe('scanning books with a phone', () => {
     await page.getByTestId('photo-sources').getByTestId('phone-cover-open').click();
     await expect(page.getByTestId('photo-sources')).toBeHidden();
     const phoneCover = page.getByTestId('phone-cover');
-    await expect(phoneCover.getByTestId('phone-cover-code')).toBeVisible();
+    await expect(phoneCover.getByTestId('phone-cover-waiting')).toBeVisible();
     phoneSendsCover(null);
 
     await expect(phoneCover).toBeHidden();

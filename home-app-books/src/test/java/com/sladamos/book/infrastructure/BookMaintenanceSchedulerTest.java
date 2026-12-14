@@ -10,7 +10,6 @@ import com.sladamos.book.application.backup.LibraryRestorePlanner;
 import com.sladamos.book.application.scanner.InMemoryScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionService;
 import com.sladamos.book.application.scanner.StartScanSessionCommand;
-import com.sladamos.book.application.scanner.TextPairingCodePicture;
 import com.sladamos.book.application.series.EmptySeriesCleanup;
 import com.sladamos.book.application.shelf.ShelfBookQueries;
 import com.sladamos.book.application.statistics.InMemoryReadingStatistics;
@@ -57,8 +56,7 @@ class BookMaintenanceSchedulerTest {
     private final InMemoryScanRelay scanRelay = new InMemoryScanRelay();
 
     private ScanSessionService scanSessionServiceAt(Clock sessionClock) {
-        return new ScanSessionService(
-                scanRelay, new TextPairingCodePicture(), new ShelfBookQueries(List.of(), List.of()), sessionClock);
+        return new ScanSessionService(scanRelay, new ShelfBookQueries(List.of(), List.of()), sessionClock);
     }
 
     private Book storedExpiredBook() {

@@ -11,8 +11,6 @@ import { ConfirmService, ToastService } from '@home-app/shell';
 
 export const SCAN_REFRESH_MILLIS = 2000;
 
-export type PairingState = 'starting' | 'ready' | 'failed';
-
 export interface ScannedBookFound {
   readonly title: string;
   readonly volume: number | undefined;
@@ -52,12 +50,6 @@ interface ScannedIsbn {
   readonly withCover: boolean;
 }
 
-interface ScanSession {
-  readonly id: string;
-  readonly pairingCode: string;
-  readonly expiresAt: string;
-}
-
 @Injectable({ providedIn: 'root' })
 export class PhoneScannerService {
   private readonly bookScannerApiService = inject(BookScannerApiService);
@@ -68,10 +60,8 @@ export class PhoneScannerService {
   private readonly shelfService = inject(ShelfService);
 
   private readonly availableAnswer = signal(false);
-  private readonly phoneAppAnswer = signal<string | null>(null);
-  private readonly session = signal<ScanSession | null>(null);
-  private readonly pairing = signal<PairingState>('starting');
-  private readonly sessionExpired = signal(false);
+  private readonly sessionId = signal<string | null>(null);
+  private readonly sessionFailed = signal(false);
   private readonly scannedIsbns = signal<readonly ScannedIsbn[]>([]);
   private readonly scannedCovers = signal<readonly NewCover[]>([]);
   private readonly lookups = signal<Readonly<Record<string, ScannedBookLookup>>>({});
@@ -81,11 +71,7 @@ export class PhoneScannerService {
   private refreshing: Subscription | null = null;
 
   readonly available = this.availableAnswer.asReadonly();
-  readonly phoneAppUrl = this.phoneAppAnswer.asReadonly();
-  readonly pairingState = this.pairing.asReadonly();
-  readonly pairingCode = computed(() => this.session()?.pairingCode ?? null);
-  readonly expiresAt = computed(() => this.session()?.expiresAt ?? null);
-  readonly expired = this.sessionExpired.asReadonly();
+  readonly failed = this.sessionFailed.asReadonly();
   readonly adding = this.addingIsbn.asReadonly();
   readonly inOrder = this.addingInOrder.asReadonly();
   readonly books = computed<ScannedBookRow[]>(() =>
@@ -135,27 +121,21 @@ export class PhoneScannerService {
     this.bookScannerApiService.scannerStatus().subscribe({
       next: (status) => {
         this.availableAnswer.set(status.available === true);
-        this.phoneAppAnswer.set(status.phoneAppUrl ?? null);
         if (status.available) {
           this.open();
         }
       },
-      error: () => this.pairing.set('failed'),
+      error: () => this.sessionFailed.set(true),
     });
   }
 
   private open(): void {
-    const session = this.session();
-    if (session) {
-      this.watch(session.id);
+    const sessionId = this.sessionId();
+    if (sessionId) {
+      this.watch(sessionId);
       return;
     }
     this.startSession(crypto.randomUUID());
-  }
-
-  renew(): void {
-    const session = this.session();
-    this.startSession(session?.id ?? crypto.randomUUID());
   }
 
   add(isbn: string): void {
@@ -166,13 +146,13 @@ export class PhoneScannerService {
       ),
       isbn,
     };
-    const session = this.session();
+    const sessionId = this.sessionId();
     const withCover = this.scannedIsbns().some((book) => book.isbn === isbn && book.withCover);
-    if (!session || !withCover) {
+    if (!sessionId || !withCover) {
       this.bookDialogService.openNewBook(draft, true);
       return;
     }
-    this.bookScannerApiService.cover(session.id, isbn).subscribe({
+    this.bookScannerApiService.cover(sessionId, isbn).subscribe({
       next: (file) => {
         const photo = { kind: 'chosen' as const, file, url: URL.createObjectURL(file) };
         this.bookDialogService.openNewBook({ ...draft, photo }, true);
@@ -182,12 +162,12 @@ export class PhoneScannerService {
   }
 
   replaceCover(isbn: string, bookId: string): void {
-    const session = this.session();
-    if (!session) {
+    const sessionId = this.sessionId();
+    if (!sessionId) {
       return;
     }
     this.bookScannerApiService
-      .cover(session.id, isbn)
+      .cover(sessionId, isbn)
       .pipe(switchMap((file) => this.bookApiService.changeCover(bookId, file)))
       .subscribe({
         next: () => {
@@ -248,19 +228,13 @@ export class PhoneScannerService {
   }
 
   private startSession(sessionId: string): void {
-    this.pairing.set('starting');
     this.bookScannerApiService.startSession(sessionId).subscribe({
-      next: (started) => {
-        this.session.set({
-          id: sessionId,
-          pairingCode: started.pairingCode ?? '',
-          expiresAt: started.expiresAt ?? '',
-        });
-        this.sessionExpired.set(false);
-        this.pairing.set('ready');
+      next: () => {
+        this.sessionId.set(sessionId);
+        this.sessionFailed.set(false);
         this.watch(sessionId);
       },
-      error: () => this.pairing.set('failed'),
+      error: () => this.sessionFailed.set(true),
     });
   }
 
@@ -272,12 +246,13 @@ export class PhoneScannerService {
           this.bookScannerApiService.session(sessionId).pipe(catchError(() => EMPTY)),
         ),
       )
-      .subscribe((view) => this.show(view));
+      .subscribe((view) => this.show(sessionId, view));
   }
 
-  private show(view: ScanSessionView): void {
-    this.sessionExpired.set(view.expired === true);
-    this.prolong(view.expiresAt);
+  private show(sessionId: string, view: ScanSessionView): void {
+    if (view.expired) {
+      this.startSession(sessionId);
+    }
     const all = (view.books ?? []).map((book) => ({
       isbn: book.isbn ?? '',
       inLibrary: book.inLibrary === true,
@@ -350,8 +325,8 @@ export class PhoneScannerService {
   }
 
   private phoneCoverUrl(isbn: string): string | null {
-    const session = this.session();
-    return session ? this.bookScannerApiService.coverUrl(session.id, isbn) : null;
+    const sessionId = this.sessionId();
+    return sessionId ? this.bookScannerApiService.coverUrl(sessionId, isbn) : null;
   }
 
   private bringBack(skipped: ScannedIsbn): void {
@@ -363,9 +338,9 @@ export class PhoneScannerService {
 
   private forget(isbn: string): void {
     this.hide(isbn);
-    const session = this.session();
-    if (session) {
-      this.bookScannerApiService.forgetBook(session.id, isbn).subscribe({
+    const sessionId = this.sessionId();
+    if (sessionId) {
+      this.bookScannerApiService.forgetBook(sessionId, isbn).subscribe({
         next: () => this.forgotten(isbn),
         error: () => undefined,
       });
@@ -374,16 +349,9 @@ export class PhoneScannerService {
 
   private forgotten(isbn: string): void {
     this.forgottenIsbns.delete(isbn);
-    const session = this.session();
-    if (session && this.refreshing) {
-      this.watch(session.id);
-    }
-  }
-
-  private prolong(expiresAt: string | undefined): void {
-    const session = this.session();
-    if (session && expiresAt && session.expiresAt !== expiresAt) {
-      this.session.set({ ...session, expiresAt });
+    const sessionId = this.sessionId();
+    if (sessionId && this.refreshing) {
+      this.watch(sessionId);
     }
   }
 
@@ -395,15 +363,15 @@ export class PhoneScannerService {
   private end(): void {
     this.refreshing?.unsubscribe();
     this.refreshing = null;
-    const session = this.session();
-    this.session.set(null);
+    const sessionId = this.sessionId();
+    this.sessionId.set(null);
     this.scannedIsbns.set([]);
     this.scannedCovers.set([]);
     this.lookups.set({});
     this.forgottenIsbns = new Set();
     this.addingInOrder.set(false);
-    if (session) {
-      this.bookScannerApiService.endSession(session.id).subscribe({ error: () => undefined });
+    if (sessionId) {
+      this.bookScannerApiService.endSession(sessionId).subscribe({ error: () => undefined });
     }
   }
 }

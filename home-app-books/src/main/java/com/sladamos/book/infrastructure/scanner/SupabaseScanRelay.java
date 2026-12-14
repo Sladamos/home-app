@@ -1,10 +1,10 @@
 package com.sladamos.book.infrastructure.scanner;
 
-import com.sladamos.book.application.scanner.RelayAddress;
 import com.sladamos.book.application.scanner.ScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionOpening;
 import com.sladamos.book.application.scanner.ScanSessionRecord;
 import com.sladamos.book.application.scanner.ScannedCovers;
+import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -25,16 +25,13 @@ public class SupabaseScanRelay implements ScanRelay {
 
     private final JdbcClient jdbcClient;
 
-    private final ScannerProperties scannerProperties;
-
-    public SupabaseScanRelay(JdbcClient jdbcClient, ScannerProperties scannerProperties) {
+    public SupabaseScanRelay(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
-        this.scannerProperties = scannerProperties;
     }
 
     @Override
-    public Optional<RelayAddress> address() {
-        return Optional.of(new RelayAddress(scannerProperties.projectUrl(), scannerProperties.publishableKey()));
+    public boolean isAvailable() {
+        return true;
     }
 
     @Override
@@ -42,12 +39,22 @@ public class SupabaseScanRelay implements ScanRelay {
         jdbcClient
                 .sql(
                         """
-                        INSERT INTO scan_session (id, secret_hash, expires_at) VALUES (:id, :secretHash, :expiresAt)
-                        ON CONFLICT (id) DO UPDATE SET secret_hash = excluded.secret_hash, expires_at = excluded.expires_at
+                        INSERT INTO scan_session (id, cover_for, expires_at) VALUES (:id, :coverFor, :expiresAt)
+                        ON CONFLICT (id) DO UPDATE SET cover_for = excluded.cover_for, expires_at = excluded.expires_at,
+                            opened_at = now(), watched_at = now()
                         """)
                 .param("id", scanSessionOpening.sessionId())
-                .param("secretHash", scanSessionOpening.secretHash())
+                .param("coverFor", scanSessionOpening.coverFor().orElse(null), Types.VARCHAR)
                 .param("expiresAt", timestampOf(scanSessionOpening.expiresAt()))
+                .update();
+    }
+
+    @Override
+    public void watch(UUID sessionId) {
+        jdbcClient
+                .sql("UPDATE scan_session SET watched_at = now()"
+                        + " WHERE id = :id AND watched_at < now() - interval '30 seconds'")
+                .param("id", sessionId)
                 .update();
     }
 

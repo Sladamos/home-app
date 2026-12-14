@@ -1,6 +1,6 @@
 # 0018. Phone scanner that passes barcodes through Supabase
 
-- Status: Accepted
+- Status: Accepted, pairing superseded by [0028](0028-phones-connected-for-good.md)
 - Date: 2026-12-05
 
 ## Context
