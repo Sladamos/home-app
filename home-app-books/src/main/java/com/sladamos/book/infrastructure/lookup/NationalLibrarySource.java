@@ -17,6 +17,10 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class NationalLibrarySource implements BookDataSource {
 
+    private static final String NATIONAL_CATALOGUE = "institutions";
+
+    private static final String CATALOGUE_OF_POLISH_LIBRARIES = "networks";
+
     private final LookupHttpClient lookupHttpClient;
 
     private final LookupProperties lookupProperties;
@@ -47,8 +51,13 @@ public class NationalLibrarySource implements BookDataSource {
 
     @Override
     public Optional<FoundEdition> find(Isbn isbn) {
-        URI uri = URI.create(lookupProperties.nationalLibraryUrl() + "/api/institutions/bibs.json?limit=20&isbnIssn="
-                + isbn.digits());
+        Optional<FoundEdition> nationalEdition = findIn(NATIONAL_CATALOGUE, isbn);
+        return nationalEdition.isPresent() ? nationalEdition : findIn(CATALOGUE_OF_POLISH_LIBRARIES, isbn);
+    }
+
+    private Optional<FoundEdition> findIn(String catalogue, Isbn isbn) {
+        URI uri = URI.create(lookupProperties.nationalLibraryUrl() + "/api/" + catalogue
+                + "/bibs.json?limit=20&isbnIssn=" + isbn.digits());
         Optional<String> body = lookupHttpClient.text(uri, "application/json");
         List<MarcRecord> marcRecords = body.map(this::recordsOf).orElse(List.of());
         Optional<MarcRecord> edition = marcEditionReader.recordOf(marcRecords, isbn);

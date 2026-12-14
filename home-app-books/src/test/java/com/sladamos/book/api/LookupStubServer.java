@@ -26,7 +26,10 @@ public class LookupStubServer {
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
-        server.createContext("/bn", exchange -> answer(exchange, nationalLibraryFile(queryOf(exchange))));
+        server.createContext(
+                "/bn",
+                exchange -> answer(
+                        exchange, nationalLibraryFile(exchange.getRequestURI().getPath(), queryOf(exchange))));
         server.createContext("/loc", exchange -> answer(exchange, libraryOfCongressFile(queryOf(exchange))));
         server.createContext("/eisbn", exchange -> answer(exchange, eIsbnFile(queryOf(exchange))));
         server.createContext(
@@ -54,14 +57,15 @@ public class LookupStubServer {
         return query == null ? "" : URLDecoder.decode(query, StandardCharsets.UTF_8);
     }
 
-    private Optional<String> nationalLibraryFile(String query) {
+    private Optional<String> nationalLibraryFile(String path, String query) {
         if (query.contains(FAILING_ISBN)) {
             return Optional.of("FAIL");
         }
         if (query.contains("title=")) {
             return Optional.of(query.contains("title=Zostań") ? "bn-search-zostan.json" : "bn-nothing.json");
         }
-        return Optional.of(existing("bn-" + isbnIn(query) + ".json").orElse("bn-nothing.json"));
+        String catalogue = path.contains("/networks/") ? "bn-networks-" : "bn-";
+        return Optional.of(existing(catalogue + isbnIn(query) + ".json").orElse("bn-nothing.json"));
     }
 
     private Optional<String> libraryOfCongressFile(String query) {
