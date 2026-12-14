@@ -2143,7 +2143,25 @@ a.chip {
   flex: none;
   white-space: nowrap;
 }
-@media (max-width: 1180px) {
+@media (min-width: 761px) and (max-width: 1440px) {
+  .shelf-tools .random-book {
+    width: 46px;
+    padding-inline: 0;
+  }
+  .shelf-tools .random-book span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 1440px) {
+  .shelf-tools {
+    gap: 8px;
+  }
+}
+@media (max-width: 1080px) {
   .shelf-tools {
     order: 1;
     flex-basis: 100%;
