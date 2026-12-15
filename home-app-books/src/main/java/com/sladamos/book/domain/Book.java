@@ -116,7 +116,7 @@ public final class Book {
 
     public void placeInSeries(SeriesPlacement newSeries) {
         ensureNotInTrash();
-        this.series = newSeries;
+        this.series = newSeries == null ? null : newSeries.keepingOrderOf(series);
     }
 
     public void describe(Description newDescription) {

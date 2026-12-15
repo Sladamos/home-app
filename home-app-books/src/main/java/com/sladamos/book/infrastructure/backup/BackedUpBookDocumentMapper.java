@@ -77,6 +77,7 @@ public class BackedUpBookDocumentMapper {
                 series.map(placement -> placement.series().value()).orElse(null),
                 series.map(placement -> placement.position().slot()).orElse(null),
                 series.map(placement -> placement.position().part()).orElse(null),
+                series.map(placement -> placement.position().order()).orElse(null),
                 volume.map(Volume::number).orElse(null),
                 volume.map(Volume::count).orElse(null),
                 book.copy().status(),
@@ -135,7 +136,8 @@ public class BackedUpBookDocumentMapper {
             return null;
         }
         SeriesId series = new SeriesId(document.seriesId());
-        SeriesPosition position = new SeriesPosition(document.seriesSlot(), document.seriesPart());
+        SeriesPosition position =
+                new SeriesPosition(document.seriesSlot(), document.seriesPart(), document.seriesOrder());
         return new SeriesPlacement(series, position);
     }
 

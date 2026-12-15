@@ -1,0 +1,1 @@
+ALTER TABLE book ADD COLUMN series_order INTEGER;

@@ -11,6 +11,7 @@ import com.sladamos.book.domain.series.SeriesId;
 import com.sladamos.book.domain.series.SeriesName;
 import com.sladamos.book.domain.series.SeriesPlacement;
 import com.sladamos.book.domain.series.SeriesRepository;
+import com.sladamos.book.domain.series.SeriesSlot;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -49,8 +50,28 @@ public class SeriesService {
     public void patch(PatchSeriesCommand command) {
         Series series = seriesRepository.get(command.id());
         change(series, command.name(), command.mainGenres());
-        if (command.parts() != null) {
-            renumber(series, command.parts());
+        SeriesOrder order = command.order();
+        if (order != null && order.parts() != null) {
+            renumber(series, order.parts());
+        }
+        if (order != null && order.unnumbered() != null) {
+            orderUnnumbered(series, order.unnumbered());
+        }
+    }
+
+    private void orderUnnumbered(Series series, List<BookId> unnumbered) {
+        Map<BookId, Book> unnumberedBooks = booksOf(series).stream()
+                .filter(book -> book.series().orElseThrow().position().slot() == SeriesSlot.UNNUMBERED)
+                .collect(Collectors.toMap(Book::id, book -> book));
+        Set<BookId> listed = Set.copyOf(unnumbered);
+        if (listed.size() != unnumbered.size() || !listed.equals(unnumberedBooks.keySet())) {
+            throw new BookRuleViolationException("book.series.order");
+        }
+        for (int index = 0; index < unnumbered.size(); index++) {
+            Book book = unnumberedBooks.get(unnumbered.get(index));
+            SeriesPlacement ordered = book.series().orElseThrow().inOrder(index + 1);
+            book.placeInSeries(ordered);
+            bookRepository.save(book);
         }
     }
 

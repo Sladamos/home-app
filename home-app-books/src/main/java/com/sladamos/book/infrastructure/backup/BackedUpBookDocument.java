@@ -31,6 +31,7 @@ public record BackedUpBookDocument(
         UUID seriesId,
         SeriesSlot seriesSlot,
         Integer seriesPart,
+        Integer seriesOrder,
         Integer volumeNumber,
         Integer volumeCount,
         CopyStatus copyStatus,

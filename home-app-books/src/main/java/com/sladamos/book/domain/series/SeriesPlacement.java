@@ -19,6 +19,17 @@ public record SeriesPlacement(SeriesId series, SeriesPosition position) {
         return new SeriesPlacement(series, position.renumbered(newParts));
     }
 
+    public SeriesPlacement inOrder(int order) {
+        return new SeriesPlacement(series, position.inOrder(order));
+    }
+
+    public SeriesPlacement keepingOrderOf(SeriesPlacement previous) {
+        if (previous == null || !previous.series().equals(series)) {
+            return this;
+        }
+        return new SeriesPlacement(series, position.keepingOrderOf(previous.position()));
+    }
+
     public SeriesPlacement movedTo(SeriesId otherSeries) {
         return new SeriesPlacement(otherSeries, position);
     }

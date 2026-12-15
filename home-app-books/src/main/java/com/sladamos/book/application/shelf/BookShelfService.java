@@ -259,7 +259,7 @@ public class BookShelfService {
 
     private long seriesOrderKey(BookSummary book) {
         SeriesPlacementView placement = book.details().series();
-        SeriesPosition position = new SeriesPosition(placement.slot(), placement.part());
+        SeriesPosition position = new SeriesPosition(placement.slot(), placement.part(), placement.order());
         return position.orderKey();
     }
 

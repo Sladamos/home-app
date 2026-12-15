@@ -1,8 +1,16 @@
 import { BookSummary, SeriesSlot } from '../data/book-models';
-import { movedPart, partsOf, reorderedBooks } from './series-order';
+import {
+  movedPart,
+  partsOf,
+  placeOf,
+  reorderedBooks,
+  reorderedUnnumbered,
+  samePlaceGroup,
+  unnumberedOf,
+} from './series-order';
 
-function book(id: string, slot: SeriesSlot, part?: number): BookSummary {
-  return { id, title: id, details: { series: { id: 's1', name: 'Wiedźmin', slot, part } } };
+function book(id: string, slot: SeriesSlot, part?: number, order?: number): BookSummary {
+  return { id, title: id, details: { series: { id: 's1', name: 'Wiedźmin', slot, part, order } } };
 }
 
 describe('series order', () => {
@@ -46,5 +54,51 @@ describe('series order', () => {
       2,
       undefined,
     ]);
+  });
+
+  it('lists the unnumbered books and places them after the parts', () => {
+    const books = [
+      book('a', 'PART', 1),
+      book('koniec', 'EXTRA_AT_END'),
+      book('arthas', 'UNNUMBERED', undefined, 1),
+      book('illidan', 'UNNUMBERED', undefined, 2),
+    ];
+    const parts = partsOf(books);
+    const unnumbered = unnumberedOf(books);
+
+    expect(unnumbered.map((found) => found.id)).toEqual(['arthas', 'illidan']);
+    expect(books.map((found) => placeOf(parts, unnumbered, found))).toEqual([0, -1, 1, 2]);
+    expect(samePlaceGroup(parts.length, 1, 2)).toBe(true);
+    expect(samePlaceGroup(parts.length, 0, 1)).toBe(false);
+  });
+
+  it('keeps the unnumbered books in their new order without numbers', () => {
+    const books = [
+      book('a', 'PART', 1),
+      book('serce', 'UNNUMBERED'),
+      book('arthas', 'UNNUMBERED', undefined, 1),
+      book('illidan', 'UNNUMBERED', undefined, 2),
+    ];
+    const unnumbered = unnumberedOf(books);
+    const newOrder = [unnumbered[2], unnumbered[0], unnumbered[1]];
+
+    const reordered = reorderedUnnumbered(books, newOrder);
+
+    expect(reordered.map((moved) => moved.id)).toEqual(['a', 'illidan', 'serce', 'arthas']);
+    expect(reordered.map((moved) => moved.details?.series?.order)).toEqual([undefined, 1, 2, 3]);
+    expect(reordered.map((moved) => moved.details?.series?.part)).toEqual([
+      1,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('puts unnumbered books without an order after the ordered ones', () => {
+    const books = [book('bez', 'UNNUMBERED'), book('drugi', 'UNNUMBERED', undefined, 2)];
+
+    const reordered = reorderedBooks(books, partsOf(books));
+
+    expect(reordered.map((moved) => moved.id)).toEqual(['drugi', 'bez']);
   });
 });

@@ -545,12 +545,13 @@ class BookShelfServiceTest {
 
         private SummaryBuilder inSeries(UUID seriesId, SeriesSlot slot, Integer part, Integer volume) {
             this.volume = volume;
-            this.series = new SeriesPlacementView(seriesId, "Wiedźmin", slot, part);
+            this.series = new SeriesPlacementView(seriesId, "Wiedźmin", slot, part, null);
             return this;
         }
 
         private SummaryBuilder named(String seriesName) {
-            this.series = new SeriesPlacementView(series.id(), seriesName, series.slot(), series.part());
+            this.series =
+                    new SeriesPlacementView(series.id(), seriesName, series.slot(), series.part(), series.order());
             return this;
         }
 

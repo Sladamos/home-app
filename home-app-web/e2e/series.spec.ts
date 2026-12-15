@@ -200,6 +200,47 @@ test.describe('book series', () => {
     await expect(details).toContainText('Dark fantasy, Klasyka');
   });
 
+  test('keeps books without numbers in the order they were dragged to', async ({
+    page,
+    request,
+  }) => {
+    const library = new LibraryPage(page);
+    const name = uniqueTitle('World of Warcraft');
+    const seriesId = await seedSeries(request, name, ['Fantasy']);
+    const first = uniqueTitle('Dzień smoka');
+    const arthas = uniqueTitle('Arthas');
+    const illidan = uniqueTitle('Illidan');
+    const wolfheart = uniqueTitle('Serce wilka');
+    await seedBook(request, { title: first, series: { id: seriesId, slot: 'PART', part: 1 } });
+    for (const title of [arthas, illidan, wolfheart]) {
+      await seedBook(request, { title, series: { id: seriesId, slot: 'UNNUMBERED' } });
+    }
+    await library.open();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    const panel = page.getByTestId('series-panel');
+    const cards = page.getByTestId('book-card');
+    await expect(cards.nth(0)).toContainText(first);
+    await expect(cards.nth(1)).toContainText(arthas);
+    await expect(cards.nth(3)).toContainText(wolfheart);
+
+    const covers = page.getByTestId('series-book');
+    await covers.filter({ hasText: wolfheart }).dragTo(covers.filter({ hasText: arthas }));
+    await expect(cards.nth(1)).toContainText(wolfheart);
+    await expect(cards.nth(2)).toContainText(arthas);
+    await covers.filter({ hasText: illidan }).dragTo(covers.filter({ hasText: first }));
+    await expect(cards.nth(0)).toContainText(first);
+    await expect(cards.nth(3)).toContainText(illidan);
+    await panel.getByTestId('series-save').click();
+    await expect(panel.getByTestId('series-save')).toBeDisabled();
+
+    await page.reload();
+    await page.getByTestId('filter-series').selectOption({ value: seriesId });
+    await expect(cards.nth(1)).toContainText(wolfheart);
+    await expect(cards.nth(2)).toContainText(arthas);
+    await expect(cards.nth(3)).toContainText(illidan);
+    await expect(library.card(wolfheart).getByTestId('card-series')).toHaveText(name);
+  });
+
   test('asks before leaving a series with unsaved changes', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const name = uniqueTitle('Niezapisana');

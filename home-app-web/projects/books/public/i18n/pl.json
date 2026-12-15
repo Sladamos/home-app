@@ -476,10 +476,10 @@
       "save": "Zapisz serię",
       "close": "Powrót do książek",
       "stack": "Seria · przeczytane {{finished}} z {{books}}",
-      "dragHint": "Kolejność części zmienisz, przeciągając okładki.",
+      "dragHint": "Kolejność zmienisz, przeciągając okładki.",
       "searchedInside": "Szukam w tytułach i autorach książek tej serii.",
       "walkSearching": "Wyczyść wyszukiwanie, żeby uzupełnić całą serię.",
-      "dragHintSearching": "Wyczyść wyszukiwanie, żeby zmienić kolejność części.",
+      "dragHintSearching": "Wyczyść wyszukiwanie, żeby zmienić kolejność.",
       "discard": {
         "text": "W serii „{{title}}” nie zapisano zmian. Jeśli teraz wyjdziesz, przepadną.",
         "back": "Wróć do serii"

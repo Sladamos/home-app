@@ -61,4 +61,50 @@ class SeriesPositionTest {
         assertThat(new SeriesPosition(SeriesSlot.EXTRA_AT_END).renumbered(swapped))
                 .isEqualTo(new SeriesPosition(SeriesSlot.EXTRA_AT_END));
     }
+
+    private static Stream<Arguments> invalidOrders() {
+        return Stream.of(
+                Arguments.of(SeriesSlot.PART, 1, 1),
+                Arguments.of(SeriesSlot.EXTRA_AT_END, null, 1),
+                Arguments.of(SeriesSlot.UNNUMBERED, null, 0),
+                Arguments.of(SeriesSlot.UNNUMBERED, null, 10000));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidOrders")
+    void shouldKeepAnOrderOnlyForUnnumberedBooks(SeriesSlot slot, Integer part, Integer order) {
+        assertThatThrownBy(() -> new SeriesPosition(slot, part, order))
+                .isInstanceOf(InvalidValueException.class)
+                .hasMessage("book.validation.seriesPosition");
+    }
+
+    @Test
+    void shouldOrderUnnumberedBooksByTheirOrderAfterTheExtrasAtTheEnd() {
+        long atEnd = new SeriesPosition(SeriesSlot.EXTRA_AT_END).orderKey();
+        long first = new SeriesPosition(SeriesSlot.UNNUMBERED, null, 1).orderKey();
+        long second = new SeriesPosition(SeriesSlot.UNNUMBERED, null, 2).orderKey();
+        long last = new SeriesPosition(SeriesSlot.UNNUMBERED, null, SeriesPosition.MAX_ORDER).orderKey();
+        long withoutOrder = new SeriesPosition(SeriesSlot.UNNUMBERED).orderKey();
+
+        assertThat(List.of(atEnd, first, second, last, withoutOrder)).isSorted().doesNotHaveDuplicates();
+    }
+
+    @Test
+    void shouldGiveAnOrderOnlyToUnnumberedBooks() {
+        assertThat(new SeriesPosition(SeriesSlot.UNNUMBERED).inOrder(3))
+                .isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED, null, 3));
+        assertThat(new SeriesPosition(SeriesSlot.PART, 1).inOrder(3)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
+    }
+
+    @Test
+    void shouldKeepThePreviousOrderWhenTheBookStaysUnnumbered() {
+        SeriesPosition previous = new SeriesPosition(SeriesSlot.UNNUMBERED, null, 4);
+
+        assertThat(new SeriesPosition(SeriesSlot.UNNUMBERED).keepingOrderOf(previous))
+                .isEqualTo(previous);
+        assertThat(new SeriesPosition(SeriesSlot.PART, 2).keepingOrderOf(previous))
+                .isEqualTo(new SeriesPosition(SeriesSlot.PART, 2));
+        assertThat(new SeriesPosition(SeriesSlot.UNNUMBERED, null, 1).keepingOrderOf(previous))
+                .isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED, null, 1));
+    }
 }

@@ -37,6 +37,7 @@ export interface SeriesChange {
   readonly name?: string;
   readonly mainGenres?: string[];
   readonly parts?: string[][];
+  readonly unnumbered?: string[];
 }
 
 export interface BookBackupRequest {
