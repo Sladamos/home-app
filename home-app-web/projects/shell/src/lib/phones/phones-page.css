@@ -56,3 +56,8 @@ ul {
 .quiet {
   color: var(--muted);
 }
+
+.quiet.soon {
+  color: var(--warn);
+  font-weight: 600;
+}
