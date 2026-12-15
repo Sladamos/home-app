@@ -462,7 +462,6 @@
 										<argument>--win-menu</argument>
 										<argument>--win-menu-group</argument>
 										<argument>${desktop.app.name}</argument>
-										<argument>--win-shortcut</argument>
 										<argument>--win-upgrade-uuid</argument>
 										<argument>${desktop.upgrade.uuid}</argument>
 										<argument>--dest</argument>
