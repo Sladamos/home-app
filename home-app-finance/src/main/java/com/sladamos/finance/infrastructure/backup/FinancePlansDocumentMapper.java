@@ -17,6 +17,9 @@ import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
 import com.sladamos.finance.domain.recurring.RecurringExpenseId;
+import com.sladamos.finance.domain.recurring.RecurringIncome;
+import com.sladamos.finance.domain.recurring.RecurringIncomeDetails;
+import com.sladamos.finance.domain.recurring.RecurringIncomeId;
 import com.sladamos.finance.domain.template.ExpenseTemplate;
 import com.sladamos.finance.domain.template.ExpenseTemplateDetails;
 import com.sladamos.finance.domain.template.ExpenseTemplateId;
@@ -24,6 +27,7 @@ import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.ExpenseT
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalEntryDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringIncomeDocument;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -33,6 +37,12 @@ public class FinancePlansDocumentMapper {
     public List<RecurringExpenseDocument> recurringExpenseDocuments(FinancePlans plans) {
         return plans.recurringExpenses().stream()
                 .map(this::recurringExpenseDocument)
+                .toList();
+    }
+
+    public List<RecurringIncomeDocument> recurringIncomeDocuments(FinancePlans plans) {
+        return plans.recurringIncomes().stream()
+                .map(this::recurringIncomeDocument)
                 .toList();
     }
 
@@ -50,11 +60,14 @@ public class FinancePlansDocumentMapper {
         List<RecurringExpense> recurringExpenses = document.recurringExpenses().stream()
                 .map(this::recurringExpenseOf)
                 .toList();
+        List<RecurringIncome> recurringIncomes = document.recurringIncomes().stream()
+                .map(this::recurringIncomeOf)
+                .toList();
         List<Goal> goals = document.goals().stream().map(this::goalOf).toList();
         List<ExpenseTemplate> expenseTemplates = document.expenseTemplates().stream()
                 .map(this::expenseTemplateOf)
                 .toList();
-        return new FinancePlans(recurringExpenses, goals, expenseTemplates);
+        return new FinancePlans(recurringExpenses, recurringIncomes, goals, expenseTemplates);
     }
 
     private RecurringExpenseDocument recurringExpenseDocument(RecurringExpense recurringExpense) {
@@ -83,6 +96,31 @@ public class FinancePlansDocumentMapper {
         MonthlyRhythm rhythm = new MonthlyRhythm(document.startDate(), document.dayOfMonth());
         MonthlySchedule schedule = new MonthlySchedule(rhythm, document.nextDate());
         return new RecurringExpense(id, details, schedule);
+    }
+
+    private RecurringIncomeDocument recurringIncomeDocument(RecurringIncome recurringIncome) {
+        RecurringIncomeDetails details = recurringIncome.details();
+        MonthlySchedule schedule = recurringIncome.schedule();
+        return new RecurringIncomeDocument(
+                recurringIncome.id().value(),
+                details.title(),
+                details.amount().cents(),
+                details.accountId().value(),
+                details.source(),
+                schedule.rhythm().startDate(),
+                schedule.rhythm().dayOfMonth(),
+                schedule.nextDate());
+    }
+
+    private RecurringIncome recurringIncomeOf(RecurringIncomeDocument document) {
+        RecurringIncomeId id = new RecurringIncomeId(document.id());
+        AccountId accountId = new AccountId(document.accountId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        RecurringIncomeDetails details =
+                new RecurringIncomeDetails(document.title(), accountId, amount, document.source());
+        MonthlyRhythm rhythm = new MonthlyRhythm(document.startDate(), document.dayOfMonth());
+        MonthlySchedule schedule = new MonthlySchedule(rhythm, document.nextDate());
+        return new RecurringIncome(id, details, schedule);
     }
 
     private ExpenseTemplateDocument expenseTemplateDocument(ExpenseTemplate template) {

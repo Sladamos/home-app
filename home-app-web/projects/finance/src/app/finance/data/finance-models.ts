@@ -28,6 +28,33 @@ export interface RecurringExpense {
   readonly nextDate: string;
 }
 
+export interface RecurringIncome {
+  readonly id: string;
+  readonly title: string;
+  readonly amount: number;
+  readonly accountId: string;
+  readonly source: IncomeSource;
+  readonly startDate: string;
+  readonly dayOfMonth: number;
+  readonly nextDate: string;
+}
+
+export type RecurringType = 'EXPENSE' | 'INCOME';
+
+export interface WaitingMonth {
+  readonly type: RecurringType;
+  readonly id: string;
+  readonly title: string;
+  readonly amount: number;
+  readonly accountId: string;
+  readonly date: string;
+}
+
+export interface BookedMonth {
+  readonly date: string;
+  readonly amount: number;
+}
+
 export interface ExpenseTemplate {
   readonly id: string;
   readonly title: string;

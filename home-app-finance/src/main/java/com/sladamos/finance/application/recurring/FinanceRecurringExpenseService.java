@@ -1,25 +1,21 @@
 package com.sladamos.finance.application.recurring;
 
 import com.sladamos.finance.application.PutOutcome;
-import com.sladamos.finance.domain.account.Account;
-import com.sladamos.finance.domain.account.AccountRepository;
+import com.sladamos.finance.domain.exception.FinanceNotFoundException;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.kind.ExpenseKindRepository;
 import com.sladamos.finance.domain.operation.ExpensePart;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationRepository;
-import com.sladamos.finance.domain.recurring.MonthlyRhythm;
+import com.sladamos.finance.domain.recurring.BookedMonth;
 import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
 import com.sladamos.finance.domain.recurring.RecurringExpenseDetails;
 import com.sladamos.finance.domain.recurring.RecurringExpenseId;
 import com.sladamos.finance.domain.recurring.RecurringExpenseRepository;
-import java.time.Clock;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,25 +23,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class FinanceRecurringExpenseService {
 
-    private static final int OLDEST_START_IN_MONTHS = 12;
-
     private final RecurringExpenseRepository recurringExpenseRepository;
     private final OperationRepository operationRepository;
-    private final AccountRepository accountRepository;
     private final ExpenseKindRepository expenseKindRepository;
-    private final Clock clock;
+    private final FinanceRecurringScheduleService financeRecurringScheduleService;
 
     public FinanceRecurringExpenseService(
             RecurringExpenseRepository recurringExpenseRepository,
             OperationRepository operationRepository,
-            AccountRepository accountRepository,
             ExpenseKindRepository expenseKindRepository,
-            @Qualifier("financeClock") Clock clock) {
+            FinanceRecurringScheduleService financeRecurringScheduleService) {
         this.recurringExpenseRepository = recurringExpenseRepository;
         this.operationRepository = operationRepository;
-        this.accountRepository = accountRepository;
         this.expenseKindRepository = expenseKindRepository;
-        this.clock = clock;
+        this.financeRecurringScheduleService = financeRecurringScheduleService;
     }
 
     @Transactional(readOnly = true)
@@ -55,70 +46,53 @@ public class FinanceRecurringExpenseService {
 
     public PutOutcome put(PutRecurringExpenseCommand command) {
         RecurringExpenseDetails details = command.details();
-        ensureUsable(details);
+        financeRecurringScheduleService.ensureOpenAccount(details.accountId());
+        if (expenseKindRepository.findById(details.part().kindId()).isEmpty()) {
+            throw new FinanceRuleViolationException("finance.operation.unknownKind");
+        }
         Optional<RecurringExpense> existing = recurringExpenseRepository.findById(command.id());
-        YearMonth nextMonth = nextMonthOf(command, existing);
-        MonthlySchedule schedule = scheduleSince(nextMonth, command.rhythm());
+        Optional<MonthlySchedule> currentSchedule = existing.map(RecurringExpense::schedule);
+        MonthlySchedule schedule = financeRecurringScheduleService.scheduleOf(command.plannedRhythm(), currentSchedule);
         RecurringExpense recurringExpense = new RecurringExpense(command.id(), details, schedule);
-        book(recurringExpense);
+        recurringExpenseRepository.save(recurringExpense);
         return existing.isPresent() ? PutOutcome.ALREADY_EXISTED : PutOutcome.CREATED;
+    }
+
+    public PutOutcome bookMonth(BookRecurringExpenseMonthCommand command) {
+        RecurringExpense recurringExpense = recurringExpenseOf(command.id());
+        BookedMonth bookedMonth = command.bookedMonth();
+        MonthlySchedule schedule = recurringExpense.schedule();
+        if (!financeRecurringScheduleService.needsBooking(schedule, bookedMonth.month())) {
+            return PutOutcome.ALREADY_EXISTED;
+        }
+        Operation operation = recurringExpense.operationOf(bookedMonth);
+        if (operationRepository.findById(operation.id()).isEmpty()) {
+            operationRepository.save(operation);
+        }
+        RecurringExpense booked = recurringExpense.afterBooking();
+        recurringExpenseRepository.save(booked);
+        return PutOutcome.CREATED;
+    }
+
+    public PutOutcome skipMonth(RecurringExpenseId id, YearMonth month) {
+        RecurringExpense recurringExpense = recurringExpenseOf(id);
+        MonthlySchedule schedule = recurringExpense.schedule();
+        if (!financeRecurringScheduleService.needsBooking(schedule, month)) {
+            return PutOutcome.ALREADY_EXISTED;
+        }
+        RecurringExpense skipped = recurringExpense.afterBooking();
+        recurringExpenseRepository.save(skipped);
+        return PutOutcome.CREATED;
     }
 
     public void remove(RecurringExpenseId id) {
         recurringExpenseRepository.remove(id);
     }
 
-    public void bookDue() {
-        LocalDate today = LocalDate.now(clock);
-        recurringExpenseRepository.all().stream()
-                .filter(recurringExpense -> recurringExpense.isDueOn(today))
-                .forEach(this::book);
-    }
-
-    private void book(RecurringExpense recurringExpense) {
-        LocalDate today = LocalDate.now(clock);
-        RecurringExpense current = recurringExpense;
-        while (current.isDueOn(today)) {
-            saveUnlessBooked(current.nextOperation());
-            current = current.afterBooking();
-        }
-        recurringExpenseRepository.save(current);
-    }
-
-    private void saveUnlessBooked(Operation operation) {
-        if (operationRepository.findById(operation.id()).isEmpty()) {
-            operationRepository.save(operation);
-        }
-    }
-
-    private YearMonth nextMonthOf(PutRecurringExpenseCommand command, Optional<RecurringExpense> existing) {
-        LocalDate startDate = command.rhythm().startDate();
-        LocalDate resumedFrom = command.resumedFrom() == null ? startDate : command.resumedFrom();
-        return existing.map(RecurringExpense::schedule)
-                .filter(current -> current.rhythm().startDate().equals(startDate))
-                .map(MonthlySchedule::nextMonth)
-                .orElseGet(() -> YearMonth.from(resumedFrom));
-    }
-
-    private MonthlySchedule scheduleSince(YearMonth month, MonthlyRhythm rhythm) {
-        LocalDate nextDate = rhythm.firstDateSince(month);
-        LocalDate oldest = LocalDate.now(clock).minusMonths(OLDEST_START_IN_MONTHS);
-        if (nextDate.isBefore(oldest)) {
-            throw new FinanceRuleViolationException("finance.recurring.tooEarly");
-        }
-        return new MonthlySchedule(rhythm, nextDate);
-    }
-
-    private void ensureUsable(RecurringExpenseDetails details) {
-        Account account = accountRepository
-                .findById(details.accountId())
-                .orElseThrow(() -> new FinanceRuleViolationException("finance.operation.unknownAccount"));
-        if (account.archived()) {
-            throw new FinanceRuleViolationException("finance.recurring.archivedAccount");
-        }
-        if (expenseKindRepository.findById(details.part().kindId()).isEmpty()) {
-            throw new FinanceRuleViolationException("finance.operation.unknownKind");
-        }
+    private RecurringExpense recurringExpenseOf(RecurringExpenseId id) {
+        return recurringExpenseRepository
+                .findById(id)
+                .orElseThrow(() -> new FinanceNotFoundException("finance.recurring.notFound"));
     }
 
     private RecurringExpenseView viewOf(RecurringExpense recurringExpense) {

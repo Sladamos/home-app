@@ -2,6 +2,7 @@ package com.sladamos.finance.application.account;
 
 import com.sladamos.finance.domain.MoneyAmount;
 import com.sladamos.finance.domain.account.Account;
+import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.account.AccountRepository;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.operation.AccountRoute;
@@ -14,6 +15,7 @@ import com.sladamos.finance.domain.operation.OperationNote;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.operation.Transfer;
 import com.sladamos.finance.domain.recurring.RecurringExpenseRepository;
+import com.sladamos.finance.domain.recurring.RecurringIncomeRepository;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,14 +27,17 @@ public class FinanceDepositService {
     private final AccountRepository accountRepository;
     private final OperationRepository operationRepository;
     private final RecurringExpenseRepository recurringExpenseRepository;
+    private final RecurringIncomeRepository recurringIncomeRepository;
 
     public FinanceDepositService(
             AccountRepository accountRepository,
             OperationRepository operationRepository,
-            RecurringExpenseRepository recurringExpenseRepository) {
+            RecurringExpenseRepository recurringExpenseRepository,
+            RecurringIncomeRepository recurringIncomeRepository) {
         this.accountRepository = accountRepository;
         this.operationRepository = operationRepository;
         this.recurringExpenseRepository = recurringExpenseRepository;
+        this.recurringIncomeRepository = recurringIncomeRepository;
     }
 
     public void end(EndDepositCommand command) {
@@ -44,7 +49,8 @@ public class FinanceDepositService {
         if (!deposit.isOpenDeposit()) {
             throw new FinanceRuleViolationException("finance.deposit.notOpen");
         }
-        if (recurringExpenseRepository.usesAccount(deposit.id())) {
+        AccountId depositId = deposit.id();
+        if (recurringExpenseRepository.usesAccount(depositId) || recurringIncomeRepository.usesAccount(depositId)) {
             throw new FinanceRuleViolationException("finance.account.recurring");
         }
         if (accountRepository.findById(command.targetId()).isEmpty()) {

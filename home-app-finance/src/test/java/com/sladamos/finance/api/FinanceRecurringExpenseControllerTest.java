@@ -5,10 +5,9 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
 import com.sladamos.HomeApp;
-import com.sladamos.finance.application.recurring.FinanceRecurringExpenseService;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest(classes = HomeApp.class)
@@ -36,9 +36,6 @@ class FinanceRecurringExpenseControllerTest {
         finance = new FinanceApiClient(mockMvc);
     }
 
-    @Autowired
-    private FinanceRecurringExpenseService financeRecurringExpenseService;
-
     private final LocalDate today = LocalDate.now();
 
     private String put(String json) throws Exception {
@@ -47,11 +44,23 @@ class FinanceRecurringExpenseControllerTest {
         return id;
     }
 
+    private ResultActions book(String id, LocalDate date, long amount) throws Exception {
+        String json = "{\"date\":\"" + date + "\",\"amount\":" + amount + "}";
+        return finance.putJson("/recurring-expenses/" + id + "/booked-months/" + YearMonth.from(date), json);
+    }
+
+    private ResultActions skip(String id, LocalDate date) throws Exception {
+        return finance.putJson("/recurring-expenses/" + id + "/skipped-months/" + YearMonth.from(date), "{}");
+    }
+
+    private void assertNextDate(LocalDate expected) throws Exception {
+        finance.read("/recurring-expenses").andExpect(jsonPath("$[0].nextDate").value(expected.toString()));
+    }
+
     @Test
     void waitsForItsDay() throws Exception {
         String bills = finance.kindNamed("Opłaty");
         put(finance.recurringExpense("Spotify", bills, today.plusDays(1)));
-        financeRecurringExpenseService.bookDue();
 
         finance.read("/operations").andExpect(jsonPath("$", hasSize(0)));
         finance.read("/recurring-expenses")
@@ -62,47 +71,90 @@ class FinanceRecurringExpenseControllerTest {
     }
 
     @Test
-    void booksOverdueMonthsWithTheirDatesOnlyOnce() throws Exception {
-        String bills = finance.kindNamed("Opłaty");
+    void waitsForACheckInsteadOfBookingItself() throws Exception {
         LocalDate first = today.minusMonths(2).withDayOfMonth(1);
-        String json = finance.recurringExpense("Czynsz", bills, first);
-        String id = put(json);
-        finance.putJson("/recurring-expenses/" + id, json).andExpect(status().isOk());
-        financeRecurringExpenseService.bookDue();
+        String id = put(finance.recurringExpense("Czynsz", finance.kindNamed("Opłaty"), first));
+
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(0)));
+        assertNextDate(first);
+
+        book(id, first, 5_000).andExpect(status().isCreated());
+        book(id, first, 5_000).andExpect(status().isOk());
 
         finance.read("/operations")
-                .andExpect(jsonPath(
-                        "$[*].date",
-                        contains(
-                                first.plusMonths(2).toString(),
-                                first.plusMonths(1).toString(),
-                                first.toString())))
+                .andExpect(jsonPath("$[*].date", contains(first.toString())))
                 .andExpect(jsonPath("$[0].title").value("Czynsz"))
                 .andExpect(jsonPath("$[0].flow.type").value("EXPENSE"))
+                .andExpect(jsonPath("$[0].flow.amount").value(5_000))
                 .andExpect(jsonPath("$[0].flow.fromAccountId").value(FIRST));
-        finance.read("/recurring-expenses")
-                .andExpect(jsonPath("$[0].nextDate").value(first.plusMonths(3).toString()));
+        assertNextDate(first.plusMonths(1));
     }
 
     @Test
-    void doesNotBringBackARemovedExpenseAndKeepsACorrectedOne() throws Exception {
-        String bills = finance.kindNamed("Opłaty");
-        String id = put(finance.recurringExpense("Prąd", bills, today.minusMonths(1)));
-        String operations =
-                finance.read("/operations").andReturn().getResponse().getContentAsString();
-        String removed = JsonPath.read(operations, "$[0].id");
-        String corrected = JsonPath.read(operations, "$[1].id");
-        finance.remove("/operations/" + removed).andExpect(status().isNoContent());
-        finance.patchJson("/operations/" + corrected, "{\"title\":\"Prąd, korekta\"}")
-                .andExpect(status().isOk());
+    void booksTheCorrectedAmountAndDate() throws Exception {
+        LocalDate first = today.minusMonths(1).withDayOfMonth(10);
+        String id = put(finance.recurringExpense("Prąd", finance.kindNamed("Opłaty"), first));
 
-        finance.putJson("/recurring-expenses/" + id, finance.recurringExpense("Prąd", bills, today.minusMonths(1)))
-                .andExpect(status().isOk());
-        financeRecurringExpenseService.bookDue();
+        book(id, first.plusDays(3), 6_150).andExpect(status().isCreated());
 
         finance.read("/operations")
-                .andExpect(jsonPath("$[*].id", contains(corrected)))
-                .andExpect(jsonPath("$[0].title").value("Prąd, korekta"));
+                .andExpect(jsonPath("$[0].date").value(first.plusDays(3).toString()))
+                .andExpect(jsonPath("$[0].flow.amount").value(6_150))
+                .andExpect(jsonPath("$[0].flow.parts[0].amount").value(6_150));
+        assertNextDate(first.plusMonths(1));
+    }
+
+    @Test
+    void skipsAMonthWithoutAnExpense() throws Exception {
+        LocalDate first = today.minusMonths(1).withDayOfMonth(1);
+        String id = put(finance.recurringExpense("Prąd", finance.kindNamed("Opłaty"), first));
+
+        skip(id, first).andExpect(status().isCreated());
+        skip(id, first).andExpect(status().isOk());
+
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(0)));
+        assertNextDate(first.plusMonths(1));
+    }
+
+    @Test
+    void refusesAMonthThatDoesNotWait() throws Exception {
+        LocalDate first = today.plusDays(1);
+        String id = put(finance.recurringExpense("Prąd", finance.kindNamed("Opłaty"), first));
+
+        book(id, first, 5_000)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.recurring.notDue"));
+        skip(id, first.plusMonths(1))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("finance.recurring.notDue"));
+        finance.putJson("/recurring-expenses/" + id + "/skipped-months/2026-13", "{}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.validation.month"));
+        finance.putJson("/recurring-expenses/" + id + "/booked-months/" + YearMonth.from(first), "{\"amount\":10}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.validation.date"));
+        finance.putJson(
+                        "/recurring-expenses/" + id + "/booked-months/" + YearMonth.from(first),
+                        "{\"date\":\"" + first + "\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.validation.amount"));
+        book(UUID.randomUUID().toString(), today, 5_000).andExpect(status().isNotFound());
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(0)));
+        assertNextDate(first);
+    }
+
+    @Test
+    void keepsBookedMonthsWhenItIsChanged() throws Exception {
+        LocalDate first = today.minusMonths(1).withDayOfMonth(1);
+        String bills = finance.kindNamed("Opłaty");
+        String id = put(finance.recurringExpense("Prąd", bills, first));
+        book(id, first, 5_000).andExpect(status().isCreated());
+
+        finance.putJson("/recurring-expenses/" + id, finance.recurringExpense("Prąd i gaz", bills, first))
+                .andExpect(status().isOk());
+
+        assertNextDate(first.plusMonths(1));
+        finance.read("/operations").andExpect(jsonPath("$[*].title", contains("Prąd")));
     }
 
     @Test
@@ -127,6 +179,8 @@ class FinanceRecurringExpenseControllerTest {
         LocalDate next = today.plusMonths(1);
         String bills = finance.kindNamed("Opłaty");
         String id = put(finance.recurringExpense("Prąd", bills, start));
+        book(id, start, 5_000).andExpect(status().isCreated());
+        book(id, start.plusMonths(1), 5_000).andExpect(status().isCreated());
 
         finance.putJson("/recurring-expenses/" + id, finance.recurringExpense("Prąd", bills, start, 31))
                 .andExpect(status().isOk());
@@ -140,13 +194,10 @@ class FinanceRecurringExpenseControllerTest {
         LocalDate start = today.minusMonths(1).withDayOfMonth(1);
         String json = finance.recurringExpense("Prąd", finance.kindNamed("Opłaty"), start);
         String id = put(json);
-        String operations =
-                finance.read("/operations").andReturn().getResponse().getContentAsString();
-        String removed = JsonPath.read(operations, "$[1].id");
-        finance.remove("/operations/" + removed);
+        book(id, start, 5_000).andExpect(status().isCreated());
         finance.remove("/recurring-expenses/" + id);
 
-        LocalDate next = start.plusMonths(2);
+        LocalDate next = start.plusMonths(1);
         String resumed = json.replace("{\"title\"", "{\"resumedFrom\":\"" + next + "\",\"title\"");
         finance.putJson("/recurring-expenses/" + id, resumed).andExpect(status().isCreated());
 
@@ -154,13 +205,10 @@ class FinanceRecurringExpenseControllerTest {
         finance.read("/operations").andExpect(jsonPath("$", hasSize(1)));
     }
 
-    private void assertNextDate(LocalDate expected) throws Exception {
-        finance.read("/recurring-expenses").andExpect(jsonPath("$[0].nextDate").value(expected.toString()));
-    }
-
     @Test
     void keepsBookedExpensesAfterItIsRemoved() throws Exception {
         String id = put(finance.recurringExpense("Czynsz", finance.kindNamed("Opłaty"), today));
+        book(id, today, 5_000).andExpect(status().isCreated());
 
         finance.remove("/recurring-expenses/" + id).andExpect(status().isNoContent());
         finance.remove("/recurring-expenses/" + id).andExpect(status().isNoContent());

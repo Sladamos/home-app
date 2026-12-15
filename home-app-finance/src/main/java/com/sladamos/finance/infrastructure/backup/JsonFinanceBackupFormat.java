@@ -14,6 +14,7 @@ import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocu
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.MonthlyLimitsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringIncomeDocument;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
@@ -46,6 +47,7 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
         MonthlyLimitsDocument monthlyLimits = financeBackupDocumentMapper.monthlyLimitsDocument(contents);
         List<RecurringExpenseDocument> recurringExpenses =
                 financeBackupDocumentMapper.recurringExpenseDocuments(contents);
+        List<RecurringIncomeDocument> recurringIncomes = financeBackupDocumentMapper.recurringIncomeDocuments(contents);
         List<GoalDocument> goals = financeBackupDocumentMapper.goalDocuments(contents);
         List<ExpenseTemplateDocument> expenseTemplates = financeBackupDocumentMapper.expenseTemplateDocuments(contents);
         FinanceBackupDocument document = new FinanceBackupDocument(
@@ -59,7 +61,8 @@ public class JsonFinanceBackupFormat implements FinanceBackupFormat {
                 monthlyLimits,
                 recurringExpenses,
                 goals,
-                expenseTemplates);
+                expenseTemplates,
+                recurringIncomes);
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(document);
     }
 

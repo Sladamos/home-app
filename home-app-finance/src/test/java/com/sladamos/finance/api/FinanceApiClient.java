@@ -162,6 +162,12 @@ class FinanceApiClient {
                 + "}";
     }
 
+    String recurringIncome(String title, LocalDate startDate) {
+        return "{\"title\":\"" + title + "\",\"amount\":1000000,\"accountId\":\"" + FIRST_ACCOUNT
+                + "\",\"source\":\"SALARY\",\"startDate\":\"" + startDate + "\",\"dayOfMonth\":"
+                + startDate.getDayOfMonth() + "}";
+    }
+
     String expenseTemplate(String title, String kindId) {
         return "{\"title\":\"" + title + "\",\"shop\":\"Stołówka\",\"amount\":2800,\"accountId\":\"" + FIRST_ACCOUNT
                 + "\",\"kindId\":\"" + kindId + "\",\"purpose\":\"MUST\"}";

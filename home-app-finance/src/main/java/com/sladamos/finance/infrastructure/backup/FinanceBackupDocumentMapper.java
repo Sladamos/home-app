@@ -27,6 +27,7 @@ import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.KindDocu
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.MonthlyLimitsDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.OperationDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringIncomeDocument;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -82,6 +83,11 @@ public class FinanceBackupDocumentMapper {
     public List<RecurringExpenseDocument> recurringExpenseDocuments(FinanceContents contents) {
         FinancePlans plans = contents.settings().plans();
         return financePlansDocumentMapper.recurringExpenseDocuments(plans);
+    }
+
+    public List<RecurringIncomeDocument> recurringIncomeDocuments(FinanceContents contents) {
+        FinancePlans plans = contents.settings().plans();
+        return financePlansDocumentMapper.recurringIncomeDocuments(plans);
     }
 
     public List<GoalDocument> goalDocuments(FinanceContents contents) {

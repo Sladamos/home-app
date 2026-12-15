@@ -1,11 +1,25 @@
 <ng-container *transloco="let t">
   <app-finance-modal
     testId="recurring-form"
-    [heading]="t(recurringExpenseId() ? 'finance.recurring.edit' : 'finance.recurring.new')"
+    [heading]="t(headingKey())"
     [changed]="changed()"
     (closed)="leave()"
   >
     <form class="form" novalidate (submit)="save($event)">
+      @if (!recurringId()) {
+        <div class="seg full" role="group" [attr.aria-label]="t('finance.field.type')">
+          @for (type of types; track type) {
+            <button
+              type="button"
+              [attr.data-testid]="'type-' + type"
+              [attr.aria-pressed]="draft().type === type"
+              (click)="changeType(type)"
+            >
+              {{ t('finance.type.' + type) }}
+            </button>
+          }
+        </div>
+      }
       <div class="f" [class.err]="submitted() && !draft().title.trim()">
         <label for="title">{{ t('finance.field.name') }}</label>
         <input
@@ -26,35 +40,48 @@
         [error]="submitted() && !cents() ? 'finance.error.amount' : undefined"
         (valueChange)="change({ amount: $event })"
       />
-      <div class="f" [class.err]="submitted() && !draft().kindId">
-        <label for="kind">{{ t('finance.parts.title') }}</label>
-        <select id="kind" data-testid="kind-select" (change)="changeKind($event)">
-          <option value="" hidden [selected]="!draft().kindId">{{ t('finance.choose') }}</option>
-          @for (kind of kinds(); track kind.id) {
-            <option [value]="kind.id" [selected]="draft().kindId === kind.id">
-              {{ kind.name }}
-            </option>
+      @if (isIncome()) {
+        <div class="f">
+          <label for="source">{{ t('finance.field.source') }}</label>
+          <select id="source" data-testid="source" (change)="changeSource($event)">
+            @for (source of sources; track source) {
+              <option [value]="source" [selected]="draft().source === source">
+                {{ t('finance.source.' + source) }}
+              </option>
+            }
+          </select>
+        </div>
+      } @else {
+        <div class="f" [class.err]="submitted() && !draft().kindId">
+          <label for="kind">{{ t('finance.parts.title') }}</label>
+          <select id="kind" data-testid="kind-select" (change)="changeKind($event)">
+            <option value="" hidden [selected]="!draft().kindId">{{ t('finance.choose') }}</option>
+            @for (kind of kinds(); track kind.id) {
+              <option [value]="kind.id" [selected]="draft().kindId === kind.id">
+                {{ kind.name }}
+              </option>
+            }
+          </select>
+          @if (submitted() && !draft().kindId) {
+            <span class="msg" role="alert">{{ t('finance.choose') }}</span>
           }
-        </select>
-        @if (submitted() && !draft().kindId) {
-          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
-        }
-      </div>
-      <div class="f" [class.err]="submitted() && !draft().purpose">
-        <span class="f-label">{{ t('finance.field.mustOrWant') }}</span>
-        <app-purpose-chips
-          testIdPrefix="purpose-"
-          [label]="t('finance.field.mustOrWant')"
-          [purposes]="purposes"
-          [chosen]="draft().purpose"
-          (chosenChange)="change({ purpose: $event })"
-        />
-        @if (submitted() && !draft().purpose) {
-          <span class="msg" role="alert">{{ t('finance.choose') }}</span>
-        }
-      </div>
+        </div>
+        <div class="f" [class.err]="submitted() && !draft().purpose">
+          <span class="f-label">{{ t('finance.field.mustOrWant') }}</span>
+          <app-purpose-chips
+            testIdPrefix="purpose-"
+            [label]="t('finance.field.mustOrWant')"
+            [purposes]="purposes"
+            [chosen]="draft().purpose"
+            (chosenChange)="change({ purpose: $event })"
+          />
+          @if (submitted() && !draft().purpose) {
+            <span class="msg" role="alert">{{ t('finance.choose') }}</span>
+          }
+        </div>
+      }
       <app-account-select
-        fieldId="from"
+        [fieldId]="isIncome() ? 'to' : 'from'"
         [chosen]="draft().accountId"
         [error]="submitted() && !draft().accountId ? 'finance.error.account' : undefined"
         (chosenChange)="change({ accountId: $event })"
@@ -78,8 +105,8 @@
         />
       </div>
       <p class="field-note full" data-testid="next-date">
-        @if (addedAtOnce()) {
-          {{ t('finance.recurring.addedAtOnce', { count: addedAtOnce() }) }}
+        @if (waitingAtOnce()) {
+          {{ t('finance.recurring.waitingAtOnce', { count: waitingAtOnce() }) }}
         } @else {
           {{ t('finance.recurring.nextDate', { date: nextDateText() }) }}
         }
@@ -88,7 +115,7 @@
         @if (changed()) {
           <span class="note">{{ t('finance.form.unsaved') }}</span>
         }
-        @if (recurringExpenseId()) {
+        @if (recurringId()) {
           <button type="button" class="btn danger" data-testid="remove" (click)="remove()">
             <app-icon name="trash" />{{ t('finance.remove') }}
           </button>

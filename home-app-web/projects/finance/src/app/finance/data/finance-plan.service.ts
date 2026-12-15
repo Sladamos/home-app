@@ -1,28 +1,67 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { ClockService } from '@home-app/shell';
 import { Observable, concat, forkJoin } from 'rxjs';
 import { last, map, switchMap } from 'rxjs/operators';
 import { FinanceApiService } from './finance-api.service';
-import { ExpenseTemplate, Goal, GoalEntry, RecurringExpense } from './finance-models';
+import {
+  ExpenseTemplate,
+  Goal,
+  GoalEntry,
+  RecurringExpense,
+  RecurringIncome,
+  WaitingMonth,
+} from './finance-models';
 
 @Injectable({ providedIn: 'root' })
 export class FinancePlanService {
   private readonly financeApiService = inject(FinanceApiService);
+  private readonly clockService = inject(ClockService);
   private readonly storedRecurringExpenses = signal<readonly RecurringExpense[]>([]);
+  private readonly storedRecurringIncomes = signal<readonly RecurringIncome[]>([]);
   private readonly storedGoals = signal<readonly Goal[]>([]);
   private readonly storedExpenseTemplates = signal<readonly ExpenseTemplate[]>([]);
 
   readonly recurringExpenses = this.storedRecurringExpenses.asReadonly();
+  readonly recurringIncomes = this.storedRecurringIncomes.asReadonly();
+  readonly waitingMonths = computed(() => {
+    const today = this.clockService.today();
+    const expenses = this.recurringExpenses().map(
+      ({ id, title, amount, accountId, nextDate }): WaitingMonth => ({
+        type: 'EXPENSE',
+        id,
+        title,
+        amount,
+        accountId,
+        date: nextDate,
+      }),
+    );
+    const incomes = this.recurringIncomes().map(
+      ({ id, title, amount, accountId, nextDate }): WaitingMonth => ({
+        type: 'INCOME',
+        id,
+        title,
+        amount,
+        accountId,
+        date: nextDate,
+      }),
+    );
+    return [...incomes, ...expenses]
+      .filter((waiting) => waiting.date <= today)
+      .sort((first, second) => first.date.localeCompare(second.date));
+  });
   readonly goals = this.storedGoals.asReadonly();
   readonly expenseTemplates = this.storedExpenseTemplates.asReadonly();
 
   refresh(): Observable<void> {
     return forkJoin({
       recurringExpenses: this.financeApiService.recurringExpenses(),
+      recurringIncomes: this.financeApiService.recurringIncomes(),
       goals: this.financeApiService.goals(),
       expenseTemplates: this.financeApiService.expenseTemplates(),
     }).pipe(
-      map(({ recurringExpenses, goals, expenseTemplates }) => {
+      map(({ recurringExpenses, recurringIncomes, goals, expenseTemplates }) => {
         this.storedRecurringExpenses.set(recurringExpenses);
+        this.storedRecurringIncomes.set(recurringIncomes);
         this.storedGoals.set(goals);
         this.storedExpenseTemplates.set(expenseTemplates);
       }),
@@ -36,6 +75,19 @@ export class FinancePlanService {
   removeRecurringExpense(id: string): Observable<void> {
     const removing = this.financeApiService.removeRecurringExpense(id);
     return this.refreshedAfter(removing);
+  }
+
+  recurringIncomeOf(id: string | null): RecurringIncome | undefined {
+    return this.recurringIncomes().find((recurringIncome) => recurringIncome.id === id);
+  }
+
+  removeRecurringIncome(id: string): Observable<void> {
+    const removing = this.financeApiService.removeRecurringIncome(id);
+    return this.refreshedAfter(removing);
+  }
+
+  waitingMonthOf(id: string | null): WaitingMonth | undefined {
+    return this.waitingMonths().find((waiting) => waiting.id === id);
   }
 
   expenseTemplateOf(id: string | null): ExpenseTemplate | undefined {
