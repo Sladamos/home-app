@@ -5,8 +5,12 @@ import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.operation.IncomeSource;
 import com.sladamos.finance.domain.operation.OperationNote;
+import java.util.List;
 
-public record RecurringIncomeDetails(String title, AccountId accountId, MoneyAmount amount, IncomeSource source) {
+public record RecurringIncomeDetails(
+        String title, AccountId accountId, MoneyAmount amount, IncomeSource source, List<IncomeStep> steps) {
+
+    public static final int MAX_STEPS = 20;
 
     public RecurringIncomeDetails {
         title = title == null ? "" : title.strip();
@@ -14,5 +18,18 @@ public record RecurringIncomeDetails(String title, AccountId accountId, MoneyAmo
             throw new InvalidFinanceValueException("finance.validation.title");
         }
         source = source == null ? IncomeSource.OTHER : source;
+        steps = steps == null ? List.of() : List.copyOf(steps);
+        if (steps.size() > MAX_STEPS) {
+            throw new InvalidFinanceValueException("finance.validation.steps");
+        }
+        boolean toItself = steps.stream()
+                .anyMatch(step -> step.isTransfer() && step.accountId().equals(accountId));
+        if (toItself) {
+            throw new InvalidFinanceValueException("finance.operation.sameAccount");
+        }
+    }
+
+    public RecurringIncomeDetails withSteps(List<IncomeStep> monthSteps) {
+        return new RecurringIncomeDetails(title, accountId, amount, source, monthSteps);
     }
 }

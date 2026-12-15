@@ -1426,7 +1426,8 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.part-row .remove {
+.part-row .remove,
+.step-row .remove {
   display: grid;
   place-items: center;
   width: 36px;
@@ -1437,21 +1438,50 @@
   color: var(--muted);
   cursor: pointer;
 }
-.part-row .remove:hover {
+.part-row .remove:hover,
+.step-row .remove:hover {
   background: var(--chip);
   color: var(--danger);
 }
-.part-row .remove svg {
+.part-row .remove svg,
+.step-row .remove svg {
   width: 18px;
   height: 18px;
 }
 .part-row .bad,
+.step-row .bad,
 .f.err select {
   border-color: var(--danger);
 }
 .parts {
   display: grid;
   gap: 8px;
+}
+.step-row {
+  display: grid;
+  grid-template-columns: 112px 130px minmax(0, 1fr) 36px;
+  gap: 8px;
+  align-items: center;
+}
+.step-row .step-msg {
+  grid-column: 1 / -1;
+}
+.step-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.step-row .step-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.step-row input,
+.step-row select {
+  padding-inline: 12px;
+}
+.step-row .part-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .parts-foot {
   display: flex;
@@ -1614,6 +1644,17 @@
   .part-row .remove {
     grid-column: 3;
     grid-row: 1 / 3;
+  }
+  .step-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
+  }
+  .step-row .step-choice {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+  .step-row .remove {
+    grid-column: 3;
+    grid-row: 1;
   }
   .part-line {
     grid-template-columns: auto minmax(0, 1fr) auto;

@@ -99,6 +99,12 @@ class FinanceBackupControllerTest {
                 .andExpect(status().isCreated());
         finance.putJson("/recurring-incomes/" + UUID.randomUUID(), finance.recurringIncome("Wypłata", tomorrow))
                 .andExpect(status().isCreated());
+        String flat = finance.addAccount("Mieszkanie", "SAVINGS");
+        String salary = finance.recurringIncome("Pensja", tomorrow);
+        String steps = ",\"steps\":[{\"type\":\"TRANSFER\",\"amount\":200000,\"accountId\":\"" + flat
+                + "\"},{\"type\":\"ASSIGNMENT\",\"amount\":100000,\"purpose\":\"WANT\"}]}";
+        finance.putJson("/recurring-incomes/" + UUID.randomUUID(), salary.substring(0, salary.length() - 1) + steps)
+                .andExpect(status().isCreated());
         finance.putJson("/expense-templates/" + UUID.randomUUID(), finance.expenseTemplate("Kebab", food))
                 .andExpect(status().isCreated());
         finance.putJson("/expense-templates/" + UUID.randomUUID(), finance.expenseTemplate("Obiad", food))

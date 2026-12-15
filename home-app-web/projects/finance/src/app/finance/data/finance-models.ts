@@ -37,6 +37,18 @@ export interface RecurringIncome {
   readonly startDate: string;
   readonly dayOfMonth: number;
   readonly nextDate: string;
+  readonly steps: readonly IncomeStep[];
+}
+
+export type IncomeStepType = 'TRANSFER' | 'ASSIGNMENT';
+
+export const INCOME_STEP_TYPES: readonly IncomeStepType[] = ['TRANSFER', 'ASSIGNMENT'];
+
+export interface IncomeStep {
+  readonly type: IncomeStepType;
+  readonly amount: number;
+  readonly accountId?: string;
+  readonly purpose?: ExpensePurpose;
 }
 
 export type RecurringType = 'EXPENSE' | 'INCOME';
@@ -53,6 +65,7 @@ export interface WaitingMonth {
 export interface BookedMonth {
   readonly date: string;
   readonly amount: number;
+  readonly steps?: readonly IncomeStep[];
 }
 
 export interface ExpenseTemplate {

@@ -15,6 +15,19 @@ export type ProblemDetail = {
   };
 };
 
+export type IncomeStepRequest = {
+  type?: 'TRANSFER' | 'ASSIGNMENT';
+  amount?: number;
+  /**
+   * The account a transfer goes to
+   */
+  accountId?: string;
+  /**
+   * What an assignment is for
+   */
+  purpose?: 'MUST' | 'WANT';
+};
+
 /**
  * An income expected every month, in grosze
  */
@@ -29,14 +42,19 @@ export type PutFinanceRecurringIncomeRequest = {
    * Where a removed recurring income goes on, so earlier months do not wait again
    */
   resumedFrom?: string;
+  /**
+   * Transfers and assignments booked together with the income
+   */
+  steps?: Array<IncomeStepRequest>;
 };
 
-/**
- * What really happened in a month, in grosze
- */
-export type BookFinanceRecurringMonthRequest = {
+export type BookRecurringIncomeMonthRequest = {
   date?: string;
   amount?: number;
+  /**
+   * The steps for this month only; without them the planned steps are taken
+   */
+  steps?: Array<IncomeStepRequest>;
 };
 
 /**
@@ -54,6 +72,14 @@ export type PutFinanceRecurringExpenseRequest = {
    * Where a removed recurring expense goes on, so earlier months are not booked again
    */
   resumedFrom?: string;
+};
+
+/**
+ * What really happened in a month, in grosze
+ */
+export type BookFinanceRecurringMonthRequest = {
+  date?: string;
+  amount?: number;
 };
 
 export type FinanceExpensePartRequest = {
@@ -248,6 +274,13 @@ export type PatchFinanceAccountRequest = {
   archived?: boolean;
 };
 
+export type FinanceIncomeStepView = {
+  type: 'TRANSFER' | 'ASSIGNMENT';
+  amount: number;
+  accountId?: string;
+  purpose?: 'MUST' | 'WANT';
+};
+
 export type FinanceRecurringIncomeView = {
   id: string;
   title: string;
@@ -257,6 +290,7 @@ export type FinanceRecurringIncomeView = {
   startDate: string;
   dayOfMonth: number;
   nextDate: string;
+  steps: Array<FinanceIncomeStepView>;
 };
 
 export type FinanceRecurringExpenseView = {
@@ -443,7 +477,7 @@ export type PutFinanceRecurringIncomeSkippedMonthResponses = {
 };
 
 export type PutFinanceRecurringIncomeBookedMonthData = {
-  body: BookFinanceRecurringMonthRequest;
+  body: BookRecurringIncomeMonthRequest;
   path: {
     id: string;
     month: string;

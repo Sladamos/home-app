@@ -7,6 +7,7 @@ import com.sladamos.finance.domain.operation.ExpenseMarker;
 import com.sladamos.finance.domain.operation.IncomePurpose;
 import com.sladamos.finance.domain.operation.IncomeSource;
 import com.sladamos.finance.domain.operation.OperationType;
+import com.sladamos.finance.domain.recurring.IncomeStepType;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -76,7 +77,15 @@ public record FinanceBackupDocument(
             IncomeSource source,
             LocalDate startDate,
             int dayOfMonth,
-            LocalDate nextDate) {}
+            LocalDate nextDate,
+            List<IncomeStepDocument> steps) {
+
+        public RecurringIncomeDocument {
+            steps = steps == null ? List.of() : steps;
+        }
+    }
+
+    public record IncomeStepDocument(IncomeStepType type, long amount, UUID accountId, ExpensePurpose purpose) {}
 
     public record ExpenseTemplateDocument(
             UUID id, String title, String shop, long amount, UUID accountId, UUID kindId, ExpensePurpose purpose) {}

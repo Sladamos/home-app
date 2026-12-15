@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AppIcon, LocalFormatService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { RecurringType } from '../data/finance-models';
+import { IncomeStep, RecurringType } from '../data/finance-models';
 import { FinancePlanService } from '../data/finance-plan.service';
 import { FinanceService } from '../data/finance.service';
 import { FinanceDialogService } from '../dialog/finance-dialog.service';
@@ -19,6 +19,13 @@ interface RecurringRow {
   readonly date: string;
   readonly tagClass: string;
   readonly tagKey: string;
+  readonly steps: readonly StepText[];
+}
+
+interface StepText {
+  readonly amount: string;
+  readonly account: string;
+  readonly purposeKey: string;
 }
 
 @Component({
@@ -58,6 +65,30 @@ interface RecurringRow {
                 <span
                   >{{ row.account }} · {{ t('finance.recurring.next', { date: row.date }) }}</span
                 >
+                @if (row.steps.length) {
+                  <span data-testid="recurring-steps">
+                    @for (step of row.steps; track $index) {
+                      @if (!$first) {
+                        ·
+                      }
+                      @if (step.purposeKey) {
+                        {{
+                          t('finance.recurring.steps.assignAs', {
+                            amount: step.amount,
+                            purpose: t(step.purposeKey),
+                          })
+                        }}
+                      } @else {
+                        {{
+                          t('finance.recurring.steps.transferTo', {
+                            amount: step.amount,
+                            account: step.account,
+                          })
+                        }}
+                      }
+                    }
+                  </span>
+                }
               </span>
               <span [class]="'tag ' + row.tagClass">{{ t(row.tagKey) }}</span>
               <strong class="money" [class.in]="row.type === 'INCOME'">{{
@@ -102,6 +133,7 @@ export class RecurringOperationsPage {
       date: this.localFormatService.longDate(recurringExpense.nextDate),
       tagClass: recurringExpense.purpose,
       tagKey: `finance.purpose.${recurringExpense.purpose}`,
+      steps: [],
     })),
   );
   private readonly incomeRows = computed(() =>
@@ -116,6 +148,7 @@ export class RecurringOperationsPage {
       date: this.localFormatService.longDate(recurringIncome.nextDate),
       tagClass: '',
       tagKey: `finance.source.${recurringIncome.source}`,
+      steps: recurringIncome.steps.map((step) => this.stepTextOf(step)),
     })),
   );
   protected readonly rows = computed(() =>
@@ -129,4 +162,11 @@ export class RecurringOperationsPage {
   protected readonly incomeSum = computed(() =>
     this.incomeRows().reduce((sum, { amount }) => sum + amount, 0),
   );
+
+  private stepTextOf(step: IncomeStep): StepText {
+    const amount = this.moneyService.text(step.amount);
+    const account = this.financeService.accountOf(step.accountId ?? null)?.name ?? '';
+    const purposeKey = step.type === 'ASSIGNMENT' ? `finance.purpose.${step.purpose}` : '';
+    return { amount, account, purposeKey };
+  }
 }

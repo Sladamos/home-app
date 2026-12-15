@@ -2,6 +2,7 @@
 
 export type {
   BookFinanceRecurringMonthRequest,
+  BookRecurringIncomeMonthRequest,
   ClientOptions,
   DeleteFinanceAccountData,
   DeleteFinanceAccountError,
@@ -93,6 +94,7 @@ export type {
   FinanceHighlightedKindsResponse,
   FinanceHighlightedKindsResponses,
   FinanceHighlightedKindsView,
+  FinanceIncomeStepView,
   FinanceKindLimitView,
   FinanceKindsData,
   FinanceKindsError,
@@ -131,6 +133,7 @@ export type {
   FinanceRecurringIncomesResponse,
   FinanceRecurringIncomesResponses,
   FinanceRecurringIncomeView,
+  IncomeStepRequest,
   InspectFinanceBackupData,
   InspectFinanceBackupError,
   InspectFinanceBackupErrors,
