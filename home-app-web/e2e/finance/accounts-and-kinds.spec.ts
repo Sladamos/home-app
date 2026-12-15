@@ -9,6 +9,8 @@ test('an ended deposit returns with its interest and goes to the archive', async
   await budget.open();
   await budget.addTransfer('1000', 'Konto', 'Lokata');
   await page.getByTestId('open-accounts').click();
+  const deposit = page.getByTestId('account').filter({ hasText: 'Lokata' });
+  await expect(deposit.getByTestId('paid-in')).toContainText('1 000,00');
   await page.getByTestId('end-deposit').click();
   await page.getByTestId('returned').fill('1025,17');
   await expect(page.getByTestId('interest')).toHaveValue('25,17');

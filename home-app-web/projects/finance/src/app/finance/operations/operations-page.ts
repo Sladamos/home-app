@@ -85,6 +85,7 @@ export class OperationsPage implements OnDestroy {
   protected readonly tiles = computed(() =>
     this.financeService
       .accounts()
+      .filter((account) => account.type !== 'DEPOSIT')
       .filter(
         (account) => !account.archived || this.operationFiltersService.usedInPeriod(account.id),
       ),
