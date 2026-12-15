@@ -3054,3 +3054,14 @@ a.chart-row {
   height: 18px;
   flex: none;
 }
+
+.operation[draggable='true'] {
+  cursor: grab;
+}
+.operation.dragging {
+  opacity: 0.45;
+}
+.operation.drop-here {
+  outline: 2px dashed var(--primary);
+  outline-offset: 2px;
+}

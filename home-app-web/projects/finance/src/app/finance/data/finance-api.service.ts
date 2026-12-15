@@ -119,6 +119,12 @@ export class FinanceApiService {
       .pipe(map((view) => this.operationOf(view)));
   }
 
+  joinOperations(keptId: string, joinedId: string): Observable<Operation> {
+    return this.httpClient
+      .put<FinanceOperationView>(`${API}/operations/${keptId}/joined-operations/${joinedId}`, {})
+      .pipe(map((view) => this.operationOf(view)));
+  }
+
   removeOperation(id: string): Observable<void> {
     return this.httpClient.delete<void>(`${API}/operations/${id}`);
   }

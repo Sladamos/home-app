@@ -201,7 +201,8 @@
       "removed": "Usunięto: {{title}}",
       "removedItem": "Usunięto: {{name}}",
       "archived": "Zarchiwizowano: {{name}}",
-      "depositEnded": "Zakończono: {{name}}"
+      "depositEnded": "Zakończono: {{name}}",
+      "joined": "Połączono z: {{title}}"
     },
     "discard": {
       "title": "Porzucić zmiany?",
@@ -515,6 +516,13 @@
         "purpose": "muszę albo chcę",
         "from": "konta"
       }
+    },
+    "join": {
+      "itself": "Nie można połączyć operacji z samą sobą",
+      "onlyExpenses": "Połączyć można tylko zwykłe wydatki",
+      "otherAccount": "Połączyć można tylko wydatki z tego samego konta",
+      "otherDay": "Połączyć można tylko wydatki z tego samego dnia",
+      "returned": "Wydatku ze zwrotem nie można dołączyć do innego"
     }
   }
 }

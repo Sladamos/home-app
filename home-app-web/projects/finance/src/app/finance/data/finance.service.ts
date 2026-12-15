@@ -198,6 +198,18 @@ export class FinanceService {
     );
   }
 
+  joinOperations(keptId: string, joinedId: string): Observable<Operation> {
+    return this.financeApiService
+      .joinOperations(keptId, joinedId)
+      .pipe(
+        tap((joined) =>
+          this.storedOperations.update((operations) =>
+            this.withReplaced(this.without(operations, joinedId), joined),
+          ),
+        ),
+      );
+  }
+
   removeOperation(id: string): Observable<void> {
     return this.financeApiService
       .removeOperation(id)

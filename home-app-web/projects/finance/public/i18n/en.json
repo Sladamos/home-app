@@ -201,7 +201,8 @@
       "removed": "Deleted: {{title}}",
       "removedItem": "Deleted: {{name}}",
       "archived": "Archived: {{name}}",
-      "depositEnded": "Ended: {{name}}"
+      "depositEnded": "Ended: {{name}}",
+      "joined": "Joined with: {{title}}"
     },
     "discard": {
       "title": "Discard changes?",
@@ -515,6 +516,13 @@
         "purpose": "must or want",
         "from": "account"
       }
+    },
+    "join": {
+      "itself": "An operation cannot be joined with itself",
+      "onlyExpenses": "Only ordinary expenses can be joined",
+      "otherAccount": "Only expenses from the same account can be joined",
+      "otherDay": "Only expenses from the same day can be joined",
+      "returned": "An expense with returned goods cannot be joined to another"
     }
   }
 }

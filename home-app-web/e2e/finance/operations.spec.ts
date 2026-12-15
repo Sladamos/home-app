@@ -59,3 +59,29 @@ test('a failed start can be repeated', async ({ page, budget }) => {
   await page.getByTestId('retry').click();
   await expect(page.getByTestId('hero')).toBeVisible();
 });
+
+test('two rides of one day are joined by dragging one onto the other and can be split back', async ({
+  page,
+  budget,
+}) => {
+  await budget.open();
+  await budget.startExpense('Transport Elbląg', '10', 'Gotówka');
+  await budget.chooseKind('Transport');
+  await budget.save();
+  await budget.startExpense('Powrót', '12', 'Gotówka');
+  await budget.chooseKind('Transport');
+  await budget.save();
+  await budget.startExpense('Obiad', '30', 'Konto');
+  await budget.save();
+
+  await budget.operation('Powrót').dragTo(budget.operation('Obiad'));
+  await expect(page.getByTestId('operation')).toHaveCount(3);
+
+  await budget.operation('Powrót').dragTo(budget.operation('Transport Elbląg'));
+  await expect(page.getByTestId('operation')).toHaveCount(2);
+  await expect(budget.operation('Transport Elbląg')).toContainText('22,00');
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(page.getByTestId('operation')).toHaveCount(3);
+  await expect(budget.operation('Transport Elbląg')).toContainText('10,00');
+  await expect(budget.operation('Powrót')).toContainText('12,00');
+});
