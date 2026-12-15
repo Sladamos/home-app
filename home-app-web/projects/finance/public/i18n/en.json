@@ -279,7 +279,10 @@
       "dayOfMonth": "Choose a day from 1 to 31",
       "templateId": "The number of the template is missing",
       "phoneExpenseId": "The number of the phone expense is missing",
-      "month": "Give the month"
+      "month": "Give the month",
+      "stepType": "Choose a transfer or an assignment",
+      "steps": "An income can have at most 20 steps",
+      "account": "Choose an account"
     },
     "account": {
       "recurring": "Recurring operations use this account. Change their account or remove them first.",
@@ -429,7 +432,21 @@
       "waitingAtOnce": "To check at once: {{count}}",
       "notDue": "This month does not wait for a check yet",
       "notFound": "This recurring operation is gone",
-      "skipped": "Skipped: {{name}}"
+      "skipped": "Skipped: {{name}}",
+      "steps": {
+        "title": "After it comes in",
+        "TRANSFER": "Transfer",
+        "ASSIGNMENT": "Assign",
+        "add": {
+          "TRANSFER": "Add a transfer",
+          "ASSIGNMENT": "Add an assignment"
+        },
+        "toAccount": "To account",
+        "remove": "Remove step",
+        "otherAccount": "Choose an account other than the one it comes into",
+        "transferTo": "Transfer {{amount}} to {{account}}",
+        "assignAs": "{{amount}} as {{purpose}}"
+      }
     },
     "goal": {
       "many": "Goals",

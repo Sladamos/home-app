@@ -185,3 +185,74 @@ test('a goal grows with money written by hand and does not touch accounts', asyn
   await page.getByTestId('open-operations').click();
   await expect(page.getByTestId('empty')).toBeVisible();
 });
+
+async function addSalary(page: Page, title: string, amount: string): Promise<void> {
+  await page.getByTestId('add-recurring').click();
+  await page.getByTestId('type-INCOME').click();
+  await page.getByTestId('title').fill(title);
+  await page.getByTestId('amount').fill(amount);
+  await page.getByTestId('to').selectOption({ label: 'Konto' });
+}
+
+test('a salary also transfers and assigns what was planned, or what was changed this month', async ({
+  page,
+  budget,
+}) => {
+  await budget.open('accounts');
+  await budget.addAccount('Mieszkanie', 'SAVINGS');
+  await page.getByTestId('open-recurring').click();
+  await addSalary(page, 'Wypłata', '9000');
+  await page.getByTestId('step-add-TRANSFER').click();
+  await page.getByTestId('step-add-ASSIGNMENT').click();
+  await page.getByTestId('save').click();
+  await expect(page.getByRole('alert')).toHaveCount(2);
+  const steps = page.getByTestId('income-step');
+  const transfer = steps.nth(0);
+  await expect(transfer.locator('option', { hasText: /^\s*Konto\s*$/ })).toHaveCount(0);
+  await transfer.getByTestId('step-amount').fill('2000');
+  await transfer.getByTestId('step-account').selectOption({ label: 'Mieszkanie' });
+  await steps.nth(1).getByTestId('step-amount').fill('1000');
+  await steps.nth(1).getByTestId('step-WANT').click();
+  await budget.save();
+  const salaryRow = page.getByTestId('recurring').filter({ hasText: 'Wypłata' });
+  await expect(salaryRow.getByTestId('recurring-steps')).toContainText('2 000,00 zł na Mieszkanie');
+  await expect(salaryRow.getByTestId('recurring-steps')).toContainText('1 000,00 zł jako Chcę');
+
+  await addSalary(page, 'Premia', '3000');
+  await page.getByTestId('step-add-TRANSFER').click();
+  await steps.nth(0).getByTestId('step-amount').fill('500');
+  await steps.nth(0).getByTestId('step-account').selectOption({ label: 'Mieszkanie' });
+  await budget.save();
+
+  await page.getByTestId('open-to-check').click();
+  await page
+    .getByTestId('waiting-month')
+    .filter({ hasText: 'Wypłata' })
+    .getByTestId('book-month')
+    .click();
+  const bonus = page.getByTestId('waiting-month').filter({ hasText: 'Premia' });
+  await bonus.getByTestId('correct-month').click();
+  await expect(steps).toHaveCount(1);
+  await steps.nth(0).getByTestId('step-amount').fill('800');
+  await budget.save();
+  await expect(page.getByTestId('waiting-month')).toHaveCount(0);
+
+  await page.getByTestId('open-operations').click();
+  await expect(page.getByTestId('operation')).toHaveCount(4);
+  await expect(budget.operation('Wypłata').filter({ hasText: '2 000,00' })).toHaveCount(1);
+  await expect(budget.operation('Premia').filter({ hasText: '800,00' })).toHaveCount(1);
+  await page.getByTestId('open-summary').click();
+  const bank = page.getByTestId('account-pools').filter({ hasText: 'Konto' });
+  await expect(bank.getByTestId('pool-WANT')).toContainText('1 000,00');
+
+  await page.getByTestId('open-recurring').click();
+  await page
+    .getByTestId('recurring')
+    .filter({ hasText: 'Premia' })
+    .getByTestId('edit-recurring')
+    .click();
+  await expect(steps.nth(0).getByTestId('step-amount')).toHaveValue('500,00');
+  await steps.nth(0).getByTestId('step-remove').click();
+  await budget.save();
+  await expect(page.getByTestId('recurring-steps')).toHaveCount(1);
+});

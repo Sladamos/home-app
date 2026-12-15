@@ -104,6 +104,14 @@
           (valueChange)="changeStartDate($event)"
         />
       </div>
+      @if (isIncome()) {
+        <app-income-steps-field
+          [steps]="draft().steps"
+          [incomeAccountId]="draft().accountId"
+          [submitted]="submitted()"
+          (stepsChange)="change({ steps: $event })"
+        />
+      }
       <p class="field-note full" data-testid="next-date">
         @if (waitingAtOnce()) {
           {{ t('finance.recurring.waitingAtOnce', { count: waitingAtOnce() }) }}

@@ -279,7 +279,10 @@
       "dayOfMonth": "Wybierz dzień od 1 do 31",
       "templateId": "Brakuje numeru szablonu",
       "phoneExpenseId": "Brakuje numeru wydatku z telefonu",
-      "month": "Podaj miesiąc"
+      "month": "Podaj miesiąc",
+      "stepType": "Wybierz przelew albo przypisanie",
+      "steps": "Wpływ może mieć najwyżej 20 kroków",
+      "account": "Wybierz konto"
     },
     "account": {
       "recurring": "Tego konta używają stałe operacje. Najpierw zmień w nich konto albo je usuń.",
@@ -429,7 +432,21 @@
       "waitingAtOnce": "Od razu do sprawdzenia: {{count}}",
       "notDue": "Ten miesiąc jeszcze nie czeka na sprawdzenie",
       "notFound": "Tej stałej operacji już nie ma",
-      "skipped": "Pominięto: {{name}}"
+      "skipped": "Pominięto: {{name}}",
+      "steps": {
+        "title": "Po wpływie",
+        "TRANSFER": "Przelej",
+        "ASSIGNMENT": "Przypisz",
+        "add": {
+          "TRANSFER": "Dodaj przelew",
+          "ASSIGNMENT": "Dodaj przypisanie"
+        },
+        "toAccount": "Na konto",
+        "remove": "Usuń krok",
+        "otherAccount": "Wybierz konto inne niż to, na które wpływa",
+        "transferTo": "Przelew {{amount}} na {{account}}",
+        "assignAs": "{{amount}} jako {{purpose}}"
+      }
     },
     "goal": {
       "many": "Cele",

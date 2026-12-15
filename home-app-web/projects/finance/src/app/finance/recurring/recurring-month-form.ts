@@ -17,15 +17,20 @@ import { FinanceModal } from '../shared/finance-modal';
 import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
+import { IncomeStepDraft, IncomeStepDraftService } from './income-step-draft.service';
+import { IncomeStepsField } from './income-steps-field';
 
 interface MonthDraft {
   readonly amount: string;
   readonly date: string;
+  readonly steps: readonly IncomeStepDraft[];
 }
+
+const EMPTY_MONTH: MonthDraft = { amount: '', date: '', steps: [] };
 
 @Component({
   selector: 'app-recurring-month-form',
-  imports: [AmountField, DateField, FinanceModal, TranslocoDirective],
+  imports: [AmountField, DateField, FinanceModal, IncomeStepsField, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       <app-finance-modal
@@ -49,6 +54,14 @@ interface MonthDraft {
               (valueChange)="change({ date: $event })"
             />
           </div>
+          @if (income(); as plannedIncome) {
+            <app-income-steps-field
+              [steps]="draft().steps"
+              [incomeAccountId]="plannedIncome.accountId"
+              [submitted]="submitted()"
+              (stepsChange)="change({ steps: $event })"
+            />
+          }
           <div class="d-footer full" [class.dirty]="changed()">
             @if (changed()) {
               <span class="note">{{ t('finance.form.unsaved') }}</span>
@@ -78,6 +91,7 @@ export class RecurringMonthForm implements OnInit {
   private readonly moneyService = inject(MoneyService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
   private readonly toastService = inject(ToastService);
+  private readonly incomeStepDraftService = inject(IncomeStepDraftService);
   protected readonly financeSavingService = inject(FinanceSavingService);
 
   readonly recurringId = input.required<string>();
@@ -85,8 +99,13 @@ export class RecurringMonthForm implements OnInit {
   protected readonly waitingMonth = computed(() =>
     this.financePlanService.waitingMonthOf(this.recurringId()),
   );
-  protected readonly draft = signal<MonthDraft>({ amount: '', date: '' });
-  private readonly start = signal<MonthDraft>({ amount: '', date: '' });
+  protected readonly income = computed(() =>
+    this.waitingMonth()?.type === 'INCOME'
+      ? this.financePlanService.recurringIncomeOf(this.recurringId())
+      : undefined,
+  );
+  protected readonly draft = signal<MonthDraft>(EMPTY_MONTH);
+  private readonly start = signal<MonthDraft>(EMPTY_MONTH);
   protected readonly submitted = signal(false);
   protected readonly cents = computed(() => this.moneyService.centsOf(this.draft().amount) ?? 0);
   protected readonly changed = computed(
@@ -98,6 +117,7 @@ export class RecurringMonthForm implements OnInit {
     const draft = {
       amount: waitingMonth ? this.moneyService.fieldText(waitingMonth.amount) : '',
       date: waitingMonth?.date ?? '',
+      steps: this.incomeStepDraftService.draftsOf(this.income()?.steps ?? []),
     };
     this.draft.set(draft);
     this.start.set(draft);
@@ -112,12 +132,17 @@ export class RecurringMonthForm implements OnInit {
     this.submitted.set(true);
     const waitingMonth = this.waitingMonth();
     const amount = this.cents();
-    if (!waitingMonth || !amount) {
+    const income = this.income();
+    const { date, steps } = this.draft();
+    const stepsFilled = !income || this.incomeStepDraftService.allValid(steps, income.accountId);
+    if (!waitingMonth || !amount || !stepsFilled) {
       return;
     }
+    const monthSteps = income ? this.incomeStepDraftService.stepsOf(steps) : undefined;
     const booking = this.financeService.bookMonth(waitingMonth, {
-      date: this.draft().date,
+      date,
       amount,
+      steps: monthSteps,
     });
     this.financeSavingService.save(booking, () => {
       this.financeDialogService.close();

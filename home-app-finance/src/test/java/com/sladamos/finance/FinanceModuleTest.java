@@ -61,6 +61,7 @@ class FinanceModuleTest {
                         "kind_limit",
                         "recurring_expense",
                         "recurring_income",
+                        "recurring_income_step",
                         "goal",
                         "goal_entry",
                         "expense_template",

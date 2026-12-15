@@ -5,6 +5,7 @@ import com.sladamos.finance.domain.exception.FinanceNotFoundException;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.recurring.BookedMonth;
+import com.sladamos.finance.domain.recurring.IncomeStep;
 import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringIncome;
 import com.sladamos.finance.domain.recurring.RecurringIncomeDetails;
@@ -13,6 +14,7 @@ import com.sladamos.finance.domain.recurring.RecurringIncomeRepository;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,14 +25,17 @@ public class FinanceRecurringIncomeService {
     private final RecurringIncomeRepository recurringIncomeRepository;
     private final OperationRepository operationRepository;
     private final FinanceRecurringScheduleService financeRecurringScheduleService;
+    private final FinanceIncomeStepService financeIncomeStepService;
 
     public FinanceRecurringIncomeService(
             RecurringIncomeRepository recurringIncomeRepository,
             OperationRepository operationRepository,
-            FinanceRecurringScheduleService financeRecurringScheduleService) {
+            FinanceRecurringScheduleService financeRecurringScheduleService,
+            FinanceIncomeStepService financeIncomeStepService) {
         this.recurringIncomeRepository = recurringIncomeRepository;
         this.operationRepository = operationRepository;
         this.financeRecurringScheduleService = financeRecurringScheduleService;
+        this.financeIncomeStepService = financeIncomeStepService;
     }
 
     @Transactional(readOnly = true)
@@ -41,6 +46,7 @@ public class FinanceRecurringIncomeService {
     public PutOutcome put(PutRecurringIncomeCommand command) {
         RecurringIncomeDetails details = command.details();
         financeRecurringScheduleService.ensureOpenAccount(details.accountId());
+        financeIncomeStepService.ensurePossible(details);
         Optional<RecurringIncome> existing = recurringIncomeRepository.findById(command.id());
         Optional<MonthlySchedule> currentSchedule = existing.map(RecurringIncome::schedule);
         MonthlySchedule schedule = financeRecurringScheduleService.scheduleOf(command.plannedRhythm(), currentSchedule);
@@ -56,10 +62,15 @@ public class FinanceRecurringIncomeService {
         if (!financeRecurringScheduleService.needsBooking(schedule, bookedMonth.month())) {
             return PutOutcome.ALREADY_EXISTED;
         }
+        RecurringIncomeDetails details = recurringIncome.details();
+        RecurringIncomeDetails monthDetails =
+                command.monthSteps().map(details::withSteps).orElse(details);
+        financeIncomeStepService.ensurePossible(monthDetails);
         Operation operation = recurringIncome.operationOf(bookedMonth);
         if (operationRepository.findById(operation.id()).isEmpty()) {
             operationRepository.save(operation);
         }
+        financeIncomeStepService.book(recurringIncome, bookedMonth, monthDetails);
         RecurringIncome booked = recurringIncome.afterBooking();
         recurringIncomeRepository.save(booked);
         return PutOutcome.CREATED;
@@ -97,6 +108,12 @@ public class FinanceRecurringIncomeService {
                 details.source(),
                 schedule.rhythm().startDate(),
                 schedule.rhythm().dayOfMonth(),
-                schedule.nextDate());
+                schedule.nextDate(),
+                details.steps().stream().map(this::stepViewOf).toList());
+    }
+
+    private IncomeStepView stepViewOf(IncomeStep step) {
+        UUID accountId = step.isTransfer() ? step.accountId().value() : null;
+        return new IncomeStepView(step.type(), step.amount().cents(), accountId, step.purpose());
     }
 }

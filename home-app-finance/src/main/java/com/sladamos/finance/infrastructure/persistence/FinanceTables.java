@@ -24,6 +24,7 @@ public class FinanceTables {
             "DELETE FROM finance.assignment",
             "DELETE FROM finance.kind_limit",
             "DELETE FROM finance.recurring_expense",
+            "DELETE FROM finance.recurring_income_step",
             "DELETE FROM finance.recurring_income",
             "DELETE FROM finance.expense_template",
             "DELETE FROM finance.goal_entry",

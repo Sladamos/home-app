@@ -1,0 +1,2 @@
+pl: Stały wpływ, np. wypłata, może mieć kroki „Po wpływie”: przelew części pieniędzy na inne konto i przypisanie kwoty jako Muszę albo Chcę. Zatwierdzenie wpływu zapisuje je razem z nim, a w „Edytuj” można je zmienić albo usunąć na ten jeden miesiąc.
+en: A recurring income such as a salary can have steps “After it comes in”: transferring part of the money to another account and assigning an amount as Must or Want. Approving the income books them with it, and Edit lets you change or drop them for that one month.

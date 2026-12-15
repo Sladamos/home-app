@@ -12,6 +12,7 @@ import com.sladamos.finance.domain.goal.GoalId;
 import com.sladamos.finance.domain.goal.GoalPeriod;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.ExpensePart;
+import com.sladamos.finance.domain.recurring.IncomeStep;
 import com.sladamos.finance.domain.recurring.MonthlyRhythm;
 import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringExpense;
@@ -26,9 +27,11 @@ import com.sladamos.finance.domain.template.ExpenseTemplateId;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.ExpenseTemplateDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.GoalEntryDocument;
+import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.IncomeStepDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringExpenseDocument;
 import com.sladamos.finance.infrastructure.backup.FinanceBackupDocument.RecurringIncomeDocument;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -109,15 +112,29 @@ public class FinancePlansDocumentMapper {
                 details.source(),
                 schedule.rhythm().startDate(),
                 schedule.rhythm().dayOfMonth(),
-                schedule.nextDate());
+                schedule.nextDate(),
+                details.steps().stream().map(this::incomeStepDocument).toList());
+    }
+
+    private IncomeStepDocument incomeStepDocument(IncomeStep step) {
+        UUID accountId = step.isTransfer() ? step.accountId().value() : null;
+        return new IncomeStepDocument(step.type(), step.amount().cents(), accountId, step.purpose());
+    }
+
+    private IncomeStep incomeStepOf(IncomeStepDocument document) {
+        AccountId accountId = document.accountId() == null ? null : new AccountId(document.accountId());
+        MoneyAmount amount = new MoneyAmount(document.amount());
+        return new IncomeStep(document.type(), amount, accountId, document.purpose());
     }
 
     private RecurringIncome recurringIncomeOf(RecurringIncomeDocument document) {
         RecurringIncomeId id = new RecurringIncomeId(document.id());
         AccountId accountId = new AccountId(document.accountId());
         MoneyAmount amount = new MoneyAmount(document.amount());
+        List<IncomeStep> steps =
+                document.steps().stream().map(this::incomeStepOf).toList();
         RecurringIncomeDetails details =
-                new RecurringIncomeDetails(document.title(), accountId, amount, document.source());
+                new RecurringIncomeDetails(document.title(), accountId, amount, document.source(), steps);
         MonthlyRhythm rhythm = new MonthlyRhythm(document.startDate(), document.dayOfMonth());
         MonthlySchedule schedule = new MonthlySchedule(rhythm, document.nextDate());
         return new RecurringIncome(id, details, schedule);

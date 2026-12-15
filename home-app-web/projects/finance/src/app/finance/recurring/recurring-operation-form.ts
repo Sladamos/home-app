@@ -37,6 +37,8 @@ import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
 import { PurposeChips } from '../shared/purpose-chips';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
+import { IncomeStepDraft, IncomeStepDraftService } from './income-step-draft.service';
+import { IncomeStepsField } from './income-steps-field';
 import { RecurringDateService } from './recurring-date.service';
 
 interface RecurringDraft {
@@ -49,6 +51,7 @@ interface RecurringDraft {
   readonly source: IncomeSource;
   readonly startDate: string;
   readonly dayOfMonth: number;
+  readonly steps: readonly IncomeStepDraft[];
 }
 
 interface RecurringRemoval {
@@ -67,6 +70,7 @@ const NEW_DRAFT: RecurringDraft = {
   source: 'SALARY',
   startDate: '',
   dayOfMonth: 1,
+  steps: [],
 };
 
 const LAST_DAY = 31;
@@ -80,6 +84,7 @@ const LAST_DAY = 31;
     AppIcon,
     DateField,
     FinanceModal,
+    IncomeStepsField,
     PurposeChips,
     TranslocoDirective,
   ],
@@ -97,6 +102,7 @@ export class RecurringOperationForm implements OnInit {
   private readonly financeDialogService = inject(FinanceDialogService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
   private readonly toastService = inject(ToastService);
+  private readonly incomeStepDraftService = inject(IncomeStepDraftService);
   protected readonly financeSavingService = inject(FinanceSavingService);
 
   readonly recurringId = input<string | null>(null);
@@ -193,7 +199,9 @@ export class RecurringOperationForm implements OnInit {
     const { title, accountId, kindId, purpose } = this.draft();
     const filled = title.trim() && this.cents() && accountId;
     const expenseFilled = this.isIncome() || (kindId && purpose);
-    if (!filled || !expenseFilled) {
+    const stepsFilled =
+      !this.isIncome() || this.incomeStepDraftService.allValid(this.draft().steps, accountId);
+    if (!filled || !expenseFilled || !stepsFilled) {
       return;
     }
     const saving = this.isIncome()
@@ -262,6 +270,7 @@ export class RecurringOperationForm implements OnInit {
       source: income?.source ?? NEW_DRAFT.source,
       startDate: edited.startDate,
       dayOfMonth: edited.dayOfMonth,
+      steps: this.incomeStepDraftService.draftsOf(income?.steps ?? []),
     };
   }
 
@@ -292,7 +301,7 @@ export class RecurringOperationForm implements OnInit {
   }
 
   private recurringIncome(): RecurringIncome {
-    const { title, accountId, source, startDate, dayOfMonth } = this.draft();
+    const { title, accountId, source, startDate, dayOfMonth, steps } = this.draft();
     return {
       id: this.recurringId() ?? this.newRecurringId,
       title: title.trim(),
@@ -302,6 +311,7 @@ export class RecurringOperationForm implements OnInit {
       startDate,
       dayOfMonth,
       nextDate: this.nextDate(),
+      steps: this.incomeStepDraftService.stepsOf(steps),
     };
   }
 

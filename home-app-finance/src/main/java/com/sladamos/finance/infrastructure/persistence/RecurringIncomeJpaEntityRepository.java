@@ -9,4 +9,6 @@ public interface RecurringIncomeJpaEntityRepository extends JpaRepository<Recurr
     List<RecurringIncomeJpaEntity> findAllByOrderByEntryNumber();
 
     boolean existsByAccountId(UUID accountId);
+
+    boolean existsByStepsAccountId(UUID accountId);
 }
