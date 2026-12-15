@@ -8,12 +8,15 @@ async function fillRecurring(page: Page, title: string, amount: string): Promise
   await page.getByTestId('kind-select').selectOption({ label: 'Jedzenie' });
 }
 
-test('a recurring expense adds itself, can be changed and removed', async ({ page, budget }) => {
+test('a recurring expense waits for a check, can be changed and removed', async ({
+  page,
+  budget,
+}) => {
   await budget.open('recurring');
   await expect(page.getByTestId('no-recurring')).toBeVisible();
   await fillRecurring(page, 'Spotify', '20');
   const note = page.getByTestId('next-date');
-  await expect(note).toHaveText('Wydatki dodane od razu: 1');
+  await expect(note).toHaveText('Od razu do sprawdzenia: 1');
   const today = new Date().getDate();
   const otherDay = today === 1 ? 2 : today - 1;
   await page.getByTestId('day').selectOption(String(otherDay));
@@ -28,8 +31,15 @@ test('a recurring expense adds itself, can be changed and removed', async ({ pag
   await budget.save();
   await expect(page.getByTestId('recurring-sum')).toContainText('25,00');
   await page.getByTestId('open-operations').click();
-  await expect(page.getByTestId('operation')).toHaveCount(1);
-  await expect(budget.operation('Spotify')).toContainText('20,00');
+  await expect(page.getByTestId('operation')).toHaveCount(0);
+
+  await page.getByTestId('open-to-check').click();
+  const waiting = page.getByTestId('waiting-month').filter({ hasText: 'Spotify' });
+  await expect(waiting).toContainText('25,00');
+  await waiting.getByTestId('book-month').click();
+  await expect(waiting).toHaveCount(0);
+  await page.getByTestId('open-operations').click();
+  await expect(budget.operation('Spotify')).toContainText('25,00');
 
   await page.getByTestId('open-recurring').click();
   await spotify.getByTestId('edit-recurring').click();
@@ -39,6 +49,42 @@ test('a recurring expense adds itself, can be changed and removed', async ({ pag
   await expect(spotify).toBeVisible();
   await page.getByTestId('open-operations').click();
   await expect(page.getByTestId('operation')).toHaveCount(1);
+});
+
+test('a recurring income is booked with the amount that came or skipped', async ({
+  page,
+  budget,
+}) => {
+  await budget.open('recurring');
+  for (const [title, amount, source] of [
+    ['Wypłata', '9000', 'SALARY'],
+    ['Odsetki', '12', 'INTEREST'],
+  ]) {
+    await page.getByTestId('add-recurring').click();
+    await page.getByTestId('type-INCOME').click();
+    await page.getByTestId('title').fill(title);
+    await page.getByTestId('amount').fill(amount);
+    await page.getByTestId('source').selectOption(source);
+    await budget.save();
+  }
+  await expect(page.getByTestId('recurring-sum')).toContainText('9 012,00');
+
+  await page.getByTestId('open-to-check').click();
+  const salary = page.getByTestId('waiting-month').filter({ hasText: 'Wypłata' });
+  await salary.getByTestId('correct-month').click();
+  await page.getByTestId('amount').fill('9200');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Wróć do edycji' }).click();
+  await expect(page.getByTestId('amount')).toHaveValue('9200');
+  await page.getByTestId('save').click();
+  await expect(salary).toHaveCount(0);
+  const interest = page.getByTestId('waiting-month').filter({ hasText: 'Odsetki' });
+  await interest.getByTestId('skip-month').click();
+  await expect(interest).toHaveCount(0);
+
+  await page.getByTestId('open-operations').click();
+  await expect(budget.operation('Wypłata')).toContainText('200,00');
+  await expect(budget.operation('Odsetki')).toHaveCount(0);
 });
 
 test('a recurring expense needs every field and is not lost by accident', async ({
@@ -55,7 +101,7 @@ test('a recurring expense needs every field and is not lost by accident', async 
   await expect(page.getByTestId('title')).toHaveValue('Czynsz');
 });
 
-test('an account with recurring expenses is archived only after they leave it', async ({
+test('an account with recurring operations is archived only after they leave it', async ({
   page,
   budget,
 }) => {
@@ -69,6 +115,9 @@ test('an account with recurring expenses is archived only after they leave it', 
   await page.getByTestId('archive').click();
   await expect(page.getByRole('alert')).toContainText('Spotify');
   await page.getByTestId('cancel').click();
+  await page.getByTestId('open-to-check').click();
+  await page.getByTestId('book-month').click();
+  await expect(page.getByTestId('waiting-month')).toHaveCount(0);
 
   await page.getByTestId('open-recurring').click();
   await page.getByTestId('edit-recurring').click();

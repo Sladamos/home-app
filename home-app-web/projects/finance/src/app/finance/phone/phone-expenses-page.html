@@ -13,8 +13,48 @@
       </button>
     }
   </div>
-  @if (rows().length) {
+  @if (rows().length || monthRows().length) {
     <div class="things">
+      @for (row of monthRows(); track row.id) {
+        <div class="thing" data-testid="waiting-month">
+          <span class="badge"><app-finance-icon [name]="row.icon" /></span>
+          <span class="what">
+            <b>{{ row.title }}</b>
+            <span>{{ row.details }}</span>
+          </span>
+          <strong class="money" [class.in]="row.type === 'INCOME'">{{
+            moneyService.text(row.amount)
+          }}</strong>
+          <span class="thing-actions">
+            <button
+              type="button"
+              class="btn"
+              data-testid="correct-month"
+              (click)="financeDialogService.correctMonth(row.id)"
+            >
+              <app-icon name="edit" />{{ t('finance.edit') }}
+            </button>
+            <button
+              type="button"
+              class="btn primary"
+              data-testid="book-month"
+              [disabled]="financeSavingService.saving()"
+              (click)="book(row)"
+            >
+              {{ t('finance.phone.approve') }}
+            </button>
+            <button
+              type="button"
+              class="btn text"
+              data-testid="skip-month"
+              [disabled]="financeSavingService.saving()"
+              (click)="skip(row)"
+            >
+              {{ t('finance.phone.skip') }}
+            </button>
+          </span>
+        </div>
+      }
       @for (row of rows(); track row.id) {
         <div class="thing" data-testid="phone-expense">
           <span class="badge"><app-finance-icon [name]="row.icon" /></span>

@@ -28,6 +28,7 @@ async function startOver(request: APIRequestContext) {
   await removeAll(request, 'operations', () => false);
   await removeAll(request, 'assignments', () => false);
   await removeAll(request, 'recurring-expenses', () => false);
+  await removeAll(request, 'recurring-incomes', () => false);
   await removeAll(request, 'expense-templates', () => false);
   await removeAll(request, 'goals', () => false);
   await removeAll(request, 'accounts', (id) => id === BANK_ID || id === CASH_ID);

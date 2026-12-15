@@ -1,0 +1,2 @@
+pl: Stałe operacje: oprócz stałych opłat możesz dodać stały wpływ, np. wypłatę. Nic nie dopisuje się samo – w dniu terminu operacja czeka w „Do sprawdzenia”, gdzie ją zatwierdzasz, poprawiasz kwotę i datę albo pomijasz.
+en: Recurring operations: besides recurring bills you can add a recurring income such as your salary. Nothing is added by itself – on its day an operation waits in "To check", where you approve it, correct its amount and date, or skip it.

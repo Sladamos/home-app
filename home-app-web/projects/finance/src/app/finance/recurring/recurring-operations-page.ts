@@ -91,36 +91,32 @@ export class RecurringOperationsPage {
   protected readonly moneyService = inject(MoneyService);
 
   private readonly expenseRows = computed(() =>
-    this.financePlanService.recurringExpenses().map(
-      (recurringExpense): RecurringRow => ({
-        type: 'EXPENSE',
-        id: recurringExpense.id,
-        title: recurringExpense.title,
-        amount: recurringExpense.amount,
-        icon: this.financeService.kindOf(recurringExpense.kindId)?.icon ?? 'bag',
-        account: this.financeService.accountOf(recurringExpense.accountId)?.name ?? '',
-        nextDate: recurringExpense.nextDate,
-        date: this.localFormatService.longDate(recurringExpense.nextDate),
-        tagClass: recurringExpense.purpose,
-        tagKey: `finance.purpose.${recurringExpense.purpose}`,
-      }),
-    ),
+    this.financePlanService.recurringExpenses().map((recurringExpense): RecurringRow => ({
+      type: 'EXPENSE',
+      id: recurringExpense.id,
+      title: recurringExpense.title,
+      amount: recurringExpense.amount,
+      icon: this.financeService.kindOf(recurringExpense.kindId)?.icon ?? 'bag',
+      account: this.financeService.accountOf(recurringExpense.accountId)?.name ?? '',
+      nextDate: recurringExpense.nextDate,
+      date: this.localFormatService.longDate(recurringExpense.nextDate),
+      tagClass: recurringExpense.purpose,
+      tagKey: `finance.purpose.${recurringExpense.purpose}`,
+    })),
   );
   private readonly incomeRows = computed(() =>
-    this.financePlanService.recurringIncomes().map(
-      (recurringIncome): RecurringRow => ({
-        type: 'INCOME',
-        id: recurringIncome.id,
-        title: recurringIncome.title,
-        amount: recurringIncome.amount,
-        icon: 'cash',
-        account: this.financeService.accountOf(recurringIncome.accountId)?.name ?? '',
-        nextDate: recurringIncome.nextDate,
-        date: this.localFormatService.longDate(recurringIncome.nextDate),
-        tagClass: '',
-        tagKey: `finance.source.${recurringIncome.source}`,
-      }),
-    ),
+    this.financePlanService.recurringIncomes().map((recurringIncome): RecurringRow => ({
+      type: 'INCOME',
+      id: recurringIncome.id,
+      title: recurringIncome.title,
+      amount: recurringIncome.amount,
+      icon: 'cash',
+      account: this.financeService.accountOf(recurringIncome.accountId)?.name ?? '',
+      nextDate: recurringIncome.nextDate,
+      date: this.localFormatService.longDate(recurringIncome.nextDate),
+      tagClass: '',
+      tagKey: `finance.source.${recurringIncome.source}`,
+    })),
   );
   protected readonly rows = computed(() =>
     [...this.incomeRows(), ...this.expenseRows()].sort((first, second) =>

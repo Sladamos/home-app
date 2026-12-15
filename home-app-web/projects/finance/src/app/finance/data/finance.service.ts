@@ -231,9 +231,7 @@ export class FinanceService {
   }
 
   skipMonth(waitingMonth: WaitingMonth): Observable<void> {
-    return this.financeApiService
-      .skipMonth(waitingMonth)
-      .pipe(switchMap(() => this.refresh()));
+    return this.financeApiService.skipMonth(waitingMonth).pipe(switchMap(() => this.refresh()));
   }
 
   saveAssignment(assignment: Assignment): Observable<void> {

@@ -89,6 +89,7 @@ describe('FinanceService', () => {
     backend.expectOne('/api/finance/assignments').flush([]);
     backend.expectOne('/api/finance/limits').flush({ want: null, kinds: [] });
     backend.expectOne('/api/finance/recurring-expenses').flush([]);
+    backend.expectOne('/api/finance/recurring-incomes').flush([]);
     backend.expectOne('/api/finance/goals').flush([]);
     backend.expectOne('/api/finance/expense-templates').flush([]);
   }

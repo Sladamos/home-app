@@ -53,3 +53,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0028](0028-phones-connected-for-good.md) | Phones connected for good | Accepted |
 | [0029](0029-scans-wait-for-the-computer.md) | Scans wait for the computer | Accepted |
 | [0030](0030-expenses-written-on-the-phone.md) | Expenses written on the phone | Accepted |
+| [0031](0031-recurring-operations-wait-for-a-check.md) | Recurring operations wait for a check | Accepted |
