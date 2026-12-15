@@ -2440,6 +2440,12 @@
 .chart-card :is(.dot, .bar, .mark).spent {
   background: var(--chart-2);
 }
+.chart-card :is(.dot, .segments span).SAVED {
+  background: var(--chart-3);
+}
+.chart-card :is(.dot, .segments span).LENT {
+  background: var(--chart-5);
+}
 .chart-card :is(.dot, .segments span).UNKNOWN,
 .chart-card :is(.dot, .mark).earlier {
   background: var(--chart-rest);

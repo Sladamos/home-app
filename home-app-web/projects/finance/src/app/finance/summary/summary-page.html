@@ -115,7 +115,7 @@
         <app-kinds-chart (chosen)="open('EXPENSE', { kindId: $event })" />
       }
       @if (summaryService.spentByKind().length || summaryService.sums().income) {
-        <app-purposes-chart (chosen)="open($event.shelf, { purpose: $event.purpose })" />
+        <app-purposes-chart (chosen)="open($event.shelf, $event.filters)" />
       }
       <app-months-chart />
       @if (summaryService.sums().spent || summaryService.previousSums()?.spent) {

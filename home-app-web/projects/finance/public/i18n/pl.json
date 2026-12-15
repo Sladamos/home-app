@@ -105,7 +105,9 @@
       "MUST": "Muszę",
       "WANT": "Chcę",
       "UNKNOWN": "Nie wiem",
-      "MIXED": "Mieszane"
+      "MIXED": "Mieszane",
+      "SAVED": "Oszczędności",
+      "LENT": "Pożyczone"
     },
     "marker": {
       "UNEXPECTED": "Nieprzewidziany",

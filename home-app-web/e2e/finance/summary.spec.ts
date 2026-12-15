@@ -137,3 +137,29 @@ test('charts show months and days, a month can be opened from them', async ({ pa
   await expect(page.getByTestId('stat-spent')).toContainText('0,00');
   await expect(page.getByTestId('kinds-breakdown')).toHaveCount(0);
 });
+
+test('money put aside or lent is its own part of the income and leads to its operations', async ({
+  page,
+  budget,
+}) => {
+  await budget.open('accounts');
+  await budget.addAccount('Mieszkaniowe', 'SAVINGS');
+  await budget.open();
+  await budget.addIncome('Wypłata', '1000', 'Konto');
+  await budget.addTransfer('300', 'Konto', 'Mieszkaniowe');
+  await page.getByTestId('open-debts').click();
+  await budget.lend('Paulina', '50', 'Konto');
+  await page.getByTestId('open-summary').click();
+
+  await expect(page.getByTestId('income-SAVED')).toContainText('300,00');
+  await expect(page.getByTestId('income-LENT')).toContainText('50,00');
+  await expect(page.getByTestId('income-UNKNOWN')).toContainText('650,00');
+  await expect(page.getByTestId('spent-SAVED')).toContainText('300,00');
+  await page.getByTestId('income-SAVED').click();
+  await expect(page.getByTestId('operation')).toHaveCount(1);
+  await expect(page.getByTestId('operation')).toContainText('Mieszkaniowe');
+  await page.getByTestId('open-summary').click();
+  await page.getByTestId('income-LENT').click();
+  await expect(page.getByTestId('operation')).toHaveCount(1);
+  await expect(page.getByTestId('operation')).toContainText('Paulina');
+});
