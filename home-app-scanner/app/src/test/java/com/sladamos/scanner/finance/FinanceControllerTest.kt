@@ -111,6 +111,32 @@ class FinanceControllerTest {
     }
 
     @Test
+    fun finishingForgetsSentExpensesAndKeepsTheOnesStillWaiting() {
+        val financeController = controller()
+        expenseRelay.answersByText["lidl 80"] = ExpenseAnswer.NOT_DELIVERED
+        write(financeController, "chleb 5")
+        write(financeController, "lidl 80")
+        financeController.write("kino")
+
+        financeController.finish()
+
+        val waiting = expenseStore.expenses.single()
+        assertThat(waiting.text).isEqualTo("lidl 80")
+        assertThat(financeController.financeState.expenses).containsExactly(waiting)
+        assertThat(financeController.financeState.text).isEqualTo("kino")
+    }
+
+    @Test
+    fun finishingWithNothingWrittenLeavesNothing() {
+        val financeController = controller()
+
+        financeController.finish()
+
+        assertThat(expenseStore.expenses).isEmpty()
+        assertThat(financeController.financeState.expenses).isEmpty()
+    }
+
+    @Test
     fun tellsWhatToDoOnTheComputerAndStopsTellingAfterwards() {
         val financeController = controller()
 

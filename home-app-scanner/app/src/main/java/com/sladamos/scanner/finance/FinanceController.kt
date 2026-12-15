@@ -61,6 +61,14 @@ class FinanceController(
         show(phoneConnection)
     }
 
+    fun finish() {
+        financeTools.expenseStore.change { writtenExpenses ->
+            writtenExpenses.filter { writtenExpense -> !writtenExpense.sent }
+        }
+        financeState.notice = null
+        phoneConnection()?.let { phoneConnection -> show(phoneConnection) }
+    }
+
     suspend fun sendWaiting() {
         val phoneConnection = phoneConnection() ?: return
         show(phoneConnection)

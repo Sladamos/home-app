@@ -60,7 +60,7 @@ class FinanceScreen(
         BackHandler(onBack = goBack)
         whileVisible.Repeat(repeatMillis) { financeController.sendWaiting() }
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp),
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             pageHeader.Page(stringResource(R.string.finance), goBack)
@@ -78,6 +78,7 @@ class FinanceScreen(
                     ExpenseRow(writtenExpense) { removed = writtenExpense }
                 }
             }
+            homeAppLook.homeAppParts.SecondaryButton(stringResource(R.string.finish)) { finish() }
         }
         removed?.let { writtenExpense ->
             expenseRemovalDialog.Content(writtenExpense.text, { removed = null }) {
@@ -85,6 +86,11 @@ class FinanceScreen(
                 removed = null
             }
         }
+    }
+
+    private fun finish() {
+        financeController.finish()
+        appNavigation.open(AppPage.START)
     }
 
     @Composable
