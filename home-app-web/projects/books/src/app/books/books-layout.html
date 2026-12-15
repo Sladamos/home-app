@@ -60,6 +60,15 @@
       </a>
       <a
         class="chip"
+        routerLink="/publishers"
+        routerLinkActive
+        #publishersChip="routerLinkActive"
+        [attr.aria-pressed]="publishersChip.isActive"
+      >
+        {{ t('books.side.publishers') }}
+      </a>
+      <a
+        class="chip"
         data-testid="chip-complete-data"
         routerLink="/complete"
         routerLinkActive
@@ -110,6 +119,14 @@
             (click)="openGenres()"
           >
             {{ t('books.side.genres') }}
+          </button>
+          <button
+            type="button"
+            data-testid="shelf-publishers"
+            [attr.aria-pressed]="onPublishersPage()"
+            (click)="openPublishers()"
+          >
+            {{ t('books.side.publishers') }}
           </button>
           <button
             type="button"

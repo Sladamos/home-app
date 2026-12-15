@@ -176,6 +176,41 @@ export type RestoredBookResponse = {
   hasIsbn?: boolean;
 };
 
+export type BookBackupChangesResponse = {
+  newBooks?: number;
+  replacesCovers?: boolean;
+  changedBooks?: Array<ChangedBookResponse>;
+};
+
+export type ChangedBookResponse = {
+  id?: string;
+  title?: string;
+  parts?: Array<
+    | 'TITLE'
+    | 'AUTHORS'
+    | 'GENRES'
+    | 'SERIES'
+    | 'PLACE_IN_SERIES'
+    | 'VOLUME'
+    | 'PUBLISHER'
+    | 'PUBLICATION_DATE'
+    | 'PAGE_COUNT'
+    | 'BINDING'
+    | 'LANGUAGE'
+    | 'ISBN'
+    | 'COVER_COLOR'
+    | 'FILM_COVER'
+    | 'RATING'
+    | 'FAVORITE'
+    | 'COPY'
+    | 'COPY_SINCE'
+    | 'READING'
+    | 'READ_ON'
+    | 'DESCRIPTION'
+    | 'TRASH'
+  >;
+};
+
 export type PatchBookRequest = {
   title?: string;
   authorship?: 'NAMED' | 'UNKNOWN' | 'COLLECTIVE';
@@ -189,6 +224,11 @@ export type PatchSeriesRequest = {
   name?: string;
   mainGenres?: Array<string>;
   parts?: Array<Array<string>>;
+};
+
+export type RenamePublisherRequest = {
+  from?: string;
+  to?: string;
 };
 
 export type PatchGenreRequest = {
@@ -360,10 +400,39 @@ export type YearAwardsView = {
 
 export type BookShelvesView = {
   shelves?: Array<ShelfCount>;
+  readingCounts?: Array<ReadingCount>;
   currentlyReading?: Array<BookSummary>;
   trashedBooks?: number;
-  readingCounts?: Array<ReadingCount>;
   incompleteBooks?: Array<IncompleteBook>;
+};
+
+export type CoverLook = {
+  author?: string;
+  color?: string;
+  coverId?: string;
+  volumeNumber?: number;
+};
+
+export type IncompleteBook = {
+  id?: string;
+  title?: string;
+  cover?: CoverLook;
+  missing?: Array<
+    | 'ISBN'
+    | 'PUBLISHER'
+    | 'PUBLICATION_YEAR'
+    | 'PAGE_COUNT'
+    | 'BINDING'
+    | 'LANGUAGE'
+    | 'GENRES'
+    | 'RATING'
+    | 'COVER'
+  >;
+};
+
+export type ReadingCount = {
+  reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'NOT_FINISHED' | 'FAVORITE';
+  books?: number;
 };
 
 export type ShelfCount = {
@@ -415,6 +484,11 @@ export type ScannedBook = {
   isbn?: string;
   inLibrary?: boolean;
   withCover?: boolean;
+};
+
+export type PublisherView = {
+  name?: string;
+  books?: number;
 };
 
 export type IsbnCandidate = {
@@ -476,11 +550,6 @@ export type GenreView = {
   defaultReadingFactor?: number;
 };
 
-export type ReadingCount = {
-  reading?: 'READING' | 'FINISHED' | 'NOT_READ' | 'NOT_FINISHED' | 'FAVORITE';
-  books?: number;
-};
-
 export type ShelfFilterOptions = {
   colors?: Array<
     | 'BLACK'
@@ -506,65 +575,6 @@ export type ShelfFilterOptions = {
   >;
   bindings?: Array<'PAPERBACK' | 'HARDCOVER'>;
   languages?: Array<string>;
-};
-
-export type IncompleteBook = {
-  id?: string;
-  title?: string;
-  missing?: Array<
-    | 'ISBN'
-    | 'PUBLISHER'
-    | 'PUBLICATION_YEAR'
-    | 'PAGE_COUNT'
-    | 'BINDING'
-    | 'LANGUAGE'
-    | 'GENRES'
-    | 'RATING'
-    | 'COVER'
-  >;
-  cover?: CoverLook;
-};
-
-export type CoverLook = {
-  author?: string;
-  color?: string;
-  coverId?: string;
-  volumeNumber?: number;
-};
-
-export type BookBackupChangesResponse = {
-  newBooks?: number;
-  replacesCovers?: boolean;
-  changedBooks?: Array<ChangedBookResponse>;
-};
-
-export type ChangedBookResponse = {
-  id?: string;
-  title?: string;
-  parts?: Array<
-    | 'TITLE'
-    | 'AUTHORS'
-    | 'GENRES'
-    | 'SERIES'
-    | 'PLACE_IN_SERIES'
-    | 'VOLUME'
-    | 'PUBLISHER'
-    | 'PUBLICATION_DATE'
-    | 'PAGE_COUNT'
-    | 'BINDING'
-    | 'LANGUAGE'
-    | 'ISBN'
-    | 'COVER_COLOR'
-    | 'FILM_COVER'
-    | 'RATING'
-    | 'FAVORITE'
-    | 'COPY'
-    | 'COPY_SINCE'
-    | 'READING'
-    | 'READ_ON'
-    | 'DESCRIPTION'
-    | 'TRASH'
-  >;
 };
 
 export type BookData = {
@@ -1447,6 +1457,118 @@ export type RestoreBookBackupResponses = {
 export type RestoreBookBackupResponse =
   RestoreBookBackupResponses[keyof RestoreBookBackupResponses];
 
+export type PreviewBookBackupData = {
+  body: string;
+  path?: never;
+  query?: never;
+  url: '/api/books/backup/changes';
+};
+
+export type PreviewBookBackupErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * The file is not a backup nor a spreadsheet of books
+   */
+  422: ProblemDetail;
+};
+
+export type PreviewBookBackupError = PreviewBookBackupErrors[keyof PreviewBookBackupErrors];
+
+export type PreviewBookBackupResponses = {
+  /**
+   * What loading the file would change, without changing anything: how many books are new and which parts of the books already in the library would change; empty cells of a spreadsheet change nothing
+   */
+  200: BookBackupChangesResponse;
+};
+
+export type PreviewBookBackupResponse =
+  PreviewBookBackupResponses[keyof PreviewBookBackupResponses];
+
+export type PublishersData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/publishers';
+};
+
+export type PublishersErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PublishersError = PublishersErrors[keyof PublishersErrors];
+
+export type PublishersResponses = {
+  /**
+   * OK
+   */
+  200: Array<string>;
+};
+
+export type PublishersResponse = PublishersResponses[keyof PublishersResponses];
+
+export type RenamePublisherData = {
+  body: RenamePublisherRequest;
+  path?: never;
+  query?: never;
+  url: '/api/books/publishers';
+};
+
+export type RenamePublisherErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type RenamePublisherError = RenamePublisherErrors[keyof RenamePublisherErrors];
+
+export type RenamePublisherResponses = {
+  /**
+   * Every book with exactly this publisher gets the new name; repeating the call changes nothing
+   */
+  204: void;
+};
+
+export type RenamePublisherResponse = RenamePublisherResponses[keyof RenamePublisherResponses];
+
 export type RenameGenreData = {
   body: PatchGenreRequest;
   path: {
@@ -1909,6 +2031,43 @@ export type ScannedBookCoverResponses = {
 
 export type ScannedBookCoverResponse = ScannedBookCoverResponses[keyof ScannedBookCoverResponses];
 
+export type PublisherUsageData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/publishers/usage';
+};
+
+export type PublisherUsageErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PublisherUsageError = PublisherUsageErrors[keyof PublisherUsageErrors];
+
+export type PublisherUsageResponses = {
+  /**
+   * OK
+   */
+  200: Array<PublisherView>;
+};
+
+export type PublisherUsageResponse = PublisherUsageResponses[keyof PublisherUsageResponses];
+
 export type LinkedCoverData = {
   body?: never;
   path?: never;
@@ -2106,6 +2265,43 @@ export type GenresResponses = {
 
 export type GenresResponse = GenresResponses[keyof GenresResponses];
 
+export type FilterOptionsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/books/filter-options';
+};
+
+export type FilterOptionsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Conflict
+   */
+  409: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FilterOptionsError = FilterOptionsErrors[keyof FilterOptionsErrors];
+
+export type FilterOptionsResponses = {
+  /**
+   * OK
+   */
+  200: ShelfFilterOptions;
+};
+
+export type FilterOptionsResponse = FilterOptionsResponses[keyof FilterOptionsResponses];
+
 export type BookCoverThumbnailData = {
   body?: never;
   path: {
@@ -2225,115 +2421,3 @@ export type ForgetScannedBookResponses = {
 
 export type ForgetScannedBookResponse =
   ForgetScannedBookResponses[keyof ForgetScannedBookResponses];
-
-export type PublishersData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/api/books/publishers';
-};
-
-export type PublishersErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Conflict
-   */
-  409: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-};
-
-export type PublishersError = PublishersErrors[keyof PublishersErrors];
-
-export type PublishersResponses = {
-  /**
-   * OK
-   */
-  200: Array<string>;
-};
-
-export type PublishersResponse = PublishersResponses[keyof PublishersResponses];
-
-export type FilterOptionsData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/api/books/filter-options';
-};
-
-export type FilterOptionsErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Conflict
-   */
-  409: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-};
-
-export type FilterOptionsError = FilterOptionsErrors[keyof FilterOptionsErrors];
-
-export type FilterOptionsResponses = {
-  /**
-   * OK
-   */
-  200: ShelfFilterOptions;
-};
-
-export type FilterOptionsResponse = FilterOptionsResponses[keyof FilterOptionsResponses];
-
-export type PreviewBookBackupData = {
-  body: string;
-  path?: never;
-  query?: never;
-  url: '/api/books/backup/changes';
-};
-
-export type PreviewBookBackupErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Conflict
-   */
-  409: ProblemDetail;
-  /**
-   * The file is not a backup nor a spreadsheet of books
-   */
-  422: ProblemDetail;
-};
-
-export type PreviewBookBackupError = PreviewBookBackupErrors[keyof PreviewBookBackupErrors];
-
-export type PreviewBookBackupResponses = {
-  /**
-   * What loading the file would change, without changing anything: how many books are new and which parts of the books already in the library would change; empty cells of a spreadsheet change nothing
-   */
-  200: BookBackupChangesResponse;
-};
-
-export type PreviewBookBackupResponse =
-  PreviewBookBackupResponses[keyof PreviewBookBackupResponses];

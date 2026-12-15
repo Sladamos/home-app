@@ -39,6 +39,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./books/genres/genres-page').then((module) => module.GenresPage),
       },
+      {
+        path: 'publishers',
+        loadComponent: () =>
+          import('./books/publishers/publishers-page').then((module) => module.PublishersPage),
+      },
       SETTINGS_ROUTE,
       PHONES_ROUTE,
     ],

@@ -31,6 +31,7 @@
       "tidy": "Tidying up",
       "trash": "Trash",
       "genres": "Genres",
+      "publishers": "Publishers",
       "reading": {
         "FINISHED": "Read",
         "NOT_FINISHED": "Unread"
@@ -826,6 +827,33 @@
         "GENRES": "Genres",
         "COVER": "Cover",
         "RATING": "Rating"
+      }
+    },
+    "publishers": {
+      "page": {
+        "rename": "Rename",
+        "newName": "New name for the publisher “{{publisher}}”",
+        "save": "Save name",
+        "similar": "Similar to “{{publisher}}”.",
+        "mergeInto": "Merge with “{{publisher}}”",
+        "mergeLabel": "Merge “{{publisher}}” with another publisher",
+        "mergeChoose": "Merge with…",
+        "merge": {
+          "title": "Merge publishers?",
+          "text": {
+            "one": "{{count}} book from “{{from}}” will get “{{into}}”.",
+            "few": "{{count}} books from “{{from}}” will get “{{into}}”.",
+            "many": "{{count}} books from “{{from}}” will get “{{into}}”.",
+            "other": "{{count}} books from “{{from}}” will get “{{into}}”."
+          },
+          "ok": "Merge"
+        },
+        "renamed": "Renamed “{{from}}” to “{{to}}” in every book.",
+        "merged": "Merged “{{from}}” into “{{to}}”.",
+        "empty": {
+          "title": "No publishers yet.",
+          "text": "Publishers show up here once you enter them for a book."
+        }
       }
     }
   },

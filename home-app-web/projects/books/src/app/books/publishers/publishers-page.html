@@ -1,0 +1,100 @@
+<ng-container *transloco="let t">
+  <a class="btn text page-back" routerLink="/"
+    ><app-icon name="back" />{{ t('books.trash.back') }}</a
+  >
+  <div class="page-top">
+    <h2>{{ t('books.side.publishers') }}</h2>
+  </div>
+
+  @if (problem(); as error) {
+    <p class="hint err-msg" role="alert">{{ t(error) }}</p>
+  }
+
+  @if (loaded() && !publishers().length) {
+    <div class="empty" data-testid="publishers-empty">
+      <strong>{{ t('books.publishers.page.empty.title') }}</strong>
+      <span>{{ t('books.publishers.page.empty.text') }}</span>
+    </div>
+  } @else {
+    <ul class="genre-list" [attr.aria-busy]="busy()">
+      @for (publisher of publishers(); track publisher.name) {
+        <li class="genre-row" data-testid="publisher-row">
+          @if (editing() === publisher.name) {
+            <input
+              #renameField
+              class="genre-rename"
+              data-testid="publisher-new-name"
+              [attr.aria-label]="t('books.publishers.page.newName', { publisher: publisher.name })"
+              [value]="newName()"
+              (input)="changeName($event)"
+              (keydown.enter)="rename(publisher)"
+              (keydown.escape)="cancelRenaming()"
+            />
+            <div class="genre-actions">
+              <button
+                type="button"
+                class="btn primary"
+                data-testid="publisher-save"
+                [disabled]="!canRename()"
+                (click)="rename(publisher)"
+              >
+                {{ t('books.publishers.page.save') }}
+              </button>
+              <button type="button" class="btn" (click)="cancelRenaming()">
+                {{ t('app.cancel') }}
+              </button>
+            </div>
+          } @else {
+            <div class="genre-info">
+              <span class="genre-name">{{ publisher.name }}</span>
+              <button
+                type="button"
+                class="link-btn"
+                data-testid="publisher-books"
+                (click)="showBooks(publisher)"
+              >
+                {{
+                  t(localFormatService.pluralKey('books.genres.page.books', publisher.books ?? 0), {
+                    count: publisher.books ?? 0,
+                  })
+                }}
+              </button>
+              @if (similarTo(publisher); as similar) {
+                <span class="genre-note" data-testid="publisher-similar">
+                  {{ t('books.publishers.page.similar', { publisher: similar.name }) }}
+                  <button type="button" class="link-btn" (click)="askToMerge(publisher, similar)">
+                    {{ t('books.publishers.page.mergeInto', { publisher: similar.name }) }}
+                  </button>
+                </span>
+              }
+            </div>
+            <div class="genre-actions">
+              <button
+                type="button"
+                class="btn"
+                data-testid="publisher-rename"
+                [disabled]="busy()"
+                (click)="startRenaming(publisher)"
+              >
+                {{ t('books.publishers.page.rename') }}
+              </button>
+              <select
+                data-testid="publisher-merge"
+                [attr.aria-label]="
+                  t('books.publishers.page.mergeLabel', { publisher: publisher.name })
+                "
+                [disabled]="busy()"
+                (change)="chooseMergeTarget(publisher, $event)"
+              >
+                <option value="">{{ t('books.publishers.page.mergeChoose') }}</option>
+                @for (other of othersThan(publisher); track other.name) {
+                  <option [value]="other.name">{{ other.name }}</option>
+                }
+              </select>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</ng-container>

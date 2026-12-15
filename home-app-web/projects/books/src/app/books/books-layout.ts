@@ -67,6 +67,7 @@ export class BooksLayout implements OnInit {
   );
   protected readonly onTrashPage = computed(() => this.url().startsWith('/trash'));
   protected readonly onGenresPage = computed(() => this.url().startsWith('/genres'));
+  protected readonly onPublishersPage = computed(() => this.url().startsWith('/publishers'));
   protected readonly onStatisticsPage = computed(() => this.url().startsWith('/statistics'));
   protected readonly onScannerPage = computed(() => this.url().startsWith('/scanner'));
   protected readonly onCompletePage = computed(() => this.url().startsWith('/complete'));
@@ -75,6 +76,7 @@ export class BooksLayout implements OnInit {
     () =>
       !this.onTrashPage() &&
       !this.onGenresPage() &&
+      !this.onPublishersPage() &&
       !this.onScannerPage() &&
       !this.onSettingsPage() &&
       !this.onCompletePage() &&
@@ -110,6 +112,10 @@ export class BooksLayout implements OnInit {
 
   protected openGenres(): void {
     void this.router.navigateByUrl('/genres');
+  }
+
+  protected openPublishers(): void {
+    void this.router.navigateByUrl('/publishers');
   }
 
   protected openScanner(): void {
