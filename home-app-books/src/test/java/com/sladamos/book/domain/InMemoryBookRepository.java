@@ -3,6 +3,7 @@ package com.sladamos.book.domain;
 import com.sladamos.book.domain.details.Title;
 import com.sladamos.book.domain.series.SeriesId;
 import com.sladamos.book.domain.series.SeriesPlacement;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.UUID;
 public class InMemoryBookRepository implements BookRepository {
 
     private final Map<BookId, Book> booksById = new LinkedHashMap<>();
+    private final List<BookId> savedBooks = new ArrayList<>();
 
     @Override
     public BookId nextId() {
@@ -56,6 +58,7 @@ public class InMemoryBookRepository implements BookRepository {
     @Override
     public void save(Book book) {
         booksById.put(book.id(), book);
+        savedBooks.add(book.id());
     }
 
     @Override
@@ -65,5 +68,13 @@ public class InMemoryBookRepository implements BookRepository {
 
     public int size() {
         return booksById.size();
+    }
+
+    public List<BookId> savedBooks() {
+        return List.copyOf(savedBooks);
+    }
+
+    public void forgetSaves() {
+        savedBooks.clear();
     }
 }

@@ -70,9 +70,17 @@ public class SeriesService {
         for (int index = 0; index < unnumbered.size(); index++) {
             Book book = unnumberedBooks.get(unnumbered.get(index));
             SeriesPlacement ordered = book.series().orElseThrow().inOrder(index + 1);
-            book.placeInSeries(ordered);
-            bookRepository.save(book);
+            placeIfMoved(book, ordered);
         }
+    }
+
+    private void placeIfMoved(Book book, SeriesPlacement placement) {
+        SeriesPlacement current = book.series().orElseThrow();
+        if (current.equals(placement)) {
+            return;
+        }
+        book.placeInSeries(placement);
+        bookRepository.save(book);
     }
 
     private void renumber(Series series, List<List<BookId>> parts) {
@@ -83,8 +91,7 @@ public class SeriesService {
         Map<Integer, Integer> newParts = newPartNumbers(parts, partsByBook);
         for (Book book : books) {
             SeriesPlacement renumbered = book.series().orElseThrow().renumbered(newParts);
-            book.placeInSeries(renumbered);
-            bookRepository.save(book);
+            placeIfMoved(book, renumbered);
         }
     }
 
