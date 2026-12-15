@@ -224,7 +224,9 @@ public class BookShelfService {
         boolean inTitle = book.title().toLowerCase(POLISH).contains(wanted);
         boolean inAuthors = book.authors().names().stream()
                 .anyMatch(author -> author.toLowerCase(POLISH).contains(wanted));
-        return inTitle || inAuthors;
+        String publisher = book.details().edition().publisher();
+        boolean inPublisher = publisher != null && publisher.toLowerCase(POLISH).contains(wanted);
+        return inTitle || inAuthors || inPublisher;
     }
 
     private boolean hasColor(BookSummary book, PaletteColor color) {

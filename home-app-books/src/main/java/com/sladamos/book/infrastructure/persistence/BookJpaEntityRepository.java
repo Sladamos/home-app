@@ -30,6 +30,8 @@ public interface BookJpaEntityRepository extends JpaRepository<BookJpaEntity, UU
     @EntityGraph(attributePaths = {"genres"})
     List<BookJpaEntity> findAllByGenresId(UUID genreId);
 
+    List<BookJpaEntity> findAllByPublisher(String publisher);
+
     @Query("SELECT b.isbn FROM BookJpaEntity b WHERE b.isbn IS NOT NULL AND b.trashedAt IS NULL"
             + " AND b.copyStatus <> com.sladamos.book.domain.copy.CopyStatus.WISHLIST")
     List<String> findAllShelvedIsbns();

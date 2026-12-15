@@ -13,6 +13,7 @@ import {
   BookShelvesView,
   BookView,
   GenreView,
+  PublisherView,
   IsbnCandidates,
   IsbnCandidatesQuery,
   BookPatch,
@@ -98,6 +99,14 @@ export class BookApiService {
 
   publishers(): Observable<string[]> {
     return this.http.get<string[]>(PUBLISHERS);
+  }
+
+  publisherUsage(): Observable<PublisherView[]> {
+    return this.http.get<PublisherView[]>(`${PUBLISHERS}/usage`);
+  }
+
+  renamePublisher(from: string, to: string): Observable<void> {
+    return this.http.patch<void>(PUBLISHERS, { from, to });
   }
 
   filterOptions(): Observable<ShelfFilterOptions> {
