@@ -33,13 +33,11 @@
             <span class="quiet">{{
               t('phones.lastSeen', { when: localFormatService.dateAndTime(phone.lastSeenAt) })
             }}</span>
-            @if (disconnectsSoon(phone)) {
-              <span class="quiet" data-testid="phone-ends">{{
-                t('phones.disconnectsOn', {
-                  when: localFormatService.longDate(phone.disconnectsAt.slice(0, 10)),
-                })
-              }}</span>
-            }
+            <span class="quiet" data-testid="phone-ends" [class.soon]="disconnectsSoon(phone)">{{
+              t(disconnectsSoon(phone) ? 'phones.disconnectsOn' : 'phones.activeUntil', {
+                when: localFormatService.longDate(phone.disconnectsAt.slice(0, 10)),
+              })
+            }}</span>
           </div>
           <button
             type="button"
