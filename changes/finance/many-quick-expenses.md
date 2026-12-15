@@ -1,0 +1,2 @@
+pl: W szybkim wpisie możesz wpisać kilka wydatków po średniku, np. „11,37 lampki 8.12; 18,95 pizza chcę”. Data i konto podane raz liczą się dla wszystkich, a wydatki z tego samego dnia i konta łączą się w jeden z pozycjami.
+en: The quick entry takes several expenses split by semicolons, e.g. “11,37 lampki 8.12; 18,95 pizza chcę”. A day or account written once counts for all of them, and expenses of one day and account become one with items.

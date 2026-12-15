@@ -488,7 +488,30 @@
     },
     "quick": {
       "title": "Szybki wpis",
-      "example": "np. lidl 80 jedzenie"
+      "example": "np. lidl 80 jedzenie",
+      "expenses": {
+        "one": "{{count}} wydatek",
+        "few": "{{count}} wydatki",
+        "many": "{{count}} wydatków",
+        "other": "{{count}} wydatku"
+      },
+      "saved": {
+        "one": "Zapisano {{count}} wydatek",
+        "few": "Zapisano {{count}} wydatki",
+        "many": "Zapisano {{count}} wydatków",
+        "other": "Zapisano {{count}} wydatku"
+      },
+      "toFix": "Do poprawy: {{count}}",
+      "saveMany": "Zapisz {{what}}",
+      "missing": {
+        "amount": "Brak kwoty",
+        "date": "Zła data",
+        "title": "Brak nazwy",
+        "from": "Wybierz konto",
+        "to": "Wybierz konto",
+        "kind": "Wybierz rodzaj",
+        "purpose": "Wybierz Muszę albo Chcę"
+      }
     },
     "template": {
       "many": "Szablony",

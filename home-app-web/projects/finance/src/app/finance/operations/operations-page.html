@@ -245,7 +245,25 @@
   </div>
 
   @for (day of operationFiltersService.days(); track day.date) {
-    <h3 class="day">{{ localFormatService.longDate(day.date) }}</h3>
+    <h3 class="day">
+      <span>{{ localFormatService.longDate(day.date) }}</span>
+      @if (day.spending.length) {
+        <span class="day-spent" data-testid="day-spent">
+          @for (spending of day.spending; track spending.account.id) {
+            <span>
+              <app-finance-icon [name]="spending.account.icon" />
+              {{ spending.account.name }}
+              <b class="money">{{ moneyService.text(-spending.amount) }}</b>
+            </span>
+          }
+          @if (day.spending.length > 1) {
+            <span class="day-total">
+              {{ t('finance.together', { sum: moneyService.text(-day.spent) }) }}
+            </span>
+          }
+        </span>
+      }
+    </h3>
     <div class="operations">
       @for (operation of day.operations; track operation.id) {
         <button

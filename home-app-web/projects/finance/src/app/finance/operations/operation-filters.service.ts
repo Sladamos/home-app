@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
+  Account,
   DebtRole,
   ExpenseKind,
   ExpenseMarker,
@@ -29,9 +30,16 @@ export interface KindSum {
   readonly amount: number;
 }
 
+export interface AccountSpending {
+  readonly account: Account;
+  readonly amount: number;
+}
+
 export interface OperationDay {
   readonly date: string;
   readonly operations: readonly Operation[];
+  readonly spending: readonly AccountSpending[];
+  readonly spent: number;
 }
 
 const NO_FILTERS: OperationFilters = {
@@ -103,10 +111,12 @@ export class OperationFiltersService {
   );
   readonly days = computed<OperationDay[]>(() => {
     const dates = [...new Set(this.matching().map((operation) => operation.date))];
-    return dates.map((date) => ({
-      date,
-      operations: this.matching().filter((operation) => operation.date === date),
-    }));
+    return dates.map((date) => {
+      const operations = this.matching().filter((operation) => operation.date === date);
+      const spending = this.spendingOf(operations);
+      const spent = spending.reduce((sum, { amount }) => sum + amount, 0);
+      return { date, operations, spending, spent };
+    });
   });
   readonly matchingSum = computed(() => {
     if (this.shelf() === 'SAVINGS') {
@@ -233,5 +243,22 @@ export class OperationFiltersService {
       ...parts,
     ];
     return texts.some((text) => text.toLocaleLowerCase().includes(searched));
+  }
+
+  private spendingOf(operations: readonly Operation[]): AccountSpending[] {
+    const spentFrom = new Map<string, number>();
+    operations
+      .filter((operation) => this.spendingService.isSpending(operation))
+      .forEach((operation) => {
+        const accountId = operation.type === 'REFUND' ? operation.toId : operation.fromId;
+        const amount = this.spendingService.amountOf(operation);
+        if (accountId) {
+          spentFrom.set(accountId, (spentFrom.get(accountId) ?? 0) + amount);
+        }
+      });
+    return this.financeService
+      .accounts()
+      .map((account) => ({ account, amount: spentFrom.get(account.id) ?? 0 }))
+      .filter(({ amount }) => amount !== 0);
   }
 }
