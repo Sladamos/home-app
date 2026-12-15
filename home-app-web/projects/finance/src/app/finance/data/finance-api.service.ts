@@ -313,6 +313,13 @@ export class FinanceApiService {
     };
   }
 
+  linkedPicture(link: string): Observable<Blob> {
+    return this.httpClient.get(`${API}/linked-pictures`, {
+      params: { link },
+      responseType: 'blob',
+    });
+  }
+
   private recurringAddressOf(type: RecurringType): string {
     return type === 'INCOME' ? `${API}/recurring-incomes` : `${API}/recurring-expenses`;
   }

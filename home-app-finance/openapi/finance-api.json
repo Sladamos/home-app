@@ -42,8 +42,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -52,8 +52,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -93,8 +93,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -103,8 +103,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -150,8 +150,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -160,8 +160,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -220,8 +220,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -230,8 +230,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -283,8 +283,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -293,8 +293,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -334,8 +334,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -344,8 +344,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -391,8 +391,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -401,8 +401,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -461,8 +461,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -471,8 +471,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -524,8 +524,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -534,8 +534,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -589,8 +589,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -599,8 +599,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -647,8 +647,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -657,8 +657,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -695,8 +695,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -705,8 +705,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -751,8 +751,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "A limit is for a kind that does not exist",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -761,8 +761,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "A limit is for a kind that does not exist",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -811,8 +811,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -821,8 +821,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -876,8 +876,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The kind is used by expenses and can only be archived",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -886,8 +886,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The kind is used by expenses and can only be archived",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -934,8 +934,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -944,8 +944,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -982,8 +982,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -992,8 +992,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1038,8 +1038,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1048,8 +1048,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1098,8 +1098,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1108,8 +1108,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1149,8 +1149,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1159,8 +1159,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1217,8 +1217,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1227,8 +1227,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1276,8 +1276,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1286,8 +1286,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1336,8 +1336,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1346,8 +1346,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1387,8 +1387,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1397,8 +1397,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1428,8 +1428,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1438,8 +1438,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1486,8 +1486,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup of finance",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1496,8 +1496,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The file is not a backup of finance",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1546,8 +1546,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1556,8 +1556,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1597,8 +1597,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1607,8 +1607,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1657,8 +1657,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1667,8 +1667,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1722,8 +1722,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The account has operations and can only be archived",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1732,8 +1732,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The account has operations and can only be archived",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1780,8 +1780,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1790,8 +1790,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1847,8 +1847,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1857,8 +1857,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1898,8 +1898,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1908,8 +1908,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1950,8 +1950,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup of finance",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1960,8 +1960,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The file is not a backup of finance",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1998,8 +1998,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2008,8 +2008,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2049,8 +2049,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2059,8 +2059,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2100,8 +2100,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2110,8 +2110,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2151,8 +2151,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2161,8 +2161,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2187,13 +2187,31 @@
         }
       }
     },
-    "/api/finance/kinds" : {
+    "/api/finance/linked-pictures" : {
       "get" : {
-        "tags" : [ "Finance expense kinds" ],
-        "operationId" : "financeKinds",
+        "tags" : [ "Finance linked pictures" ],
+        "operationId" : "financeLinkedPicture",
+        "parameters" : [ {
+          "name" : "link",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "404" : {
-            "description" : "Not Found",
+            "description" : "The address is not a public web address of a picture or the picture could not be fetched",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2212,8 +2230,47 @@
               }
             }
           },
+          "200" : {
+            "description" : "The picture at a web address the user pasted as an icon",
+            "content" : {
+              "image/png" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/finance/kinds" : {
+      "get" : {
+        "tags" : [ "Finance expense kinds" ],
+        "operationId" : "financeKinds",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2253,8 +2310,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2263,8 +2320,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2304,8 +2361,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2314,8 +2371,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2355,8 +2412,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2365,8 +2422,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2406,8 +2463,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2416,8 +2473,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2466,8 +2523,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2476,8 +2533,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {

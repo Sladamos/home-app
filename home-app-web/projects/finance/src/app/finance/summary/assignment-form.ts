@@ -60,7 +60,11 @@ export class AssignmentForm implements OnInit {
   protected readonly assignments = computed(() =>
     this.summaryService.assignmentsOf(this.start().accountId),
   );
-  protected readonly cents = computed(() => this.moneyService.centsOf(this.draft().amount) ?? 0);
+  protected readonly cents = computed(() =>
+    this.draft().amount.trim()
+      ? (this.moneyService.centsOf(this.draft().amount) ?? 0)
+      : Math.max(0, this.pools().UNKNOWN),
+  );
   protected readonly dateFits = computed(() => this.periodService.contains(this.draft().date));
   protected readonly changed = computed(() => {
     const { purpose, amount, date } = this.untouched();

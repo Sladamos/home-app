@@ -28,8 +28,9 @@ export class IncomeStepDraftService {
     }));
   }
 
-  emptyOf(type: IncomeStepType): IncomeStepDraft {
-    return { id: crypto.randomUUID(), type, amount: '', accountId: '', purpose: '' };
+  emptyOf(type: IncomeStepType, transferAccountId: string): IncomeStepDraft {
+    const accountId = type === 'TRANSFER' ? transferAccountId : '';
+    return { id: crypto.randomUUID(), type, amount: '', accountId, purpose: '' };
   }
 
   stepsOf(drafts: readonly IncomeStepDraft[]): readonly IncomeStep[] {
@@ -58,7 +59,20 @@ export class IncomeStepDraftService {
     return undefined;
   }
 
-  allValid(drafts: readonly IncomeStepDraft[], incomeAccountId: string): boolean {
-    return drafts.every((draft) => !this.problemOf(draft, incomeAccountId));
+  allValid(
+    drafts: readonly IncomeStepDraft[],
+    incomeAccountId: string,
+    incomeCents: number,
+  ): boolean {
+    const everyStepFine = drafts.every((draft) => !this.problemOf(draft, incomeAccountId));
+    return everyStepFine && this.fitsIn(drafts, incomeCents);
+  }
+
+  fitsIn(drafts: readonly IncomeStepDraft[], incomeCents: number): boolean {
+    return this.totalOf(drafts) <= incomeCents;
+  }
+
+  totalOf(drafts: readonly IncomeStepDraft[]): number {
+    return drafts.reduce((sum, draft) => sum + (this.moneyService.centsOf(draft.amount) ?? 0), 0);
   }
 }

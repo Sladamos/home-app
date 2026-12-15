@@ -204,6 +204,43 @@ describe('summary of a period', () => {
     ]);
   });
 
+  it('counts income assigned later as must or want, never more than came in', () => {
+    const assignment = (id: string, purpose: string, amount: number, date = '2026-12-10') => ({
+      id,
+      accountId: 'bank',
+      purpose,
+      amount,
+      date,
+    });
+    load(
+      [SALARY],
+      [
+        assignment('flat', 'MUST', 200000),
+        assignment('fun', 'WANT', 100000),
+        assignment('earlier', 'WANT', 999, '2026-11-10'),
+      ],
+    );
+
+    expect(summaryService.incomeByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 200000 },
+      { purpose: 'WANT', amount: 100000 },
+      { purpose: 'UNKNOWN', amount: 200000 },
+    ]);
+  });
+
+  it('moves no more than the unknown income', () => {
+    load(
+      [SALARY],
+      [{ id: 'a', accountId: 'bank', purpose: 'WANT', amount: 900000, date: '2026-12-10' }],
+    );
+
+    expect(summaryService.incomeByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 0 },
+      { purpose: 'WANT', amount: 500000 },
+      { purpose: 'UNKNOWN', amount: 0 },
+    ]);
+  });
+
   it('compares with the period before and only when something happened in it', () => {
     const november = view(
       'november',

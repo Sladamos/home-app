@@ -108,6 +108,7 @@
         <app-income-steps-field
           [steps]="draft().steps"
           [incomeAccountId]="draft().accountId"
+          [incomeCents]="cents()"
           [submitted]="submitted()"
           (stepsChange)="change({ steps: $event })"
         />

@@ -58,6 +58,7 @@ const EMPTY_MONTH: MonthDraft = { amount: '', date: '', steps: [] };
             <app-income-steps-field
               [steps]="draft().steps"
               [incomeAccountId]="plannedIncome.accountId"
+              [incomeCents]="cents()"
               [submitted]="submitted()"
               (stepsChange)="change({ steps: $event })"
             />
@@ -134,7 +135,8 @@ export class RecurringMonthForm implements OnInit {
     const amount = this.cents();
     const income = this.income();
     const { date, steps } = this.draft();
-    const stepsFilled = !income || this.incomeStepDraftService.allValid(steps, income.accountId);
+    const stepsFilled =
+      !income || this.incomeStepDraftService.allValid(steps, income.accountId, amount);
     if (!waitingMonth || !amount || !stepsFilled) {
       return;
     }

@@ -1705,22 +1705,29 @@
 }
 .badge:has(img),
 .icons .own {
-  background: #fff;
   overflow: hidden;
 }
 .badge img,
 .icons .own img {
   width: 100%;
   height: 100%;
-  padding: 4px;
-  object-fit: contain;
+  object-fit: cover;
   min-height: 0;
 }
 .icons .own,
 .icons .own:hover,
 .icons .own[aria-pressed='true'] {
   padding: 0;
-  background: #fff;
+}
+.icon-paste {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 46px;
+}
+.icon-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 .icons .own[aria-pressed='true'] {
   box-shadow: 0 0 0 3px var(--accent-strong);
@@ -2015,9 +2022,6 @@
 .operation .badge {
   background: color-mix(in srgb, var(--tone) 18%, transparent);
   color: var(--tone);
-}
-.operation .badge:has(img) {
-  background: #fff;
 }
 .badge.initial {
   font-family: var(--display);
@@ -2468,6 +2472,18 @@
   margin-bottom: 18px;
   color: var(--muted);
   font-size: 0.88rem;
+}
+.chart-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  cursor: pointer;
+}
+.chart-switch input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
 }
 .chart-legend span,
 .chart-tip span {

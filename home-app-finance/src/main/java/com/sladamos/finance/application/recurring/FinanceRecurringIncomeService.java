@@ -63,8 +63,8 @@ public class FinanceRecurringIncomeService {
             return PutOutcome.ALREADY_EXISTED;
         }
         RecurringIncomeDetails details = recurringIncome.details();
-        RecurringIncomeDetails monthDetails =
-                command.monthSteps().map(details::withSteps).orElse(details);
+        List<IncomeStep> monthSteps = command.monthSteps().orElse(details.steps());
+        RecurringIncomeDetails monthDetails = details.forMonth(bookedMonth.amount(), monthSteps);
         financeIncomeStepService.ensurePossible(monthDetails);
         Operation operation = recurringIncome.operationOf(bookedMonth);
         if (operationRepository.findById(operation.id()).isEmpty()) {

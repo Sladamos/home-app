@@ -27,9 +27,14 @@ public record RecurringIncomeDetails(
         if (toItself) {
             throw new InvalidFinanceValueException("finance.operation.sameAccount");
         }
+        long stepsTotal =
+                steps.stream().mapToLong(step -> step.amount().cents()).sum();
+        if (amount != null && stepsTotal > amount.cents()) {
+            throw new InvalidFinanceValueException("finance.recurring.stepsAboveIncome");
+        }
     }
 
-    public RecurringIncomeDetails withSteps(List<IncomeStep> monthSteps) {
-        return new RecurringIncomeDetails(title, accountId, amount, source, monthSteps);
+    public RecurringIncomeDetails forMonth(MoneyAmount monthAmount, List<IncomeStep> monthSteps) {
+        return new RecurringIncomeDetails(title, accountId, monthAmount, source, monthSteps);
     }
 }

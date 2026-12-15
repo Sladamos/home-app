@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { LocalFormatService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { MoneyService } from '../shared/money.service';
-import { ChartService } from './chart.service';
+import { FinanceService } from '../data/finance.service';
+import { ChartService, FEES_KIND_ID } from './chart.service';
 
 const HEIGHT = 100;
 
@@ -16,6 +17,17 @@ const HEIGHT = 100;
         <span><i class="dot spent"></i>{{ t('finance.chart.now') }}</span>
         @if (hasPrevious()) {
           <span><i class="dot earlier"></i>{{ t('finance.chart.before') }}</span>
+        }
+        @if (feesKind(); as fees) {
+          <label class="chart-switch">
+            <input
+              type="checkbox"
+              data-testid="without-fees"
+              [checked]="chartService.withoutFees()"
+              (change)="chartService.withoutFees.set($any($event.target).checked)"
+            />
+            {{ t('finance.chart.without', { name: fees.name }) }}
+          </label>
         }
       </div>
       <div class="plot">
@@ -81,7 +93,9 @@ const HEIGHT = 100;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RunningChart {
-  private readonly chartService = inject(ChartService);
+  protected readonly chartService = inject(ChartService);
+  private readonly financeService = inject(FinanceService);
+  protected readonly feesKind = computed(() => this.financeService.kindOf(FEES_KIND_ID));
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly moneyService = inject(MoneyService);
 

@@ -6,7 +6,7 @@ import { translationTesting } from '../../../testing/translation-testing';
 import { ExpenseKind, Operation } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 import { PeriodService } from '../period/period.service';
-import { ChartService } from './chart.service';
+import { ChartService, FEES_KIND_ID } from './chart.service';
 
 const KIND_IDS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 
@@ -139,6 +139,28 @@ describe('charts of the summary', () => {
     expect(days).toHaveLength(31);
     expect(days[30].date).toBeNull();
     expect(days[30].current).toBeNull();
+  });
+
+  it('leaves fees out of the days when asked', () => {
+    operations.set([
+      expense('2026-12-01', 200000, FEES_KIND_ID),
+      expense('2026-12-02', 3000),
+      {
+        ...expense('2026-12-03', 0),
+        parts: [
+          { kindId: FEES_KIND_ID, name: '', purpose: 'MUST', amount: 5000 },
+          { kindId: 'a', name: '', purpose: 'MUST', amount: 700 },
+        ],
+      },
+    ]);
+    expect(chartService.runningDays()[2].current).toBe(208700);
+
+    chartService.withoutFees.set(true);
+
+    const days = chartService.runningDays();
+    expect(days[0].current).toBe(0);
+    expect(days[1].current).toBe(3000);
+    expect(days[2].current).toBe(3700);
   });
 
   it('rounds the scale up to an even number', () => {
