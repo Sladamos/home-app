@@ -202,4 +202,27 @@ class SeriesServiceTest {
         }
         assertThat(positionOf(arthas)).isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED));
     }
+
+    @Test
+    void shouldSaveOnlyTheBooksWhosePlaceChanged() {
+        Book first = part("Ostatnie życzenie", 1);
+        Book second = part("Miecz przeznaczenia", 2);
+        Book third = part("Krew elfów", 3);
+        Book arthas = unnumbered("Arthas");
+        Book illidan = unnumbered("Illidan");
+        Book wolfheart = unnumbered("Serce wilka");
+        List<List<BookId>> parts = List.of(List.of(second.id()), List.of(first.id()), List.of(third.id()));
+        List<BookId> unnumberedBooks = List.of(arthas.id(), wolfheart.id(), illidan.id());
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, new SeriesOrder(null, unnumberedBooks)));
+        bookRepository.forgetSaves();
+        List<BookId> swapped = List.of(arthas.id(), illidan.id(), wolfheart.id());
+
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, new SeriesOrder(parts, swapped)));
+
+        assertThat(bookRepository.savedBooks())
+                .containsExactlyInAnyOrder(first.id(), second.id(), illidan.id(), wolfheart.id());
+        bookRepository.forgetSaves();
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, new SeriesOrder(parts, swapped)));
+        assertThat(bookRepository.savedBooks()).isEmpty();
+    }
 }
