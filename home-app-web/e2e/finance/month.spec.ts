@@ -55,7 +55,10 @@ test('a whole month is counted as in the specification and stays after a reload'
   await expect(budget.tile('PKO osobiste')).toContainText('400,00');
   await expect(budget.tile('Gotówka')).toContainText('200,00');
   await expect(budget.tile('PKO mieszkaniowe')).toContainText('2 000,00');
-  await expect(budget.tile('Lokata')).toContainText('1 000,00');
+  await expect(budget.tile('Lokata')).toHaveCount(0);
+  await page.getByTestId('filter-account').selectOption({ label: 'Lokata' });
+  await expect(page.getByTestId('operation')).toHaveCount(1);
+  await page.getByTestId('filter-account').selectOption({ index: 0 });
   await expect(budget.tile('Obligacje')).toContainText('1 000,00');
   await page.getByTestId('open-summary').click();
   await expect(page.getByTestId('stat-income')).toContainText('11 525,17');
