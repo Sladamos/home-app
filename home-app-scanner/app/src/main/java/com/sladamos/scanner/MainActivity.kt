@@ -29,6 +29,7 @@ import com.sladamos.scanner.finance.FinanceController
 import com.sladamos.scanner.finance.FinanceScreen
 import com.sladamos.scanner.finance.FinanceTools
 import com.sladamos.scanner.finance.PreferencesExpenseStore
+import com.sladamos.scanner.finance.WaitingExpensesReader
 import com.sladamos.scanner.finance.WrittenExpensesText
 import java.io.File
 import java.time.LocalDate
@@ -149,7 +150,7 @@ class MainActivity : ComponentActivity() {
     private fun financeTools(databaseFunctions: DatabaseFunctions): FinanceTools {
         return FinanceTools(
             PreferencesExpenseStore(this, WrittenExpensesText()),
-            DatabaseExpenseRelay(databaseFunctions, ExpenseReplyReader()),
+            DatabaseExpenseRelay(databaseFunctions, ExpenseReplyReader(), WaitingExpensesReader()),
             BackgroundExpenseSending(this),
             LocalDate::now,
             Dispatchers.IO,

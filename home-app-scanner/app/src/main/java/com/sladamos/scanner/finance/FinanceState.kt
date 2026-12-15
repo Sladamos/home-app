@@ -10,6 +10,8 @@ class FinanceState {
 
     var expenses by mutableStateOf(emptyList<WrittenExpense>())
 
+    var onComputer by mutableStateOf(emptyList<WaitingExpense>())
+
     var sending by mutableStateOf(false)
 
     var notice by mutableStateOf<FinanceNotice?>(null)

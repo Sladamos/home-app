@@ -72,9 +72,29 @@ class FinanceController(
     suspend fun sendWaiting() {
         val phoneConnection = phoneConnection() ?: return
         show(phoneConnection)
-        if (financeState.expenses.all { writtenExpense -> writtenExpense.sent }) {
+        if (financeState.expenses.any { writtenExpense -> !writtenExpense.sent }) {
+            deliverAndShow(phoneConnection)
+        }
+        showOnComputer(phoneConnection)
+    }
+
+    private suspend fun showOnComputer(phoneConnection: PhoneConnection) {
+        if (phoneConnection() != phoneConnection) {
             return
         }
+        val waiting = withContext(financeTools.networkDispatcher) {
+            financeTools.expenseRelay.waiting(phoneConnection)
+        } ?: return
+        if (phoneConnection() != phoneConnection) {
+            return
+        }
+        val onPhone = financeState.expenses.map { writtenExpense -> writtenExpense.id }.toSet()
+        financeState.onComputer = waiting
+            .filter { waitingExpense -> waitingExpense.id !in onPhone }
+            .reversed()
+    }
+
+    private suspend fun deliverAndShow(phoneConnection: PhoneConnection) {
         val expenseAnswer = oneDelivery.withLock { deliver(phoneConnection) }
         if (phoneConnection() != phoneConnection) {
             return

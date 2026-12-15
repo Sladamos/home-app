@@ -16,7 +16,7 @@ An expense is easiest to note right after paying, away from the computer and som
 ## Decision
 
 - Option 3. The phone app HomeApp gets a second module, not a separate app. A connected phone (ADR-0028) calls one new function, `add_phone_expense`, with the sentence, the day and an id made on the phone.
-- The phone never receives accounts, balances or history.
+- The phone never receives accounts, balances or history. It may read back only the sentences still waiting to be checked, through `waiting_phone_expenses`, to show them without any action on them.
 - Sentences wait in `finance.phone_expense`. The page "To check" shows how each was understood and adds the finished ones with one click. An operation takes the id of its sentence, so a repeated delivery cannot add it twice.
 - Without internet the sentence stays on the phone and is sent in the background later. The phone remembers the last 20 sent sentences.
 - At most 300 sentences of 300 characters wait in the database. Over the limit the phone gets `too_many` and keeps the rest.
