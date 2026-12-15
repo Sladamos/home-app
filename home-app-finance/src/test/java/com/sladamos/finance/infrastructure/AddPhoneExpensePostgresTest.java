@@ -168,4 +168,42 @@ class AddPhoneExpensePostgresTest {
         assertThatThrownBy(() -> answerTo("anon", "SELECT count(*) FROM finance.phone_expense"))
                 .hasMessageContaining("permission denied");
     }
+
+    private String waitingWith(String phoneKey, String part) throws SQLException {
+        return answerTo(
+                "anon",
+                "SELECT coalesce(string_agg(expense ->> " + part + ", ','), '') FROM"
+                        + " jsonb_array_elements(waiting_phone_expenses(?::uuid, ?)) AS expense",
+                PHONE_ID,
+                phoneKey);
+    }
+
+    @Test
+    void showsAConnectedPhoneWhatWaitsForApprovalOldestFirst() throws SQLException {
+        assertThat(waitingWith(PHONE_KEY, "'text'")).isEmpty();
+        assertThat(send("kebab 32")).isEqualTo("added");
+        answerTo(
+                "anon",
+                "SELECT add_phone_expense(?::uuid, ?, ?::uuid, ?, ?::date)",
+                PHONE_ID,
+                PHONE_KEY,
+                UUID.randomUUID().toString(),
+                "lidl 80",
+                "2026-12-14");
+
+        assertThat(waitingWith(PHONE_KEY, "'text'")).isEqualTo("kebab 32,lidl 80");
+        assertThat(waitingWith(PHONE_KEY, "'writtenOn'")).isEqualTo(DAY + ",2026-12-14");
+        assertThat(waitingWith(PHONE_KEY, "'id'")).startsWith(expenseId + ",");
+
+        executeAsSuperuser("DELETE FROM finance.phone_expense WHERE id = '" + expenseId + "'");
+        assertThat(waitingWith(PHONE_KEY, "'text'")).isEqualTo("lidl 80");
+    }
+
+    @Test
+    void showsNothingToAPhoneThatIsNotConnected() throws SQLException {
+        assertThat(send("kebab 32")).isEqualTo("added");
+
+        assertThat(waitingWith("wrong-key", "'text'")).isEmpty();
+        assertThat(waitingWith(null, "'text'")).isEmpty();
+    }
 }

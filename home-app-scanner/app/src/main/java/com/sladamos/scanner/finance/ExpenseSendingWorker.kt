@@ -20,7 +20,7 @@ class ExpenseSendingWorker(context: Context, workerParameters: WorkerParameters)
         val savedConnection = connectionStore.read() ?: return Result.success()
         val expenseDelivery = ExpenseDelivery(
             PreferencesExpenseStore(applicationContext, WrittenExpensesText()),
-            DatabaseExpenseRelay(DatabaseFunctions(), ExpenseReplyReader()),
+            DatabaseExpenseRelay(DatabaseFunctions(), ExpenseReplyReader(), WaitingExpensesReader()),
         )
         val expenseAnswer = withContext(Dispatchers.IO) {
             expenseDelivery.deliverWaiting(savedConnection.phoneConnection)

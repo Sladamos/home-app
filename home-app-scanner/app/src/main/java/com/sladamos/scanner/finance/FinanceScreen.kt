@@ -77,6 +77,9 @@ class FinanceScreen(
                 items(financeState.expenses, key = { writtenExpense -> writtenExpense.id }) { writtenExpense ->
                     ExpenseRow(writtenExpense) { removed = writtenExpense }
                 }
+                items(financeState.onComputer, key = { waitingExpense -> waitingExpense.id }) { waitingExpense ->
+                    ComputerRow(waitingExpense)
+                }
             }
             homeAppLook.homeAppParts.SecondaryButton(stringResource(R.string.finish)) { finish() }
         }
@@ -139,6 +142,34 @@ class FinanceScreen(
             if (!writtenExpense.sent) {
                 homeAppLook.homeAppParts.IconButton(R.drawable.ic_close, stringResource(R.string.remove), onRemove)
             }
+        }
+    }
+
+    @Composable
+    private fun ComputerRow(waitingExpense: WaitingExpense) {
+        val homeAppColors = homeAppLook.homeAppColors
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .background(homeAppColors.surface, rowShape)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(waitingExpense.text, style = MaterialTheme.typography.bodyLarge, color = homeAppColors.text)
+                val dayFormat = DateTimeFormatter.ofPattern(dayPattern, LocalConfiguration.current.locales[0])
+                Text(
+                    waitingExpense.writtenOn.format(dayFormat),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = homeAppColors.muted,
+                )
+            }
+            Text(
+                stringResource(R.string.status_sent),
+                style = MaterialTheme.typography.labelLarge,
+                color = homeAppColors.success,
+            )
         }
     }
 

@@ -12,6 +12,7 @@ import com.sladamos.scanner.connection.SavedConnection
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -179,5 +180,44 @@ class FinanceControllerTest {
             Dispatchers.Unconfined,
         )
         return FinanceController(financeTools, connectionController, coroutineScope)
+    }
+
+    @Test
+    fun showsWhatWaitsOnTheComputerWithoutRepeatingWhatThisPhoneSent() {
+        val kebab = WaitingExpense("kebab-id", "kebab 32", today.minusDays(1))
+        val lidl = WaitingExpense("lidl-id", "lidl 80", today)
+        expenseRelay.onComputer = listOf(kebab, lidl)
+        expenseStore.change { listOf(WrittenExpense("lidl-id", phoneConnection.projectUrl, "lidl 80", today, true)) }
+        val financeController = controller()
+
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.expenses.map { it.text }).containsExactly("lidl 80")
+        assertThat(financeController.financeState.onComputer).containsExactly(kebab)
+    }
+
+    @Test
+    fun keepsTheLastKnownListWhenTheComputerDoesNotAnswer() {
+        val kebab = WaitingExpense("kebab-id", "kebab 32", today)
+        expenseRelay.onComputer = listOf(kebab)
+        val financeController = controller()
+        runBlocking { financeController.sendWaiting() }
+
+        expenseRelay.onComputer = null
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.onComputer).containsExactly(kebab)
+    }
+
+    @Test
+    fun dropsWhatWasApprovedOnTheComputer() {
+        expenseRelay.onComputer = listOf(WaitingExpense("kebab-id", "kebab 32", today))
+        val financeController = controller()
+        runBlocking { financeController.sendWaiting() }
+
+        expenseRelay.onComputer = emptyList()
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.onComputer).isEmpty()
     }
 }
