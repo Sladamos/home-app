@@ -32,6 +32,13 @@ export interface PurposeSum {
   readonly amount: number;
 }
 
+export type MoneyShare = Purpose | 'SAVED' | 'LENT';
+
+export interface ShareSum {
+  readonly purpose: MoneyShare;
+  readonly amount: number;
+}
+
 export interface SpentKind {
   readonly kind: ExpenseKind;
   readonly amount: number;
@@ -69,7 +76,7 @@ export class SummaryService {
       .filter(({ account, changes }) => !account.archived || changes.length > 0)
       .map(({ account, changes }) => ({ account, pools: this.poolsOf(changes) })),
   );
-  readonly incomeByPurpose = computed<PurposeSum[]>(() => {
+  readonly incomeByPurpose = computed<ShareSum[]>(() => {
     const received = (purpose: Purpose) =>
       this.sumOf(
         this.operations().filter(
@@ -79,15 +86,35 @@ export class SummaryService {
     const assignments = this.financeService
       .assignments()
       .filter((assignment) => this.periodService.contains(assignment.date));
-    let unknown = received('UNKNOWN');
-    const assigned = EXPENSE_PURPOSES.map((purpose) => {
-      const wanted = this.sumOf(assignments.filter((assignment) => assignment.purpose === purpose));
+    const saved = this.saved();
+    const lent = this.lent();
+    let unknown = received('UNKNOWN') + Math.max(0, -saved) + Math.max(0, -lent);
+    const take = (wanted: number) => {
       const taken = Math.max(0, Math.min(unknown, wanted));
       unknown -= taken;
-      return { purpose, amount: received(purpose) + taken };
+      return taken;
+    };
+    const assigned = EXPENSE_PURPOSES.map((purpose) => {
+      const wanted = this.sumOf(assignments.filter((assignment) => assignment.purpose === purpose));
+      return { purpose, amount: received(purpose) + take(wanted) };
     });
-    return [...assigned, { purpose: 'UNKNOWN', amount: unknown }];
+    const putAside: ShareSum[] = [
+      { purpose: 'SAVED', amount: take(saved) },
+      { purpose: 'LENT', amount: take(lent) },
+    ];
+    return [...assigned, ...putAside, { purpose: 'UNKNOWN', amount: unknown }];
   });
+  readonly outgoingByPurpose = computed<ShareSum[]>(() => [
+    ...this.spentByPurpose(),
+    { purpose: 'SAVED', amount: Math.max(0, this.saved()) },
+    { purpose: 'LENT', amount: Math.max(0, this.lent()) },
+  ]);
+  private readonly saved = computed(() =>
+    this.operations().reduce((sum, operation) => sum + this.financeService.savingsOf(operation), 0),
+  );
+  private readonly lent = computed(() =>
+    this.operations().reduce((sum, operation) => sum + this.lentBy(operation), 0),
+  );
   private readonly parts = computed(() =>
     this.operations().flatMap((operation) => this.spendingService.partsOf(operation)),
   );
@@ -180,6 +207,13 @@ export class SummaryService {
       { accountId: fromId, purpose: 'UNKNOWN', amount: -moved },
       { accountId: toId, purpose: 'UNKNOWN', amount: moved },
     ];
+  }
+
+  private lentBy(operation: Operation): number {
+    if (operation.type === 'LENT') {
+      return this.financeService.movedAmountOf(operation);
+    }
+    return operation.type === 'RETURNED' ? -operation.amount : 0;
   }
 
   private changesOfAssignment({ accountId, purpose, amount }: Assignment): PoolChange[] {

@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Purpose } from '../data/finance-models';
 import { MoneyService } from '../shared/money.service';
-import { SummaryService } from './summary.service';
+import { OperationFilters, OperationShelf } from '../operations/operation-filters.service';
+import { MoneyShare, SummaryService } from './summary.service';
 
 export interface ChosenPurpose {
-  readonly shelf: 'INCOME' | 'EXPENSE';
-  readonly purpose: Purpose;
+  readonly shelf: OperationShelf;
+  readonly filters: Partial<OperationFilters>;
 }
 
 @Component({
@@ -29,7 +29,7 @@ export interface ChosenPurpose {
                 type="button"
                 class="chart-row"
                 [attr.data-testid]="group.key + '-' + row.purpose"
-                (click)="chosen.emit({ shelf: group.shelf, purpose: row.purpose })"
+                (click)="chosen.emit(choiceOf(group.shelf, row.purpose))"
               >
                 <i [class]="'dot ' + row.purpose"></i>
                 <span class="name">{{ t('finance.purpose.' + row.purpose) }}</span>
@@ -49,16 +49,26 @@ export class PurposesChart {
 
   readonly chosen = output<ChosenPurpose>();
 
+  protected choiceOf(shelf: OperationShelf, share: MoneyShare): ChosenPurpose {
+    if (share === 'SAVED') {
+      return { shelf: 'SAVINGS', filters: {} };
+    }
+    if (share === 'LENT') {
+      return { shelf: 'ALL', filters: { debtRole: 'LENT' } };
+    }
+    return { shelf, filters: { purpose: share } };
+  }
+
   protected readonly groups = computed(() =>
     [
       {
         key: 'spent',
-        shelf: 'EXPENSE' as const,
-        rows: this.summaryService.spentByPurpose().filter(({ amount }) => amount > 0),
+        shelf: 'EXPENSE' as OperationShelf,
+        rows: this.summaryService.outgoingByPurpose().filter(({ amount }) => amount > 0),
       },
       {
         key: 'income',
-        shelf: 'INCOME' as const,
+        shelf: 'INCOME' as OperationShelf,
         rows: this.summaryService.incomeByPurpose().filter(({ amount }) => amount > 0),
       },
     ].filter(({ rows }) => rows.length > 0),

@@ -105,7 +105,9 @@
       "MUST": "Must",
       "WANT": "Want",
       "UNKNOWN": "Don't know",
-      "MIXED": "Mixed"
+      "MIXED": "Mixed",
+      "SAVED": "Saved",
+      "LENT": "Lent"
     },
     "marker": {
       "UNEXPECTED": "Unexpected",

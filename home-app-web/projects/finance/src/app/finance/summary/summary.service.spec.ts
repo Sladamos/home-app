@@ -192,6 +192,8 @@ describe('summary of a period', () => {
     expect(summaryService.incomeByPurpose()).toEqual([
       { purpose: 'MUST', amount: 0 },
       { purpose: 'WANT', amount: 7000 },
+      { purpose: 'SAVED', amount: 0 },
+      { purpose: 'LENT', amount: 0 },
       { purpose: 'UNKNOWN', amount: 500000 },
     ]);
     expect(summaryService.spentByPurpose()).toEqual([
@@ -224,6 +226,8 @@ describe('summary of a period', () => {
     expect(summaryService.incomeByPurpose()).toEqual([
       { purpose: 'MUST', amount: 200000 },
       { purpose: 'WANT', amount: 100000 },
+      { purpose: 'SAVED', amount: 0 },
+      { purpose: 'LENT', amount: 0 },
       { purpose: 'UNKNOWN', amount: 200000 },
     ]);
   });
@@ -237,6 +241,85 @@ describe('summary of a period', () => {
     expect(summaryService.incomeByPurpose()).toEqual([
       { purpose: 'MUST', amount: 0 },
       { purpose: 'WANT', amount: 500000 },
+      { purpose: 'SAVED', amount: 0 },
+      { purpose: 'LENT', amount: 0 },
+      { purpose: 'UNKNOWN', amount: 0 },
+    ]);
+  });
+
+  it('shows money put aside and lent as its own part of the income and of what went out', () => {
+    load(
+      [SALARY, SHOPPING, SAVING, WITHDRAWAL, LOAN],
+      [{ id: 'a', accountId: 'bank', purpose: 'MUST', amount: 200000, date: '2026-12-10' }],
+    );
+
+    expect(summaryService.incomeByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 200000 },
+      { purpose: 'WANT', amount: 0 },
+      { purpose: 'SAVED', amount: 100000 },
+      { purpose: 'LENT', amount: 10000 },
+      { purpose: 'UNKNOWN', amount: 190000 },
+    ]);
+    expect(summaryService.outgoingByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 300000 },
+      { purpose: 'WANT', amount: 50000 },
+      { purpose: 'SAVED', amount: 100000 },
+      { purpose: 'LENT', amount: 10000 },
+    ]);
+  });
+
+  it('forgets a loan given back in the same month', () => {
+    const returned = view('returned', {
+      type: 'RETURNED',
+      amount: 10000,
+      toAccountId: 'cash',
+      person: 'Paulina',
+      debtId: 'loan',
+    });
+    load([SALARY, LOAN, returned]);
+
+    const lent = summaryService.incomeByPurpose().find(({ purpose }) => purpose === 'LENT');
+    expect(lent?.amount).toBe(0);
+    expect(summaryService.incomeByPurpose().at(-1)).toEqual({ purpose: 'UNKNOWN', amount: 500000 });
+  });
+
+  it('frees money given back or taken from savings in a later month', () => {
+    const returned = view('returned', {
+      type: 'RETURNED',
+      amount: 10000,
+      toAccountId: 'cash',
+      person: 'Paulina',
+      debtId: 'loan',
+    });
+    const takenOut = view('taken-out', {
+      type: 'TRANSFER',
+      amount: 30000,
+      fromAccountId: 'savings',
+      toAccountId: 'bank',
+    });
+    load([returned, takenOut]);
+
+    expect(summaryService.incomeByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 0 },
+      { purpose: 'WANT', amount: 0 },
+      { purpose: 'SAVED', amount: 0 },
+      { purpose: 'LENT', amount: 0 },
+      { purpose: 'UNKNOWN', amount: 40000 },
+    ]);
+  });
+
+  it('puts aside no more than the unknown income', () => {
+    const bigSaving = { ...SAVING, flow: { ...SAVING.flow, amount: 450000 } };
+    load(
+      [SALARY, bigSaving, LOAN],
+      [{ id: 'a', accountId: 'bank', purpose: 'MUST', amount: 100000, date: '2026-12-10' }],
+    );
+
+    expect(summaryService.incomeByPurpose()).toEqual([
+      { purpose: 'MUST', amount: 100000 },
+      { purpose: 'WANT', amount: 0 },
+      { purpose: 'SAVED', amount: 400000 },
+      { purpose: 'LENT', amount: 0 },
       { purpose: 'UNKNOWN', amount: 0 },
     ]);
   });
