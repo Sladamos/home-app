@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,6 @@ import com.sladamos.scanner.PageHeader
 import com.sladamos.scanner.R
 import com.sladamos.scanner.WhileVisible
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class FinanceScreen(
     private val financeController: FinanceController,
@@ -47,7 +47,7 @@ class FinanceScreen(
     private val repeatMillis = 30_000L
     private val rowShape = RoundedCornerShape(16.dp)
     private val fieldShape = RoundedCornerShape(14.dp)
-    private val dayFormat = DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("pl"))
+    private val dayPattern = "d MMMM"
     private val whileVisible = WhileVisible()
     private val voiceInput = VoiceInput(financeController)
     private val expenseRemovalDialog = ExpenseRemovalDialog(homeAppLook)
@@ -124,6 +124,7 @@ class FinanceScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(writtenExpense.text, style = MaterialTheme.typography.bodyLarge, color = homeAppColors.text)
+                val dayFormat = DateTimeFormatter.ofPattern(dayPattern, LocalConfiguration.current.locales[0])
                 Text(
                     writtenExpense.writtenOn.format(dayFormat),
                     style = MaterialTheme.typography.bodySmall,
