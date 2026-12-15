@@ -26,7 +26,7 @@ class ModulesTogetherTest {
                 "SELECT MAX(CAST(\"version\" AS INT)) FROM \"flyway_books_history\" WHERE \"success\" = TRUE",
                 String.class);
 
-        assertThat(libraryVersion).isEqualTo("19");
+        assertThat(libraryVersion).isEqualTo("22");
     }
 
     @Test
