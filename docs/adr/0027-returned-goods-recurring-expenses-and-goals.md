@@ -1,6 +1,6 @@
 # 0027. Returned goods, recurring expenses and goals
 
-- Status: Accepted
+- Status: Accepted, changed by [0031](0031-recurring-operations-wait-for-a-check.md)
 - Date: 2026-12-13
 
 ## Context

@@ -60,6 +60,7 @@ class FinanceModuleTest {
                         "limit_setting",
                         "kind_limit",
                         "recurring_expense",
+                        "recurring_income",
                         "goal",
                         "goal_entry",
                         "expense_template",

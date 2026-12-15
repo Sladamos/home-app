@@ -12,7 +12,10 @@ import {
   HeroKinds,
   MonthlyLimits,
   Operation,
+  BookedMonth,
   RecurringExpense,
+  RecurringIncome,
+  WaitingMonth,
 } from './finance-models';
 
 export type FinanceLoading = 'LOADING' | 'READY' | 'FAILED';
@@ -149,10 +152,14 @@ export class FinanceService {
     const recurringExpenses = this.financePlanService
       .recurringExpenses()
       .filter((recurringExpense) => recurringExpense.accountId === accountId);
+    const recurringIncomes = this.financePlanService
+      .recurringIncomes()
+      .filter((recurringIncome) => recurringIncome.accountId === accountId);
     const templates = this.financePlanService
       .expenseTemplates()
       .filter((template) => template.accountId === accountId);
-    return operations.length + assignments.length + recurringExpenses.length + templates.length;
+    const recurring = recurringExpenses.length + recurringIncomes.length;
+    return operations.length + assignments.length + recurring + templates.length;
   }
 
   kindUses(kindId: string): number {
@@ -209,6 +216,22 @@ export class FinanceService {
     return this.financeApiService
       .saveRecurringExpense(recurringExpense)
       .pipe(switchMap(() => this.refresh()));
+  }
+
+  saveRecurringIncome(recurringIncome: RecurringIncome): Observable<void> {
+    return this.financeApiService
+      .saveRecurringIncome(recurringIncome)
+      .pipe(switchMap(() => this.refresh()));
+  }
+
+  bookMonth(waitingMonth: WaitingMonth, bookedMonth: BookedMonth): Observable<void> {
+    return this.financeApiService
+      .bookMonth(waitingMonth, bookedMonth)
+      .pipe(switchMap(() => this.refresh()));
+  }
+
+  skipMonth(waitingMonth: WaitingMonth): Observable<void> {
+    return this.financeApiService.skipMonth(waitingMonth).pipe(switchMap(() => this.refresh()));
   }
 
   saveAssignment(assignment: Assignment): Observable<void> {

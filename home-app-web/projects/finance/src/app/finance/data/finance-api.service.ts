@@ -13,6 +13,7 @@ import {
   FinanceGoalView,
   FinancePhoneExpenseView,
   FinanceRecurringExpenseView,
+  FinanceRecurringIncomeView,
   FinanceOperationView,
   PutFinanceDepositEndRequest,
   PutFinanceOperationRequest,
@@ -25,7 +26,11 @@ import {
   ExpenseTemplate,
   HeroKinds,
   MonthlyLimits,
+  BookedMonth,
   RecurringExpense,
+  RecurringIncome,
+  RecurringType,
+  WaitingMonth,
   Goal,
   GoalEntry,
   Operation,
@@ -151,6 +156,31 @@ export class FinanceApiService {
 
   removeRecurringExpense(id: string): Observable<void> {
     return this.httpClient.delete<void>(`${API}/recurring-expenses/${id}`);
+  }
+
+  recurringIncomes(): Observable<readonly RecurringIncome[]> {
+    return this.httpClient.get<FinanceRecurringIncomeView[]>(`${API}/recurring-incomes`);
+  }
+
+  saveRecurringIncome({ id, nextDate, ...details }: RecurringIncome): Observable<void> {
+    const request = { ...details, resumedFrom: nextDate };
+    return this.httpClient.put<void>(`${API}/recurring-incomes/${id}`, request);
+  }
+
+  removeRecurringIncome(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/recurring-incomes/${id}`);
+  }
+
+  bookMonth({ type, id, date }: WaitingMonth, bookedMonth: BookedMonth): Observable<void> {
+    const month = date.slice(0, 7);
+    const address = `${this.recurringAddressOf(type)}/${id}/booked-months/${month}`;
+    return this.httpClient.put<void>(address, bookedMonth);
+  }
+
+  skipMonth({ type, id, date }: WaitingMonth): Observable<void> {
+    const month = date.slice(0, 7);
+    const address = `${this.recurringAddressOf(type)}/${id}/skipped-months/${month}`;
+    return this.httpClient.put<void>(address, {});
   }
 
   expenseTemplates(): Observable<readonly ExpenseTemplate[]> {
@@ -281,5 +311,9 @@ export class FinanceApiService {
       debtId: flow.debtId ?? null,
       expenseId: flow.expenseId ?? null,
     };
+  }
+
+  private recurringAddressOf(type: RecurringType): string {
+    return type === 'INCOME' ? `${API}/recurring-incomes` : `${API}/recurring-expenses`;
   }
 }

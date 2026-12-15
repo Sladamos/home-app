@@ -18,6 +18,14 @@ public record MonthlySchedule(MonthlyRhythm rhythm, LocalDate nextDate) {
         return new MonthlySchedule(rhythm, followingDate);
     }
 
+    public boolean isBookedIn(YearMonth month) {
+        return month.isBefore(nextMonth());
+    }
+
+    public boolean waitsIn(YearMonth month, LocalDate today) {
+        return month.equals(nextMonth()) && !nextDate.isAfter(today);
+    }
+
     public YearMonth nextMonth() {
         return YearMonth.from(nextDate);
     }

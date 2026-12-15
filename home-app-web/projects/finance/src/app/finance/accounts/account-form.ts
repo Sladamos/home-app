@@ -71,10 +71,9 @@ export class AccountForm implements OnInit {
   );
   protected readonly archiving = signal(false);
   protected readonly recurringTitles = computed(() =>
-    this.financePlanService
-      .recurringExpenses()
-      .filter((recurringExpense) => recurringExpense.accountId === this.accountId())
-      .map((recurringExpense) => recurringExpense.title)
+    [...this.financePlanService.recurringExpenses(), ...this.financePlanService.recurringIncomes()]
+      .filter((recurring) => recurring.accountId === this.accountId())
+      .map((recurring) => recurring.title)
       .join(', '),
   );
 

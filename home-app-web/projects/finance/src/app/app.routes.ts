@@ -25,8 +25,8 @@ export const routes: Routes = [
       {
         path: 'recurring',
         loadComponent: () =>
-          import('./finance/recurring/recurring-expenses-page').then(
-            (module) => module.RecurringExpensesPage,
+          import('./finance/recurring/recurring-operations-page').then(
+            (module) => module.RecurringOperationsPage,
           ),
       },
       {

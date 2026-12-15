@@ -15,4 +15,5 @@ public record PutRecurringExpenseRequest(
         LocalDate startDate,
         Integer dayOfMonth,
         @Schema(description = "Where a removed recurring expense goes on, so earlier months are not booked again")
-                LocalDate resumedFrom) {}
+                LocalDate resumedFrom)
+        implements RecurringPlanRequest {}

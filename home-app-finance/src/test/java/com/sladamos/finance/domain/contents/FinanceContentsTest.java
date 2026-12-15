@@ -43,7 +43,7 @@ class FinanceContentsTest {
     private final ExpenseKind trips = kind("Wycieczki");
     private final HighlightedKinds biggest = new HighlightedKinds(HighlightMode.BIGGEST, Set.of());
     private final MonthlyLimits withoutLimits = new MonthlyLimits(Optional.empty(), List.of());
-    private final FinancePlans noPlans = new FinancePlans(List.of(), List.of(), List.of());
+    private final FinancePlans noPlans = new FinancePlans(List.of(), List.of(), List.of(), List.of());
     private final FinanceSettings plain = new FinanceSettings(biggest, withoutLimits, noPlans);
 
     private Account account(String name, AccountType type) {

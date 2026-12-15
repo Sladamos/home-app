@@ -76,6 +76,7 @@ class FinanceBackupControllerTest {
                 read("/assignments"),
                 read("/limits"),
                 read("/recurring-expenses"),
+                read("/recurring-incomes"),
                 read("/goals"),
                 read("/expense-templates"));
     }
@@ -95,6 +96,8 @@ class FinanceBackupControllerTest {
         finance.addOperation(finance.refund(shopping, FIRST, finance.part(trips, 400)));
         LocalDate tomorrow = LocalDate.now().plusDays(1);
         finance.putJson("/recurring-expenses/" + UUID.randomUUID(), finance.recurringExpense("Klub", trips, tomorrow))
+                .andExpect(status().isCreated());
+        finance.putJson("/recurring-incomes/" + UUID.randomUUID(), finance.recurringIncome("Wypłata", tomorrow))
                 .andExpect(status().isCreated());
         finance.putJson("/expense-templates/" + UUID.randomUUID(), finance.expenseTemplate("Kebab", food))
                 .andExpect(status().isCreated());
@@ -183,6 +186,19 @@ class FinanceBackupControllerTest {
 
         finance.read("/recurring-expenses").andExpect(jsonPath("$", hasSize(0)));
         finance.read("/goals").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void loadsABackupMadeBeforeRecurringIncomes() throws Exception {
+        String backup = new String(download(), StandardCharsets.UTF_8);
+        String older = backup.replaceFirst("(?s),\\s*\"recurringIncomes\" : \\[ ]", "");
+        assertThat(older).isNotEqualTo(backup);
+        fillFinance();
+
+        finance.restore(older.getBytes(StandardCharsets.UTF_8)).andExpect(status().isNoContent());
+
+        finance.read("/recurring-incomes").andExpect(jsonPath("$", hasSize(0)));
+        finance.read("/recurring-expenses").andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test

@@ -24,13 +24,15 @@ public record FinanceBackupDocument(
         MonthlyLimitsDocument monthlyLimits,
         List<RecurringExpenseDocument> recurringExpenses,
         List<GoalDocument> goals,
-        List<ExpenseTemplateDocument> expenseTemplates) {
+        List<ExpenseTemplateDocument> expenseTemplates,
+        List<RecurringIncomeDocument> recurringIncomes) {
 
     public FinanceBackupDocument {
         assignments = assignments == null ? List.of() : assignments;
         recurringExpenses = recurringExpenses == null ? List.of() : recurringExpenses;
         goals = goals == null ? List.of() : goals;
         expenseTemplates = expenseTemplates == null ? List.of() : expenseTemplates;
+        recurringIncomes = recurringIncomes == null ? List.of() : recurringIncomes;
         monthlyLimits = monthlyLimits == null ? new MonthlyLimitsDocument(null, null) : monthlyLimits;
     }
 
@@ -62,6 +64,16 @@ public record FinanceBackupDocument(
             UUID accountId,
             UUID kindId,
             ExpensePurpose purpose,
+            LocalDate startDate,
+            int dayOfMonth,
+            LocalDate nextDate) {}
+
+    public record RecurringIncomeDocument(
+            UUID id,
+            String title,
+            long amount,
+            UUID accountId,
+            IncomeSource source,
             LocalDate startDate,
             int dayOfMonth,
             LocalDate nextDate) {}

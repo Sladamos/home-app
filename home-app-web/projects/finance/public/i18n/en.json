@@ -62,7 +62,7 @@
       "left": "Left"
     },
     "accounts": {
-      "recurring": "Recurring expenses use this account: {{titles}}. Change their account or remove them first.",
+      "recurring": "Recurring operations use this account: {{titles}}. Change their account or remove them first.",
       "title": "Accounts",
       "add": "Add account",
       "new": "New account",
@@ -272,26 +272,27 @@
       "person": "Enter the person, at most 60 characters",
       "assignmentId": "The assignment has no number",
       "repeatedLimit": "One kind has two limits",
-      "recurringId": "The number of the recurring expense is missing",
+      "recurringId": "The number of the recurring operation is missing",
       "goalId": "The number of the goal is missing",
       "goalEntryId": "The number of the entry is missing",
       "deadline": "The deadline must be after the start date",
       "dayOfMonth": "Choose a day from 1 to 31",
       "templateId": "The number of the template is missing",
-      "phoneExpenseId": "The number of the phone expense is missing"
+      "phoneExpenseId": "The number of the phone expense is missing",
+      "month": "Give the month"
     },
     "account": {
-      "recurring": "Recurring expenses use this account. Change their account or remove them first.",
+      "recurring": "Recurring operations use this account. Change their account or remove them first.",
       "notFound": "This account no longer exists",
       "nameTaken": "This name is already taken",
-      "used": "The account has operations, recurring expenses or templates, so it can only be archived",
+      "used": "The account has operations, recurring operations or templates, so it can only be archived",
       "cash": "Cash cannot be changed or removed",
       "order": "The list of accounts has changed in the meantime. Refresh the page."
     },
     "kind": {
       "notFound": "This kind no longer exists",
       "nameTaken": "This name is already taken",
-      "used": "The kind is used in expenses, recurring expenses or templates, so it can only be archived"
+      "used": "The kind is used in expenses, recurring operations or templates, so it can only be archived"
     },
     "operation": {
       "notFound": "This operation no longer exists",
@@ -413,18 +414,22 @@
     },
     "recurring": {
       "archivedAccount": "This account is archived. Choose another one.",
-      "many": "Recurring expenses",
-      "add": "Add recurring expense",
-      "new": "New recurring expense",
-      "edit": "Edit recurring expense",
-      "none": "No recurring expenses",
+      "many": "Recurring operations",
+      "add": "Add recurring operation",
+      "new": "New recurring operation",
+      "edit": "Edit recurring operation",
+      "none": "No recurring operations",
       "next": "next {{date}}",
-      "monthly": "{{amount}} a month in total",
-      "addedAtOnce": "Expenses added at once: {{count}}",
+      "monthly": "Expenses {{amount}} a month",
       "tooEarly": "Start at most 12 months back",
       "day": "Day of the month",
       "start": "Starting from",
-      "nextDate": "Next: {{date}}"
+      "nextDate": "Next: {{date}}",
+      "monthlyIncome": "Income {{amount}} a month",
+      "waitingAtOnce": "To check at once: {{count}}",
+      "notDue": "This month does not wait for a check yet",
+      "notFound": "This recurring operation is gone",
+      "skipped": "Skipped: {{name}}"
     },
     "goal": {
       "many": "Goals",

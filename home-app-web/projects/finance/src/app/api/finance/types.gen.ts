@@ -16,6 +16,30 @@ export type ProblemDetail = {
 };
 
 /**
+ * An income expected every month, in grosze
+ */
+export type PutFinanceRecurringIncomeRequest = {
+  title?: string;
+  amount?: number;
+  accountId?: string;
+  source?: 'SALARY' | 'INTEREST' | 'GIFT' | 'SALE' | 'OTHER';
+  startDate?: string;
+  dayOfMonth?: number;
+  /**
+   * Where a removed recurring income goes on, so earlier months do not wait again
+   */
+  resumedFrom?: string;
+};
+
+/**
+ * What really happened in a month, in grosze
+ */
+export type BookFinanceRecurringMonthRequest = {
+  date?: string;
+  amount?: number;
+};
+
+/**
  * An expense booked every month, in grosze
  */
 export type PutFinanceRecurringExpenseRequest = {
@@ -224,6 +248,17 @@ export type PatchFinanceAccountRequest = {
   archived?: boolean;
 };
 
+export type FinanceRecurringIncomeView = {
+  id: string;
+  title: string;
+  amount: number;
+  accountId: string;
+  source: 'SALARY' | 'INTEREST' | 'GIFT' | 'SALE' | 'OTHER';
+  startDate: string;
+  dayOfMonth: number;
+  nextDate: string;
+};
+
 export type FinanceRecurringExpenseView = {
   id: string;
   title: string;
@@ -234,6 +269,12 @@ export type FinanceRecurringExpenseView = {
   startDate: string;
   dayOfMonth: number;
   nextDate: string;
+};
+
+export type FinancePhoneExpenseView = {
+  id: string;
+  text: string;
+  writtenOn: string;
 };
 
 export type FinanceKindLimitView = {
@@ -269,12 +310,6 @@ export type FinanceGoalView = {
   entries: Array<FinanceGoalEntryView>;
 };
 
-export type FinancePhoneExpenseView = {
-  id: string;
-  text: string;
-  writtenOn: string;
-};
-
 export type FinanceExpenseTemplateView = {
   id: string;
   title: string;
@@ -291,6 +326,159 @@ export type FinanceAssignmentView = {
   purpose: 'MUST' | 'WANT';
   amount: number;
   date: string;
+};
+
+export type DeleteFinanceRecurringIncomeData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-incomes/{id}';
+};
+
+export type DeleteFinanceRecurringIncomeErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinanceRecurringIncomeError =
+  DeleteFinanceRecurringIncomeErrors[keyof DeleteFinanceRecurringIncomeErrors];
+
+export type DeleteFinanceRecurringIncomeResponses = {
+  /**
+   * Nothing more waits; booked incomes stay
+   */
+  204: void;
+};
+
+export type DeleteFinanceRecurringIncomeResponse =
+  DeleteFinanceRecurringIncomeResponses[keyof DeleteFinanceRecurringIncomeResponses];
+
+export type PutFinanceRecurringIncomeData = {
+  body: PutFinanceRecurringIncomeRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-incomes/{id}';
+};
+
+export type PutFinanceRecurringIncomeErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceRecurringIncomeError =
+  PutFinanceRecurringIncomeErrors[keyof PutFinanceRecurringIncomeErrors];
+
+export type PutFinanceRecurringIncomeResponses = {
+  /**
+   * Replaced; incomes booked earlier stay as they are
+   */
+  200: unknown;
+  /**
+   * Created; months due until today wait for a check
+   */
+  201: unknown;
+};
+
+export type PutFinanceRecurringIncomeSkippedMonthData = {
+  body?: never;
+  path: {
+    id: string;
+    month: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-incomes/{id}/skipped-months/{month}';
+};
+
+export type PutFinanceRecurringIncomeSkippedMonthErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceRecurringIncomeSkippedMonthError =
+  PutFinanceRecurringIncomeSkippedMonthErrors[keyof PutFinanceRecurringIncomeSkippedMonthErrors];
+
+export type PutFinanceRecurringIncomeSkippedMonthResponses = {
+  /**
+   * This month was booked or skipped before
+   */
+  200: unknown;
+  /**
+   * Skipped without booking; the next month waits
+   */
+  201: unknown;
+};
+
+export type PutFinanceRecurringIncomeBookedMonthData = {
+  body: BookFinanceRecurringMonthRequest;
+  path: {
+    id: string;
+    month: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-incomes/{id}/booked-months/{month}';
+};
+
+export type PutFinanceRecurringIncomeBookedMonthErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceRecurringIncomeBookedMonthError =
+  PutFinanceRecurringIncomeBookedMonthErrors[keyof PutFinanceRecurringIncomeBookedMonthErrors];
+
+export type PutFinanceRecurringIncomeBookedMonthResponses = {
+  /**
+   * This month was booked or skipped before
+   */
+  200: unknown;
+  /**
+   * Booked with the given date and amount; the next month waits
+   */
+  201: unknown;
 };
 
 export type DeleteFinanceRecurringExpenseData = {
@@ -322,7 +510,7 @@ export type DeleteFinanceRecurringExpenseError =
 
 export type DeleteFinanceRecurringExpenseResponses = {
   /**
-   * Nothing more will be booked; booked expenses stay
+   * Nothing more waits; booked expenses stay
    */
   204: void;
 };
@@ -363,7 +551,85 @@ export type PutFinanceRecurringExpenseResponses = {
    */
   200: unknown;
   /**
-   * Created; expenses due until today are booked at once
+   * Created; months due until today wait for a check
+   */
+  201: unknown;
+};
+
+export type PutFinanceRecurringExpenseSkippedMonthData = {
+  body?: never;
+  path: {
+    id: string;
+    month: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-expenses/{id}/skipped-months/{month}';
+};
+
+export type PutFinanceRecurringExpenseSkippedMonthErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceRecurringExpenseSkippedMonthError =
+  PutFinanceRecurringExpenseSkippedMonthErrors[keyof PutFinanceRecurringExpenseSkippedMonthErrors];
+
+export type PutFinanceRecurringExpenseSkippedMonthResponses = {
+  /**
+   * This month was booked or skipped before
+   */
+  200: unknown;
+  /**
+   * Skipped without booking; the next month waits
+   */
+  201: unknown;
+};
+
+export type PutFinanceRecurringExpenseBookedMonthData = {
+  body: BookFinanceRecurringMonthRequest;
+  path: {
+    id: string;
+    month: string;
+  };
+  query?: never;
+  url: '/api/finance/recurring-expenses/{id}/booked-months/{month}';
+};
+
+export type PutFinanceRecurringExpenseBookedMonthErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceRecurringExpenseBookedMonthError =
+  PutFinanceRecurringExpenseBookedMonthErrors[keyof PutFinanceRecurringExpenseBookedMonthErrors];
+
+export type PutFinanceRecurringExpenseBookedMonthResponses = {
+  /**
+   * This month was booked or skipped before
+   */
+  200: unknown;
+  /**
+   * Booked with the given date and amount; the next month waits
    */
   201: unknown;
 };
@@ -1317,6 +1583,41 @@ export type InspectFinanceBackupResponses = {
 export type InspectFinanceBackupResponse =
   InspectFinanceBackupResponses[keyof InspectFinanceBackupResponses];
 
+export type FinanceRecurringIncomesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/recurring-incomes';
+};
+
+export type FinanceRecurringIncomesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceRecurringIncomesError =
+  FinanceRecurringIncomesErrors[keyof FinanceRecurringIncomesErrors];
+
+export type FinanceRecurringIncomesResponses = {
+  /**
+   * OK
+   */
+  200: Array<FinanceRecurringIncomeView>;
+};
+
+export type FinanceRecurringIncomesResponse =
+  FinanceRecurringIncomesResponses[keyof FinanceRecurringIncomesResponses];
+
 export type FinanceRecurringExpensesData = {
   body?: never;
   path?: never;
@@ -1351,6 +1652,41 @@ export type FinanceRecurringExpensesResponses = {
 
 export type FinanceRecurringExpensesResponse =
   FinanceRecurringExpensesResponses[keyof FinanceRecurringExpensesResponses];
+
+export type FinancePhoneExpensesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/finance/phone-expenses';
+};
+
+export type FinancePhoneExpensesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinancePhoneExpensesError =
+  FinancePhoneExpensesErrors[keyof FinancePhoneExpensesErrors];
+
+export type FinancePhoneExpensesResponses = {
+  /**
+   * Expenses written on a phone and not approved yet, oldest first
+   */
+  200: Array<FinancePhoneExpenseView>;
+};
+
+export type FinancePhoneExpensesResponse =
+  FinancePhoneExpensesResponses[keyof FinancePhoneExpensesResponses];
 
 export type FinanceOperationsData = {
   body?: never;
@@ -1451,78 +1787,6 @@ export type FinanceGoalsResponses = {
 };
 
 export type FinanceGoalsResponse = FinanceGoalsResponses[keyof FinanceGoalsResponses];
-
-export type FinancePhoneExpensesData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/api/finance/phone-expenses';
-};
-
-export type FinancePhoneExpensesErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-};
-
-export type FinancePhoneExpensesError =
-  FinancePhoneExpensesErrors[keyof FinancePhoneExpensesErrors];
-
-export type FinancePhoneExpensesResponses = {
-  /**
-   * Expenses written on a phone and not approved yet, oldest first
-   */
-  200: Array<FinancePhoneExpenseView>;
-};
-
-export type FinancePhoneExpensesResponse =
-  FinancePhoneExpensesResponses[keyof FinancePhoneExpensesResponses];
-
-export type DeleteFinancePhoneExpenseData = {
-  body?: never;
-  path: {
-    id: string;
-  };
-  query?: never;
-  url: '/api/finance/phone-expenses/{id}';
-};
-
-export type DeleteFinancePhoneExpenseErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-};
-
-export type DeleteFinancePhoneExpenseError =
-  DeleteFinancePhoneExpenseErrors[keyof DeleteFinancePhoneExpenseErrors];
-
-export type DeleteFinancePhoneExpenseResponses = {
-  /**
-   * The expense does not wait any more
-   */
-  204: void;
-};
-
-export type DeleteFinancePhoneExpenseResponse =
-  DeleteFinancePhoneExpenseResponses[keyof DeleteFinancePhoneExpenseResponses];
 
 export type FinanceExpenseTemplatesData = {
   body?: never;
@@ -1625,3 +1889,40 @@ export type FinanceAccountsResponses = {
 };
 
 export type FinanceAccountsResponse = FinanceAccountsResponses[keyof FinanceAccountsResponses];
+
+export type DeleteFinancePhoneExpenseData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/finance/phone-expenses/{id}';
+};
+
+export type DeleteFinancePhoneExpenseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteFinancePhoneExpenseError =
+  DeleteFinancePhoneExpenseErrors[keyof DeleteFinancePhoneExpenseErrors];
+
+export type DeleteFinancePhoneExpenseResponses = {
+  /**
+   * The expense does not wait any more
+   */
+  204: void;
+};
+
+export type DeleteFinancePhoneExpenseResponse =
+  DeleteFinancePhoneExpenseResponses[keyof DeleteFinancePhoneExpenseResponses];

@@ -20,7 +20,7 @@
         [attr.aria-pressed]="onToCheckPage()"
         (click)="open('/to-check')"
       >
-        {{ t('finance.phone.title') }} <b>{{ phoneExpenseService.waiting().length }}</b>
+        {{ t('finance.phone.title') }} <b>{{ toCheckCount() }}</b>
       </button>
     }
     <button type="button" class="chip" [attr.aria-pressed]="onDebtsPage()" (click)="open('/debts')">
@@ -32,7 +32,7 @@
       [attr.aria-pressed]="onRecurringPage()"
       (click)="open('/recurring')"
     >
-      {{ t('finance.recurring.many') }} <b>{{ financePlanService.recurringExpenses().length }}</b>
+      {{ t('finance.recurring.many') }} <b>{{ recurringCount() }}</b>
     </button>
     <button
       type="button"
@@ -96,7 +96,7 @@
             [attr.aria-pressed]="onToCheckPage()"
             (click)="open('/to-check')"
           >
-            {{ t('finance.phone.title') }} <b>{{ phoneExpenseService.waiting().length }}</b>
+            {{ t('finance.phone.title') }} <b>{{ toCheckCount() }}</b>
           </button>
         }
         <button
@@ -114,7 +114,7 @@
           (click)="open('/recurring')"
         >
           {{ t('finance.recurring.many') }}
-          <b>{{ financePlanService.recurringExpenses().length }}</b>
+          <b>{{ recurringCount() }}</b>
         </button>
         <button
           type="button"
@@ -250,8 +250,11 @@
       @case ('refund') {
         <app-refund-form [expenseId]="opened.id" [refundId]="opened.refundId" />
       }
-      @case ('recurringExpense') {
-        <app-recurring-expense-form [recurringExpenseId]="opened.id" />
+      @case ('recurring') {
+        <app-recurring-operation-form [recurringId]="opened.id" [recurringType]="opened.type" />
+      }
+      @case ('recurringMonth') {
+        <app-recurring-month-form [recurringId]="opened.id" />
       }
       @case ('expenseTemplate') {
         <app-expense-template-form [templateId]="opened.id" [expenseId]="opened.expenseId" />

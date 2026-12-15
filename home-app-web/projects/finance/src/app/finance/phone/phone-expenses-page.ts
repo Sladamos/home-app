@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { AppIcon, LocalFormatService, PhonesService } from '@home-app/shell';
+import { AppIcon, LocalFormatService, PhonesService, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { WaitingMonth } from '../data/finance-models';
+import { FinancePlanService } from '../data/finance-plan.service';
+import { FinanceService } from '../data/finance.service';
 import { FinanceDialogService } from '../dialog/finance-dialog.service';
 import { OperationTextService } from '../operations/operation-text.service';
 import { FinanceIcon } from '../shared/finance-icon';
@@ -24,6 +27,23 @@ export class PhoneExpensesPage {
   private readonly router = inject(Router);
   private readonly operationTextService = inject(OperationTextService);
   private readonly localFormatService = inject(LocalFormatService);
+  private readonly financePlanService = inject(FinancePlanService);
+  private readonly financeService = inject(FinanceService);
+  private readonly toastService = inject(ToastService);
+
+  protected readonly monthRows = computed(() =>
+    this.financePlanService.waitingMonths().map((waitingMonth) => {
+      const account = this.financeService.accountOf(waitingMonth.accountId)?.name ?? '';
+      const date = this.localFormatService.longDate(waitingMonth.date);
+      const kindId = this.financePlanService.recurringExpenseOf(waitingMonth.id)?.kindId ?? '';
+      const kindIcon = this.financeService.kindOf(kindId)?.icon ?? 'bag';
+      return {
+        ...waitingMonth,
+        details: [date, account].filter(Boolean).join(' · '),
+        icon: waitingMonth.type === 'INCOME' ? 'cash' : kindIcon,
+      };
+    }),
+  );
 
   protected readonly rows = computed(() =>
     this.phoneExpenseService.waiting().map((phoneExpense) => {
@@ -45,6 +65,24 @@ export class PhoneExpensesPage {
   constructor() {
     this.phonesService.load();
     this.phoneExpenseService.check();
+  }
+
+  protected book(waitingMonth: WaitingMonth): void {
+    const { date, amount } = waitingMonth;
+    const booking = this.financeService.bookMonth(waitingMonth, { date, amount });
+    this.financeSavingService.save(booking, () =>
+      this.toastService.show({ messageKey: 'finance.toast.saved' }),
+    );
+  }
+
+  protected skip(waitingMonth: WaitingMonth): void {
+    const skipping = this.financeService.skipMonth(waitingMonth);
+    this.financeSavingService.save(skipping, () =>
+      this.toastService.show({
+        messageKey: 'finance.recurring.skipped',
+        params: { name: waitingMonth.title },
+      }),
+    );
   }
 
   protected openPhones(): void {

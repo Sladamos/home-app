@@ -62,7 +62,7 @@
       "left": "Zostało"
     },
     "accounts": {
-      "recurring": "Z tego konta idą stałe opłaty: {{titles}}. Najpierw zmień w nich konto albo je usuń.",
+      "recurring": "Tego konta używają stałe operacje: {{titles}}. Najpierw zmień w nich konto albo je usuń.",
       "title": "Konta",
       "add": "Dodaj konto",
       "new": "Nowe konto",
@@ -272,26 +272,27 @@
       "person": "Podaj osobę, najwyżej 60 znaków",
       "assignmentId": "Brakuje numeru przypisania",
       "repeatedLimit": "Ten sam rodzaj ma dwa limity",
-      "recurringId": "Brakuje numeru stałej opłaty",
+      "recurringId": "Brakuje numeru stałej operacji",
       "goalId": "Brakuje numeru celu",
       "goalEntryId": "Brakuje numeru wpisu",
       "deadline": "Termin musi być po dacie rozpoczęcia",
       "dayOfMonth": "Wybierz dzień od 1 do 31",
       "templateId": "Brakuje numeru szablonu",
-      "phoneExpenseId": "Brakuje numeru wydatku z telefonu"
+      "phoneExpenseId": "Brakuje numeru wydatku z telefonu",
+      "month": "Podaj miesiąc"
     },
     "account": {
-      "recurring": "Z tego konta idą stałe opłaty. Najpierw zmień w nich konto albo je usuń.",
+      "recurring": "Tego konta używają stałe operacje. Najpierw zmień w nich konto albo je usuń.",
       "notFound": "Tego konta już nie ma",
       "nameTaken": "Ta nazwa jest już zajęta",
-      "used": "Konto ma operacje, stałe opłaty albo szablony, więc można je tylko zarchiwizować",
+      "used": "Konto ma operacje, stałe operacje albo szablony, więc można je tylko zarchiwizować",
       "cash": "Gotówki nie można zmienić ani usunąć",
       "order": "Lista kont zmieniła się w międzyczasie. Odśwież stronę."
     },
     "kind": {
       "notFound": "Tego rodzaju już nie ma",
       "nameTaken": "Ta nazwa jest już zajęta",
-      "used": "Rodzaj jest użyty w wydatkach, stałych opłatach albo szablonach, więc można go tylko zarchiwizować"
+      "used": "Rodzaj jest użyty w wydatkach, stałych operacjach albo szablonach, więc można go tylko zarchiwizować"
     },
     "operation": {
       "notFound": "Tej operacji już nie ma",
@@ -413,18 +414,22 @@
     },
     "recurring": {
       "archivedAccount": "To konto jest zarchiwizowane. Wybierz inne.",
-      "many": "Stałe opłaty",
-      "add": "Dodaj stałą opłatę",
-      "new": "Nowa stała opłata",
-      "edit": "Edycja stałej opłaty",
-      "none": "Brak stałych opłat",
+      "many": "Stałe operacje",
+      "add": "Dodaj stałą operację",
+      "new": "Nowa stała operacja",
+      "edit": "Edycja stałej operacji",
+      "none": "Brak stałych operacji",
       "next": "następna {{date}}",
-      "monthly": "Razem {{amount}} na miesiąc",
-      "addedAtOnce": "Wydatki dodane od razu: {{count}}",
+      "monthly": "Wydatki {{amount}} na miesiąc",
       "tooEarly": "Zacznij najwyżej 12 miesięcy wstecz",
       "day": "Dzień miesiąca",
       "start": "Od kiedy",
-      "nextDate": "Najbliższa: {{date}}"
+      "nextDate": "Najbliższa: {{date}}",
+      "monthlyIncome": "Wpływy {{amount}} na miesiąc",
+      "waitingAtOnce": "Od razu do sprawdzenia: {{count}}",
+      "notDue": "Ten miesiąc jeszcze nie czeka na sprawdzenie",
+      "notFound": "Tej stałej operacji już nie ma",
+      "skipped": "Pominięto: {{name}}"
     },
     "goal": {
       "many": "Cele",

@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { ExpensePurpose, OperationType } from '../data/finance-models';
+import { ExpensePurpose, OperationType, RecurringType } from '../data/finance-models';
 
 export interface AssignmentStart {
   readonly accountId: string;
@@ -19,7 +19,8 @@ export type OpenFinanceDialog =
   | { readonly kind: 'deposit'; readonly id: string }
   | { readonly kind: 'limits'; readonly id: null }
   | { readonly kind: 'refund'; readonly id: string; readonly refundId: string | null }
-  | { readonly kind: 'recurringExpense'; readonly id: string | null }
+  | { readonly kind: 'recurring'; readonly id: string | null; readonly type: RecurringType }
+  | { readonly kind: 'recurringMonth'; readonly id: string }
   | {
       readonly kind: 'expenseTemplate';
       readonly id: string | null;
@@ -88,8 +89,12 @@ export class FinanceDialogService {
     this.opened.set({ kind: 'refund', id: expenseId, refundId });
   }
 
-  openRecurringExpense(id: string | null): void {
-    this.opened.set({ kind: 'recurringExpense', id });
+  openRecurring(type: RecurringType, id: string | null): void {
+    this.opened.set({ kind: 'recurring', id, type });
+  }
+
+  correctMonth(id: string): void {
+    this.opened.set({ kind: 'recurringMonth', id });
   }
 
   openExpenseTemplate(id: string | null): void {

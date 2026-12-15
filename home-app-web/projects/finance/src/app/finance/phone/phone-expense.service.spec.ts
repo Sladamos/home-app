@@ -40,6 +40,7 @@ describe('PhoneExpenseService', () => {
     backend.expectOne(`${API}/assignments`).flush([]);
     backend.expectOne(`${API}/limits`).flush({ kinds: [] });
     backend.expectOne(`${API}/recurring-expenses`).flush([]);
+    backend.expectOne(`${API}/recurring-incomes`).flush([]);
     backend.expectOne(`${API}/goals`).flush([]);
     backend.expectOne(`${API}/expense-templates`).flush([
       {

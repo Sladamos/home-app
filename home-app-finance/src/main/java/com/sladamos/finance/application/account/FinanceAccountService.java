@@ -12,6 +12,7 @@ import com.sladamos.finance.domain.assignment.AssignmentRepository;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.recurring.RecurringExpenseRepository;
+import com.sladamos.finance.domain.recurring.RecurringIncomeRepository;
 import com.sladamos.finance.domain.template.ExpenseTemplateRepository;
 import java.util.HashSet;
 import java.util.List;
@@ -29,6 +30,7 @@ public class FinanceAccountService {
     private final OperationRepository operationRepository;
     private final AssignmentRepository assignmentRepository;
     private final RecurringExpenseRepository recurringExpenseRepository;
+    private final RecurringIncomeRepository recurringIncomeRepository;
     private final ExpenseTemplateRepository expenseTemplateRepository;
 
     public FinanceAccountService(
@@ -36,11 +38,13 @@ public class FinanceAccountService {
             OperationRepository operationRepository,
             AssignmentRepository assignmentRepository,
             RecurringExpenseRepository recurringExpenseRepository,
+            RecurringIncomeRepository recurringIncomeRepository,
             ExpenseTemplateRepository expenseTemplateRepository) {
         this.accountRepository = accountRepository;
         this.operationRepository = operationRepository;
         this.assignmentRepository = assignmentRepository;
         this.recurringExpenseRepository = recurringExpenseRepository;
+        this.recurringIncomeRepository = recurringIncomeRepository;
         this.expenseTemplateRepository = expenseTemplateRepository;
     }
 
@@ -73,7 +77,7 @@ public class FinanceAccountService {
         AccountType type = command.type() == null ? current.type() : command.type();
         boolean archived = command.archived() == null ? account.archived() : command.archived();
         if (archived && !account.archived()) {
-            ensureNoRecurringExpenses(account);
+            ensureNoRecurringOperations(account);
         }
         AccountDetails details = new AccountDetails(name, icon, type);
         Account changed = account.withDetails(details).withArchived(archived);
@@ -98,6 +102,7 @@ public class FinanceAccountService {
         boolean used = operationRepository.usesAccount(id)
                 || assignmentRepository.usesAccount(id)
                 || recurringExpenseRepository.usesAccount(id)
+                || recurringIncomeRepository.usesAccount(id)
                 || expenseTemplateRepository.usesAccount(id);
         if (used) {
             throw new FinanceRuleViolationException("finance.account.used");
@@ -117,8 +122,9 @@ public class FinanceAccountService {
         }
     }
 
-    private void ensureNoRecurringExpenses(Account account) {
-        if (recurringExpenseRepository.usesAccount(account.id())) {
+    private void ensureNoRecurringOperations(Account account) {
+        AccountId id = account.id();
+        if (recurringExpenseRepository.usesAccount(id) || recurringIncomeRepository.usesAccount(id)) {
             throw new FinanceRuleViolationException("finance.account.recurring");
         }
     }

@@ -22,7 +22,8 @@ import { GoalForm } from './goals/goal-form';
 import { HeroKindsForm } from './kinds/hero-kinds-form';
 import { KindForm } from './kinds/kind-form';
 import { LimitsForm } from './limits/limits-form';
-import { RecurringExpenseForm } from './recurring/recurring-expense-form';
+import { RecurringMonthForm } from './recurring/recurring-month-form';
+import { RecurringOperationForm } from './recurring/recurring-operation-form';
 import { RefundForm } from './refunds/refund-form';
 import { PhoneExpenseService } from './phone/phone-expense.service';
 import { QuickEntryService } from './quick/quick-entry.service';
@@ -59,7 +60,8 @@ const OTHER_PAGES = [
     LimitsForm,
     OperationDetails,
     OperationForm,
-    RecurringExpenseForm,
+    RecurringMonthForm,
+    RecurringOperationForm,
     RefundForm,
     RouterOutlet,
     SettlementForm,
@@ -105,8 +107,17 @@ export class FinanceLayout {
   protected readonly onPurchasesPage = computed(() => this.url().startsWith('/purchases'));
   protected readonly onGoalsPage = computed(() => this.url().startsWith('/goals'));
   protected readonly onToCheckPage = computed(() => this.url().startsWith('/to-check'));
+  protected readonly toCheckCount = computed(
+    () =>
+      this.phoneExpenseService.waiting().length + this.financePlanService.waitingMonths().length,
+  );
   protected readonly toCheckShown = computed(
-    () => this.phonesService.available() || this.phoneExpenseService.waiting().length > 0,
+    () => this.phonesService.available() || this.toCheckCount() > 0,
+  );
+  protected readonly recurringCount = computed(
+    () =>
+      this.financePlanService.recurringExpenses().length +
+      this.financePlanService.recurringIncomes().length,
   );
   protected readonly onOperationsPage = computed(
     () => !OTHER_PAGES.some((address) => this.url().startsWith(address)),
