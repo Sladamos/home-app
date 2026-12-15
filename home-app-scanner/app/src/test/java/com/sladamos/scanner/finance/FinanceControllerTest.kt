@@ -78,13 +78,24 @@ class FinanceControllerTest {
     }
 
     @Test
-    fun addsDictatedWordsToTheWrittenOnes() {
+    fun dictationReplacesTheWrittenText() {
         val financeController = controller()
+        financeController.write("lidl 80")
 
         financeController.dictated("kebab 32")
-        financeController.dictated("gotówką")
+        financeController.dictated(" pizza 40 ")
 
-        assertThat(financeController.financeState.text).isEqualTo("kebab 32 gotówką")
+        assertThat(financeController.financeState.text).isEqualTo("pizza 40")
+    }
+
+    @Test
+    fun emptyDictationKeepsTheWrittenText() {
+        val financeController = controller()
+        financeController.write("lidl 80")
+
+        financeController.dictated("  ")
+
+        assertThat(financeController.financeState.text).isEqualTo("lidl 80")
     }
 
     @Test
