@@ -54,7 +54,7 @@ public class NoPhoneRelay implements PhoneRelay {
     }
 
     @Override
-    public void disconnectUnusedSince(Instant lastUse) {
+    public void disconnectConnectedBefore(Instant connectedAt) {
         throw new PhonesUnavailableException();
     }
 }

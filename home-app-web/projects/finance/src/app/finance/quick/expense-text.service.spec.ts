@@ -135,6 +135,50 @@ describe('ExpenseTextService', () => {
     expectUnderstood('yesterday 20', { amount: '20', date: '2026-02-28' });
   });
 
+  it('reads a written date and takes a day without a year as the last one that has passed', () => {
+    expectUnderstood('lidl 80 12 lutego', { shop: 'Lidl', amount: '80', date: '2026-02-12' });
+    expectUnderstood('14.02 kino 35', { title: 'Kino', amount: '35', date: '2026-02-14' });
+    expectUnderstood('kino 35 1.03', { title: 'Kino', amount: '35', date: '2026-03-01' });
+    expectUnderstood('5 grudnia prezent 200', {
+      title: 'Prezent',
+      amount: '200',
+      date: '2025-12-05',
+    });
+    expectUnderstood('prezent 200 24.12.2024', {
+      title: 'Prezent',
+      amount: '200',
+      date: '2024-12-24',
+    });
+    expectUnderstood('prezent 200 24 grudnia 2024', {
+      title: 'Prezent',
+      amount: '200',
+      date: '2024-12-24',
+    });
+    expectUnderstood('prezent 200 24.12.24', {
+      title: 'Prezent',
+      amount: '200',
+      date: '2024-12-24',
+    });
+  });
+
+  it('reads a day of the week and days ago', () => {
+    expectUnderstood('kino 35 w piątek', { title: 'Kino', amount: '35', date: '2026-02-27' });
+    expectUnderstood('w zeszłą niedzielę kino 35', {
+      title: 'Kino',
+      amount: '35',
+      date: '2026-02-22',
+    });
+    expectUnderstood('kino 35 we wtorek', { title: 'Kino', amount: '35', date: '2026-02-24' });
+    expectUnderstood('kino 35 3 dni temu', { title: 'Kino', amount: '35', date: '2026-02-26' });
+  });
+
+  it('keeps an amount with grosze and a day that does not exist out of the date', () => {
+    expectUnderstood('chleb 12.50', { title: 'Chleb', amount: '12.50' });
+    expectUnderstood('chleb 5.10', { title: 'Chleb', amount: '5.10' });
+    expectUnderstood('chleb 31 lutego', { title: 'Chleb lutego', amount: '31' });
+    expectUnderstood('chleb 5 marca', { title: 'Chleb marca', amount: '5' });
+  });
+
   it('recognises where the money came from', () => {
     expectUnderstood('20 gotówką', { amount: '20', fromId: 'cash' });
     expectUnderstood('20 z konta', { amount: '20' });

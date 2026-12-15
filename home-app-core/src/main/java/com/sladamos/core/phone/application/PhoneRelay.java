@@ -23,5 +23,5 @@ public interface PhoneRelay {
 
     void disconnect(UUID phoneId);
 
-    void disconnectUnusedSince(Instant lastUse);
+    void disconnectConnectedBefore(Instant connectedAt);
 }

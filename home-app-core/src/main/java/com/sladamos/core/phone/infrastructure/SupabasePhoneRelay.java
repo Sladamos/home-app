@@ -62,8 +62,8 @@ public class SupabasePhoneRelay implements PhoneRelay {
                             WHERE id = :id AND phone_id IS NOT NULL AND expires_at > :now
                             RETURNING phone_id, phone_name, phone_key_hash
                         )
-                        INSERT INTO home_app.phone (id, name, key_hash, last_seen_at)
-                        SELECT phone_id, phone_name, phone_key_hash, :now FROM confirmed
+                        INSERT INTO home_app.phone (id, name, key_hash, last_seen_at, connected_at)
+                        SELECT phone_id, phone_name, phone_key_hash, :now, :now FROM confirmed
                         """)
                 .param("id", pairingId)
                 .param("now", timestampOf(now))
@@ -90,7 +90,7 @@ public class SupabasePhoneRelay implements PhoneRelay {
     @Override
     public List<Phone> phones() {
         return jdbcClient
-                .sql("SELECT id, name, last_seen_at FROM home_app.phone ORDER BY last_seen_at DESC, id")
+                .sql("SELECT id, name, last_seen_at, connected_at FROM home_app.phone ORDER BY last_seen_at DESC, id")
                 .query((row, position) -> phoneOf(row))
                 .list();
     }
@@ -104,10 +104,10 @@ public class SupabasePhoneRelay implements PhoneRelay {
     }
 
     @Override
-    public void disconnectUnusedSince(Instant lastUse) {
+    public void disconnectConnectedBefore(Instant connectedAt) {
         jdbcClient
-                .sql("DELETE FROM home_app.phone WHERE last_seen_at <= :lastUse")
-                .param("lastUse", timestampOf(lastUse))
+                .sql("DELETE FROM home_app.phone WHERE connected_at <= :connectedAt")
+                .param("connectedAt", timestampOf(connectedAt))
                 .update();
     }
 
@@ -123,7 +123,8 @@ public class SupabasePhoneRelay implements PhoneRelay {
     private Phone phoneOf(ResultSet row) throws SQLException {
         UUID id = row.getObject("id", UUID.class);
         Instant lastSeenAt = instantOf(row, "last_seen_at");
-        return new Phone(id, row.getString("name"), lastSeenAt);
+        Instant connectedAt = instantOf(row, "connected_at");
+        return new Phone(id, row.getString("name"), lastSeenAt, connectedAt);
     }
 
     private Instant instantOf(ResultSet row, String column) throws SQLException {

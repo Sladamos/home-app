@@ -23,6 +23,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -253,14 +254,15 @@ class PhonePostgresTest {
     }
 
     @Test
-    void disconnectsAPhoneThatWasNotUsedForNinetyDays() throws SQLException {
+    void asksToConnectThePhoneAgainAMonthAfterItWasConnectedEvenWhenItIsUsed() throws SQLException {
         connectPhone();
-        executeAsSuperuser("UPDATE home_app.phone SET last_seen_at = now() - interval '89 days'");
+        executeAsSuperuser("UPDATE home_app.phone SET connected_at = now() - interval '29 days'");
         assertThat(statusWith(phoneKey.value())).isEqualTo("connected");
         PhoneView phone = phoneService.phones().phones().getFirst();
-        assertThat(phone.disconnectsAt()).isEqualTo(phone.lastSeenAt().plus(Duration.ofDays(90)));
+        Instant tomorrow = Instant.now().plus(Duration.ofDays(1));
+        assertThat(phone.disconnectsAt()).isBetween(tomorrow.minusSeconds(60), tomorrow.plusSeconds(60));
 
-        executeAsSuperuser("UPDATE home_app.phone SET last_seen_at = now() - interval '91 days'");
+        executeAsSuperuser("UPDATE home_app.phone SET connected_at = now() - interval '31 days'");
 
         assertThat(statusWith(phoneKey.value())).isEqualTo("disconnected");
         assertThat(phoneService.phones().phones()).isEmpty();

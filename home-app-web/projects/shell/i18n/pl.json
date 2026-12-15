@@ -44,7 +44,7 @@
     "none": "Brak połączonych telefonów",
     "unavailable": "Telefony działają z bazą w chmurze.",
     "lastSeen": "Ostatnio: {{when}}",
-    "disconnectsOn": "Nieużywany odłączy się: {{when}}",
+    "disconnectsOn": "Połącz go ponownie do: {{when}}",
     "disconnect": {
       "action": "Odłącz",
       "title": "Odłączyć telefon?",
