@@ -70,13 +70,13 @@ export class BooksLayout implements OnInit {
   protected readonly onStatisticsPage = computed(() => this.url().startsWith('/statistics'));
   protected readonly onScannerPage = computed(() => this.url().startsWith('/scanner'));
   protected readonly onCompletePage = computed(() => this.url().startsWith('/complete'));
-  protected readonly onPhonesPage = computed(() => this.url().startsWith('/phones'));
+  protected readonly onSettingsPage = computed(() => this.url().startsWith('/settings'));
   protected readonly onShelfPage = computed(
     () =>
       !this.onTrashPage() &&
       !this.onGenresPage() &&
       !this.onScannerPage() &&
-      !this.onPhonesPage() &&
+      !this.onSettingsPage() &&
       !this.onCompletePage() &&
       !this.onStatisticsPage(),
   );

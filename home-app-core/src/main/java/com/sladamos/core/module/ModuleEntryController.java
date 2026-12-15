@@ -17,9 +17,18 @@ public class ModuleEntryController {
 
     @GetMapping("/")
     public ResponseEntity<Void> openFirstModule() {
+        return openInFirstModule("/");
+    }
+
+    @GetMapping("/settings")
+    public ResponseEntity<Void> openSettings() {
+        return openInFirstModule("/settings");
+    }
+
+    private ResponseEntity<Void> openInFirstModule(String page) {
         return moduleCatalog
                 .firstModule()
-                .map(module -> URI.create(module.path() + "/"))
+                .map(module -> URI.create(module.path() + page))
                 .map(address -> ResponseEntity.status(HttpStatus.FOUND)
                         .location(address)
                         .<Void>build())

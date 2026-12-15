@@ -31,10 +31,6 @@
     },
     "loading": "Loading the language…"
   },
-  "theme": {
-    "toDark": "Switch to dark mode",
-    "toLight": "Switch to light mode"
-  },
   "modules": {
     "choose": "HomeApp modules"
   },
@@ -66,6 +62,20 @@
       "newCode": "Show a new code",
       "failed": "The phone could not be connected.",
       "again": "Try again"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "look": "Appearance",
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "computer": "Computer",
+    "shortcut": {
+      "label": "Desktop shortcut",
+      "failed": "Could not change the desktop shortcut."
     }
   }
 }

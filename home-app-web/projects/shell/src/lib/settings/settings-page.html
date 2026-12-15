@@ -1,0 +1,54 @@
+<ng-container *transloco="let t">
+  <h2>{{ t('settings.title') }}</h2>
+  <section class="box" aria-labelledby="settings-look">
+    <h3 id="settings-look">{{ t('settings.look') }}</h3>
+    <div class="row">
+      <span id="settings-language">{{ t('language.label') }}</span>
+      <div class="choice" role="group" aria-labelledby="settings-language">
+        @for (language of languages; track language) {
+          <button
+            type="button"
+            [attr.data-testid]="'language-' + language"
+            [attr.aria-pressed]="languageService.current() === language"
+            [attr.lang]="language"
+            (click)="languageService.use(language)"
+          >
+            {{ ownLanguageNames[language] }}
+          </button>
+        }
+      </div>
+    </div>
+    <div class="row">
+      <span id="settings-theme">{{ t('settings.theme.label') }}</span>
+      <div class="choice" role="group" aria-labelledby="settings-theme">
+        @for (theme of themes; track theme) {
+          <button
+            type="button"
+            [attr.data-testid]="'theme-' + theme"
+            [attr.aria-pressed]="themeService.current() === theme"
+            (click)="themeService.use(theme)"
+          >
+            {{ t('settings.theme.' + theme) }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+  @if (desktopShortcutService.available()) {
+    <section class="box" aria-labelledby="settings-computer">
+      <h3 id="settings-computer">{{ t('settings.computer') }}</h3>
+      <label class="row">
+        <span>{{ t('settings.shortcut.label') }}</span>
+        <input
+          type="checkbox"
+          role="switch"
+          data-testid="desktop-shortcut"
+          [checked]="desktopShortcutService.onDesktop()"
+          [disabled]="desktopShortcutService.saving()"
+          (change)="changeShortcut($event)"
+        />
+      </label>
+    </section>
+  }
+  <app-phones-page />
+</ng-container>

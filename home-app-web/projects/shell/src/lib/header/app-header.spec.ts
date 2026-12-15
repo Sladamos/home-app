@@ -52,52 +52,27 @@ describe('AppHeader', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  function buttonLabelled(header: HTMLElement, text: string): HTMLButtonElement {
-    const buttons = [...header.querySelectorAll('button')];
-    const found = buttons.find((candidate) => candidate.textContent?.trim() === text);
-    if (!found) {
-      throw new Error(`No button "${text}"`);
-    }
-    return found;
-  }
-
-  function themeToggle(header: HTMLElement): HTMLButtonElement {
-    const toggle = header.querySelector<HTMLButtonElement>('[data-testid="theme-toggle"]');
-    if (!toggle) {
-      throw new Error('No theme toggle');
-    }
-    return toggle;
-  }
-
-  it('shows the module name and HomeApp in Polish with Polish marked as chosen', async () => {
+  it('shows the module name and HomeApp with a way to the settings', async () => {
     const header = await renderHeader();
+    const settings = header.querySelector('[data-testid="settings-open"]');
 
     expect(header.querySelector('.brand')?.textContent).toContain('Biblioteka');
     expect(header.querySelector('.brand small')?.textContent).toContain('HomeApp');
     expect(header.querySelector('[data-testid="module-menu"]')).toBeNull();
-    expect(buttonLabelled(header, 'PL').getAttribute('aria-pressed')).toBe('true');
-    expect(buttonLabelled(header, 'EN').getAttribute('aria-pressed')).toBe('false');
+    expect(settings?.getAttribute('href')).toBe('/settings');
+    expect(settings?.getAttribute('aria-label')).toBe('Ustawienia');
   });
 
-  it('switches the whole header to English', async () => {
+  it('names the module in the chosen language', async () => {
     const header = await renderHeader();
 
-    buttonLabelled(header, 'EN').click();
+    TestBed.inject(LanguageService).use('en');
     await fixture.whenStable();
 
     expect(header.querySelector('.brand')?.textContent).toContain('Library');
-    expect(buttonLabelled(header, 'EN').getAttribute('aria-pressed')).toBe('true');
-    expect(themeToggle(header).getAttribute('aria-label')).toBe('Switch to light mode');
-  });
-
-  it('switches to light mode and offers dark mode back', async () => {
-    const header = await renderHeader();
-
-    themeToggle(header).click();
-    await fixture.whenStable();
-
-    expect(document.documentElement.dataset['theme']).toBe('light');
-    expect(themeToggle(header).getAttribute('aria-label')).toBe('Włącz tryb ciemny');
+    expect(header.querySelector('[data-testid="settings-open"]')?.getAttribute('aria-label')).toBe(
+      'Settings',
+    );
   });
 
   it('lets the user go to another installed module from the module name', async () => {

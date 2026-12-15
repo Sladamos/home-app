@@ -41,4 +41,11 @@ class ModuleControllerTest {
     void opensTheFirstModuleAtTheRootAddress() throws Exception {
         mockMvc.perform(get("/")).andExpect(status().isFound()).andExpect(header().string("Location", "/books/"));
     }
+
+    @Test
+    void opensTheSettingsOfTheFirstModule() throws Exception {
+        mockMvc.perform(get("/settings"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "/books/settings"));
+    }
 }

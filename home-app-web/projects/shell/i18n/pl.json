@@ -31,10 +31,6 @@
     },
     "loading": "Wczytuję język…"
   },
-  "theme": {
-    "toDark": "Włącz tryb ciemny",
-    "toLight": "Włącz tryb jasny"
-  },
   "modules": {
     "choose": "Moduły HomeApp"
   },
@@ -66,6 +62,20 @@
       "newCode": "Pokaż nowy kod",
       "failed": "Nie udało się połączyć telefonu.",
       "again": "Spróbuj jeszcze raz"
+    }
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "look": "Wygląd",
+    "theme": {
+      "label": "Motyw",
+      "light": "Jasny",
+      "dark": "Ciemny"
+    },
+    "computer": "Komputer",
+    "shortcut": {
+      "label": "Skrót na pulpicie",
+      "failed": "Nie udało się zmienić skrótu na pulpicie."
     }
   }
 }

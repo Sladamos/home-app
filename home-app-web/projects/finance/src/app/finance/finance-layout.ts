@@ -40,7 +40,7 @@ const OTHER_PAGES = [
   '/goals',
   '/purchases',
   '/to-check',
-  '/phones',
+  '/settings',
 ];
 
 @Component({

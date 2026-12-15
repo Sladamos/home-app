@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { PHONES_ROUTE } from '@home-app/shell';
+import { PHONES_ROUTE, SETTINGS_ROUTE } from '@home-app/shell';
 
 export const routes: Routes = [
   {
@@ -61,6 +61,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./finance/kinds/kinds-page').then((module) => module.KindsPage),
       },
+      SETTINGS_ROUTE,
       PHONES_ROUTE,
     ],
   },

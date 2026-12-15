@@ -56,7 +56,12 @@ test.describe('keyboard and accessibility', () => {
     await expect(page.getByRole('heading', { name: 'Kosz' })).toBeVisible();
     await expectAccessible(page);
 
-    await page.getByTestId('theme-toggle').click();
+    await page.getByTestId('settings-open').click();
+    await expect(page.getByRole('heading', { name: 'Ustawienia' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByTestId('theme-light').click();
+    await expectAccessible(page);
+    await page.getByTestId('theme-dark').click();
     await page.getByTestId('shelf-ALL').click();
     await library.openBook(title);
     await expectAccessible(page);
