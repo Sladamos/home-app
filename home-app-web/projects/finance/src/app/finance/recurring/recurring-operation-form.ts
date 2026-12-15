@@ -200,7 +200,8 @@ export class RecurringOperationForm implements OnInit {
     const filled = title.trim() && this.cents() && accountId;
     const expenseFilled = this.isIncome() || (kindId && purpose);
     const stepsFilled =
-      !this.isIncome() || this.incomeStepDraftService.allValid(this.draft().steps, accountId);
+      !this.isIncome() ||
+      this.incomeStepDraftService.allValid(this.draft().steps, accountId, this.cents());
     if (!filled || !expenseFilled || !stepsFilled) {
       return;
     }

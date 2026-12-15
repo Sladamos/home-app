@@ -5,7 +5,6 @@ import {
   EXPENSE_PURPOSES,
   ExpenseKind,
   Operation,
-  PURPOSES,
   Purpose,
 } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
@@ -70,16 +69,25 @@ export class SummaryService {
       .filter(({ account, changes }) => !account.archived || changes.length > 0)
       .map(({ account, changes }) => ({ account, pools: this.poolsOf(changes) })),
   );
-  readonly incomeByPurpose = computed<PurposeSum[]>(() =>
-    PURPOSES.map((purpose) => ({
-      purpose,
-      amount: this.sumOf(
+  readonly incomeByPurpose = computed<PurposeSum[]>(() => {
+    const received = (purpose: Purpose) =>
+      this.sumOf(
         this.operations().filter(
           (operation) => operation.type === 'INCOME' && operation.purpose === purpose,
         ),
-      ),
-    })),
-  );
+      );
+    const assignments = this.financeService
+      .assignments()
+      .filter((assignment) => this.periodService.contains(assignment.date));
+    let unknown = received('UNKNOWN');
+    const assigned = EXPENSE_PURPOSES.map((purpose) => {
+      const wanted = this.sumOf(assignments.filter((assignment) => assignment.purpose === purpose));
+      const taken = Math.max(0, Math.min(unknown, wanted));
+      unknown -= taken;
+      return { purpose, amount: received(purpose) + taken };
+    });
+    return [...assigned, { purpose: 'UNKNOWN', amount: unknown }];
+  });
   private readonly parts = computed(() =>
     this.operations().flatMap((operation) => this.spendingService.partsOf(operation)),
   );

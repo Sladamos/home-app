@@ -233,7 +233,9 @@
     "ownIcon": {
       "upload": "Upload your own",
       "name": "Own icon {{number}}",
-      "unreadable": "This file could not be read as an image"
+      "unreadable": "This could not be read as a picture",
+      "paste": "Paste or drop a picture or a link",
+      "loading": "Getting the picture…"
     },
     "summary": "Summary",
     "wholeHistory": "in the whole history",
@@ -389,7 +391,8 @@
       "months": "Month by month",
       "running": "Expenses day by day",
       "now": "This period",
-      "before": "Previous period"
+      "before": "Previous period",
+      "without": "Hide “{{name}}”"
     },
     "limit": {
       "title": "Limits",
@@ -436,7 +439,7 @@
       "steps": {
         "title": "After it comes in",
         "TRANSFER": "Transfer",
-        "ASSIGNMENT": "Assign",
+        "ASSIGNMENT": "Assignment",
         "add": {
           "TRANSFER": "Add a transfer",
           "ASSIGNMENT": "Add an assignment"
@@ -446,7 +449,8 @@
         "otherAccount": "Choose an account other than the one it comes into",
         "transferTo": "Transfer {{amount}} to {{account}}",
         "assignAs": "{{amount}} as {{purpose}}"
-      }
+      },
+      "stepsAboveIncome": "Transfers and assignments together cannot be more than the income"
     },
     "goal": {
       "many": "Goals",

@@ -22,7 +22,7 @@ test('money without a purpose is assigned on an account and on cash', async ({ p
 
   await cash.getByTestId('assign').click();
   await page.getByTestId('save').click();
-  await expect(page.getByRole('alert')).toHaveCount(2);
+  await expect(page.getByRole('alert')).toHaveCount(1);
   await budget.press('assign-WANT');
   await page.getByTestId('amount').fill('50');
   await budget.save();
@@ -30,6 +30,13 @@ test('money without a purpose is assigned on an account and on cash', async ({ p
   await expect(cash.getByTestId('pool-WANT')).toContainText('50,00');
   await expect(cash.getByTestId('pool-UNKNOWN')).toContainText('150,00');
   await expect(page.getByTestId('all-pools').getByTestId('pool-total')).toContainText('2 000,00');
+
+  await cash.getByTestId('assign').click();
+  await budget.press('assign-WANT');
+  await budget.save();
+  await expect(cash.getByTestId('pool-WANT')).toContainText('200,00');
+  await expect(cash.getByTestId('pool-UNKNOWN')).toContainText('0,00');
+  await expect(cash.getByTestId('assign')).toHaveText('Przypisane');
 });
 
 test('an assignment is removed, brought back and not left by accident', async ({

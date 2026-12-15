@@ -81,3 +81,28 @@ test('the start page remembers which kinds it shows', async ({ page, budget }) =
   await expect(page.getByTestId('kind-sum')).toHaveCount(1);
   await expect(page.getByTestId('kind-sum')).toContainText('Transport');
 });
+
+test('an own icon comes from a pasted picture link and a wrong link says so', async ({
+  page,
+  budget,
+}) => {
+  await budget.open('accounts');
+  await page.getByTestId('add-account').click();
+  await page.getByTestId('name').fill('Revolut');
+  const paste = page.getByTestId('icon-paste');
+  await paste.fill('kebab');
+  await paste.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('Nie udało się odczytać');
+  await paste.fill(
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAGUlEQVR4nGP4TwAwEK3gjogcCh4IBWT7AgCMbeARV1e5xgAAAABJRU5ErkJggg==',
+  );
+  await paste.press('Enter');
+  await expect(page.getByTestId('own-icon')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(paste).toHaveValue('');
+  await page.getByTestId('account-type-CURRENT').click();
+  await budget.save();
+  await expect(
+    page.getByTestId('account').filter({ hasText: 'Revolut' }).locator('img'),
+  ).toHaveCount(1);
+});

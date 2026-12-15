@@ -83,6 +83,11 @@ const PROBLEM_KEYS: Record<IncomeStepProblem, string> = {
           }
         </div>
       }
+      @if (submitted() && tooMuch()) {
+        <span class="msg rows-msg" role="alert" data-testid="steps-too-much">
+          {{ t('finance.recurring.stepsAboveIncome') }}
+        </span>
+      }
       <div class="parts-foot">
         <span class="step-adds">
           @for (type of types; track type) {
@@ -113,11 +118,15 @@ export class IncomeStepsField {
   readonly steps = input.required<readonly IncomeStepDraft[]>();
   readonly incomeAccountId = input.required<string>();
   readonly submitted = input(false);
+  readonly incomeCents = input.required<number>();
   readonly stepsChange = output<readonly IncomeStepDraft[]>();
 
   protected readonly types = INCOME_STEP_TYPES;
   protected readonly purposes = EXPENSE_PURPOSES;
   protected readonly problemKeys = PROBLEM_KEYS;
+  protected readonly tooMuch = computed(
+    () => !this.incomeStepDraftService.fitsIn(this.steps(), this.incomeCents()),
+  );
   private readonly openAccounts = computed(() =>
     this.financeService.accounts().filter((account) => account.id !== this.incomeAccountId()),
   );
@@ -135,7 +144,9 @@ export class IncomeStepsField {
   }
 
   protected add(type: IncomeStepType): void {
-    const step = this.incomeStepDraftService.emptyOf(type);
+    const open = this.openAccounts().filter((account) => !account.archived);
+    const target = open.find((account) => account.type === 'CASH') ?? open[0];
+    const step = this.incomeStepDraftService.emptyOf(type, target?.id ?? '');
     this.stepsChange.emit([...this.steps(), step]);
   }
 

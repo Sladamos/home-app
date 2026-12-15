@@ -233,7 +233,9 @@
     "ownIcon": {
       "upload": "Wgraj własną",
       "name": "Własna ikona {{number}}",
-      "unreadable": "Nie udało się odczytać tego pliku jako obrazka"
+      "unreadable": "Nie udało się odczytać tego jako obrazka",
+      "paste": "Wklej albo przeciągnij obrazek lub link",
+      "loading": "Pobieram obrazek…"
     },
     "summary": "Podsumowanie",
     "wholeHistory": "w całej historii",
@@ -389,7 +391,8 @@
       "months": "Miesiąc po miesiącu",
       "running": "Wydatki dzień po dniu",
       "now": "Ten okres",
-      "before": "Poprzedni okres"
+      "before": "Poprzedni okres",
+      "without": "Ukryj „{{name}}”"
     },
     "limit": {
       "title": "Limity",
@@ -435,8 +438,8 @@
       "skipped": "Pominięto: {{name}}",
       "steps": {
         "title": "Po wpływie",
-        "TRANSFER": "Przelej",
-        "ASSIGNMENT": "Przypisz",
+        "TRANSFER": "Przelew",
+        "ASSIGNMENT": "Przypisanie",
         "add": {
           "TRANSFER": "Dodaj przelew",
           "ASSIGNMENT": "Dodaj przypisanie"
@@ -446,7 +449,8 @@
         "otherAccount": "Wybierz konto inne niż to, na które wpływa",
         "transferTo": "Przelew {{amount}} na {{account}}",
         "assignAs": "{{amount}} jako {{purpose}}"
-      }
+      },
+      "stepsAboveIncome": "Przelewy i przypisania razem nie mogą przekroczyć kwoty wpływu"
     },
     "goal": {
       "many": "Cele",

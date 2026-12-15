@@ -1,4 +1,4 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { SpendingService } from '../data/spending.service';
 import { Period, PeriodService } from '../period/period.service';
 import { SpentKind, SummaryService } from './summary.service';
@@ -24,6 +24,8 @@ export interface MonthSums {
   readonly income: number;
   readonly spent: number;
 }
+
+export const FEES_KIND_ID = '00000000-0000-4000-8000-000000000102';
 
 export interface RunningDay {
   readonly date: string | null;
@@ -85,6 +87,7 @@ export class ChartService {
       return { period, year, month, income, spent };
     });
   });
+  readonly withoutFees = signal(false);
   readonly runningDays = computed<RunningDay[]>(() => {
     const current = this.periodService.current();
     const previous = this.periodService.before(current);
@@ -123,9 +126,13 @@ export class ChartService {
       .operationsIn(period)
       .filter((operation) => this.spendingService.isSpending(operation));
     const spentOn = new Map<string, number>();
+    const withoutFees = this.withoutFees();
     expenses.forEach((operation) => {
       const { date } = operation;
-      const amount = this.spendingService.amountOf(operation);
+      const amount = this.spendingService
+        .partsOf(operation)
+        .filter((part) => !withoutFees || part.kindId !== FEES_KIND_ID)
+        .reduce((sum, part) => sum + part.amount, 0);
       spentOn.set(date, (spentOn.get(date) ?? 0) + amount);
     });
     let sum = 0;

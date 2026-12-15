@@ -55,7 +55,8 @@ describe('IncomeStepDraftService', () => {
     expect(
       service.problemOf(draft({ type: 'ASSIGNMENT', accountId: '', purpose: 'MUST' }), 'bank'),
     ).toBeUndefined();
-    expect(service.allValid([], 'bank')).toBe(true);
+    expect(service.allValid([], 'bank', 0)).toBe(true);
+    expect(service.allValid([draft({})], 'bank', 200_000)).toBe(true);
   });
 
   it('points at what is missing in a step', () => {
@@ -66,7 +67,7 @@ describe('IncomeStepDraftService', () => {
     expect(service.problemOf(draft({ accountId: '' }), 'bank')).toBe('account');
     expect(service.problemOf(draft({ accountId: 'bank' }), 'bank')).toBe('account');
     expect(service.problemOf(draft({ type: 'ASSIGNMENT', purpose: '' }), 'bank')).toBe('purpose');
-    expect(service.allValid([draft({}), draft({ amount: '' })], 'bank')).toBe(false);
+    expect(service.allValid([draft({}), draft({ amount: '' })], 'bank', 900_000)).toBe(false);
   });
 
   it('assigns only money that comes into an everyday account', () => {
@@ -75,5 +76,18 @@ describe('IncomeStepDraftService', () => {
 
     expect(service.problemOf(assignment, 'flat')).toBe('notEveryday');
     expect(service.problemOf(draft({ accountId: 'bank' }), 'flat')).toBeUndefined();
+  });
+
+  it('never lets the steps go above the income', () => {
+    const service = serviceWith([SALARY_ACCOUNT, SAVINGS]);
+    const steps = [
+      draft({ amount: '2000' }),
+      draft({ type: 'ASSIGNMENT', purpose: 'WANT', amount: '1000,01' }),
+    ];
+
+    expect(service.totalOf(steps)).toBe(300_001);
+    expect(service.fitsIn(steps, 300_001)).toBe(true);
+    expect(service.fitsIn(steps, 300_000)).toBe(false);
+    expect(service.allValid(steps, 'bank', 300_000)).toBe(false);
   });
 });

@@ -208,11 +208,19 @@ test('a salary also transfers and assigns what was planned, or what was changed 
   await expect(page.getByRole('alert')).toHaveCount(2);
   const steps = page.getByTestId('income-step');
   const transfer = steps.nth(0);
+  await expect(transfer).toContainText('Przelew');
+  await expect(transfer.getByTestId('step-account').locator('option:checked')).toHaveText(
+    'Gotówka',
+  );
   await expect(transfer.locator('option', { hasText: /^\s*Konto\s*$/ })).toHaveCount(0);
   await transfer.getByTestId('step-amount').fill('2000');
   await transfer.getByTestId('step-account').selectOption({ label: 'Mieszkanie' });
-  await steps.nth(1).getByTestId('step-amount').fill('1000');
+  await steps.nth(1).getByTestId('step-amount').fill('7000,01');
   await steps.nth(1).getByTestId('step-WANT').click();
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('steps-too-much')).toBeVisible();
+  await steps.nth(1).getByTestId('step-amount').fill('1000');
+  await expect(page.getByTestId('steps-too-much')).toHaveCount(0);
   await budget.save();
   const salaryRow = page.getByTestId('recurring').filter({ hasText: 'Wypłata' });
   await expect(salaryRow.getByTestId('recurring-steps')).toContainText('2 000,00 zł na Mieszkanie');

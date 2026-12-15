@@ -1756,6 +1756,43 @@ export type FinanceOperationsResponses = {
 export type FinanceOperationsResponse =
   FinanceOperationsResponses[keyof FinanceOperationsResponses];
 
+export type FinanceLinkedPictureData = {
+  body?: never;
+  path?: never;
+  query: {
+    link: string;
+  };
+  url: '/api/finance/linked-pictures';
+};
+
+export type FinanceLinkedPictureErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * The address is not a public web address of a picture or the picture could not be fetched
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type FinanceLinkedPictureError =
+  FinanceLinkedPictureErrors[keyof FinanceLinkedPictureErrors];
+
+export type FinanceLinkedPictureResponses = {
+  /**
+   * The picture at a web address the user pasted as an icon
+   */
+  200: string;
+};
+
+export type FinanceLinkedPictureResponse =
+  FinanceLinkedPictureResponses[keyof FinanceLinkedPictureResponses];
+
 export type FinanceKindsData = {
   body?: never;
   path?: never;

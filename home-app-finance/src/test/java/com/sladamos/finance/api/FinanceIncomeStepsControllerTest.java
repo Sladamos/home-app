@@ -162,4 +162,24 @@ class FinanceIncomeStepsControllerTest {
 
         finance.read("/recurring-incomes").andExpect(jsonPath("$[0].steps", hasSize(0)));
     }
+
+    @Test
+    void neverSendsOnMoreThanCameIn() throws Exception {
+        String path = "/recurring-incomes/" + UUID.randomUUID();
+        finance.putJson(path, salaryWith(transfer(flat, 900_000) + "," + assignment("WANT", 100_001)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.recurring.stepsAboveIncome"));
+        String id = put(salaryWith(transfer(flat, 900_000) + "," + assignment("WANT", 100_000)));
+
+        book(id, "{\"date\":\"" + today + "\",\"amount\":500000}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.recurring.stepsAboveIncome"));
+        book(id, "{\"date\":\"" + today + "\",\"amount\":500000,\"steps\":[" + transfer(flat, 500_001) + "]}")
+                .andExpect(status().isBadRequest());
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(0)));
+
+        book(id, "{\"date\":\"" + today + "\",\"amount\":500000,\"steps\":[" + transfer(flat, 500_000) + "]}")
+                .andExpect(status().isCreated());
+        finance.read("/operations").andExpect(jsonPath("$", hasSize(2)));
+    }
 }
