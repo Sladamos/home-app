@@ -31,8 +31,10 @@ class FinanceController(
 
     fun dictated(text: String) {
         financeState.notice = null
-        val parts = listOf(financeState.text.trim(), text.trim())
-        write(parts.filter { part -> part.isNotEmpty() }.joinToString(" "))
+        val heard = text.trim()
+        if (heard.isNotEmpty()) {
+            write(heard)
+        }
     }
 
     fun voiceMissing() {
