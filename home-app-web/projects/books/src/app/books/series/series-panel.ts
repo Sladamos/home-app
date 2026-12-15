@@ -20,7 +20,16 @@ import { GenreField } from '../genres/genre-field';
 import { ShelfService } from '../shelf/shelf.service';
 import { BookSeriesService } from './book-series.service';
 import { BookWalkService } from '../walk/book-walk.service';
-import { movedPart, partIndexOf, partsOf, reorderedBooks } from './series-order';
+import {
+  movedBook,
+  movedPart,
+  partsOf,
+  placeOf,
+  reorderedBooks,
+  reorderedUnnumbered,
+  samePlaceGroup,
+  unnumberedOf,
+} from './series-order';
 import { nextPartDraft } from './next-part-draft';
 import { AppIcon } from '@home-app/shell';
 
@@ -120,17 +129,17 @@ import { AppIcon } from '@home-app/shell';
             class="drag-cover"
             tabindex="-1"
             data-testid="series-book"
-            [attr.draggable]="canReorder() && partOf(book) >= 0"
-            [class.dragging]="dragged() === partOf(book)"
-            [class.drop-here]="isDropTarget(partOf(book))"
-            (dragstart)="startDrag(partOf(book), $event)"
+            [attr.draggable]="canReorder() && placeOf(book) >= 0"
+            [class.dragging]="dragged() === placeOf(book)"
+            [class.drop-here]="isDropTarget(placeOf(book))"
+            (dragstart)="startDrag(placeOf(book), $event)"
             (dragend)="endDrag()"
-            (dragover)="dragOver(partOf(book), $event)"
-            (drop)="dropOn(partOf(book), $event)"
-            (keydown.alt.arrowleft)="moveByKey(partOf(book), partOf(book) - 1, $event)"
-            (keydown.alt.arrowup)="moveByKey(partOf(book), partOf(book) - 1, $event)"
-            (keydown.alt.arrowright)="moveByKey(partOf(book), partOf(book) + 1, $event)"
-            (keydown.alt.arrowdown)="moveByKey(partOf(book), partOf(book) + 1, $event)"
+            (dragover)="dragOver(placeOf(book), $event)"
+            (drop)="dropOn(placeOf(book), $event)"
+            (keydown.alt.arrowleft)="moveByKey(placeOf(book), placeOf(book) - 1, $event)"
+            (keydown.alt.arrowup)="moveByKey(placeOf(book), placeOf(book) - 1, $event)"
+            (keydown.alt.arrowright)="moveByKey(placeOf(book), placeOf(book) + 1, $event)"
+            (keydown.alt.arrowdown)="moveByKey(placeOf(book), placeOf(book) + 1, $event)"
           >
             <app-book-card [book]="book" (opened)="bookDialogService.openBook(book.id ?? '')" />
           </div>
@@ -180,6 +189,7 @@ export class SeriesPanel {
     computation: ({ series }) => (series?.mainGenres ?? []).join(', '),
   });
   protected readonly parts = computed(() => partsOf(this.books()));
+  protected readonly unnumbered = computed(() => unnumberedOf(this.books()));
   protected readonly dragged = signal<number | null>(null);
   protected readonly dropTarget = signal<number | null>(null);
   protected readonly orderChanged = linkedSignal({
@@ -212,8 +222,8 @@ export class SeriesPanel {
     }
   }
 
-  protected partOf(book: BookSummary): number {
-    return partIndexOf(this.parts(), book);
+  protected placeOf(book: BookSummary): number {
+    return placeOf(this.parts(), this.unnumbered(), book);
   }
 
   protected valueOf(event: Event): string {
@@ -228,6 +238,7 @@ export class SeriesPanel {
       name: this.name().trim() !== series?.name ? this.name().trim() : undefined,
       mainGenres: genresChanged ? mainGenres : undefined,
       parts: this.orderChanged() ? this.partIds() : undefined,
+      unnumbered: this.orderChanged() ? this.unnumberedIds() : undefined,
     };
     this.saving.set(true);
     this.bookApiService.patchSeries(this.seriesId(), change).subscribe({
@@ -238,7 +249,12 @@ export class SeriesPanel {
 
   protected isDropTarget(index: number): boolean {
     const dragged = this.dragged();
-    return dragged !== null && dragged !== index && this.dropTarget() === index;
+    return (
+      dragged !== null &&
+      dragged !== index &&
+      this.dropTarget() === index &&
+      this.canSwap(dragged, index)
+    );
   }
 
   protected startDrag(index: number, event: DragEvent): void {
@@ -254,7 +270,8 @@ export class SeriesPanel {
   }
 
   protected dragOver(index: number, event: DragEvent): void {
-    if (this.dragged() === null || index < 0) {
+    const dragged = this.dragged();
+    if (dragged === null || !this.canSwap(dragged, index)) {
       return;
     }
     event.preventDefault();
@@ -270,14 +287,14 @@ export class SeriesPanel {
     event.preventDefault();
     const from = this.dragged();
     this.endDrag();
-    if (from !== null && index >= 0 && from !== index) {
+    if (from !== null && from !== index && this.canSwap(from, index)) {
       this.move(from, index);
     }
   }
 
   protected moveByKey(from: number, to: number, event: Event): void {
     event.preventDefault();
-    if (from >= 0 && to >= 0 && to < this.parts().length) {
+    if (this.canSwap(from, to)) {
       this.move(from, to);
     }
   }
@@ -303,10 +320,26 @@ export class SeriesPanel {
     if (!this.canReorder()) {
       return;
     }
-    const newOrder = movedPart(this.parts(), from, to);
-    this.shelfService.showInOrder(reorderedBooks(this.books(), newOrder));
+    const partCount = this.parts().length;
+    const reordered =
+      from < partCount
+        ? reorderedBooks(this.books(), movedPart(this.parts(), from, to))
+        : reorderedUnnumbered(
+            this.books(),
+            movedBook(this.unnumbered(), from - partCount, to - partCount),
+          );
+    this.shelfService.showInOrder(reordered);
     this.orderChanged.set(true);
     this.problem.set(null);
+  }
+
+  private canSwap(from: number, to: number): boolean {
+    const placeCount = this.parts().length + this.unnumbered().length;
+    return to < placeCount && samePlaceGroup(this.parts().length, from, to);
+  }
+
+  private unnumberedIds(): string[] {
+    return this.unnumbered().map((book) => book.id ?? '');
   }
 
   private partIds(): string[][] {

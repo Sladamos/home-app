@@ -198,6 +198,7 @@ public class LibraryTableReader {
                 series.map(cell -> seriesIds.get(cell.name())).orElse(null),
                 series.map(SeriesCell::slot).orElse(null),
                 series.map(SeriesCell::part).orElse(null),
+                null,
                 volume.map(Volume::number).orElse(null),
                 volume.map(Volume::count).orElse(null),
                 copyStatus,

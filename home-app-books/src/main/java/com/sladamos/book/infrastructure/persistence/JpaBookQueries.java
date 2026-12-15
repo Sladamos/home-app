@@ -114,7 +114,8 @@ public class JpaBookQueries implements BookQueries {
         if (series == null) {
             return null;
         }
-        return new SeriesPlacementView(series.getId(), series.getName(), book.getSeriesSlot(), book.getSeriesPart());
+        return new SeriesPlacementView(
+                series.getId(), series.getName(), book.getSeriesSlot(), book.getSeriesPart(), book.getSeriesOrder());
     }
 
     private EditionView editionOf(BookJpaEntity book) {

@@ -4,6 +4,7 @@ import com.sladamos.book.api.request.PatchSeriesRequest;
 import com.sladamos.book.api.request.PutSeriesRequest;
 import com.sladamos.book.application.series.PatchSeriesCommand;
 import com.sladamos.book.application.series.PutSeriesCommand;
+import com.sladamos.book.application.series.SeriesOrder;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.details.Genre;
 import com.sladamos.book.domain.exception.InvalidValueException;
@@ -30,7 +31,16 @@ public class SeriesRequestMapper {
         SeriesName name = request.name() == null ? null : new SeriesName(request.name());
         Set<Genre> genres = request.mainGenres() == null ? null : genresOf(request.mainGenres());
         List<List<BookId>> parts = request.parts() == null ? null : partsOf(request.parts());
-        return new PatchSeriesCommand(id, name, genres, parts);
+        List<BookId> unnumbered = request.unnumbered() == null ? null : unnumberedOf(request.unnumbered());
+        SeriesOrder order = new SeriesOrder(parts, unnumbered);
+        return new PatchSeriesCommand(id, name, genres, order);
+    }
+
+    private List<BookId> unnumberedOf(List<UUID> ids) {
+        if (ids.contains(null)) {
+            throw new InvalidValueException("book.series.order");
+        }
+        return ids.stream().map(BookId::new).toList();
     }
 
     private List<List<BookId>> partsOf(List<List<UUID>> parts) {

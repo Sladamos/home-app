@@ -104,6 +104,9 @@ public class BookJpaEntity {
     @Column(name = "series_part")
     private Integer seriesPart;
 
+    @Column(name = "series_order")
+    private Integer seriesOrder;
+
     @Column(name = "volume_number")
     private Integer volumeNumber;
 
@@ -317,6 +320,14 @@ public class BookJpaEntity {
 
     public void setSeriesPart(Integer seriesPart) {
         this.seriesPart = seriesPart;
+    }
+
+    public Integer getSeriesOrder() {
+        return seriesOrder;
+    }
+
+    public void setSeriesOrder(Integer seriesOrder) {
+        this.seriesOrder = seriesOrder;
     }
 
     public Integer getVolumeNumber() {

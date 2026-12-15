@@ -35,6 +35,10 @@ import com.sladamos.book.domain.reading.NotRead;
 import com.sladamos.book.domain.reading.ReadDate;
 import com.sladamos.book.domain.reading.ReadingFinished;
 import com.sladamos.book.domain.reading.ReadingStatus;
+import com.sladamos.book.domain.series.SeriesId;
+import com.sladamos.book.domain.series.SeriesPlacement;
+import com.sladamos.book.domain.series.SeriesPosition;
+import com.sladamos.book.domain.series.SeriesSlot;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -295,6 +299,23 @@ class BookTest {
         assertThat(book.description()).contains(new Description("Desert planet"));
         assertThat(book.genres()).containsExactly(new Genre("sci-fi"));
         assertThat(book.isFavorite()).isTrue();
+    }
+
+    @Test
+    void shouldKeepItsPlaceAmongUnnumberedBooksUntilMovedElsewhere() {
+        Book book = dune();
+        SeriesId duneSeries = new SeriesId(UUID.randomUUID());
+        SeriesPosition third = new SeriesPosition(SeriesSlot.UNNUMBERED, null, 3);
+        book.placeInSeries(new SeriesPlacement(duneSeries, third));
+
+        book.placeInSeries(new SeriesPlacement(duneSeries, new SeriesPosition(SeriesSlot.UNNUMBERED)));
+        SeriesPosition kept = book.series().orElseThrow().position();
+        SeriesId otherSeries = new SeriesId(UUID.randomUUID());
+        book.placeInSeries(new SeriesPlacement(otherSeries, new SeriesPosition(SeriesSlot.UNNUMBERED)));
+        SeriesPosition elsewhere = book.series().orElseThrow().position();
+
+        assertThat(kept).isEqualTo(third);
+        assertThat(elsewhere).isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED));
     }
 
     @Test

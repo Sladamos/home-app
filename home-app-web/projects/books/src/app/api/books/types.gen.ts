@@ -125,6 +125,7 @@ export type SeriesPlacementView = {
   name?: string;
   slot?: 'PART' | 'EXTRA_BEFORE_FIRST' | 'EXTRA_AFTER_PART' | 'EXTRA_AT_END' | 'UNNUMBERED';
   part?: number;
+  order?: number;
 };
 
 export type TrashView = {
@@ -224,6 +225,7 @@ export type PatchSeriesRequest = {
   name?: string;
   mainGenres?: Array<string>;
   parts?: Array<Array<string>>;
+  unnumbered?: Array<string>;
 };
 
 export type RenamePublisherRequest = {

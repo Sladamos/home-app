@@ -57,6 +57,14 @@ class SeriesServiceTest {
         return bookIn(title, new SeriesPosition(SeriesSlot.PART, part), null);
     }
 
+    private SeriesOrder partsOnly(List<List<BookId>> parts) {
+        return new SeriesOrder(parts, null);
+    }
+
+    private Book unnumbered(String title) {
+        return bookIn(title, new SeriesPosition(SeriesSlot.UNNUMBERED), null);
+    }
+
     private SeriesPosition positionOf(Book book) {
         return book.series().orElseThrow().position();
     }
@@ -118,8 +126,8 @@ class SeriesServiceTest {
         Book atEnd = bookIn("Rozdroże kruków", new SeriesPosition(SeriesSlot.EXTRA_AT_END), null);
         List<List<BookId>> order = List.of(List.of(bloodTwo.id(), bloodOne.id()), List.of(lastWish.id()));
 
-        seriesService.patch(new PatchSeriesCommand(witcher, null, null, order));
-        seriesService.patch(new PatchSeriesCommand(witcher, null, null, order));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, partsOnly(order)));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, partsOnly(order)));
 
         assertThat(positionOf(bloodOne)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
         assertThat(positionOf(bloodTwo)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
@@ -141,7 +149,7 @@ class SeriesServiceTest {
                 List.of(List.of(lastWish.id(), lastWish.id()), List.of(bloodOne.id(), bloodTwo.id()));
 
         for (List<List<BookId>> order : List.of(missing, split, mixed, repeated)) {
-            assertThatThrownBy(() -> seriesService.patch(new PatchSeriesCommand(witcher, null, null, order)))
+            assertThatThrownBy(() -> seriesService.patch(new PatchSeriesCommand(witcher, null, null, partsOnly(order))))
                     .isInstanceOf(BookRuleViolationException.class)
                     .hasMessage("book.series.order");
         }
@@ -154,9 +162,44 @@ class SeriesServiceTest {
         Book trashed = part("Miecz przeznaczenia", 2);
         trashed.moveToTrash(Instant.parse("2026-11-30T12:00:00Z"));
 
-        seriesService.patch(new PatchSeriesCommand(witcher, null, null, List.of(List.of(lastWish.id()))));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, partsOnly(List.of(List.of(lastWish.id())))));
 
         assertThat(positionOf(lastWish)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
         assertThat(positionOf(trashed)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 2));
+    }
+
+    @Test
+    void shouldKeepUnnumberedBooksInTheGivenOrderWithoutNumbers() {
+        Book first = part("Ostatnie życzenie", 1);
+        Book wolfheart = unnumbered("Serce wilka");
+        Book arthas = unnumbered("Arthas");
+        Book illidan = unnumbered("Illidan");
+        SeriesOrder order = new SeriesOrder(null, List.of(illidan.id(), wolfheart.id(), arthas.id()));
+
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, order));
+        seriesService.patch(new PatchSeriesCommand(witcher, null, null, order));
+
+        assertThat(positionOf(illidan)).isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED, null, 1));
+        assertThat(positionOf(wolfheart)).isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED, null, 2));
+        assertThat(positionOf(arthas)).isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED, null, 3));
+        assertThat(positionOf(first)).isEqualTo(new SeriesPosition(SeriesSlot.PART, 1));
+    }
+
+    @Test
+    void shouldRejectUnnumberedOrderThatMissesRepeatsOrNumbersBooks() {
+        Book first = part("Ostatnie życzenie", 1);
+        Book arthas = unnumbered("Arthas");
+        Book illidan = unnumbered("Illidan");
+        List<BookId> missing = List.of(arthas.id());
+        List<BookId> repeated = List.of(arthas.id(), arthas.id(), illidan.id());
+        List<BookId> numbered = List.of(arthas.id(), illidan.id(), first.id());
+
+        for (List<BookId> unnumbered : List.of(missing, repeated, numbered)) {
+            SeriesOrder order = new SeriesOrder(null, unnumbered);
+            assertThatThrownBy(() -> seriesService.patch(new PatchSeriesCommand(witcher, null, null, order)))
+                    .isInstanceOf(BookRuleViolationException.class)
+                    .hasMessage("book.series.order");
+        }
+        assertThat(positionOf(arthas)).isEqualTo(new SeriesPosition(SeriesSlot.UNNUMBERED));
     }
 }

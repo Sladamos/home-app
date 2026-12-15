@@ -6,6 +6,8 @@ export interface SeriesPart {
 }
 
 const LAST_KEY = Number.MAX_SAFE_INTEGER;
+const MAX_ORDER = 9999;
+const UNNUMBERED_START = LAST_KEY - MAX_ORDER - 1;
 
 export function partsOf(books: readonly BookSummary[]): SeriesPart[] {
   const byPart = new Map<number, BookSummary[]>();
@@ -29,6 +31,56 @@ export function movedPart(parts: readonly SeriesPart[], from: number, to: number
 
 export function partIndexOf(parts: readonly SeriesPart[], book: BookSummary): number {
   return parts.findIndex((part) => part.books.some((partBook) => partBook.id === book.id));
+}
+
+export function unnumberedOf(books: readonly BookSummary[]): BookSummary[] {
+  return books.filter((book) => book.details?.series?.slot === 'UNNUMBERED');
+}
+
+export function placeOf(
+  parts: readonly SeriesPart[],
+  unnumbered: readonly BookSummary[],
+  book: BookSummary,
+): number {
+  const part = partIndexOf(parts, book);
+  if (part >= 0) {
+    return part;
+  }
+  const unnumberedIndex = unnumbered.findIndex((found) => found.id === book.id);
+  return unnumberedIndex >= 0 ? parts.length + unnumberedIndex : -1;
+}
+
+export function samePlaceGroup(partCount: number, first: number, second: number): boolean {
+  return first >= 0 && second >= 0 && first < partCount === second < partCount;
+}
+
+export function movedBook(
+  unnumbered: readonly BookSummary[],
+  from: number,
+  to: number,
+): BookSummary[] {
+  const moved = [...unnumbered];
+  const [book] = moved.splice(from, 1);
+  moved.splice(to, 0, book);
+  return moved;
+}
+
+export function reorderedUnnumbered(
+  books: readonly BookSummary[],
+  newOrder: readonly BookSummary[],
+): BookSummary[] {
+  const newPlaces = new Map(newOrder.map((book, index) => [book.id, index + 1]));
+  return books
+    .map((book) => placedInOrder(book, newPlaces.get(book.id)))
+    .sort((first, second) => readingKeyOf(first) - readingKeyOf(second) || byVolume(first, second));
+}
+
+function placedInOrder(book: BookSummary, order: number | undefined): BookSummary {
+  const series = book.details?.series;
+  if (!series || order === undefined) {
+    return book;
+  }
+  return { ...book, details: { ...book.details, series: { ...series, order } } };
 }
 
 export function reorderedBooks(
@@ -58,8 +110,8 @@ function readingKeyOf(book: BookSummary): number {
     EXTRA_BEFORE_FIRST: 0,
     PART: 2 * part,
     EXTRA_AFTER_PART: 2 * part + 1,
-    EXTRA_AT_END: LAST_KEY - 1,
-    UNNUMBERED: LAST_KEY,
+    EXTRA_AT_END: UNNUMBERED_START - 1,
+    UNNUMBERED: series?.order ? UNNUMBERED_START + series.order : LAST_KEY,
   };
   return keys[series?.slot ?? 'UNNUMBERED'];
 }

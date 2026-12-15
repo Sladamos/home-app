@@ -101,6 +101,7 @@ public class BookPersistenceMapper {
         Optional<SeriesPlacement> series = Optional.ofNullable(placement);
         entity.setSeriesSlot(series.map(given -> given.position().slot()).orElse(null));
         entity.setSeriesPart(series.map(given -> given.position().part()).orElse(null));
+        entity.setSeriesOrder(series.map(given -> given.position().order()).orElse(null));
     }
 
     private SeriesPlacement seriesPlacementOf(BookJpaEntity entity) {
@@ -108,7 +109,8 @@ public class BookPersistenceMapper {
             return null;
         }
         SeriesId series = new SeriesId(entity.getSeries().getId());
-        SeriesPosition position = new SeriesPosition(entity.getSeriesSlot(), entity.getSeriesPart());
+        SeriesPosition position =
+                new SeriesPosition(entity.getSeriesSlot(), entity.getSeriesPart(), entity.getSeriesOrder());
         return new SeriesPlacement(series, position);
     }
 
