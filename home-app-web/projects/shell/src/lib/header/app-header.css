@@ -57,33 +57,3 @@
     gap: 8px;
   }
 }
-
-.language {
-  display: inline-flex;
-  padding: 4px;
-  gap: 4px;
-  border-radius: var(--r);
-  border: 1px solid var(--line);
-  background: var(--btn);
-}
-
-.language-option {
-  min-width: 44px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.language-option:hover {
-  background: var(--btn-hover);
-}
-
-.language-option[aria-pressed='true'] {
-  background: var(--primary);
-  color: var(--primary-ink);
-  box-shadow: var(--primary-glow);
-}

@@ -41,6 +41,8 @@ public class TrayDesktopShell implements DesktopShell {
     private static final int SPLASH_STATUS_COUNT = 5;
     private static final String OPEN_GLYPH = "";
     private static final String UPDATE_GLYPH = "";
+    private static final String SETTINGS_GLYPH = "";
+    private static final String SETTINGS_PAGE = "settings";
     private static final String MODULES_GLYPH = "";
     private static final String CLOSE_GLYPH = "";
 
@@ -201,10 +203,14 @@ public class TrayDesktopShell implements DesktopShell {
                 trayMenuParts.hamster(), texts.getString("tray.tooltip"), texts.getString("tray.menu.subtitle"));
         TrayMenuItem openItem =
                 new TrayMenuItem(OPEN_GLYPH, texts.getString("tray.open"), () -> open(runningApplication.address()));
+        TrayMenuItem settingsItem = new TrayMenuItem(
+                SETTINGS_GLYPH,
+                texts.getString("tray.settings"),
+                () -> open(runningApplication.address().resolve(SETTINGS_PAGE)));
         TrayMenuItem closeItem =
                 new TrayMenuItem(CLOSE_GLYPH, texts.getString("tray.close"), runningApplication::close);
         if (!updates.available()) {
-            return new TrayMenu(menuHeader, List.of(openItem, closeItem));
+            return new TrayMenu(menuHeader, List.of(openItem, settingsItem, closeItem));
         }
         UpdateNotice updateNotice = new TrayUpdateNotice(trayMenuParts.trayIcon());
         TrayMenuItem updateItem = new TrayMenuItem(
@@ -213,7 +219,7 @@ public class TrayDesktopShell implements DesktopShell {
                 () -> updates.checkOnRequest(runningApplication, updateNotice));
         TrayMenuItem modulesItem =
                 new TrayMenuItem(MODULES_GLYPH, texts.getString("tray.modules"), () -> showModules(runningApplication));
-        return new TrayMenu(menuHeader, List.of(openItem, modulesItem, updateItem, closeItem));
+        return new TrayMenu(menuHeader, List.of(openItem, settingsItem, modulesItem, updateItem, closeItem));
     }
 
     private void showModules(RunningApplication runningApplication) {

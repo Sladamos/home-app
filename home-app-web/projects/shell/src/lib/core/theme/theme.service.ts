@@ -23,7 +23,7 @@ export class ThemeService {
     this.use(next);
   }
 
-  private use(theme: AppTheme): void {
+  use(theme: AppTheme): void {
     this.currentTheme.set(theme);
     this.document.documentElement.dataset['theme'] = theme;
     this.storage.setItem(STORAGE_KEY, theme);

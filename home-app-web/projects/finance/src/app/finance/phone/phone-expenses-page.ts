@@ -86,6 +86,6 @@ export class PhoneExpensesPage {
   }
 
   protected openPhones(): void {
-    void this.router.navigateByUrl('/phones');
+    void this.router.navigateByUrl('/settings');
   }
 }

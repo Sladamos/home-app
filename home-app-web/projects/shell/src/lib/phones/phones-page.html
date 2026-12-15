@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <div class="top">
-    <h2>{{ t('phones.title') }}</h2>
+    <h3>{{ t('phones.title') }}</h3>
     @if (phonesService.available()) {
       @if (pairing()) {
         <button type="button" class="btn" data-testid="phone-cancel" (click)="pairing.set(false)">

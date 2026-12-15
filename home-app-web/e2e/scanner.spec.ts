@@ -91,7 +91,7 @@ test.describe('connected phones', () => {
   }) => {
     const library = new LibraryPage(page);
     await library.open();
-    await page.getByTestId('phones-open').click();
+    await page.getByTestId('settings-open').click();
     await expect(page.getByTestId('no-phones')).toBeVisible();
     await page.getByTestId('phone-connect').click();
     await expect(page.getByTestId('phone-pairing-code')).toBeVisible();
@@ -124,7 +124,7 @@ test.describe('connected phones', () => {
   test('a rejected phone stays disconnected', async ({ page }) => {
     const library = new LibraryPage(page);
     await library.open();
-    await page.getByTestId('phones-open').click();
+    await page.getByTestId('settings-open').click();
     await page.getByTestId('phone-connect').click();
     await expect(page.getByTestId('phone-pairing-code')).toBeVisible();
 
@@ -165,7 +165,6 @@ test.describe('scanning books with a phone', () => {
     await library.open();
 
     await expect(page.getByTestId('shelf-scanner')).toHaveCount(0);
-    await expect(page.getByTestId('phones-open')).toHaveCount(0);
     await page.goto('/books/scanner');
     await expect(page.getByTestId('scanner-unavailable')).toBeVisible();
     await page.goto('/books/phones');

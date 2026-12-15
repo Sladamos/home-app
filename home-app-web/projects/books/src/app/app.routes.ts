@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { PHONES_ROUTE } from '@home-app/shell';
+import { PHONES_ROUTE, SETTINGS_ROUTE } from '@home-app/shell';
 import { ShelfService } from './books/shelf/shelf.service';
 import { PendingChangesService } from './books/shared/pending-changes.service';
 
@@ -39,6 +39,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./books/genres/genres-page').then((module) => module.GenresPage),
       },
+      SETTINGS_ROUTE,
       PHONES_ROUTE,
     ],
   },

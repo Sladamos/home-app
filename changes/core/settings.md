@@ -1,0 +1,2 @@
+pl: Nowy ekran Ustawienia pod trybikiem u góry i w menu ikony w zasobniku. Są w nim język, motyw jasny lub ciemny, połączone telefony i włącznik skrótu na pulpicie. Skrót tworzy aplikacja tylko wtedy, gdy go włączysz, a aktualizacje go nie ruszają.
+en: A new Settings screen behind the gear at the top and in the tray icon menu. It holds the language, light or dark mode, connected phones and a desktop shortcut switch. The app adds the shortcut only when you switch it on, and updates leave it alone.

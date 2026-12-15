@@ -12,10 +12,14 @@
   gap: 12px;
 }
 
-h2,
+h3,
 p,
 ul {
   margin: 0;
+}
+
+h3 {
+  font-size: 1.05rem;
 }
 
 ul {
