@@ -163,12 +163,13 @@ describe('charts of the summary', () => {
     expect(days[2].current).toBe(3700);
   });
 
-  it('rounds the scale up to an even number', () => {
+  it('puts the highest point at four fifths of the chart', () => {
     expect(chartService.scaleOf([])).toBe(200);
-    expect(chartService.scaleOf([3000])).toBe(4000);
-    expect(chartService.scaleOf([500000, 354000])).toBe(600000);
-    expect(chartService.scaleOf([100000])).toBe(100000);
-    expect(chartService.scaleOf([850000])).toBe(1000000);
+    expect(chartService.scaleOf([100])).toBe(200);
+    expect(chartService.scaleOf([3000])).toBe(3750);
+    expect(chartService.scaleOf([500000, 354000])).toBe(625000);
+    expect(chartService.scaleOf([201000])).toBe(251250);
+    expect(chartService.scaleOf([850000])).toBe(1062500);
   });
 
   it('is empty without expenses', () => {

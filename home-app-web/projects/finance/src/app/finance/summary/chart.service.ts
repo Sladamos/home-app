@@ -39,7 +39,7 @@ const REST = 'rest';
 const SHOWN_MONTHS = 6;
 const MONTHS_IN_YEAR = 12;
 const SMALLEST_SCALE = 200;
-const SCALE_STEPS = [1, 2, 4, 6, 8, 10];
+const HIGHEST_POINT = 0.8;
 
 @Injectable({ providedIn: 'root' })
 export class ChartService {
@@ -104,10 +104,8 @@ export class ChartService {
   });
 
   scaleOf(amounts: readonly number[]): number {
-    const biggest = Math.max(SMALLEST_SCALE, ...amounts);
-    const unit = 10 ** Math.floor(Math.log10(biggest));
-    const step = SCALE_STEPS.find((candidate) => candidate * unit >= biggest) ?? 10;
-    return step * unit;
+    const biggest = Math.max(...amounts, 0);
+    return Math.max(SMALLEST_SCALE, Math.round(biggest / HIGHEST_POINT));
   }
 
   private knownDays(period: Period): number {
