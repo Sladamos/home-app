@@ -7,9 +7,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DateField, ToastService } from '@home-app/shell';
+import { AppIcon, DateField, LocalFormatService, ToastService } from '@home-app/shell';
+import { concat, forkJoin } from 'rxjs';
+import { last } from 'rxjs/operators';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { EXPENSE_PURPOSES } from '../data/finance-models';
+import { EXPENSE_PURPOSES, ExpensePart, ExpensePurpose, Operation } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 import { DraftErrors } from '../dialog/operation-draft.service';
 import { FinanceIcon } from '../shared/finance-icon';
@@ -17,7 +19,7 @@ import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
 import { PurposeChips } from '../shared/purpose-chips';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
-import { QuickEntryService } from './quick-entry.service';
+import { QuickEntryService, QuickGroup } from './quick-entry.service';
 import { TemplateSearchService } from './template-search.service';
 
 const MOST_USED_SHOWN = 6;
@@ -26,7 +28,7 @@ type QuickTextField = 'amount' | 'title' | 'shop' | 'fromId';
 
 @Component({
   selector: 'app-quick-entry',
-  imports: [DateField, FinanceIcon, PurposeChips, TranslocoDirective],
+  imports: [AppIcon, DateField, FinanceIcon, PurposeChips, TranslocoDirective],
   templateUrl: './quick-entry.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -38,6 +40,7 @@ export class QuickEntry {
   protected readonly moneyService = inject(MoneyService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
   private readonly toastService = inject(ToastService);
+  protected readonly localFormatService = inject(LocalFormatService);
 
   private readonly line = viewChild<ElementRef<HTMLInputElement>>('line');
   private readonly submitted = signal(false);
@@ -54,6 +57,17 @@ export class QuickEntry {
   );
   protected readonly allTemplatesShown = signal(false);
   protected readonly templateCount = computed(() => this.templateSearchService.mostUsed().length);
+  protected readonly manySummary = computed(() => {
+    const groups = this.quickEntryService.groups();
+    const dates = new Set(groups.map(({ operation }) => operation.date));
+    const [date] = [...dates];
+    return {
+      count: groups.length,
+      date: dates.size === 1 ? this.localFormatService.longDate(date) : '',
+      toFix: groups.filter(({ errors }) => Object.keys(errors).length > 0).length,
+      total: groups.reduce((sum, { operation }) => sum + operation.amount, 0),
+    };
+  });
   protected readonly typing = computed(
     () => this.quickEntryService.started() && !this.quickEntryService.template(),
   );
@@ -120,6 +134,10 @@ export class QuickEntry {
       this.focusLine();
       return;
     }
+    if (this.quickEntryService.many()) {
+      this.saveMany();
+      return;
+    }
     this.submitted.set(true);
     if (Object.keys(this.quickEntryService.errors()).length > 0) {
       return;
@@ -130,6 +148,76 @@ export class QuickEntry {
       this.startAgain();
       this.toastService.show({ messageKey: 'finance.toast.saved' });
     });
+  }
+
+  protected problemOf(group: QuickGroup): string {
+    const [field] = Object.keys(group.errors);
+    return field ? `finance.quick.missing.${field}` : '';
+  }
+
+  protected detailsOf(group: QuickGroup): string {
+    const { operation } = group;
+    const kinds = [...new Set(operation.parts.map((part) => this.kindName(part.kindId)))];
+    const account = this.financeService.accountOf(operation.fromId)?.name ?? '';
+    const date = this.localFormatService.shortDate(operation.date);
+    return [kinds.join(', '), account, date].filter((detail) => detail).join(' · ');
+  }
+
+  protected titleOf(group: QuickGroup): string {
+    const { operation } = group;
+    return operation.title || operation.shop || this.kindName(operation.parts[0]?.kindId ?? '');
+  }
+
+  protected iconOf(group: QuickGroup): string {
+    const [first] = group.items;
+    return this.financeService.kindOf(first.expense.kindId)?.icon ?? 'bag';
+  }
+
+  protected purposesOf(group: QuickGroup): readonly ExpensePurpose[] {
+    return [
+      ...new Set(
+        group.items.map(({ expense }) => expense.purpose).filter((purpose) => purpose !== ''),
+      ),
+    ];
+  }
+
+  protected partText(part: ExpensePart): string {
+    const name = part.name || this.kindName(part.kindId);
+    return `${name} ${this.moneyService.text(part.amount)}`;
+  }
+
+  private kindName(kindId: string): string {
+    return this.financeService.kindOf(kindId)?.name ?? '';
+  }
+
+  protected countText(count: number): string {
+    return this.localFormatService.pluralKey('finance.quick.expenses', count);
+  }
+
+  private saveMany(): void {
+    const { count, toFix } = this.manySummary();
+    if (count === 0 || toFix > 0) {
+      return;
+    }
+    const operations = this.quickEntryService.groups().map(({ operation }) => operation);
+    const saving = concat(
+      ...operations.map((operation) => this.financeService.saveOperation(operation)),
+    ).pipe(last());
+    this.financeSavingService.save(saving, () => {
+      this.startAgain();
+      this.toastService.show({
+        messageKey: this.localFormatService.pluralKey('finance.quick.saved', count),
+        params: { count },
+        undo: () => this.removeAll(operations),
+      });
+    });
+  }
+
+  private removeAll(operations: readonly Operation[]): void {
+    const removing = forkJoin(
+      operations.map((operation) => this.financeService.removeOperation(operation.id)),
+    );
+    this.financeSavingService.save(removing, () => undefined);
   }
 
   private startAgain(): void {

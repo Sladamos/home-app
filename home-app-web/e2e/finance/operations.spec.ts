@@ -85,3 +85,22 @@ test('two rides of one day are joined by dragging one onto the other and can be 
   await expect(budget.operation('Transport Elbląg')).toContainText('10,00');
   await expect(budget.operation('Powrót')).toContainText('12,00');
 });
+
+test('each day shows what was spent from every account', async ({ page, budget }) => {
+  await budget.open();
+  await budget.startExpense('Obiad', '20', 'Gotówka');
+  await budget.save();
+  await budget.startExpense('Lidl', '50', 'Konto');
+  await budget.save();
+  await budget.addIncome('Wypłata', '5000', 'Konto');
+
+  const spent = page.getByTestId('day-spent').first();
+  await expect(spent).toContainText('Gotówka');
+  await expect(spent).toContainText('−20,00 zł');
+  await expect(spent).toContainText('−50,00 zł');
+  await expect(spent).toContainText('razem −70,00 zł');
+
+  await page.getByTestId('filter-account').selectOption({ label: 'Gotówka' });
+  await expect(spent).toContainText('−20,00 zł');
+  await expect(spent).not.toContainText('Konto');
+});

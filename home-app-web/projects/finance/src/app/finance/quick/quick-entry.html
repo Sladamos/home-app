@@ -27,12 +27,83 @@
         type="submit"
         class="btn primary"
         data-testid="quick-save"
-        [disabled]="financeSavingService.saving()"
+        [disabled]="
+          financeSavingService.saving() || (quickEntryService.many() && manySummary().toFix > 0)
+        "
       >
-        {{ t('finance.save') }}
+        @if (quickEntryService.many()) {
+          {{
+            t('finance.quick.saveMany', {
+              what: t(countText(manySummary().count), { count: manySummary().count }),
+            })
+          }}
+        } @else {
+          {{ t('finance.save') }}
+        }
       </button>
     </div>
-    @if (templates().length) {
+    @if (quickEntryService.many()) {
+      @let summary = manySummary();
+      <div class="quick-many" data-testid="quick-many">
+        <div class="quick-many-head">
+          <span>
+            {{ t(countText(summary.count), { count: summary.count }) }}
+            @if (summary.date) {
+              · {{ summary.date }}
+            }
+          </span>
+          @if (summary.toFix) {
+            <span class="bad" data-testid="quick-many-to-fix">
+              {{ t('finance.quick.toFix', { count: summary.toFix }) }}
+            </span>
+          } @else {
+            <span class="money">{{
+              t('finance.together', { sum: moneyService.text(summary.total) })
+            }}</span>
+          }
+        </div>
+        @for (group of quickEntryService.groups(); track group.places[0]) {
+          <div class="operation quick-item" data-testid="quick-item" [class.bad]="problemOf(group)">
+            <span class="badge"><app-finance-icon [name]="iconOf(group)" /></span>
+            <span class="what">
+              <b>{{ titleOf(group) }}</b>
+              <span>{{ detailsOf(group) }}</span>
+              @if (group.operation.parts.length > 1) {
+                <span class="quick-parts" data-testid="quick-item-parts">
+                  @for (part of group.operation.parts; track $index) {
+                    <span>{{ partText(part) }}</span>
+                  }
+                </span>
+              }
+            </span>
+            @if (problemOf(group); as problem) {
+              <span class="problem" role="alert">{{ t(problem) }}</span>
+              <span></span>
+            } @else {
+              <span class="tags">
+                @for (purpose of purposesOf(group); track purpose) {
+                  <span [class]="'tag ' + purpose">{{ t('finance.purpose.' + purpose) }}</span>
+                }
+              </span>
+              <span class="sum">
+                <b class="money">−{{ moneyService.text(group.operation.amount) }}</b>
+              </span>
+            }
+            <button
+              type="button"
+              class="quick-item-remove"
+              data-testid="quick-item-remove"
+              [attr.aria-label]="t('finance.remove')"
+              [attr.title]="t('finance.remove')"
+              (click)="quickEntryService.removeGroup(group)"
+            >
+              <app-icon name="close" />
+            </button>
+          </div>
+        }
+      </div>
+    }
+    @if (templates().length && !quickEntryService.many()) {
       <div class="quick-templates" role="group" [attr.aria-label]="t('finance.template.many')">
         @for (template of templates(); track template.id; let first = $first) {
           <button
@@ -66,7 +137,7 @@
         }
       </div>
     }
-    @if (quickEntryService.started()) {
+    @if (quickEntryService.started() && !quickEntryService.many()) {
       @let expense = quickEntryService.expense();
       <div class="form quick-fields">
         <div class="f" [class.err]="errors().amount">

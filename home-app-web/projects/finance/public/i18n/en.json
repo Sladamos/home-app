@@ -488,7 +488,30 @@
     },
     "quick": {
       "title": "Quick entry",
-      "example": "e.g. lidl 80 food"
+      "example": "e.g. lidl 80 food",
+      "expenses": {
+        "one": "{{count}} expense",
+        "other": "{{count}} expenses",
+        "few": "{{count}} expenses",
+        "many": "{{count}} expenses"
+      },
+      "saved": {
+        "one": "Saved {{count}} expense",
+        "other": "Saved {{count}} expenses",
+        "few": "Saved {{count}} expenses",
+        "many": "Saved {{count}} expenses"
+      },
+      "toFix": "To fix: {{count}}",
+      "saveMany": "Save {{what}}",
+      "missing": {
+        "amount": "No amount",
+        "date": "Wrong date",
+        "title": "No name",
+        "from": "Choose an account",
+        "to": "Choose an account",
+        "kind": "Choose a kind",
+        "purpose": "Choose Must or Want"
+      }
     },
     "template": {
       "many": "Templates",

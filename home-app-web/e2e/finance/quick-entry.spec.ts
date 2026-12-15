@@ -243,3 +243,38 @@ test('templates can be reached on a phone', async ({ page, budget }) => {
   await page.getByRole('toolbar', { name: 'Finanse' }).getByText('Szablony').click();
   await expect(page.getByTestId('no-templates')).toBeVisible();
 });
+
+test('several expenses split by semicolons share the written day and join by account', async ({
+  page,
+  budget,
+}) => {
+  await budget.open();
+  await write(
+    page,
+    'lidl 80 jedzenie gotówka 8.12; lidl 20 konto wycieczki; lidl 30 konto zakupy kondomy',
+  );
+  const items = page.getByTestId('quick-item');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText('Gotówka · 8 gru');
+  await expect(items.nth(1)).toContainText('Konto · 8 gru');
+  await expect(items.nth(1).getByTestId('quick-item-parts')).toContainText('Kondomy 30,00 zł');
+  await expect(page.getByTestId('quick-save')).toHaveText('Zapisz 2 wydatki');
+
+  await write(page, 'lidl 80 jedzenie gotówka; mleko konto; kino 20 karta');
+  await expect(page.getByTestId('quick-many-to-fix')).toBeVisible();
+  await expect(items.nth(1)).toContainText('Brak kwoty');
+  await expect(page.getByTestId('quick-save')).toBeDisabled();
+  await items.nth(1).getByTestId('quick-item-remove').click();
+  await expect(page.getByTestId('quick-save')).toBeEnabled();
+
+  await write(
+    page,
+    'lidl 80 jedzenie gotówka 8.12; lidl 20 konto wycieczki; lidl 30 konto zakupy kondomy',
+  );
+  await saveQuick(page);
+  await expect(page.getByTestId('operation')).toHaveCount(2);
+  const joined = page.getByTestId('operation').filter({ hasText: 'Konto' });
+  await expect(joined).toContainText('50,00');
+  await page.getByRole('button', { name: 'Cofnij' }).click();
+  await expect(page.getByTestId('operation')).toHaveCount(0);
+});
