@@ -3,7 +3,9 @@ package com.sladamos.finance.api;
 import com.sladamos.finance.api.request.PatchOperationRequest;
 import com.sladamos.finance.api.request.PutOperationRequest;
 import com.sladamos.finance.application.PutOutcome;
+import com.sladamos.finance.application.operation.FinanceJoinService;
 import com.sladamos.finance.application.operation.FinanceOperationService;
+import com.sladamos.finance.application.operation.JoinOperationsCommand;
 import com.sladamos.finance.application.operation.OperationView;
 import com.sladamos.finance.application.operation.PatchOperationCommand;
 import com.sladamos.finance.application.operation.PutOperationCommand;
@@ -31,12 +33,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class FinanceOperationController {
 
     private final FinanceOperationService financeOperationService;
+    private final FinanceJoinService financeJoinService;
     private final FinanceOperationRequestMapper financeOperationRequestMapper;
 
     public FinanceOperationController(
             FinanceOperationService financeOperationService,
+            FinanceJoinService financeJoinService,
             FinanceOperationRequestMapper financeOperationRequestMapper) {
         this.financeOperationService = financeOperationService;
+        this.financeJoinService = financeJoinService;
         this.financeOperationRequestMapper = financeOperationRequestMapper;
     }
 
@@ -66,6 +71,15 @@ public class FinanceOperationController {
         PatchOperationCommand command = financeOperationRequestMapper.patchOperationCommand(operationId, request);
         financeOperationService.patch(command);
         return financeOperationService.operation(operationId);
+    }
+
+    @PutMapping("/{keptId}/joined-operations/{joinedId}")
+    @ApiResponse(responseCode = "200", description = "The joined expense is now part of the kept one")
+    public OperationView putFinanceJoinedOperation(@PathVariable UUID keptId, @PathVariable UUID joinedId) {
+        OperationId kept = new OperationId(keptId);
+        JoinOperationsCommand command = new JoinOperationsCommand(kept, new OperationId(joinedId));
+        financeJoinService.join(command);
+        return financeOperationService.operation(kept);
     }
 
     @DeleteMapping("/{id}")

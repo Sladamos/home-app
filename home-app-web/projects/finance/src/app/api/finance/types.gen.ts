@@ -82,40 +82,6 @@ export type BookFinanceRecurringMonthRequest = {
   amount?: number;
 };
 
-export type FinanceExpensePartRequest = {
-  kindId?: string;
-  purpose?: 'MUST' | 'WANT';
-  name?: string;
-  amount?: number;
-};
-
-/**
- * Amounts are in grosze; the amount of an expense is the sum of its parts
- */
-export type FinanceMoneyFlowRequest = {
-  type?:
-    'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK' | 'REFUND';
-  amount?: number;
-  fromAccountId?: string;
-  toAccountId?: string;
-  source?: 'SALARY' | 'INTEREST' | 'GIFT' | 'SALE' | 'OTHER';
-  purpose?: 'MUST' | 'WANT' | 'UNKNOWN';
-  shop?: string;
-  markers?: Array<'UNEXPECTED' | 'BIG'>;
-  parts?: Array<FinanceExpensePartRequest>;
-  person?: string;
-  dueDate?: string;
-  debtId?: string;
-  expenseId?: string;
-};
-
-export type PutFinanceOperationRequest = {
-  date?: string;
-  title?: string;
-  description?: string;
-  flow?: FinanceMoneyFlowRequest;
-};
-
 export type FinanceExpensePartView = {
   kindId: string;
   purpose: 'MUST' | 'WANT';
@@ -149,6 +115,40 @@ export type FinanceOperationView = {
   title: string;
   description: string;
   flow: FinanceMoneyFlowView;
+};
+
+export type FinanceExpensePartRequest = {
+  kindId?: string;
+  purpose?: 'MUST' | 'WANT';
+  name?: string;
+  amount?: number;
+};
+
+/**
+ * Amounts are in grosze; the amount of an expense is the sum of its parts
+ */
+export type FinanceMoneyFlowRequest = {
+  type?:
+    'EXPENSE' | 'INCOME' | 'TRANSFER' | 'LENT' | 'BORROWED' | 'RETURNED' | 'PAID_BACK' | 'REFUND';
+  amount?: number;
+  fromAccountId?: string;
+  toAccountId?: string;
+  source?: 'SALARY' | 'INTEREST' | 'GIFT' | 'SALE' | 'OTHER';
+  purpose?: 'MUST' | 'WANT' | 'UNKNOWN';
+  shop?: string;
+  markers?: Array<'UNEXPECTED' | 'BIG'>;
+  parts?: Array<FinanceExpensePartRequest>;
+  person?: string;
+  dueDate?: string;
+  debtId?: string;
+  expenseId?: string;
+};
+
+export type PutFinanceOperationRequest = {
+  date?: string;
+  title?: string;
+  description?: string;
+  flow?: FinanceMoneyFlowRequest;
 };
 
 export type PutFinanceKindLimitRequest = {
@@ -667,6 +667,44 @@ export type PutFinanceRecurringExpenseBookedMonthResponses = {
    */
   201: unknown;
 };
+
+export type PutFinanceJoinedOperationData = {
+  body?: never;
+  path: {
+    keptId: string;
+    joinedId: string;
+  };
+  query?: never;
+  url: '/api/finance/operations/{keptId}/joined-operations/{joinedId}';
+};
+
+export type PutFinanceJoinedOperationErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutFinanceJoinedOperationError =
+  PutFinanceJoinedOperationErrors[keyof PutFinanceJoinedOperationErrors];
+
+export type PutFinanceJoinedOperationResponses = {
+  /**
+   * The joined expense is now part of the kept one
+   */
+  200: FinanceOperationView;
+};
+
+export type PutFinanceJoinedOperationResponse =
+  PutFinanceJoinedOperationResponses[keyof PutFinanceJoinedOperationResponses];
 
 export type DeleteFinanceOperationData = {
   body?: never;

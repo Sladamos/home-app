@@ -8,6 +8,7 @@ import {
   afterNextRender,
   computed,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { AppIcon, HeaderToolsService, LocalFormatService } from '@home-app/shell';
@@ -29,6 +30,7 @@ import { FinanceIcon } from '../shared/finance-icon';
 import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
 import { OperationBadge } from './operation-badge';
+import { OperationJoinService } from './operation-join.service';
 import { OperationTextService } from './operation-text.service';
 import { OperationFiltersService, OperationShelf } from './operation-filters.service';
 import { QuickEntry } from '../quick/quick-entry';
@@ -61,6 +63,9 @@ export class OperationsPage implements OnDestroy {
   protected readonly moneyService = inject(MoneyService);
   private readonly injector = inject(Injector);
   private readonly headerToolsService = inject(HeaderToolsService);
+  protected readonly operationJoinService = inject(OperationJoinService);
+  protected readonly dragged = signal<Operation | null>(null);
+  protected readonly dropTarget = signal<string | null>(null);
   private readonly tools = viewChild.required<TemplateRef<unknown>>('tools');
 
   protected readonly dragDelay = { touch: 250, mouse: 0 };
@@ -108,6 +113,43 @@ export class OperationsPage implements OnDestroy {
   protected toggleKind(kindId: string): void {
     const chosen = this.operationFiltersService.filters().kindId;
     this.operationFiltersService.change({ kindId: chosen === kindId ? '' : kindId });
+  }
+
+  protected startDrag(operation: Operation, event: DragEvent): void {
+    this.dragged.set(operation);
+    event.dataTransfer?.setData('text/plain', operation.id);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+  }
+
+  protected endDrag(): void {
+    this.dragged.set(null);
+    this.dropTarget.set(null);
+  }
+
+  protected dragOver(operation: Operation, event: DragEvent): void {
+    const dragged = this.dragged();
+    if (!dragged || !this.operationJoinService.canJoin(dragged, operation)) {
+      return;
+    }
+    event.preventDefault();
+    this.dropTarget.set(operation.id);
+  }
+
+  protected dragLeave(operation: Operation): void {
+    if (this.dropTarget() === operation.id) {
+      this.dropTarget.set(null);
+    }
+  }
+
+  protected dropOn(operation: Operation, event: DragEvent): void {
+    event.preventDefault();
+    const dragged = this.dragged();
+    this.endDrag();
+    if (dragged) {
+      this.operationJoinService.join(dragged, operation);
+    }
   }
 
   protected open(operation: Operation): void {

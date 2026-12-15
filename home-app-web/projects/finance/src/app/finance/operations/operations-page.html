@@ -252,7 +252,15 @@
           type="button"
           [class]="'operation ' + toneOf(operation)"
           data-testid="operation"
+          [attr.draggable]="operationJoinService.canMove(operation)"
+          [class.dragging]="dragged()?.id === operation.id"
+          [class.drop-here]="dropTarget() === operation.id"
           (click)="open(operation)"
+          (dragstart)="startDrag(operation, $event)"
+          (dragend)="endDrag()"
+          (dragover)="dragOver(operation, $event)"
+          (dragleave)="dragLeave(operation)"
+          (drop)="dropOn(operation, $event)"
         >
           <app-operation-badge [operation]="operation" />
           <span class="what">
