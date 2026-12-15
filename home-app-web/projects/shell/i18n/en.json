@@ -44,7 +44,7 @@
     "none": "No connected phones",
     "unavailable": "Phones work with the cloud database.",
     "lastSeen": "Last used: {{when}}",
-    "disconnectsOn": "Disconnects if not used by: {{when}}",
+    "disconnectsOn": "Connect it again by: {{when}}",
     "disconnect": {
       "action": "Disconnect",
       "title": "Disconnect the phone?",

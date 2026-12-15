@@ -77,7 +77,7 @@ Pushing one of these tags by hand still works the same way.
 ### Installing and updating
 
 `HomeApp-X.Y.Z.msi` installs HomeApp into `C:\Program Files\HomeApp` (Windows asks for
-administrator rights), with shortcuts in the Start menu and on the desktop. A newer installer replaces the older version; the library, covers and settings in
+administrator rights), with a shortcut in the Start menu. A newer installer replaces the older version; the library, covers and settings in
 `%LOCALAPPDATA%\HomeApp` stay. Uninstall it from **Settings → Apps**. The installer is not signed,
 so Windows SmartScreen asks once: choose **More info → Run anyway**.
 

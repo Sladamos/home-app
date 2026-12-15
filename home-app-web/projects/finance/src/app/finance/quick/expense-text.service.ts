@@ -41,6 +41,16 @@ interface Place {
   readonly length: number;
 }
 
+interface FoundDate extends Place {
+  readonly date: string;
+}
+
+interface WrittenDay {
+  readonly day: number;
+  readonly month: number;
+  readonly year: number | undefined;
+}
+
 interface ReadText {
   readonly amount: string | undefined;
   readonly date: string | undefined;
@@ -65,6 +75,68 @@ const DAYS_AGO: Readonly<Record<string, number>> = {
   yesterday: 1,
   przedwczoraj: 2,
 };
+const MONTHS: Readonly<Record<string, number>> = {
+  stycznia: 1,
+  lutego: 2,
+  marca: 3,
+  kwietnia: 4,
+  maja: 5,
+  czerwca: 6,
+  lipca: 7,
+  sierpnia: 8,
+  wrzesnia: 9,
+  pazdziernika: 10,
+  listopada: 11,
+  grudnia: 12,
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+};
+const WEEKDAYS: Readonly<Record<string, number>> = {
+  niedziela: 0,
+  niedziele: 0,
+  poniedzialek: 1,
+  wtorek: 2,
+  sroda: 3,
+  srode: 3,
+  czwartek: 4,
+  piatek: 5,
+  sobota: 6,
+  sobote: 6,
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+};
+const LAST_WORDS = [
+  'zeszly',
+  'zeszla',
+  'zeszlym',
+  'ostatni',
+  'ostatnia',
+  'ubiegly',
+  'ubiegla',
+  'last',
+];
+const DAY_WORDS = ['dni', 'dzien', 'days'];
+const AGO_WORDS = ['temu', 'ago'];
+const DAY_NUMBER = /^\d{1,2}$/;
+const YEAR = /^\d{4}$/;
+const DOTTED_DATE = /^(\d{1,2})\.(\d{1,2})(?:\.(\d{2}|\d{4}))?$/;
+const LONGEST_DAYS_AGO = 60;
+const CENTURY = 2000;
 const WELL_KNOWN_SHOPS = [
   'Allegro',
   'Auchan',
@@ -153,9 +225,9 @@ export class ExpenseTextService {
   }
 
   private read(text: string, writtenOn: string): ReadText {
-    const amount = this.takeAmount(this.wordsOf(text));
-    const date = this.takeDate(amount.rest, writtenOn);
-    const account = this.takeNamed(date.rest, this.accountNames());
+    const date = this.takeDate(this.wordsOf(text), writtenOn);
+    const amount = this.takeAmount(date.rest);
+    const account = this.takeNamed(amount.rest, this.accountNames());
     const purpose = this.takePurpose(account.rest);
     return {
       amount: amount.value,
@@ -223,13 +295,111 @@ export class ExpenseTextService {
   }
 
   private takeDate(words: readonly Word[], writtenOn: string): Found<string> {
-    const index = words.findIndex(({ plain }) => Object.hasOwn(DAYS_AGO, plain));
-    return index < 0
-      ? { value: undefined, rest: words }
-      : {
-          value: this.dateBefore(writtenOn, DAYS_AGO[words[index].plain]),
-          rest: this.without(words, { start: index, length: 1 }),
-        };
+    const [found] = words.flatMap((_, index) => this.dateAt(words, index, writtenOn));
+    return found
+      ? { value: found.date, rest: this.without(words, found) }
+      : { value: undefined, rest: words };
+  }
+
+  private dateAt(words: readonly Word[], index: number, writtenOn: string): readonly FoundDate[] {
+    const { plain } = words[index];
+    if (Object.hasOwn(DAYS_AGO, plain)) {
+      return [{ start: index, length: 1, date: this.dateBefore(writtenOn, DAYS_AGO[plain]) }];
+    }
+    if (Object.hasOwn(WEEKDAYS, plain)) {
+      return [this.weekdayAt(words, index, writtenOn)];
+    }
+    const found = [
+      ...this.daysAgoAt(words, index, writtenOn),
+      ...this.dayWithMonthAt(words, index, writtenOn),
+      ...this.dottedDateAt(words, index, writtenOn),
+    ];
+    return found.slice(0, 1);
+  }
+
+  private weekdayAt(words: readonly Word[], index: number, writtenOn: string): FoundDate {
+    const start = LAST_WORDS.includes(words[index - 1]?.plain) ? index - 1 : index;
+    const weekday = WEEKDAYS[words[index].plain];
+    const today = new Date(`${writtenOn}T00:00:00Z`).getUTCDay();
+    const daysBack = (today - weekday + 7) % 7 || 7;
+    return { start, length: index - start + 1, date: this.dateBefore(writtenOn, daysBack) };
+  }
+
+  private daysAgoAt(
+    words: readonly Word[],
+    index: number,
+    writtenOn: string,
+  ): readonly FoundDate[] {
+    const days = Number(words[index].plain);
+    const counted =
+      DAY_NUMBER.test(words[index].plain) &&
+      days <= LONGEST_DAYS_AGO &&
+      DAY_WORDS.includes(words[index + 1]?.plain) &&
+      AGO_WORDS.includes(words[index + 2]?.plain);
+    return counted ? [{ start: index, length: 3, date: this.dateBefore(writtenOn, days) }] : [];
+  }
+
+  private dayWithMonthAt(
+    words: readonly Word[],
+    index: number,
+    writtenOn: string,
+  ): readonly FoundDate[] {
+    const month = MONTHS[words[index + 1]?.plain ?? ''];
+    if (!DAY_NUMBER.test(words[index].plain) || !month) {
+      return [];
+    }
+    const yearWord = words[index + 2]?.plain ?? '';
+    const year = YEAR.test(yearWord) ? Number(yearWord) : undefined;
+    const place = { start: index, length: year ? 3 : 2 };
+    const written = { day: Number(words[index].plain), month, year };
+    return this.datesIn(words, place, written, writtenOn);
+  }
+
+  private dottedDateAt(
+    words: readonly Word[],
+    index: number,
+    writtenOn: string,
+  ): readonly FoundDate[] {
+    const parts = DOTTED_DATE.exec(words[index].plain);
+    if (!parts) {
+      return [];
+    }
+    const year = parts[3] ? Number(parts[3]) + (parts[3].length === 2 ? CENTURY : 0) : undefined;
+    const written = { day: Number(parts[1]), month: Number(parts[2]), year };
+    return this.datesIn(words, { start: index, length: 1 }, written, writtenOn);
+  }
+
+  private datesIn(
+    words: readonly Word[],
+    place: Place,
+    written: WrittenDay,
+    writtenOn: string,
+  ): readonly FoundDate[] {
+    const date = this.dateOf(written, writtenOn);
+    const clear = written.year !== undefined || this.amountOutside(words, place);
+    return date && clear ? [{ ...place, date }] : [];
+  }
+
+  private amountOutside(words: readonly Word[], { start, length }: Place): boolean {
+    return words.some(
+      ({ plain }, index) =>
+        (index < start || index >= start + length) &&
+        (WHOLE_OR_WITH_GROSZE.test(plain) || WITH_CURRENCY.test(plain)),
+    );
+  }
+
+  private dateOf({ day, month, year }: WrittenDay, writtenOn: string): string | undefined {
+    const thisYear = this.existingDate(year ?? Number(writtenOn.slice(0, 4)), month, day);
+    if (year !== undefined || !thisYear || thisYear <= writtenOn) {
+      return thisYear;
+    }
+    return this.existingDate(Number(writtenOn.slice(0, 4)) - 1, month, day);
+  }
+
+  private existingDate(year: number, month: number, day: number): string | undefined {
+    const date = new Date(Date.UTC(year, month - 1, day));
+    const exists = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    return exists ? date.toISOString().slice(0, 10) : undefined;
   }
 
   private takePurpose(words: readonly Word[]): Found<ExpensePurpose> {

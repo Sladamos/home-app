@@ -7,7 +7,7 @@ import { PhonePairing } from './phone-pairing';
 import { PhonesService } from './phones.service';
 
 const DAY_MILLIS = 24 * 60 * 60 * 1000;
-const WARNING_DAYS = 14;
+const WARNING_DAYS = 7;
 
 @Component({
   selector: 'app-phones-page',

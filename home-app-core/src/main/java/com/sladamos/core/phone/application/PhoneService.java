@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class PhoneService {
 
-    private static final Duration LONGEST_BREAK = Duration.ofDays(90);
+    private static final Duration CONNECTED_FOR = Duration.ofDays(30);
 
     private final PhoneRelay phoneRelay;
 
@@ -27,14 +27,14 @@ public class PhoneService {
         if (phoneRelay.address().isEmpty()) {
             return new PhonesView(false, phoneAppDownload.url(), List.of());
         }
-        Instant oldestUse = clock.instant().minus(LONGEST_BREAK);
-        phoneRelay.disconnectUnusedSince(oldestUse);
+        Instant oldestConnection = clock.instant().minus(CONNECTED_FOR);
+        phoneRelay.disconnectConnectedBefore(oldestConnection);
         List<PhoneView> phones = phoneRelay.phones().stream()
                 .map(phone -> new PhoneView(
                         phone.id(),
                         phone.name(),
                         phone.lastSeenAt(),
-                        phone.lastSeenAt().plus(LONGEST_BREAK)))
+                        phone.connectedAt().plus(CONNECTED_FOR)))
                 .toList();
         return new PhonesView(true, phoneAppDownload.url(), phones);
     }
