@@ -3086,10 +3086,16 @@ a.chart-row {
   align-items: center;
   gap: 6px;
 }
-.day-spent app-finance-icon,
-.day-spent svg {
+.day-spent app-finance-icon {
+  display: inline-grid;
+  flex: none;
+}
+.day-spent svg,
+.day-spent img {
   width: 16px;
   height: 16px;
+  object-fit: contain;
+  border-radius: 4px;
 }
 .day-spent b,
 .day-spent .day-total {
