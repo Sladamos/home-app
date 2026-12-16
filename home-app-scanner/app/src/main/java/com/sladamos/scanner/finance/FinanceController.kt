@@ -84,9 +84,7 @@ class FinanceController(
         if (phoneConnection() != phoneConnection) {
             return
         }
-        val waiting = withContext(financeTools.networkDispatcher) {
-            financeTools.expenseRelay.waiting(phoneConnection)
-        }
+        val waiting = oneDelivery.withLock { waitingAndForgetHandled(phoneConnection) }
         if (phoneConnection() != phoneConnection) {
             return
         }
@@ -94,10 +92,24 @@ class FinanceController(
         if (waiting == null) {
             return
         }
+        show(phoneConnection)
         val onPhone = financeState.expenses.map { writtenExpense -> writtenExpense.id }.toSet()
         financeState.onComputer = waiting
             .filter { waitingExpense -> waitingExpense.id !in onPhone }
             .reversed()
+    }
+
+    private suspend fun waitingAndForgetHandled(phoneConnection: PhoneConnection): List<WaitingExpense>? {
+        val waiting = withContext(financeTools.networkDispatcher) {
+            financeTools.expenseRelay.waiting(phoneConnection)
+        } ?: return null
+        val waitingIds = waiting.map { waitingExpense -> waitingExpense.id }.toSet()
+        financeTools.expenseStore.change { writtenExpenses ->
+            writtenExpenses.filterNot { writtenExpense ->
+                writtenExpense.sent && writtenExpense.projectUrl == phoneConnection.projectUrl && writtenExpense.id !in waitingIds
+            }
+        }
+        return waiting
     }
 
     private suspend fun deliverAndShow(phoneConnection: PhoneConnection) {

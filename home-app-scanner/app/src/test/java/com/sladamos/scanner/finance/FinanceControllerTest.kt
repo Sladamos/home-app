@@ -253,4 +253,55 @@ class FinanceControllerTest {
 
         assertThat(financeController.financeState.computerAnswered).isEqualTo(true)
     }
+
+    @Test
+    fun forgetsASentExpenseOnceTheComputerApprovedOrSkippedIt() {
+        expenseStore.change {
+            listOf(
+                WrittenExpense("poznan-id", phoneConnection.projectUrl, "transport poznań 19,89", today, true),
+                WrittenExpense("kebab-id", phoneConnection.projectUrl, "kebab 32", today, true),
+            )
+        }
+        expenseRelay.onComputer = listOf(WaitingExpense("kebab-id", "kebab 32", today))
+        val financeController = controller()
+
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.expenses.map { it.text }).containsExactly("kebab 32")
+        assertThat(expenseStore.read().map { it.id }).containsExactly("kebab-id")
+    }
+
+    @Test
+    fun keepsAnExpenseThatWasNotSentYet() {
+        expenseRelay.answer = ExpenseAnswer.OLD_FINANCE
+        expenseStore.change { listOf(WrittenExpense("lidl-id", phoneConnection.projectUrl, "lidl 80", today, false)) }
+        expenseRelay.onComputer = emptyList()
+        val financeController = controller()
+
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.expenses.map { it.text }).containsExactly("lidl 80")
+    }
+
+    @Test
+    fun keepsSentExpensesWhenTheComputerDoesNotAnswer() {
+        expenseStore.change { listOf(WrittenExpense("poznan-id", phoneConnection.projectUrl, "transport poznań 19,89", today, true)) }
+        expenseRelay.onComputer = null
+        val financeController = controller()
+
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.expenses.map { it.text }).containsExactly("transport poznań 19,89")
+    }
+
+    @Test
+    fun keepsSentExpensesOfAnotherComputer() {
+        expenseStore.change { listOf(WrittenExpense("other-id", "https://other.supabase.co", "obiad 40", today, true)) }
+        expenseRelay.onComputer = emptyList()
+        val financeController = controller()
+
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(expenseStore.read().map { it.id }).containsExactly("other-id")
+    }
 }
