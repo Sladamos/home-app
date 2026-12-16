@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,11 +57,7 @@ class ModuleSwitches(private val shownModules: ShownModules, private val homeApp
                 checked = shown,
                 onCheckedChange = null,
                 enabled = enabled,
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = homeAppColors.accent,
-                    disabledCheckedTrackColor = homeAppColors.accent.copy(alpha = 0.5f),
-                    disabledCheckedThumbColor = homeAppColors.text,
-                ),
+                colors = homeAppColors.switchColors(),
             )
         }
     }

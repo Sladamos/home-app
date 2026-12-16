@@ -1,5 +1,8 @@
 package com.sladamos.scanner
 
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
@@ -19,4 +22,16 @@ class HomeAppColors {
     val viewfinder = Color(0xE6FFFFFF)
     val finance = Brush.linearGradient(listOf(Color(0xFF14B8A6), Color(0xFF0F766E)))
     val primary = Brush.linearGradient(listOf(Color(0xFF9D6BFF), Color(0xFF6D28D9)))
+
+    @Composable
+    fun switchColors(): SwitchColors {
+        return SwitchDefaults.colors(
+            checkedTrackColor = accent,
+            uncheckedThumbColor = muted,
+            uncheckedTrackColor = raisedSurface,
+            uncheckedBorderColor = muted,
+            disabledCheckedTrackColor = accent.copy(alpha = 0.5f),
+            disabledCheckedThumbColor = text,
+        )
+    }
 }

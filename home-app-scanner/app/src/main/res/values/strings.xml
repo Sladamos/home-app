@@ -95,4 +95,20 @@
     <string name="update_notification">Version %s is waiting. Tap to update.</string>
     <string name="updated_title">HomeApp updated</string>
     <string name="updated_notification">You have version %s. Tap to open.</string>
+    <string name="to_check_channel">To check</string>
+    <string name="to_check_title">To check on the computer</string>
+    <string name="to_check_text">Waiting for more than 3 days: %s</string>
+    <string name="to_check_switch">Remind me of things to check</string>
+    <plurals name="to_check_phone_expenses">
+        <item quantity="one">%d expense from the phone</item>
+        <item quantity="other">%d expenses from the phone</item>
+    </plurals>
+    <plurals name="to_check_recurring_months">
+        <item quantity="one">%d recurring payment</item>
+        <item quantity="other">%d recurring payments</item>
+    </plurals>
+    <plurals name="to_check_books">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
 </resources>
