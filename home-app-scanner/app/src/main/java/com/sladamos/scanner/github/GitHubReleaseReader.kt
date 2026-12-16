@@ -7,7 +7,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-class GitHubReleaseReader(private val appVersionReader: AppVersionReader, private val tagPrefix: String) {
+class GitHubReleaseReader(private val appVersionReader: AppVersionReader, private val tagPrefixes: List<String>) {
 
     private val apkExtension = ".apk"
     private val previousApkName = Regex("^HomeApp-Android-(.+)-previous\\.bin$")
@@ -49,7 +49,9 @@ class GitHubReleaseReader(private val appVersionReader: AppVersionReader, privat
     }
 
     private fun versionOf(release: JSONObject): AppVersion? {
-        return appVersionReader.read(release.optString("tag_name").removePrefix(tagPrefix))
+        val tag = release.optString("tag_name")
+        val tagPrefix = tagPrefixes.firstOrNull { prefix -> tag.startsWith(prefix) } ?: return appVersionReader.read(tag)
+        return appVersionReader.read(tag.removePrefix(tagPrefix))
     }
 
     private fun assetsOf(release: JSONObject): List<JSONObject> {

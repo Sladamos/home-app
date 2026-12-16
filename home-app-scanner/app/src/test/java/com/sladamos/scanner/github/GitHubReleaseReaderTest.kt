@@ -10,13 +10,30 @@ import org.junit.jupiter.api.Test
 class GitHubReleaseReaderTest {
 
     private val sha256 = "a".repeat(64)
-    private val gitHubReleaseReader = GitHubReleaseReader(AppVersionReader(), "books-mobile-")
+    private val gitHubReleaseReader = GitHubReleaseReader(AppVersionReader(), kotlin.collections.listOf("phone-", "books-mobile-"))
 
     @Test
     fun findsThePhoneAppAmongTheReleaseFiles() {
         val newest = gitHubReleaseReader.newestOf(listOf(phoneRelease("books-mobile-v1.6.0", "1.6.0", "sha256:$sha256")))
 
         assertThat(newest).isEqualTo(PhoneRelease(AppVersion(1, 6, 0), apkUrl("books-mobile-v1.6.0", "1.6.0"), sha256))
+    }
+
+    @Test
+    fun readsReleasesUnderTheOldAndTheNewPhoneName() {
+        val releases = listOf(
+            phoneRelease("books-mobile-v2.4.2", "2.4.2", "sha256:$sha256"),
+            phoneRelease("phone-v2.5.0", "2.5.0", "sha256:$sha256"),
+        )
+
+        assertThat(gitHubReleaseReader.newestOf(releases)?.version).isEqualTo(AppVersion(2, 5, 0))
+    }
+
+    @Test
+    fun skipsTagsThatOnlyEndLikeAPhoneRelease() {
+        val releases = listOf(phoneRelease("not-phone-v9.0.0", "9.0.0", "sha256:$sha256"))
+
+        assertThat(gitHubReleaseReader.newestOf(releases)).isNull()
     }
 
     @Test

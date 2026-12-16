@@ -2,13 +2,13 @@ name: Release
 
 on:
   push:
-    tags: ['core-pc-v*.*.*', 'books-pc-v*.*.*', 'finance-pc-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
+    tags: ['core-pc-v*.*.*', 'books-pc-v*.*.*', 'finance-pc-v*.*.*', 'phone-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
   workflow_dispatch:
     inputs:
       app:
-        description: 'What changed: core-pc (HomeApp on the computer), books-pc (the library module), finance-pc (the finance module), books-mobile (HomeApp on the phone) or both apps'
+        description: 'What changed: core-pc (HomeApp on the computer), books-pc (the library module), finance-pc (the finance module), phone (HomeApp on the phone; books-mobile is its old name) or both apps'
         type: choice
-        options: [core-pc, books-pc, finance-pc, books-mobile, both]
+        options: [core-pc, books-pc, finance-pc, phone, books-mobile, both]
         default: core-pc
       version:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
@@ -33,6 +33,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       publish: ${{ steps.version.outputs.publish }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      notes: ${{ steps.version.outputs.notes }}
 
     steps:
       - name: Checkout repository
@@ -54,6 +55,7 @@ jobs:
               core-pc-v*) app=core-pc ;;
               books-pc-v*) app=books-pc ;;
               finance-pc-v*) app=finance-pc ;;
+              phone-v*) app=phone ;;
               books-mobile-v*) app=books-mobile ;;
               *) app=both ;;
             esac
@@ -98,12 +100,15 @@ jobs:
           fi
           if [[ "$app" != "both" ]]; then
             previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" 'refs/tags/v*' | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
+            if [[ "$app" == "phone" || "$app" == "books-mobile" ]]; then
+              previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/phone-v*' 'refs/tags/books-mobile-v*' 'refs/tags/v*' | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
+            fi
             if [[ "$app" == "books-pc" || "$app" == "finance-pc" ]]; then
               previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             fi
             shared_web=(home-app-web/projects/shell home-app-web/package.json home-app-web/package-lock.json home-app-web/angular.json)
-            if [[ "$app" == "books-mobile" ]]; then
-              app_files=(home-app-scanner)
+            if [[ "$app" == "phone" || "$app" == "books-mobile" ]]; then
+              app_files=(home-app-scanner changes/phone)
             elif [[ "$app" == "books-pc" ]]; then
               app_files=(home-app-books home-app-web/projects/books "${shared_web[@]}" changes/books)
             elif [[ "$app" == "finance-pc" ]]; then
@@ -115,6 +120,13 @@ jobs:
               echo "::error::Nothing changed in $app since $previous, so there is nothing to release."
               exit 1
             fi
+            if [[ "$app" == "phone" || "$app" == "books-mobile" ]]; then
+              {
+                echo "notes<<PHONE_NOTES_END"
+                node .github/scripts/phone-notes.mjs "$previous"
+                echo "PHONE_NOTES_END"
+              } >> "$GITHUB_OUTPUT"
+            fi
           fi
           echo "number=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$prefix$version" >> "$GITHUB_OUTPUT"
@@ -123,7 +135,7 @@ jobs:
 
   scanner:
     needs: version
-    if: needs.version.outputs.app == 'books-mobile' || needs.version.outputs.app == 'both'
+    if: needs.version.outputs.app == 'phone' || needs.version.outputs.app == 'books-mobile' || needs.version.outputs.app == 'both'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
@@ -151,7 +163,7 @@ jobs:
 
       - name: Prepare the previous phone app so that it installs over this one
         run: |
-          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/books-mobile-v*' | awk -v current="books-mobile-v$VERSION" '!/-v0[.]0[.]/ && $0 != current && !found { print; found = 1 }')
+          previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/phone-v*' 'refs/tags/books-mobile-v*' | awk -v version="$VERSION" '!/-v0[.]0[.]/ && $0 != "phone-v" version && $0 != "books-mobile-v" version && !found { print; found = 1 }')
           IFS=. read -r major minor patch <<< "$VERSION"
           code=$((major * 10000 + minor * 100 + patch))
           git worktree add "$RUNNER_TEMP/previous" "$previous"
@@ -432,7 +444,7 @@ jobs:
         run: |
           case "$APP" in
             core-pc) echo "title=HomeApp na komputer $VERSION" >> "$GITHUB_OUTPUT" ;;
-            books-mobile) echo "title=HomeApp na telefon $VERSION" >> "$GITHUB_OUTPUT" ;;
+            phone | books-mobile) echo "title=HomeApp na telefon $VERSION" >> "$GITHUB_OUTPUT" ;;
             books-pc) echo "title=Biblioteka (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             finance-pc) echo "title=Finanse (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
@@ -451,4 +463,5 @@ jobs:
           make_latest: ${{ needs.version.outputs.prerelease == 'true' && 'false' || 'true' }}
           files: release-files/*
           fail_on_unmatched_files: true
-          generate_release_notes: true
+          body: ${{ needs.version.outputs.notes }}
+          generate_release_notes: ${{ needs.version.outputs.notes == '' }}
