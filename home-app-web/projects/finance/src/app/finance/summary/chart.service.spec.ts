@@ -96,6 +96,27 @@ describe('charts of the summary', () => {
     ]);
   });
 
+  it('shows all twelve recent months and six for fewer recent months', () => {
+    periodService.choose(periodService.recent(12));
+    expect(chartService.months().map(({ year, month }) => `${year}-${month}`)).toEqual([
+      '2026-1',
+      '2026-2',
+      '2026-3',
+      '2026-4',
+      '2026-5',
+      '2026-6',
+      '2026-7',
+      '2026-8',
+      '2026-9',
+      '2026-10',
+      '2026-11',
+      '2026-12',
+    ]);
+
+    periodService.choose(periodService.recent(3));
+    expect(chartService.months().map(({ month }) => month)).toEqual([7, 8, 9, 10, 11, 12]);
+  });
+
   it('reaches into the year before', () => {
     periodService.choose(periodService.containing('MONTH', '2026-02-01'));
 

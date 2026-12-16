@@ -1805,7 +1805,7 @@
   display: inline-block;
 }
 .period-panel {
-  width: 460px;
+  width: 560px;
   max-width: calc(100vw - 32px);
   padding: 16px;
   border-radius: 16px;

@@ -88,6 +88,20 @@
             {{ t('finance.period.show') }}
           </button>
         </div>
+      } @else if (unit() === 'RECENT') {
+        <div class="period-choices RECENT">
+          @for (months of recentMonths; track months) {
+            <button
+              type="button"
+              class="cal-month"
+              data-testid="recent-choice"
+              [attr.aria-pressed]="chosenRecent(months)"
+              (click)="chooseRecent(months)"
+            >
+              {{ t('finance.period.months.' + months) }}
+            </button>
+          }
+        </div>
       } @else {
         @if (unit() !== 'YEAR') {
           <div class="cal-head">

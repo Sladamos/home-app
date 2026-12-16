@@ -9,7 +9,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { AppIcon, DateField, LocalFormatService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { FinanceService } from '../data/finance.service';
-import { CalendarPeriod, PERIOD_UNITS, Period, PeriodService, PeriodUnit } from './period.service';
+import {
+  CalendarPeriod,
+  PERIOD_UNITS,
+  Period,
+  PeriodService,
+  PeriodUnit,
+  RECENT_MONTHS,
+} from './period.service';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -37,6 +44,7 @@ export class PeriodPicker {
   private readonly localFormatService = inject(LocalFormatService);
 
   protected readonly units = PERIOD_UNITS;
+  protected readonly recentMonths = RECENT_MONTHS;
   protected readonly positions = POSITIONS;
   protected readonly closeOnScroll = inject(Overlay).scrollStrategies.close();
   protected readonly open = signal(false);
@@ -55,7 +63,7 @@ export class PeriodPicker {
   protected readonly wrongRange = computed(() => this.from() > this.to());
   protected readonly choices = computed<CalendarPeriod[]>(() => {
     const unit = this.unit();
-    if (unit === 'RANGE') {
+    if (unit === 'RANGE' || unit === 'RECENT') {
       return [];
     }
     if (unit !== 'YEAR') {
@@ -91,6 +99,19 @@ export class PeriodPicker {
     }
   }
 
+  protected chooseRecent(months: number): void {
+    this.choose(this.periodService.recent(months));
+  }
+
+  protected chosenRecent(months: number): boolean {
+    const current = this.periodService.current();
+    return (
+      current.unit === 'RECENT' &&
+      this.periodService.endsThisMonth(current) &&
+      this.periodService.monthsOf(current) === months
+    );
+  }
+
   protected chosen(period: CalendarPeriod): boolean {
     const current = this.periodService.current();
     return current.unit === period.unit && current.from === period.from;
@@ -107,9 +128,13 @@ export class PeriodPicker {
   }
 
   protected title(translate: Translate): string {
-    const { unit, from, to } = this.periodService.current();
+    const current = this.periodService.current();
+    const { unit, from, to } = current;
     if (unit === 'RANGE') {
       return this.rangeTitle(from, to);
+    }
+    if (unit === 'RECENT') {
+      return this.recentTitle(current, translate);
     }
     if (unit === 'MONTH') {
       return this.localFormatService.monthTitle(from.slice(0, 7));
@@ -129,6 +154,22 @@ export class PeriodPicker {
 
   private numbersOf(period: CalendarPeriod): Record<string, string | number> {
     return { number: period.number, roman: ROMAN[period.number - 1] };
+  }
+
+  private recentTitle(period: Period, translate: Translate): string {
+    if (this.periodService.endsThisMonth(period)) {
+      const months = this.periodService.monthsOf(period);
+      return translate('finance.period.recent', {
+        months: translate(`finance.period.months.${months}`),
+      });
+    }
+    const { from, to } = period;
+    const end = this.localFormatService.monthTitle(to.slice(0, 7));
+    const start =
+      from.slice(0, 4) === to.slice(0, 4)
+        ? this.localFormatService.monthName(Number(from.slice(5, 7)))
+        : this.localFormatService.monthTitle(from.slice(0, 7));
+    return `${start} – ${end}`;
   }
 
   private rangeTitle(from: string, to: string): string {

@@ -73,9 +73,10 @@ export class ChartService {
     });
   });
   readonly months = computed<MonthSums[]>(() => {
-    const { unit, to } = this.periodService.current();
+    const current = this.periodService.current();
+    const { unit, to } = current;
     const { today } = this.periodService;
-    const count = unit === 'YEAR' ? MONTHS_IN_YEAR : SHOWN_MONTHS;
+    const count = this.shownMonths(current);
     const lastDay = unit !== 'YEAR' && today < to ? today : to;
     const periods: Period[] = [this.periodService.containing('MONTH', lastDay)];
     while (periods.length < count) {
@@ -106,6 +107,16 @@ export class ChartService {
   scaleOf(amounts: readonly number[]): number {
     const biggest = Math.max(...amounts, 0);
     return Math.max(SMALLEST_SCALE, Math.round(biggest / HIGHEST_POINT));
+  }
+
+  private shownMonths(period: Period): number {
+    if (period.unit === 'YEAR') {
+      return MONTHS_IN_YEAR;
+    }
+    if (period.unit === 'RECENT') {
+      return Math.max(SHOWN_MONTHS, this.periodService.monthsOf(period));
+    }
+    return SHOWN_MONTHS;
   }
 
   private knownDays(period: Period): number {
