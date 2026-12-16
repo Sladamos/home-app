@@ -86,8 +86,12 @@ class FinanceController(
         }
         val waiting = withContext(financeTools.networkDispatcher) {
             financeTools.expenseRelay.waiting(phoneConnection)
-        } ?: return
+        }
         if (phoneConnection() != phoneConnection) {
+            return
+        }
+        financeState.computerAnswered = waiting != null
+        if (waiting == null) {
             return
         }
         val onPhone = financeState.expenses.map { writtenExpense -> writtenExpense.id }.toSet()

@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterOutlet } from '@angular/router';
 import { AppIcon, PhonesService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { interval } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { AccountForm } from './accounts/account-form';
 import { DepositEnd } from './accounts/deposit-end';
@@ -43,6 +44,8 @@ const OTHER_PAGES = [
   '/settings',
 ];
 
+const PHONE_CHECK_MILLIS = 10_000;
+
 @Component({
   selector: 'app-finance-layout',
   imports: [
@@ -76,6 +79,7 @@ const OTHER_PAGES = [
   host: {
     '(window:beforeunload)': 'warnBeforeUnload($event)',
     '(window:focus)': 'phoneExpenseService.check()',
+    '(document:visibilitychange)': 'checkWhenShown()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -90,6 +94,7 @@ export class FinanceLayout {
   private readonly phonesService = inject(PhonesService);
   private readonly quickEntryService = inject(QuickEntryService);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -130,6 +135,18 @@ export class FinanceLayout {
   constructor() {
     this.financeService.load();
     this.phoneExpenseService.check();
+    interval(PHONE_CHECK_MILLIS)
+      .pipe(
+        filter(() => this.document.visibilityState === 'visible'),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.phoneExpenseService.check());
+  }
+
+  protected checkWhenShown(): void {
+    if (this.document.visibilityState === 'visible') {
+      this.phoneExpenseService.check();
+    }
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {

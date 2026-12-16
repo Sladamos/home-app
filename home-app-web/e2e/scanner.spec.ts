@@ -343,3 +343,19 @@ test.describe('scanning books with a phone', () => {
     await expect(dialog.locator('.cover img')).toBeVisible();
   });
 });
+
+test('books scanned by the phone are counted while the library stays open', async ({ page }) => {
+  await page.clock.install();
+  let waitingBooks = 0;
+  await page.route('**/api/books/scanner', (route) =>
+    route.fulfill({ json: { available: true, waiting: { books: waitingBooks } } }),
+  );
+  const library = new LibraryPage(page);
+  await library.open();
+  await expect(page.getByTestId('shelf-scanner')).toContainText('0');
+
+  waitingBooks = 2;
+  await page.clock.fastForward(10_000);
+
+  await expect(page.getByTestId('shelf-scanner')).toContainText('2');
+});

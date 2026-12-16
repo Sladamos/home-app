@@ -12,6 +12,8 @@ class FinanceState {
 
     var onComputer by mutableStateOf(emptyList<WaitingExpense>())
 
+    var computerAnswered by mutableStateOf(true)
+
     var sending by mutableStateOf(false)
 
     var notice by mutableStateOf<FinanceNotice?>(null)
