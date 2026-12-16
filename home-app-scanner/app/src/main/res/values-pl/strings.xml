@@ -97,4 +97,26 @@
     <string name="update_notification">Wersja %s czeka. Dotknij, żeby zaktualizować.</string>
     <string name="updated_title">HomeApp zaktualizowany</string>
     <string name="updated_notification">Masz wersję %s. Dotknij, żeby otworzyć.</string>
+    <string name="to_check_channel">Do sprawdzenia</string>
+    <string name="to_check_title">Do sprawdzenia na komputerze</string>
+    <string name="to_check_text">Czeka od ponad 3 dni: %s</string>
+    <string name="to_check_switch">Przypominaj o rzeczach do sprawdzenia</string>
+    <plurals name="to_check_phone_expenses">
+        <item quantity="one">%d wydatek z telefonu</item>
+        <item quantity="few">%d wydatki z telefonu</item>
+        <item quantity="many">%d wydatków z telefonu</item>
+        <item quantity="other">%d wydatku z telefonu</item>
+    </plurals>
+    <plurals name="to_check_recurring_months">
+        <item quantity="one">%d stała opłata</item>
+        <item quantity="few">%d stałe opłaty</item>
+        <item quantity="many">%d stałych opłat</item>
+        <item quantity="other">%d stałej opłaty</item>
+    </plurals>
+    <plurals name="to_check_books">
+        <item quantity="one">%d książka</item>
+        <item quantity="few">%d książki</item>
+        <item quantity="many">%d książek</item>
+        <item quantity="other">%d książki</item>
+    </plurals>
 </resources>

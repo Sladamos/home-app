@@ -1,0 +1,2 @@
+pl: Telefon raz dziennie przypomina, co czeka na komputerze w „Do sprawdzenia” dłużej niż 3 dni: wydatki z telefonu, stałe opłaty i zeskanowane książki. Przypomnienia wyłączysz w ustawieniach.
+en: Once a day the phone reminds you what has waited in "To check" on the computer for more than 3 days: expenses from the phone, recurring payments and scanned books. Reminders can be turned off in the settings.

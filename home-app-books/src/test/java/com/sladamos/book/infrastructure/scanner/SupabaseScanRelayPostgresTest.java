@@ -312,6 +312,37 @@ class SupabaseScanRelayPostgresTest {
         assertThat(supabaseScanRelay.waiting().books()).isEqualTo(1);
     }
 
+    private String longWaitingWith(String phoneKey) throws SQLException {
+        return answerTo("anon", "SELECT books_long_waiting(?::uuid, ?)::text", PHONE_ID, phoneKey);
+    }
+
+    @Test
+    void shouldCountOnlyBooksThatWaitForTheComputerForThreeDaysOrMore() throws SQLException {
+        assertThat(scanToWait("9788328708051")).isEqualTo("added");
+        assertThat(sendCoverToWait("9788328708051")).isEqualTo("added");
+        assertThat(sendCoverToWait("9791032305690")).isEqualTo("added");
+        assertThat(scanToWait("9788375780598")).isEqualTo("added");
+        assertThat(scan("9788324631766")).isEqualTo("added");
+        executeAsSuperuser(
+                "UPDATE scanned_isbn SET scanned_at = now() - interval '4 days'"
+                        + " WHERE isbn IN ('9788328708051', '9788324631766')",
+                "UPDATE scanned_cover SET sent_at = now() - interval '3 days 1 minute'",
+                "UPDATE scanned_isbn SET scanned_at = now() - interval '2 days' WHERE isbn = '9788375780598'");
+
+        assertThat(longWaitingWith(PHONE_KEY)).isEqualTo("{\"books\": 2}");
+    }
+
+    @Test
+    void shouldTellNothingAboutWaitingBooksToAPhoneThatIsNotConnected() throws SQLException {
+        assertThat(scanToWait("9788328708051")).isEqualTo("added");
+        executeAsSuperuser("UPDATE scanned_isbn SET scanned_at = now() - interval '5 days'");
+
+        assertThat(longWaitingWith("wrong-key")).isEqualTo("{\"books\": 0}");
+        assertThatThrownBy(
+                        () -> answerTo("authenticated", "SELECT books_long_waiting(?::uuid, ?)", PHONE_ID, PHONE_KEY))
+                .hasMessageContaining("permission denied");
+    }
+
     @Test
     void shouldMoveBooksScannedForAPageOfThePreviousVersionToTheWaitingOnes() throws SQLException {
         scanToWait("9788328708051");

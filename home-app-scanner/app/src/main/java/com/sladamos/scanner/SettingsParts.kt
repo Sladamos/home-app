@@ -1,3 +1,9 @@
 package com.sladamos.scanner
 
-class SettingsParts(val moduleSwitches: ModuleSwitches, val previousVersionButton: PreviousVersionButton)
+import com.sladamos.scanner.tocheck.ToCheckReminderSwitch
+
+class SettingsParts(
+    val moduleSwitches: ModuleSwitches,
+    val toCheckReminderSwitch: ToCheckReminderSwitch,
+    val previousVersionButton: PreviousVersionButton,
+)

@@ -65,6 +65,7 @@ class SettingsScreen(
                 }
             }
             settingsParts.moduleSwitches.Content()
+            settingsParts.toCheckReminderSwitch.Content()
             settingsParts.previousVersionButton.Content()
         }
     }

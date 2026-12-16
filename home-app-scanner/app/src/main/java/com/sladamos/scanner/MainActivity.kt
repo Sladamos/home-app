@@ -31,6 +31,9 @@ import com.sladamos.scanner.finance.FinanceTools
 import com.sladamos.scanner.finance.PreferencesExpenseStore
 import com.sladamos.scanner.finance.WaitingExpensesReader
 import com.sladamos.scanner.finance.WrittenExpensesText
+import com.sladamos.scanner.tocheck.ToCheckReminderPreference
+import com.sladamos.scanner.tocheck.ToCheckReminderSwitch
+import com.sladamos.scanner.tocheck.ToCheckReminderWorker
 import java.io.File
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
@@ -39,6 +42,7 @@ import kotlinx.coroutines.Dispatchers
 class MainActivity : ComponentActivity() {
 
     private val updateCheckName = "update-check"
+    private val toCheckReminderName = "to-check-reminder"
     private val missingStatus = -1
     private lateinit var scanFeedback: ScanFeedback
     private lateinit var apkInstaller: ApkInstaller
@@ -80,7 +84,9 @@ class MainActivity : ComponentActivity() {
             FinanceController(financeTools(databaseFunctions), connectionController, lifecycleScope)
         val shownModules = ShownModules(PreferencesHiddenModuleStore(this))
         val previousVersionButton = PreviousVersionButton(phoneUpdates, homeAppParts)
-        val settingsParts = SettingsParts(ModuleSwitches(shownModules, homeAppColors), previousVersionButton)
+        val toCheckReminderSwitch = ToCheckReminderSwitch(ToCheckReminderPreference(this), homeAppColors)
+        val settingsParts =
+            SettingsParts(ModuleSwitches(shownModules, homeAppColors), toCheckReminderSwitch, previousVersionButton)
         val appScreens = AppScreens(
             appNavigation,
             ConnectScreen(connectionController, cameraAccess, previousVersionButton, homeAppLook),
@@ -98,6 +104,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         scheduleUpdateChecks()
+        scheduleToCheckReminders()
         phoneUpdates.check()
     }
 
@@ -155,6 +162,15 @@ class MainActivity : ComponentActivity() {
             LocalDate::now,
             Dispatchers.IO,
         )
+    }
+
+    private fun scheduleToCheckReminders() {
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val dailyReminder = PeriodicWorkRequest.Builder(ToCheckReminderWorker::class.java, 1, TimeUnit.DAYS)
+            .setConstraints(constraints)
+            .build()
+        WorkManager.getInstance(this)
+            .enqueueUniquePeriodicWork(toCheckReminderName, ExistingPeriodicWorkPolicy.KEEP, dailyReminder)
     }
 
     private fun scheduleUpdateChecks() {
