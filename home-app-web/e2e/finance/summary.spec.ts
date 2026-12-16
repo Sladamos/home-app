@@ -163,3 +163,36 @@ test('money put aside or lent is its own part of the income and leads to its ope
   await expect(page.getByTestId('operation')).toHaveCount(1);
   await expect(page.getByTestId('operation')).toContainText('Paulina');
 });
+
+test('recent months count the current month and move by their length', async ({ page, budget }) => {
+  await page.clock.install({ time: new Date('2026-08-10T10:00:00') });
+  await budget.open();
+  await budget.startExpense('Obiad', '30', 'Konto');
+  await budget.save();
+  await page.clock.setSystemTime(new Date('2026-12-16T10:00:00'));
+  await budget.open();
+  await page.getByTestId('open-summary').click();
+
+  await page.getByTestId('period').click();
+  await page.getByTestId('unit-RECENT').click();
+  await page.getByTestId('recent-choice').filter({ hasText: '3 miesiące' }).click();
+  await expect(page.getByTestId('period')).toHaveText('Ostatnie 3 miesiące');
+  await expect(page.getByTestId('stat-spent')).toContainText('0,00');
+  await expect(page.getByTestId('next-period')).toBeDisabled();
+
+  await page.getByTestId('previous-period').click();
+  await expect(page.getByTestId('period')).toHaveText(/lipiec – wrzesień 2026/i);
+  await expect(page.getByTestId('stat-spent')).toContainText('30,00');
+
+  await page.getByTestId('next-period').click();
+  await expect(page.getByTestId('period')).toHaveText('Ostatnie 3 miesiące');
+  await page.getByTestId('period').click();
+  await expect(page.getByTestId('recent-choice').filter({ hasText: '3 miesiące' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByTestId('recent-choice').filter({ hasText: '12 miesięcy' }).click();
+  await expect(page.getByTestId('period')).toHaveText('Ostatnie 12 miesięcy');
+  await expect(page.getByTestId('stat-spent')).toContainText('30,00');
+  await expect(page.getByTestId('month')).toHaveCount(12);
+});

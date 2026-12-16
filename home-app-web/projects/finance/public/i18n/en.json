@@ -44,11 +44,18 @@
         "QUARTER": "Quarter",
         "HALF_YEAR": "Half-year",
         "YEAR": "Year",
+        "RECENT": "Recent",
         "RANGE": "Range"
       },
       "short": {
         "QUARTER": "Q{{number}}",
         "HALF_YEAR": "H{{number}}"
+      },
+      "recent": "Last {{months}}",
+      "months": {
+        "3": "3 months",
+        "6": "6 months",
+        "12": "12 months"
       },
       "show": "Show",
       "wrongRange": "\"From\" must be before \"To\"",

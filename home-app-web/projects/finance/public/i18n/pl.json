@@ -44,11 +44,18 @@
         "QUARTER": "Kwartał",
         "HALF_YEAR": "Półrocze",
         "YEAR": "Rok",
+        "RECENT": "Ostatnie",
         "RANGE": "Zakres"
       },
       "short": {
         "QUARTER": "{{roman}} kwartał",
         "HALF_YEAR": "{{roman}} półrocze"
+      },
+      "recent": "Ostatnie {{months}}",
+      "months": {
+        "3": "3 miesiące",
+        "6": "6 miesięcy",
+        "12": "12 miesięcy"
       },
       "show": "Pokaż",
       "wrongRange": "Data „Od” musi być przed datą „Do”",

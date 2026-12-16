@@ -12,7 +12,7 @@ import {
   PURPOSES,
 } from '../data/finance-models';
 import { LIMIT_STATES } from '../limits/limit.service';
-import { PERIOD_UNITS } from '../period/period.service';
+import { PERIOD_UNITS, RECENT_MONTHS } from '../period/period.service';
 import { MISSING_FIELDS } from '../phone/phone-expense.service';
 import { ACCOUNT_ICONS, KIND_ICONS } from './finance-icon';
 
@@ -44,6 +44,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'finance.heroKinds.mode': HERO_KINDS_MODES,
   'finance.period.unit': PERIOD_UNITS,
   'finance.period.short': ['QUARTER', 'HALF_YEAR'],
+  'finance.period.months': RECENT_MONTHS.map(String),
   'finance.icon': [...ACCOUNT_ICONS, ...KIND_ICONS],
 };
 
