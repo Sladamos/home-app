@@ -14,6 +14,7 @@
     <string name="finance_example">np. lidl 80 jedzenie</string>
     <string name="finance_waiting">Czeka na wysłanie</string>
     <string name="finance_old">Zainstaluj albo zaktualizuj Finanse na komputerze. Wydatki poczekają w telefonie.</string>
+    <string name="finance_computer_unreachable">Nie udało się sprawdzić komputera. Lista poniżej może być nieaktualna.</string>
     <string name="finance_too_many">Na komputerze czeka już 300 wydatków. Sprawdź je, a reszta dojdzie sama.</string>
     <string name="finance_no_voice">Ten telefon nie ma rozpoznawania mowy.</string>
     <string name="finance_remove_title">Usunąć ten wydatek?</string>

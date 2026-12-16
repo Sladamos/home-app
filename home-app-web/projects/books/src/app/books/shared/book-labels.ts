@@ -77,6 +77,8 @@ export function romanNumeral(value: number): string {
   return roman;
 }
 
+const DUPLICATE_NUMBER = / \(\d{1,9}\)$/;
+
 export function titleWithVolume(
   title: string | undefined,
   volumeNumber: number | string | undefined,
@@ -86,7 +88,12 @@ export function titleWithVolume(
   if (!number) {
     return text;
   }
-  return `${text} ${romanNumeral(number)}`;
+  const copyNumber = DUPLICATE_NUMBER.exec(text);
+  if (!copyNumber) {
+    return `${text} ${romanNumeral(number)}`;
+  }
+  const base = text.slice(0, copyNumber.index);
+  return `${base} ${romanNumeral(number)}${copyNumber[0]}`;
 }
 
 export function authorNames(authors: AuthorsView | undefined): readonly string[] {

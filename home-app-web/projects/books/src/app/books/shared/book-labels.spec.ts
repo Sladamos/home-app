@@ -62,4 +62,11 @@ describe('book labels', () => {
     expect(titleWithVolume('Potop', '14')).toBe('Potop XIV');
     expect(titleWithVolume('Lalka', undefined)).toBe('Lalka');
   });
+
+  it('puts the volume before the number of a duplicated copy', () => {
+    expect(titleWithVolume('Dziedzictwo (1)', 1)).toBe('Dziedzictwo I (1)');
+    expect(titleWithVolume('Dziedzictwo (12)', '3')).toBe('Dziedzictwo III (12)');
+    expect(titleWithVolume('Dziedzictwo (1)', undefined)).toBe('Dziedzictwo (1)');
+    expect(titleWithVolume('Rok (wydanie drugie)', 2)).toBe('Rok (wydanie drugie) II');
+  });
 });

@@ -231,4 +231,26 @@ class FinanceControllerTest {
 
         assertThat(financeController.financeState.onComputer).isEmpty()
     }
+
+    @Test
+    fun tellsWhenTheComputerCouldNotBeChecked() {
+        expenseRelay.onComputer = null
+        val financeController = controller()
+
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.computerAnswered).isEqualTo(false)
+    }
+
+    @Test
+    fun stopsTellingOnceTheComputerAnswersAgain() {
+        expenseRelay.onComputer = null
+        val financeController = controller()
+        runBlocking { financeController.sendWaiting() }
+
+        expenseRelay.onComputer = emptyList()
+        runBlocking { financeController.sendWaiting() }
+
+        assertThat(financeController.financeState.computerAnswered).isEqualTo(true)
+    }
 }

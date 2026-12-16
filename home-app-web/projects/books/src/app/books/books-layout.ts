@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { interval } from 'rxjs';
 import { EventType, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -20,6 +22,8 @@ import { BOOK_SPINES } from './shared/book-loader';
 import { ShelfService } from './shelf/shelf.service';
 import { BookWalkService } from './walk/book-walk.service';
 import { AppIcon } from '@home-app/shell';
+
+const PHONE_CHECK_MILLIS = 10_000;
 
 @Component({
   selector: 'app-books-layout',
@@ -38,7 +42,10 @@ import { AppIcon } from '@home-app/shell';
       display: contents;
     }
   `,
-  host: { '(window:focus)': 'phoneScannerService.checkWaiting()' },
+  host: {
+    '(window:focus)': 'phoneScannerService.checkWaiting()',
+    '(document:visibilitychange)': 'checkWhenShown()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BooksLayout implements OnInit {
@@ -48,6 +55,7 @@ export class BooksLayout implements OnInit {
   protected readonly phoneScannerService = inject(PhoneScannerService);
   private readonly bookWalkService = inject(BookWalkService);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly backupFormats = BOOK_BACKUP_FORMATS;
   protected readonly choosingBackupFormat = signal(false);
@@ -83,9 +91,24 @@ export class BooksLayout implements OnInit {
       !this.onStatisticsPage(),
   );
 
+  constructor() {
+    interval(PHONE_CHECK_MILLIS)
+      .pipe(
+        filter(() => this.document.visibilityState === 'visible'),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.phoneScannerService.checkWaiting());
+  }
+
   ngOnInit(): void {
     this.shelfService.refresh();
     this.phoneScannerService.checkWaiting();
+  }
+
+  protected checkWhenShown(): void {
+    if (this.document.visibilityState === 'visible') {
+      this.phoneScannerService.checkWaiting();
+    }
   }
 
   protected showAllBooks(): void {

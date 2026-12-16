@@ -14,6 +14,7 @@
     <string name="finance_example">e.g. lidl 80 food</string>
     <string name="finance_waiting">Waiting to be sent</string>
     <string name="finance_old">Install or update Finance on the computer. Expenses will wait on the phone.</string>
+    <string name="finance_computer_unreachable">Could not check the computer. The list below may be out of date.</string>
     <string name="finance_too_many">300 expenses are already waiting on the computer. Check them and the rest will follow.</string>
     <string name="finance_no_voice">This phone has no speech recognition.</string>
     <string name="finance_remove_title">Remove this expense?</string>

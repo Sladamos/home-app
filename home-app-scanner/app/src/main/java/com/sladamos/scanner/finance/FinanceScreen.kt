@@ -44,7 +44,7 @@ class FinanceScreen(
     private val homeAppLook: HomeAppLook,
 ) {
 
-    private val repeatMillis = 30_000L
+    private val repeatMillis = 10_000L
     private val rowShape = RoundedCornerShape(16.dp)
     private val fieldShape = RoundedCornerShape(14.dp)
     private val dayPattern = "d MMMM"
@@ -69,6 +69,13 @@ class FinanceScreen(
             financeState.notice?.let { notice ->
                 Text(
                     stringResource(notice.text),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = homeAppLook.homeAppColors.warning,
+                )
+            }
+            if (!financeState.computerAnswered) {
+                Text(
+                    stringResource(R.string.finance_computer_unreachable),
                     style = MaterialTheme.typography.bodyLarge,
                     color = homeAppLook.homeAppColors.warning,
                 )
