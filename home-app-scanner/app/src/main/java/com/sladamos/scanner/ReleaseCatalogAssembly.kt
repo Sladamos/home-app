@@ -8,7 +8,7 @@ class ReleaseCatalogAssembly(private val context: Context, private val appVersio
 
     fun releaseCatalog(): ReleaseCatalog {
         val releaseSource = ReleaseSourceReader(context).read()
-        val gitHubReleaseReader = GitHubReleaseReader(appVersionReader, releaseSource.tagPrefix)
+        val gitHubReleaseReader = GitHubReleaseReader(appVersionReader, releaseSource.tagPrefixes)
         return GitHubReleaseCatalog(releaseSource, gitHubReleaseReader)
     }
 }
