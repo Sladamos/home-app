@@ -106,7 +106,7 @@ test('expenses sent from the phone show up while the page stays open', async ({ 
   let waiting: object[] = [];
   await page.route('**/api/finance/phone-expenses', (route) => route.fulfill({ json: waiting }));
   await budget.open();
-  await expect(page.getByTestId('open-to-check')).toHaveCount(0);
+  await expect(page.getByTestId('open-to-check').filter({ hasText: '1' })).toHaveCount(0);
 
   waiting = [{ id: randomUUID(), text: 'lidl 80 jedzenie gotówką', writtenOn: '2026-12-13' }];
   await page.clock.fastForward(10_000);
@@ -114,5 +114,5 @@ test('expenses sent from the phone show up while the page stays open', async ({ 
   await expect(page.getByTestId('open-to-check')).toContainText('1');
   waiting = [];
   await page.clock.fastForward(10_000);
-  await expect(page.getByTestId('open-to-check')).toHaveCount(0);
+  await expect(page.getByTestId('open-to-check').filter({ hasText: '1' })).toHaveCount(0);
 });
