@@ -1,0 +1,990 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Home App Organizer API",
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/organizer/tasks/{taskId}/completions/{id}" : {
+      "put" : {
+        "tags" : [ "Organizer completions" ],
+        "operationId" : "putOrganizerCompletion",
+        "parameters" : [ {
+          "name" : "taskId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutOrganizerCompletionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "The task is already finished",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "The task was done; it is finished or waits for its next date",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerTaskView"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "This completion was already saved; nothing changed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerTaskView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Organizer completions" ],
+        "operationId" : "deleteOrganizerCompletion",
+        "parameters" : [ {
+          "name" : "taskId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Only the newest completion of a task can be undone",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The task is back as it was before this completion"
+          }
+        }
+      }
+    },
+    "/api/organizer/tasks/{id}" : {
+      "put" : {
+        "tags" : [ "Organizer tasks" ],
+        "operationId" : "putOrganizerTask",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutOrganizerTaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Task added at the end of the list",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerTaskView"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Title, description and timing replaced",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerTaskView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Organizer tasks" ],
+        "operationId" : "deleteOrganizerTask",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The task and its history do not exist any more"
+          }
+        }
+      }
+    },
+    "/api/organizer/tasks/{id}/due" : {
+      "put" : {
+        "tags" : [ "Organizer tasks" ],
+        "operationId" : "putOrganizerTaskDue",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutOrganizerTaskDueRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The task was moved; ONCE keeps a fixed schedule, SCHEDULE moves it",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerTaskView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizer/settings" : {
+      "get" : {
+        "tags" : [ "Organizer settings" ],
+        "operationId" : "organizerSettings",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerReminderSettingsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Organizer settings" ],
+        "operationId" : "putOrganizerSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutOrganizerReminderSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Reminders come at the sent hour, as Windows notifications or not",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerReminderSettingsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizer/backup" : {
+      "get" : {
+        "tags" : [ "Organizer backup" ],
+        "operationId" : "downloadOrganizerBackup",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "One file with everything the organizer keeps",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Organizer backup" ],
+        "operationId" : "restoreOrganizerBackup",
+        "requestBody" : {
+          "content" : {
+            "application/octet-stream" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "The file is not a backup of organizer",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Everything was replaced with the content of the file; the previous state was saved in the backup folder first"
+          }
+        }
+      }
+    },
+    "/api/organizer/backup/summary" : {
+      "post" : {
+        "tags" : [ "Organizer backup" ],
+        "operationId" : "inspectOrganizerBackup",
+        "requestBody" : {
+          "content" : {
+            "application/octet-stream" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "byte"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "The file is not a backup of organizer",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "What the file contains, without changing anything",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerBackupSummaryView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizer/tasks" : {
+      "get" : {
+        "tags" : [ "Organizer tasks" ],
+        "operationId" : "organizerTasks",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganizerTaskView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizer/completions" : {
+      "get" : {
+        "tags" : [ "Organizer completions" ],
+        "operationId" : "organizerCompletions",
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganizerCompletionView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          }
+        }
+      },
+      "OrganizerDueRequest" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        }
+      },
+      "PutOrganizerCompletionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "doneOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "next" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULE", "CHOSEN", "UNDATED" ]
+          },
+          "nextDue" : {
+            "$ref" : "#/components/schemas/OrganizerDueRequest"
+          }
+        }
+      },
+      "OrganizerDueView" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        },
+        "required" : [ "date" ]
+      },
+      "OrganizerRecurrenceView" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "NONE", "FIXED", "AFTER_DONE" ]
+          },
+          "everyCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "everyUnit" : {
+            "type" : "string",
+            "enum" : [ "DAY", "WEEK", "MONTH", "YEAR" ]
+          }
+        },
+        "required" : [ "kind" ]
+      },
+      "OrganizerReminderView" : {
+        "type" : "object",
+        "properties" : {
+          "beforeCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "beforeUnit" : {
+            "type" : "string",
+            "enum" : [ "DAY", "WEEK", "MONTH", "YEAR" ]
+          },
+          "repeatEveryDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "beforeCount", "beforeUnit" ]
+      },
+      "OrganizerTaskView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "due" : {
+            "$ref" : "#/components/schemas/OrganizerDueView"
+          },
+          "recurrence" : {
+            "$ref" : "#/components/schemas/OrganizerRecurrenceView"
+          },
+          "reminder" : {
+            "$ref" : "#/components/schemas/OrganizerReminderView"
+          },
+          "scheduledOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nextDateIfDoneToday" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "finished" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "description", "finished", "id", "recurrence", "title" ]
+      },
+      "OrganizerRecurrenceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "NONE", "FIXED", "AFTER_DONE" ]
+          },
+          "everyCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "everyUnit" : {
+            "type" : "string",
+            "enum" : [ "DAY", "WEEK", "MONTH", "YEAR" ]
+          }
+        }
+      },
+      "OrganizerReminderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "beforeCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "beforeUnit" : {
+            "type" : "string",
+            "enum" : [ "DAY", "WEEK", "MONTH", "YEAR" ]
+          },
+          "repeatEveryDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PutOrganizerTaskRequest" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "due" : {
+            "$ref" : "#/components/schemas/OrganizerDueRequest"
+          },
+          "recurrence" : {
+            "$ref" : "#/components/schemas/OrganizerRecurrenceRequest"
+          },
+          "reminder" : {
+            "$ref" : "#/components/schemas/OrganizerReminderRequest"
+          }
+        }
+      },
+      "PutOrganizerTaskDueRequest" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "ONCE", "SCHEDULE" ]
+          }
+        }
+      },
+      "PutOrganizerReminderSettingsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reminderHour" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "desktopNotices" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "OrganizerReminderSettingsView" : {
+        "type" : "object",
+        "properties" : {
+          "reminderHour" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "desktopNotices" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "desktopNotices", "reminderHour" ]
+      },
+      "OrganizerBackupSummaryView" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tasks" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "createdAt", "tasks" ]
+      },
+      "OrganizerCompletionView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "taskId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "doneOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "due" : {
+            "$ref" : "#/components/schemas/OrganizerDueView"
+          }
+        },
+        "required" : [ "doneOn", "id", "recordedAt", "taskId" ]
+      }
+    }
+  }
+}

@@ -1,0 +1,261 @@
+package com.sladamos.organizer.api;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.sladamos.HomeApp;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest(classes = HomeApp.class)
+@AutoConfigureMockMvc
+class OrganizerTaskControllerTest {
+
+    private static final String EVERY_TWO_MONTHS = "\"everyCount\":2,\"everyUnit\":\"MONTH\"";
+    private static final String EVERY_TEN_DAYS = "\"everyCount\":10,\"everyUnit\":\"DAY\"";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private OrganizerApiClient api;
+
+    @BeforeEach
+    void startEmpty() {
+        jdbcTemplate.update("DELETE FROM organizer.task");
+        api = new OrganizerApiClient(mockMvc);
+    }
+
+    @Test
+    void addsATaskWithTheIdSentByTheClient() throws Exception {
+        String id = UUID.randomUUID().toString();
+        String json = "{\"title\":\" Odebrać paczkę \",\"description\":\"Paczkomat WAW01\","
+                + "\"due\":{\"date\":\"2026-12-17\",\"time\":\"18:00\"},\"recurrence\":{\"kind\":\"NONE\"},"
+                + "\"reminder\":{\"beforeCount\":1,\"beforeUnit\":\"DAY\",\"repeatEveryDays\":1}}";
+
+        api.putJson("/tasks/" + id, json)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.title").value("Odebrać paczkę"))
+                .andExpect(jsonPath("$.description").value("Paczkomat WAW01"))
+                .andExpect(jsonPath("$.due.date").value("2026-12-17"))
+                .andExpect(jsonPath("$.due.time").value("18:00:00"))
+                .andExpect(jsonPath("$.recurrence.kind").value("NONE"))
+                .andExpect(jsonPath("$.reminder.beforeCount").value(1))
+                .andExpect(jsonPath("$.reminder.beforeUnit").value("DAY"))
+                .andExpect(jsonPath("$.reminder.repeatEveryDays").value(1))
+                .andExpect(jsonPath("$.finished").value(false));
+    }
+
+    @Test
+    void replacesATaskSentAgain() throws Exception {
+        String id = api.addTask(api.oneOff("Kupić prezent", "2026-12-20"));
+
+        api.putJson("/tasks/" + id, api.oneOff("Kupić prezent dla mamy", null))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Kupić prezent dla mamy"))
+                .andExpect(jsonPath("$.due").isEmpty());
+        api.read("/tasks").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void listsTasksInTheOrderTheyWereAdded() throws Exception {
+        api.addTask(api.oneOff("Pierwsze", null));
+        api.addTask(api.oneOff("Drugie", "2026-12-01"));
+        api.addTask(api.oneOff("Trzecie", null));
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].title").value("Pierwsze"))
+                .andExpect(jsonPath("$[1].title").value("Drugie"))
+                .andExpect(jsonPath("$[2].title").value("Trzecie"));
+    }
+
+    @Test
+    void refusesATaskWithoutATitle() throws Exception {
+        api.putJson("/tasks/" + UUID.randomUUID(), api.oneOff(" ", null))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.title"));
+    }
+
+    @Test
+    void refusesAnHourWithoutADay() throws Exception {
+        String json = "{\"title\":\"Dentysta\",\"due\":{\"time\":\"10:30\"},\"recurrence\":{\"kind\":\"NONE\"}}";
+
+        api.putJson("/tasks/" + UUID.randomUUID(), json)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.due"));
+    }
+
+    @Test
+    void refusesARecurrenceWithoutHowOften() throws Exception {
+        String json = "{\"title\":\"Pościel\",\"due\":null,\"recurrence\":{\"kind\":\"AFTER_DONE\"}}";
+
+        api.putJson("/tasks/" + UUID.randomUUID(), json)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.interval"));
+    }
+
+    @Test
+    void refusesAnUnreadableRequest() throws Exception {
+        api.putJson("/tasks/" + UUID.randomUUID(), "{\"title\":")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.request"));
+    }
+
+    @Test
+    void proposesTheNextDateOfARecurringTask() throws Exception {
+        String id = api.addTask(api.recurring("Prąd", "2026-12-15", "FIXED", EVERY_TWO_MONTHS));
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].id").value(id))
+                .andExpect(jsonPath("$[0].recurrence.everyCount").value(2))
+                .andExpect(jsonPath("$[0].recurrence.everyUnit").value("MONTH"))
+                .andExpect(jsonPath("$[0].scheduledOn").value("2026-12-15"))
+                .andExpect(jsonPath("$[0].nextDateIfDoneToday").value("2027-02-15"));
+    }
+
+    @Test
+    void movesOnlyThisOnce() throws Exception {
+        String id = api.addTask(api.recurring("Prąd", "2026-12-15", "FIXED", EVERY_TWO_MONTHS));
+
+        api.putJson("/tasks/" + id + "/due", "{\"date\":\"2026-12-19\",\"time\":\"09:00\",\"scope\":\"ONCE\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.due.date").value("2026-12-19"))
+                .andExpect(jsonPath("$.due.time").value("09:00:00"))
+                .andExpect(jsonPath("$.scheduledOn").value("2026-12-15"));
+    }
+
+    @Test
+    void movesTheWholeSchedule() throws Exception {
+        String id = api.addTask(api.recurring("Prąd", "2026-12-15", "FIXED", EVERY_TWO_MONTHS));
+
+        api.putJson("/tasks/" + id + "/due", "{\"date\":\"2026-12-20\",\"scope\":\"SCHEDULE\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.due.date").value("2026-12-20"))
+                .andExpect(jsonPath("$.scheduledOn").value("2026-12-20"));
+    }
+
+    @Test
+    void refusesToMoveWithoutADate() throws Exception {
+        String id = api.addTask(api.oneOff("Kran", null));
+
+        api.putJson("/tasks/" + id + "/due", "{\"scope\":\"ONCE\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.due"));
+    }
+
+    @Test
+    void finishesAOneOffTaskAndKeepsItInTheHistory() throws Exception {
+        String id = api.addTask(api.oneOff("Oddać książkę", "2026-12-16"));
+        String completionId = UUID.randomUUID().toString();
+
+        api.putJson("/tasks/" + id + "/completions/" + completionId, api.completion("2026-12-17", "SCHEDULE"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.finished").value(true));
+
+        api.read("/completions")
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(completionId))
+                .andExpect(jsonPath("$[0].taskId").value(id))
+                .andExpect(jsonPath("$[0].doneOn").value("2026-12-17"))
+                .andExpect(jsonPath("$[0].due.date").value("2026-12-16"));
+    }
+
+    @Test
+    void changesNothingWhenTheSameCompletionArrivesTwice() throws Exception {
+        String id = api.addTask(api.recurring("Pościel", "2026-12-12", "AFTER_DONE", EVERY_TEN_DAYS));
+        String path = "/tasks/" + id + "/completions/" + UUID.randomUUID();
+
+        api.putJson(path, api.completion("2026-12-12", "SCHEDULE")).andExpect(status().isCreated());
+        api.putJson(path, api.completion("2026-12-12", "SCHEDULE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.due.date").value("2026-12-22"));
+        api.read("/completions").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void refusesToFinishAFinishedTask() throws Exception {
+        String id = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
+        api.complete(id, api.completion("2026-12-17", "SCHEDULE")).andExpect(status().isCreated());
+
+        api.complete(id, api.completion("2026-12-17", "SCHEDULE"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("organizer.task.finished"));
+    }
+
+    @Test
+    void setsTheChosenNextDate() throws Exception {
+        String id = api.addTask(api.recurring("Filtr", "2026-12-17", "AFTER_DONE", EVERY_TEN_DAYS));
+        String json = "{\"doneOn\":\"2026-12-17\",\"next\":\"CHOSEN\",\"nextDue\":{\"date\":\"2027-01-10\"}}";
+
+        api.complete(id, json).andExpect(status().isCreated()).andExpect(jsonPath("$.due.date").value("2027-01-10"));
+    }
+
+    @Test
+    void leavesARecurringTaskWithoutADate() throws Exception {
+        String id = api.addTask(api.recurring("Filtr", "2026-12-17", "AFTER_DONE", EVERY_TEN_DAYS));
+
+        api.complete(id, api.completion("2026-12-17", "UNDATED"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.due").isEmpty())
+                .andExpect(jsonPath("$.finished").value(false));
+    }
+
+    @Test
+    void undoesTheNewestCompletion() throws Exception {
+        String id = api.addTask(api.recurring("Prąd", "2026-12-15", "FIXED", EVERY_TWO_MONTHS));
+        String completionId = UUID.randomUUID().toString();
+        api.putJson("/tasks/" + id + "/completions/" + completionId, api.completion("2026-12-17", "SCHEDULE"));
+
+        api.remove("/tasks/" + id + "/completions/" + completionId).andExpect(status().isNoContent());
+
+        api.read("/completions").andExpect(jsonPath("$", hasSize(0)));
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].due.date").value("2026-12-15"))
+                .andExpect(jsonPath("$[0].scheduledOn").value("2026-12-15"));
+    }
+
+    @Test
+    void refusesToUndoACompletionThatIsNotTheNewest() throws Exception {
+        String id = api.addTask(api.recurring("Pościel", "2026-12-12", "AFTER_DONE", EVERY_TEN_DAYS));
+        String first = UUID.randomUUID().toString();
+        api.putJson("/tasks/" + id + "/completions/" + first, api.completion("2026-12-12", "SCHEDULE"));
+        api.complete(id, api.completion("2026-12-22", "SCHEDULE"));
+
+        api.remove("/tasks/" + id + "/completions/" + first)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("organizer.completion.notNewest"));
+    }
+
+    @Test
+    void forgetsTheTaskWithItsHistory() throws Exception {
+        String id = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
+        api.complete(id, api.completion("2026-12-17", "SCHEDULE"));
+
+        api.remove("/tasks/" + id).andExpect(status().isNoContent());
+        api.remove("/tasks/" + id).andExpect(status().isNoContent());
+
+        api.read("/tasks").andExpect(jsonPath("$", hasSize(0)));
+        api.read("/completions").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void saysAnUnknownTaskDoesNotExist() throws Exception {
+        String path = "/tasks/" + UUID.randomUUID();
+
+        api.putJson(path + "/due", "{\"date\":\"2026-12-20\",\"scope\":\"ONCE\"}")
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.messageKey").value("organizer.task.notFound"));
+        api.complete(UUID.randomUUID().toString(), api.completion("2026-12-17", "SCHEDULE"))
+                .andExpect(status().isNotFound());
+    }
+}

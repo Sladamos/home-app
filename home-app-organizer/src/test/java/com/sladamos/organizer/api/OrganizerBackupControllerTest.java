@@ -1,0 +1,112 @@
+package com.sladamos.organizer.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.sladamos.HomeApp;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest(classes = HomeApp.class)
+@AutoConfigureMockMvc
+class OrganizerBackupControllerTest {
+
+    private static final Path BACKUP_FOLDER = Path.of("target", "test-backups");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private OrganizerApiClient api;
+
+    @BeforeEach
+    void startEmpty() {
+        jdbcTemplate.update("DELETE FROM organizer.task");
+        api = new OrganizerApiClient(mockMvc);
+    }
+
+    @Test
+    void bringsBackTasksTheirHistoryAndSettings() throws Exception {
+        String done = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
+        String completionId = UUID.randomUUID().toString();
+        api.putJson("/tasks/" + done + "/completions/" + completionId, api.completion("2026-12-17", "SCHEDULE"));
+        String recurring = api.addTask(
+                api.recurring("Prąd", "2026-12-15", "FIXED", "\"everyCount\":2,\"everyUnit\":\"MONTH\""));
+        api.putJson("/tasks/" + recurring + "/due", "{\"date\":\"2026-12-19\",\"scope\":\"ONCE\"}");
+        byte[] backup = api.read("/backup")
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", startsWith("attachment; filename=\"organizer-")))
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+        api.remove("/tasks/" + done);
+        api.addTask(api.oneOff("Później dodane", null));
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].title").value("Kurtka"))
+                .andExpect(jsonPath("$[0].finished").value(true))
+                .andExpect(jsonPath("$[1].due.date").value("2026-12-19"))
+                .andExpect(jsonPath("$[1].scheduledOn").value("2026-12-15"));
+        api.read("/completions").andExpect(jsonPath("$[0].id").value(completionId));
+    }
+
+    @Test
+    void keepsTheStateBeforeRestoringInTheBackupFolder() throws Exception {
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.addTask(api.oneOff("Zapisane przed przywróceniem", null));
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        assertThat(newestBackupText()).contains("Zapisane przed przywróceniem");
+    }
+
+    @Test
+    void describesABackupWithoutChangingAnything() throws Exception {
+        api.addTask(api.oneOff("Kran", null));
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.addTask(api.oneOff("Pudełko", null));
+
+        api.inspect(backup).andExpect(status().isOk()).andExpect(jsonPath("$.tasks").value(1));
+
+        api.read("/tasks").andExpect(jsonPath("$", hasSize(2)));
+    }
+
+    @Test
+    void refusesAFileThatIsNotABackupOfTheOrganizer() throws Exception {
+        byte[] notABackup = "{\"formatVersion\":1,\"accounts\":[]}".getBytes(StandardCharsets.UTF_8);
+
+        api.restore(notABackup)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("organizer.backup.format"));
+        api.inspect("nie json".getBytes(StandardCharsets.UTF_8)).andExpect(status().isUnprocessableContent());
+    }
+
+    private String newestBackupText() throws IOException {
+        try (Stream<Path> files = Files.list(BACKUP_FOLDER)) {
+            Path newest = files.filter(file -> file.getFileName().toString().startsWith("organizer-"))
+                    .max(Path::compareTo)
+                    .orElseThrow();
+            return Files.readString(newest);
+        }
+    }
+}

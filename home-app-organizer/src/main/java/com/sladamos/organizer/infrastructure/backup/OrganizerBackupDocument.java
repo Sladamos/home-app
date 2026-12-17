@@ -1,0 +1,40 @@
+package com.sladamos.organizer.infrastructure.backup;
+
+import com.sladamos.organizer.domain.task.PeriodUnit;
+import com.sladamos.organizer.domain.task.RecurrenceKind;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
+
+public record OrganizerBackupDocument(
+        int formatVersion,
+        Instant createdAt,
+        List<TaskDocument> tasks,
+        List<CompletionDocument> completions,
+        SettingsDocument settings) {
+
+    public record TaskDocument(
+            UUID id,
+            String title,
+            String description,
+            DueDocument due,
+            RecurrenceDocument recurrence,
+            ReminderDocument reminder,
+            ScheduleDocument schedule,
+            boolean finished) {}
+
+    public record DueDocument(LocalDate date, LocalTime time) {}
+
+    public record RecurrenceDocument(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit) {}
+
+    public record ReminderDocument(int beforeCount, PeriodUnit beforeUnit, Integer repeatEveryDays) {}
+
+    public record ScheduleDocument(LocalDate scheduledOn, int dayOfMonth) {}
+
+    public record CompletionDocument(
+            UUID id, UUID taskId, LocalDate doneOn, Instant recordedAt, DueDocument due, ScheduleDocument schedule) {}
+
+    public record SettingsDocument(LocalTime reminderHour, boolean desktopNotices) {}
+}

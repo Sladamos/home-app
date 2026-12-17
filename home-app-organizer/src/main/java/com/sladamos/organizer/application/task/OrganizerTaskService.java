@@ -1,0 +1,64 @@
+package com.sladamos.organizer.application.task;
+
+import com.sladamos.organizer.application.PutOutcome;
+import com.sladamos.organizer.domain.task.Task;
+import com.sladamos.organizer.domain.task.TaskId;
+import com.sladamos.organizer.domain.task.TaskRepository;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class OrganizerTaskService {
+
+    private final TaskRepository taskRepository;
+    private final TaskViewMapper taskViewMapper;
+    private final Clock clock;
+
+    public OrganizerTaskService(
+            TaskRepository taskRepository, TaskViewMapper taskViewMapper, @Qualifier("organizerClock") Clock clock) {
+        this.taskRepository = taskRepository;
+        this.taskViewMapper = taskViewMapper;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskView> all() {
+        LocalDate today = LocalDate.now(clock);
+        return taskRepository.all().stream()
+                .map(task -> taskViewMapper.viewOf(task, today))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TaskView task(TaskId id) {
+        Task task = taskRepository.get(id);
+        LocalDate today = LocalDate.now(clock);
+        return taskViewMapper.viewOf(task, today);
+    }
+
+    public PutOutcome put(PutTaskCommand command) {
+        Optional<Task> existing = taskRepository.findById(command.id());
+        Task task = existing.map(known -> known.edited(command.details(), command.timing()))
+                .orElseGet(() -> new Task(command.id(), command.details(), command.timing()));
+        taskRepository.save(task);
+        return existing.isPresent() ? PutOutcome.ALREADY_EXISTED : PutOutcome.CREATED;
+    }
+
+    public void move(MoveTaskCommand command) {
+        Task task = taskRepository.get(command.id());
+        Task moved = task.moved(command.due(), command.scope());
+        taskRepository.save(moved);
+    }
+
+    public void remove(TaskId id) {
+        if (taskRepository.findById(id).isPresent()) {
+            taskRepository.remove(id);
+        }
+    }
+}

@@ -1,0 +1,134 @@
+package com.sladamos.organizer.infrastructure.backup;
+
+import com.sladamos.organizer.domain.contents.OrganizerContents;
+import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import com.sladamos.organizer.domain.reminder.ReminderSettings;
+import com.sladamos.organizer.domain.task.CompletionId;
+import com.sladamos.organizer.domain.task.CompletionTime;
+import com.sladamos.organizer.domain.task.Interval;
+import com.sladamos.organizer.domain.task.ReminderLead;
+import com.sladamos.organizer.domain.task.Task;
+import com.sladamos.organizer.domain.task.TaskCompletion;
+import com.sladamos.organizer.domain.task.TaskDescription;
+import com.sladamos.organizer.domain.task.TaskDetails;
+import com.sladamos.organizer.domain.task.TaskDue;
+import com.sladamos.organizer.domain.task.TaskId;
+import com.sladamos.organizer.domain.task.TaskPlace;
+import com.sladamos.organizer.domain.task.TaskRecurrence;
+import com.sladamos.organizer.domain.task.TaskReminder;
+import com.sladamos.organizer.domain.task.TaskSchedule;
+import com.sladamos.organizer.domain.task.TaskState;
+import com.sladamos.organizer.domain.task.TaskTiming;
+import com.sladamos.organizer.domain.task.TaskTitle;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.CompletionDocument;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.DueDocument;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.RecurrenceDocument;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.ReminderDocument;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.ScheduleDocument;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.SettingsDocument;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.TaskDocument;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OrganizerBackupDocumentMapper {
+
+    public List<TaskDocument> taskDocuments(OrganizerContents contents) {
+        return contents.tasks().stream().map(this::taskDocument).toList();
+    }
+
+    public List<CompletionDocument> completionDocuments(OrganizerContents contents) {
+        return contents.completions().stream().map(this::completionDocument).toList();
+    }
+
+    public SettingsDocument settingsDocument(OrganizerContents contents) {
+        ReminderSettings settings = contents.settings();
+        return new SettingsDocument(settings.reminderHour(), settings.desktopNotices());
+    }
+
+    public OrganizerContents toContents(OrganizerBackupDocument document) {
+        List<Task> tasks = document.tasks().stream().map(this::task).toList();
+        List<TaskCompletion> completions =
+                document.completions().stream().map(this::completion).toList();
+        SettingsDocument settings = document.settings();
+        ReminderSettings reminderSettings = new ReminderSettings(settings.reminderHour(), settings.desktopNotices());
+        return new OrganizerContents(tasks, completions, reminderSettings);
+    }
+
+    private TaskDocument taskDocument(Task task) {
+        TaskTiming timing = task.timing();
+        DueDocument due = timing.due().map(this::dueDocument).orElse(null);
+        Optional<Interval> interval = timing.recurrence().interval();
+        RecurrenceDocument recurrence = new RecurrenceDocument(
+                timing.recurrence().kind(),
+                interval.map(Interval::count).orElse(null),
+                interval.map(Interval::unit).orElse(null));
+        ReminderDocument reminder = timing.reminder()
+                .map(known -> new ReminderDocument(
+                        known.lead().count(), known.lead().unit(), known.repeatEveryDays().orElse(null)))
+                .orElse(null);
+        ScheduleDocument schedule = task.schedule().map(this::scheduleDocument).orElse(null);
+        return new TaskDocument(
+                task.id().value(),
+                task.details().title().value(),
+                task.details().description().value(),
+                due,
+                recurrence,
+                reminder,
+                schedule,
+                task.finished());
+    }
+
+    private CompletionDocument completionDocument(TaskCompletion completion) {
+        DueDocument due = completion.due().map(this::dueDocument).orElse(null);
+        ScheduleDocument schedule =
+                completion.place().schedule().map(this::scheduleDocument).orElse(null);
+        return new CompletionDocument(
+                completion.id().value(),
+                completion.taskId().value(),
+                completion.doneOn(),
+                completion.time().recordedAt(),
+                due,
+                schedule);
+    }
+
+    private Task task(TaskDocument document) {
+        TaskDetails details =
+                new TaskDetails(new TaskTitle(document.title()), new TaskDescription(document.description()));
+        RecurrenceDocument recurrenceDocument = Optional.ofNullable(document.recurrence())
+                .orElseThrow(() -> new InvalidOrganizerValueException("organizer.validation.recurrence"));
+        Optional<Interval> interval = Optional.ofNullable(recurrenceDocument.everyCount())
+                .map(count -> new Interval(count, recurrenceDocument.everyUnit()));
+        TaskRecurrence recurrence = new TaskRecurrence(recurrenceDocument.kind(), interval);
+        Optional<TaskReminder> reminder = Optional.ofNullable(document.reminder())
+                .map(known -> new TaskReminder(
+                        new ReminderLead(known.beforeCount(), known.beforeUnit()),
+                        Optional.ofNullable(known.repeatEveryDays())));
+        TaskTiming timing = new TaskTiming(due(document.due()), recurrence, reminder);
+        TaskState state = new TaskState(schedule(document.schedule()), document.finished());
+        return new Task(new TaskId(document.id()), details, timing, state);
+    }
+
+    private TaskCompletion completion(CompletionDocument document) {
+        CompletionTime time = new CompletionTime(document.doneOn(), document.recordedAt());
+        TaskPlace place = new TaskPlace(due(document.due()), schedule(document.schedule()));
+        return new TaskCompletion(new CompletionId(document.id()), new TaskId(document.taskId()), time, place);
+    }
+
+    private Optional<TaskDue> due(DueDocument document) {
+        return Optional.ofNullable(document).map(known -> new TaskDue(known.date(), Optional.ofNullable(known.time())));
+    }
+
+    private Optional<TaskSchedule> schedule(ScheduleDocument document) {
+        return Optional.ofNullable(document).map(known -> new TaskSchedule(known.scheduledOn(), known.dayOfMonth()));
+    }
+
+    private DueDocument dueDocument(TaskDue due) {
+        return new DueDocument(due.date(), due.time().orElse(null));
+    }
+
+    private ScheduleDocument scheduleDocument(TaskSchedule schedule) {
+        return new ScheduleDocument(schedule.scheduledOn(), schedule.dayOfMonth());
+    }
+}

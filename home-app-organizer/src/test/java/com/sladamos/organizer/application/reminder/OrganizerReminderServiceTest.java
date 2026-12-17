@@ -1,0 +1,207 @@
+package com.sladamos.organizer.application.reminder;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.sladamos.organizer.domain.reminder.ReminderSettings;
+import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
+import com.sladamos.organizer.domain.reminder.ShownReminderRepository;
+import com.sladamos.organizer.domain.task.NextDue;
+import com.sladamos.organizer.domain.task.NextDueChoice;
+import com.sladamos.organizer.domain.task.PeriodUnit;
+import com.sladamos.organizer.domain.task.RecurrenceKind;
+import com.sladamos.organizer.domain.task.ReminderLead;
+import com.sladamos.organizer.domain.task.Task;
+import com.sladamos.organizer.domain.task.TaskDescription;
+import com.sladamos.organizer.domain.task.TaskDetails;
+import com.sladamos.organizer.domain.task.TaskDue;
+import com.sladamos.organizer.domain.task.TaskId;
+import com.sladamos.organizer.domain.task.TaskRecurrence;
+import com.sladamos.organizer.domain.task.TaskReminder;
+import com.sladamos.organizer.domain.task.TaskRepository;
+import com.sladamos.organizer.domain.task.TaskTiming;
+import com.sladamos.organizer.domain.task.TaskTitle;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class OrganizerReminderServiceTest {
+
+    private static final ZoneId ZONE = ZoneOffset.UTC;
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 17);
+
+    private final InMemoryTasks tasks = new InMemoryTasks();
+    private final InMemoryShownReminders shownReminders = new InMemoryShownReminders();
+    private final FixedSettings settings = new FixedSettings();
+    private final RecordedNotices notices = new RecordedNotices();
+
+    @Test
+    void remindsOnTheDayAfterTheChosenHourAndOnlyOnce() {
+        Task task = taskDueIn(2, Optional.empty());
+
+        OrganizerReminderService service = serviceAt(TODAY.atTime(8, 0));
+        service.remindNow();
+        service.remindNow();
+
+        assertThat(notices.shown).containsExactly(List.of(new RemindedTask(task.details().title().value(),
+                task.timing().due().orElseThrow())));
+        assertThat(shownReminders.shown).containsEntry(task.id(), TODAY);
+    }
+
+    @Test
+    void waitsForTheChosenHour() {
+        taskDueIn(2, Optional.empty());
+
+        serviceAt(TODAY.atTime(7, 59)).remindNow();
+
+        assertThat(notices.shown).isEmpty();
+    }
+
+    @Test
+    void staysQuietWhenWindowsNotificationsAreOff() {
+        taskDueIn(2, Optional.empty());
+        settings.current = new ReminderSettings(LocalTime.of(8, 0), false);
+
+        serviceAt(TODAY.atTime(12, 0)).remindNow();
+
+        assertThat(notices.shown).isEmpty();
+    }
+
+    @Test
+    void catchesUpAReminderMissedWhileHomeAppWasClosed() {
+        Task task = taskDueIn(0, Optional.empty());
+
+        serviceAt(TODAY.plusDays(3).atTime(9, 30)).remindNow();
+
+        assertThat(notices.shown).hasSize(1);
+        assertThat(shownReminders.shown).containsEntry(task.id(), TODAY.plusDays(3));
+    }
+
+    @Test
+    void remindsAgainOnTheNextRepeatDay() {
+        Task task = taskDueIn(2, Optional.of(2));
+        shownReminders.shown.put(task.id(), TODAY);
+
+        serviceAt(TODAY.plusDays(1).atTime(10, 0)).remindNow();
+        serviceAt(TODAY.plusDays(2).atTime(10, 0)).remindNow();
+
+        assertThat(notices.shown).hasSize(1);
+    }
+
+    @Test
+    void forgetsFinishedTasks() {
+        Task task = taskDueIn(2, Optional.empty());
+        tasks.save(task.completed(TODAY, new NextDue(NextDueChoice.SCHEDULE, Optional.empty())));
+
+        serviceAt(TODAY.atTime(9, 0)).remindNow();
+
+        assertThat(notices.shown).isEmpty();
+    }
+
+    @Test
+    void showsEveryReminderOfTheDayTogether() {
+        taskDueIn(2, Optional.empty());
+        taskDueIn(2, Optional.empty());
+
+        serviceAt(TODAY.atTime(9, 0)).remindNow();
+
+        assertThat(notices.shown).hasSize(1);
+        assertThat(notices.shown.getFirst()).hasSize(2);
+    }
+
+    private Task taskDueIn(int days, Optional<Integer> repeatEveryDays) {
+        TaskDue due = new TaskDue(TODAY.plusDays(days), Optional.of(LocalTime.of(18, 0)));
+        TaskReminder reminder = new TaskReminder(new ReminderLead(days, PeriodUnit.DAY), repeatEveryDays);
+        TaskRecurrence once = new TaskRecurrence(RecurrenceKind.NONE, Optional.empty());
+        TaskTiming timing = new TaskTiming(Optional.of(due), once, Optional.of(reminder));
+        TaskDetails details = new TaskDetails(new TaskTitle("Zadanie " + tasks.saved.size()), new TaskDescription(""));
+        Task task = new Task(new TaskId(UUID.randomUUID()), details, timing);
+        tasks.save(task);
+        return task;
+    }
+
+    private OrganizerReminderService serviceAt(LocalDateTime now) {
+        Clock clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZONE);
+        return new OrganizerReminderService(tasks, shownReminders, settings, notices, clock);
+    }
+
+    private static final class InMemoryTasks implements TaskRepository {
+
+        private final Map<TaskId, Task> saved = new LinkedHashMap<>();
+
+        @Override
+        public List<Task> all() {
+            return List.copyOf(saved.values());
+        }
+
+        @Override
+        public Optional<Task> findById(TaskId id) {
+            return Optional.ofNullable(saved.get(id));
+        }
+
+        @Override
+        public Task get(TaskId id) {
+            return saved.get(id);
+        }
+
+        @Override
+        public void save(Task task) {
+            saved.put(task.id(), task);
+        }
+
+        @Override
+        public void remove(TaskId id) {
+            saved.remove(id);
+        }
+    }
+
+    private static final class InMemoryShownReminders implements ShownReminderRepository {
+
+        private final Map<TaskId, LocalDate> shown = new HashMap<>();
+
+        @Override
+        public Optional<LocalDate> shownOn(TaskId taskId) {
+            return Optional.ofNullable(shown.get(taskId));
+        }
+
+        @Override
+        public void markShown(TaskId taskId, LocalDate day) {
+            shown.put(taskId, day);
+        }
+    }
+
+    private static final class FixedSettings implements ReminderSettingsRepository {
+
+        private ReminderSettings current = new ReminderSettings(LocalTime.of(8, 0), true);
+
+        @Override
+        public ReminderSettings current() {
+            return current;
+        }
+
+        @Override
+        public void save(ReminderSettings settings) {
+            current = settings;
+        }
+    }
+
+    private static final class RecordedNotices implements ReminderNotices {
+
+        private final List<List<RemindedTask>> shown = new ArrayList<>();
+
+        @Override
+        public void show(List<RemindedTask> remindedTasks) {
+            shown.add(remindedTasks);
+        }
+    }
+}

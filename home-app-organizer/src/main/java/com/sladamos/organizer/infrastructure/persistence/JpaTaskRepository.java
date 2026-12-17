@@ -1,0 +1,54 @@
+package com.sladamos.organizer.infrastructure.persistence;
+
+import com.sladamos.organizer.domain.exception.OrganizerNotFoundException;
+import com.sladamos.organizer.domain.task.Task;
+import com.sladamos.organizer.domain.task.TaskId;
+import com.sladamos.organizer.domain.task.TaskRepository;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class JpaTaskRepository implements TaskRepository {
+
+    private final TaskJpaEntityRepository taskJpaEntityRepository;
+    private final TaskPersistenceMapper taskPersistenceMapper;
+
+    public JpaTaskRepository(
+            TaskJpaEntityRepository taskJpaEntityRepository, TaskPersistenceMapper taskPersistenceMapper) {
+        this.taskJpaEntityRepository = taskJpaEntityRepository;
+        this.taskPersistenceMapper = taskPersistenceMapper;
+    }
+
+    @Override
+    public List<Task> all() {
+        return taskJpaEntityRepository.findAllByOrderByEntryNumber().stream()
+                .map(taskPersistenceMapper::toTask)
+                .toList();
+    }
+
+    @Override
+    public Optional<Task> findById(TaskId id) {
+        return taskJpaEntityRepository.findById(id.value()).map(taskPersistenceMapper::toTask);
+    }
+
+    @Override
+    public Task get(TaskId id) {
+        return findById(id).orElseThrow(() -> new OrganizerNotFoundException("organizer.task.notFound"));
+    }
+
+    @Override
+    public void save(Task task) {
+        UUID id = task.id().value();
+        TaskJpaEntity entity = taskJpaEntityRepository.findById(id).orElseGet(() -> new TaskJpaEntity(id));
+        taskPersistenceMapper.copy(task, entity);
+        taskJpaEntityRepository.saveAndFlush(entity);
+    }
+
+    @Override
+    public void remove(TaskId id) {
+        taskJpaEntityRepository.deleteById(id.value());
+        taskJpaEntityRepository.flush();
+    }
+}
