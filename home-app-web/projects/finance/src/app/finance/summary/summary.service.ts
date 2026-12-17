@@ -32,7 +32,7 @@ export interface PurposeSum {
   readonly amount: number;
 }
 
-export type MoneyShare = Purpose | 'SAVED' | 'LENT';
+export type MoneyShare = Purpose | 'SAVED' | 'LENT' | 'UNSPENT';
 
 export interface ShareSum {
   readonly purpose: MoneyShare;
@@ -104,11 +104,15 @@ export class SummaryService {
     ];
     return [...assigned, ...putAside, { purpose: 'UNKNOWN', amount: unknown }];
   });
-  readonly outgoingByPurpose = computed<ShareSum[]>(() => [
-    ...this.spentByPurpose(),
-    { purpose: 'SAVED', amount: Math.max(0, this.saved()) },
-    { purpose: 'LENT', amount: Math.max(0, this.lent()) },
-  ]);
+  readonly outgoingByPurpose = computed<ShareSum[]>(() => {
+    const outgoing: ShareSum[] = [
+      ...this.spentByPurpose(),
+      { purpose: 'SAVED', amount: Math.max(0, this.saved()) },
+      { purpose: 'LENT', amount: Math.max(0, this.lent()) },
+    ];
+    const unspent = this.sums().income - this.sumOf(outgoing);
+    return [...outgoing, { purpose: 'UNSPENT', amount: Math.max(0, unspent) }];
+  });
   private readonly saved = computed(() =>
     this.operations().reduce((sum, operation) => sum + this.financeService.savingsOf(operation), 0),
   );

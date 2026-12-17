@@ -25,16 +25,24 @@ export interface ChosenPurpose {
           </div>
           <div class="chart-rows">
             @for (row of group.rows; track row.purpose) {
-              <button
-                type="button"
-                class="chart-row"
-                [attr.data-testid]="group.key + '-' + row.purpose"
-                (click)="chosen.emit(choiceOf(group.shelf, row.purpose))"
-              >
-                <i [class]="'dot ' + row.purpose"></i>
-                <span class="name">{{ t('finance.purpose.' + row.purpose) }}</span>
-                <b class="money">{{ moneyService.text(row.amount) }}</b>
-              </button>
+              @if (row.purpose === 'UNSPENT') {
+                <div class="chart-row" [attr.data-testid]="group.key + '-' + row.purpose">
+                  <i [class]="'dot ' + row.purpose"></i>
+                  <span class="name">{{ t('finance.purpose.' + row.purpose) }}</span>
+                  <b class="money">{{ moneyService.text(row.amount) }}</b>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="chart-row"
+                  [attr.data-testid]="group.key + '-' + row.purpose"
+                  (click)="chosen.emit(choiceOf(group.shelf, row.purpose))"
+                >
+                  <i [class]="'dot ' + row.purpose"></i>
+                  <span class="name">{{ t('finance.purpose.' + row.purpose) }}</span>
+                  <b class="money">{{ moneyService.text(row.amount) }}</b>
+                </button>
+              }
             }
           </div>
         </div>
@@ -49,7 +57,7 @@ export class PurposesChart {
 
   readonly chosen = output<ChosenPurpose>();
 
-  protected choiceOf(shelf: OperationShelf, share: MoneyShare): ChosenPurpose {
+  protected choiceOf(shelf: OperationShelf, share: Exclude<MoneyShare, 'UNSPENT'>): ChosenPurpose {
     if (share === 'SAVED') {
       return { shelf: 'SAVINGS', filters: {} };
     }

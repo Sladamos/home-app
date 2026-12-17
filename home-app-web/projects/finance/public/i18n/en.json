@@ -114,7 +114,8 @@
       "UNKNOWN": "Don't know",
       "MIXED": "Mixed",
       "SAVED": "Saved",
-      "LENT": "Lent"
+      "LENT": "Lent",
+      "UNSPENT": "Unspent"
     },
     "marker": {
       "UNEXPECTED": "Unexpected",

@@ -155,6 +155,7 @@ test('money put aside or lent is its own part of the income and leads to its ope
   await expect(page.getByTestId('income-LENT')).toContainText('50,00');
   await expect(page.getByTestId('income-UNKNOWN')).toContainText('650,00');
   await expect(page.getByTestId('spent-SAVED')).toContainText('300,00');
+  await expect(page.getByTestId('spent-UNSPENT')).toContainText('650,00');
   await page.getByTestId('income-SAVED').click();
   await expect(page.getByTestId('operation')).toHaveCount(1);
   await expect(page.getByTestId('operation')).toContainText('Mieszkaniowe');
