@@ -1,0 +1,77 @@
+package com.sladamos.organizer.api;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.UUID;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+public class OrganizerApiClient {
+
+    private static final String API = "/api/organizer";
+
+    private final MockMvc mockMvc;
+
+    public OrganizerApiClient(MockMvc mockMvc) {
+        this.mockMvc = mockMvc;
+    }
+
+    public ResultActions read(String path) throws Exception {
+        return mockMvc.perform(get(API + path));
+    }
+
+    public ResultActions putJson(String path, String json) throws Exception {
+        return mockMvc.perform(
+                put(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    public ResultActions remove(String path) throws Exception {
+        return mockMvc.perform(delete(API + path));
+    }
+
+    public ResultActions trash(String taskId) throws Exception {
+        return mockMvc.perform(put(API + "/trash/" + taskId));
+    }
+
+    public ResultActions restore(byte[] backup) throws Exception {
+        return mockMvc.perform(put(API + "/backup")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(backup));
+    }
+
+    public ResultActions inspect(byte[] backup) throws Exception {
+        return mockMvc.perform(post(API + "/backup/summary")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(backup));
+    }
+
+    public String addTask(String json) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/tasks/" + id, json).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String oneOff(String title, String date) {
+        String due = date == null ? "null" : "{\"date\":\"" + date + "\"}";
+        return "{\"title\":\"" + title + "\",\"due\":" + due + ",\"recurrence\":{\"kind\":\"NONE\"}}";
+    }
+
+    public String recurring(String title, String date, String kind, String every) {
+        return "{\"title\":\"" + title + "\",\"description\":\"\",\"due\":{\"date\":\"" + date
+                + "\"},\"recurrence\":{\"kind\":\"" + kind + "\"," + every + "}}";
+    }
+
+    public String completion(String doneOn, String next) {
+        return "{\"doneOn\":\"" + doneOn + "\",\"next\":\"" + next + "\"}";
+    }
+
+    public ResultActions complete(String taskId, String json) throws Exception {
+        String completionId = UUID.randomUUID().toString();
+        return putJson("/tasks/" + taskId + "/completions/" + completionId, json);
+    }
+}

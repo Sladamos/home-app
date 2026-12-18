@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const MODULES = [
   { name: 'books', backendPrefix: 'book' },
   { name: 'finance', backendPrefix: 'finance' },
+  { name: 'organizer', backendPrefix: 'organizer' },
 ].map(({ name, backendPrefix }) => ({
   name,
   backendSources: pathOf(`../../home-app-${name}/src/main/java/`),

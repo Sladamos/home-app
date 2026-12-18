@@ -1,0 +1,68 @@
+<ng-container *transloco="let t">
+  @if (task(); as task) {
+    <app-organizer-modal
+      testId="completion-form"
+      [heading]="task.title"
+      [changed]="changed()"
+      (closed)="leave()"
+    >
+      <div class="next-due">
+        <span class="label">{{
+          task.due
+            ? t('organizer.completion.doneToday', { when: taskTextService.due(task.due) })
+            : t('organizer.completion.doneTodayUndated')
+        }}</span>
+        @if (choosing()) {
+          <app-date-field testId="next-date" [allowFuture]="true" [(value)]="date" />
+          @if (submitted() && !date()) {
+            <span class="msg" role="alert">{{ t('organizer.error.date') }}</span>
+          }
+        } @else {
+          <div class="big-date" data-testid="next-proposed">
+            {{ taskTextService.fullDue(proposed()) }}
+          </div>
+          <span class="label">{{ taskTextService.recurrence(task) }}</span>
+        }
+      </div>
+      <div class="d-footer">
+        <button type="button" class="btn left" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-testid="next-undated"
+          [disabled]="organizerSavingService.saving()"
+          (click)="taskActionService.complete(task, { choice: 'UNDATED' })"
+        >
+          {{ t('organizer.completion.undated') }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-testid="next-other"
+          [attr.aria-pressed]="choosing()"
+          (click)="choosing.set(!choosing())"
+        >
+          {{ t('organizer.completion.other') }}
+        </button>
+        <button
+          type="button"
+          class="btn primary"
+          data-testid="next-ok"
+          cdkFocusInitial
+          [disabled]="organizerSavingService.saving()"
+          (click)="accept(task)"
+        >
+          {{ t('organizer.completion.ok') }}
+        </button>
+      </div>
+    </app-organizer-modal>
+  } @else {
+    <app-organizer-modal
+      testId="completion-form"
+      [heading]="t('organizer.task.notFound')"
+      (closed)="leave()"
+    />
+  }
+</ng-container>

@@ -1,0 +1,137 @@
+<ng-container *transloco="let t">
+  <div
+    class="chips"
+    role="toolbar"
+    [class.unloaded]="organizerService.loading() !== 'READY'"
+    [attr.aria-label]="t('module.name')"
+  >
+    @for (page of pages(); track page.name) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="page.open"
+        (click)="open(page.address)"
+      >
+        {{ t('organizer.side.' + page.name) }} <b>{{ page.count }}</b>
+      </button>
+    }
+    <button type="button" class="chip" (click)="organizerDialogService.openSettings()">
+      {{ t('organizer.side.reminders') }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [disabled]="organizerBackupService.busy()"
+      (click)="organizerBackupService.download()"
+    >
+      {{ t('organizer.backup.download') }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [disabled]="organizerBackupService.busy()"
+      (click)="backupFile.click()"
+    >
+      {{ t('organizer.backup.restore') }}
+    </button>
+  </div>
+  <input
+    #backupFile
+    type="file"
+    accept=".json"
+    hidden
+    data-testid="backup-file"
+    [attr.aria-label]="t('organizer.backup.restore')"
+    (change)="restoreBackup($event)"
+  />
+  <div class="body" [class.unloaded]="organizerService.loading() !== 'READY'">
+    <aside class="side">
+      <div class="side-menu">
+        <h3>{{ t('organizer.side.calendar') }}</h3>
+        @for (page of pages(); track page.name) {
+          <button
+            type="button"
+            [attr.data-testid]="'open-' + page.name"
+            [attr.aria-pressed]="page.open"
+            (click)="open(page.address)"
+          >
+            {{ t('organizer.side.' + page.name) }} <b>{{ page.count }}</b>
+          </button>
+        }
+        <h3>{{ t('organizer.side.settings') }}</h3>
+        <button
+          type="button"
+          data-testid="open-reminders"
+          [disabled]="organizerService.loading() !== 'READY'"
+          (click)="organizerDialogService.openSettings()"
+        >
+          {{ t('organizer.side.reminders') }}
+        </button>
+        <h3>{{ t('organizer.side.backup') }}</h3>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-download"
+          [disabled]="organizerBackupService.busy()"
+          (click)="organizerBackupService.download()"
+        >
+          {{ t('organizer.backup.download') }} <app-icon name="download" />
+        </button>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-restore"
+          [disabled]="organizerBackupService.busy()"
+          (click)="backupFile.click()"
+        >
+          {{ t('organizer.backup.restore') }} <app-icon name="upload" />
+        </button>
+      </div>
+    </aside>
+    <div class="main" id="main" data-testid="organizer-page">
+      @switch (organizerService.loading()) {
+        @case ('READY') {
+          <router-outlet />
+        }
+        @case ('FAILED') {
+          <div class="empty" data-testid="load-failed">
+            <strong>{{ t('organizer.error.load') }}</strong>
+            <button type="button" class="btn" data-testid="retry" (click)="organizerService.load()">
+              {{ t('organizer.retry') }}
+            </button>
+          </div>
+        }
+        @default {
+          <p class="count" role="status">{{ t('organizer.loading') }}</p>
+        }
+      }
+    </div>
+  </div>
+  @if (organizerBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      {{ t('organizer.backup.working.' + work) }}
+    </div>
+  }
+  @if (organizerDialogService.current(); as opened) {
+    @switch (opened.kind) {
+      @case ('details') {
+        <app-task-details [taskId]="opened.id" />
+      }
+      @case ('form') {
+        <app-task-form [taskId]="opened.id" [start]="opened.start" />
+      }
+      @case ('move') {
+        <app-move-form [taskId]="opened.id" [startDate]="opened.date" />
+      }
+      @case ('completion') {
+        <app-completion-form [taskId]="opened.id" />
+      }
+      @case ('done') {
+        <app-completion-details [completionId]="opened.id" />
+      }
+      @case ('settings') {
+        <app-reminder-settings-form />
+      }
+    }
+  }
+</ng-container>

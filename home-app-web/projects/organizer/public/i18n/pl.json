@@ -1,0 +1,317 @@
+{
+  "module": {
+    "name": "Organizer"
+  },
+  "organizer": {
+    "loading": "Wczytuję…",
+    "retry": "Spróbuj ponownie",
+    "save": "Zapisz",
+    "add": "Dodaj",
+    "edit": "Edytuj",
+    "remove": "Usuń",
+    "undated": "Bez daty",
+    "search": "Szukaj zadań",
+    "clearSearch": "Wyczyść szukanie",
+    "side": {
+      "calendar": "Terminarz",
+      "tasks": "Zadania",
+      "history": "Historia",
+      "trash": "Kosz",
+      "settings": "Ustawienia",
+      "reminders": "Przypomnienia",
+      "backup": "Kopia zapasowa"
+    },
+    "stat": {
+      "late": "po terminie",
+      "today": "dziś",
+      "week": "do niedzieli",
+      "undated": "bez daty"
+    },
+    "quick": {
+      "title": "Dodaj zadanie zdaniem",
+      "example": "np. jutro 18 odebrać paczkę",
+      "new": "Nowe zadanie…"
+    },
+    "calendar": {
+      "previous": "Poprzedni miesiąc",
+      "next": "Następny miesiąc",
+      "today": "Dziś",
+      "late": "Po terminie",
+      "found": "Znalezione",
+      "none": "Brak",
+      "nothingFound": "Nic ze słowem „{{query}}”",
+      "doneTitle": "{{title}} – zrobione {{when}}"
+    },
+    "when": {
+      "today": "dziś",
+      "tomorrow": "jutro",
+      "dayAfterTomorrow": "pojutrze",
+      "yesterday": "wczoraj",
+      "withTime": "{{day}}, {{time}}"
+    },
+    "daysAgo": {
+      "one": "wczoraj",
+      "few": "{{count}} dni temu",
+      "many": "{{count}} dni temu",
+      "other": "{{count}} dni temu"
+    },
+    "unit": {
+      "DAY": {
+        "one": "dzień",
+        "few": "dni",
+        "many": "dni",
+        "other": "dni"
+      },
+      "WEEK": {
+        "one": "tydzień",
+        "few": "tygodnie",
+        "many": "tygodni",
+        "other": "tygodni"
+      },
+      "MONTH": {
+        "one": "miesiąc",
+        "few": "miesiące",
+        "many": "miesięcy",
+        "other": "miesięcy"
+      },
+      "YEAR": {
+        "one": "rok",
+        "few": "lata",
+        "many": "lat",
+        "other": "lat"
+      }
+    },
+    "every": {
+      "DAY": {
+        "one": "codziennie",
+        "few": "co {{count}} dni",
+        "many": "co {{count}} dni",
+        "other": "co {{count}} dni"
+      },
+      "WEEK": {
+        "one": "co tydzień",
+        "few": "co {{count}} tygodnie",
+        "many": "co {{count}} tygodni",
+        "other": "co {{count}} tygodni"
+      },
+      "MONTH": {
+        "one": "co miesiąc",
+        "few": "co {{count}} miesiące",
+        "many": "co {{count}} miesięcy",
+        "other": "co {{count}} miesięcy"
+      },
+      "YEAR": {
+        "one": "co rok",
+        "few": "co {{count}} lata",
+        "many": "co {{count}} lat",
+        "other": "co {{count}} lat"
+      }
+    },
+    "recurrence": {
+      "once": "jednorazowe",
+      "afterDone": "{{every}} od zrobienia",
+      "onWeekday": "{{every}}, {{weekday}}",
+      "onMonthDay": "{{every}}, {{day}}. dnia",
+      "onDate": "{{every}}, {{date}}"
+    },
+    "reminder": {
+      "none": "bez przypomnienia",
+      "at": "{{when}} o {{time}}",
+      "past": "{{when}} o {{time}} (już było)",
+      "repeated": "{{first}}, potem {{every}} aż do zrobienia",
+      "onTheDay": "w dniu terminu",
+      "before": "{{count}} {{unit}} przed terminem"
+    },
+    "task": {
+      "new": "Nowe zadanie",
+      "edit": "Edycja zadania",
+      "title": "Co trzeba zrobić?",
+      "due": "Termin",
+      "hour": "Godzina",
+      "withDate": "Z datą",
+      "undatedHint": "Zadanie będzie w „Bez daty” obok kalendarza.",
+      "recurrence": "Powtarzanie",
+      "every": "co",
+      "onWeekday": "w ten dzień tygodnia: {{weekday}}",
+      "onMonthDay": "{{dayOfMonth}}. dnia",
+      "afterDone": "od dnia zrobienia",
+      "howMany": "Ile",
+      "unit": "Jednostka",
+      "reminder": "Przypomnienie",
+      "beforeDue": "przed terminem",
+      "repeatEvery": "Powtarzaj co",
+      "untilDone": "aż do zrobienia",
+      "needsDue": "Przypomnienie potrzebuje terminu.",
+      "description": "Opis",
+      "descriptionExample": "Adres, numer, co zabrać…",
+      "willRemind": "przypomnę {{when}}",
+      "overdue": "po terminie",
+      "waitsForDate": "Bez daty – cykl czeka na nowy termin",
+      "lastDone": "ostatnio zrobione {{when}}",
+      "done": "Zrobione",
+      "move": "Przesuń",
+      "setDate": "Ustaw datę",
+      "finished": "To zadanie jest już zrobione.",
+      "notFound": "Tego zadania już nie ma.",
+      "inTrash": "To zadanie jest w koszu.",
+      "recurrences": {
+        "NONE": "Jednorazowe",
+        "FIXED": "Stała data",
+        "AFTER_DONE": "Od zrobienia"
+      },
+      "reminders": {
+        "NONE": "Bez",
+        "ON_THE_DAY": "W dniu terminu",
+        "EARLIER": "Wcześniej"
+      }
+    },
+    "form": {
+      "unsaved": "Niezapisane zmiany"
+    },
+    "move": {
+      "title": "Przesuń: {{title}}",
+      "setTitle": "Ustaw datę: {{title}}",
+      "now": "Teraz",
+      "direction": "Kierunek",
+      "forward": "w przód",
+      "back": "w tył",
+      "by": "o",
+      "apply": "Przesuń",
+      "orToDay": "albo na dzień",
+      "toDay": "Dzień",
+      "new": "Nowy termin: {{when}}",
+      "scope": "Co przesunąć",
+      "shift": {
+        "dayBack": "−1 dzień",
+        "day": "+1 dzień",
+        "week": "+1 tydzień",
+        "month": "+1 miesiąc"
+      },
+      "scopes": {
+        "ONCE": "Tylko ten raz – potem znowu {{schedule}}",
+        "SCHEDULE": "Cały harmonogram"
+      }
+    },
+    "completion": {
+      "doneToday": "Zrobione dziś (termin: {{when}}). Następny termin",
+      "doneTodayUndated": "Zrobione dziś. Następny termin",
+      "undated": "TBA",
+      "other": "Inna data",
+      "ok": "OK",
+      "doneOn": "Zrobione",
+      "dueWas": "Termin był",
+      "undo": "Cofnij zrobienie",
+      "notNewest": "Cofnąć można tylko ostatnie zrobienie tego zadania."
+    },
+    "history": {
+      "due": "termin: {{when}}",
+      "lateBy": {
+        "one": "{{count}} dzień po terminie",
+        "few": "{{count}} dni po terminie",
+        "many": "{{count}} dni po terminie",
+        "other": "{{count}} dni po terminie"
+      },
+      "empty": "Nic jeszcze nie zrobiono",
+      "nothingFound": "Nic ze słowem „{{query}}”"
+    },
+    "trash": {
+      "empty": "Kosz jest pusty",
+      "emptyIt": "Opróżnij kosz",
+      "restore": "Przywróć",
+      "left": {
+        "one": "zniknie za {{count}} dzień",
+        "few": "zniknie za {{count}} dni",
+        "many": "zniknie za {{count}} dni",
+        "other": "zniknie za {{count}} dni"
+      },
+      "confirm": {
+        "title": "Opróżnić kosz?",
+        "text": "Zadania z kosza i ich historia znikną na zawsze.",
+        "ok": "Opróżnij"
+      }
+    },
+    "removal": {
+      "title": "Usunąć zadanie?",
+      "text": "„{{title}}” trafi do kosza.",
+      "ok": "Usuń"
+    },
+    "settings": {
+      "hour": "Pora przypomnień dla zadań bez godziny",
+      "notices": "Powiadomienia Windows"
+    },
+    "time": {
+      "pick": "Godzina",
+      "hours": "Godzina",
+      "minutes": "Minuty",
+      "set": "Ustaw {{time}}",
+      "none": "Bez godziny"
+    },
+    "toast": {
+      "added": "Dodano: {{title}} ({{when}})",
+      "saved": "Zapisano",
+      "done": "Zrobione: {{title}}",
+      "next": "Następny raz: {{when}}",
+      "waiting": "Bez daty, cykl czeka",
+      "moved": "{{title}}: {{when}}",
+      "undone": "Cofnięto",
+      "trashed": "„{{title}}” jest w koszu",
+      "restored": "Przywrócono: {{title}}",
+      "trashEmptied": "Opróżniono kosz"
+    },
+    "discard": {
+      "title": "Porzucić zmiany?",
+      "text": "Jeśli teraz wyjdziesz, niezapisane zmiany przepadną.",
+      "back": "Wróć do edycji",
+      "ok": "Porzuć zmiany"
+    },
+    "error": {
+      "title": "Podaj, co trzeba zrobić",
+      "date": "Wybierz dzień",
+      "count": "Liczba od 1 do 999",
+      "repeat": "Liczba od 1 do 365",
+      "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
+      "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa.",
+      "load": "Nie udało się wczytać Organizera"
+    },
+    "count": {
+      "one": "{{count}} zadanie",
+      "few": "{{count}} zadania",
+      "many": "{{count}} zadań",
+      "other": "{{count}} zadań"
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano kopię.",
+      "format": "To nie jest kopia Organizera",
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
+        "ok": "Wczytaj kopię"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "checking": "Sprawdzam plik…",
+        "restoring": "Wczytuję kopię…"
+      }
+    },
+    "validation": {
+      "interval": "Nieprawidłowy odstęp powtarzania.",
+      "reminder": "Nieprawidłowe przypomnienie.",
+      "schedule": "Nieprawidłowy harmonogram.",
+      "taskId": "Nieprawidłowy identyfikator zadania.",
+      "completionId": "Nieprawidłowy identyfikator zrobienia.",
+      "title": "Nazwa zadania musi mieć od 1 do 200 znaków.",
+      "description": "Opis może mieć najwyżej 4000 znaków.",
+      "due": "Nieprawidłowy termin.",
+      "recurrence": "Nieprawidłowe powtarzanie.",
+      "timing": "Nieprawidłowy termin zadania.",
+      "nextDue": "Nieprawidłowy następny termin.",
+      "doneOn": "Nieprawidłowy dzień zrobienia.",
+      "reminderHour": "Podaj porę przypomnień.",
+      "contents": "Kopia zawiera niepełne dane.",
+      "request": "Nieprawidłowe dane."
+    }
+  }
+}

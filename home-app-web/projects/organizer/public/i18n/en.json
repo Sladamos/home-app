@@ -1,0 +1,317 @@
+{
+  "module": {
+    "name": "Organizer"
+  },
+  "organizer": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "save": "Save",
+    "add": "Add",
+    "edit": "Edit",
+    "remove": "Delete",
+    "undated": "No date",
+    "search": "Search tasks",
+    "clearSearch": "Clear search",
+    "side": {
+      "calendar": "Calendar",
+      "tasks": "Tasks",
+      "history": "History",
+      "trash": "Trash",
+      "settings": "Settings",
+      "reminders": "Reminders",
+      "backup": "Backup"
+    },
+    "stat": {
+      "late": "overdue",
+      "today": "today",
+      "week": "until Sunday",
+      "undated": "no date"
+    },
+    "quick": {
+      "title": "Add a task with a sentence",
+      "example": "e.g. tomorrow at 18 pick up the parcel",
+      "new": "New task…"
+    },
+    "calendar": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "today": "Today",
+      "late": "Overdue",
+      "found": "Found",
+      "none": "None",
+      "nothingFound": "Nothing with “{{query}}”",
+      "doneTitle": "{{title}} – done {{when}}"
+    },
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "dayAfterTomorrow": "the day after tomorrow",
+      "yesterday": "yesterday",
+      "withTime": "{{day}}, {{time}}"
+    },
+    "daysAgo": {
+      "one": "yesterday",
+      "few": "{{count}} days ago",
+      "many": "{{count}} days ago",
+      "other": "{{count}} days ago"
+    },
+    "unit": {
+      "DAY": {
+        "one": "day",
+        "few": "days",
+        "many": "days",
+        "other": "days"
+      },
+      "WEEK": {
+        "one": "week",
+        "few": "weeks",
+        "many": "weeks",
+        "other": "weeks"
+      },
+      "MONTH": {
+        "one": "month",
+        "few": "months",
+        "many": "months",
+        "other": "months"
+      },
+      "YEAR": {
+        "one": "year",
+        "few": "years",
+        "many": "years",
+        "other": "years"
+      }
+    },
+    "every": {
+      "DAY": {
+        "one": "every day",
+        "few": "every {{count}} days",
+        "many": "every {{count}} days",
+        "other": "every {{count}} days"
+      },
+      "WEEK": {
+        "one": "every week",
+        "few": "every {{count}} weeks",
+        "many": "every {{count}} weeks",
+        "other": "every {{count}} weeks"
+      },
+      "MONTH": {
+        "one": "every month",
+        "few": "every {{count}} months",
+        "many": "every {{count}} months",
+        "other": "every {{count}} months"
+      },
+      "YEAR": {
+        "one": "every year",
+        "few": "every {{count}} years",
+        "many": "every {{count}} years",
+        "other": "every {{count}} years"
+      }
+    },
+    "recurrence": {
+      "once": "one-off",
+      "afterDone": "{{every}} after it is done",
+      "onWeekday": "{{every}}, {{weekday}}",
+      "onMonthDay": "{{every}}, day {{day}}",
+      "onDate": "{{every}}, {{date}}"
+    },
+    "reminder": {
+      "none": "no reminder",
+      "at": "{{when}} at {{time}}",
+      "past": "{{when}} at {{time}} (already passed)",
+      "repeated": "{{first}}, then {{every}} until it is done",
+      "onTheDay": "on the due day",
+      "before": "{{count}} {{unit}} before the due day"
+    },
+    "task": {
+      "new": "New task",
+      "edit": "Edit task",
+      "title": "What needs to be done?",
+      "due": "Due",
+      "hour": "Time",
+      "withDate": "With a date",
+      "undatedHint": "The task will be in “No date” next to the calendar.",
+      "recurrence": "Repeating",
+      "every": "every",
+      "onWeekday": "on this weekday: {{weekday}}",
+      "onMonthDay": "on day {{dayOfMonth}}",
+      "afterDone": "after it is done",
+      "howMany": "How many",
+      "unit": "Unit",
+      "reminder": "Reminder",
+      "beforeDue": "before the due day",
+      "repeatEvery": "Repeat every",
+      "untilDone": "until it is done",
+      "needsDue": "A reminder needs a due date.",
+      "description": "Description",
+      "descriptionExample": "Address, number, what to bring…",
+      "willRemind": "reminder {{when}}",
+      "overdue": "overdue",
+      "waitsForDate": "No date – waits for a new one",
+      "lastDone": "last done {{when}}",
+      "done": "Done",
+      "move": "Move",
+      "setDate": "Set a date",
+      "finished": "This task is already done.",
+      "notFound": "This task does not exist any more.",
+      "inTrash": "This task is in the trash.",
+      "recurrences": {
+        "NONE": "One-off",
+        "FIXED": "Fixed date",
+        "AFTER_DONE": "After it is done"
+      },
+      "reminders": {
+        "NONE": "None",
+        "ON_THE_DAY": "On the due day",
+        "EARLIER": "Earlier"
+      }
+    },
+    "form": {
+      "unsaved": "Unsaved changes"
+    },
+    "move": {
+      "title": "Move: {{title}}",
+      "setTitle": "Set a date: {{title}}",
+      "now": "Now",
+      "direction": "Direction",
+      "forward": "forward",
+      "back": "back",
+      "by": "by",
+      "apply": "Move",
+      "orToDay": "or to the day",
+      "toDay": "Day",
+      "new": "New due date: {{when}}",
+      "scope": "What to move",
+      "shift": {
+        "dayBack": "−1 day",
+        "day": "+1 day",
+        "week": "+1 week",
+        "month": "+1 month"
+      },
+      "scopes": {
+        "ONCE": "Only this time – then again {{schedule}}",
+        "SCHEDULE": "The whole schedule"
+      }
+    },
+    "completion": {
+      "doneToday": "Done today (due: {{when}}). Next due date",
+      "doneTodayUndated": "Done today. Next due date",
+      "undated": "TBA",
+      "other": "Other date",
+      "ok": "OK",
+      "doneOn": "Done",
+      "dueWas": "It was due",
+      "undo": "Undo completion",
+      "notNewest": "Only the last completion of this task can be undone."
+    },
+    "history": {
+      "due": "due: {{when}}",
+      "lateBy": {
+        "one": "{{count}} day late",
+        "few": "{{count}} days late",
+        "many": "{{count}} days late",
+        "other": "{{count}} days late"
+      },
+      "empty": "Nothing done yet",
+      "nothingFound": "Nothing with “{{query}}”"
+    },
+    "trash": {
+      "empty": "The trash is empty",
+      "emptyIt": "Empty the trash",
+      "restore": "Restore",
+      "left": {
+        "one": "disappears in {{count}} day",
+        "few": "disappears in {{count}} days",
+        "many": "disappears in {{count}} days",
+        "other": "disappears in {{count}} days"
+      },
+      "confirm": {
+        "title": "Empty the trash?",
+        "text": "Tasks from the trash and their history will be gone for good.",
+        "ok": "Empty it"
+      }
+    },
+    "removal": {
+      "title": "Delete the task?",
+      "text": "“{{title}}” will go to the trash.",
+      "ok": "Delete"
+    },
+    "settings": {
+      "hour": "Time of reminders for tasks without one",
+      "notices": "Windows notifications"
+    },
+    "time": {
+      "pick": "Time",
+      "hours": "Hour",
+      "minutes": "Minutes",
+      "set": "Set {{time}}",
+      "none": "No time"
+    },
+    "toast": {
+      "added": "Added: {{title}} ({{when}})",
+      "saved": "Saved",
+      "done": "Done: {{title}}",
+      "next": "Next time: {{when}}",
+      "waiting": "No date, waits for a new one",
+      "moved": "{{title}}: {{when}}",
+      "undone": "Undone",
+      "trashed": "“{{title}}” is in the trash",
+      "restored": "Restored: {{title}}",
+      "trashEmptied": "The trash was emptied"
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "If you leave now, unsaved changes will be lost.",
+      "back": "Back to editing",
+      "ok": "Discard changes"
+    },
+    "error": {
+      "title": "Say what needs to be done",
+      "date": "Choose a day",
+      "count": "A number from 1 to 999",
+      "repeat": "A number from 1 to 365",
+      "unexpected": "Something went wrong. Try again.",
+      "offline": "No connection to the app. Check if it is running.",
+      "load": "Could not load the Organizer"
+    },
+    "count": {
+      "one": "{{count}} task",
+      "few": "{{count}} tasks",
+      "many": "{{count}} tasks",
+      "other": "{{count}} tasks"
+    },
+    "backup": {
+      "download": "Download a backup",
+      "restore": "Load a backup",
+      "downloaded": "The backup is in your downloads.",
+      "restored": "The backup was loaded.",
+      "format": "This is not a backup of the Organizer",
+      "confirm": {
+        "title": "Load the backup?",
+        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history and reminder settings will be replaced with those from the backup.",
+        "ok": "Load the backup"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "checking": "Checking the file…",
+        "restoring": "Loading the backup…"
+      }
+    },
+    "validation": {
+      "interval": "Invalid repeat interval.",
+      "reminder": "Invalid reminder.",
+      "schedule": "Invalid schedule.",
+      "taskId": "Invalid task identifier.",
+      "completionId": "Invalid completion identifier.",
+      "title": "The name of a task must have 1 to 200 characters.",
+      "description": "The description can have at most 4000 characters.",
+      "due": "Invalid due date.",
+      "recurrence": "Invalid repeating.",
+      "timing": "Invalid due date of the task.",
+      "nextDue": "Invalid next due date.",
+      "doneOn": "Invalid completion day.",
+      "reminderHour": "Set the time of reminders.",
+      "contents": "The backup has incomplete data.",
+      "request": "Invalid data."
+    }
+  }
+}

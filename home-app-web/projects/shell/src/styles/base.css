@@ -241,3 +241,8 @@ select:disabled {
   --logo-bg: linear-gradient(135deg, #2dd4bf, #0f766e);
   --logo-glow: 0 8px 24px #0f766e59;
 }
+
+[data-accent='amber'] {
+  --logo-bg: linear-gradient(135deg, #fbbf24, #b45309);
+  --logo-glow: 0 8px 24px #b4530959;
+}

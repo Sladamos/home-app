@@ -1,0 +1,106 @@
+<ng-container *transloco="let t">
+  @if (task(); as task) {
+    <app-organizer-modal
+      testId="move-form"
+      [heading]="
+        task.due
+          ? t('organizer.move.title', { title: task.title })
+          : t('organizer.move.setTitle', { title: task.title })
+      "
+      [changed]="changed()"
+      (closed)="leave()"
+    >
+      <form class="task-form" novalidate (submit)="save($event)">
+        @if (task.due) {
+          <div>
+            <span class="label">{{ t('organizer.move.now') }}</span>
+            <div class="big-date">{{ taskTextService.due(task.due) }}</div>
+          </div>
+          <div class="seg">
+            @for (shift of quickShifts; track shift.name) {
+              <button
+                type="button"
+                [attr.data-testid]="'shift-' + shift.name"
+                (click)="shiftBy(shift.interval)"
+              >
+                {{ t('organizer.move.shift.' + shift.name) }}
+              </button>
+            }
+          </div>
+          <div class="line">
+            <select
+              class="in"
+              data-testid="shift-direction"
+              [attr.aria-label]="t('organizer.move.direction')"
+              (change)="changeDirection($event)"
+            >
+              <option value="forward">{{ t('organizer.move.forward') }}</option>
+              <option value="back">{{ t('organizer.move.back') }}</option>
+            </select>
+            <span>{{ t('organizer.move.by') }}</span>
+            <app-interval-field testId="shift" [(value)]="by" />
+            <button type="button" class="btn" data-testid="shift-apply" (click)="shiftByWritten()">
+              {{ t('organizer.move.apply') }}
+            </button>
+          </div>
+          @if (badCount()) {
+            <span class="msg" role="alert">{{ t('organizer.error.count') }}</span>
+          }
+        }
+        <div class="line">
+          <span class="label">{{
+            task.due ? t('organizer.move.orToDay') : t('organizer.move.toDay')
+          }}</span>
+          <app-date-field testId="move-date" [allowFuture]="true" [(value)]="date" />
+        </div>
+        @if (submitted() && !date()) {
+          <span class="msg" role="alert">{{ t('organizer.error.date') }}</span>
+        }
+        @if (scheduled()) {
+          <div class="choices" role="radiogroup" [attr.aria-label]="t('organizer.move.scope')">
+            @for (option of scopes; track option) {
+              <label>
+                <input
+                  type="radio"
+                  name="scope"
+                  [attr.data-testid]="'scope-' + option"
+                  [checked]="option === scope()"
+                  (change)="scope.set(option)"
+                />
+                {{
+                  t('organizer.move.scopes.' + option, {
+                    schedule: taskTextService.recurrence(task),
+                  })
+                }}
+              </label>
+            }
+          </div>
+        }
+        <div class="d-footer">
+          @if (date()) {
+            <span class="note" data-testid="move-to">
+              {{ t('organizer.move.new', { when: taskTextService.due(newDue()) }) }}
+            </span>
+          }
+          <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+            {{ t('app.cancel') }}
+          </button>
+          <button
+            type="submit"
+            class="btn primary"
+            data-testid="save"
+            [disabled]="organizerSavingService.saving()"
+          >
+            {{ t('organizer.save') }}
+          </button>
+        </div>
+      </form>
+    </app-organizer-modal>
+  } @else {
+    <app-organizer-modal
+      testId="move-form"
+      [heading]="t('organizer.task.notFound')"
+      (closed)="leave()"
+    />
+  }
+</ng-container>

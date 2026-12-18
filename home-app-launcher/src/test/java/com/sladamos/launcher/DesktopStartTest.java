@@ -3,6 +3,7 @@ package com.sladamos.launcher;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.core.DesktopNoticeSink;
 import java.net.ConnectException;
 import java.net.URI;
 import java.nio.file.Path;
@@ -152,6 +153,9 @@ class DesktopStartTest {
         public URI address() {
             return ADDRESS;
         }
+
+        @Override
+        public void showNotices(DesktopNoticeSink sink) {}
 
         @Override
         public void close() {}

@@ -40,6 +40,18 @@ describe('LocalFormatService', () => {
     expect(localFormatService.dateAndTime('2026-10-10T18:05:00')).toBe('10 October 2026, 18:05');
   });
 
+  it('names the weekday of a date', () => {
+    expect(localFormatService.weekdayAndDay('2026-12-24', 'long')).toBe('czwartek, 24 grudnia');
+    expect(localFormatService.weekdayAndDay('2026-12-24', 'short')).toBe('czw., 24 grudnia');
+    expect(localFormatService.weekday('2026-12-24')).toBe('czwartek');
+    expect(localFormatService.dayAndLongMonth('2026-12-24')).toBe('24 grudnia');
+
+    languageService.use('en');
+
+    expect(localFormatService.weekday('2026-12-24')).toBe('Thursday');
+    expect(localFormatService.dayAndLongMonth('2026-12-24')).toBe('24 December');
+  });
+
   it('starts the week on Monday', () => {
     languageService.use('en');
 

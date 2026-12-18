@@ -21,6 +21,11 @@ export type IconName =
   | 'gear'
   | 'book'
   | 'dollar'
+  | 'check'
+  | 'clock'
+  | 'bell'
+  | 'repeat'
+  | 'text'
   | 'down';
 
 @Component({
@@ -105,6 +110,24 @@ export type IconName =
           @case ('dollar') {
             <path d="M12 2v20" />
             <path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          }
+          @case ('check') {
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          }
+          @case ('clock') {
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          }
+          @case ('bell') {
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+          }
+          @case ('repeat') {
+            <path d="M17 2l4 4-4 4" />
+            <path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4" />
+            <path d="M21 13v2a3 3 0 0 1-3 3H3" />
+          }
+          @case ('text') {
+            <path d="M4 6h16M4 12h16M4 18h10" />
           }
           @case ('down') {
             <path d="M6 9l6 6 6-6" />
