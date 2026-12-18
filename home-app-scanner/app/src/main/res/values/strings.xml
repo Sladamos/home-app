@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">HomeApp</string>
     <string name="hamster">HomeApp hamster</string>
     <string name="camera_title">Camera needed</string>
@@ -111,4 +111,115 @@
         <item quantity="one">%d book</item>
         <item quantity="other">%d books</item>
     </plurals>
+    <string name="organizer">Organizer</string>
+    <string name="organizer_example">e.g. tomorrow 18 pick up the parcel</string>
+    <string name="organizer_from_phone">From the phone</string>
+    <string name="organizer_to_check">To check</string>
+    <string name="organizer_old">Install or update the Organizer on the computer.</string>
+    <string name="organizer_too_many">300 tasks from the phone already wait on the computer. Check them and the rest will follow.</string>
+    <string name="organizer_loading">Loading…</string>
+    <string name="organizer_empty">You have nothing to do</string>
+    <string name="organizer_overdue">Overdue</string>
+    <string name="organizer_undated">No date</string>
+    <string name="organizer_mark_done">Done</string>
+    <string name="organizer_move">Move</string>
+    <string name="organizer_set_date">Set a date</string>
+    <string name="organizer_due">Due</string>
+    <string name="organizer_new_due">New due date</string>
+    <string name="organizer_next_due">Next due date</string>
+    <string name="organizer_recurrence">Repeats</string>
+    <string name="organizer_last_done">Last time</string>
+    <string name="organizer_reminder">Reminder</string>
+    <string name="organizer_description">Description</string>
+    <string name="organizer_other_date">Other date</string>
+    <string name="organizer_tba">TBA</string>
+    <string name="organizer_undo_completion">Undo completion</string>
+    <string name="organizer_undo">Undo</string>
+    <string name="organizer_day_back">−1 day</string>
+    <string name="organizer_day_forward">+1 day</string>
+    <string name="organizer_week_forward">+1 week</string>
+    <string name="organizer_month_forward">+1 month</string>
+    <string name="organizer_by">by</string>
+    <string name="organizer_how_many">How many</string>
+    <string name="organizer_days">days</string>
+    <string name="organizer_weeks">weeks</string>
+    <string name="organizer_months">months</string>
+    <string name="organizer_backward">Back</string>
+    <string name="organizer_forward">Forward</string>
+    <string name="organizer_pick_day">Pick a day</string>
+    <string name="organizer_only_once">Only this time</string>
+    <string name="organizer_whole_schedule">The whole schedule</string>
+    <string name="organizer_previous_month">Previous month</string>
+    <string name="organizer_next_month">Next month</string>
+    <string name="organizer_discard_title">Discard changes?</string>
+    <string name="organizer_discard_back">Back to editing</string>
+    <string name="organizer_discard">Discard changes</string>
+    <string name="organizer_retry">Try again</string>
+    <string name="organizer_sent">Sent to the computer</string>
+    <string name="organizer_sent_later">It will be sent once the internet is back</string>
+    <string name="organizer_done">Done</string>
+    <string name="organizer_undone">Undone</string>
+    <string name="organizer_moved">Due: %s</string>
+    <string name="organizer_changed">This task has changed on the computer</string>
+    <string name="organizer_not_saved">It could not be saved. Try again.</string>
+    <string name="organizer_today">today</string>
+    <string name="organizer_tomorrow">tomorrow</string>
+    <string name="organizer_day_and_time">%1$s, %2$s</string>
+    <string name="organizer_after_done">%s after it is done</string>
+    <string name="organizer_on_weekday">%1$s, %2$s</string>
+    <string name="organizer_on_month_day">%1$s, day %2$d</string>
+    <string name="organizer_reminder_on_the_day">on the due day at %s</string>
+    <string name="organizer_reminder_before">%1$s before at %2$s</string>
+    <string name="organizer_reminder_repeated">%1$s, then %2$s until it is done</string>
+    <string name="organizer_remind_switch">Remind me about tasks</string>
+    <string name="organizer_check_every">Check for new tasks every</string>
+    <string name="organizer_every_15_minutes">15 min</string>
+    <string name="organizer_every_30_minutes">30 min</string>
+    <string name="organizer_every_hour">1 h</string>
+    <string name="organizer_every_3_hours">3 h</string>
+    <string name="organizer_every_6_hours">6 h</string>
+    <string name="organizer_allow_notifications">Allow notifications</string>
+    <string name="organizer_allow_alarms">Allow alarms at the exact time</string>
+    <string name="organizer_channel">Task reminders</string>
+    <string name="organizer_notice_tomorrow">Tomorrow</string>
+    <string name="organizer_notice_late">overdue since %s</string>
+    <string name="organizer_notice_overdue">Overdue: %d</string>
+    <string name="organizer_notice_many">Reminders: %d</string>
+    <plurals name="organizer_every_days">
+        <item quantity="one" tools:ignore="ImpliedQuantity">every day</item>
+        <item quantity="other">every %d days</item>
+    </plurals>
+    <plurals name="organizer_every_weeks">
+        <item quantity="one" tools:ignore="ImpliedQuantity">every week</item>
+        <item quantity="other">every %d weeks</item>
+    </plurals>
+    <plurals name="organizer_every_months">
+        <item quantity="one" tools:ignore="ImpliedQuantity">every month</item>
+        <item quantity="other">every %d months</item>
+    </plurals>
+    <plurals name="organizer_every_years">
+        <item quantity="one" tools:ignore="ImpliedQuantity">every year</item>
+        <item quantity="other">every %d years</item>
+    </plurals>
+    <plurals name="organizer_count_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="organizer_count_weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="organizer_count_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="organizer_count_years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="organizer_days_ago">
+        <item quantity="one" tools:ignore="ImpliedQuantity">yesterday</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <string name="open_organizer_action" translatable="false">com.sladamos.homeapp.scanner.OPEN_ORGANIZER</string>
 </resources>

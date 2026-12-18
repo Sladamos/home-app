@@ -1,5 +1,6 @@
 package com.sladamos.scanner.finance
 
+import com.sladamos.scanner.Dictation
 import com.sladamos.scanner.connection.ConnectionController
 import com.sladamos.scanner.connection.PhoneConnection
 import java.util.UUID
@@ -13,7 +14,7 @@ class FinanceController(
     private val financeTools: FinanceTools,
     private val connectionController: ConnectionController,
     private val coroutineScope: CoroutineScope,
-) {
+) : Dictation {
 
     val financeState = FinanceState()
     private val longestText = 300
@@ -29,7 +30,7 @@ class FinanceController(
         financeTools.expenseStore.saveDraft(financeState.text)
     }
 
-    fun dictated(text: String) {
+    override fun dictated(text: String) {
         financeState.notice = null
         val heard = text.trim()
         if (heard.isNotEmpty()) {
@@ -37,7 +38,7 @@ class FinanceController(
         }
     }
 
-    fun voiceMissing() {
+    override fun voiceMissing() {
         financeState.notice = FinanceNotice.NO_VOICE
     }
 

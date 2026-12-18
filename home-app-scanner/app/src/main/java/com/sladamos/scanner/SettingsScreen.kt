@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +42,10 @@ class SettingsScreen(
         val goBack = { appNavigation.open(AppPage.START) }
         BackHandler(onBack = goBack)
         Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+            modifier = Modifier.fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             pageHeader.Page(stringResource(R.string.settings), goBack)
@@ -65,6 +70,7 @@ class SettingsScreen(
                 }
             }
             settingsParts.moduleSwitches.Content()
+            settingsParts.reminderSettingsCard.Content()
             settingsParts.toCheckReminderSwitch.Content()
             settingsParts.previousVersionButton.Content()
         }

@@ -1,10 +1,10 @@
 package com.sladamos.scanner
 
-class InMemoryHiddenModuleStore(var hiddenModules: Set<String>?) : HiddenModuleStore {
+class InMemoryHiddenModuleStore(var savedModules: SavedModules?) : HiddenModuleStore {
 
-    override fun read(): Set<String>? = hiddenModules
+    override fun read(): SavedModules? = savedModules
 
-    override fun save(hiddenModules: Set<String>) {
-        this.hiddenModules = hiddenModules
+    override fun save(savedModules: SavedModules) {
+        this.savedModules = savedModules
     }
 }

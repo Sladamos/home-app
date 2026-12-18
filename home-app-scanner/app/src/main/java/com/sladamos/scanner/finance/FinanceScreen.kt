@@ -34,6 +34,7 @@ import com.sladamos.scanner.AppPage
 import com.sladamos.scanner.HomeAppLook
 import com.sladamos.scanner.PageHeader
 import com.sladamos.scanner.R
+import com.sladamos.scanner.VoiceInput
 import com.sladamos.scanner.WhileVisible
 import java.time.format.DateTimeFormatter
 

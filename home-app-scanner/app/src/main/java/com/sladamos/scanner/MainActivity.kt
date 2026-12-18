@@ -5,6 +5,7 @@ import android.content.pm.PackageInstaller
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.work.Constraints
@@ -31,13 +32,29 @@ import com.sladamos.scanner.finance.FinanceTools
 import com.sladamos.scanner.finance.PreferencesExpenseStore
 import com.sladamos.scanner.finance.WaitingExpensesReader
 import com.sladamos.scanner.finance.WrittenExpensesText
+import com.sladamos.scanner.organizer.AgendaReader
+import com.sladamos.scanner.organizer.BackgroundOrganizer
+import com.sladamos.scanner.organizer.DatabaseOrganizerRelay
+import com.sladamos.scanner.organizer.OrganizerController
+import com.sladamos.scanner.organizer.OrganizerReminders
+import com.sladamos.scanner.organizer.OrganizerReplyReader
+import com.sladamos.scanner.organizer.OrganizerScreen
+import com.sladamos.scanner.organizer.OrganizerTools
+import com.sladamos.scanner.organizer.PreferencesOrganizerStore
+import com.sladamos.scanner.organizer.PreferencesReminderChoiceStore
+import com.sladamos.scanner.organizer.QueuedOperationsText
+import com.sladamos.scanner.organizer.ReminderSettings
+import com.sladamos.scanner.organizer.ReminderSettingsCard
+import com.sladamos.scanner.organizer.WrittenSentencesText
 import com.sladamos.scanner.tocheck.ToCheckReminderPreference
 import com.sladamos.scanner.tocheck.ToCheckReminderSwitch
 import com.sladamos.scanner.tocheck.ToCheckReminderWorker
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -47,6 +64,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var scanFeedback: ScanFeedback
     private lateinit var apkInstaller: ApkInstaller
     private lateinit var phoneUpdates: PhoneUpdates
+    private val appNavigation = AppNavigation()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,16 +95,26 @@ class MainActivity : ComponentActivity() {
         val homeAppLook = HomeAppLook(homeAppParts, homeAppColors)
         val pageHeader = PageHeader(homeAppParts, homeAppColors)
         val cameraAccess = CameraAccess(CameraPermissionScreen(homeAppParts, homeAppColors))
-        val appNavigation = AppNavigation()
         val connectionController = connectionController(databaseFunctions)
         val scannerController = ScannerController(scannerTools, connectionController, lifecycleScope)
         val financeController =
             FinanceController(financeTools(databaseFunctions), connectionController, lifecycleScope)
+        val organizerReminders = OrganizerReminders(applicationContext)
+        val organizerController = OrganizerController(
+            organizerTools(databaseFunctions, organizerReminders),
+            connectionController,
+            lifecycleScope,
+        )
         val shownModules = ShownModules(PreferencesHiddenModuleStore(this))
+        val reminderSettings = ReminderSettings(PreferencesReminderChoiceStore(this))
         val previousVersionButton = PreviousVersionButton(phoneUpdates, homeAppParts)
         val toCheckReminderSwitch = ToCheckReminderSwitch(ToCheckReminderPreference(this), homeAppColors)
-        val settingsParts =
-            SettingsParts(ModuleSwitches(shownModules, homeAppColors), toCheckReminderSwitch, previousVersionButton)
+        val settingsParts = SettingsParts(
+            ModuleSwitches(shownModules, homeAppColors),
+            toCheckReminderSwitch,
+            ReminderSettingsCard(reminderSettings, shownModules, homeAppLook),
+            previousVersionButton,
+        )
         val appScreens = AppScreens(
             appNavigation,
             ConnectScreen(connectionController, cameraAccess, previousVersionButton, homeAppLook),
@@ -95,6 +123,7 @@ class MainActivity : ComponentActivity() {
             SettingsScreen(appNavigation, connectionController, pageHeader, settingsParts, homeAppLook),
             ScannerScreen(scannerController, appNavigation, cameraAccess, homeAppLook),
             FinanceScreen(financeController, appNavigation, pageHeader, homeAppLook),
+            OrganizerScreen(organizerController, appNavigation, pageHeader, homeAppLook),
         )
         val updateDialog = UpdateDialog(phoneUpdates, homeAppColors)
         val homeAppScreen = HomeAppScreen(connectionController, appScreens, updateDialog, homeAppColors)
@@ -105,6 +134,15 @@ class MainActivity : ComponentActivity() {
         }
         scheduleUpdateChecks()
         scheduleToCheckReminders()
+        lifecycleScope.launch {
+            snapshotFlow {
+                val connected = connectionController.connectionState.savedConnection != null
+                Triple(reminderSettings.choice, shownModules.modules, connected)
+            }.collect { organizerReminders.settingsChanged() }
+        }
+        if (savedInstanceState == null && opensOrganizer(intent)) {
+            appNavigation.open(AppPage.ORGANIZER)
+        }
         phoneUpdates.check()
     }
 
@@ -115,6 +153,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (opensOrganizer(intent)) {
+            appNavigation.open(AppPage.ORGANIZER)
+            return
+        }
         if (intent.action != apkInstaller.installStatusAction) {
             phoneUpdates.check()
             return
@@ -162,6 +204,24 @@ class MainActivity : ComponentActivity() {
             LocalDate::now,
             Dispatchers.IO,
         )
+    }
+
+    private fun organizerTools(
+        databaseFunctions: DatabaseFunctions,
+        organizerReminders: OrganizerReminders,
+    ): OrganizerTools {
+        return OrganizerTools(
+            PreferencesOrganizerStore(this, WrittenSentencesText(), QueuedOperationsText()),
+            DatabaseOrganizerRelay(databaseFunctions, AgendaReader(), OrganizerReplyReader()),
+            BackgroundOrganizer(applicationContext),
+            organizerReminders,
+            LocalDateTime::now,
+            Dispatchers.IO,
+        )
+    }
+
+    private fun opensOrganizer(intent: Intent): Boolean {
+        return intent.action == getString(R.string.open_organizer_action)
     }
 
     private fun scheduleToCheckReminders() {

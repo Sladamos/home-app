@@ -4,5 +4,6 @@ enum class AppPage {
     START,
     BOOKS,
     FINANCE,
+    ORGANIZER,
     SETTINGS,
 }
