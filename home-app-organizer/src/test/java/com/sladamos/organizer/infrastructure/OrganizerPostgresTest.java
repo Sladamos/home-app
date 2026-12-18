@@ -34,6 +34,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionOperations;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -60,6 +61,9 @@ class OrganizerPostgresTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private TransactionOperations transactionOperations;
+
     private Task savedTask() {
         TaskDetails details = new TaskDetails(new TaskTitle("Zapłacić za prąd"), new TaskDescription("opis"));
         TaskDue due = new TaskDue(DECEMBER_15, Optional.of(LocalTime.of(18, 0)));
@@ -70,6 +74,10 @@ class OrganizerPostgresTest {
         Task task = new Task(new TaskId(UUID.randomUUID()), details, timing);
         taskRepository.save(task);
         return task;
+    }
+
+    private void replaceInTransaction(OrganizerContents contents) {
+        transactionOperations.executeWithoutResult(status -> organizerContentsRepository.replace(contents));
     }
 
     @Test
@@ -94,12 +102,12 @@ class OrganizerPostgresTest {
         taskCompletionRepository.save(completion);
         OrganizerContents filled = organizerContentsRepository.current();
 
-        organizerContentsRepository.replace(empty);
+        replaceInTransaction(empty);
         assertThat(organizerContentsRepository.current()).isEqualTo(empty);
-        organizerContentsRepository.replace(filled);
+        replaceInTransaction(filled);
         assertThat(organizerContentsRepository.current()).isEqualTo(filled);
 
-        organizerContentsRepository.replace(empty);
+        replaceInTransaction(empty);
     }
 
     @Test
