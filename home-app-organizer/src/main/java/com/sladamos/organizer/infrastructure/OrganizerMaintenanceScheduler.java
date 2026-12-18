@@ -2,6 +2,8 @@ package com.sladamos.organizer.infrastructure;
 
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
+import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
+import com.sladamos.organizer.domain.exception.OrganizerStorageException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -16,11 +18,15 @@ public class OrganizerMaintenanceScheduler {
 
     private final OrganizerBackupService organizerBackupService;
     private final OrganizerTrashService organizerTrashService;
+    private final OrganizerWarrantyTrashService organizerWarrantyTrashService;
 
     public OrganizerMaintenanceScheduler(
-            OrganizerBackupService organizerBackupService, OrganizerTrashService organizerTrashService) {
+            OrganizerBackupService organizerBackupService,
+            OrganizerTrashService organizerTrashService,
+            OrganizerWarrantyTrashService organizerWarrantyTrashService) {
         this.organizerBackupService = organizerBackupService;
         this.organizerTrashService = organizerTrashService;
+        this.organizerWarrantyTrashService = organizerWarrantyTrashService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -33,5 +39,14 @@ public class OrganizerMaintenanceScheduler {
             return;
         }
         organizerTrashService.purgeExpired();
+        purgeWarranties();
+    }
+
+    private void purgeWarranties() {
+        try {
+            organizerWarrantyTrashService.purgeExpired();
+        } catch (OrganizerStorageException exception) {
+            log.warn("The files of old warranties wait in the trash until their storage answers", exception);
+        }
     }
 }

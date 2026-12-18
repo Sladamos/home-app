@@ -2,12 +2,17 @@ package com.sladamos.organizer.infrastructure.persistence;
 
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
+import com.sladamos.organizer.domain.contents.WarrantyContents;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskCompletion;
 import com.sladamos.organizer.domain.task.TaskCompletionRepository;
 import com.sladamos.organizer.domain.task.TaskRepository;
+import com.sladamos.organizer.domain.warranty.Warranty;
+import com.sladamos.organizer.domain.warranty.WarrantyProof;
+import com.sladamos.organizer.domain.warranty.WarrantyProofRepository;
+import com.sladamos.organizer.domain.warranty.WarrantyRepository;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import org.springframework.stereotype.Repository;
@@ -16,6 +21,9 @@ import org.springframework.stereotype.Repository;
 public class JpaOrganizerContentsRepository implements OrganizerContentsRepository {
 
     private static final List<String> STATEMENTS_CLEARING_TABLES = List.of(
+            "DELETE FROM organizer.shown_warranty_reminder",
+            "DELETE FROM organizer.warranty_proof",
+            "DELETE FROM organizer.warranty",
             "DELETE FROM organizer.shown_reminder",
             "DELETE FROM organizer.task_completion",
             "DELETE FROM organizer.task");
@@ -23,16 +31,22 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
     private final EntityManager entityManager;
     private final TaskRepository taskRepository;
     private final TaskCompletionRepository taskCompletionRepository;
+    private final WarrantyRepository warrantyRepository;
+    private final WarrantyProofRepository warrantyProofRepository;
     private final ReminderSettingsRepository reminderSettingsRepository;
 
     public JpaOrganizerContentsRepository(
             EntityManager entityManager,
             TaskRepository taskRepository,
             TaskCompletionRepository taskCompletionRepository,
+            WarrantyRepository warrantyRepository,
+            WarrantyProofRepository warrantyProofRepository,
             ReminderSettingsRepository reminderSettingsRepository) {
         this.entityManager = entityManager;
         this.taskRepository = taskRepository;
         this.taskCompletionRepository = taskCompletionRepository;
+        this.warrantyRepository = warrantyRepository;
+        this.warrantyProofRepository = warrantyProofRepository;
         this.reminderSettingsRepository = reminderSettingsRepository;
     }
 
@@ -40,8 +54,11 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
     public OrganizerContents current() {
         List<Task> tasks = taskRepository.all();
         List<TaskCompletion> completions = taskCompletionRepository.all();
+        List<Warranty> warranties = warrantyRepository.all();
+        List<WarrantyProof> proofs = warrantyProofRepository.all();
+        WarrantyContents warrantyContents = new WarrantyContents(warranties, proofs);
         ReminderSettings settings = reminderSettingsRepository.current();
-        return new OrganizerContents(tasks, completions, settings);
+        return new OrganizerContents(tasks, completions, warrantyContents, settings);
     }
 
     @Override
@@ -52,6 +69,8 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
         entityManager.clear();
         contents.tasks().forEach(taskRepository::save);
         contents.completions().forEach(taskCompletionRepository::save);
+        contents.warranties().warranties().forEach(warrantyRepository::save);
+        contents.warranties().proofs().forEach(warrantyProofRepository::save);
         reminderSettingsRepository.save(contents.settings());
         entityManager.flush();
     }

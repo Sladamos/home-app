@@ -13,7 +13,8 @@ public record OrganizerBackupDocument(
         Instant createdAt,
         List<TaskDocument> tasks,
         List<CompletionDocument> completions,
-        SettingsDocument settings) {
+        SettingsDocument settings,
+        List<WarrantyBackupDocument> warranties) {
 
     public record TaskDocument(
             UUID id,

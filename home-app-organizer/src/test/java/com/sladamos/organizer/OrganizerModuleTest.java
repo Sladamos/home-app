@@ -50,7 +50,14 @@ class OrganizerModuleTest {
 
         assertThat(tables)
                 .containsExactlyInAnyOrder(
-                        "task", "task_completion", "shown_reminder", "reminder_setting", "phone_task");
+                        "task",
+                        "task_completion",
+                        "shown_reminder",
+                        "reminder_setting",
+                        "phone_task",
+                        "warranty",
+                        "warranty_proof",
+                        "shown_warranty_reminder");
     }
 
     @Test

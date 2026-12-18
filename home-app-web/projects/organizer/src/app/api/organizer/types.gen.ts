@@ -15,6 +15,43 @@ export type ProblemDetail = {
   };
 };
 
+export type OrganizerWarrantyReminderRequest = {
+  beforeCount?: number;
+  beforeUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+};
+
+export type PutOrganizerWarrantyRequest = {
+  name?: string;
+  shop?: string;
+  description?: string;
+  boughtOn?: string;
+  validUntil?: string;
+  reminder?: OrganizerWarrantyReminderRequest;
+};
+
+export type OrganizerWarrantyProofView = {
+  id: string;
+  name: string;
+  kind: 'JPEG' | 'PDF';
+};
+
+export type OrganizerWarrantyReminderView = {
+  beforeCount: number;
+  beforeUnit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  day: string;
+};
+
+export type OrganizerWarrantyView = {
+  id: string;
+  name: string;
+  shop: string;
+  description: string;
+  boughtOn?: string;
+  validUntil: string;
+  reminder?: OrganizerWarrantyReminderView;
+  proofs: Array<OrganizerWarrantyProofView>;
+};
+
 export type OrganizerDueRequest = {
   date?: string;
   time?: string;
@@ -95,6 +132,14 @@ export type OrganizerReminderSettingsView = {
 export type OrganizerBackupSummaryView = {
   createdAt: string;
   tasks: number;
+  warranties: number;
+};
+
+export type OrganizerTrashedWarrantyView = {
+  id: string;
+  name: string;
+  trashedOn: string;
+  purgedOn: string;
 };
 
 export type OrganizerTrashedTaskView = {
@@ -118,6 +163,262 @@ export type OrganizerCompletionView = {
   due?: OrganizerDueView;
 };
 
+export type RestoreOrganizerWarrantyFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/warranty-trash/{id}';
+};
+
+export type RestoreOrganizerWarrantyFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreOrganizerWarrantyFromTrashError =
+  RestoreOrganizerWarrantyFromTrashErrors[keyof RestoreOrganizerWarrantyFromTrashErrors];
+
+export type RestoreOrganizerWarrantyFromTrashResponses = {
+  /**
+   * The warranty is back with its proofs of purchase
+   */
+  204: void;
+};
+
+export type RestoreOrganizerWarrantyFromTrashResponse =
+  RestoreOrganizerWarrantyFromTrashResponses[keyof RestoreOrganizerWarrantyFromTrashResponses];
+
+export type PutOrganizerWarrantyInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/warranty-trash/{id}';
+};
+
+export type PutOrganizerWarrantyInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerWarrantyInTrashError =
+  PutOrganizerWarrantyInTrashErrors[keyof PutOrganizerWarrantyInTrashErrors];
+
+export type PutOrganizerWarrantyInTrashResponses = {
+  /**
+   * The warranty waits in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutOrganizerWarrantyInTrashResponse =
+  PutOrganizerWarrantyInTrashResponses[keyof PutOrganizerWarrantyInTrashResponses];
+
+export type RemoveOrganizerWarrantyProofData = {
+  body?: never;
+  path: {
+    warrantyId: string;
+    proofId: string;
+  };
+  query?: never;
+  url: '/api/organizer/warranties/{warrantyId}/proofs/{proofId}';
+};
+
+export type RemoveOrganizerWarrantyProofErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RemoveOrganizerWarrantyProofError =
+  RemoveOrganizerWarrantyProofErrors[keyof RemoveOrganizerWarrantyProofErrors];
+
+export type RemoveOrganizerWarrantyProofResponses = {
+  /**
+   * The file does not exist any more
+   */
+  204: void;
+};
+
+export type RemoveOrganizerWarrantyProofResponse =
+  RemoveOrganizerWarrantyProofResponses[keyof RemoveOrganizerWarrantyProofResponses];
+
+export type OrganizerWarrantyProofData = {
+  body?: never;
+  path: {
+    warrantyId: string;
+    proofId: string;
+  };
+  query?: never;
+  url: '/api/organizer/warranties/{warrantyId}/proofs/{proofId}';
+};
+
+export type OrganizerWarrantyProofErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerWarrantyProofError =
+  OrganizerWarrantyProofErrors[keyof OrganizerWarrantyProofErrors];
+
+export type OrganizerWarrantyProofResponses = {
+  /**
+   * The photo or the PDF; a proof never changes
+   */
+  200: string;
+};
+
+export type OrganizerWarrantyProofResponse =
+  OrganizerWarrantyProofResponses[keyof OrganizerWarrantyProofResponses];
+
+export type PutOrganizerWarrantyProofData = {
+  body: string;
+  path: {
+    warrantyId: string;
+    proofId: string;
+  };
+  query: {
+    name: string;
+  };
+  url: '/api/organizer/warranties/{warrantyId}/proofs/{proofId}';
+};
+
+export type PutOrganizerWarrantyProofErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerWarrantyProofError =
+  PutOrganizerWarrantyProofErrors[keyof PutOrganizerWarrantyProofErrors];
+
+export type PutOrganizerWarrantyProofResponses = {
+  /**
+   * This proof was stored before; nothing changed
+   */
+  200: unknown;
+  /**
+   * The JPEG or PDF file is stored with the warranty
+   */
+  201: unknown;
+};
+
+export type PutOrganizerWarrantyData = {
+  body: PutOrganizerWarrantyRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/warranties/{id}';
+};
+
+export type PutOrganizerWarrantyErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerWarrantyError =
+  PutOrganizerWarrantyErrors[keyof PutOrganizerWarrantyErrors];
+
+export type PutOrganizerWarrantyResponses = {
+  /**
+   * Everything but the proofs of purchase replaced
+   */
+  200: OrganizerWarrantyView;
+  /**
+   * Warranty added
+   */
+  201: OrganizerWarrantyView;
+};
+
+export type PutOrganizerWarrantyResponse =
+  PutOrganizerWarrantyResponses[keyof PutOrganizerWarrantyResponses];
+
 export type RestoreOrganizerTaskFromTrashData = {
   body?: never;
   path: {
@@ -140,6 +441,10 @@ export type RestoreOrganizerTaskFromTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RestoreOrganizerTaskFromTrashError =
@@ -177,6 +482,10 @@ export type PutOrganizerTaskInTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutOrganizerTaskInTrashError =
@@ -215,6 +524,10 @@ export type DeleteOrganizerCompletionErrors = {
    * Only the newest completion of a task can be undone
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type DeleteOrganizerCompletionError =
@@ -253,6 +566,10 @@ export type PutOrganizerCompletionErrors = {
    * The task is already finished
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutOrganizerCompletionError =
@@ -294,6 +611,10 @@ export type PutOrganizerTaskErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutOrganizerTaskError = PutOrganizerTaskErrors[keyof PutOrganizerTaskErrors];
@@ -333,6 +654,10 @@ export type PutOrganizerTaskDueErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutOrganizerTaskDueError = PutOrganizerTaskDueErrors[keyof PutOrganizerTaskDueErrors];
@@ -367,6 +692,10 @@ export type OrganizerSettingsErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type OrganizerSettingsError = OrganizerSettingsErrors[keyof OrganizerSettingsErrors];
@@ -401,6 +730,10 @@ export type PutOrganizerSettingsErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutOrganizerSettingsError =
@@ -436,6 +769,10 @@ export type DownloadOrganizerBackupErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type DownloadOrganizerBackupError =
@@ -471,6 +808,10 @@ export type RestoreOrganizerBackupErrors = {
    * The file is not a backup of organizer
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RestoreOrganizerBackupError =
@@ -506,6 +847,10 @@ export type InspectOrganizerBackupErrors = {
    * The file is not a backup of organizer
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type InspectOrganizerBackupError =
@@ -520,6 +865,122 @@ export type InspectOrganizerBackupResponses = {
 
 export type InspectOrganizerBackupResponse =
   InspectOrganizerBackupResponses[keyof InspectOrganizerBackupResponses];
+
+export type EmptyOrganizerWarrantyTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/warranty-trash';
+};
+
+export type EmptyOrganizerWarrantyTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptyOrganizerWarrantyTrashError =
+  EmptyOrganizerWarrantyTrashErrors[keyof EmptyOrganizerWarrantyTrashErrors];
+
+export type EmptyOrganizerWarrantyTrashResponses = {
+  /**
+   * Warranties from the trash and their files do not exist any more
+   */
+  204: void;
+};
+
+export type EmptyOrganizerWarrantyTrashResponse =
+  EmptyOrganizerWarrantyTrashResponses[keyof EmptyOrganizerWarrantyTrashResponses];
+
+export type OrganizerWarrantyTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/warranty-trash';
+};
+
+export type OrganizerWarrantyTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerWarrantyTrashError =
+  OrganizerWarrantyTrashErrors[keyof OrganizerWarrantyTrashErrors];
+
+export type OrganizerWarrantyTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerTrashedWarrantyView>;
+};
+
+export type OrganizerWarrantyTrashResponse =
+  OrganizerWarrantyTrashResponses[keyof OrganizerWarrantyTrashResponses];
+
+export type OrganizerWarrantiesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/warranties';
+};
+
+export type OrganizerWarrantiesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerWarrantiesError = OrganizerWarrantiesErrors[keyof OrganizerWarrantiesErrors];
+
+export type OrganizerWarrantiesResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerWarrantyView>;
+};
+
+export type OrganizerWarrantiesResponse =
+  OrganizerWarrantiesResponses[keyof OrganizerWarrantiesResponses];
 
 export type EmptyOrganizerTrashData = {
   body?: never;
@@ -541,6 +1002,10 @@ export type EmptyOrganizerTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type EmptyOrganizerTrashError = EmptyOrganizerTrashErrors[keyof EmptyOrganizerTrashErrors];
@@ -575,6 +1040,10 @@ export type OrganizerTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type OrganizerTrashError = OrganizerTrashErrors[keyof OrganizerTrashErrors];
@@ -608,6 +1077,10 @@ export type OrganizerTasksErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type OrganizerTasksError = OrganizerTasksErrors[keyof OrganizerTasksErrors];
@@ -641,6 +1114,10 @@ export type OrganizerPhoneTasksErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type OrganizerPhoneTasksError = OrganizerPhoneTasksErrors[keyof OrganizerPhoneTasksErrors];
@@ -675,6 +1152,10 @@ export type OrganizerCompletionsErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type OrganizerCompletionsError =
@@ -712,6 +1193,10 @@ export type DeleteOrganizerPhoneTaskErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type DeleteOrganizerPhoneTaskError =

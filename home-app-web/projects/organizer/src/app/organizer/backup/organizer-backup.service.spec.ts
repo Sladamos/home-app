@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ConfirmService, ToastService } from '@home-app/shell';
 import { translationTesting } from '../../../testing/translation-testing';
-import { OrganizerService } from '../data/organizer.service';
+import { OrganizerLoadingService } from '../data/organizer-loading.service';
 import { OrganizerBackupService } from './organizer-backup.service';
 
 describe('OrganizerBackupService', () => {
@@ -32,7 +32,7 @@ describe('OrganizerBackupService', () => {
     organizerBackupService.restore(file);
     backend
       .expectOne('/api/organizer/backup/summary')
-      .flush({ createdAt: '2026-12-11T12:30:00', tasks: 3 });
+      .flush({ createdAt: '2026-12-11T12:30:00', tasks: 3, warranties: 2 });
   }
 
   it('asks before loading and tells what the file contains', () => {
@@ -40,17 +40,17 @@ describe('OrganizerBackupService', () => {
     expect(organizerBackupService.work()).toBe('checking');
     backend
       .expectOne('/api/organizer/backup/summary')
-      .flush({ createdAt: '2026-12-11T12:30:00', tasks: 3 });
+      .flush({ createdAt: '2026-12-11T12:30:00', tasks: 3, warranties: 2 });
 
     const question = confirmService.current();
     expect(question?.params?.['date']).toBe('11 grudnia 2026, 12:30');
-    expect(question?.params?.['tasks']).toBe('3 zadania');
-    expect(question?.params?.['current']).toBe('0 zadań');
+    expect(question?.params?.['tasks']).toBe('3 zadania, 2 gwarancje');
+    expect(question?.params?.['current']).toBe('0 zadań, 0 gwarancji');
     expect(organizerBackupService.busy()).toBe(false);
   });
 
   it('sends the file after the answer and loads everything again', () => {
-    const load = vi.spyOn(TestBed.inject(OrganizerService), 'load').mockReturnValue();
+    const load = vi.spyOn(TestBed.inject(OrganizerLoadingService), 'load').mockReturnValue();
     inspect();
 
     confirmService.confirm();

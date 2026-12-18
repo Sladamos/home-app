@@ -9,14 +9,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record OrganizerContents(List<Task> tasks, List<TaskCompletion> completions, ReminderSettings settings) {
+public record OrganizerContents(
+        List<Task> tasks, List<TaskCompletion> completions, WarrantyContents warranties, ReminderSettings settings) {
 
     public OrganizerContents {
         tasks = List.copyOf(tasks);
         completions = List.copyOf(completions);
         Set<TaskId> taskIds = tasks.stream().map(Task::id).collect(Collectors.toSet());
         boolean allKnown = completions.stream().map(TaskCompletion::taskId).allMatch(taskIds::contains);
-        if (!allKnown || settings == null) {
+        if (!allKnown || warranties == null || settings == null) {
             throw new InvalidOrganizerValueException("organizer.validation.contents");
         }
     }

@@ -10,6 +10,8 @@ export type OpenOrganizerDialog =
   | { readonly kind: 'move'; readonly id: string; readonly date: string }
   | { readonly kind: 'completion'; readonly id: string }
   | { readonly kind: 'done'; readonly id: string }
+  | { readonly kind: 'warranty'; readonly id: string }
+  | { readonly kind: 'warrantyForm'; readonly id: string | null }
   | { readonly kind: 'settings' };
 
 @Injectable({ providedIn: 'root' })
@@ -44,6 +46,18 @@ export class OrganizerDialogService {
 
   openCompletion(id: string): void {
     this.opened.set({ kind: 'done', id });
+  }
+
+  openWarranty(id: string): void {
+    this.opened.set({ kind: 'warranty', id });
+  }
+
+  addWarranty(): void {
+    this.opened.set({ kind: 'warrantyForm', id: null });
+  }
+
+  editWarranty(id: string): void {
+    this.opened.set({ kind: 'warrantyForm', id });
   }
 
   openSettings(): void {

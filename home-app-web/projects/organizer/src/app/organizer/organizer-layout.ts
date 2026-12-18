@@ -6,6 +6,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { interval } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { OrganizerBackupService } from './backup/organizer-backup.service';
+import { OrganizerLoadingService } from './data/organizer-loading.service';
 import { OrganizerService } from './data/organizer.service';
 import { TodayService } from './dates/today.service';
 import { CompletionDetails } from './dialog/completion-details';
@@ -17,9 +18,13 @@ import { TaskDetails } from './dialog/task-details';
 import { TaskForm } from './dialog/task-form';
 import { PhoneTaskService } from './phone/phone-task.service';
 import { QuickEntryService } from './quick/quick-entry.service';
+import { WarrantyDetails } from './warranty/warranty-details';
+import { WarrantyForm } from './warranty/warranty-form';
+import { WarrantyService } from './warranty/warranty.service';
 
 const CALENDAR = '/';
 const TO_CHECK = '/to-check';
+const WARRANTIES = '/warranties';
 const PHONE_CHECK_MILLIS = 10_000;
 
 @Component({
@@ -34,6 +39,8 @@ const PHONE_CHECK_MILLIS = 10_000;
     TaskDetails,
     TaskForm,
     TranslocoDirective,
+    WarrantyDetails,
+    WarrantyForm,
   ],
   templateUrl: './organizer-layout.html',
   styles: `
@@ -49,7 +56,9 @@ const PHONE_CHECK_MILLIS = 10_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrganizerLayout {
-  protected readonly organizerService = inject(OrganizerService);
+  private readonly organizerService = inject(OrganizerService);
+  private readonly warrantyService = inject(WarrantyService);
+  protected readonly organizerLoadingService = inject(OrganizerLoadingService);
   protected readonly organizerDialogService = inject(OrganizerDialogService);
   protected readonly organizerBackupService = inject(OrganizerBackupService);
   private readonly phoneTaskService = inject(PhoneTaskService);
@@ -73,7 +82,7 @@ export class OrganizerLayout {
     const open = this.url().startsWith(TO_CHECK);
     return shown ? [{ address: TO_CHECK, name: 'toCheck', count, open }] : [];
   });
-  protected readonly pages = computed(() => [
+  private readonly calendarPages = computed(() => [
     {
       address: CALENDAR,
       name: 'tasks',
@@ -90,13 +99,25 @@ export class OrganizerLayout {
     {
       address: '/trash',
       name: 'trash',
-      count: this.organizerService.trash().length,
+      count: this.organizerService.trash().length + this.warrantyService.trash().length,
       open: this.url().startsWith('/trash'),
     },
   ]);
+  private readonly warrantyPages = computed(() => [
+    {
+      address: WARRANTIES,
+      name: 'warranties',
+      count: this.warrantyService.warranties().length,
+      open: this.url().startsWith(WARRANTIES),
+    },
+  ]);
+  protected readonly sections = computed(() => [
+    { name: 'calendar', pages: this.calendarPages() },
+    { name: 'warranties', pages: this.warrantyPages() },
+  ]);
 
   constructor() {
-    this.organizerService.load();
+    this.organizerLoadingService.load();
     this.phoneTaskService.check();
     interval(PHONE_CHECK_MILLIS)
       .pipe(
@@ -108,7 +129,7 @@ export class OrganizerLayout {
 
   protected refresh(): void {
     this.todayService.refresh();
-    this.organizerService.reload();
+    this.organizerLoadingService.reload();
     this.phoneTaskService.check();
   }
 

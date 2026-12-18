@@ -56,6 +56,12 @@
             (opened)="organizerDialogService.openTask(task.id)"
           />
         }
+        @for (warranty of day.warranties; track warranty.id) {
+          <app-warranty-chip
+            [warranty]="warranty"
+            (opened)="organizerDialogService.openWarranty(warranty.id)"
+          />
+        }
         @for (done of day.done; track done.id) {
           <app-done-chip [done]="done" (opened)="organizerDialogService.openCompletion(done.id)" />
         }

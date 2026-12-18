@@ -20,6 +20,15 @@ import com.sladamos.organizer.domain.task.TaskReminder;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import com.sladamos.organizer.domain.task.TaskTiming;
 import com.sladamos.organizer.domain.task.TaskTitle;
+import com.sladamos.organizer.domain.warranty.ShownWarrantyReminderRepository;
+import com.sladamos.organizer.domain.warranty.Warranty;
+import com.sladamos.organizer.domain.warranty.WarrantyDescription;
+import com.sladamos.organizer.domain.warranty.WarrantyDetails;
+import com.sladamos.organizer.domain.warranty.WarrantyId;
+import com.sladamos.organizer.domain.warranty.WarrantyName;
+import com.sladamos.organizer.domain.warranty.WarrantyPurchase;
+import com.sladamos.organizer.domain.warranty.WarrantyRepository;
+import com.sladamos.organizer.domain.warranty.WarrantyTerm;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -42,6 +51,8 @@ class OrganizerReminderServiceTest {
 
     private final InMemoryTasks tasks = new InMemoryTasks();
     private final InMemoryShownReminders shownReminders = new InMemoryShownReminders();
+    private final InMemoryWarranties warranties = new InMemoryWarranties();
+    private final InMemoryShownWarrantyReminders shownWarrantyReminders = new InMemoryShownWarrantyReminders();
     private final FixedSettings settings = new FixedSettings();
     private final RecordedNotices notices = new RecordedNotices();
 
@@ -190,6 +201,65 @@ class OrganizerReminderServiceTest {
         assertThat(notices.shown).isEmpty();
     }
 
+    @Test
+    void remindsOnceAboutAnEndingWarranty() {
+        Warranty warranty = warrantyUntil(TODAY.plusMonths(1));
+
+        serviceAt(TODAY.minusDays(1).atTime(12, 0)).remindNow();
+        serviceAt(TODAY.atTime(8, 0)).remindNow();
+        serviceAt(TODAY.atTime(8, 1)).remindNow();
+        serviceAt(TODAY.plusDays(1).atTime(9, 0)).remindAtStart();
+
+        assertThat(notices.shownWarranties).containsExactly(List.of("Pralka"));
+        assertThat(shownWarrantyReminders.shown).containsEntry(warranty.id(), TODAY.atTime(8, 0));
+    }
+
+    @Test
+    void remindsAgainAboutAWarrantyThatWasMadeLonger() {
+        Warranty warranty = warrantyUntil(TODAY.plusMonths(1));
+        serviceAt(TODAY.atTime(8, 0)).remindNow();
+        WarrantyTerm longer =
+                new WarrantyTerm(TODAY.plusMonths(13), warranty.term().reminder());
+        warranties.save(warranty.edited(warranty.details(), longer));
+
+        serviceAt(TODAY.plusDays(1).atTime(8, 0)).remindNow();
+        assertThat(notices.shownWarranties).hasSize(1);
+        serviceAt(TODAY.plusMonths(12).atTime(8, 0)).remindNow();
+        assertThat(notices.shownWarranties).hasSize(2);
+    }
+
+    @Test
+    void showsTasksAndWarrantiesInOneNotice() {
+        taskDueIn(2, Optional.empty());
+        warrantyUntil(TODAY.plusDays(10));
+
+        serviceAt(TODAY.atTime(8, 0)).remindNow();
+
+        assertThat(notices.shown).hasSize(1);
+        assertThat(notices.shown.getFirst()).hasSize(1);
+        assertThat(notices.shownWarranties.getFirst()).hasSize(1);
+    }
+
+    @Test
+    void staysQuietAboutWarrantiesWhenWindowsNotificationsAreOff() {
+        warrantyUntil(TODAY.plusDays(10));
+        settings.current = new ReminderSettings(LocalTime.of(8, 0), false);
+
+        serviceAt(TODAY.atTime(9, 0)).remindNow();
+
+        assertThat(notices.shownWarranties).isEmpty();
+        assertThat(shownWarrantyReminders.shown).isEmpty();
+    }
+
+    private Warranty warrantyUntil(LocalDate validUntil) {
+        WarrantyDetails details = new WarrantyDetails(
+                new WarrantyName("Pralka"), new WarrantyPurchase("", Optional.empty()), new WarrantyDescription(""));
+        WarrantyTerm term = new WarrantyTerm(validUntil, Optional.of(new ReminderLead(1, PeriodUnit.MONTH)));
+        Warranty warranty = new Warranty(new WarrantyId(UUID.randomUUID()), details, term);
+        warranties.save(warranty);
+        return warranty;
+    }
+
     private void overdueTaskWithoutReminder() {
         TaskDue due = new TaskDue(TODAY.minusDays(30), Optional.empty());
         TaskRecurrence once = new TaskRecurrence(RecurrenceKind.NONE, Optional.empty());
@@ -211,7 +281,13 @@ class OrganizerReminderServiceTest {
 
     private OrganizerReminderService serviceAt(LocalDateTime now) {
         Clock clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZONE);
-        return new OrganizerReminderService(tasks, shownReminders, settings, notices, clock);
+        return new OrganizerReminderService(
+                tasks,
+                shownReminders,
+                new WarrantyReminderService(warranties, shownWarrantyReminders),
+                settings,
+                notices,
+                clock);
     }
 
     private static final class InMemoryTasks implements TaskRepository {
@@ -269,6 +345,63 @@ class OrganizerReminderServiceTest {
         }
     }
 
+    private static final class InMemoryWarranties implements WarrantyRepository {
+
+        private final Map<WarrantyId, Warranty> saved = new LinkedHashMap<>();
+
+        @Override
+        public List<Warranty> all() {
+            return List.copyOf(saved.values());
+        }
+
+        @Override
+        public List<Warranty> active() {
+            return saved.values().stream()
+                    .filter(warranty -> !warranty.isInTrash())
+                    .toList();
+        }
+
+        @Override
+        public List<Warranty> trashed() {
+            return saved.values().stream().filter(Warranty::isInTrash).toList();
+        }
+
+        @Override
+        public Optional<Warranty> findById(WarrantyId id) {
+            return Optional.ofNullable(saved.get(id));
+        }
+
+        @Override
+        public Warranty get(WarrantyId id) {
+            return saved.get(id);
+        }
+
+        @Override
+        public void save(Warranty warranty) {
+            saved.put(warranty.id(), warranty);
+        }
+
+        @Override
+        public void remove(WarrantyId id) {
+            saved.remove(id);
+        }
+    }
+
+    private static final class InMemoryShownWarrantyReminders implements ShownWarrantyReminderRepository {
+
+        private final Map<WarrantyId, LocalDateTime> shown = new HashMap<>();
+
+        @Override
+        public Optional<LocalDateTime> shownAt(WarrantyId warrantyId) {
+            return Optional.ofNullable(shown.get(warrantyId));
+        }
+
+        @Override
+        public void markShown(WarrantyId warrantyId, LocalDateTime time) {
+            shown.put(warrantyId, time);
+        }
+    }
+
     private static final class FixedSettings implements ReminderSettingsRepository {
 
         private ReminderSettings current = new ReminderSettings(LocalTime.of(8, 0), true);
@@ -287,10 +420,15 @@ class OrganizerReminderServiceTest {
     private static final class RecordedNotices implements ReminderNotices {
 
         private final List<List<RemindedTask>> shown = new ArrayList<>();
+        private final List<List<String>> shownWarranties = new ArrayList<>();
 
         @Override
-        public void show(List<RemindedTask> remindedTasks) {
-            shown.add(remindedTasks);
+        public void show(WaitingReminders waitingReminders) {
+            shown.add(waitingReminders.tasks());
+            List<String> names = waitingReminders.warranties().stream()
+                    .map(RemindedWarranty::name)
+                    .toList();
+            shownWarranties.add(names);
         }
     }
 }

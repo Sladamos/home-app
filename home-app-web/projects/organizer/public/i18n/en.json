@@ -20,7 +20,8 @@
       "trash": "Trash",
       "settings": "Settings",
       "reminders": "Reminders",
-      "backup": "Backup"
+      "backup": "Backup",
+      "warranties": "Warranties"
     },
     "stat": {
       "late": "overdue",
@@ -227,7 +228,7 @@
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Tasks from the trash and their history will be gone for good.",
+        "text": "Everything in the trash will be gone for good: tasks with their history and warranties with their proofs of purchase.",
         "ok": "Empty it"
       }
     },
@@ -272,7 +273,8 @@
       "repeat": "A number from 1 to 365",
       "unexpected": "Something went wrong. Try again.",
       "offline": "No connection to the app. Check if it is running.",
-      "load": "Could not load the Organizer"
+      "load": "Could not load the Organizer",
+      "name": "Say what has a warranty"
     },
     "count": {
       "one": "{{count}} task",
@@ -288,14 +290,15 @@
       "format": "This is not a backup of the Organizer",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history and reminder settings will be replaced with those from the backup.",
+        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history, warranties and reminder settings will be replaced with those from the backup.",
         "ok": "Load the backup"
       },
       "working": {
         "downloading": "Preparing the file…",
         "checking": "Checking the file…",
         "restoring": "Loading the backup…"
-      }
+      },
+      "downloadedWithoutProofs": "The backup is in your downloads. It does not contain photos and PDFs of proofs of purchase."
     },
     "validation": {
       "interval": "Invalid repeat interval.",
@@ -313,7 +316,16 @@
       "reminderHour": "Set the time of reminders.",
       "contents": "The backup has incomplete data.",
       "request": "Invalid data.",
-      "phoneTaskId": "Invalid task identifier."
+      "phoneTaskId": "Invalid task identifier.",
+      "warrantyId": "Wrong id of the warranty.",
+      "warrantyName": "The name needs 1 to 200 characters.",
+      "shop": "The shop can have up to 200 characters.",
+      "validUntil": "Choose when the warranty ends.",
+      "warrantyDates": "A warranty cannot end before the purchase",
+      "proofId": "Wrong id of the proof of purchase.",
+      "proofName": "The file name can have up to 255 characters.",
+      "proofKind": "A proof of purchase is a photo or a PDF.",
+      "proofSize": "A file can have up to 20 MB."
     },
     "phone": {
       "none": "Nothing waits to be checked",
@@ -325,6 +337,77 @@
       "complete": "Complete",
       "skip": "Skip",
       "skipped": "Skipped"
+    },
+    "warranty": {
+      "title": "Warranty",
+      "add": "Add a warranty",
+      "new": "New warranty",
+      "edit": "Edit the warranty",
+      "search": "Search warranties",
+      "name": "What has a warranty?",
+      "none": "You have no warranties yet",
+      "over": "Ended",
+      "until": "until {{day}}",
+      "ends": "ends {{when}}",
+      "endsIn": {
+        "one": "ends in {{count}} day",
+        "few": "ends in {{count}} days",
+        "many": "ends in {{count}} days",
+        "other": "ends in {{count}} days"
+      },
+      "stillFor": "{{count}} {{unit}} left",
+      "ended": "ended {{when}}",
+      "ago": "{{count}} {{unit}} ago",
+      "earlier": "{{count}} {{unit}} before, {{day}}",
+      "validUntil": "Valid until",
+      "bought": "Bought",
+      "shop": "Shop",
+      "purchase": "Purchase",
+      "boughtOn": "Date of purchase",
+      "notRemembered": "I don't remember",
+      "periods": {
+        "1": "1 year",
+        "2": "2 years",
+        "3": "3 years",
+        "5": "5 years",
+        "DATE": "Another date"
+      },
+      "reminders": {
+        "MONTH": "A month before",
+        "OTHER": "Other",
+        "NONE": "None"
+      },
+      "beforeEnd": "before the end",
+      "descriptionExample": "Serial number, terms…",
+      "named": "Warranty: {{name}}",
+      "chipTitle": "Warranty ends on {{day}}: {{name}}",
+      "added": "Added: {{name}}",
+      "count": {
+        "one": "{{count}} warranty",
+        "few": "{{count}} warranties",
+        "many": "{{count}} warranties",
+        "other": "{{count}} warranties"
+      },
+      "removal": {
+        "title": "Delete the warranty?",
+        "textWithProofs": "“{{title}}” and its proof of purchase will go to the trash."
+      },
+      "notFound": "This warranty does not exist any more.",
+      "inTrash": "This warranty is in the trash."
+    },
+    "proof": {
+      "title": "Proof of purchase",
+      "add": "Photo or PDF",
+      "preparing": "Preparing…",
+      "open": "Show: {{name}}",
+      "remove": "Remove: {{name}}",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "missing": "File not found",
+      "unreadable": "The file {{name}} cannot be added. Choose a photo or a PDF up to 20 MB.",
+      "notFound": "This file does not exist any more.",
+      "otherWarranty": "This file belongs to another warranty.",
+      "storage": "The file storage does not answer. Try again."
     }
   }
 }

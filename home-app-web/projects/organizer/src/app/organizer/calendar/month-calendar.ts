@@ -5,6 +5,8 @@ import { OrganizerService } from '../data/organizer.service';
 import { TodayService } from '../dates/today.service';
 import { OrganizerDialogService } from '../dialog/organizer-dialog.service';
 import { TaskActionService } from '../dialog/task-action.service';
+import { ShownWarrantyService } from '../warranty/shown-warranty.service';
+import { WarrantyChip } from '../warranty/warranty-chip';
 import { CalendarMonthService } from './calendar-month.service';
 import { DoneChip } from './done-chip';
 import { ShownTaskService } from './shown-task.service';
@@ -12,13 +14,14 @@ import { TaskChip } from './task-chip';
 
 @Component({
   selector: 'app-month-calendar',
-  imports: [AppIcon, DoneChip, TaskChip, TranslocoDirective],
+  imports: [AppIcon, DoneChip, TaskChip, TranslocoDirective, WarrantyChip],
   templateUrl: './month-calendar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MonthCalendar {
   private readonly organizerService = inject(OrganizerService);
   private readonly shownTaskService = inject(ShownTaskService);
+  private readonly shownWarrantyService = inject(ShownWarrantyService);
   private readonly taskActionService = inject(TaskActionService);
   protected readonly organizerDialogService = inject(OrganizerDialogService);
   protected readonly calendarMonthService = inject(CalendarMonthService);
@@ -28,6 +31,7 @@ export class MonthCalendar {
   protected readonly days = computed(() =>
     this.shownTaskService.daysOf(this.calendarMonthService.month()).map((day) => ({
       ...day,
+      warranties: this.shownWarrantyService.remindedOn(day.date),
       number: Number(day.date.slice(-2)),
       other: !day.date.startsWith(this.calendarMonthService.month()),
     })),

@@ -5,6 +5,7 @@ import {
   TemplateRef,
   afterNextRender,
   inject,
+  input,
   viewChild,
 } from '@angular/core';
 import { AppIcon, HeaderToolsService } from '@home-app/shell';
@@ -25,8 +26,8 @@ import { TaskSearchService } from './task-search.service';
             type="search"
             data-testid="search"
             [value]="taskSearchService.query()"
-            [attr.placeholder]="t('organizer.search')"
-            [attr.aria-label]="t('organizer.search')"
+            [attr.placeholder]="t(labelKey())"
+            [attr.aria-label]="t(labelKey())"
             (input)="taskSearchService.query.set(searchField.value)"
           />
           <button
@@ -46,6 +47,7 @@ import { TaskSearchService } from './task-search.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskSearch implements OnDestroy {
+  readonly labelKey = input('organizer.search');
   protected readonly taskSearchService = inject(TaskSearchService);
   private readonly headerToolsService = inject(HeaderToolsService);
   private readonly tools = viewChild.required<TemplateRef<unknown>>('tools');

@@ -52,7 +52,8 @@ public class OrganizerBackupService {
     public OrganizerBackupSummaryView summaryOf(byte[] file) {
         OrganizerBackup backup = organizerBackupFormat.read(file);
         int tasks = backup.contents().tasks().size();
-        return new OrganizerBackupSummaryView(backup.createdAt(), tasks);
+        int warranties = backup.contents().warranties().warranties().size();
+        return new OrganizerBackupSummaryView(backup.createdAt(), tasks, warranties);
     }
 
     public void restore(byte[] file) {

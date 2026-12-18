@@ -67,15 +67,15 @@ const POSITIONS: ConnectedPosition[] = [
             type="button"
             class="date-field"
             [attr.aria-expanded]="open()"
-            [attr.aria-labelledby]="labelledBy()"
+            [attr.aria-labelledby]="labelledBy() && labelledBy() + ' ' + valueId"
             [attr.data-testid]="testId()"
             (click)="toggle()"
           >
             <app-icon name="calendar" />
             @if (value()) {
-              <span>{{ localFormatService.shortDate(value()) }}</span>
+              <span [id]="valueId">{{ localFormatService.shortDate(value()) }}</span>
             } @else {
-              <span class="ph">{{ t('app.date.pick') }}</span>
+              <span class="ph" [id]="valueId">{{ emptyLabel() ?? t('app.date.pick') }}</span>
             }
           </button>
         }
@@ -194,7 +194,7 @@ const POSITIONS: ConnectedPosition[] = [
             </button>
             @if (allowEmpty()) {
               <button type="button" class="btn text" (click)="pick('')">
-                {{ t('app.date.none') }}
+                {{ emptyLabel() ?? t('app.date.none') }}
               </button>
             }
           </div>
@@ -223,12 +223,14 @@ export class DateField {
 
   readonly value = model('');
   readonly allowEmpty = input(false);
+  readonly emptyLabel = input<string | null>(null);
   readonly allowFuture = input(false);
   readonly asLink = input(false);
   readonly labelledBy = input<string | null>(null);
   readonly testId = input<string | null>(null);
   readonly startMonth = input<string | null>(null);
 
+  protected readonly valueId = `date-value-${crypto.randomUUID()}`;
   protected readonly positions = POSITIONS;
   protected readonly closeOnScroll = inject(Overlay).scrollStrategies.close();
   protected readonly open = signal(false);

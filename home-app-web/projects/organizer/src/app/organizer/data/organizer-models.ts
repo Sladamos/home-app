@@ -85,4 +85,5 @@ export interface ReminderSettings {
 export interface BackupSummary {
   readonly createdAt: string;
   readonly tasks: number;
+  readonly warranties: number;
 }

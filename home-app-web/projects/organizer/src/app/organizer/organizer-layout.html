@@ -2,18 +2,20 @@
   <div
     class="chips"
     role="toolbar"
-    [class.unloaded]="organizerService.loading() !== 'READY'"
+    [class.unloaded]="!organizerLoadingService.ready()"
     [attr.aria-label]="t('module.name')"
   >
-    @for (page of pages(); track page.name) {
-      <button
-        type="button"
-        class="chip"
-        [attr.aria-pressed]="page.open"
-        (click)="open(page.address)"
-      >
-        {{ t('organizer.side.' + page.name) }} <b>{{ page.count }}</b>
-      </button>
+    @for (section of sections(); track section.name) {
+      @for (page of section.pages; track page.name) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="page.open"
+          (click)="open(page.address)"
+        >
+          {{ t('organizer.side.' + page.name) }} <b>{{ page.count }}</b>
+        </button>
+      }
     }
     <button type="button" class="chip" (click)="organizerDialogService.openSettings()">
       {{ t('organizer.side.reminders') }}
@@ -44,25 +46,27 @@
     [attr.aria-label]="t('organizer.backup.restore')"
     (change)="restoreBackup($event)"
   />
-  <div class="body" [class.unloaded]="organizerService.loading() !== 'READY'">
+  <div class="body" [class.unloaded]="!organizerLoadingService.ready()">
     <aside class="side">
       <div class="side-menu">
-        <h3>{{ t('organizer.side.calendar') }}</h3>
-        @for (page of pages(); track page.name) {
-          <button
-            type="button"
-            [attr.data-testid]="'open-' + page.name"
-            [attr.aria-pressed]="page.open"
-            (click)="open(page.address)"
-          >
-            {{ t('organizer.side.' + page.name) }} <b>{{ page.count }}</b>
-          </button>
+        @for (section of sections(); track section.name) {
+          <h3>{{ t('organizer.side.' + section.name) }}</h3>
+          @for (page of section.pages; track page.name) {
+            <button
+              type="button"
+              [attr.data-testid]="'open-' + page.name"
+              [attr.aria-pressed]="page.open"
+              (click)="open(page.address)"
+            >
+              {{ t('organizer.side.' + page.name) }} <b>{{ page.count }}</b>
+            </button>
+          }
         }
         <h3>{{ t('organizer.side.settings') }}</h3>
         <button
           type="button"
           data-testid="open-reminders"
-          [disabled]="organizerService.loading() !== 'READY'"
+          [disabled]="!organizerLoadingService.ready()"
           (click)="organizerDialogService.openSettings()"
         >
           {{ t('organizer.side.reminders') }}
@@ -89,14 +93,19 @@
       </div>
     </aside>
     <div class="main" id="main" data-testid="organizer-page">
-      @switch (organizerService.loading()) {
+      @switch (organizerLoadingService.loading()) {
         @case ('READY') {
           <router-outlet />
         }
         @case ('FAILED') {
           <div class="empty" data-testid="load-failed">
             <strong>{{ t('organizer.error.load') }}</strong>
-            <button type="button" class="btn" data-testid="retry" (click)="organizerService.load()">
+            <button
+              type="button"
+              class="btn"
+              data-testid="retry"
+              (click)="organizerLoadingService.load()"
+            >
               {{ t('organizer.retry') }}
             </button>
           </div>
@@ -131,6 +140,12 @@
       }
       @case ('done') {
         <app-completion-details [completionId]="opened.id" />
+      }
+      @case ('warranty') {
+        <app-warranty-details [warrantyId]="opened.id" />
+      }
+      @case ('warrantyForm') {
+        <app-warranty-form [warrantyId]="opened.id" />
       }
       @case ('settings') {
         <app-reminder-settings-form />

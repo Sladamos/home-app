@@ -1,12 +1,20 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AppIcon, ConfirmService, LocalFormatService, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { concat } from 'rxjs';
 import { TrashedTask } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
 import { CalendarDayService } from '../dates/calendar-day.service';
 import { TodayService } from '../dates/today.service';
 import { TaskActionService } from '../dialog/task-action.service';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
+import { WarrantyActionService } from '../warranty/warranty-action.service';
+import { WarrantyService } from '../warranty/warranty.service';
+
+interface TrashedThing extends TrashedTask {
+  readonly warranty: boolean;
+  readonly testId: string;
+}
 
 @Component({
   selector: 'app-trash-page',
@@ -15,7 +23,7 @@ import { OrganizerSavingService } from '../shared/organizer-saving.service';
     <ng-container *transloco="let t">
       <div class="page-top">
         <h2>{{ t('organizer.side.trash') }}</h2>
-        @if (organizerService.trash().length) {
+        @if (trashed().length) {
           <button
             type="button"
             class="btn danger"
@@ -28,11 +36,13 @@ import { OrganizerSavingService } from '../shared/organizer-saving.service';
         }
       </div>
       <div class="rows">
-        @for (task of organizerService.trash(); track task.id) {
-          <div class="row-card" data-testid="trashed-task">
+        @for (thing of trashed(); track thing.id) {
+          <div class="row-card" [attr.data-testid]="thing.testId">
             <span class="open">
-              <b>{{ task.title }}</b>
-              <span class="meta">{{ t(leftKey(task), { count: daysLeft(task) }) }}</span>
+              <b>{{
+                thing.warranty ? t('organizer.warranty.named', { name: thing.title }) : thing.title
+              }}</b>
+              <span class="meta">{{ t(leftKey(thing), { count: daysLeft(thing) }) }}</span>
             </span>
             <span class="actions">
               <button
@@ -40,7 +50,7 @@ import { OrganizerSavingService } from '../shared/organizer-saving.service';
                 class="btn small"
                 data-testid="restore"
                 [disabled]="organizerSavingService.saving()"
-                (click)="taskActionService.restore(task.id, task.title)"
+                (click)="restore(thing)"
               >
                 {{ t('organizer.trash.restore') }}
               </button>
@@ -55,8 +65,10 @@ import { OrganizerSavingService } from '../shared/organizer-saving.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrashPage {
-  protected readonly organizerService = inject(OrganizerService);
-  protected readonly taskActionService = inject(TaskActionService);
+  private readonly organizerService = inject(OrganizerService);
+  private readonly warrantyService = inject(WarrantyService);
+  private readonly warrantyActionService = inject(WarrantyActionService);
+  private readonly taskActionService = inject(TaskActionService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
   private readonly calendarDayService = inject(CalendarDayService);
   private readonly todayService = inject(TodayService);
@@ -64,13 +76,36 @@ export class TrashPage {
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
 
-  protected daysLeft({ purgedOn }: TrashedTask): number {
+  protected readonly trashed = computed<readonly TrashedThing[]>(() => {
+    const tasks = this.organizerService
+      .trash()
+      .map((task) => ({ ...task, warranty: false, testId: 'trashed-task' }));
+    const warranties = this.warrantyService.trash().map(({ name, ...warranty }) => ({
+      ...warranty,
+      title: name,
+      warranty: true,
+      testId: 'trashed-warranty',
+    }));
+    return [...tasks, ...warranties].sort((first, second) =>
+      second.trashedOn.localeCompare(first.trashedOn),
+    );
+  });
+
+  protected restore({ id, title, warranty }: TrashedThing): void {
+    if (warranty) {
+      this.warrantyActionService.restore(id, title);
+      return;
+    }
+    this.taskActionService.restore(id, title);
+  }
+
+  protected daysLeft({ purgedOn }: TrashedThing): number {
     const days = this.calendarDayService.daysBetween(this.todayService.today(), purgedOn);
     return Math.max(days, 0);
   }
 
-  protected leftKey(task: TrashedTask): string {
-    return this.localFormatService.pluralKey('organizer.trash.left', this.daysLeft(task));
+  protected leftKey(thing: TrashedThing): string {
+    return this.localFormatService.pluralKey('organizer.trash.left', this.daysLeft(thing));
   }
 
   protected askToEmpty(): void {
@@ -85,7 +120,7 @@ export class TrashPage {
   }
 
   private empty(): void {
-    const emptying = this.organizerService.emptyTrash();
+    const emptying = concat(this.warrantyService.emptyTrash(), this.organizerService.emptyTrash());
     this.organizerSavingService.save(emptying, () =>
       this.toastService.show({ messageKey: 'organizer.toast.trashEmptied' }),
     );

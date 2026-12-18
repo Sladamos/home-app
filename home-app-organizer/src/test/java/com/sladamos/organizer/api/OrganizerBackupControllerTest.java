@@ -39,6 +39,7 @@ class OrganizerBackupControllerTest {
     @BeforeEach
     void startEmpty() {
         jdbcTemplate.update("DELETE FROM organizer.task");
+        jdbcTemplate.update("DELETE FROM organizer.warranty");
         api = new OrganizerApiClient(mockMvc);
     }
 
@@ -72,6 +73,43 @@ class OrganizerBackupControllerTest {
                 .andExpect(jsonPath("$[1].scheduledOn").value("2026-12-15"));
         api.read("/completions").andExpect(jsonPath("$[0].id").value(completionId));
         api.read("/trash").andExpect(jsonPath("$[0].title").value("W koszu"));
+    }
+
+    @Test
+    void bringsBackWarrantiesWithTheirProofs() throws Exception {
+        String kept = api.addWarranty("Pralka", "2030-07-14");
+        String proofPath = "/warranties/" + kept + "/proofs/" + UUID.randomUUID();
+        byte[] pdf = "%PDF-1.7 faktura".getBytes(StandardCharsets.US_ASCII);
+        api.putFile(proofPath, "faktura.pdf", pdf).andExpect(status().isCreated());
+        String trashed = api.addWarranty("Żelazko", "2025-05-06");
+        api.trashWarranty(trashed);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trashWarranty(kept);
+        api.addWarranty("Później dodana", "2030-07-14");
+
+        api.inspect(backup).andExpect(jsonPath("$.warranties").value(2));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/warranties")
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name").value("Pralka"))
+                .andExpect(jsonPath("$[0].proofs[0].name").value("faktura.pdf"));
+        api.read("/warranty-trash").andExpect(jsonPath("$[0].name").value("Żelazko"));
+        api.read(proofPath).andExpect(status().isOk());
+    }
+
+    @Test
+    void readsABackupFromBeforeWarranties() throws Exception {
+        byte[] backup =
+                """
+                {"formatVersion":1,"createdAt":"2026-12-17T08:00:00Z","tasks":[],"completions":[],
+                 "settings":{"reminderHour":"08:00:00","desktopNotices":true}}"""
+                        .getBytes(StandardCharsets.UTF_8);
+
+        api.inspect(backup)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.warranties").value(0));
+        api.restore(backup).andExpect(status().isNoContent());
     }
 
     @Test

@@ -23,6 +23,15 @@ describe('CalendarDayService', () => {
     expect(calendarDayService.daysBetween('2026-12-17', '2026-12-15')).toBe(-2);
   });
 
+  it.each([
+    ['2026-12-18', '2027-02-17', 1],
+    ['2026-12-18', '2027-02-18', 2],
+    ['2026-01-31', '2026-02-28', 1],
+    ['2026-12-18', '2026-12-18', 0],
+  ])('counts whole months from %s to %s', (from, to, expected) => {
+    expect(calendarDayService.wholeMonthsBetween(from, to)).toBe(expected);
+  });
+
   it('finds the Sunday that ends the week', () => {
     expect(calendarDayService.sundayOf('2026-12-14')).toBe('2026-12-20');
     expect(calendarDayService.sundayOf('2026-12-20')).toBe('2026-12-20');
