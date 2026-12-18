@@ -1,8 +1,14 @@
 import { PlaywrightTestConfig, defineConfig, devices } from '@playwright/test';
 
 const MODULES = {
-  books: { backendPort: 8090, webPort: 4300, testDir: './e2e', testIgnore: '**/finance/**' },
+  books: {
+    backendPort: 8090,
+    webPort: 4300,
+    testDir: './e2e',
+    testIgnore: ['**/e2e/finance/**', '**/e2e/organizer/**'],
+  },
   finance: { backendPort: 8094, webPort: 4301, testDir: './e2e/finance', testIgnore: [] },
+  organizer: { backendPort: 8096, webPort: 4302, testDir: './e2e/organizer', testIgnore: [] },
 };
 
 export type E2eDatabase = 'h2' | 'postgres';

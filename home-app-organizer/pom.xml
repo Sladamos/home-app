@@ -11,6 +11,7 @@
 	<artifactId>home-app-organizer</artifactId>
 	<properties>
 		<module.directory>${project.build.directory}/module</module.directory>
+		<core.required.version>2.4.0</core.required.version>
 		<module.version>1.0.0</module.version>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 	</properties>

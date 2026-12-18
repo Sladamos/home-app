@@ -1,0 +1,82 @@
+<ng-container *transloco="let t">
+  @if (task(); as task) {
+    <app-organizer-modal
+      size="narrow"
+      testId="task-details"
+      [heading]="task.title"
+      (closed)="organizerDialogService.close()"
+    >
+      <dl class="facts">
+        <dt>{{ t('organizer.task.due') }}</dt>
+        <dd data-testid="details-due">
+          @if (task.due) {
+            {{ taskTextService.fullDue(task.due) }}
+            @if (shownTaskService.isLate(task)) {
+              <small class="late">{{ t('organizer.task.overdue') }}</small>
+            }
+          } @else if (task.recurrence) {
+            {{ t('organizer.task.waitsForDate') }}
+          } @else {
+            {{ t('organizer.undated') }}
+          }
+        </dd>
+        <dt>{{ t('organizer.task.recurrence') }}</dt>
+        <dd data-testid="details-recurrence">
+          {{ taskTextService.recurrence(task) }}
+          @if (lastDone(); as day) {
+            <small>{{
+              t('organizer.task.lastDone', { when: taskTextService.daysAgo(day) })
+            }}</small>
+          }
+        </dd>
+        <dt>{{ t('organizer.task.reminder') }}</dt>
+        <dd data-testid="details-reminder">{{ taskTextService.reminder(task) }}</dd>
+        @if (task.description) {
+          <dt>{{ t('organizer.task.description') }}</dt>
+          <dd class="description" data-testid="details-description">{{ task.description }}</dd>
+        }
+      </dl>
+      <div class="d-footer">
+        <button
+          type="button"
+          class="btn danger left"
+          data-testid="remove"
+          (click)="taskActionService.askToRemove(task)"
+        >
+          {{ t('organizer.remove') }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-testid="edit"
+          (click)="organizerDialogService.editTask(task.id)"
+        >
+          {{ t('organizer.edit') }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          data-testid="move"
+          (click)="organizerDialogService.moveTask(task.id, '')"
+        >
+          {{ task.due ? t('organizer.task.move') : t('organizer.task.setDate') }}
+        </button>
+        <button
+          type="button"
+          class="btn primary"
+          data-testid="done"
+          [disabled]="organizerSavingService.saving()"
+          (click)="taskActionService.finish(task)"
+        >
+          <app-icon name="check" />{{ t('organizer.task.done') }}
+        </button>
+      </div>
+    </app-organizer-modal>
+  } @else {
+    <app-organizer-modal
+      testId="task-details"
+      [heading]="t('organizer.task.notFound')"
+      (closed)="organizerDialogService.close()"
+    />
+  }
+</ng-container>

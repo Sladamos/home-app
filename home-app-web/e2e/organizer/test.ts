@@ -1,0 +1,31 @@
+import { APIRequestContext, expect } from '@playwright/test';
+import { test as base } from '../test';
+import { Agenda } from './agenda';
+
+const API = '/api/organizer';
+
+interface Stored {
+  readonly id: string;
+}
+
+async function startOver(request: APIRequestContext) {
+  const response = await request.get(`${API}/tasks`);
+  const tasks: Stored[] = await response.json();
+  for (const { id } of tasks) {
+    const removed = await request.put(`${API}/trash/${id}`);
+    expect(removed.ok()).toBe(true);
+  }
+  const emptied = await request.delete(`${API}/trash`);
+  const settings = { reminderHour: '08:00', desktopNotices: true };
+  const restored = await request.put(`${API}/settings`, { data: settings });
+  expect(emptied.ok() && restored.ok()).toBe(true);
+}
+
+export const test = base.extend<{ agenda: Agenda }>({
+  agenda: async ({ page, request }, use) => {
+    await startOver(request);
+    await use(new Agenda(page));
+  },
+});
+
+export { expect };

@@ -1,0 +1,51 @@
+<section
+  class="quick"
+  data-testid="quick-entry"
+  [attr.aria-label]="t('organizer.quick.title')"
+  *transloco="let t"
+>
+  <form class="quick-line" novalidate (submit)="save($event)">
+    <input
+      #line
+      maxlength="200"
+      autocomplete="off"
+      data-testid="quick-text"
+      [value]="quickEntryService.text()"
+      [attr.aria-label]="t('organizer.quick.title')"
+      [attr.placeholder]="t('organizer.quick.example')"
+      (input)="write($event)"
+      (keydown.escape)="leaveByKey($event)"
+    />
+    @if (quickEntryService.started()) {
+      <button type="button" class="btn" data-testid="quick-cancel" (click)="leave()">
+        {{ t('app.cancel') }}
+      </button>
+    }
+    <button
+      type="submit"
+      class="btn primary"
+      data-testid="quick-save"
+      [disabled]="organizerSavingService.saving()"
+    >
+      {{ t('organizer.add') }}
+    </button>
+    <button type="button" class="btn" data-testid="new-task" (click)="openForm()">
+      {{ t('organizer.quick.new') }}
+    </button>
+  </form>
+  @if (quickEntryService.started()) {
+    @let task = timing();
+    <div class="pills" data-testid="quick-understood">
+      <span class="pill" [class.bad]="untitled()">
+        <app-icon name="check" />{{ task.title || (untitled() ? t('organizer.error.title') : '…') }}
+      </span>
+      <span class="pill"><app-icon name="calendar" />{{ taskTextService.due(task.due) }}</span>
+      @if (task.recurrence) {
+        <span class="pill"><app-icon name="repeat" />{{ taskTextService.recurrence(task) }}</span>
+      }
+      @if (task.reminder) {
+        <span class="pill"><app-icon name="bell" />{{ taskTextService.reminder(task) }}</span>
+      }
+    </div>
+  }
+</section>

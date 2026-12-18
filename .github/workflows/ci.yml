@@ -109,7 +109,7 @@ jobs:
           cache: maven
 
       - name: Build the backends
-        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books,home-app-finance -am
+        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books,home-app-finance,home-app-organizer -am
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -155,7 +155,7 @@ jobs:
           cache: maven
 
       - name: Build the backends
-        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books,home-app-finance -am
+        run: ./mvnw -B -ntp -Pall -DskipTests -Djacoco.skip=true package -pl home-app-books,home-app-finance,home-app-organizer -am
 
       - name: Set up Node.js
         uses: actions/setup-node@v7

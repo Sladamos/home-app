@@ -1,0 +1,239 @@
+<ng-container *transloco="let t">
+  <app-organizer-modal
+    size="wide"
+    testId="task-form"
+    [heading]="taskId() ? t('organizer.task.edit') : t('organizer.task.new')"
+    [headingShown]="false"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <input
+      dialogHead
+      class="title-in"
+      form="task-form"
+      maxlength="200"
+      autocomplete="off"
+      cdkFocusInitial
+      data-testid="title"
+      [class.bad]="errors().title"
+      [value]="draft().title"
+      [attr.placeholder]="t('organizer.task.title')"
+      [attr.aria-label]="t('organizer.task.title')"
+      [attr.aria-invalid]="!!errors().title"
+      (input)="changeText('title', $event)"
+    />
+    <form id="task-form" class="task-form" novalidate (submit)="save($event)">
+      @if (errors().title; as problem) {
+        <span class="msg" role="alert">{{ t(problem) }}</span>
+      }
+      @if (understandable()) {
+        <div class="pills" data-testid="form-summary">
+          <span class="pill">
+            <app-icon name="calendar" />{{ taskTextService.due(timing().due) }}
+          </span>
+          @if (timing().recurrence) {
+            <span class="pill">
+              <app-icon name="repeat" />{{ taskTextService.recurrence(timing()) }}
+            </span>
+          }
+          @if (timing().due && timing().reminder) {
+            <span class="pill">
+              <app-icon name="bell" />{{
+                t('organizer.task.willRemind', { when: taskTextService.reminder(timing()) })
+              }}
+            </span>
+          }
+        </div>
+      }
+      <div class="cards">
+        <section class="card">
+          <h3><app-icon name="calendar" />{{ t('organizer.task.due') }}</h3>
+          <div class="seg">
+            <button
+              type="button"
+              data-testid="due-dated"
+              [attr.aria-pressed]="draft().dated"
+              (click)="giveDate()"
+            >
+              {{ t('organizer.task.withDate') }}
+            </button>
+            <button
+              type="button"
+              data-testid="due-undated"
+              [attr.aria-pressed]="!draft().dated"
+              (click)="takeDate()"
+            >
+              {{ t('organizer.undated') }}
+            </button>
+          </div>
+          @if (draft().dated) {
+            <div class="line due-line">
+              <app-date-field
+                testId="due-date"
+                [allowFuture]="true"
+                [value]="draft().date"
+                (valueChange)="change({ date: $event })"
+              />
+              <app-time-field
+                testId="due-time"
+                [label]="t('organizer.task.hour')"
+                [allowEmpty]="true"
+                [value]="draft().time"
+                (valueChange)="change({ time: $event })"
+              />
+            </div>
+          } @else {
+            <p class="hint">{{ t('organizer.task.undatedHint') }}</p>
+          }
+          @if (errors().due; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </section>
+        <section class="card">
+          <h3><app-icon name="repeat" />{{ t('organizer.task.recurrence') }}</h3>
+          <div class="seg">
+            @for (recurrence of recurrences(); track recurrence.kind) {
+              <button
+                type="button"
+                [attr.data-testid]="'recurrence-' + recurrence.kind"
+                [disabled]="!recurrence.allowed"
+                [attr.aria-pressed]="draft().recurrence === recurrence.kind"
+                (click)="change({ recurrence: recurrence.kind })"
+              >
+                {{ t('organizer.task.recurrences.' + recurrence.kind) }}
+              </button>
+            }
+          </div>
+          @switch (draft().recurrence) {
+            @case ('FIXED') {
+              <div class="line">
+                <span>{{ t('organizer.task.every') }}</span>
+                <app-interval-field
+                  testId="fixed"
+                  [value]="draft().fixedEvery"
+                  (valueChange)="change({ fixedEvery: $event })"
+                />
+                @if (draft().dated) {
+                  @switch (fixedDay().unit) {
+                    @case ('WEEK') {
+                      <span>{{ t('organizer.task.onWeekday', fixedDay()) }}</span>
+                    }
+                    @case ('MONTH') {
+                      <span>{{ t('organizer.task.onMonthDay', fixedDay()) }}</span>
+                    }
+                    @case ('YEAR') {
+                      <span>{{ fixedDay().dayOfYear }}</span>
+                    }
+                  }
+                }
+              </div>
+            }
+            @case ('AFTER_DONE') {
+              <div class="line">
+                <span>{{ t('organizer.task.every') }}</span>
+                <app-interval-field
+                  testId="after-done"
+                  [value]="draft().afterDoneEvery"
+                  (valueChange)="change({ afterDoneEvery: $event })"
+                />
+                <span>{{ t('organizer.task.afterDone') }}</span>
+              </div>
+            }
+          }
+          @if (errors().recurrence; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </section>
+        <section class="card" [class.off]="!draft().dated">
+          <h3><app-icon name="bell" />{{ t('organizer.task.reminder') }}</h3>
+          <fieldset [disabled]="!draft().dated">
+            <div class="seg">
+              @for (reminder of reminders; track reminder) {
+                <button
+                  type="button"
+                  [attr.data-testid]="'reminder-' + reminder"
+                  [attr.aria-pressed]="draft().reminder === reminder"
+                  (click)="change({ reminder })"
+                >
+                  {{ t('organizer.task.reminders.' + reminder) }}
+                </button>
+              }
+            </div>
+            @if (draft().reminder === 'EARLIER') {
+              <div class="line">
+                <app-interval-field
+                  testId="before"
+                  [value]="draft().before"
+                  (valueChange)="change({ before: $event })"
+                />
+                <span>{{ t('organizer.task.beforeDue') }}</span>
+              </div>
+            }
+            @if (draft().reminder !== 'NONE') {
+              <div class="line">
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    data-testid="repeated"
+                    [checked]="draft().repeated"
+                    (change)="changeRepeated($event)"
+                  />
+                  {{ t('organizer.task.repeatEvery') }}
+                </label>
+                <input
+                  class="in num"
+                  type="number"
+                  min="1"
+                  max="365"
+                  data-testid="repeat-days"
+                  [disabled]="!draft().repeated"
+                  [value]="draft().repeatDays"
+                  [attr.aria-label]="t('organizer.task.howMany')"
+                  (input)="changeText('repeatDays', $event)"
+                />
+                <span>
+                  {{ taskTextService.unit({ count: +draft().repeatDays, unit: 'DAY' }) }},
+                  {{ t('organizer.task.untilDone') }}
+                </span>
+              </div>
+            }
+          </fieldset>
+          @if (!draft().dated) {
+            <p class="hint">{{ t('organizer.task.needsDue') }}</p>
+          }
+          @if (errors().reminder; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </section>
+        <section class="card">
+          <h3><app-icon name="text" />{{ t('organizer.task.description') }}</h3>
+          <textarea
+            class="in"
+            maxlength="4000"
+            data-testid="description"
+            [value]="draft().description"
+            [attr.placeholder]="t('organizer.task.descriptionExample')"
+            [attr.aria-label]="t('organizer.task.description')"
+            (input)="changeText('description', $event)"
+          ></textarea>
+        </section>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (changed()) {
+          <span class="note">{{ t('organizer.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="organizerSavingService.saving()"
+        >
+          {{ taskId() ? t('organizer.save') : t('organizer.add') }}
+        </button>
+      </div>
+    </form>
+  </app-organizer-modal>
+</ng-container>

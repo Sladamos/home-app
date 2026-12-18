@@ -1,0 +1,150 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { OrganizerTaskView } from '../../api/organizer';
+import { OrganizerService } from './organizer.service';
+
+const API = '/api/organizer';
+
+function view(title: string, finished = false): OrganizerTaskView {
+  return {
+    id: title,
+    title,
+    description: '',
+    due: { date: '2026-12-18', time: '18:00:00' },
+    recurrence: { kind: 'FIXED', everyCount: 1, everyUnit: 'MONTH' },
+    reminder: { beforeCount: 0, beforeUnit: 'DAY' },
+    scheduledOn: '2026-12-15',
+    scheduledDayOfMonth: 15,
+    nextDateIfDoneToday: '2027-01-15',
+    finished,
+  };
+}
+
+describe('OrganizerService', () => {
+  let organizerService: OrganizerService;
+  let backend: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    organizerService = TestBed.inject(OrganizerService);
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => backend.verify());
+
+  function answerSettings(): void {
+    backend.expectOne(`${API}/settings`).flush({ reminderHour: '08:00:00', desktopNotices: true });
+  }
+
+  function answerContents(tasks: OrganizerTaskView[]): void {
+    backend.expectOne(`${API}/tasks`).flush(tasks);
+    backend.expectOne(`${API}/completions`).flush([]);
+    backend.expectOne(`${API}/trash`).flush([]);
+  }
+
+  it('reads tasks with hours as they are written on screen', () => {
+    organizerService.load();
+    expect(organizerService.loading()).toBe('LOADING');
+    answerSettings();
+    answerContents([view('Prąd'), view('Gotowe', true)]);
+
+    expect(organizerService.loading()).toBe('READY');
+    expect(organizerService.settings().reminderHour).toBe('08:00');
+    expect(organizerService.waitingTasks()).toEqual([
+      {
+        id: 'Prąd',
+        title: 'Prąd',
+        description: '',
+        due: { date: '2026-12-18', time: '18:00' },
+        recurrence: { kind: 'FIXED', every: { count: 1, unit: 'MONTH' } },
+        reminder: { before: { count: 0, unit: 'DAY' }, repeatEveryDays: null },
+        schedule: { date: '2026-12-15', dayOfMonth: 15 },
+        nextDateIfDoneToday: '2027-01-15',
+        finished: false,
+      },
+    ]);
+    expect(organizerService.taskOf('Gotowe')?.finished).toBe(true);
+  });
+
+  it('tells that nothing could be read, and keeps the tasks when only a later read fails', () => {
+    organizerService.load();
+    backend.expectOne(`${API}/settings`).error(new ProgressEvent('error'));
+    backend.match(() => true);
+    expect(organizerService.loading()).toBe('FAILED');
+
+    organizerService.load();
+    answerSettings();
+    answerContents([view('Prąd')]);
+    organizerService.reload();
+    backend.expectOne(`${API}/settings`).error(new ProgressEvent('error'));
+    backend.match(() => true);
+
+    expect(organizerService.loading()).toBe('READY');
+    expect(organizerService.waitingTasks()).toHaveLength(1);
+  });
+
+  it('sends a task and reads everything again', () => {
+    const saved = vi.fn();
+    organizerService
+      .saveTask({
+        id: 'new',
+        title: 'Paczka',
+        description: '',
+        due: { date: '2026-12-18', time: '' },
+        recurrence: null,
+        reminder: { before: { count: 2, unit: 'DAY' }, repeatEveryDays: 1 },
+      })
+      .subscribe(saved);
+
+    const saving = backend.expectOne(`${API}/tasks/new`);
+    expect(saving.request.method).toBe('PUT');
+    expect(saving.request.body).toEqual({
+      title: 'Paczka',
+      description: '',
+      due: { date: '2026-12-18' },
+      recurrence: { kind: 'NONE' },
+      reminder: { beforeCount: 2, beforeUnit: 'DAY', repeatEveryDays: 1 },
+    });
+    saving.flush(null);
+    answerContents([view('Paczka')]);
+
+    expect(saved).toHaveBeenCalledOnce();
+    expect(organizerService.waitingTasks()).toHaveLength(1);
+  });
+
+  it('does not let an older slower read bring back what has changed', () => {
+    organizerService.reload();
+    answerSettings();
+    const olderTasks = backend.expectOne(`${API}/tasks`);
+    const olderCompletions = backend.expectOne(`${API}/completions`);
+    const olderTrash = backend.expectOne(`${API}/trash`);
+
+    organizerService.moveToTrash('Prąd').subscribe();
+    backend.expectOne(`${API}/trash/Prąd`).flush(null);
+    answerContents([]);
+    olderTasks.flush([view('Prąd')]);
+    olderCompletions.flush([]);
+    olderTrash.flush([]);
+
+    expect(organizerService.waitingTasks()).toEqual([]);
+  });
+
+  it('sends the chosen next date of a done task', () => {
+    const completion = { id: 'done', taskId: 'Prąd', doneOn: '2026-12-17', due: null };
+    organizerService
+      .complete(completion, { choice: 'CHOSEN', due: { date: '2027-01-02', time: '18:00' } })
+      .subscribe();
+
+    const completing = backend.expectOne(`${API}/tasks/Prąd/completions/done`);
+    expect(completing.request.body).toEqual({
+      doneOn: '2026-12-17',
+      next: 'CHOSEN',
+      nextDue: { date: '2027-01-02', time: '18:00' },
+    });
+    completing.flush(null);
+    answerContents([]);
+  });
+});

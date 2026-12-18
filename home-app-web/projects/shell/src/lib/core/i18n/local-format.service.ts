@@ -38,6 +38,25 @@ export class LocalFormatService {
     });
   }
 
+  weekdayAndDay(isoDate: string, weekday: 'long' | 'short'): string {
+    return this.dateOf(isoDate).toLocaleDateString(this.locale(), {
+      weekday,
+      day: 'numeric',
+      month: 'long',
+    });
+  }
+
+  dayAndLongMonth(isoDate: string): string {
+    return this.dateOf(isoDate).toLocaleDateString(this.locale(), {
+      day: 'numeric',
+      month: 'long',
+    });
+  }
+
+  weekday(isoDate: string): string {
+    return this.dateOf(isoDate).toLocaleDateString(this.locale(), { weekday: 'long' });
+  }
+
   dateAndTime(isoDateTime: string): string {
     const date = new Date(isoDateTime).toLocaleDateString(this.locale(), {
       day: 'numeric',

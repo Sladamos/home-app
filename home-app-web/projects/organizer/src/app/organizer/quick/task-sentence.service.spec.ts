@@ -1,0 +1,124 @@
+import { TestBed } from '@angular/core/testing';
+import { SentenceMoment, TaskSentence, TaskSentenceService } from './task-sentence.service';
+
+const THURSDAY: SentenceMoment = { day: '2026-12-17', time: '10:00' };
+const ON_THE_DAY = { before: { count: 0, unit: 'DAY' }, repeatEveryDays: null };
+
+describe('TaskSentenceService', () => {
+  let taskSentenceService: TaskSentenceService;
+
+  beforeEach(() => {
+    taskSentenceService = TestBed.inject(TaskSentenceService);
+  });
+
+  function read(text: string): TaskSentence {
+    return taskSentenceService.read(text, THURSDAY);
+  }
+
+  function summaryOf(text: string): string {
+    const { title, due } = read(text);
+    return `${title} | ${due ? `${due.date} ${due.time}`.trim() : 'none'}`;
+  }
+
+  it.each([
+    ['jutro 18 odebrać paczkę', 'Odebrać paczkę | 2026-12-18 18:00'],
+    ['oddać książkę', 'Oddać książkę | none'],
+    ['dziś kupić chleb', 'Kupić chleb | 2026-12-17'],
+    ['kupić prezent na jutro', 'Kupić prezent | 2026-12-18'],
+    ['pojutrze o 7:30 wynieść śmieci', 'Wynieść śmieci | 2026-12-19 07:30'],
+    ['pt dentysta', 'Dentysta | 2026-12-18'],
+    ['w piątek fryzjer 16:00', 'Fryzjer | 2026-12-18 16:00'],
+    ['w czwartek basen', 'Basen | 2026-12-24'],
+    ['oddać raport do środy', 'Oddać raport | 2026-12-23'],
+    ['za 3 dni zadzwonić do Pauliny', 'Zadzwonić do Pauliny | 2026-12-20'],
+    ['za tydzień przegląd auta', 'Przegląd auta | 2026-12-24'],
+    ['za dwa miesiące szczepienie', 'Szczepienie | 2027-02-17'],
+    ['24.12 wigilia', 'Wigilia | 2026-12-24'],
+    ['wigilia 24 grudnia 17', 'Wigilia | 2026-12-24 17:00'],
+    ['3 stycznia zapisy', 'Zapisy | 2027-01-03'],
+    ['10.12 zeznanie', 'Zeznanie | 2027-12-10'],
+    ['29.02.2028 urodziny', 'Urodziny | 2028-02-29'],
+    ['2027-01-05 przegląd', 'Przegląd | 2027-01-05'],
+    ['dentysta 18.12 18.30', 'Dentysta | 2026-12-18 18:30'],
+    ['jutro o 6 wieczorem kino', 'Kino | 2026-12-18 18:00'],
+    ['co drugi piątek 18 wynieść śmieci', 'Wynieść śmieci | 2026-12-18 18:00'],
+  ])('understands the day and the hour in "%s"', (text, expected) => {
+    expect(summaryOf(text)).toBe(expected);
+  });
+
+  it.each([
+    ['tomorrow at 6 pm pick up the parcel', 'Pick up the parcel | 2026-12-18 18:00'],
+    ['dentist on friday 10:30', 'Dentist | 2026-12-18 10:30'],
+    ['in 2 weeks return the book', 'Return the book | 2026-12-31'],
+    ['24 december call grandma', 'Call grandma | 2026-12-24'],
+  ])('understands English in "%s"', (text, expected) => {
+    expect(summaryOf(text)).toBe(expected);
+  });
+
+  it('takes the nearest such hour when no day is given', () => {
+    expect(summaryOf('o 18 odebrać paczkę')).toBe('Odebrać paczkę | 2026-12-17 18:00');
+    expect(summaryOf('o 9 zadzwonić')).toBe('Zadzwonić | 2026-12-18 09:00');
+  });
+
+  it.each([
+    ['kupić 6 jajek', 'Kupić 6 jajek | none'],
+    ['jutro kupić 6 jajek', 'Kupić 6 jajek | 2026-12-18'],
+    ['31.02 coś dziwnego', '31.02 coś dziwnego | none'],
+    ['   ', ' | none'],
+  ])('leaves other numbers in the title of "%s"', (text, expected) => {
+    expect(summaryOf(text)).toBe(expected);
+  });
+
+  it.each([
+    ['internet co miesiąc 10', 'FIXED', 1, 'MONTH', '2027-01-10'],
+    ['czynsz co miesiąc', 'FIXED', 1, 'MONTH', '2026-12-17'],
+    ['prąd co 2 miesiące 15', 'FIXED', 2, 'MONTH', '2027-01-15'],
+    ['pościel co 14 dni', 'AFTER_DONE', 14, 'DAY', '2026-12-17'],
+    ['filtr co 2 miesiące', 'AFTER_DONE', 2, 'MONTH', '2026-12-17'],
+    ['jutro filtr co 2 miesiące', 'AFTER_DONE', 2, 'MONTH', '2026-12-18'],
+    ['śmieci co 2 tygodnie w piątek', 'FIXED', 2, 'WEEK', '2026-12-18'],
+    ['podlać kwiaty co tydzień od zrobienia', 'AFTER_DONE', 1, 'WEEK', '2026-12-17'],
+    ['śmieci co piątek', 'FIXED', 1, 'WEEK', '2026-12-18'],
+    ['śmieci co drugi piątek', 'FIXED', 2, 'WEEK', '2026-12-18'],
+    ['urodziny mamy co rok 3 marca', 'FIXED', 1, 'YEAR', '2027-03-03'],
+    ['tabletki codziennie', 'AFTER_DONE', 1, 'DAY', '2026-12-17'],
+    ['rent every month', 'FIXED', 1, 'MONTH', '2026-12-17'],
+  ])('understands how often in "%s"', (text, kind, count, unit, day) => {
+    const { recurrence, due } = read(text);
+
+    expect(recurrence).toEqual({ kind, every: { count, unit } });
+    expect(due?.date).toBe(day);
+  });
+
+  it('starts in a month that has the 31st', () => {
+    const february: SentenceMoment = { day: '2027-02-01', time: '10:00' };
+
+    expect(taskSentenceService.read('czynsz co miesiąc 31', february).due?.date).toBe('2027-03-31');
+  });
+
+  it('understands when to remind', () => {
+    const { title, due, reminder } = read('pt dentysta przypomnij 2 dni wcześniej');
+
+    expect(title).toBe('Dentysta');
+    expect(due?.date).toBe('2026-12-18');
+    expect(reminder).toEqual({ before: { count: 2, unit: 'DAY' }, repeatEveryDays: null });
+    expect(read('jutro basen przypomnij dzień wcześniej').reminder?.before.count).toBe(1);
+  });
+
+  it('reminds on the day unless the sentence says otherwise', () => {
+    expect(read('jutro dentysta').reminder).toEqual(ON_THE_DAY);
+    expect(read('oddać książkę').reminder).toBeNull();
+  });
+
+  it('keeps the rest of the sentence as it was written', () => {
+    expect(read('Jutro zadzwonić do Łukasza, potem do PZU').title).toBe(
+      'Zadzwonić do Łukasza, potem do PZU',
+    );
+    expect(read('dentysta, jutro').title).toBe('Dentysta');
+    expect(read('mama – tata').title).toBe('Mama – tata');
+  });
+
+  it('cuts a title longer than a task can have', () => {
+    expect(read('a'.repeat(250)).title).toHaveLength(200);
+  });
+});

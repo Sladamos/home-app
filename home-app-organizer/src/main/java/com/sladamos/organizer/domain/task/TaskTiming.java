@@ -1,6 +1,7 @@
 package com.sladamos.organizer.domain.task;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
 
@@ -22,6 +23,10 @@ public record TaskTiming(Optional<TaskDue> due, TaskRecurrence recurrence, Optio
     }
 
     public boolean plansTheSameDays(TaskTiming other) {
-        return due.equals(other.due) && recurrence.equals(other.recurrence);
+        return day().equals(other.day()) && recurrence.equals(other.recurrence);
+    }
+
+    private Optional<LocalDate> day() {
+        return due.map(TaskDue::date);
     }
 }

@@ -245,6 +245,19 @@ class TaskTest {
     }
 
     @Test
+    void keepsAMovedScheduleWhenOnlyTheHourChanges() {
+        Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)))
+                .movedOnce(new TaskDue(LocalDate.of(2026, 12, 20), Optional.empty()));
+        TaskDue withHour = new TaskDue(LocalDate.of(2026, 12, 20), Optional.of(LocalTime.of(18, 0)));
+        TaskTiming later = task.timing().withDue(Optional.of(withHour));
+
+        Task edited = task.edited(DETAILS, later);
+
+        assertThat(edited.timing().due()).contains(withHour);
+        assertThat(edited.schedule()).contains(new TaskSchedule(DECEMBER_15, 15));
+    }
+
+    @Test
     void startsTheScheduleAgainFromANewDueDate() {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
         TaskTiming changed = new TaskTiming(

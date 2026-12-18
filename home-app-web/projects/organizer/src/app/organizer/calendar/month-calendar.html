@@ -1,0 +1,65 @@
+<ng-container *transloco="let t">
+  <div class="month-head">
+    <h3 data-testid="month">{{ localFormatService.monthTitle(calendarMonthService.month()) }}</h3>
+    <button
+      type="button"
+      class="icon-btn"
+      data-testid="month-previous"
+      [attr.aria-label]="t('organizer.calendar.previous')"
+      [attr.title]="t('organizer.calendar.previous')"
+      (click)="calendarMonthService.shift(-1)"
+    >
+      <app-icon name="back" />
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
+      data-testid="month-next"
+      [attr.aria-label]="t('organizer.calendar.next')"
+      [attr.title]="t('organizer.calendar.next')"
+      (click)="calendarMonthService.shift(1)"
+    >
+      <app-icon name="next" />
+    </button>
+    <button
+      type="button"
+      class="btn"
+      data-testid="month-today"
+      (click)="calendarMonthService.showDay(todayService.today())"
+    >
+      {{ t('organizer.calendar.today') }}
+    </button>
+  </div>
+  <div class="month">
+    @for (weekday of localFormatService.weekdayNames(); track $index) {
+      <div class="weekday">{{ weekday }}</div>
+    }
+    @for (day of days(); track day.date) {
+      <div
+        class="month-day"
+        role="group"
+        [attr.data-testid]="'day-' + day.date"
+        [attr.aria-label]="localFormatService.longDate(day.date)"
+        [class.other]="day.other"
+        [class.today]="day.date === todayService.today()"
+        [class.drop]="day.date === dropDay()"
+        (dblclick)="addOn($event, day.date)"
+        (dragover)="hover($event, day.date)"
+        (dragleave)="dropDay.set('')"
+        (drop)="drop($event, day.date)"
+      >
+        <span class="number">{{ day.number }}</span>
+        @for (task of day.tasks; track task.id) {
+          <app-task-chip
+            [task]="task"
+            [note]="task.due?.time ?? ''"
+            (opened)="organizerDialogService.openTask(task.id)"
+          />
+        }
+        @for (done of day.done; track done.id) {
+          <app-done-chip [done]="done" (opened)="organizerDialogService.openCompletion(done.id)" />
+        }
+      </div>
+    }
+  </div>
+</ng-container>
