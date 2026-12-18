@@ -4,7 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity(name = "OrganizerShownReminder")
@@ -15,8 +15,8 @@ public class ShownReminderJpaEntity {
     @Column(name = "task_id")
     private UUID taskId;
 
-    @Column(name = "shown_on", nullable = false)
-    private LocalDate shownOn;
+    @Column(name = "shown_at", nullable = false)
+    private LocalDateTime shownAt;
 
     protected ShownReminderJpaEntity() {}
 
@@ -24,11 +24,11 @@ public class ShownReminderJpaEntity {
         this.taskId = taskId;
     }
 
-    public LocalDate getShownOn() {
-        return shownOn;
+    public LocalDateTime getShownAt() {
+        return shownAt;
     }
 
-    public void setShownOn(LocalDate shownOn) {
-        this.shownOn = shownOn;
+    public void setShownAt(LocalDateTime shownAt) {
+        this.shownAt = shownAt;
     }
 }

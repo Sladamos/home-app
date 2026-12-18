@@ -23,7 +23,8 @@ public record OrganizerBackupDocument(
             RecurrenceDocument recurrence,
             ReminderDocument reminder,
             ScheduleDocument schedule,
-            boolean finished) {}
+            boolean finished,
+            LocalDate trashedOn) {}
 
     public record DueDocument(LocalDate date, LocalTime time) {}
 

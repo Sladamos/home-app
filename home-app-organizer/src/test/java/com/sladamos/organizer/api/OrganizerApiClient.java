@@ -33,6 +33,10 @@ public class OrganizerApiClient {
         return mockMvc.perform(delete(API + path));
     }
 
+    public ResultActions trash(String taskId) throws Exception {
+        return mockMvc.perform(put(API + "/trash/" + taskId));
+    }
+
     public ResultActions restore(byte[] backup) throws Exception {
         return mockMvc.perform(
                 put(API + "/backup").contentType(MediaType.APPLICATION_OCTET_STREAM).content(backup));

@@ -7,6 +7,10 @@ public interface TaskRepository {
 
     List<Task> all();
 
+    List<Task> active();
+
+    List<Task> trashed();
+
     Optional<Task> findById(TaskId id);
 
     Task get(TaskId id);

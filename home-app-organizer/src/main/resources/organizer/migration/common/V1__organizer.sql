@@ -16,6 +16,7 @@ CREATE TABLE organizer.task (
     remind_before_unit VARCHAR(6),
     remind_every_days INTEGER,
     finished BOOLEAN NOT NULL,
+    trashed_on DATE,
     CONSTRAINT pk_task PRIMARY KEY (id),
     CONSTRAINT ck_task_time_needs_date CHECK (due_time IS NULL OR due_date IS NOT NULL),
     CONSTRAINT ck_task_every CHECK ((recurrence = 'NONE') = (every_count IS NULL AND every_unit IS NULL)),
@@ -41,7 +42,7 @@ CREATE INDEX ix_task_completion_task ON organizer.task_completion (task_id);
 
 CREATE TABLE organizer.shown_reminder (
     task_id UUID NOT NULL,
-    shown_on DATE NOT NULL,
+    shown_at TIMESTAMP(6) NOT NULL,
     CONSTRAINT pk_shown_reminder PRIMARY KEY (task_id),
     CONSTRAINT fk_shown_reminder_task FOREIGN KEY (task_id) REFERENCES organizer.task (id) ON DELETE CASCADE
 );

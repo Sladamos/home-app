@@ -7,4 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface TaskJpaEntityRepository extends JpaRepository<TaskJpaEntity, UUID> {
 
     List<TaskJpaEntity> findAllByOrderByEntryNumber();
+
+    List<TaskJpaEntity> findAllByTrashedOnIsNullOrderByEntryNumber();
+
+    List<TaskJpaEntity> findAllByTrashedOnIsNotNullOrderByTrashedOnDescEntryNumberDesc();
 }

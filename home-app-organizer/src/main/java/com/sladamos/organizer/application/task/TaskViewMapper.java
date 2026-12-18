@@ -19,6 +19,7 @@ public class TaskViewMapper {
         RecurrenceView recurrence = recurrenceView(task.timing().recurrence());
         ReminderView reminder = task.timing().reminder().map(this::reminderView).orElse(null);
         LocalDate scheduledOn = task.schedule().map(TaskSchedule::scheduledOn).orElse(null);
+        Integer dayOfMonth = task.schedule().map(TaskSchedule::dayOfMonth).orElse(null);
         LocalDate nextDate = task.proposedNextDate(today).orElse(null);
         return new TaskView(
                 task.id().value(),
@@ -28,8 +29,15 @@ public class TaskViewMapper {
                 recurrence,
                 reminder,
                 scheduledOn,
+                dayOfMonth,
                 nextDate,
                 task.finished());
+    }
+
+    public TrashedTaskView trashedViewOf(Task task) {
+        LocalDate trashedOn = task.trashedOn().orElseThrow();
+        LocalDate purgedOn = task.purgedOn().orElseThrow();
+        return new TrashedTaskView(task.id().value(), task.details().title().value(), trashedOn, purgedOn);
     }
 
     public CompletionView viewOf(TaskCompletion completion) {

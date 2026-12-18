@@ -15,5 +15,6 @@ public record TaskView(
         RecurrenceView recurrence,
         ReminderView reminder,
         LocalDate scheduledOn,
+        Integer scheduledDayOfMonth,
         LocalDate nextDateIfDoneToday,
         boolean finished) {}

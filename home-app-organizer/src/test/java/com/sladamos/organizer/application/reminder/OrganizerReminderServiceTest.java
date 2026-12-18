@@ -55,7 +55,7 @@ class OrganizerReminderServiceTest {
 
         assertThat(notices.shown).containsExactly(List.of(new RemindedTask(task.details().title().value(),
                 task.timing().due().orElseThrow())));
-        assertThat(shownReminders.shown).containsEntry(task.id(), TODAY);
+        assertThat(shownReminders.shown).containsEntry(task.id(), TODAY.atTime(8, 0));
     }
 
     @Test
@@ -84,13 +84,13 @@ class OrganizerReminderServiceTest {
         serviceAt(TODAY.plusDays(3).atTime(9, 30)).remindNow();
 
         assertThat(notices.shown).hasSize(1);
-        assertThat(shownReminders.shown).containsEntry(task.id(), TODAY.plusDays(3));
+        assertThat(shownReminders.shown).containsEntry(task.id(), TODAY.plusDays(3).atTime(9, 30));
     }
 
     @Test
     void remindsAgainOnTheNextRepeatDay() {
         Task task = taskDueIn(2, Optional.of(2));
-        shownReminders.shown.put(task.id(), TODAY);
+        shownReminders.shown.put(task.id(), TODAY.atTime(8, 0));
 
         serviceAt(TODAY.plusDays(1).atTime(10, 0)).remindNow();
         serviceAt(TODAY.plusDays(2).atTime(10, 0)).remindNow();
@@ -119,6 +119,83 @@ class OrganizerReminderServiceTest {
         assertThat(notices.shown.getFirst()).hasSize(2);
     }
 
+    @Test
+    void remindsOnTheDayAtTheHourOfTheTask() {
+        taskDueIn(0, Optional.empty());
+
+        serviceAt(TODAY.atTime(17, 59)).remindNow();
+        assertThat(notices.shown).isEmpty();
+
+        serviceAt(TODAY.atTime(18, 0)).remindNow();
+        assertThat(notices.shown).hasSize(1);
+    }
+
+    @Test
+    void waitsForTheUsualHourWithAReminderMissedOnAnEarlierDay() {
+        taskDueIn(0, Optional.empty());
+
+        serviceAt(TODAY.plusDays(1).atTime(7, 0)).remindNow();
+        assertThat(notices.shown).isEmpty();
+
+        serviceAt(TODAY.plusDays(1).atTime(8, 0)).remindNow();
+        serviceAt(TODAY.plusDays(2).atTime(8, 0)).remindNow();
+        assertThat(notices.shown).hasSize(1);
+    }
+
+    @Test
+    void remindsAgainWhenTheTaskWasMovedToALaterHour() {
+        Task task = taskDueIn(0, Optional.empty());
+        shownReminders.shown.put(task.id(), TODAY.atTime(8, 0));
+
+        serviceAt(TODAY.atTime(18, 0)).remindNow();
+
+        assertThat(notices.shown).hasSize(1);
+    }
+
+    @Test
+    void namesOverdueTasksOnceADayWhenHomeAppStarts() {
+        overdueTaskWithoutReminder();
+        taskDueIn(2, Optional.empty());
+
+        OrganizerReminderService service = serviceAt(TODAY.atTime(9, 30));
+        service.remindAtStart();
+        service.remindAtStart();
+
+        assertThat(notices.shown).hasSize(1);
+        assertThat(notices.shown.getFirst()).hasSize(2);
+        serviceAt(TODAY.plusDays(1).atTime(9, 30)).remindAtStart();
+        assertThat(notices.shown).hasSize(2);
+        assertThat(notices.shown.getLast()).hasSize(1);
+    }
+
+    @Test
+    void staysQuietAboutOverdueTasksBeforeTheUsualHourAndWhileRunning() {
+        overdueTaskWithoutReminder();
+
+        serviceAt(TODAY.atTime(7, 30)).remindAtStart();
+        serviceAt(TODAY.atTime(9, 30)).remindNow();
+
+        assertThat(notices.shown).isEmpty();
+    }
+
+    @Test
+    void staysQuietAtTheStartWhenWindowsNotificationsAreOff() {
+        overdueTaskWithoutReminder();
+        settings.current = new ReminderSettings(LocalTime.of(8, 0), false);
+
+        serviceAt(TODAY.atTime(9, 30)).remindAtStart();
+
+        assertThat(notices.shown).isEmpty();
+    }
+
+    private void overdueTaskWithoutReminder() {
+        TaskDue due = new TaskDue(TODAY.minusDays(30), Optional.empty());
+        TaskRecurrence once = new TaskRecurrence(RecurrenceKind.NONE, Optional.empty());
+        TaskTiming timing = new TaskTiming(Optional.of(due), once, Optional.empty());
+        TaskDetails details = new TaskDetails(new TaskTitle("Kurtka"), new TaskDescription(""));
+        tasks.save(new Task(new TaskId(UUID.randomUUID()), details, timing));
+    }
+
     private Task taskDueIn(int days, Optional<Integer> repeatEveryDays) {
         TaskDue due = new TaskDue(TODAY.plusDays(days), Optional.of(LocalTime.of(18, 0)));
         TaskReminder reminder = new TaskReminder(new ReminderLead(days, PeriodUnit.DAY), repeatEveryDays);
@@ -145,6 +222,16 @@ class OrganizerReminderServiceTest {
         }
 
         @Override
+        public List<Task> active() {
+            return saved.values().stream().filter(task -> !task.isInTrash()).toList();
+        }
+
+        @Override
+        public List<Task> trashed() {
+            return saved.values().stream().filter(Task::isInTrash).toList();
+        }
+
+        @Override
         public Optional<Task> findById(TaskId id) {
             return Optional.ofNullable(saved.get(id));
         }
@@ -167,16 +254,16 @@ class OrganizerReminderServiceTest {
 
     private static final class InMemoryShownReminders implements ShownReminderRepository {
 
-        private final Map<TaskId, LocalDate> shown = new HashMap<>();
+        private final Map<TaskId, LocalDateTime> shown = new HashMap<>();
 
         @Override
-        public Optional<LocalDate> shownOn(TaskId taskId) {
+        public Optional<LocalDateTime> shownAt(TaskId taskId) {
             return Optional.ofNullable(shown.get(taskId));
         }
 
         @Override
-        public void markShown(TaskId taskId, LocalDate day) {
-            shown.put(taskId, day);
+        public void markShown(TaskId taskId, LocalDateTime time) {
+            shown.put(taskId, time);
         }
     }
 

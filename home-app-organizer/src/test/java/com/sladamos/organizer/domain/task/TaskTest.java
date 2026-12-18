@@ -45,6 +45,40 @@ class TaskTest {
     }
 
     @Test
+    void waitsInTheTrashForThirtyDays() {
+        Task trashed = task(due(DECEMBER_15), once()).trashed(DECEMBER_17);
+
+        assertThat(trashed.isInTrash()).isTrue();
+        assertThat(trashed.purgedOn()).contains(LocalDate.of(2027, 1, 16));
+        assertThat(trashed.isDueForPurge(LocalDate.of(2027, 1, 15))).isFalse();
+        assertThat(trashed.isDueForPurge(LocalDate.of(2027, 1, 16))).isTrue();
+        assertThat(task(due(DECEMBER_15), once()).isDueForPurge(DECEMBER_17)).isFalse();
+    }
+
+    @Test
+    void keepsTheFirstDayInTheTrash() {
+        Task trashed = task(due(DECEMBER_15), once()).trashed(DECEMBER_15);
+
+        assertThat(trashed.trashed(DECEMBER_17).trashedOn()).contains(DECEMBER_15);
+    }
+
+    @Test
+    void comesBackFromTheTrashAsItWas() {
+        Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
+
+        assertThat(task.trashed(DECEMBER_17).restored()).isEqualTo(task);
+    }
+
+    @Test
+    void refusesToMoveATaskInTheTrash() {
+        Task trashed = task(due(DECEMBER_15), once()).trashed(DECEMBER_17);
+        TaskDue due = due(DECEMBER_17).orElseThrow();
+
+        assertThatThrownBy(() -> trashed.moved(due, MoveScope.ONCE))
+                .isInstanceOf(OrganizerRuleViolationException.class);
+    }
+
+    @Test
     void refusesToFinishATaskTwice() {
         Task done = task(due(DECEMBER_15), once()).completed(DECEMBER_17, scheduled());
         NextDue next = scheduled();

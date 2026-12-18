@@ -64,6 +64,9 @@ public class TaskJpaEntity {
     @Column(name = "finished", nullable = false)
     private boolean finished;
 
+    @Column(name = "trashed_on")
+    private LocalDate trashedOn;
+
     protected TaskJpaEntity() {}
 
     public TaskJpaEntity(UUID id) {
@@ -176,5 +179,13 @@ public class TaskJpaEntity {
 
     public void setFinished(boolean finished) {
         this.finished = finished;
+    }
+
+    public LocalDate getTrashedOn() {
+        return trashedOn;
+    }
+
+    public void setTrashedOn(LocalDate trashedOn) {
+        this.trashedOn = trashedOn;
     }
 }

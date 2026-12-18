@@ -237,15 +237,50 @@ class OrganizerTaskControllerTest {
     }
 
     @Test
-    void forgetsTheTaskWithItsHistory() throws Exception {
+    void movesTheTaskWithItsHistoryToTheTrashAndBack() throws Exception {
         String id = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
         api.complete(id, api.completion("2026-12-17", "SCHEDULE"));
 
-        api.remove("/tasks/" + id).andExpect(status().isNoContent());
-        api.remove("/tasks/" + id).andExpect(status().isNoContent());
+        api.trash(id).andExpect(status().isNoContent());
+        api.trash(id).andExpect(status().isNoContent());
 
         api.read("/tasks").andExpect(jsonPath("$", hasSize(0)));
         api.read("/completions").andExpect(jsonPath("$", hasSize(0)));
+        api.read("/trash")
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(id))
+                .andExpect(jsonPath("$[0].title").value("Kurtka"))
+                .andExpect(jsonPath("$[0].purgedOn").isNotEmpty());
+
+        api.remove("/trash/" + id).andExpect(status().isNoContent());
+
+        api.read("/trash").andExpect(jsonPath("$", hasSize(0)));
+        api.read("/tasks").andExpect(jsonPath("$[0].finished").value(true));
+        api.read("/completions").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void emptiesTheTrashWithoutTouchingOtherTasks() throws Exception {
+        String trashed = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
+        api.addTask(api.oneOff("Kran", null));
+        api.trash(trashed);
+
+        api.remove("/trash").andExpect(status().isNoContent());
+
+        api.read("/trash").andExpect(jsonPath("$", hasSize(0)));
+        api.read("/tasks").andExpect(jsonPath("$", hasSize(1)));
+        api.remove("/trash/" + trashed).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doesNotChangeATaskInTheTrash() throws Exception {
+        String id = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
+        api.trash(id);
+
+        api.complete(id, api.completion("2026-12-17", "SCHEDULE"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("organizer.task.inTrash"));
+        api.putJson("/tasks/" + id, api.oneOff("Kurtka zimowa", null)).andExpect(status().isUnprocessableContent());
     }
 
     @Test

@@ -1,12 +1,12 @@
 package com.sladamos.organizer.domain.reminder;
 
 import com.sladamos.organizer.domain.task.TaskId;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 public interface ShownReminderRepository {
 
-    Optional<LocalDate> shownOn(TaskId taskId);
+    Optional<LocalDateTime> shownAt(TaskId taskId);
 
-    void markShown(TaskId taskId, LocalDate day);
+    void markShown(TaskId taskId, LocalDateTime time);
 }

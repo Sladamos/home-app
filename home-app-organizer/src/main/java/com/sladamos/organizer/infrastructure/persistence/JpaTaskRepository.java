@@ -29,6 +29,20 @@ public class JpaTaskRepository implements TaskRepository {
     }
 
     @Override
+    public List<Task> active() {
+        return taskJpaEntityRepository.findAllByTrashedOnIsNullOrderByEntryNumber().stream()
+                .map(taskPersistenceMapper::toTask)
+                .toList();
+    }
+
+    @Override
+    public List<Task> trashed() {
+        return taskJpaEntityRepository.findAllByTrashedOnIsNotNullOrderByTrashedOnDescEntryNumberDesc().stream()
+                .map(taskPersistenceMapper::toTask)
+                .toList();
+    }
+
+    @Override
     public Optional<Task> findById(TaskId id) {
         return taskJpaEntityRepository.findById(id.value()).map(taskPersistenceMapper::toTask);
     }

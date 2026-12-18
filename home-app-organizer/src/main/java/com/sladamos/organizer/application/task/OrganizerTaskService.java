@@ -30,7 +30,7 @@ public class OrganizerTaskService {
     @Transactional(readOnly = true)
     public List<TaskView> all() {
         LocalDate today = LocalDate.now(clock);
-        return taskRepository.all().stream()
+        return taskRepository.active().stream()
                 .map(task -> taskViewMapper.viewOf(task, today))
                 .toList();
     }
@@ -54,11 +54,5 @@ public class OrganizerTaskService {
         Task task = taskRepository.get(command.id());
         Task moved = task.moved(command.due(), command.scope());
         taskRepository.save(moved);
-    }
-
-    public void remove(TaskId id) {
-        if (taskRepository.findById(id).isPresent()) {
-            taskRepository.remove(id);
-        }
     }
 }

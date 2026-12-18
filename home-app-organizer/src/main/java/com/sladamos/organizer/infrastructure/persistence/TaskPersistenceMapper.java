@@ -35,7 +35,8 @@ public class TaskPersistenceMapper {
         Optional<TaskSchedule> schedule = Optional.ofNullable(entity.getScheduledOn())
                 .map(scheduledOn -> new TaskSchedule(scheduledOn, entity.getFixedDay()));
         TaskTiming timing = new TaskTiming(due, recurrence, reminder);
-        return new Task(id, details, timing, new TaskState(schedule, entity.isFinished()));
+        TaskState state = new TaskState(schedule, entity.isFinished(), Optional.ofNullable(entity.getTrashedOn()));
+        return new Task(id, details, timing, state);
     }
 
     public void copy(Task task, TaskJpaEntity entity) {
@@ -55,5 +56,6 @@ public class TaskPersistenceMapper {
         entity.setScheduledOn(task.schedule().map(TaskSchedule::scheduledOn).orElse(null));
         entity.setFixedDay(task.schedule().map(TaskSchedule::dayOfMonth).orElse(null));
         entity.setFinished(task.finished());
+        entity.setTrashedOn(task.trashedOn().orElse(null));
     }
 }

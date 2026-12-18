@@ -7,11 +7,13 @@ import com.sladamos.organizer.domain.task.CompletionTime;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskCompletion;
 import com.sladamos.organizer.domain.task.TaskCompletionRepository;
+import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import java.time.Clock;
-
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +40,12 @@ public class OrganizerCompletionService {
 
     @Transactional(readOnly = true)
     public List<CompletionView> all() {
-        return taskCompletionRepository.all().stream().map(taskViewMapper::viewOf).toList();
+        Set<TaskId> activeTasks =
+                taskRepository.active().stream().map(Task::id).collect(Collectors.toSet());
+        return taskCompletionRepository.all().stream()
+                .filter(completion -> activeTasks.contains(completion.taskId()))
+                .map(taskViewMapper::viewOf)
+                .toList();
     }
 
     public PutOutcome complete(CompleteTaskCommand command) {

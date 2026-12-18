@@ -77,7 +77,8 @@ public class OrganizerBackupDocumentMapper {
                 recurrence,
                 reminder,
                 schedule,
-                task.finished());
+                task.finished(),
+                task.trashedOn().orElse(null));
     }
 
     private CompletionDocument completionDocument(TaskCompletion completion) {
@@ -106,7 +107,8 @@ public class OrganizerBackupDocumentMapper {
                         new ReminderLead(known.beforeCount(), known.beforeUnit()),
                         Optional.ofNullable(known.repeatEveryDays())));
         TaskTiming timing = new TaskTiming(due(document.due()), recurrence, reminder);
-        TaskState state = new TaskState(schedule(document.schedule()), document.finished());
+        TaskState state = new TaskState(
+                schedule(document.schedule()), document.finished(), Optional.ofNullable(document.trashedOn()));
         return new Task(new TaskId(document.id()), details, timing, state);
     }
 

@@ -50,13 +50,16 @@ class OrganizerBackupControllerTest {
         String recurring = api.addTask(
                 api.recurring("Prąd", "2026-12-15", "FIXED", "\"everyCount\":2,\"everyUnit\":\"MONTH\""));
         api.putJson("/tasks/" + recurring + "/due", "{\"date\":\"2026-12-19\",\"scope\":\"ONCE\"}");
+        String trashed = api.addTask(api.oneOff("W koszu", null));
+        api.trash(trashed);
         byte[] backup = api.read("/backup")
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", startsWith("attachment; filename=\"organizer-")))
                 .andReturn()
                 .getResponse()
                 .getContentAsByteArray();
-        api.remove("/tasks/" + done);
+        api.trash(done);
+        api.remove("/trash");
         api.addTask(api.oneOff("Później dodane", null));
 
         api.restore(backup).andExpect(status().isNoContent());
@@ -68,6 +71,7 @@ class OrganizerBackupControllerTest {
                 .andExpect(jsonPath("$[1].due.date").value("2026-12-19"))
                 .andExpect(jsonPath("$[1].scheduledOn").value("2026-12-15"));
         api.read("/completions").andExpect(jsonPath("$[0].id").value(completionId));
+        api.read("/trash").andExpect(jsonPath("$[0].title").value("W koszu"));
     }
 
     @Test

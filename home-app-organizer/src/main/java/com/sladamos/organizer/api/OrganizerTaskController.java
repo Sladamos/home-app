@@ -15,13 +15,11 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -62,13 +60,5 @@ public class OrganizerTaskController {
         MoveTaskCommand command = organizerTaskRequestMapper.moveTaskCommand(taskId, request);
         organizerTaskService.move(command);
         return organizerTaskService.task(taskId);
-    }
-
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @ApiResponse(responseCode = "204", description = "The task and its history do not exist any more")
-    public void deleteOrganizerTask(@PathVariable UUID id) {
-        TaskId taskId = new TaskId(id);
-        organizerTaskService.remove(taskId);
     }
 }

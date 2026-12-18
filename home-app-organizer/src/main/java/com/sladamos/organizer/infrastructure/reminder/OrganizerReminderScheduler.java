@@ -20,10 +20,18 @@ public class OrganizerReminderScheduler {
     }
 
     @EventListener(ApplicationReadyEvent.class)
+    public void remindAtStart() {
+        run(organizerReminderService::remindAtStart);
+    }
+
     @Scheduled(cron = "${organizer.reminders.cron}")
     public void remind() {
+        run(organizerReminderService::remindNow);
+    }
+
+    private void run(Runnable reminders) {
         try {
-            organizerReminderService.remindNow();
+            reminders.run();
         } catch (RuntimeException exception) {
             log.error("Could not show the reminders of the organizer", exception);
         }
