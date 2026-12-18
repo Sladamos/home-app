@@ -1,7 +1,7 @@
 package com.sladamos.organizer.infrastructure.reminder;
 
-import com.sladamos.core.notice.DesktopNotice;
-import com.sladamos.core.notice.DesktopNoticeBoard;
+import com.sladamos.core.DesktopNotice;
+import com.sladamos.core.DesktopNoticeBoard;
 import com.sladamos.organizer.application.reminder.ReminderNotices;
 import com.sladamos.organizer.application.reminder.RemindedTask;
 import java.text.MessageFormat;

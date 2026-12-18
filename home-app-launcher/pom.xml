@@ -27,6 +27,7 @@
 		<modules.directory>${project.build.directory}/modules</modules.directory>
 		<books.module.directory>${project.basedir}/../home-app-books/target/module</books.module.directory>
 		<finance.module.directory>${project.basedir}/../home-app-finance/target/module</finance.module.directory>
+		<organizer.module.directory>${project.basedir}/../home-app-organizer/target/module</organizer.module.directory>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 		<maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
 		<desktop.installer.skip>true</desktop.installer.skip>
@@ -73,6 +74,12 @@
 		<dependency>
 			<groupId>com.sladamos</groupId>
 			<artifactId>home-app-finance</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.sladamos</groupId>
+			<artifactId>home-app-organizer</artifactId>
 			<version>${project.version}</version>
 			<scope>test</scope>
 		</dependency>
@@ -188,6 +195,29 @@
 								</copy>
 								<copy todir="${modules.directory}/finance/web/finance">
 									<fileset dir="${web.directory}/dist/finance/browser" erroronmissingdir="false" />
+								</copy>
+							</target>
+						</configuration>
+					</execution>
+					<execution>
+						<id>assemble-organizer-module</id>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<phase>package</phase>
+						<configuration>
+							<target>
+								<delete dir="${modules.directory}/organizer" />
+								<copy todir="${modules.directory}/organizer">
+									<fileset dir="${organizer.module.directory}" excludes="lib/**" />
+								</copy>
+								<copy todir="${modules.directory}/organizer/lib">
+									<fileset dir="${organizer.module.directory}/lib">
+										<present present="srconly" targetdir="${core.libraries}" />
+									</fileset>
+								</copy>
+								<copy todir="${modules.directory}/organizer/web/organizer">
+									<fileset dir="${web.directory}/dist/organizer/browser" erroronmissingdir="false" />
 								</copy>
 							</target>
 						</configuration>

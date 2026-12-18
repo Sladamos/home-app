@@ -1,5 +1,7 @@
 package com.sladamos.launcher;
 
+import com.sladamos.core.DesktopNoticeBoard;
+import com.sladamos.core.DesktopNoticeSink;
 import java.net.URI;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -18,6 +20,12 @@ public class SpringRunningApplication implements RunningApplication {
     public URI address() {
         int port = context.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
         return localAddress.of(port);
+    }
+
+    @Override
+    public void showNotices(DesktopNoticeSink sink) {
+        DesktopNoticeBoard board = context.getBean(DesktopNoticeBoard.class);
+        board.attach(sink);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.sladamos.launcher;
 
+import com.sladamos.core.DesktopNotice;
+import com.sladamos.core.DesktopNoticeSink;
 import com.sladamos.launcher.module.choice.ModuleChoiceService;
 import com.sladamos.launcher.module.choice.ModulesWindow;
 import com.sladamos.launcher.update.AppVersion;
@@ -30,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 import javax.swing.SwingUtilities;
 import org.slf4j.Logger;
@@ -180,6 +183,9 @@ public class TrayDesktopShell implements DesktopShell {
         try {
             SystemTray.getSystemTray().add(trayIcon);
             showHint(trayIcon);
+            TrayNotices trayNotices = new TrayNotices(trayIcon, runningApplication);
+            trayIcon.addActionListener(event -> trayNotices.openClicked());
+            runningApplication.showNotices(trayNotices);
         } catch (AWTException exception) {
             log.warn("Could not add HomeApp to the system tray", exception);
         }
@@ -238,6 +244,31 @@ public class TrayDesktopShell implements DesktopShell {
     }
 
     private record TrayMenuParts(Image hamster, TrayIcon trayIcon) {}
+
+    private class TrayNotices implements DesktopNoticeSink {
+
+        private final TrayIcon trayIcon;
+        private final RunningApplication runningApplication;
+        private final AtomicReference<String> clickablePath = new AtomicReference<>();
+
+        private TrayNotices(TrayIcon trayIcon, RunningApplication runningApplication) {
+            this.trayIcon = trayIcon;
+            this.runningApplication = runningApplication;
+        }
+
+        @Override
+        public void show(DesktopNotice notice) {
+            clickablePath.set(notice.path());
+            SwingUtilities.invokeLater(
+                    () -> trayIcon.displayMessage(notice.title(), notice.text(), TrayIcon.MessageType.INFO));
+        }
+
+        private void openClicked() {
+            Optional.ofNullable(clickablePath.getAndSet(null))
+                    .map(path -> runningApplication.address().resolve(path))
+                    .ifPresent(TrayDesktopShell.this::open);
+        }
+    }
 
     private class TrayUpdateNotice implements UpdateNotice {
 

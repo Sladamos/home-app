@@ -37,7 +37,17 @@ class ModulesTogetherTest {
                 String.class);
 
         assertThat(accounts).isEqualTo(2);
-        assertThat(histories).containsExactlyInAnyOrder("flyway_books_history", "flyway_finance_history");
+        assertThat(histories)
+                .containsExactlyInAnyOrder(
+                        "flyway_books_history", "flyway_finance_history", "flyway_organizer_history");
+    }
+
+    @Test
+    void migratesTheOrganizerIntoItsOwnSchemaNextToTheOthers() {
+        Integer settings =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM organizer.reminder_setting", Integer.class);
+
+        assertThat(settings).isEqualTo(1);
     }
 
     @Test

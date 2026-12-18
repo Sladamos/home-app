@@ -1,4 +1,4 @@
-package com.sladamos.core.notice;
+package com.sladamos.core;
 
 public interface DesktopNoticeSink {
 

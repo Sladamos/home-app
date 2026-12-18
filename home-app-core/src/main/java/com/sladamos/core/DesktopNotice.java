@@ -1,3 +1,3 @@
-package com.sladamos.core.notice;
+package com.sladamos.core;
 
 public record DesktopNotice(String title, String text, String path) {}

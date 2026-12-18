@@ -1,4 +1,4 @@
-package com.sladamos.core.notice;
+package com.sladamos.core;
 
 import java.util.ArrayList;
 import java.util.List;
