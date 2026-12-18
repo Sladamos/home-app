@@ -1,6 +1,6 @@
 # 0021. Choosing modules
 
-- Status: Accepted
+- Status: Accepted, changed by ADR-0035 (modules are chosen in the settings instead of the hamster menu)
 - Date: 2026-12-07
 
 ## Context

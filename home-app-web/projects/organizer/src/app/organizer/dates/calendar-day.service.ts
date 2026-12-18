@@ -30,6 +30,13 @@ export class CalendarDayService {
     return Math.round((this.dateOf(to).getTime() - this.dateOf(from).getTime()) / MILLIS_IN_DAY);
   }
 
+  wholeMonthsBetween(from: string, to: string): number {
+    const [firstYear, firstMonth] = from.split('-').map(Number);
+    const [lastYear, lastMonth] = to.split('-').map(Number);
+    const months = (lastYear - firstYear) * MONTHS_IN_YEAR + lastMonth - firstMonth;
+    return this.plusMonths(from, months) > to ? months - 1 : months;
+  }
+
   daysSinceMonday(day: string): number {
     return (this.dateOf(day).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
   }

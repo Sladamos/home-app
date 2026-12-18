@@ -74,6 +74,26 @@ export class Agenda {
       .click();
   }
 
+  async openWarranty(name: string): Promise<Locator> {
+    await this.warranty(name).click();
+    const details = this.page.getByTestId('warranty-details');
+    await expect(details).toBeVisible();
+    return details;
+  }
+
+  async addWarranty(name: string, validUntil: string): Promise<void> {
+    await this.page.getByTestId('new-warranty').click();
+    await this.page.getByTestId('name').fill(name);
+    await this.page.getByTestId('period-DATE').click();
+    await this.pickDay('valid-until', validUntil);
+    await this.page.getByTestId('save').click();
+    await this.noDialog();
+  }
+
+  warranty(name: string): Locator {
+    return this.page.getByTestId('warranty').filter({ hasText: name });
+  }
+
   async noDialog(): Promise<void> {
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
   }

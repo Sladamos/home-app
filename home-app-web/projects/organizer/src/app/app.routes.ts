@@ -28,6 +28,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./organizer/trash/trash-page').then((module) => module.TrashPage),
       },
+      {
+        path: 'warranties',
+        loadComponent: () =>
+          import('./organizer/warranty/warranty-page').then((module) => module.WarrantyPage),
+      },
       SETTINGS_ROUTE,
       PHONES_ROUTE,
     ],

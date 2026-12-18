@@ -20,7 +20,8 @@
       "trash": "Kosz",
       "settings": "Ustawienia",
       "reminders": "Przypomnienia",
-      "backup": "Kopia zapasowa"
+      "backup": "Kopia zapasowa",
+      "warranties": "Gwarancje"
     },
     "stat": {
       "late": "po terminie",
@@ -227,7 +228,7 @@
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Zadania z kosza i ich historia znikną na zawsze.",
+        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią i gwarancje z dowodami zakupu.",
         "ok": "Opróżnij"
       }
     },
@@ -237,7 +238,7 @@
       "ok": "Usuń"
     },
     "settings": {
-      "hour": "Pora przypomnień dla zadań bez godziny",
+      "hour": "Domyślna godzina",
       "notices": "Powiadomienia Windows"
     },
     "time": {
@@ -272,7 +273,8 @@
       "repeat": "Liczba od 1 do 365",
       "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
       "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa.",
-      "load": "Nie udało się wczytać Organizera"
+      "load": "Nie udało się wczytać Organizera",
+      "name": "Podaj, co ma gwarancję"
     },
     "count": {
       "one": "{{count}} zadanie",
@@ -288,7 +290,7 @@
       "format": "To nie jest kopia Organizera",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, gwarancje i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -313,7 +315,16 @@
       "reminderHour": "Podaj porę przypomnień.",
       "contents": "Kopia zawiera niepełne dane.",
       "request": "Nieprawidłowe dane.",
-      "phoneTaskId": "Nieprawidłowy identyfikator zadania."
+      "phoneTaskId": "Nieprawidłowy identyfikator zadania.",
+      "warrantyId": "Nieprawidłowy identyfikator gwarancji.",
+      "warrantyName": "Nazwa musi mieć od 1 do 200 znaków.",
+      "shop": "Nazwa sklepu może mieć najwyżej 200 znaków.",
+      "validUntil": "Podaj koniec gwarancji.",
+      "warrantyDates": "Gwarancja nie może się skończyć przed zakupem",
+      "proofId": "Nieprawidłowy identyfikator dowodu zakupu.",
+      "proofName": "Nazwa pliku może mieć najwyżej 255 znaków.",
+      "proofKind": "Dowodem zakupu może być zdjęcie albo PDF.",
+      "proofSize": "Plik może mieć najwyżej 20 MB."
     },
     "phone": {
       "none": "Nic nie czeka na sprawdzenie",
@@ -325,6 +336,77 @@
       "complete": "Uzupełnij",
       "skip": "Pomiń",
       "skipped": "Pominięto"
+    },
+    "warranty": {
+      "title": "Gwarancja",
+      "add": "Dodaj gwarancję",
+      "new": "Nowa gwarancja",
+      "edit": "Edycja gwarancji",
+      "search": "Szukaj gwarancji",
+      "name": "Co ma gwarancję?",
+      "none": "Nie masz jeszcze żadnej gwarancji",
+      "over": "Po gwarancji",
+      "until": "do {{day}}",
+      "ends": "kończy się {{when}}",
+      "endsIn": {
+        "one": "kończy się za {{count}} dzień",
+        "few": "kończy się za {{count}} dni",
+        "many": "kończy się za {{count}} dni",
+        "other": "kończy się za {{count}} dni"
+      },
+      "stillFor": "jeszcze {{count}} {{unit}}",
+      "ended": "skończyła się {{when}}",
+      "ago": "{{count}} {{unit}} temu",
+      "earlier": "{{count}} {{unit}} wcześniej, {{day}}",
+      "validUntil": "Gwarancja do",
+      "bought": "Kupione",
+      "shop": "Sklep",
+      "purchase": "Zakup",
+      "boughtOn": "Data zakupu",
+      "notRemembered": "Nie pamiętam",
+      "periods": {
+        "1": "1 rok",
+        "2": "2 lata",
+        "3": "3 lata",
+        "5": "5 lat",
+        "DATE": "Inna data"
+      },
+      "reminders": {
+        "MONTH": "Miesiąc wcześniej",
+        "OTHER": "Inne",
+        "NONE": "Bez"
+      },
+      "beforeEnd": "przed końcem",
+      "descriptionExample": "Numer seryjny, warunki…",
+      "named": "Gwarancja: {{name}}",
+      "chipTitle": "Koniec gwarancji {{day}}: {{name}}",
+      "added": "Dodano: {{name}}",
+      "count": {
+        "one": "{{count}} gwarancja",
+        "few": "{{count}} gwarancje",
+        "many": "{{count}} gwarancji",
+        "other": "{{count}} gwarancji"
+      },
+      "removal": {
+        "title": "Usunąć gwarancję?",
+        "textWithProofs": "„{{title}}” i dowód zakupu trafią do kosza."
+      },
+      "notFound": "Tej gwarancji już nie ma.",
+      "inTrash": "Ta gwarancja jest w koszu."
+    },
+    "proof": {
+      "title": "Dowód zakupu",
+      "add": "Zdjęcie lub PDF",
+      "preparing": "Przygotowuję…",
+      "open": "Pokaż: {{name}}",
+      "remove": "Usuń: {{name}}",
+      "previous": "Poprzednie zdjęcie",
+      "next": "Następne zdjęcie",
+      "missing": "Brak pliku",
+      "unreadable": "Nie da się dodać pliku {{name}}. Potrzebne jest zdjęcie albo PDF do 20 MB.",
+      "notFound": "Tego pliku już nie ma.",
+      "otherWarranty": "Ten plik należy do innej gwarancji.",
+      "storage": "Magazyn zdjęć nie odpowiada. Spróbuj ponownie."
     }
   }
 }

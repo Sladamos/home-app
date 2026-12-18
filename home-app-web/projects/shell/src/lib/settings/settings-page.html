@@ -50,5 +50,87 @@
       </label>
     </section>
   }
+  @if (moduleChoiceService.state() !== 'unavailable') {
+    <section class="box" aria-labelledby="settings-modules" data-testid="settings-modules">
+      <h3 id="settings-modules">{{ t('settings.modules.title') }}</h3>
+      @switch (moduleChoiceService.state()) {
+        @case ('loading') {
+          <p class="quiet" role="status">{{ t('settings.modules.loading') }}</p>
+        }
+        @case ('failed') {
+          <div class="row">
+            <span>{{ t('settings.modules.loadFailed') }}</span>
+            <button
+              type="button"
+              class="btn"
+              data-testid="modules-retry"
+              (click)="moduleChoiceService.load()"
+            >
+              {{ t('settings.again') }}
+            </button>
+          </div>
+        }
+        @case ('restarting') {
+          <p role="status" data-testid="restarting">{{ t('settings.modules.restarting') }}</p>
+        }
+        @default {
+          @for (module of moduleChoiceService.modules(); track module.id) {
+            <label class="row">
+              <span class="about">
+                <span>{{ module.names[languageService.current()] }}</span>
+                <small class="quiet">{{ t(detailKeyOf(module), detailOf(module)) }}</small>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                [attr.data-testid]="'module-' + module.id"
+                [checked]="module.chosen"
+                [disabled]="!canBeChanged(module)"
+                [attr.title]="
+                  moduleChoiceService.isOnlyOne(module) ? t('settings.modules.onlyOne') : null
+                "
+                (change)="changeModule(module, $event)"
+              />
+            </label>
+          }
+          @if (!moduleChoiceService.downloadableKnown()) {
+            <p class="quiet" data-testid="downloadable-unknown">
+              {{ t('settings.modules.downloadableUnknown') }}
+            </p>
+          }
+          @if (moduleChoiceService.restartNeeded()) {
+            <div class="row restart">
+              <span>{{ t('settings.modules.restartNeeded') }}</span>
+              <button
+                type="button"
+                class="btn primary"
+                data-testid="restart"
+                [disabled]="moduleChoiceService.changedModule() !== null"
+                (click)="moduleChoiceService.restart()"
+              >
+                {{ t('settings.modules.restart') }}
+              </button>
+            </div>
+          }
+        }
+      }
+    </section>
+  }
+  <section class="box" aria-labelledby="settings-backup">
+    <h3 id="settings-backup">{{ t('settings.backup.title') }}</h3>
+    <div class="row">
+      <span>{{ t('settings.backup.everything') }}</span>
+      <button
+        type="button"
+        class="btn"
+        data-testid="whole-backup"
+        [disabled]="wholeBackupService.busy()"
+        (click)="wholeBackupService.download()"
+      >
+        <app-icon name="download" />
+        {{ t(wholeBackupService.busy() ? 'settings.backup.working' : 'settings.backup.download') }}
+      </button>
+    </div>
+  </section>
   <app-phones-page />
 </ng-container>

@@ -1,6 +1,7 @@
 package com.sladamos.organizer.infrastructure.backup;
 
 import com.sladamos.organizer.domain.contents.OrganizerContents;
+import com.sladamos.organizer.domain.contents.WarrantyContents;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.task.CompletionId;
@@ -34,6 +35,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrganizerBackupDocumentMapper {
 
+    private final WarrantyBackupDocumentMapper warrantyBackupDocumentMapper;
+
+    public OrganizerBackupDocumentMapper(WarrantyBackupDocumentMapper warrantyBackupDocumentMapper) {
+        this.warrantyBackupDocumentMapper = warrantyBackupDocumentMapper;
+    }
+
+    public List<WarrantyBackupDocument> warrantyDocuments(OrganizerContents contents) {
+        return warrantyBackupDocumentMapper.warrantyDocuments(contents.warranties());
+    }
+
     public List<TaskDocument> taskDocuments(OrganizerContents contents) {
         return contents.tasks().stream().map(this::taskDocument).toList();
     }
@@ -53,7 +64,8 @@ public class OrganizerBackupDocumentMapper {
                 document.completions().stream().map(this::completion).toList();
         SettingsDocument settings = document.settings();
         ReminderSettings reminderSettings = new ReminderSettings(settings.reminderHour(), settings.desktopNotices());
-        return new OrganizerContents(tasks, completions, reminderSettings);
+        WarrantyContents warranties = warrantyBackupDocumentMapper.toContents(document.warranties());
+        return new OrganizerContents(tasks, completions, warranties, reminderSettings);
     }
 
     private TaskDocument taskDocument(Task task) {

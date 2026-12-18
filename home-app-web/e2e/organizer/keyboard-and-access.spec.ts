@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
+import { pdf, photo } from './proof-files';
 import { expect, test } from './test';
 
 const STANDARD = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -14,6 +15,16 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
   await page.route('**/api/organizer/phone-tasks', (route) => route.fulfill({ json: waiting }));
   await page.reload();
 
+  await page.getByTestId('open-warranties').click();
+  await page.getByTestId('new-warranty').click();
+  await page.getByTestId('name').fill('Pralka');
+  await page.getByTestId('proof-files').setInputFiles([photo('paragon.png'), pdf('faktura.pdf')]);
+  await expect(page.getByTestId('draft-proof')).toHaveCount(2);
+  await page.getByTestId('save').click();
+  await agenda.noDialog();
+  await agenda.addWarranty('Fotel', agenda.dayAfter(10));
+  await page.getByTestId('open-tasks').click();
+
   for (const theme of ['dark', 'light']) {
     await page.evaluate((chosen) => {
       document.documentElement.dataset['theme'] = chosen;
@@ -21,7 +32,16 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
     await page.evaluate(() =>
       Promise.all(document.getAnimations().map((animation) => animation.finished)),
     );
-    for (const screen of ['calendar', 'task-form', 'reminder-settings', 'to-check']) {
+    for (const screen of [
+      'calendar',
+      'task-form',
+      'reminder-settings',
+      'to-check',
+      'warranties',
+      'warranty-details',
+      'proof-viewer',
+      'warranty-form',
+    ]) {
       if (screen === 'task-form') {
         await page.getByTestId('new-task').click();
       }
@@ -32,6 +52,20 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
         await page.getByTestId('open-toCheck').click();
         await expect(page.getByTestId('missing')).toBeVisible();
       }
+      if (screen === 'warranties') {
+        await page.getByTestId('open-warranties').click();
+        await expect(agenda.warranty('Pralka')).toBeVisible();
+      }
+      if (screen === 'warranty-details' || screen === 'proof-viewer') {
+        await agenda.openWarranty('Pralka');
+      }
+      if (screen === 'proof-viewer') {
+        await page.getByTestId('proof').first().click();
+        await expect(page.getByTestId('viewed-proof')).toBeVisible();
+      }
+      if (screen === 'warranty-form') {
+        await page.getByTestId('new-warranty').click();
+      }
       const results = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
       const problems = results.violations.map(({ id, nodes }) => ({
         theme,
@@ -41,6 +75,9 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
       }));
       expect(problems).toEqual([]);
       await page.keyboard.press('Escape');
+      if (screen === 'proof-viewer') {
+        await page.keyboard.press('Escape');
+      }
       await agenda.noDialog();
     }
     await page.getByTestId('open-tasks').click();

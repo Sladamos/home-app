@@ -11,7 +11,7 @@
 	<artifactId>home-app-organizer</artifactId>
 	<properties>
 		<module.directory>${project.build.directory}/module</module.directory>
-		<core.required.version>2.4.0</core.required.version>
+		<core.required.version>2.5.0</core.required.version>
 		<module.version>1.0.0</module.version>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 	</properties>
@@ -20,6 +20,24 @@
 			<groupId>com.sladamos</groupId>
 			<artifactId>home-app-core</artifactId>
 			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>software.amazon.awssdk</groupId>
+					<artifactId>netty-nio-client</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>software.amazon.awssdk</groupId>
+					<artifactId>apache-client</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>url-connection-client</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

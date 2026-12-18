@@ -23,6 +23,19 @@ import com.sladamos.organizer.domain.task.TaskReminder;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import com.sladamos.organizer.domain.task.TaskTiming;
 import com.sladamos.organizer.domain.task.TaskTitle;
+import com.sladamos.organizer.domain.warranty.ProofId;
+import com.sladamos.organizer.domain.warranty.ProofKind;
+import com.sladamos.organizer.domain.warranty.ProofName;
+import com.sladamos.organizer.domain.warranty.Warranty;
+import com.sladamos.organizer.domain.warranty.WarrantyDescription;
+import com.sladamos.organizer.domain.warranty.WarrantyDetails;
+import com.sladamos.organizer.domain.warranty.WarrantyId;
+import com.sladamos.organizer.domain.warranty.WarrantyName;
+import com.sladamos.organizer.domain.warranty.WarrantyProof;
+import com.sladamos.organizer.domain.warranty.WarrantyProofRepository;
+import com.sladamos.organizer.domain.warranty.WarrantyPurchase;
+import com.sladamos.organizer.domain.warranty.WarrantyRepository;
+import com.sladamos.organizer.domain.warranty.WarrantyTerm;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -57,6 +70,12 @@ class OrganizerPostgresTest {
 
     @Autowired
     private OrganizerContentsRepository organizerContentsRepository;
+
+    @Autowired
+    private WarrantyRepository warrantyRepository;
+
+    @Autowired
+    private WarrantyProofRepository warrantyProofRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -100,6 +119,17 @@ class OrganizerPostgresTest {
         CompletionTime time = new CompletionTime(DECEMBER_15, Instant.parse("2026-12-15T17:00:00Z"));
         TaskCompletion completion = task.completion(new CompletionId(UUID.randomUUID()), time);
         taskCompletionRepository.save(completion);
+        WarrantyDetails details = new WarrantyDetails(
+                new WarrantyName("Pralka"),
+                new WarrantyPurchase("x-kom", Optional.empty()),
+                new WarrantyDescription(""));
+        ReminderLead monthBefore = new ReminderLead(1, PeriodUnit.MONTH);
+        WarrantyTerm term = new WarrantyTerm(DECEMBER_15, Optional.of(monthBefore));
+        Warranty warranty = new Warranty(new WarrantyId(UUID.randomUUID()), details, term);
+        warrantyRepository.save(warranty);
+        ProofId proofId = new ProofId(UUID.randomUUID());
+        warrantyProofRepository.save(
+                new WarrantyProof(proofId, warranty.id(), new ProofName("faktura.pdf"), ProofKind.PDF));
         OrganizerContents filled = organizerContentsRepository.current();
 
         replaceInTransaction(empty);

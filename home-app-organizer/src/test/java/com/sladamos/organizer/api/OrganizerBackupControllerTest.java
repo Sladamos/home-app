@@ -3,17 +3,23 @@ package com.sladamos.organizer.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.sladamos.HomeApp;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +45,7 @@ class OrganizerBackupControllerTest {
     @BeforeEach
     void startEmpty() {
         jdbcTemplate.update("DELETE FROM organizer.task");
+        jdbcTemplate.update("DELETE FROM organizer.warranty");
         api = new OrganizerApiClient(mockMvc);
     }
 
@@ -75,6 +82,59 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackWarrantiesWithTheirProofs() throws Exception {
+        String kept = api.addWarranty("Pralka", "2030-07-14");
+        String proofPath = "/warranties/" + kept + "/proofs/" + UUID.randomUUID();
+        byte[] pdf = "%PDF-1.7 faktura".getBytes(StandardCharsets.US_ASCII);
+        api.putFile(proofPath, "faktura.pdf", pdf).andExpect(status().isCreated());
+        String trashed = api.addWarranty("Żelazko", "2025-05-06");
+        api.trashWarranty(trashed);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trashWarranty(kept);
+        api.remove("/warranty-trash").andExpect(status().isNoContent());
+        api.read(proofPath).andExpect(status().isNotFound());
+        api.addWarranty("Później dodana", "2030-07-14");
+
+        api.inspect(backup).andExpect(jsonPath("$.warranties").value(2));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/warranties")
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name").value("Pralka"))
+                .andExpect(jsonPath("$[0].proofs[0].name").value("faktura.pdf"));
+        api.read("/warranty-trash").andExpect(jsonPath("$[0].name").value("Żelazko"));
+        api.read(proofPath).andExpect(status().isOk()).andExpect(content().bytes(pdf));
+    }
+
+    @Test
+    void refusesABackupWhoseFilesAreNotPhotosNorPdfs() throws Exception {
+        String warranty = api.addWarranty("Pralka", "2030-07-14");
+        byte[] pdf = "%PDF-1.7 faktura".getBytes(StandardCharsets.US_ASCII);
+        api.putFile("/warranties/" + warranty + "/proofs/" + UUID.randomUUID(), "faktura.pdf", pdf);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        byte[] damaged = withProofs(backup, "not a pdf".getBytes(StandardCharsets.US_ASCII));
+
+        api.restore(damaged)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("organizer.backup.format"));
+        api.restore(new byte[] {'P', 'K', 3, 4, 0}).andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void readsABackupFromBeforeWarranties() throws Exception {
+        byte[] backup =
+                """
+                {"formatVersion":1,"createdAt":"2026-12-17T08:00:00Z","tasks":[],"completions":[],
+                 "settings":{"reminderHour":"08:00:00","desktopNotices":true}}"""
+                        .getBytes(StandardCharsets.UTF_8);
+
+        api.inspect(backup)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.warranties").value(0));
+        api.restore(backup).andExpect(status().isNoContent());
+    }
+
+    @Test
     void keepsTheStateBeforeRestoringInTheBackupFolder() throws Exception {
         byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
         api.addTask(api.oneOff("Zapisane przed przywróceniem", null));
@@ -105,6 +165,19 @@ class OrganizerBackupControllerTest {
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("organizer.backup.format"));
         api.inspect("nie json".getBytes(StandardCharsets.UTF_8)).andExpect(status().isUnprocessableContent());
+    }
+
+    private byte[] withProofs(byte[] backup, byte[] proof) throws IOException {
+        ByteArrayOutputStream changed = new ByteArrayOutputStream();
+        try (ZipInputStream source = new ZipInputStream(new ByteArrayInputStream(backup));
+                ZipOutputStream target = new ZipOutputStream(changed)) {
+            for (ZipEntry entry = source.getNextEntry(); entry != null; entry = source.getNextEntry()) {
+                target.putNextEntry(new ZipEntry(entry.getName()));
+                target.write(entry.getName().startsWith("proofs/") ? proof : source.readAllBytes());
+                target.closeEntry();
+            }
+        }
+        return changed.toByteArray();
     }
 
     private String newestBackupText() throws IOException {

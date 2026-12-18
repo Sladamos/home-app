@@ -124,7 +124,7 @@ export class OrganizerApiService {
     return this.httpClient.get(`${API}/backup`, { observe: 'response', responseType: 'blob' }).pipe(
       map((response) => {
         const disposition = response.headers.get('Content-Disposition') ?? '';
-        const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'organizer-backup.json';
+        const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'organizer-backup.zip';
         return { name, content: response.body ?? new Blob() };
       }),
     );

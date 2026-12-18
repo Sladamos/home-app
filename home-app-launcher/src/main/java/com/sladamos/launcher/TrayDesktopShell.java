@@ -2,8 +2,8 @@ package com.sladamos.launcher;
 
 import com.sladamos.core.DesktopNotice;
 import com.sladamos.core.DesktopNoticeSink;
+import com.sladamos.launcher.module.choice.LauncherModuleManager;
 import com.sladamos.launcher.module.choice.ModuleChoiceService;
-import com.sladamos.launcher.module.choice.ModulesWindow;
 import com.sladamos.launcher.update.AppVersion;
 import com.sladamos.launcher.update.ApplicationRestart;
 import com.sladamos.launcher.update.FreshUpdate;
@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import javax.swing.SwingUtilities;
 import org.slf4j.Logger;
@@ -46,7 +47,6 @@ public class TrayDesktopShell implements DesktopShell {
     private static final String UPDATE_GLYPH = "";
     private static final String SETTINGS_GLYPH = "";
     private static final String SETTINGS_PAGE = "settings";
-    private static final String MODULES_GLYPH = "";
     private static final String CLOSE_GLYPH = "";
 
     private final ResourceBundle texts = ResourceBundle.getBundle("launcher");
@@ -72,6 +72,7 @@ public class TrayDesktopShell implements DesktopShell {
     @Override
     public void welcome(RunningApplication runningApplication) {
         updates.confirmStart();
+        letChooseModules(runningApplication);
         showTray(runningApplication);
         open(runningApplication.address());
         updates.offerWhenNewer(runningApplication);
@@ -223,19 +224,22 @@ public class TrayDesktopShell implements DesktopShell {
                 UPDATE_GLYPH,
                 texts.getString("tray.updates"),
                 () -> updates.checkOnRequest(runningApplication, updateNotice));
-        TrayMenuItem modulesItem =
-                new TrayMenuItem(MODULES_GLYPH, texts.getString("tray.modules"), () -> showModules(runningApplication));
-        return new TrayMenu(menuHeader, List.of(openItem, settingsItem, modulesItem, updateItem, closeItem));
+        return new TrayMenu(menuHeader, List.of(openItem, settingsItem, updateItem, closeItem));
     }
 
-    private void showModules(RunningApplication runningApplication) {
+    private void letChooseModules(RunningApplication runningApplication) {
+        if (moduleChoiceAssembly.service().isEmpty()) {
+            return;
+        }
+        Supplier<ModuleChoiceService> currentModuleChoice =
+                () -> moduleChoiceAssembly.service().orElseThrow();
         Runnable restartNow = () -> {
             ApplicationRestart applicationRestart = moduleChoiceAssembly.restart();
             applicationRestart.startAgainAfterThisProgramEnds();
-            runningApplication.close();
+            Thread.ofPlatform().name("restart").start(runningApplication::close);
         };
-        Optional<ModuleChoiceService> moduleChoiceService = moduleChoiceAssembly.service();
-        moduleChoiceService.ifPresent(service -> new ModulesWindow(service, restartNow).show());
+        LauncherModuleManager launcherModuleManager = new LauncherModuleManager(currentModuleChoice, restartNow);
+        runningApplication.letChooseModules(launcherModuleManager);
     }
 
     private Image hamsterIcon() {

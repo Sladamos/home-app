@@ -7,10 +7,13 @@ import { APP_STORAGE, BROWSER_LANGUAGES, PREFERS_LIGHT_THEME } from '../core/bro
 import { LanguageService } from '../core/i18n/language.service';
 import { ThemeService } from '../core/theme/theme.service';
 import { ToastService } from '../core/toast/toast.service';
+import { CURRENT_MODULE } from '../modules/home-app-module';
 import { SettingsPage } from './settings-page';
 
 const SHORTCUT = '/api/core/desktop-shortcut';
 const PHONES = '/api/core/phones';
+const CHOICE = '/api/core/module-choice';
+const NO_CHOICE = { available: false, downloadableKnown: false, restartNeeded: false, modules: [] };
 const NO_PHONES = { available: false, phoneAppUrl: '', phones: [] };
 
 describe('SettingsPage', () => {
@@ -27,6 +30,10 @@ describe('SettingsPage', () => {
         { provide: APP_STORAGE, useValue: new MemoryStorage() },
         { provide: BROWSER_LANGUAGES, useValue: ['pl-PL'] },
         { provide: PREFERS_LIGHT_THEME, useValue: false },
+        {
+          provide: CURRENT_MODULE,
+          useValue: { id: 'books', names: { pl: 'Biblioteka', en: 'Library' } },
+        },
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
@@ -37,6 +44,7 @@ describe('SettingsPage', () => {
     fixture = TestBed.createComponent(SettingsPage);
     fixture.detectChanges();
     http.expectOne(SHORTCUT).flush(shortcut);
+    http.expectOne(CHOICE).flush(NO_CHOICE);
     http.expectOne(PHONES).flush(NO_PHONES);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;

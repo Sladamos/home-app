@@ -7,8 +7,11 @@ import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.task.TaskViewMapper;
+import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
+import com.sladamos.organizer.application.warranty.WarrantyViewMapper;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
+import com.sladamos.organizer.domain.exception.OrganizerStorageException;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskDescription;
@@ -18,6 +21,21 @@ import com.sladamos.organizer.domain.task.TaskRecurrence;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import com.sladamos.organizer.domain.task.TaskTiming;
 import com.sladamos.organizer.domain.task.TaskTitle;
+import com.sladamos.organizer.domain.warranty.ProofContent;
+import com.sladamos.organizer.domain.warranty.ProofId;
+import com.sladamos.organizer.domain.warranty.ProofKind;
+import com.sladamos.organizer.domain.warranty.ProofName;
+import com.sladamos.organizer.domain.warranty.ProofStorage;
+import com.sladamos.organizer.domain.warranty.Warranty;
+import com.sladamos.organizer.domain.warranty.WarrantyDescription;
+import com.sladamos.organizer.domain.warranty.WarrantyDetails;
+import com.sladamos.organizer.domain.warranty.WarrantyId;
+import com.sladamos.organizer.domain.warranty.WarrantyName;
+import com.sladamos.organizer.domain.warranty.WarrantyProof;
+import com.sladamos.organizer.domain.warranty.WarrantyProofRepository;
+import com.sladamos.organizer.domain.warranty.WarrantyPurchase;
+import com.sladamos.organizer.domain.warranty.WarrantyRepository;
+import com.sladamos.organizer.domain.warranty.WarrantyTerm;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupFolder;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -26,6 +44,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,6 +73,14 @@ class OrganizerMaintenanceSchedulerTest {
     @Autowired
     private TaskRepository taskRepository;
 
+    @Autowired
+    private WarrantyRepository warrantyRepository;
+
+    @Autowired
+    private WarrantyProofRepository warrantyProofRepository;
+
+    private final RecordedProofStorage proofStorage = new RecordedProofStorage();
+
     private TaskId expired;
     private TaskId recent;
 
@@ -78,7 +106,10 @@ class OrganizerMaintenanceSchedulerTest {
                 organizerContentsRepository, organizerBackupFormat, new OrganizerBackupFolder(directory), clock);
         OrganizerTrashService organizerTrashService =
                 new OrganizerTrashService(taskRepository, new TaskViewMapper(), clock);
-        new OrganizerMaintenanceScheduler(organizerBackupService, organizerTrashService).runMaintenance();
+        OrganizerWarrantyTrashService organizerWarrantyTrashService = new OrganizerWarrantyTrashService(
+                warrantyRepository, warrantyProofRepository, proofStorage, new WarrantyViewMapper(), clock);
+        new OrganizerMaintenanceScheduler(organizerBackupService, organizerTrashService, organizerWarrantyTrashService)
+                .runMaintenance();
     }
 
     @Test
@@ -91,6 +122,65 @@ class OrganizerMaintenanceSchedulerTest {
         assertThat(organizerBackupFormat.read(content).contents()).isEqualTo(before);
         assertThat(taskRepository.findById(expired)).isEmpty();
         assertThat(taskRepository.findById(recent)).isPresent();
+    }
+
+    @Test
+    void purgesOldWarrantiesWithTheirFiles() {
+        Warranty old = warrantyTrashedOn(LocalDate.of(2026, 11, 17));
+        Warranty fresh = warrantyTrashedOn(LocalDate.of(2026, 11, 18));
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(warrantyRepository.findById(old.id())).isEmpty();
+        assertThat(warrantyRepository.findById(fresh.id())).isPresent();
+        assertThat(proofStorage.removed).extracting(WarrantyProof::warrantyId).containsExactly(old.id());
+    }
+
+    @Test
+    void keepsAnOldWarrantyWhileItsFilesCannotBeRemoved() {
+        Warranty old = warrantyTrashedOn(LocalDate.of(2026, 11, 17));
+        proofStorage.unavailable = true;
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(warrantyRepository.findById(old.id())).isPresent();
+        assertThat(taskRepository.findById(expired)).isEmpty();
+    }
+
+    private Warranty warrantyTrashedOn(LocalDate day) {
+        WarrantyDetails details = new WarrantyDetails(
+                new WarrantyName("Pralka"), new WarrantyPurchase("", Optional.empty()), new WarrantyDescription(""));
+        WarrantyTerm term = new WarrantyTerm(LocalDate.of(2027, 1, 5), Optional.empty());
+        Warranty warranty = new Warranty(new WarrantyId(UUID.randomUUID()), details, term).trashed(day);
+        warrantyRepository.save(warranty);
+        ProofId proofId = new ProofId(UUID.randomUUID());
+        WarrantyProof proof = new WarrantyProof(proofId, warranty.id(), new ProofName("paragon.jpg"), ProofKind.JPEG);
+        warrantyProofRepository.save(proof);
+        return warranty;
+    }
+
+    private static final class RecordedProofStorage implements ProofStorage {
+
+        private final List<WarrantyProof> removed = new ArrayList<>();
+        private boolean unavailable;
+
+        @Override
+        public void store(WarrantyProof proof, ProofContent content) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<byte[]> load(WarrantyProof proof) {
+            return Optional.empty();
+        }
+
+        @Override
+        public void remove(WarrantyProof proof) {
+            if (unavailable) {
+                throw new OrganizerStorageException("organizer.proof.storage", new IOException("no network"));
+            }
+            removed.add(proof);
+        }
     }
 
     @Test

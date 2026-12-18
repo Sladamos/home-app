@@ -26,7 +26,10 @@ export type IconName =
   | 'bell'
   | 'repeat'
   | 'text'
-  | 'down';
+  | 'down'
+  | 'file'
+  | 'shield'
+  | 'bag';
 
 @Component({
   selector: 'app-icon',
@@ -131,6 +134,18 @@ export type IconName =
           }
           @case ('down') {
             <path d="M6 9l6 6 6-6" />
+          }
+          @case ('file') {
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+            <path d="M14 3v5h5M9 13h6M9 17h4" />
+          }
+          @case ('shield') {
+            <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z" />
+            <path d="M9 12l2 2 4-4" />
+          }
+          @case ('bag') {
+            <path d="M5 8h14l1 12H4L5 8Z" />
+            <path d="M9 8V7a3 3 0 0 1 6 0v1" />
           }
           @case ('dice') {
             <rect x="3" y="3" width="18" height="18" rx="4" />

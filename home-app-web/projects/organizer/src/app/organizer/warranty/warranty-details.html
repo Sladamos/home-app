@@ -1,0 +1,98 @@
+<ng-container *transloco="let t">
+  @if (warranty(); as warranty) {
+    <app-organizer-modal
+      size="narrow"
+      testId="warranty-details"
+      [heading]="warranty.name"
+      (closed)="organizerDialogService.close()"
+    >
+      <div [class.with-proofs]="warranty.proofs.length">
+        @if (warranty.proofs.length) {
+          <div class="proofs">
+            @for (proof of warranty.proofs; track proof.id) {
+              @if (proof.kind === 'PDF') {
+                <a
+                  class="proof"
+                  target="_blank"
+                  rel="noopener"
+                  data-testid="proof"
+                  [href]="proof.url"
+                >
+                  <app-icon name="file" /><span>{{ proof.name }}</span>
+                </a>
+              } @else if (missing().includes(proof.id)) {
+                <span class="proof" data-testid="proof-missing">
+                  <app-icon name="image" /><span>{{ t('organizer.proof.missing') }}</span>
+                </span>
+              } @else {
+                <button
+                  type="button"
+                  class="proof"
+                  data-testid="proof"
+                  [attr.aria-label]="t('organizer.proof.open', { name: proof.name })"
+                  (click)="viewed.set(proof)"
+                >
+                  <img [src]="proof.url" alt="" (error)="markMissing(proof)" />
+                </button>
+              }
+            }
+          </div>
+        }
+        <dl class="facts">
+          <dt>{{ t('organizer.warranty.validUntil') }}</dt>
+          <dd data-testid="details-until">
+            <b>{{ localFormatService.longDate(warranty.validUntil) }}</b>
+            <small [class.soon]="shownWarrantyService.endsSoon(warranty)">{{
+              warrantyTextService.left(warranty.validUntil)
+            }}</small>
+          </dd>
+          @if (warranty.boughtOn) {
+            <dt>{{ t('organizer.warranty.bought') }}</dt>
+            <dd data-testid="details-bought">
+              {{ localFormatService.longDate(warranty.boughtOn) }}
+            </dd>
+          }
+          @if (warranty.shop) {
+            <dt>{{ t('organizer.warranty.shop') }}</dt>
+            <dd data-testid="details-shop">{{ warranty.shop }}</dd>
+          }
+          <dt>{{ t('organizer.task.reminder') }}</dt>
+          <dd data-testid="details-reminder">{{ warrantyTextService.reminder(warranty) }}</dd>
+          @if (warranty.description) {
+            <dt>{{ t('organizer.task.description') }}</dt>
+            <dd class="description" data-testid="details-description">
+              {{ warranty.description }}
+            </dd>
+          }
+        </dl>
+      </div>
+      <div class="d-footer">
+        <button
+          type="button"
+          class="btn danger left"
+          data-testid="remove"
+          (click)="warrantyActionService.askToRemove(warranty)"
+        >
+          {{ t('organizer.remove') }}
+        </button>
+        <button
+          type="button"
+          class="btn primary"
+          data-testid="edit"
+          (click)="organizerDialogService.editWarranty(warranty.id)"
+        >
+          {{ t('organizer.edit') }}
+        </button>
+      </div>
+    </app-organizer-modal>
+    @if (viewed(); as proof) {
+      <app-proof-viewer [photos]="photos()" [start]="proof" (closed)="viewed.set(null)" />
+    }
+  } @else {
+    <app-organizer-modal
+      testId="warranty-details"
+      [heading]="t('organizer.warranty.notFound')"
+      (closed)="organizerDialogService.close()"
+    />
+  }
+</ng-container>

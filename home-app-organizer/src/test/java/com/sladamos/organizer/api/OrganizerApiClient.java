@@ -50,6 +50,27 @@ public class OrganizerApiClient {
                 .content(backup));
     }
 
+    public ResultActions putFile(String path, String name, byte[] content) throws Exception {
+        return mockMvc.perform(put(API + path)
+                .queryParam("name", name)
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(content));
+    }
+
+    public String addWarranty(String name, String validUntil) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/warranties/" + id, warranty(name, validUntil)).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String warranty(String name, String validUntil) {
+        return "{\"name\":\"" + name + "\",\"validUntil\":\"" + validUntil + "\"}";
+    }
+
+    public ResultActions trashWarranty(String warrantyId) throws Exception {
+        return mockMvc.perform(put(API + "/warranty-trash/" + warrantyId));
+    }
+
     public String addTask(String json) throws Exception {
         String id = UUID.randomUUID().toString();
         putJson("/tasks/" + id, json).andExpect(status().isCreated());
