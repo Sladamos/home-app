@@ -4,5 +4,7 @@ import com.sladamos.organizer.domain.task.PeriodUnit;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(name = "OrganizerRecurrenceView", requiredProperties = {"kind"})
+@Schema(
+        name = "OrganizerRecurrenceView",
+        requiredProperties = {"kind"})
 public record RecurrenceView(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit) {}

@@ -33,10 +33,12 @@ public class OrganizerTaskRequestMapper {
     }
 
     public PutTaskCommand putTaskCommand(TaskId id, PutTaskRequest request) {
-        TaskDetails details = new TaskDetails(new TaskTitle(request.title()), new TaskDescription(request.description()));
+        TaskDetails details =
+                new TaskDetails(new TaskTitle(request.title()), new TaskDescription(request.description()));
         Optional<TaskDue> due = organizerDueRequestMapper.optionalDue(request.due());
         TaskRecurrence recurrence = recurrence(request.recurrence());
-        Optional<TaskReminder> reminder = Optional.ofNullable(request.reminder()).map(this::reminder);
+        Optional<TaskReminder> reminder =
+                Optional.ofNullable(request.reminder()).map(this::reminder);
         TaskTiming timing = new TaskTiming(due, recurrence, reminder);
         return new PutTaskCommand(id, details, timing);
     }

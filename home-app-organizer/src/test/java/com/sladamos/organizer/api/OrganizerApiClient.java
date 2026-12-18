@@ -26,7 +26,8 @@ public class OrganizerApiClient {
     }
 
     public ResultActions putJson(String path, String json) throws Exception {
-        return mockMvc.perform(put(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
+        return mockMvc.perform(
+                put(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     public ResultActions remove(String path) throws Exception {
@@ -38,8 +39,9 @@ public class OrganizerApiClient {
     }
 
     public ResultActions restore(byte[] backup) throws Exception {
-        return mockMvc.perform(
-                put(API + "/backup").contentType(MediaType.APPLICATION_OCTET_STREAM).content(backup));
+        return mockMvc.perform(put(API + "/backup")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .content(backup));
     }
 
     public ResultActions inspect(byte[] backup) throws Exception {

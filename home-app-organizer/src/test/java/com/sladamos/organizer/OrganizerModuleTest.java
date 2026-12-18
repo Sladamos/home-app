@@ -48,8 +48,7 @@ class OrganizerModuleTest {
                 "SELECT LOWER(table_name) FROM information_schema.tables WHERE LOWER(table_schema) = 'organizer'",
                 String.class);
 
-        assertThat(tables)
-                .containsExactlyInAnyOrder("task", "task_completion", "shown_reminder", "reminder_setting");
+        assertThat(tables).containsExactlyInAnyOrder("task", "task_completion", "shown_reminder", "reminder_setting");
     }
 
     @Test

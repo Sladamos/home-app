@@ -197,7 +197,9 @@ class OrganizerTaskControllerTest {
         String id = api.addTask(api.recurring("Filtr", "2026-12-17", "AFTER_DONE", EVERY_TEN_DAYS));
         String json = "{\"doneOn\":\"2026-12-17\",\"next\":\"CHOSEN\",\"nextDue\":{\"date\":\"2027-01-10\"}}";
 
-        api.complete(id, json).andExpect(status().isCreated()).andExpect(jsonPath("$.due.date").value("2027-01-10"));
+        api.complete(id, json)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.due.date").value("2027-01-10"));
     }
 
     @Test

@@ -53,8 +53,9 @@ class OrganizerReminderServiceTest {
         service.remindNow();
         service.remindNow();
 
-        assertThat(notices.shown).containsExactly(List.of(new RemindedTask(task.details().title().value(),
-                task.timing().due().orElseThrow())));
+        assertThat(notices.shown)
+                .containsExactly(List.of(new RemindedTask(
+                        task.details().title().value(), task.timing().due().orElseThrow())));
         assertThat(shownReminders.shown).containsEntry(task.id(), TODAY.atTime(8, 0));
     }
 
@@ -84,7 +85,8 @@ class OrganizerReminderServiceTest {
         serviceAt(TODAY.plusDays(3).atTime(9, 30)).remindNow();
 
         assertThat(notices.shown).hasSize(1);
-        assertThat(shownReminders.shown).containsEntry(task.id(), TODAY.plusDays(3).atTime(9, 30));
+        assertThat(shownReminders.shown)
+                .containsEntry(task.id(), TODAY.plusDays(3).atTime(9, 30));
     }
 
     @Test

@@ -40,8 +40,7 @@ public class OrganizerCompletionService {
 
     @Transactional(readOnly = true)
     public List<CompletionView> all() {
-        Set<TaskId> activeTasks =
-                taskRepository.active().stream().map(Task::id).collect(Collectors.toSet());
+        Set<TaskId> activeTasks = taskRepository.active().stream().map(Task::id).collect(Collectors.toSet());
         return taskCompletionRepository.all().stream()
                 .filter(completion -> activeTasks.contains(completion.taskId()))
                 .map(taskViewMapper::viewOf)

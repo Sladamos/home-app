@@ -30,13 +30,15 @@ public class JpaTaskCompletionRepository implements TaskCompletionRepository {
 
     @Override
     public Optional<TaskCompletion> findById(CompletionId id) {
-        return taskCompletionJpaEntityRepository.findById(id.value())
+        return taskCompletionJpaEntityRepository
+                .findById(id.value())
                 .map(taskCompletionPersistenceMapper::toCompletion);
     }
 
     @Override
     public Optional<TaskCompletion> newestOf(TaskId taskId) {
-        return taskCompletionJpaEntityRepository.findFirstByTaskIdOrderByRecordedAtDesc(taskId.value())
+        return taskCompletionJpaEntityRepository
+                .findFirstByTaskIdOrderByRecordedAtDesc(taskId.value())
                 .map(taskCompletionPersistenceMapper::toCompletion);
     }
 

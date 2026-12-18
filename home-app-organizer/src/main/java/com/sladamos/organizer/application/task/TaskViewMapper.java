@@ -57,7 +57,8 @@ public class TaskViewMapper {
     private RecurrenceView recurrenceView(TaskRecurrence recurrence) {
         Optional<Interval> interval = recurrence.interval();
         Integer count = interval.map(Interval::count).orElse(null);
-        return new RecurrenceView(recurrence.kind(), count, interval.map(Interval::unit).orElse(null));
+        return new RecurrenceView(
+                recurrence.kind(), count, interval.map(Interval::unit).orElse(null));
     }
 
     private ReminderView reminderView(TaskReminder reminder) {

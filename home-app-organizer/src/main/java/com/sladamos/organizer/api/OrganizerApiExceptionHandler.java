@@ -1,8 +1,8 @@
 package com.sladamos.organizer.api;
 
+import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerNotFoundException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
-import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;

@@ -66,7 +66,9 @@ public class OrganizerBackupDocumentMapper {
                 interval.map(Interval::unit).orElse(null));
         ReminderDocument reminder = timing.reminder()
                 .map(known -> new ReminderDocument(
-                        known.lead().count(), known.lead().unit(), known.repeatEveryDays().orElse(null)))
+                        known.lead().count(),
+                        known.lead().unit(),
+                        known.repeatEveryDays().orElse(null)))
                 .orElse(null);
         ScheduleDocument schedule = task.schedule().map(this::scheduleDocument).orElse(null);
         return new TaskDocument(

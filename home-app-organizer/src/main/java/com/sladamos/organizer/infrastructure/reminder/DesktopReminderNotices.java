@@ -2,8 +2,8 @@ package com.sladamos.organizer.infrastructure.reminder;
 
 import com.sladamos.core.DesktopNotice;
 import com.sladamos.core.DesktopNoticeBoard;
-import com.sladamos.organizer.application.reminder.ReminderNotices;
 import com.sladamos.organizer.application.reminder.RemindedTask;
+import com.sladamos.organizer.application.reminder.ReminderNotices;
 import java.text.MessageFormat;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -56,7 +56,11 @@ public class DesktopReminderNotices implements ReminderNotices {
         LocalDate today = LocalDate.now(clock);
         LocalDate date = remindedTask.due().date();
         String dayText = dayText(date, today);
-        return remindedTask.due().time().map(time -> dayText + ", " + HOUR.format(time)).orElse(dayText);
+        return remindedTask
+                .due()
+                .time()
+                .map(time -> dayText + ", " + HOUR.format(time))
+                .orElse(dayText);
     }
 
     private String dayText(LocalDate date, LocalDate today) {

@@ -83,8 +83,7 @@ class TaskTest {
         Task done = task(due(DECEMBER_15), once()).completed(DECEMBER_17, scheduled());
         NextDue next = scheduled();
 
-        assertThatThrownBy(() -> done.completed(DECEMBER_17, next))
-                .isInstanceOf(OrganizerRuleViolationException.class);
+        assertThatThrownBy(() -> done.completed(DECEMBER_17, next)).isInstanceOf(OrganizerRuleViolationException.class);
     }
 
     @Test
@@ -203,7 +202,8 @@ class TaskTest {
     void comesBackToTheStateBeforeItWasDone() {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)))
                 .movedOnce(new TaskDue(LocalDate.of(2026, 12, 16), Optional.of(LocalTime.of(7, 0))));
-        TaskCompletion completion = task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
+        TaskCompletion completion =
+                task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
         Task next = task.completed(DECEMBER_17, scheduled());
 
         Task undone = next.undone(completion);
@@ -214,7 +214,8 @@ class TaskTest {
     @Test
     void opensAFinishedTaskAgainWhenItsCompletionIsUndone() {
         Task task = task(due(DECEMBER_15), once());
-        TaskCompletion completion = task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
+        TaskCompletion completion =
+                task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
         Task done = task.completed(DECEMBER_17, scheduled());
 
         assertThat(done.undone(completion)).isEqualTo(task);
@@ -225,7 +226,8 @@ class TaskTest {
         TaskDue dueWithHour = new TaskDue(DECEMBER_15, Optional.of(LocalTime.of(18, 0)));
         Task task = task(Optional.of(dueWithHour), once());
 
-        TaskCompletion completion = task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
+        TaskCompletion completion =
+                task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
 
         assertThat(completion.taskId()).isEqualTo(ID);
         assertThat(completion.due()).contains(dueWithHour);
@@ -261,7 +263,9 @@ class TaskTest {
     void startsTheScheduleAgainFromANewDueDate() {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
         TaskTiming changed = new TaskTiming(
-                due(LocalDate.of(2027, 1, 31)), task.timing().recurrence(), task.timing().reminder());
+                due(LocalDate.of(2027, 1, 31)),
+                task.timing().recurrence(),
+                task.timing().reminder());
 
         Task edited = task.edited(DETAILS, changed);
 

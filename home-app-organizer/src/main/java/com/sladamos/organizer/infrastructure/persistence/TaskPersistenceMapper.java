@@ -21,12 +21,12 @@ public class TaskPersistenceMapper {
 
     public Task toTask(TaskJpaEntity entity) {
         TaskId id = new TaskId(entity.getId());
-        TaskDetails details = new TaskDetails(
-                new TaskTitle(entity.getTitle()), new TaskDescription(entity.getDescription()));
+        TaskDetails details =
+                new TaskDetails(new TaskTitle(entity.getTitle()), new TaskDescription(entity.getDescription()));
         Optional<TaskDue> due = Optional.ofNullable(entity.getDueDate())
                 .map(date -> new TaskDue(date, Optional.ofNullable(entity.getDueTime())));
-        Optional<Interval> interval = Optional.ofNullable(entity.getEveryCount())
-                .map(count -> new Interval(count, entity.getEveryUnit()));
+        Optional<Interval> interval =
+                Optional.ofNullable(entity.getEveryCount()).map(count -> new Interval(count, entity.getEveryUnit()));
         TaskRecurrence recurrence = new TaskRecurrence(entity.getRecurrence(), interval);
         Optional<TaskReminder> reminder = Optional.ofNullable(entity.getRemindBeforeCount())
                 .map(count -> new TaskReminder(
@@ -52,7 +52,8 @@ public class TaskPersistenceMapper {
         Optional<TaskReminder> reminder = task.timing().reminder();
         entity.setRemindBeforeCount(reminder.map(known -> known.lead().count()).orElse(null));
         entity.setRemindBeforeUnit(reminder.map(known -> known.lead().unit()).orElse(null));
-        entity.setRemindEveryDays(reminder.flatMap(TaskReminder::repeatEveryDays).orElse(null));
+        entity.setRemindEveryDays(
+                reminder.flatMap(TaskReminder::repeatEveryDays).orElse(null));
         entity.setScheduledOn(task.schedule().map(TaskSchedule::scheduledOn).orElse(null));
         entity.setFixedDay(task.schedule().map(TaskSchedule::dayOfMonth).orElse(null));
         entity.setFinished(task.finished());

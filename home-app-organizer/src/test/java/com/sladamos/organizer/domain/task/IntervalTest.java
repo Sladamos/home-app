@@ -29,8 +29,7 @@ class IntervalTest {
     @Test
     void refusesNothingAndTooMuch() {
         assertThatThrownBy(() -> new Interval(0, PeriodUnit.DAY)).isInstanceOf(InvalidOrganizerValueException.class);
-        assertThatThrownBy(() -> new Interval(1000, PeriodUnit.DAY))
-                .isInstanceOf(InvalidOrganizerValueException.class);
+        assertThatThrownBy(() -> new Interval(1000, PeriodUnit.DAY)).isInstanceOf(InvalidOrganizerValueException.class);
         assertThatThrownBy(() -> new Interval(1, null)).isInstanceOf(InvalidOrganizerValueException.class);
     }
 }

@@ -63,7 +63,8 @@ public class OrganizerReminderService {
         if (remindedTasks.isEmpty()) {
             return;
         }
-        List<RemindedTask> reminders = remindedTasks.stream().map(this::remindedTask).toList();
+        List<RemindedTask> reminders =
+                remindedTasks.stream().map(this::remindedTask).toList();
         reminderNotices.show(reminders);
         remindedTasks.forEach(task -> shownReminderRepository.markShown(task.id(), now));
     }
@@ -71,17 +72,20 @@ public class OrganizerReminderService {
     private boolean waitsForReminder(Task task, LocalDateTime now, LocalTime usualHour) {
         Optional<LocalDateTime> planned = task.waitingReminder(now, usualHour);
         Optional<LocalDateTime> shownAt = shownReminderRepository.shownAt(task.id());
-        return planned.filter(time -> shownAt.filter(shown -> !shown.isBefore(time)).isEmpty())
+        return planned.filter(
+                        time -> shownAt.filter(shown -> !shown.isBefore(time)).isEmpty())
                 .isPresent();
     }
 
     private boolean isOverdueAndNotShownToday(Task task, LocalDate today) {
         Optional<LocalDateTime> shownAt = shownReminderRepository.shownAt(task.id());
-        boolean shownToday = shownAt.filter(shown -> shown.toLocalDate().equals(today)).isPresent();
+        boolean shownToday =
+                shownAt.filter(shown -> shown.toLocalDate().equals(today)).isPresent();
         return task.isOverdue(today) && !shownToday;
     }
 
     private RemindedTask remindedTask(Task task) {
-        return new RemindedTask(task.details().title().value(), task.timing().due().orElseThrow());
+        return new RemindedTask(
+                task.details().title().value(), task.timing().due().orElseThrow());
     }
 }

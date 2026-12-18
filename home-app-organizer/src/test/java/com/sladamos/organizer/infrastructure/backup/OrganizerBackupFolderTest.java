@@ -75,7 +75,9 @@ class OrganizerBackupFolderTest {
 
         assertThat(filesIn(folder))
                 .containsExactly(
-                        "organizer-20261128-200000.json", "organizer-20261201-120300.json", "organizer-20261201-120400.json");
+                        "organizer-20261128-200000.json",
+                        "organizer-20261201-120300.json",
+                        "organizer-20261201-120400.json");
     }
 
     @Test

@@ -54,7 +54,9 @@ public class OrganizerTaskController {
     }
 
     @PutMapping("/{id}/due")
-    @ApiResponse(responseCode = "200", description = "The task was moved; ONCE keeps a fixed schedule, SCHEDULE moves it")
+    @ApiResponse(
+            responseCode = "200",
+            description = "The task was moved; ONCE keeps a fixed schedule, SCHEDULE moves it")
     public TaskView putOrganizerTaskDue(@PathVariable UUID id, @RequestBody PutTaskDueRequest request) {
         TaskId taskId = new TaskId(id);
         MoveTaskCommand command = organizerTaskRequestMapper.moveTaskCommand(taskId, request);

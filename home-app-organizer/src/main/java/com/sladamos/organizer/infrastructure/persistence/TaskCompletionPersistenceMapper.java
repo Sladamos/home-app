@@ -24,8 +24,8 @@ public class TaskCompletionPersistenceMapper {
     }
 
     public TaskCompletionJpaEntity toEntity(TaskCompletion completion) {
-        TaskCompletionJpaEntity entity =
-                new TaskCompletionJpaEntity(completion.id().value(), completion.taskId().value());
+        TaskCompletionJpaEntity entity = new TaskCompletionJpaEntity(
+                completion.id().value(), completion.taskId().value());
         entity.setDoneOn(completion.doneOn());
         entity.setRecordedAt(completion.time().recordedAt());
         Optional<TaskDue> due = completion.due();

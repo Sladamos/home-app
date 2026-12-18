@@ -13,7 +13,9 @@ public record TaskReminder(ReminderLead lead, Optional<Integer> repeatEveryDays)
         if (lead == null || repeatEveryDays == null) {
             throw new InvalidOrganizerValueException("organizer.validation.reminder");
         }
-        boolean repeatOutsideRange = repeatEveryDays.filter(days -> days < 1 || days > MAX_REPEAT_DAYS).isPresent();
+        boolean repeatOutsideRange = repeatEveryDays
+                .filter(days -> days < 1 || days > MAX_REPEAT_DAYS)
+                .isPresent();
         if (repeatOutsideRange) {
             throw new InvalidOrganizerValueException("organizer.validation.reminder");
         }
