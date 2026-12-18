@@ -6,6 +6,7 @@ export type TaskStart = Omit<TaskPlan, 'id'>;
 export type OpenOrganizerDialog =
   | { readonly kind: 'details'; readonly id: string }
   | { readonly kind: 'form'; readonly id: string | null; readonly start: TaskStart | null }
+  | { readonly kind: 'phoneTask'; readonly id: string; readonly start: TaskStart }
   | { readonly kind: 'move'; readonly id: string; readonly date: string }
   | { readonly kind: 'completion'; readonly id: string }
   | { readonly kind: 'done'; readonly id: string }
@@ -27,6 +28,10 @@ export class OrganizerDialogService {
 
   editTask(id: string): void {
     this.opened.set({ kind: 'form', id, start: null });
+  }
+
+  completePhoneTask(id: string, start: TaskStart): void {
+    this.opened.set({ kind: 'phoneTask', id, start });
   }
 
   moveTask(id: string, date: string): void {

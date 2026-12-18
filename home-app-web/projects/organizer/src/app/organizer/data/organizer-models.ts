@@ -71,6 +71,12 @@ export interface TrashedTask {
   readonly purgedOn: string;
 }
 
+export interface PhoneTask {
+  readonly id: string;
+  readonly text: string;
+  readonly writtenAt: string;
+}
+
 export interface ReminderSettings {
   readonly reminderHour: string;
   readonly desktopNotices: boolean;

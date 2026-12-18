@@ -104,6 +104,12 @@ export type OrganizerTrashedTaskView = {
   purgedOn: string;
 };
 
+export type OrganizerPhoneTaskView = {
+  id: string;
+  text: string;
+  writtenAt: string;
+};
+
 export type OrganizerCompletionView = {
   id: string;
   taskId: string;
@@ -615,6 +621,40 @@ export type OrganizerTasksResponses = {
 
 export type OrganizerTasksResponse = OrganizerTasksResponses[keyof OrganizerTasksResponses];
 
+export type OrganizerPhoneTasksData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/phone-tasks';
+};
+
+export type OrganizerPhoneTasksErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type OrganizerPhoneTasksError = OrganizerPhoneTasksErrors[keyof OrganizerPhoneTasksErrors];
+
+export type OrganizerPhoneTasksResponses = {
+  /**
+   * Sentences written on a phone and not approved yet, oldest first
+   */
+  200: Array<OrganizerPhoneTaskView>;
+};
+
+export type OrganizerPhoneTasksResponse =
+  OrganizerPhoneTasksResponses[keyof OrganizerPhoneTasksResponses];
+
 export type OrganizerCompletionsData = {
   body?: never;
   path?: never;
@@ -649,3 +689,40 @@ export type OrganizerCompletionsResponses = {
 
 export type OrganizerCompletionsResponse =
   OrganizerCompletionsResponses[keyof OrganizerCompletionsResponses];
+
+export type DeleteOrganizerPhoneTaskData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/phone-tasks/{id}';
+};
+
+export type DeleteOrganizerPhoneTaskErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type DeleteOrganizerPhoneTaskError =
+  DeleteOrganizerPhoneTaskErrors[keyof DeleteOrganizerPhoneTaskErrors];
+
+export type DeleteOrganizerPhoneTaskResponses = {
+  /**
+   * The sentence does not wait any more
+   */
+  204: void;
+};
+
+export type DeleteOrganizerPhoneTaskResponse =
+  DeleteOrganizerPhoneTaskResponses[keyof DeleteOrganizerPhoneTaskResponses];
