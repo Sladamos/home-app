@@ -1,6 +1,8 @@
 package com.sladamos.organizer.application.task;
 
 import com.sladamos.organizer.application.PutOutcome;
+import com.sladamos.organizer.domain.phone.PhoneTaskId;
+import com.sladamos.organizer.domain.phone.PhoneTaskRepository;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRepository;
@@ -17,12 +19,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrganizerTaskService {
 
     private final TaskRepository taskRepository;
+    private final PhoneTaskRepository phoneTaskRepository;
     private final TaskViewMapper taskViewMapper;
     private final Clock clock;
 
     public OrganizerTaskService(
-            TaskRepository taskRepository, TaskViewMapper taskViewMapper, @Qualifier("organizerClock") Clock clock) {
+            TaskRepository taskRepository,
+            PhoneTaskRepository phoneTaskRepository,
+            TaskViewMapper taskViewMapper,
+            @Qualifier("organizerClock") Clock clock) {
         this.taskRepository = taskRepository;
+        this.phoneTaskRepository = phoneTaskRepository;
         this.taskViewMapper = taskViewMapper;
         this.clock = clock;
     }
@@ -47,6 +54,8 @@ public class OrganizerTaskService {
         Task task = existing.map(known -> known.edited(command.details(), command.timing()))
                 .orElseGet(() -> new Task(command.id(), command.details(), command.timing()));
         taskRepository.save(task);
+        PhoneTaskId phoneTaskId = new PhoneTaskId(command.id().value());
+        phoneTaskRepository.remove(phoneTaskId);
         return existing.isPresent() ? PutOutcome.ALREADY_EXISTED : PutOutcome.CREATED;
     }
 

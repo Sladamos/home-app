@@ -16,6 +16,12 @@ async function startOver(request: APIRequestContext) {
     expect(removed.ok()).toBe(true);
   }
   const emptied = await request.delete(`${API}/trash`);
+  const waiting = await request.get(`${API}/phone-tasks`);
+  const sentences: Stored[] = await waiting.json();
+  for (const { id } of sentences) {
+    const removed = await request.delete(`${API}/phone-tasks/${id}`);
+    expect(removed.ok()).toBe(true);
+  }
   const settings = { reminderHour: '08:00', desktopNotices: true };
   const restored = await request.put(`${API}/settings`, { data: settings });
   expect(emptied.ok() && restored.ok()).toBe(true);

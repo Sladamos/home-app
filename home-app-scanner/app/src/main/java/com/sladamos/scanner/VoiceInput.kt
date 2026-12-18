@@ -1,4 +1,4 @@
-package com.sladamos.scanner.finance
+package com.sladamos.scanner
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -8,7 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 
-class VoiceInput(private val financeController: FinanceController) {
+class VoiceInput(private val dictation: Dictation) {
 
     private val language = "pl-PL"
 
@@ -17,7 +17,7 @@ class VoiceInput(private val financeController: FinanceController) {
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val heard = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-                heard?.let { text -> financeController.dictated(text) }
+                heard?.let { text -> dictation.dictated(text) }
             }
         }
         val recognizeSpeech = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -27,7 +27,7 @@ class VoiceInput(private val financeController: FinanceController) {
             try {
                 launcher.launch(recognizeSpeech)
             } catch (missing: ActivityNotFoundException) {
-                financeController.voiceMissing()
+                dictation.voiceMissing()
             }
         }
     }

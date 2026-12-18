@@ -61,6 +61,7 @@ class HomeAppScreen(
             AppPage.START -> appScreens.startScreen.Content()
             AppPage.BOOKS -> appScreens.scannerScreen.Content()
             AppPage.FINANCE -> appScreens.financeScreen.Content()
+            AppPage.ORGANIZER -> appScreens.organizerScreen.Content()
             AppPage.SETTINGS -> appScreens.settingsScreen.Content()
         }
     }

@@ -6,6 +6,7 @@ const FOLDER = 'changes/phone/';
 const SECTIONS = [
   { folder: `${FOLDER}books/`, title: 'Biblioteka' },
   { folder: `${FOLDER}finance/`, title: 'Finanse' },
+  { folder: `${FOLDER}organizer/`, title: 'Organizer' },
   { folder: FOLDER, title: 'Telefon' },
 ];
 

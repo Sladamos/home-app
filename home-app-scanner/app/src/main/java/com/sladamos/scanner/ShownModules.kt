@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 
 class ShownModules(private val hiddenModuleStore: HiddenModuleStore) {
 
-    private val hiddenAtFirst = setOf(AppModule.FINANCE.name)
+    private val hiddenAtFirst = setOf(AppModule.FINANCE.name, AppModule.ORGANIZER.name)
 
     var modules by mutableStateOf(readModules())
         private set
@@ -19,12 +19,15 @@ class ShownModules(private val hiddenModuleStore: HiddenModuleStore) {
         }
         modules = AppModule.entries.filter { module -> if (module == appModule) shown else module in modules }
         val hidden = AppModule.entries.filter { module -> module !in modules }
-        hiddenModuleStore.save(hidden.map { module -> module.name }.toSet())
+        hiddenModuleStore.save(SavedModules(namesOf(hidden), namesOf(AppModule.entries)))
     }
 
     private fun readModules(): List<AppModule> {
-        val hidden = hiddenModuleStore.read() ?: hiddenAtFirst
+        val savedModules = hiddenModuleStore.read() ?: SavedModules(emptySet(), emptySet())
+        val hidden = savedModules.hidden + (hiddenAtFirst - savedModules.known)
         val shown = AppModule.entries.filter { module -> module.name !in hidden }
         return shown.ifEmpty { AppModule.entries.toList() }
     }
+
+    private fun namesOf(modules: List<AppModule>): Set<String> = modules.map { module -> module.name }.toSet()
 }

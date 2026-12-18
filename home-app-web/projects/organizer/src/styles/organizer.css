@@ -1333,6 +1333,21 @@
   display: flex;
   gap: 6px;
 }
+.row-card:has(q) {
+  flex-wrap: wrap;
+}
+.row-card:has(q) .open {
+  flex: 1 1 320px;
+}
+.row-card:has(q) .actions {
+  flex-wrap: wrap;
+  padding: 0 0 12px 16px;
+}
+.row-card q {
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
 .row-card .done-mark svg {
   width: 20px;
   height: 20px;

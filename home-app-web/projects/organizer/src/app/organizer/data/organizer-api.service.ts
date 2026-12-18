@@ -5,6 +5,7 @@ import {
   OrganizerBackupSummaryView,
   OrganizerCompletionView,
   OrganizerDueView,
+  OrganizerPhoneTaskView,
   OrganizerReminderSettingsView,
   OrganizerTaskView,
   OrganizerTrashedTaskView,
@@ -17,6 +18,7 @@ import {
   Completion,
   MoveScope,
   NextDue,
+  PhoneTask,
   Recurrence,
   Reminder,
   ReminderSettings,
@@ -54,6 +56,14 @@ export class OrganizerApiService {
 
   trash(): Observable<readonly TrashedTask[]> {
     return this.httpClient.get<OrganizerTrashedTaskView[]>(`${API}/trash`);
+  }
+
+  phoneTasks(): Observable<readonly PhoneTask[]> {
+    return this.httpClient.get<OrganizerPhoneTaskView[]>(`${API}/phone-tasks`);
+  }
+
+  removePhoneTask(id: string): Observable<void> {
+    return this.httpClient.delete<void>(`${API}/phone-tasks/${id}`);
   }
 
   settings(): Observable<ReminderSettings> {

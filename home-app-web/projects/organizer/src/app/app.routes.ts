@@ -14,6 +14,11 @@ export const routes: Routes = [
           import('./organizer/calendar/calendar-page').then((module) => module.CalendarPage),
       },
       {
+        path: 'to-check',
+        loadComponent: () =>
+          import('./organizer/phone/phone-tasks-page').then((module) => module.PhoneTasksPage),
+      },
+      {
         path: 'history',
         loadComponent: () =>
           import('./organizer/history/history-page').then((module) => module.HistoryPage),

@@ -12,6 +12,7 @@ import { AppIcon, DateField, LocalFormatService, ToastService } from '@home-app/
 import { TranslocoDirective } from '@jsverse/transloco';
 import { OrganizerService } from '../data/organizer.service';
 import { TodayService } from '../dates/today.service';
+import { PhoneTaskService } from '../phone/phone-task.service';
 import { OrganizerModal } from '../shared/organizer-modal';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { TaskTextService } from '../shared/task-text.service';
@@ -49,11 +50,13 @@ export class TaskForm implements OnInit {
   private readonly localFormatService = inject(LocalFormatService);
   private readonly todayService = inject(TodayService);
   private readonly toastService = inject(ToastService);
+  private readonly phoneTaskService = inject(PhoneTaskService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
   protected readonly taskTextService = inject(TaskTextService);
 
   readonly taskId = input<string | null>(null);
   readonly start = input<TaskStart | null>(null);
+  readonly phoneTaskId = input<string | null>(null);
   private readonly newTaskId = crypto.randomUUID();
 
   protected readonly reminders = DRAFT_REMINDERS;
@@ -102,7 +105,7 @@ export class TaskForm implements OnInit {
       return;
     }
     const draft = this.taskDraftService.draftOf(start);
-    const alreadyWritten = !this.taskId() && !!start.title;
+    const alreadyWritten = !this.taskId() && !this.phoneTaskId() && !!start.title;
     this.draft.set(draft);
     this.saved.set(alreadyWritten ? this.taskDraftService.empty() : draft);
   }
@@ -138,8 +141,10 @@ export class TaskForm implements OnInit {
     }
     const start = this.taskDraftService.startOf(this.draft());
     const taskId = this.taskId();
-    const saving = this.organizerService.saveTask({ ...start, id: taskId ?? this.newTaskId });
+    const id = taskId ?? this.phoneTaskId() ?? this.newTaskId;
+    const saving = this.organizerService.saveTask({ ...start, id });
     this.organizerSavingService.save(saving, () => {
+      this.phoneTaskService.forget(id);
       this.close();
       const params = { title: start.title, when: this.taskTextService.due(start.due) };
       const messageKey = taskId ? 'organizer.toast.saved' : 'organizer.toast.added';

@@ -1,0 +1,88 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('organizer.side.toCheck') }}</h2>
+    @if (phoneTaskService.ready().length > 1) {
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="approve-ready"
+        [disabled]="organizerSavingService.saving()"
+        (click)="phoneTaskService.approve(phoneTaskService.ready())"
+      >
+        {{ t('organizer.phone.approveReady', { count: phoneTaskService.ready().length }) }}
+      </button>
+    }
+  </div>
+  <div class="rows">
+    @for (row of phoneTaskService.waiting(); track row.id) {
+      <div class="row-card" data-testid="phone-task">
+        <span class="open">
+          @if (row.plan.title) {
+            <b>{{ row.plan.title }}</b>
+          }
+          <q data-testid="phone-text">{{ row.text }}</q>
+          <span class="pills">
+            @if (!row.plan.title) {
+              <span class="pill bad" data-testid="missing">{{ t('organizer.error.title') }}</span>
+            }
+            <span class="pill">
+              <app-icon name="calendar" />{{ taskTextService.due(row.plan.due) }}
+            </span>
+            @if (row.plan.recurrence) {
+              <span class="pill">
+                <app-icon name="repeat" />{{ taskTextService.recurrence(row.timing) }}
+              </span>
+            }
+            @if (row.plan.reminder) {
+              <span class="pill">
+                <app-icon name="bell" />{{ taskTextService.reminder(row.timing) }}
+              </span>
+            }
+          </span>
+        </span>
+        <span class="actions">
+          @if (row.plan.title) {
+            <button type="button" class="btn small" data-testid="edit" (click)="openForm(row)">
+              {{ t('organizer.phone.edit') }}
+            </button>
+            <button
+              type="button"
+              class="btn small primary"
+              data-testid="approve"
+              [disabled]="organizerSavingService.saving()"
+              (click)="phoneTaskService.approve([row])"
+            >
+              {{ t('organizer.phone.approve') }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn small primary"
+              data-testid="edit"
+              (click)="openForm(row)"
+            >
+              {{ t('organizer.phone.complete') }}
+            </button>
+          }
+          <button
+            type="button"
+            class="btn small text"
+            data-testid="skip"
+            (click)="phoneTaskService.skip(row.id)"
+          >
+            {{ t('organizer.phone.skip') }}
+          </button>
+        </span>
+      </div>
+    } @empty {
+      <div class="empty" data-testid="no-phone-tasks">
+        <strong>{{ t('organizer.phone.none') }}</strong>
+        @if (phonesService.available() && !phonesService.phones().length) {
+          <button type="button" class="btn" data-testid="connect-phone" (click)="openPhones()">
+            {{ t('organizer.phone.connect') }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</ng-container>

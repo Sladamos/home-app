@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { EventType, Router, RouterOutlet } from '@angular/router';
-import { AppIcon } from '@home-app/shell';
+import { AppIcon, PhonesService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { interval } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { OrganizerBackupService } from './backup/organizer-backup.service';
 import { OrganizerService } from './data/organizer.service';
@@ -14,9 +15,12 @@ import { OrganizerDialogService } from './dialog/organizer-dialog.service';
 import { ReminderSettingsForm } from './dialog/reminder-settings-form';
 import { TaskDetails } from './dialog/task-details';
 import { TaskForm } from './dialog/task-form';
+import { PhoneTaskService } from './phone/phone-task.service';
 import { QuickEntryService } from './quick/quick-entry.service';
 
 const CALENDAR = '/';
+const TO_CHECK = '/to-check';
+const PHONE_CHECK_MILLIS = 10_000;
 
 @Component({
   selector: 'app-organizer-layout',
@@ -48,6 +52,8 @@ export class OrganizerLayout {
   protected readonly organizerService = inject(OrganizerService);
   protected readonly organizerDialogService = inject(OrganizerDialogService);
   protected readonly organizerBackupService = inject(OrganizerBackupService);
+  private readonly phoneTaskService = inject(PhoneTaskService);
+  private readonly phonesService = inject(PhonesService);
   private readonly quickEntryService = inject(QuickEntryService);
   private readonly todayService = inject(TodayService);
   private readonly router = inject(Router);
@@ -61,6 +67,12 @@ export class OrganizerLayout {
     { initialValue: this.router.url },
   );
 
+  private readonly toCheckPages = computed(() => {
+    const count = this.phoneTaskService.waiting().length;
+    const shown = this.phonesService.available() || count > 0;
+    const open = this.url().startsWith(TO_CHECK);
+    return shown ? [{ address: TO_CHECK, name: 'toCheck', count, open }] : [];
+  });
   protected readonly pages = computed(() => [
     {
       address: CALENDAR,
@@ -68,6 +80,7 @@ export class OrganizerLayout {
       count: this.organizerService.waitingTasks().length,
       open: this.url() === CALENDAR,
     },
+    ...this.toCheckPages(),
     {
       address: '/history',
       name: 'history',
@@ -84,11 +97,19 @@ export class OrganizerLayout {
 
   constructor() {
     this.organizerService.load();
+    this.phoneTaskService.check();
+    interval(PHONE_CHECK_MILLIS)
+      .pipe(
+        filter(() => this.document.visibilityState === 'visible'),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.phoneTaskService.check());
   }
 
   protected refresh(): void {
     this.todayService.refresh();
     this.organizerService.reload();
+    this.phoneTaskService.check();
   }
 
   protected refreshWhenShown(): void {

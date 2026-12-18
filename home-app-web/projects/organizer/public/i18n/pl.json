@@ -15,6 +15,7 @@
     "side": {
       "calendar": "Terminarz",
       "tasks": "Zadania",
+      "toCheck": "Do sprawdzenia",
       "history": "Historia",
       "trash": "Kosz",
       "settings": "Ustawienia",
@@ -311,7 +312,19 @@
       "doneOn": "Nieprawidłowy dzień zrobienia.",
       "reminderHour": "Podaj porę przypomnień.",
       "contents": "Kopia zawiera niepełne dane.",
-      "request": "Nieprawidłowe dane."
+      "request": "Nieprawidłowe dane.",
+      "phoneTaskId": "Nieprawidłowy identyfikator zadania."
+    },
+    "phone": {
+      "none": "Nic nie czeka na sprawdzenie",
+      "connect": "Połącz telefon",
+      "approve": "Zatwierdź",
+      "approveReady": "Zatwierdź gotowe ({{count}})",
+      "approved": "Dodano do zadań",
+      "edit": "Popraw",
+      "complete": "Uzupełnij",
+      "skip": "Pomiń",
+      "skipped": "Pominięto"
     }
   }
 }

@@ -1,6 +1,7 @@
 package com.sladamos.scanner
 
 import com.sladamos.scanner.finance.FinanceScreen
+import com.sladamos.scanner.organizer.OrganizerScreen
 
 class AppScreens(
     val appNavigation: AppNavigation,
@@ -10,4 +11,5 @@ class AppScreens(
     val settingsScreen: SettingsScreen,
     val scannerScreen: ScannerScreen,
     val financeScreen: FinanceScreen,
+    val organizerScreen: OrganizerScreen,
 )

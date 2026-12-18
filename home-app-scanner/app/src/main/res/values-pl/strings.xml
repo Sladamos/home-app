@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">HomeApp</string>
     <string name="hamster">Chomik HomeApp</string>
     <string name="camera_title">Potrzebny aparat</string>
@@ -118,5 +118,133 @@
         <item quantity="few">%d książki</item>
         <item quantity="many">%d książek</item>
         <item quantity="other">%d książki</item>
+    </plurals>
+    <string name="organizer">Organizer</string>
+    <string name="organizer_example">np. jutro 18 odebrać paczkę</string>
+    <string name="organizer_from_phone">Z telefonu</string>
+    <string name="organizer_to_check">Do sprawdzenia</string>
+    <string name="organizer_old">Zainstaluj albo zaktualizuj Organizer na komputerze.</string>
+    <string name="organizer_too_many">Na komputerze czeka już 300 zadań z telefonu. Sprawdź je, a reszta dojdzie sama.</string>
+    <string name="organizer_loading">Wczytuję…</string>
+    <string name="organizer_empty">Nie masz nic do zrobienia</string>
+    <string name="organizer_overdue">Po terminie</string>
+    <string name="organizer_undated">Bez daty</string>
+    <string name="organizer_mark_done">Zrobione</string>
+    <string name="organizer_move">Przesuń</string>
+    <string name="organizer_set_date">Ustaw datę</string>
+    <string name="organizer_due">Termin</string>
+    <string name="organizer_new_due">Nowy termin</string>
+    <string name="organizer_next_due">Następny termin</string>
+    <string name="organizer_recurrence">Powtarzanie</string>
+    <string name="organizer_last_done">Ostatnio</string>
+    <string name="organizer_reminder">Przypomnienie</string>
+    <string name="organizer_description">Opis</string>
+    <string name="organizer_other_date">Inna data</string>
+    <string name="organizer_tba">TBA</string>
+    <string name="organizer_undo_completion">Cofnij zrobienie</string>
+    <string name="organizer_undo">Cofnij</string>
+    <string name="organizer_day_back">−1 dzień</string>
+    <string name="organizer_day_forward">+1 dzień</string>
+    <string name="organizer_week_forward">+1 tydzień</string>
+    <string name="organizer_month_forward">+1 miesiąc</string>
+    <string name="organizer_by">o</string>
+    <string name="organizer_how_many">Ile</string>
+    <string name="organizer_days">dni</string>
+    <string name="organizer_weeks">tygodnie</string>
+    <string name="organizer_months">miesiące</string>
+    <string name="organizer_backward">Wstecz</string>
+    <string name="organizer_forward">Naprzód</string>
+    <string name="organizer_pick_day">Wybierz dzień</string>
+    <string name="organizer_only_once">Tylko ten raz</string>
+    <string name="organizer_whole_schedule">Cały harmonogram</string>
+    <string name="organizer_previous_month">Poprzedni miesiąc</string>
+    <string name="organizer_next_month">Następny miesiąc</string>
+    <string name="organizer_discard_title">Porzucić zmiany?</string>
+    <string name="organizer_discard_back">Wróć do edycji</string>
+    <string name="organizer_discard">Porzuć zmiany</string>
+    <string name="organizer_retry">Spróbuj ponownie</string>
+    <string name="organizer_sent">Wysłane na komputer</string>
+    <string name="organizer_sent_later">Wyślę, gdy wróci internet</string>
+    <string name="organizer_done">Zrobione</string>
+    <string name="organizer_undone">Cofnięto</string>
+    <string name="organizer_moved">Termin: %s</string>
+    <string name="organizer_changed">To zadanie zmieniło się na komputerze</string>
+    <string name="organizer_not_saved">Nie udało się zapisać. Spróbuj ponownie.</string>
+    <string name="organizer_today">dziś</string>
+    <string name="organizer_tomorrow">jutro</string>
+    <string name="organizer_day_and_time">%1$s, %2$s</string>
+    <string name="organizer_after_done">%s od zrobienia</string>
+    <string name="organizer_on_weekday">%1$s, %2$s</string>
+    <string name="organizer_on_month_day">%1$s, %2$d. dnia</string>
+    <string name="organizer_reminder_on_the_day">w dniu terminu o %s</string>
+    <string name="organizer_reminder_before">%1$s wcześniej o %2$s</string>
+    <string name="organizer_reminder_repeated">%1$s, potem %2$s aż do zrobienia</string>
+    <string name="organizer_remind_switch">Przypominaj o zadaniach</string>
+    <string name="organizer_check_every">Sprawdzaj nowe zadania co</string>
+    <string name="organizer_every_15_minutes">15 min</string>
+    <string name="organizer_every_30_minutes">30 min</string>
+    <string name="organizer_every_hour">1 godz.</string>
+    <string name="organizer_every_3_hours">3 godz.</string>
+    <string name="organizer_every_6_hours">6 godz.</string>
+    <string name="organizer_allow_notifications">Pozwól na powiadomienia</string>
+    <string name="organizer_allow_alarms">Pozwól na alarmy o dokładnej godzinie</string>
+    <string name="organizer_channel">Przypomnienia o zadaniach</string>
+    <string name="organizer_notice_tomorrow">Jutro</string>
+    <string name="organizer_notice_late">po terminie od %s</string>
+    <string name="organizer_notice_overdue">Po terminie: %d</string>
+    <string name="organizer_notice_many">Przypomnienia: %d</string>
+    <plurals name="organizer_every_days">
+        <item quantity="one" tools:ignore="ImpliedQuantity">codziennie</item>
+        <item quantity="few">co %d dni</item>
+        <item quantity="many">co %d dni</item>
+        <item quantity="other">co %d dni</item>
+    </plurals>
+    <plurals name="organizer_every_weeks">
+        <item quantity="one" tools:ignore="ImpliedQuantity">co tydzień</item>
+        <item quantity="few">co %d tygodnie</item>
+        <item quantity="many">co %d tygodni</item>
+        <item quantity="other">co %d tygodnia</item>
+    </plurals>
+    <plurals name="organizer_every_months">
+        <item quantity="one" tools:ignore="ImpliedQuantity">co miesiąc</item>
+        <item quantity="few">co %d miesiące</item>
+        <item quantity="many">co %d miesięcy</item>
+        <item quantity="other">co %d miesiąca</item>
+    </plurals>
+    <plurals name="organizer_every_years">
+        <item quantity="one" tools:ignore="ImpliedQuantity">co rok</item>
+        <item quantity="few">co %d lata</item>
+        <item quantity="many">co %d lat</item>
+        <item quantity="other">co %d roku</item>
+    </plurals>
+    <plurals name="organizer_count_days">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dnia</item>
+    </plurals>
+    <plurals name="organizer_count_weeks">
+        <item quantity="one" tools:ignore="ImpliedQuantity">tydzień</item>
+        <item quantity="few">%d tygodnie</item>
+        <item quantity="many">%d tygodni</item>
+        <item quantity="other">%d tygodnia</item>
+    </plurals>
+    <plurals name="organizer_count_months">
+        <item quantity="one" tools:ignore="ImpliedQuantity">miesiąc</item>
+        <item quantity="few">%d miesiące</item>
+        <item quantity="many">%d miesięcy</item>
+        <item quantity="other">%d miesiąca</item>
+    </plurals>
+    <plurals name="organizer_count_years">
+        <item quantity="one" tools:ignore="ImpliedQuantity">rok</item>
+        <item quantity="few">%d lata</item>
+        <item quantity="many">%d lat</item>
+        <item quantity="other">%d roku</item>
+    </plurals>
+    <plurals name="organizer_days_ago">
+        <item quantity="one" tools:ignore="ImpliedQuantity">wczoraj</item>
+        <item quantity="few">%d dni temu</item>
+        <item quantity="many">%d dni temu</item>
+        <item quantity="other">%d dnia temu</item>
     </plurals>
 </resources>

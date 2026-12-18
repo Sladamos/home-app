@@ -15,6 +15,7 @@
     "side": {
       "calendar": "Calendar",
       "tasks": "Tasks",
+      "toCheck": "To check",
       "history": "History",
       "trash": "Trash",
       "settings": "Settings",
@@ -311,7 +312,19 @@
       "doneOn": "Invalid completion day.",
       "reminderHour": "Set the time of reminders.",
       "contents": "The backup has incomplete data.",
-      "request": "Invalid data."
+      "request": "Invalid data.",
+      "phoneTaskId": "Invalid task identifier."
+    },
+    "phone": {
+      "none": "Nothing waits to be checked",
+      "connect": "Connect a phone",
+      "approve": "Approve",
+      "approveReady": "Approve ready ({{count}})",
+      "approved": "Added to tasks",
+      "edit": "Edit",
+      "complete": "Complete",
+      "skip": "Skip",
+      "skipped": "Skipped"
     }
   }
 }

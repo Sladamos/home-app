@@ -18,9 +18,11 @@ class HomeAppColors {
     val warning = Color(0xFFFFD27A)
     val error = Color(0xFFFF9A9A)
     val onPrimary = Color.White
+    val onText = Color(0xFF6D28D9)
     val cameraShade = Color(0x99000000)
     val viewfinder = Color(0xE6FFFFFF)
     val finance = Brush.linearGradient(listOf(Color(0xFF14B8A6), Color(0xFF0F766E)))
+    val organizer = Brush.linearGradient(listOf(Color(0xFFD97706), Color(0xFF92400E)))
     val primary = Brush.linearGradient(listOf(Color(0xFF9D6BFF), Color(0xFF6D28D9)))
 
     @Composable

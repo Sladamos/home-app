@@ -66,6 +66,7 @@ class StartScreen(
         return when (appModule) {
             AppModule.BOOKS -> homeAppColors.primary
             AppModule.FINANCE -> homeAppColors.finance
+            AppModule.ORGANIZER -> homeAppColors.organizer
         }
     }
 }

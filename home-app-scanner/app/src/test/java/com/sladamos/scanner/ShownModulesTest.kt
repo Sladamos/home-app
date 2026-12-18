@@ -5,39 +5,53 @@ import org.junit.jupiter.api.Test
 
 class ShownModulesTest {
 
-    private val hiddenModuleStore = InMemoryHiddenModuleStore(emptySet())
+    private val everyModule = setOf("BOOKS", "FINANCE", "ORGANIZER")
+    private val hiddenModuleStore = InMemoryHiddenModuleStore(SavedModules(emptySet(), everyModule))
+
+    private fun shown(): List<AppModule> = ShownModules(hiddenModuleStore).modules
 
     @Test
-    fun showsOnlyBooksUntilFinanceIsSwitchedOn() {
-        hiddenModuleStore.hiddenModules = null
-        assertThat(ShownModules(hiddenModuleStore).modules).containsExactly(AppModule.BOOKS)
+    fun showsOnlyBooksUntilTheOthersAreSwitchedOn() {
+        hiddenModuleStore.savedModules = null
+        assertThat(shown()).containsExactly(AppModule.BOOKS)
 
-        ShownModules(hiddenModuleStore).change(AppModule.FINANCE, true)
+        ShownModules(hiddenModuleStore).change(AppModule.ORGANIZER, true)
 
-        assertThat(ShownModules(hiddenModuleStore).modules).containsExactly(AppModule.BOOKS, AppModule.FINANCE)
+        assertThat(shown()).containsExactly(AppModule.BOOKS, AppModule.ORGANIZER)
+    }
+
+    @Test
+    fun hidesTheOrganizerThatCameWithAnUpdateUntilItIsSwitchedOn() {
+        hiddenModuleStore.savedModules = SavedModules(setOf("BOOKS"), setOf("BOOKS", "FINANCE"))
+        assertThat(shown()).containsExactly(AppModule.FINANCE)
+
+        ShownModules(hiddenModuleStore).change(AppModule.ORGANIZER, true)
+
+        assertThat(shown()).containsExactly(AppModule.FINANCE, AppModule.ORGANIZER)
     }
 
     @Test
     fun showsEveryModuleWhenNoneIsHidden() {
-        assertThat(ShownModules(hiddenModuleStore).modules).containsExactly(AppModule.BOOKS, AppModule.FINANCE)
+        assertThat(shown()).containsExactlyElementsOf(AppModule.entries)
     }
 
     @Test
     fun remembersAHiddenModuleAndBringsItBackInItsPlace() {
         ShownModules(hiddenModuleStore).change(AppModule.BOOKS, false)
         val shownModules = ShownModules(hiddenModuleStore)
-        assertThat(shownModules.modules).containsExactly(AppModule.FINANCE)
+        assertThat(shownModules.modules).containsExactly(AppModule.FINANCE, AppModule.ORGANIZER)
 
         shownModules.change(AppModule.BOOKS, true)
 
-        assertThat(shownModules.modules).containsExactly(AppModule.BOOKS, AppModule.FINANCE)
-        assertThat(hiddenModuleStore.hiddenModules).isEmpty()
+        assertThat(shownModules.modules).containsExactlyElementsOf(AppModule.entries)
+        assertThat(hiddenModuleStore.savedModules?.hidden).isEmpty()
     }
 
     @Test
     fun keepsTheLastModule() {
         val shownModules = ShownModules(hiddenModuleStore)
         shownModules.change(AppModule.BOOKS, false)
+        shownModules.change(AppModule.ORGANIZER, false)
 
         shownModules.change(AppModule.FINANCE, false)
 
@@ -47,8 +61,8 @@ class ShownModulesTest {
 
     @Test
     fun showsEveryModuleWhenAllWereSavedAsHidden() {
-        hiddenModuleStore.hiddenModules = setOf("BOOKS", "FINANCE")
+        hiddenModuleStore.savedModules = SavedModules(everyModule, everyModule)
 
-        assertThat(ShownModules(hiddenModuleStore).modules).containsExactly(AppModule.BOOKS, AppModule.FINANCE)
+        assertThat(shown()).containsExactlyElementsOf(AppModule.entries)
     }
 }

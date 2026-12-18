@@ -120,6 +120,9 @@
       @case ('form') {
         <app-task-form [taskId]="opened.id" [start]="opened.start" />
       }
+      @case ('phoneTask') {
+        <app-task-form [phoneTaskId]="opened.id" [start]="opened.start" />
+      }
       @case ('move') {
         <app-move-form [taskId]="opened.id" [startDate]="opened.date" />
       }
