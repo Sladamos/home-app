@@ -2329,6 +2329,7 @@
   --chart-4: #d28e05;
   --chart-5: #e24d8b;
   --chart-rest: #7d7590;
+  --chart-unspent: #b52d3d;
 }
 [data-theme='light'] {
   --chart-1: #00a37f;
@@ -2337,6 +2338,7 @@
   --chart-4: #f2a600;
   --chart-5: #ee7fac;
   --chart-rest: #8b839c;
+  --chart-unspent: #9e1b32;
 }
 .charts {
   display: grid;
@@ -2445,6 +2447,9 @@
 }
 .chart-card :is(.dot, .segments span).LENT {
   background: var(--chart-5);
+}
+.chart-card :is(.dot, .segments span).UNSPENT {
+  background: var(--chart-unspent);
 }
 .chart-card :is(.dot, .segments span).UNKNOWN,
 .chart-card :is(.dot, .mark).earlier {

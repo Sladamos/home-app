@@ -114,7 +114,8 @@
       "UNKNOWN": "Nie wiem",
       "MIXED": "Mieszane",
       "SAVED": "Oszczędności",
-      "LENT": "Pożyczone"
+      "LENT": "Pożyczone",
+      "UNSPENT": "Niewydane"
     },
     "marker": {
       "UNEXPECTED": "Nieprzewidziany",

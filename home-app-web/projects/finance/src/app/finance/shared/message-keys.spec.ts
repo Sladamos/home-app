@@ -32,7 +32,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'finance.source': INCOME_SOURCES,
   'finance.recurring.steps': INCOME_STEP_TYPES,
   'finance.recurring.steps.add': INCOME_STEP_TYPES,
-  'finance.purpose': [...PURPOSES, 'MIXED', 'SAVED', 'LENT'],
+  'finance.purpose': [...PURPOSES, 'MIXED', 'SAVED', 'LENT', 'UNSPENT'],
   'finance.marker': EXPENSE_MARKERS,
   'finance.shelf': ['ALL', 'EXPENSE', 'INCOME', 'TRANSFER', 'SAVINGS'],
   'finance.backup.working': BACKUP_WORKS,

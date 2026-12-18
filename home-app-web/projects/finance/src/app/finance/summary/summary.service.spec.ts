@@ -265,7 +265,14 @@ describe('summary of a period', () => {
       { purpose: 'WANT', amount: 50000 },
       { purpose: 'SAVED', amount: 100000 },
       { purpose: 'LENT', amount: 10000 },
+      { purpose: 'UNSPENT', amount: 40000 },
     ]);
+  });
+
+  it('leaves nothing unspent when more went out than came in', () => {
+    load([SHOPPING], []);
+
+    expect(summaryService.outgoingByPurpose().at(-1)).toEqual({ purpose: 'UNSPENT', amount: 0 });
   });
 
   it('forgets a loan given back in the same month', () => {
