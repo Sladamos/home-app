@@ -20,23 +20,24 @@ import { OrganizerDialogService } from './organizer-dialog.service';
         (closed)="leave()"
       >
         <form class="task-form" novalidate (submit)="save($event)">
+          <label class="setting">
+            <span>{{ t('organizer.settings.notices') }}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              data-testid="desktop-notices"
+              [checked]="desktopNotices()"
+              (change)="changeNotices($event)"
+            />
+          </label>
           <div class="setting">
-            <span class="label">{{ t('organizer.settings.hour') }}</span>
+            <span>{{ t('organizer.settings.hour') }}</span>
             <app-time-field
               testId="reminder-hour"
               [label]="t('organizer.settings.hour')"
               [(value)]="hour"
             />
           </div>
-          <label class="check">
-            <input
-              type="checkbox"
-              data-testid="desktop-notices"
-              [checked]="desktopNotices()"
-              (change)="changeNotices($event)"
-            />
-            {{ t('organizer.settings.notices') }}
-          </label>
           <div class="d-footer">
             <button type="button" class="btn" data-testid="cancel" (click)="leave()">
               {{ t('app.cancel') }}

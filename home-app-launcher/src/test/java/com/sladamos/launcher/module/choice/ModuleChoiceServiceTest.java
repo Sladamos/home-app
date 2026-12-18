@@ -3,6 +3,8 @@ package com.sladamos.launcher.module.choice;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.core.module.choice.application.ModuleChangeFailedException;
+import com.sladamos.core.module.choice.application.OfferedModule;
 import com.sladamos.launcher.module.ChosenModules;
 import com.sladamos.launcher.module.InstalledModules;
 import com.sladamos.launcher.module.ModuleNames;
@@ -227,6 +229,36 @@ class ModuleChoiceServiceTest {
         assertThatThrownBy(() -> service.choose(options, percent -> {})).isInstanceOf(UpdateFailedException.class);
         assertThat(chosenModules().read().includes("garden")).isFalse();
         assertThat(homeAppFolder.resolve("modules/garden/1.0.0")).doesNotExist();
+    }
+
+    @Test
+    void turnsAModuleOnAndOffAgainFromTheSettings() throws Exception {
+        publish("garden", GARDEN, signed(zipWith(GARDEN)));
+        LauncherModuleManager moduleManager = new LauncherModuleManager(this::service, () -> {});
+
+        moduleManager.turnOn("garden");
+
+        OfferedModule garden = moduleManager.offered().modules().getLast();
+        assertThat(garden.chosen()).isTrue();
+        assertThat(garden.installed()).isTrue();
+        assertThat(garden.names().pl()).isEqualTo("Ogród");
+        assertThat(installedModules().loaded()).extracting(ModulePackage::id).containsExactly("books", "garden");
+
+        moduleManager.turnOff("garden");
+        assertThat(installedModules().loaded()).extracting(ModulePackage::id).containsExactly("books");
+
+        moduleManager.turnOn("garden");
+        assertThat(installedModules().loaded()).extracting(ModulePackage::id).containsExactly("books", "garden");
+    }
+
+    @Test
+    void reportsAModuleThatCannotBeTurnedOn() throws Exception {
+        publish("orchard", ORCHARD, signed(zipWith(ORCHARD)));
+        LauncherModuleManager moduleManager = new LauncherModuleManager(this::service, () -> {});
+
+        assertThatThrownBy(() -> moduleManager.turnOn("orchard")).isInstanceOf(ModuleChangeFailedException.class);
+        assertThatThrownBy(() -> moduleManager.turnOn("unknown")).isInstanceOf(ModuleChangeFailedException.class);
+        assertThat(chosenModules().read().isMade()).isFalse();
     }
 
     private ModuleChoiceService service() {

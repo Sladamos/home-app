@@ -1,0 +1,114 @@
+package com.sladamos.organizer.infrastructure.backup;
+
+import com.sladamos.organizer.application.backup.BackedUpProof;
+import com.sladamos.organizer.application.backup.OrganizerArchive;
+import com.sladamos.organizer.application.backup.OrganizerArchiveFormat;
+import com.sladamos.organizer.application.backup.OrganizerBackup;
+import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
+import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
+import com.sladamos.organizer.domain.warranty.ProofContent;
+import com.sladamos.organizer.domain.warranty.WarrantyProof;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
+
+    private static final String UNREADABLE = "organizer.backup.format";
+    private static final String DOCUMENT = "contents.json";
+    private static final String PROOFS = "proofs/";
+
+    private final OrganizerBackupFormat organizerBackupFormat;
+
+    public ZipOrganizerArchiveFormat(OrganizerBackupFormat organizerBackupFormat) {
+        this.organizerBackupFormat = organizerBackupFormat;
+    }
+
+    @Override
+    public byte[] write(OrganizerArchive archive) {
+        byte[] document = organizerBackupFormat.write(archive.backup());
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(file)) {
+            add(zip, DOCUMENT, document);
+            for (BackedUpProof backedUp : archive.proofs()) {
+                add(zip, nameOf(backedUp.proof()), backedUp.content().bytes());
+            }
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+        return file.toByteArray();
+    }
+
+    @Override
+    public OrganizerArchive read(byte[] file) {
+        if (!isZip(file)) {
+            OrganizerBackup withoutFiles = organizerBackupFormat.read(file);
+            return new OrganizerArchive(withoutFiles, List.of());
+        }
+        Map<String, byte[]> files = filesIn(file);
+        byte[] document = Optional.ofNullable(files.get(DOCUMENT))
+                .orElseThrow(() -> new OrganizerRuleViolationException(UNREADABLE));
+        OrganizerBackup backup = organizerBackupFormat.read(document);
+        List<BackedUpProof> proofs = new ArrayList<>();
+        for (WarrantyProof proof : backup.contents().warranties().proofs()) {
+            byte[] content = files.get(nameOf(proof));
+            if (content != null) {
+                proofs.add(backedUp(proof, content));
+            }
+        }
+        return new OrganizerArchive(backup, proofs);
+    }
+
+    private BackedUpProof backedUp(WarrantyProof proof, byte[] bytes) {
+        try {
+            ProofContent content = new ProofContent(bytes);
+            if (content.kind() != proof.kind()) {
+                throw new OrganizerRuleViolationException(UNREADABLE);
+            }
+            return new BackedUpProof(proof, content);
+        } catch (InvalidOrganizerValueException exception) {
+            throw new OrganizerRuleViolationException(UNREADABLE);
+        }
+    }
+
+    private Map<String, byte[]> filesIn(byte[] file) {
+        Map<String, byte[]> files = new HashMap<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(file))) {
+            for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                files.put(entry.getName(), zip.readAllBytes());
+            }
+        } catch (IOException | IllegalArgumentException exception) {
+            throw new OrganizerRuleViolationException(UNREADABLE);
+        }
+        return files;
+    }
+
+    private void add(ZipOutputStream zip, String name, byte[] content) throws IOException {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(content);
+        zip.closeEntry();
+    }
+
+    private boolean isZip(byte[] file) {
+        return file.length > 1 && file[0] == 'P' && file[1] == 'K';
+    }
+
+    private String nameOf(WarrantyProof proof) {
+        return switch (proof.kind()) {
+            case JPEG -> PROOFS + proof.id().value() + ".jpg";
+            case PDF -> PROOFS + proof.id().value() + ".pdf";
+        };
+    }
+}

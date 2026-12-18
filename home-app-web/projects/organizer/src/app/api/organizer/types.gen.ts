@@ -780,7 +780,7 @@ export type DownloadOrganizerBackupError =
 
 export type DownloadOrganizerBackupResponses = {
   /**
-   * One file with everything the organizer keeps
+   * One file with everything the organizer keeps, photos and PDFs included
    */
   200: string;
 };

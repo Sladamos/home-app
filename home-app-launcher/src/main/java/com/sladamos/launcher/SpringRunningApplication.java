@@ -2,6 +2,8 @@ package com.sladamos.launcher;
 
 import com.sladamos.core.DesktopNoticeBoard;
 import com.sladamos.core.DesktopNoticeSink;
+import com.sladamos.core.module.choice.application.ModuleChoiceService;
+import com.sladamos.core.module.choice.application.ModuleManager;
 import java.net.URI;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -26,6 +28,12 @@ public class SpringRunningApplication implements RunningApplication {
     public void showNotices(DesktopNoticeSink sink) {
         DesktopNoticeBoard board = context.getBean(DesktopNoticeBoard.class);
         board.attach(sink);
+    }
+
+    @Override
+    public void letChooseModules(ModuleManager moduleManager) {
+        ModuleChoiceService moduleChoiceService = context.getBean(ModuleChoiceService.class);
+        moduleChoiceService.attach(moduleManager);
     }
 
     @Override

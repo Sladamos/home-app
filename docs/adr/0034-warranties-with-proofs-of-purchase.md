@@ -29,7 +29,7 @@ Option 2 in both cases.
 - Files are stored before their rows and removed before their rows. A broken connection can leave a file without a row, never a row that looks complete without its file. Sending the form again finishes the work.
 - Warranties have a trash of their own in the API; the screen shows one trash for tasks and warranties. Files are removed when the warranty leaves the trash for good, after 30 days or by hand.
 - A warranty reminds once, at the usual hour on its reminder day or at the first start after it, until the warranty ends. Making the warranty longer plans the reminder again.
-- The backup contains warranties and the names of their files, without the contents. Loading a backup finds files that are still in the storage.
+- The downloaded backup is a ZIP with `contents.json` and the files in `proofs/`. Loading it stores the files again before the rows. A JSON backup made before is still read; it has no files. The copies HomeApp keeps by itself before loading a backup and every day are JSON without files, because the files stay in the storage.
 
 ## Consequences
 
@@ -38,6 +38,6 @@ Option 2 in both cases.
 - Saving can be repeated safely.
 
 ### Negative / trade-offs
-- The backup file alone does not bring back photos and PDFs.
+- Every downloaded backup reads all photos and PDFs from the storage, which counts towards its transfer limit.
 - Loading a backup does not remove files of warranties that it replaced.
 - The key of the storage has to be allowed to create buckets. Otherwise the bucket `organizer` has to be created by hand.

@@ -77,6 +77,34 @@
     "shortcut": {
       "label": "Desktop shortcut",
       "failed": "Could not change the desktop shortcut."
+    },
+    "again": "Try again",
+    "modules": {
+      "title": "Modules",
+      "loading": "Checking available modules…",
+      "loadFailed": "Could not load the modules.",
+      "version": "Version {{version}}",
+      "off": "Turned off, its data stays in the database",
+      "toDownload": "{{megabytes}} MB to download",
+      "downloading": "Downloading…",
+      "needsCore": "Needs HomeApp {{core}}",
+      "onlyOne": "At least one module has to be on",
+      "downloadableUnknown": "Could not check which modules can be downloaded.",
+      "restartNeeded": "You will see the changes once HomeApp starts again.",
+      "restart": "Restart",
+      "restarting": "HomeApp will open in a new tab. You can close this one.",
+      "restartFailed": "Could not restart HomeApp.",
+      "failed": "Could not change the module. Try again later."
+    },
+    "backup": {
+      "title": "Backup",
+      "everything": "All modules that are on, in one file",
+      "download": "Download backup",
+      "working": "Preparing…",
+      "downloaded": "The backup is in your downloads.",
+      "failed": "No backup was made: the module {{module}} could not be saved.",
+      "outdated": "No backup was made: update the module {{module}} first.",
+      "offline": "Could not download the backup. Try again."
     }
   }
 }

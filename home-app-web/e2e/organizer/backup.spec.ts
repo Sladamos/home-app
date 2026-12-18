@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { pdf } from './proof-files';
 import { expect, test } from './test';
 
 test('a backup brings back what was removed and forgets what came later', async ({
@@ -10,8 +11,8 @@ test('a backup brings back what was removed and forgets what came later', async 
   const downloading = page.waitForEvent('download');
   await page.getByTestId('backup-download').click();
   const download = await downloading;
-  expect(download.suggestedFilename()).toMatch(/^organizer-.*\.json$/);
-  const backup = testInfo.outputPath('backup.json');
+  expect(download.suggestedFilename()).toMatch(/^organizer-.*\.zip$/);
+  const backup = testInfo.outputPath('backup.zip');
   await download.saveAs(backup);
   await agenda.add('później');
 
@@ -36,4 +37,35 @@ test('a file that is not a backup changes nothing', async ({ page, agenda }, tes
 
   await expect(page.getByTestId('toast')).toContainText('To nie jest kopia Organizera');
   await expect(agenda.undated('Kran')).toBeVisible();
+});
+
+test('a backup brings back the files of a warranty removed for good', async ({
+  page,
+  agenda,
+  request,
+}, testInfo) => {
+  await agenda.open('warranties');
+  await page.getByTestId('new-warranty').click();
+  await page.getByTestId('name').fill('Pralka');
+  await page.getByTestId('proof-files').setInputFiles(pdf('faktura.pdf'));
+  await page.getByTestId('period-2').click();
+  await page.getByTestId('save').click();
+  await expect(agenda.warranty('Pralka')).toBeVisible();
+  const downloading = page.waitForEvent('download');
+  await page.getByTestId('backup-download').click();
+  const download = await downloading;
+  const backup = testInfo.outputPath('backup.zip');
+  await download.saveAs(backup);
+  const [{ id }] = await (await request.get('/api/organizer/warranties')).json();
+  await request.put(`/api/organizer/warranty-trash/${id}`);
+  await request.delete('/api/organizer/warranty-trash');
+
+  await page.getByTestId('backup-file').setInputFiles(backup);
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Wczytaj kopię' }).click();
+  await expect(page.getByTestId('toast')).toContainText('Wczytano kopię');
+
+  const details = await agenda.openWarranty('Pralka');
+  const invoice = details.getByRole('link', { name: 'faktura.pdf' });
+  const sent = await request.get((await invoice.getAttribute('href')) ?? '');
+  expect(sent.ok()).toBe(true);
 });

@@ -3,7 +3,14 @@ package com.sladamos.launcher.module;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.HomeApp;
+import com.sladamos.core.ModuleBackupFile;
+import com.sladamos.core.backup.application.WholeBackupService;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,6 +26,9 @@ class ModulesTogetherTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private WholeBackupService wholeBackupService;
 
     @Test
     void migratesTheLibraryAsBeforeWhenFinanceIsInstalledToo() {
@@ -48,6 +58,22 @@ class ModulesTogetherTest {
                 jdbcTemplate.queryForObject("SELECT COUNT(*) FROM organizer.reminder_setting", Integer.class);
 
         assertThat(settings).isEqualTo(1);
+    }
+
+    @Test
+    void backsUpEveryModuleIntoOneFile() throws IOException {
+        ModuleBackupFile backup = wholeBackupService.create();
+
+        List<String> names = new ArrayList<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(backup.content()))) {
+            for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                names.add(entry.getName());
+            }
+        }
+        assertThat(names).hasSize(3);
+        assertThat(names.get(0)).matches("books-.*\\.zip");
+        assertThat(names.get(1)).matches("finance-.*\\.json");
+        assertThat(names.get(2)).matches("organizer-.*\\.zip");
     }
 
     @Test

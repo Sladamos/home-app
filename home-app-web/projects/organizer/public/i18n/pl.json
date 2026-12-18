@@ -238,7 +238,7 @@
       "ok": "Usuń"
     },
     "settings": {
-      "hour": "Pora przypomnień dla zadań bez godziny",
+      "hour": "Domyślna godzina",
       "notices": "Powiadomienia Windows"
     },
     "time": {
@@ -297,8 +297,7 @@
         "downloading": "Przygotowuję plik…",
         "checking": "Sprawdzam plik…",
         "restoring": "Wczytuję kopię…"
-      },
-      "downloadedWithoutProofs": "Kopia jest w pobranych plikach. Nie ma w niej zdjęć ani PDF-ów dowodów zakupu."
+      }
     },
     "validation": {
       "interval": "Nieprawidłowy odstęp powtarzania.",

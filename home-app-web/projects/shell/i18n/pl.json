@@ -77,6 +77,34 @@
     "shortcut": {
       "label": "Skrót na pulpicie",
       "failed": "Nie udało się zmienić skrótu na pulpicie."
+    },
+    "again": "Spróbuj ponownie",
+    "modules": {
+      "title": "Moduły",
+      "loading": "Sprawdzam dostępne moduły…",
+      "loadFailed": "Nie udało się wczytać modułów.",
+      "version": "Wersja {{version}}",
+      "off": "Wyłączony, dane zostają w bazie",
+      "toDownload": "{{megabytes}} MB do pobrania",
+      "downloading": "Pobieram…",
+      "needsCore": "Wymaga HomeApp {{core}}",
+      "onlyOne": "Co najmniej jeden moduł musi być włączony",
+      "downloadableUnknown": "Nie udało się sprawdzić modułów do pobrania.",
+      "restartNeeded": "Zmiany zobaczysz po ponownym uruchomieniu.",
+      "restart": "Uruchom ponownie",
+      "restarting": "HomeApp otworzy się w nowej karcie. Tę możesz zamknąć.",
+      "restartFailed": "Nie udało się uruchomić HomeApp ponownie.",
+      "failed": "Nie udało się zmienić modułu. Spróbuj ponownie później."
+    },
+    "backup": {
+      "title": "Kopia zapasowa",
+      "everything": "Wszystkie włączone moduły w jednym pliku",
+      "download": "Pobierz kopię",
+      "working": "Przygotowuję…",
+      "downloaded": "Kopia jest w pobranych plikach.",
+      "failed": "Kopia nie powstała: nie udało się zapisać modułu {{module}}.",
+      "outdated": "Kopia nie powstała: najpierw zaktualizuj moduł {{module}}.",
+      "offline": "Nie udało się pobrać kopii. Spróbuj ponownie."
     }
   }
 }

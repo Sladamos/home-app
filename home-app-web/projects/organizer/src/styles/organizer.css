@@ -1507,13 +1507,22 @@
 .big-date::first-letter {
   text-transform: uppercase;
 }
-.next-due,
-.setting {
+.next-due {
   display: grid;
   gap: 8px;
 }
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+}
+label.setting {
+  cursor: pointer;
+}
 .setting .date-field {
-  max-width: 180px;
+  width: auto;
 }
 .choices {
   display: grid;

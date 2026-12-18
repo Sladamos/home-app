@@ -99,12 +99,7 @@ export class OrganizerBackupService {
     link.click();
     URL.revokeObjectURL(url);
     this.currentWork.set(null);
-    const withProofs = this.warrantyService.warranties().some(({ proofs }) => proofs.length);
-    this.toastService.show({
-      messageKey: withProofs
-        ? 'organizer.backup.downloadedWithoutProofs'
-        : 'organizer.backup.downloaded',
-    });
+    this.toastService.show({ messageKey: 'organizer.backup.downloaded' });
   }
 
   private fail(problem: unknown): void {

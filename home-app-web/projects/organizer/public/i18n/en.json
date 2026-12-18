@@ -238,7 +238,7 @@
       "ok": "Delete"
     },
     "settings": {
-      "hour": "Time of reminders for tasks without one",
+      "hour": "Usual hour",
       "notices": "Windows notifications"
     },
     "time": {
@@ -297,8 +297,7 @@
         "downloading": "Preparing the file…",
         "checking": "Checking the file…",
         "restoring": "Loading the backup…"
-      },
-      "downloadedWithoutProofs": "The backup is in your downloads. It does not contain photos and PDFs of proofs of purchase."
+      }
     },
     "validation": {
       "interval": "Invalid repeat interval.",

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.core.DesktopNoticeSink;
+import com.sladamos.core.module.choice.application.ModuleManager;
 import java.net.ConnectException;
 import java.net.URI;
 import java.nio.file.Path;
@@ -156,6 +157,9 @@ class DesktopStartTest {
 
         @Override
         public void showNotices(DesktopNoticeSink sink) {}
+
+        @Override
+        public void letChooseModules(ModuleManager moduleManager) {}
 
         @Override
         public void close() {}

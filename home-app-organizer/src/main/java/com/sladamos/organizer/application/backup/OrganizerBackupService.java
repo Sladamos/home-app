@@ -33,32 +33,27 @@ public class OrganizerBackupService {
     }
 
     @Transactional(readOnly = true)
-    public OrganizerBackupFile create() {
+    public OrganizerBackup current() {
         Instant now = clock.instant();
         OrganizerContents contents = organizerContentsRepository.current();
-        OrganizerBackup backup = new OrganizerBackup(now, contents);
-        byte[] content = organizerBackupFormat.write(backup);
-        LocalDateTime localTime = LocalDateTime.ofInstant(now, clock.getZone());
-        String name = "organizer-" + FILE_TIME.format(localTime) + ".json";
-        return new OrganizerBackupFile(name, content);
+        return new OrganizerBackup(now, contents);
     }
 
     @Transactional(readOnly = true)
     public void keepCurrent() {
-        OrganizerBackupFile current = create();
-        organizerBackupStore.keep(current);
+        OrganizerBackup backup = current();
+        byte[] content = organizerBackupFormat.write(backup);
+        String name = nameOf(backup) + ".json";
+        organizerBackupStore.keep(new OrganizerBackupFile(name, content));
     }
 
-    public OrganizerBackupSummaryView summaryOf(byte[] file) {
-        OrganizerBackup backup = organizerBackupFormat.read(file);
-        int tasks = backup.contents().tasks().size();
-        int warranties = backup.contents().warranties().warranties().size();
-        return new OrganizerBackupSummaryView(backup.createdAt(), tasks, warranties);
-    }
-
-    public void restore(byte[] file) {
-        OrganizerBackup backup = organizerBackupFormat.read(file);
+    public void replaceWith(OrganizerBackup backup) {
         keepCurrent();
         organizerContentsRepository.replace(backup.contents());
+    }
+
+    public String nameOf(OrganizerBackup backup) {
+        LocalDateTime localTime = LocalDateTime.ofInstant(backup.createdAt(), clock.getZone());
+        return "organizer-" + FILE_TIME.format(localTime);
     }
 }
