@@ -57,6 +57,19 @@ class ReminderBookTest {
     }
 
     @Test
+    fun showsWhatWasMissedOnceNotificationsAreAllowed() {
+        val agenda = agendaSamples.agenda(parcel)
+        reminderNotifications.permitted = false
+        reminderBook.follow(agenda, at(9))
+        assertThat(reminderNotifications.shown).isEmpty()
+
+        reminderNotifications.permitted = true
+        reminderBook.follow(agenda, at(10))
+
+        assertThat(shownTasks()).containsExactly(listOf("parcel"))
+    }
+
+    @Test
     fun remindsAgainWhenTheTaskGetsANewDate() {
         reminderBook.follow(agendaSamples.agenda(parcel), at(9))
         val moved = agendaSamples.agenda(agendaSamples.reminded("parcel", 1))

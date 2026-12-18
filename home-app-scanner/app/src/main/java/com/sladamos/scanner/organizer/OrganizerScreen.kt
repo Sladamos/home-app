@@ -47,6 +47,7 @@ class OrganizerScreen(
 ) {
 
     private val repeatMillis = 60_000L
+    private val offlineRepeatMillis = 10_000L
     private val fieldShape = RoundedCornerShape(14.dp)
     private val homeAppColors = homeAppLook.homeAppColors
     private val whileVisible = WhileVisible()
@@ -61,7 +62,8 @@ class OrganizerScreen(
         var openedDone by remember { mutableStateOf<DoneTask?>(null) }
         val goBack = { appNavigation.open(AppPage.START) }
         BackHandler(onBack = goBack)
-        whileVisible.Repeat(repeatMillis) { organizerController.refresh() }
+        val offline = organizerController.organizerState.agendaView == AgendaView.OFFLINE
+        whileVisible.Repeat(if (offline) offlineRepeatMillis else repeatMillis) { organizerController.refresh() }
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp),

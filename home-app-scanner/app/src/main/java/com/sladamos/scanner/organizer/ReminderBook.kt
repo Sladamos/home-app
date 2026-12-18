@@ -45,6 +45,9 @@ class ReminderBook(
             task.due?.let { due -> NoticeTask(task.id, task.title, due) }
         }
         reminderNotifications.keepOnly(waitingTasks)
+        if (!reminderNotifications.allowed()) {
+            return
+        }
         val missed = reminderPlanner.missed(agenda, now)
         val shown = reminderStore.readShown()
         reminderStore.saveShown(missed.map { notice -> notice.key }.toSet())
@@ -52,6 +55,9 @@ class ReminderBook(
     }
 
     private fun showPlanned(key: String) {
+        if (!reminderNotifications.allowed()) {
+            return
+        }
         val planned = reminderStore.readPlanned()
         val rung = planned.firstOrNull { notice -> notice.key == key } ?: return
         reminderStore.savePlanned(planned - rung)

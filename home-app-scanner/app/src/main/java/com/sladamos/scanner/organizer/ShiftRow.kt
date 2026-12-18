@@ -37,6 +37,7 @@ class ShiftRow(private val organizerParts: OrganizerParts, private val homeAppCo
 
     private val fieldShape = RoundedCornerShape(12.dp)
     private val mostDigits = 2
+    private val choiceMark = "▾"
     private val units = mapOf(
         PeriodUnit.DAY to R.string.organizer_days,
         PeriodUnit.WEEK to R.string.organizer_weeks,
@@ -96,7 +97,7 @@ class ShiftRow(private val organizerParts: OrganizerParts, private val homeAppCo
     private fun UnitMenu(selected: PeriodUnit, onSelect: (PeriodUnit) -> Unit) {
         var opened by remember { mutableStateOf(false) }
         Box {
-            organizerParts.Chip(stringResource(units.getValue(selected)), Modifier) { opened = true }
+            organizerParts.Chip("${stringResource(units.getValue(selected))} $choiceMark", Modifier) { opened = true }
             DropdownMenu(expanded = opened, onDismissRequest = { opened = false }) {
                 units.forEach { (unit, label) ->
                     DropdownMenuItem(

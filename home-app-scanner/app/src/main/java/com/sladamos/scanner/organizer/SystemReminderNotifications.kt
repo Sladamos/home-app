@@ -1,17 +1,13 @@
 package com.sladamos.scanner.organizer
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import com.sladamos.scanner.MainActivity
 import com.sladamos.scanner.R
 import java.time.LocalDate
@@ -27,17 +23,17 @@ class SystemReminderNotifications(
     private val scheme = "organizer-answer"
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
 
+    override fun allowed(): Boolean = notificationManager.areNotificationsEnabled()
+
     override fun show(reminderNotice: ReminderNotice) {
-        if (allowed()) {
-            notificationManager.createNotificationChannel(
-                NotificationChannel(
-                    channelId,
-                    context.getString(R.string.organizer_channel),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ),
-            )
-            notificationManager.notify(tagOf(reminderNotice), notificationId, notificationOf(reminderNotice, false))
-        }
+        notificationManager.createNotificationChannel(
+            NotificationChannel(
+                channelId,
+                context.getString(R.string.organizer_channel),
+                NotificationManager.IMPORTANCE_HIGH,
+            ),
+        )
+        notificationManager.notify(tagOf(reminderNotice), notificationId, notificationOf(reminderNotice, false))
     }
 
     override fun leaveOut(taskId: String) {
@@ -123,13 +119,5 @@ class SystemReminderNotifications(
 
     private fun tagOf(reminderNotice: ReminderNotice): String {
         return reminderNotice.tasks.singleOrNull()?.id ?: reminderNotice.kind.name
-    }
-
-    private fun allowed(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return true
-        }
-        return ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
     }
 }

@@ -55,3 +55,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0030](0030-expenses-written-on-the-phone.md) | Expenses written on the phone | Accepted |
 | [0031](0031-recurring-operations-wait-for-a-check.md) | Recurring operations wait for a check | Accepted |
 | [0032](0032-organizer-module-tasks-and-reminders.md) | Organizer module: tasks and reminders | Accepted |
+| [0033](0033-organizer-on-the-phone.md) | Organizer on the phone | Accepted |

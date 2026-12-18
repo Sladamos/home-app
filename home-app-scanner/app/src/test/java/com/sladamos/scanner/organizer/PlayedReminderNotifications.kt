@@ -4,7 +4,10 @@ class PlayedReminderNotifications : ReminderNotifications {
 
     val shown = mutableListOf<ReminderNotice>()
     val leftOut = mutableListOf<String>()
+    var permitted = true
     var kept = emptyList<NoticeTask>()
+
+    override fun allowed(): Boolean = permitted
 
     override fun show(reminderNotice: ReminderNotice) {
         shown += reminderNotice
