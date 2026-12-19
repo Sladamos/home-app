@@ -107,6 +107,29 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackStickyNotesInTheirOrder() throws Exception {
+        jdbcTemplate.update("DELETE FROM organizer.sticky_note");
+        String first = api.addStickyNote("A");
+        String second = api.addStickyNote("B");
+        api.orderStickyNotes(first, second);
+        String trashed = api.addStickyNote("W koszu");
+        api.trashStickyNote(trashed);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trashStickyNote(first);
+        api.remove("/sticky-note-trash");
+        api.addStickyNote("Później dodana");
+
+        api.inspect(backup).andExpect(jsonPath("$.stickyNotes").value(3));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/sticky-notes")
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].text").value("A"))
+                .andExpect(jsonPath("$[1].text").value("B"));
+        api.read("/sticky-note-trash").andExpect(jsonPath("$[0].text").value("W koszu"));
+    }
+
+    @Test
     void refusesABackupWhoseFilesAreNotPhotosNorPdfs() throws Exception {
         String warranty = api.addWarranty("Pralka", "2030-07-14");
         byte[] pdf = "%PDF-1.7 faktura".getBytes(StandardCharsets.US_ASCII);
@@ -130,7 +153,8 @@ class OrganizerBackupControllerTest {
 
         api.inspect(backup)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.warranties").value(0));
+                .andExpect(jsonPath("$.warranties").value(0))
+                .andExpect(jsonPath("$.stickyNotes").value(0));
         api.restore(backup).andExpect(status().isNoContent());
     }
 

@@ -1,6 +1,7 @@
 package com.sladamos.organizer.infrastructure;
 
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
+import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;
@@ -19,14 +20,17 @@ public class OrganizerMaintenanceScheduler {
     private final OrganizerBackupService organizerBackupService;
     private final OrganizerTrashService organizerTrashService;
     private final OrganizerWarrantyTrashService organizerWarrantyTrashService;
+    private final OrganizerStickyNoteTrashService organizerStickyNoteTrashService;
 
     public OrganizerMaintenanceScheduler(
             OrganizerBackupService organizerBackupService,
             OrganizerTrashService organizerTrashService,
-            OrganizerWarrantyTrashService organizerWarrantyTrashService) {
+            OrganizerWarrantyTrashService organizerWarrantyTrashService,
+            OrganizerStickyNoteTrashService organizerStickyNoteTrashService) {
         this.organizerBackupService = organizerBackupService;
         this.organizerTrashService = organizerTrashService;
         this.organizerWarrantyTrashService = organizerWarrantyTrashService;
+        this.organizerStickyNoteTrashService = organizerStickyNoteTrashService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -39,6 +43,7 @@ public class OrganizerMaintenanceScheduler {
             return;
         }
         organizerTrashService.purgeExpired();
+        organizerStickyNoteTrashService.purgeExpired();
         purgeWarranties();
     }
 

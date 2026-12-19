@@ -5,6 +5,7 @@ import { DAY_STATS } from '../calendar/calendar-page';
 import { PERIOD_UNITS } from '../data/organizer-models';
 import { MOVE_SCOPES, QUICK_SHIFTS } from '../dialog/move-form';
 import { DRAFT_REMINDERS } from '../dialog/task-draft.service';
+import { NOTE_COLOURS } from '../note/note-models';
 import { WARRANTY_PERIODS, WARRANTY_REMINDERS } from '../warranty/warranty-draft.service';
 
 const LANGUAGES = { pl, en };
@@ -14,7 +15,7 @@ const PLURALS_OF_UNITS = PERIOD_UNITS.flatMap((unit) =>
 );
 
 const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
-  'organizer.side': ['tasks', 'toCheck', 'history', 'trash', 'warranties'],
+  'organizer.side': ['tasks', 'toCheck', 'history', 'trash', 'notes', 'stickyNotes', 'warranties'],
   'organizer.stat': DAY_STATS,
   'organizer.task.recurrences': ['NONE', 'FIXED', 'AFTER_DONE'],
   'organizer.task.reminders': DRAFT_REMINDERS,
@@ -26,6 +27,8 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.history.lateBy': PLURALS,
   'organizer.trash.left': PLURALS,
   'organizer.count': PLURALS,
+  'organizer.note.colours': NOTE_COLOURS,
+  'organizer.note.count': PLURALS,
   'organizer.warranty.count': PLURALS,
   'organizer.warranty.endsIn': PLURALS,
   'organizer.warranty.periods': WARRANTY_PERIODS,

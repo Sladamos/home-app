@@ -5,6 +5,8 @@ import { OrganizerApiService, OrganizerBackupFile } from '../data/organizer-api.
 import { OrganizerLoadingService } from '../data/organizer-loading.service';
 import { BackupSummary } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
+import { NoteTextService } from '../note/note-text.service';
+import { StickyNoteService } from '../note/sticky-note.service';
 import { messageKeyOf } from '../shared/problem-message';
 import { WarrantyTextService } from '../warranty/warranty-text.service';
 import { WarrantyService } from '../warranty/warranty.service';
@@ -19,6 +21,8 @@ export class OrganizerBackupService {
   private readonly organizerLoadingService = inject(OrganizerLoadingService);
   private readonly warrantyService = inject(WarrantyService);
   private readonly warrantyTextService = inject(WarrantyTextService);
+  private readonly stickyNoteService = inject(StickyNoteService);
+  private readonly noteTextService = inject(NoteTextService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
@@ -51,18 +55,19 @@ export class OrganizerBackupService {
     this.currentWork.set(work);
   }
 
-  private askToRestore(file: Blob, { createdAt, tasks, warranties }: BackupSummary): void {
+  private askToRestore(file: Blob, summary: BackupSummary): void {
     this.currentWork.set(null);
     this.confirmService.ask({
       titleKey: 'organizer.backup.confirm.title',
       textKey: 'organizer.backup.confirm.text',
       params: {
-        date: this.localFormatService.dateAndTime(createdAt),
-        tasks: this.counted(tasks, warranties),
-        current: this.counted(
-          this.organizerService.waitingTasks().length,
-          this.warrantyService.warranties().length,
-        ),
+        date: this.localFormatService.dateAndTime(summary.createdAt),
+        tasks: this.counted(summary),
+        current: this.counted({
+          tasks: this.organizerService.waitingTasks().length,
+          warranties: this.warrantyService.warranties().length,
+          stickyNotes: this.stickyNoteService.notes().length,
+        }),
       },
       cancelKey: 'app.cancel',
       confirmKey: 'organizer.backup.confirm.ok',
@@ -71,10 +76,11 @@ export class OrganizerBackupService {
     });
   }
 
-  private counted(tasks: number, warranties: number): string {
+  private counted({ tasks, warranties, stickyNotes }: Omit<BackupSummary, 'createdAt'>): string {
     const key = this.localFormatService.pluralKey('organizer.count', tasks);
     const countedTasks = this.translocoService.translate(key, { count: tasks });
-    return `${countedTasks}, ${this.warrantyTextService.count(warranties)}`;
+    const countedNotes = this.noteTextService.count(stickyNotes);
+    return [countedTasks, countedNotes, this.warrantyTextService.count(warranties)].join(', ');
   }
 
   private upload(file: Blob): void {

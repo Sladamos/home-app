@@ -102,21 +102,3 @@ test('the search finds a task of any month and shows it', async ({ page, agenda 
   await page.getByTestId('search-clear').click();
   await expect(page.getByTestId('undated')).toBeVisible();
 });
-
-test('the hour of reminders is kept', async ({ page, agenda }) => {
-  await agenda.open();
-  await page.getByTestId('open-reminders').click();
-  await page.getByTestId('reminder-hour').click();
-  await page.getByTestId('hour-07').click();
-  await page.getByTestId('minute-30').click();
-  await page.getByTestId('desktop-notices').uncheck();
-  await page.keyboard.press('Escape');
-  await page.getByTestId('confirm').getByRole('button', { name: 'Wróć do edycji' }).click();
-  await page.getByTestId('save').click();
-  await agenda.noDialog();
-
-  await page.reload();
-  await page.getByTestId('open-reminders').click();
-  await expect(page.getByTestId('reminder-hour')).toContainText('07:30');
-  await expect(page.getByTestId('desktop-notices')).not.toBeChecked();
-});

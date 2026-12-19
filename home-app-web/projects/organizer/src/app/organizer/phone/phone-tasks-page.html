@@ -21,6 +21,9 @@
             <b>{{ row.plan.title }}</b>
           }
           <q data-testid="phone-text">{{ row.text }}</q>
+          @if (row.description) {
+            <span class="written" data-testid="phone-description">{{ row.description }}</span>
+          }
           <span class="pills">
             @if (!row.plan.title) {
               <span class="pill bad" data-testid="missing">{{ t('organizer.error.title') }}</span>

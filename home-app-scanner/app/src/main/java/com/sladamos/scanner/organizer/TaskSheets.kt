@@ -76,9 +76,16 @@ class TaskSheets(private val organizerController: OrganizerController, private v
             Facts(agendaTask)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 homeAppParts.PrimaryButton(stringResource(R.string.organizer_mark_done)) { finish(agendaTask, onOpen) }
-                val moving = if (agendaTask.due == null) R.string.organizer_set_date else R.string.organizer_move
+                val moving = if (agendaTask.due == null) R.string.organizer_set_due else R.string.organizer_change_due
                 homeAppParts.SecondaryButton(stringResource(moving)) {
                     onOpen(OpenedTask(agendaTask, OpenedSheet.MOVE))
+                }
+                val described = agendaTask.description.isNotBlank()
+                val describing =
+                    if (described) R.string.organizer_change_description else R.string.organizer_add_description
+                homeAppParts.SecondaryButton(stringResource(describing)) {
+                    organizerController.openDescription(agendaTask)
+                    onOpen(null)
                 }
             }
         }

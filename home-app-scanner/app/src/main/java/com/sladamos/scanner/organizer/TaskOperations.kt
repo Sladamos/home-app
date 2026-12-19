@@ -35,6 +35,41 @@ class TaskOperations(private val today: () -> LocalDate, private val newId: () -
         return move(seenTask, tomorrow, false)
     }
 
+    fun reschedule(agendaTask: AgendaTask, newDue: TaskDue, wholeSchedule: Boolean): TaskOperation {
+        val due = agendaTask.due
+        if (due?.time == newDue.time) {
+            return move(SeenTask(agendaTask.id, due?.date), newDue.date, wholeSchedule)
+        }
+        val arguments = mapOf(
+            "task_id" to agendaTask.id,
+            "seen_date" to due?.date?.toString(),
+            "seen_time" to due?.time?.toString(),
+            "new_date" to newDue.date.toString(),
+            "new_time" to newDue.time?.toString(),
+            "whole_schedule" to wholeSchedule,
+        )
+        return TaskOperation("reschedule_phone_task", arguments)
+    }
+
+    fun undoReschedule(agendaTask: AgendaTask, newDue: TaskDue): TaskOperation {
+        val undoMove = undoMove(agendaTask, newDue.date)
+        val due = agendaTask.due
+        if (due?.time == newDue.time) {
+            return undoMove
+        }
+        val times = mapOf("seen_time" to newDue.time?.toString(), "old_time" to due?.time?.toString())
+        return TaskOperation("undo_phone_reschedule", undoMove.arguments + times)
+    }
+
+    fun describe(descriptionDraft: DescriptionDraft): TaskOperation {
+        val arguments = mapOf(
+            "task_id" to descriptionDraft.taskId,
+            "seen_description" to descriptionDraft.opened,
+            "new_description" to descriptionDraft.text.trim(),
+        )
+        return TaskOperation("describe_phone_task", arguments)
+    }
+
     fun undoMove(agendaTask: AgendaTask, movedTo: LocalDate): TaskOperation {
         val schedule = agendaTask.recurrence?.schedule
         val arguments = mapOf(

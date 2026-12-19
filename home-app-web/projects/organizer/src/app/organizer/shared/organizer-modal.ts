@@ -21,10 +21,7 @@ export type ModalSize = 'small' | 'narrow' | 'wide';
         [cdkTrapFocusAutoCapture]="true"
       >
         <div class="d-head">
-          @if (headingShown()) {
-            <h2 [class.struck]="struck()">{{ heading() }}</h2>
-          }
-          <ng-content select="[dialogHead]" />
+          <h2 [class.struck]="struck()">{{ heading() }}</h2>
           <button
             type="button"
             class="icon-btn"
@@ -50,7 +47,6 @@ export type ModalSize = 'small' | 'narrow' | 'wide';
 export class OrganizerModal {
   readonly heading = input.required<string>();
   readonly testId = input.required<string>();
-  readonly headingShown = input(true);
   readonly struck = input(false);
   readonly size = input<ModalSize>('small');
   readonly changed = input(false);

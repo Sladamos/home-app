@@ -18,10 +18,10 @@
       "toCheck": "To check",
       "history": "History",
       "trash": "Trash",
-      "settings": "Settings",
-      "reminders": "Reminders",
       "backup": "Backup",
-      "warranties": "Warranties"
+      "warranties": "Warranties",
+      "notes": "Notes",
+      "stickyNotes": "Sticky notes"
     },
     "stat": {
       "late": "overdue",
@@ -127,7 +127,7 @@
     "task": {
       "new": "New task",
       "edit": "Edit task",
-      "title": "What needs to be done?",
+      "title": "Name",
       "due": "Due",
       "hour": "Time",
       "withDate": "With a date",
@@ -228,7 +228,7 @@
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Everything in the trash will be gone for good: tasks with their history and warranties with their proofs of purchase.",
+        "text": "Everything in the trash will be gone for good: tasks with their history, sticky notes and warranties with their proofs of purchase.",
         "ok": "Empty it"
       }
     },
@@ -238,6 +238,7 @@
       "ok": "Delete"
     },
     "settings": {
+      "reminders": "Reminders",
       "hour": "Usual hour",
       "notices": "Windows notifications"
     },
@@ -267,14 +268,14 @@
       "ok": "Discard changes"
     },
     "error": {
-      "title": "Say what needs to be done",
+      "title": "Enter a name",
       "date": "Choose a day",
       "count": "A number from 1 to 999",
       "repeat": "A number from 1 to 365",
       "unexpected": "Something went wrong. Try again.",
       "offline": "No connection to the app. Check if it is running.",
       "load": "Could not load the Organizer",
-      "name": "Say what has a warranty"
+      "name": "Enter a name"
     },
     "count": {
       "one": "{{count}} task",
@@ -290,7 +291,7 @@
       "format": "This is not a backup of the Organizer",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history, warranties and reminder settings will be replaced with those from the backup.",
+        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history, sticky notes, warranties and reminder settings will be replaced with those from the backup.",
         "ok": "Load the backup"
       },
       "working": {
@@ -324,7 +325,12 @@
       "proofId": "Wrong id of the proof of purchase.",
       "proofName": "The file name can have up to 255 characters.",
       "proofKind": "A proof of purchase is a photo or a PDF.",
-      "proofSize": "A file can have up to 20 MB."
+      "proofSize": "A file can have up to 20 MB.",
+      "noteId": "Wrong id of the sticky note.",
+      "noteText": "A sticky note needs 1 to 1000 characters.",
+      "noteColour": "Wrong colour of the sticky note.",
+      "noteDay": "Wrong day of the sticky note.",
+      "noteOrder": "Wrong order of sticky notes."
     },
     "phone": {
       "none": "Nothing waits to be checked",
@@ -341,9 +347,9 @@
       "title": "Warranty",
       "add": "Add a warranty",
       "new": "New warranty",
-      "edit": "Edit the warranty",
+      "edit": "Edit warranty",
       "search": "Search warranties",
-      "name": "What has a warranty?",
+      "name": "Name",
       "none": "You have no warranties yet",
       "over": "Ended",
       "until": "until {{day}}",
@@ -407,6 +413,34 @@
       "notFound": "This file does not exist any more.",
       "otherWarranty": "This file belongs to another warranty.",
       "storage": "The file storage does not answer. Try again."
+    },
+    "note": {
+      "new": "New sticky note",
+      "search": "Search sticky notes",
+      "none": "You have no sticky notes yet",
+      "example": "What to write down?",
+      "text": "Text of the note",
+      "colour": "Colour",
+      "colours": {
+        "YELLOW": "Yellow",
+        "ORANGE": "Orange",
+        "PINK": "Pink",
+        "VIOLET": "Violet",
+        "BLUE": "Blue",
+        "GREEN": "Green"
+      },
+      "added": "Sticky note added",
+      "settle": "Done",
+      "settled": "Done",
+      "restored": "Sticky note restored",
+      "count": {
+        "one": "{{count}} sticky note",
+        "few": "{{count}} sticky notes",
+        "many": "{{count}} sticky notes",
+        "other": "{{count}} sticky notes"
+      },
+      "notFound": "This sticky note does not exist any more.",
+      "inTrash": "This sticky note is in the trash."
     }
   }
 }

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.HomeApp;
 import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
+import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
+import com.sladamos.organizer.application.note.StickyNoteViewMapper;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.task.TaskViewMapper;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
@@ -12,6 +14,12 @@ import com.sladamos.organizer.application.warranty.WarrantyViewMapper;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;
+import com.sladamos.organizer.domain.note.NoteColour;
+import com.sladamos.organizer.domain.note.StickyNote;
+import com.sladamos.organizer.domain.note.StickyNoteContent;
+import com.sladamos.organizer.domain.note.StickyNoteId;
+import com.sladamos.organizer.domain.note.StickyNoteRepository;
+import com.sladamos.organizer.domain.note.StickyNoteState;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskDescription;
@@ -79,6 +87,9 @@ class OrganizerMaintenanceSchedulerTest {
     @Autowired
     private WarrantyProofRepository warrantyProofRepository;
 
+    @Autowired
+    private StickyNoteRepository stickyNoteRepository;
+
     private final RecordedProofStorage proofStorage = new RecordedProofStorage();
 
     private TaskId expired;
@@ -108,7 +119,13 @@ class OrganizerMaintenanceSchedulerTest {
                 new OrganizerTrashService(taskRepository, new TaskViewMapper(), clock);
         OrganizerWarrantyTrashService organizerWarrantyTrashService = new OrganizerWarrantyTrashService(
                 warrantyRepository, warrantyProofRepository, proofStorage, new WarrantyViewMapper(), clock);
-        new OrganizerMaintenanceScheduler(organizerBackupService, organizerTrashService, organizerWarrantyTrashService)
+        OrganizerStickyNoteTrashService organizerStickyNoteTrashService =
+                new OrganizerStickyNoteTrashService(stickyNoteRepository, new StickyNoteViewMapper(), clock);
+        new OrganizerMaintenanceScheduler(
+                        organizerBackupService,
+                        organizerTrashService,
+                        organizerWarrantyTrashService,
+                        organizerStickyNoteTrashService)
                 .runMaintenance();
     }
 
@@ -145,6 +162,25 @@ class OrganizerMaintenanceSchedulerTest {
 
         assertThat(warrantyRepository.findById(old.id())).isPresent();
         assertThat(taskRepository.findById(expired)).isEmpty();
+    }
+
+    @Test
+    void purgesOldStickyNotes() {
+        StickyNoteId old = stickyNoteTrashedOn(LocalDate.of(2026, 11, 17));
+        StickyNoteId fresh = stickyNoteTrashedOn(LocalDate.of(2026, 11, 18));
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(stickyNoteRepository.findById(old)).isEmpty();
+        assertThat(stickyNoteRepository.findById(fresh)).isPresent();
+    }
+
+    private StickyNoteId stickyNoteTrashedOn(LocalDate day) {
+        StickyNoteId id = new StickyNoteId(UUID.randomUUID());
+        StickyNoteContent content = new StickyNoteContent("Pudełko", NoteColour.BLUE);
+        StickyNoteState state = new StickyNoteState(0, day, Optional.of(day));
+        stickyNoteRepository.save(new StickyNote(id, content, state));
+        return id;
     }
 
     private Warranty warrantyTrashedOn(LocalDate day) {

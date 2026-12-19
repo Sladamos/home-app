@@ -48,11 +48,13 @@ class OrganizerPhoneTaskControllerTest {
     @Test
     void showsWaitingSentencesInTheOrderTheyCame() throws Exception {
         String first = sendFromPhone("jutro 18 odebrać paczkę");
+        jdbcTemplate.update("UPDATE organizer.phone_task SET description = 'Kod 1234'");
         sendFromPhone("kupić żarówki");
 
         api.read("/phone-tasks")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].text", contains("jutro 18 odebrać paczkę", "kupić żarówki")))
+                .andExpect(jsonPath("$[*].description", contains("Kod 1234", "")))
                 .andExpect(jsonPath("$[0].id").value(first))
                 .andExpect(jsonPath("$[0].writtenAt").value("2026-12-18T09:30:00"));
         api.read("/tasks").andExpect(jsonPath("$", hasSize(0)));

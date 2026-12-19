@@ -1,5 +1,7 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { PHONES_ROUTE, SETTINGS_ROUTE } from '@home-app/shell';
+import { NoteWritingService } from './organizer/note/note-writing.service';
 
 export const routes: Routes = [
   {
@@ -27,6 +29,12 @@ export const routes: Routes = [
         path: 'trash',
         loadComponent: () =>
           import('./organizer/trash/trash-page').then((module) => module.TrashPage),
+      },
+      {
+        path: 'sticky-notes',
+        loadComponent: () =>
+          import('./organizer/note/sticky-note-page').then((module) => module.StickyNotePage),
+        canDeactivate: [() => inject(NoteWritingService).mayLeave()],
       },
       {
         path: 'warranties',

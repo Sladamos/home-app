@@ -1,6 +1,7 @@
 package com.sladamos.organizer.domain.contents;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import com.sladamos.organizer.domain.note.StickyNote;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskCompletion;
@@ -10,11 +11,16 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public record OrganizerContents(
-        List<Task> tasks, List<TaskCompletion> completions, WarrantyContents warranties, ReminderSettings settings) {
+        List<Task> tasks,
+        List<TaskCompletion> completions,
+        WarrantyContents warranties,
+        List<StickyNote> stickyNotes,
+        ReminderSettings settings) {
 
     public OrganizerContents {
         tasks = List.copyOf(tasks);
         completions = List.copyOf(completions);
+        stickyNotes = List.copyOf(stickyNotes);
         Set<TaskId> taskIds = tasks.stream().map(Task::id).collect(Collectors.toSet());
         boolean allKnown = completions.stream().map(TaskCompletion::taskId).allMatch(taskIds::contains);
         if (!allKnown || warranties == null || settings == null) {

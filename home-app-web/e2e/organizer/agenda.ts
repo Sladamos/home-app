@@ -94,6 +94,17 @@ export class Agenda {
     return this.page.getByTestId('warranty').filter({ hasText: name });
   }
 
+  note(text: string): Locator {
+    return this.page.getByTestId('note').filter({ hasText: text });
+  }
+
+  async addNote(text: string): Promise<void> {
+    await this.page.getByTestId('new-note').click();
+    await this.page.getByTestId('note-text').fill(text);
+    await this.page.getByTestId('save').click();
+    await expect(this.note(text)).toBeVisible();
+  }
+
   async noDialog(): Promise<void> {
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
   }

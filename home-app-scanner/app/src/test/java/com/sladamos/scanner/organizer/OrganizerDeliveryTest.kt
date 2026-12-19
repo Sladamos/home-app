@@ -14,7 +14,7 @@ class OrganizerDeliveryTest {
     private val undo = QueuedOperation(phoneConnection.projectUrl, TaskOperation("undo", mapOf("id" to "c1")))
 
     private fun sentence(text: String): WrittenSentence {
-        return WrittenSentence(text, phoneConnection.projectUrl, text, LocalDateTime.of(2026, 12, 18, 9, 30))
+        return WrittenSentence(text, phoneConnection.projectUrl, text, "", LocalDateTime.of(2026, 12, 18, 9, 30))
     }
 
     @Test

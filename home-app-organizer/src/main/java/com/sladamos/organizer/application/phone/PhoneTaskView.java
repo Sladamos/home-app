@@ -6,5 +6,5 @@ import java.util.UUID;
 
 @Schema(
         name = "OrganizerPhoneTaskView",
-        requiredProperties = {"id", "text", "writtenAt"})
-public record PhoneTaskView(UUID id, String text, LocalDateTime writtenAt) {}
+        requiredProperties = {"id", "text", "description", "writtenAt"})
+public record PhoneTaskView(UUID id, String text, String description, LocalDateTime writtenAt) {}

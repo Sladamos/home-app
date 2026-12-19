@@ -21,6 +21,14 @@ async function startOver(request: APIRequestContext) {
     const removed = await request.put(`${API}/warranty-trash/${id}`);
     expect(removed.ok()).toBe(true);
   }
+  const written = await request.get(`${API}/sticky-notes`);
+  const notes: Stored[] = await written.json();
+  for (const { id } of notes) {
+    const removed = await request.put(`${API}/sticky-note-trash/${id}`);
+    expect(removed.ok()).toBe(true);
+  }
+  const thrownAway = await request.delete(`${API}/sticky-note-trash`);
+  expect(thrownAway.ok()).toBe(true);
   const forgotten = await request.delete(`${API}/warranty-trash`);
   expect(forgotten.ok()).toBe(true);
   const emptied = await request.delete(`${API}/trash`);

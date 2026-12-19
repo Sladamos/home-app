@@ -7,13 +7,16 @@ import { OrganizerService } from '../data/organizer.service';
 import { CalendarDayService } from '../dates/calendar-day.service';
 import { TodayService } from '../dates/today.service';
 import { TaskActionService } from '../dialog/task-action.service';
+import { NoteActionService } from '../note/note-action.service';
+import { NoteColour } from '../note/note-models';
+import { StickyNoteService } from '../note/sticky-note.service';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { WarrantyActionService } from '../warranty/warranty-action.service';
 import { WarrantyService } from '../warranty/warranty.service';
 
 interface TrashedThing extends TrashedTask {
-  readonly warranty: boolean;
-  readonly testId: string;
+  readonly kind: 'task' | 'warranty' | 'note';
+  readonly colour: NoteColour | null;
 }
 
 @Component({
@@ -37,10 +40,15 @@ interface TrashedThing extends TrashedTask {
       </div>
       <div class="rows">
         @for (thing of trashed(); track thing.id) {
-          <div class="row-card" [attr.data-testid]="thing.testId">
+          <div class="row-card" [attr.data-testid]="'trashed-' + thing.kind">
+            @if (thing.colour) {
+              <span class="scrap" [attr.data-colour]="thing.colour"></span>
+            }
             <span class="open">
               <b>{{
-                thing.warranty ? t('organizer.warranty.named', { name: thing.title }) : thing.title
+                thing.kind === 'warranty'
+                  ? t('organizer.warranty.named', { name: thing.title })
+                  : thing.title
               }}</b>
               <span class="meta">{{ t(leftKey(thing), { count: daysLeft(thing) }) }}</span>
             </span>
@@ -68,6 +76,8 @@ export class TrashPage {
   private readonly organizerService = inject(OrganizerService);
   private readonly warrantyService = inject(WarrantyService);
   private readonly warrantyActionService = inject(WarrantyActionService);
+  private readonly stickyNoteService = inject(StickyNoteService);
+  private readonly noteActionService = inject(NoteActionService);
   private readonly taskActionService = inject(TaskActionService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
   private readonly calendarDayService = inject(CalendarDayService);
@@ -79,24 +89,35 @@ export class TrashPage {
   protected readonly trashed = computed<readonly TrashedThing[]>(() => {
     const tasks = this.organizerService
       .trash()
-      .map((task) => ({ ...task, warranty: false, testId: 'trashed-task' }));
+      .map((task) => ({ ...task, kind: 'task' as const, colour: null }));
     const warranties = this.warrantyService.trash().map(({ name, ...warranty }) => ({
       ...warranty,
       title: name,
-      warranty: true,
-      testId: 'trashed-warranty',
+      kind: 'warranty' as const,
+      colour: null,
     }));
-    return [...tasks, ...warranties].sort((first, second) =>
+    const notes = this.stickyNoteService.trash().map(({ text, ...note }) => ({
+      ...note,
+      title: text,
+      kind: 'note' as const,
+    }));
+    return [...tasks, ...warranties, ...notes].sort((first, second) =>
       second.trashedOn.localeCompare(first.trashedOn),
     );
   });
 
-  protected restore({ id, title, warranty }: TrashedThing): void {
-    if (warranty) {
-      this.warrantyActionService.restore(id, title);
-      return;
+  protected restore({ id, title, kind }: TrashedThing): void {
+    switch (kind) {
+      case 'task':
+        this.taskActionService.restore(id, title);
+        break;
+      case 'warranty':
+        this.warrantyActionService.restore(id, title);
+        break;
+      case 'note':
+        this.noteActionService.restore(id);
+        break;
     }
-    this.taskActionService.restore(id, title);
   }
 
   protected daysLeft({ purgedOn }: TrashedThing): number {
@@ -120,7 +141,11 @@ export class TrashPage {
   }
 
   private empty(): void {
-    const emptying = concat(this.warrantyService.emptyTrash(), this.organizerService.emptyTrash());
+    const emptying = concat(
+      this.warrantyService.emptyTrash(),
+      this.stickyNoteService.emptyTrash(),
+      this.organizerService.emptyTrash(),
+    );
     this.organizerSavingService.save(emptying, () =>
       this.toastService.show({ messageKey: 'organizer.toast.trashEmptied' }),
     );

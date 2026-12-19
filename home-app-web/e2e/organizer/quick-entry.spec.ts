@@ -33,7 +33,7 @@ test('a sentence with only a date says what is missing', async ({ page, agenda }
   await page.getByTestId('quick-text').fill('jutro');
   await page.getByTestId('quick-save').click();
 
-  await expect(page.getByTestId('quick-understood')).toContainText('Podaj, co trzeba zrobić');
+  await expect(page.getByTestId('quick-understood')).toContainText('Podaj nazwę');
   await expect(page.getByTestId('quick-text')).toHaveValue('jutro');
 });
 

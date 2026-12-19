@@ -57,7 +57,8 @@ class OrganizerModuleTest {
                         "phone_task",
                         "warranty",
                         "warranty_proof",
-                        "shown_warranty_reminder");
+                        "shown_warranty_reminder",
+                        "sticky_note");
     }
 
     @Test

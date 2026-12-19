@@ -11,10 +11,12 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
   await agenda.addOn('odebrać kurtkę', agenda.dayAfter(-2));
   await agenda.add('kran');
   const writtenAt = `${agenda.dayAfter(0)}T09:30:00`;
-  const waiting = [{ id: randomUUID(), text: 'jutro', writtenAt }];
+  const waiting = [{ id: randomUUID(), text: 'jutro', description: 'Kod 1234', writtenAt }];
   await page.route('**/api/organizer/phone-tasks', (route) => route.fulfill({ json: waiting }));
   await page.reload();
 
+  await page.getByTestId('open-stickyNotes').click();
+  await agenda.addNote('Wiertarka');
   await page.getByTestId('open-warranties').click();
   await page.getByTestId('new-warranty').click();
   await page.getByTestId('name').fill('Pralka');
@@ -35,8 +37,10 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
     for (const screen of [
       'calendar',
       'task-form',
-      'reminder-settings',
       'to-check',
+      'sticky-notes',
+      'note-form',
+      'settings',
       'warranties',
       'warranty-details',
       'proof-viewer',
@@ -45,12 +49,21 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
       if (screen === 'task-form') {
         await page.getByTestId('new-task').click();
       }
-      if (screen === 'reminder-settings') {
-        await page.getByTestId('open-reminders').click();
-      }
       if (screen === 'to-check') {
         await page.getByTestId('open-toCheck').click();
         await expect(page.getByTestId('missing')).toBeVisible();
+      }
+      if (screen === 'sticky-notes') {
+        await page.getByTestId('open-stickyNotes').click();
+        await expect(agenda.note('Wiertarka')).toBeVisible();
+      }
+      if (screen === 'note-form') {
+        await agenda.note('Wiertarka').getByTestId('note-read').click();
+        await expect(page.getByTestId('note-form')).toBeVisible();
+      }
+      if (screen === 'settings') {
+        await page.getByTestId('settings-open').click();
+        await expect(page.getByTestId('reminder-settings')).toBeVisible();
       }
       if (screen === 'warranties') {
         await page.getByTestId('open-warranties').click();

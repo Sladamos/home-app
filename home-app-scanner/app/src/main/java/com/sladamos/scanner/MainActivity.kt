@@ -40,12 +40,19 @@ import com.sladamos.scanner.organizer.OrganizerReminders
 import com.sladamos.scanner.organizer.OrganizerReplyReader
 import com.sladamos.scanner.organizer.OrganizerScreen
 import com.sladamos.scanner.organizer.OrganizerTools
+import com.sladamos.scanner.organizer.PhoneFunctions
 import com.sladamos.scanner.organizer.PreferencesOrganizerStore
 import com.sladamos.scanner.organizer.PreferencesReminderChoiceStore
 import com.sladamos.scanner.organizer.QueuedOperationsText
 import com.sladamos.scanner.organizer.ReminderSettings
 import com.sladamos.scanner.organizer.ReminderSettingsCard
 import com.sladamos.scanner.organizer.WrittenSentencesText
+import com.sladamos.scanner.organizer.note.DatabaseNotesRelay
+import com.sladamos.scanner.organizer.note.NotesController
+import com.sladamos.scanner.organizer.note.NotesReader
+import com.sladamos.scanner.organizer.note.NotesText
+import com.sladamos.scanner.organizer.note.NotesTools
+import com.sladamos.scanner.organizer.note.PreferencesNotesStore
 import com.sladamos.scanner.tocheck.ToCheckReminderPreference
 import com.sladamos.scanner.tocheck.ToCheckReminderSwitch
 import com.sladamos.scanner.tocheck.ToCheckReminderWorker
@@ -100,11 +107,14 @@ class MainActivity : ComponentActivity() {
         val financeController =
             FinanceController(financeTools(databaseFunctions), connectionController, lifecycleScope)
         val organizerReminders = OrganizerReminders(applicationContext)
+        val notesStore = PreferencesNotesStore(this, NotesText())
         val organizerController = OrganizerController(
             organizerTools(databaseFunctions, organizerReminders),
             connectionController,
             lifecycleScope,
         )
+        val notesController =
+            NotesController(notesTools(databaseFunctions, notesStore), connectionController, lifecycleScope)
         val shownModules = ShownModules(PreferencesHiddenModuleStore(this))
         val reminderSettings = ReminderSettings(PreferencesReminderChoiceStore(this))
         val previousVersionButton = PreviousVersionButton(phoneUpdates, homeAppParts)
@@ -123,7 +133,7 @@ class MainActivity : ComponentActivity() {
             SettingsScreen(appNavigation, connectionController, pageHeader, settingsParts, homeAppLook),
             ScannerScreen(scannerController, appNavigation, cameraAccess, homeAppLook),
             FinanceScreen(financeController, appNavigation, pageHeader, homeAppLook),
-            OrganizerScreen(organizerController, appNavigation, pageHeader, homeAppLook),
+            OrganizerScreen(organizerController, appNavigation, pageHeader, notesController, homeAppLook),
         )
         val updateDialog = UpdateDialog(phoneUpdates, homeAppColors)
         val homeAppScreen = HomeAppScreen(connectionController, appScreens, updateDialog, homeAppColors)
@@ -138,7 +148,12 @@ class MainActivity : ComponentActivity() {
             snapshotFlow {
                 val connected = connectionController.connectionState.savedConnection != null
                 Triple(reminderSettings.choice, shownModules.modules, connected)
-            }.collect { organizerReminders.settingsChanged() }
+            }.collect { (_, _, connected) ->
+                organizerReminders.settingsChanged()
+                if (!connected) {
+                    notesStore.forgetKnown()
+                }
+            }
         }
         if (savedInstanceState == null && opensOrganizer(intent)) {
             appNavigation.open(AppPage.ORGANIZER)
@@ -212,10 +227,21 @@ class MainActivity : ComponentActivity() {
     ): OrganizerTools {
         return OrganizerTools(
             PreferencesOrganizerStore(this, WrittenSentencesText(), QueuedOperationsText()),
-            DatabaseOrganizerRelay(databaseFunctions, AgendaReader(), OrganizerReplyReader()),
+            DatabaseOrganizerRelay(PhoneFunctions(databaseFunctions), AgendaReader(), OrganizerReplyReader()),
             BackgroundOrganizer(applicationContext),
             organizerReminders,
             LocalDateTime::now,
+            Dispatchers.IO,
+        )
+    }
+
+    private fun notesTools(databaseFunctions: DatabaseFunctions, notesStore: PreferencesNotesStore): NotesTools {
+        val phoneFunctions = PhoneFunctions(databaseFunctions)
+        return NotesTools(
+            notesStore,
+            DatabaseNotesRelay(phoneFunctions, NotesReader(NotesText()), OrganizerReplyReader()),
+            BackgroundOrganizer(applicationContext),
+            LocalDate::now,
             Dispatchers.IO,
         )
     }

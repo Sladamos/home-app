@@ -3,29 +3,27 @@
     size="wide"
     testId="warranty-form"
     [heading]="warrantyId() ? t('organizer.warranty.edit') : t('organizer.warranty.new')"
-    [headingShown]="false"
     [changed]="changed()"
     (closed)="leave()"
   >
-    <input
-      dialogHead
-      class="title-in"
-      form="warranty-form"
-      maxlength="200"
-      autocomplete="off"
-      cdkFocusInitial
-      data-testid="name"
-      [class.bad]="errors().name"
-      [value]="draft().name"
-      [attr.placeholder]="t('organizer.warranty.name')"
-      [attr.aria-label]="t('organizer.warranty.name')"
-      [attr.aria-invalid]="!!errors().name"
-      (input)="changeText('name', $event)"
-    />
-    <form id="warranty-form" class="task-form" novalidate (submit)="save($event)">
-      @if (errors().name; as problem) {
-        <span class="msg" role="alert">{{ t(problem) }}</span>
-      }
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="warranty-form-name">{{ t('organizer.warranty.name') }}</label>
+        <input
+          class="in"
+          id="warranty-form-name"
+          maxlength="200"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="name"
+          [value]="draft().name"
+          [attr.aria-invalid]="!!errors().name"
+          (input)="changeText('name', $event)"
+        />
+        @if (errors().name; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
       <div class="cards">
         <section class="card full">
           <h3><app-icon name="file" />{{ t('organizer.proof.title') }}</h3>

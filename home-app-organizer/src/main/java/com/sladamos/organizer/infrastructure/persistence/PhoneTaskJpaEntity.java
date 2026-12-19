@@ -20,6 +20,9 @@ public class PhoneTaskJpaEntity {
     @Column(name = "written_text", nullable = false, length = 300)
     private String writtenText;
 
+    @Column(nullable = false, length = 3000)
+    private String description;
+
     @Column(name = "written_at", nullable = false)
     private LocalDateTime writtenAt;
 
@@ -31,6 +34,10 @@ public class PhoneTaskJpaEntity {
 
     public String getWrittenText() {
         return writtenText;
+    }
+
+    public String getDescription() {
+        return description;
     }
 
     public LocalDateTime getWrittenAt() {

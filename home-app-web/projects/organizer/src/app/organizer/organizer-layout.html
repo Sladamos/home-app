@@ -17,9 +17,6 @@
         </button>
       }
     }
-    <button type="button" class="chip" (click)="organizerDialogService.openSettings()">
-      {{ t('organizer.side.reminders') }}
-    </button>
     <button
       type="button"
       class="chip"
@@ -62,15 +59,6 @@
             </button>
           }
         }
-        <h3>{{ t('organizer.side.settings') }}</h3>
-        <button
-          type="button"
-          data-testid="open-reminders"
-          [disabled]="!organizerLoadingService.ready()"
-          (click)="organizerDialogService.openSettings()"
-        >
-          {{ t('organizer.side.reminders') }}
-        </button>
         <h3>{{ t('organizer.side.backup') }}</h3>
         <button
           type="button"
@@ -146,9 +134,6 @@
       }
       @case ('warrantyForm') {
         <app-warranty-form [warrantyId]="opened.id" />
-      }
-      @case ('settings') {
-        <app-reminder-settings-form />
       }
     }
   }

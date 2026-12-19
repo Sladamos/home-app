@@ -1,0 +1,262 @@
+@import '@fontsource/patrick-hand/latin.css';
+@import '@fontsource/patrick-hand/latin-ext.css';
+
+[data-colour='YELLOW'] {
+  --paper: #f7df7e;
+}
+[data-colour='ORANGE'] {
+  --paper: #f6bd88;
+}
+[data-colour='PINK'] {
+  --paper: #f2afc3;
+}
+[data-colour='VIOLET'] {
+  --paper: #cdb8f3;
+}
+[data-colour='BLUE'] {
+  --paper: #a6cff0;
+}
+[data-colour='GREEN'] {
+  --paper: #b2dba4;
+}
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr));
+  grid-auto-rows: 4px;
+  align-items: start;
+  column-gap: 26px;
+  min-height: calc(100vh - 260px);
+  padding: 30px 28px 10px;
+  border: 1px solid var(--soft-line);
+  border-radius: 20px;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--muted) 22%, transparent) 1.2px,
+        transparent 1.5px
+      )
+      0 0 / 22px 22px,
+    color-mix(in srgb, var(--surface) 70%, var(--app-bg));
+}
+.slip {
+  --ink: #33291c;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 124px;
+  color: var(--ink);
+  transform: rotate(var(--tilt));
+  transition: transform 0.16s;
+  filter: drop-shadow(0 2px 2px #0000004d) drop-shadow(0 10px 12px #00000047);
+}
+.slip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  background: linear-gradient(170deg, #ffffff59, transparent 45%, #0000000f), var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+.slip::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px 0 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--paper) 72%, #000) 0%,
+    color-mix(in srgb, var(--paper) 88%, #fff) 50%,
+    transparent 51%
+  );
+  pointer-events: none;
+}
+.tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 84px;
+  height: 23px;
+  margin-left: -42px;
+  transform: rotate(calc(var(--tilt) * -2));
+  background: linear-gradient(90deg, #fff6 0, #ffffff8c 12%, #ffffff73 88%, #fff6);
+  box-shadow: 0 1px 2px #0003;
+  pointer-events: none;
+}
+.slip[draggable='true']:hover,
+.slip.writing {
+  z-index: 2;
+  transform: rotate(0) translateY(-3px);
+}
+.slip.dragged {
+  opacity: 0.35;
+}
+.slip.target {
+  transform: rotate(0) scale(1.04);
+}
+.slip.target .tape {
+  background: var(--accent-strong);
+}
+.slip :focus-visible {
+  outline-color: var(--ink);
+}
+.slip .read {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  padding: 24px 18px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.slip .words,
+.slip textarea {
+  font:
+    400 1.36rem/1.3 'Patrick Hand',
+    cursive;
+}
+.slip .words {
+  display: -webkit-box;
+  -webkit-line-clamp: 12;
+  -webkit-box-orient: vertical;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.slip-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 2px 32px 10px 18px;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.settle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.settle:hover {
+  background: var(--ink);
+  color: #fff;
+}
+.settle svg {
+  width: 17px;
+  height: 17px;
+}
+.settle > span {
+  position: absolute;
+  right: 100%;
+  margin-right: 2px;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.slip:hover .settle > span,
+.settle:focus-visible > span {
+  opacity: 1;
+}
+.slip.writing {
+  min-height: 210px;
+}
+.slip form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.slip textarea {
+  flex: 1;
+  min-height: 120px;
+  padding: 24px 18px 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  resize: none;
+  field-sizing: content;
+}
+.slip textarea::placeholder {
+  color: #33291cb3;
+}
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 6px 16px 10px;
+}
+.colours button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid #33291c59;
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+}
+.colours button[aria-pressed='true'] {
+  border: 3px solid var(--ink);
+}
+.note-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.note-foot button {
+  padding: 8px 14px;
+  border: 1.5px solid #33291c80;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.93rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.note-foot button[type='submit'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.scrap {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-left: 16px;
+  border-radius: 4px 4px 8px;
+  background: var(--paper);
+}
+.row-card:has(.scrap) .open {
+  padding-left: 8px;
+}
+.row-card:has(.scrap) .open b {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slip {
+    transition: none;
+  }
+}

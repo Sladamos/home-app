@@ -74,6 +74,7 @@ class PhoneOrganizerPostgresTest {
     void connectOnePhone() throws SQLException {
         executeAsSuperuser(
                 "DELETE FROM organizer.phone_task",
+                "DELETE FROM organizer.sticky_note",
                 "DELETE FROM organizer.task",
                 "DELETE FROM home_app.phone",
                 "INSERT INTO home_app.phone (id, name, key_hash, last_seen_at) VALUES ('" + PHONE_ID
@@ -205,6 +206,42 @@ class PhoneOrganizerPostgresTest {
                 oldScheduledOn == null ? null : Integer.toString(oldScheduledOn.getDayOfMonth()));
     }
 
+    private String rescheduleWith(String phoneKey, String seen, String changed) throws SQLException {
+        return answerTo(
+                "anon",
+                "SELECT reschedule_phone_task(?::uuid, ?, ?::uuid, " + seen + ", " + changed + ", false)",
+                PHONE_ID,
+                phoneKey,
+                taskId);
+    }
+
+    private String reschedule(String seen, String changed) throws SQLException {
+        return rescheduleWith(PHONE_KEY, seen, changed);
+    }
+
+    private String undoReschedule(String seen, String old, String oldSchedule) throws SQLException {
+        return answerTo(
+                "anon",
+                "SELECT undo_phone_reschedule(?::uuid, ?, ?::uuid, " + seen + ", " + old + ", " + oldSchedule + ")",
+                PHONE_ID,
+                PHONE_KEY,
+                taskId);
+    }
+
+    private String describeWith(String phoneKey, String seen, String description) throws SQLException {
+        String call = "SELECT describe_phone_task(?::uuid, ?, ?::uuid, ?, ?)";
+        return answerTo("anon", call, PHONE_ID, phoneKey, taskId, seen, description);
+    }
+
+    private String describe(String seen, String description) throws SQLException {
+        return describeWith(PHONE_KEY, seen, description);
+    }
+
+    private String writeDescribed(String text, String description) throws SQLException {
+        String call = "SELECT write_phone_task(?::uuid, ?, ?::uuid, ?, ?, ?::timestamp)";
+        return answerTo("anon", call, PHONE_ID, PHONE_KEY, taskId, text, description, WRITTEN_AT);
+    }
+
     private String agendaWith(String phoneKey, String path) throws SQLException {
         String call = "SELECT jsonb_path_query_array(organizer_agenda(?::uuid, ?, ?::date), '" + path + "')::text";
         return answerTo("anon", call, PHONE_ID, phoneKey, today.toString());
@@ -212,6 +249,139 @@ class PhoneOrganizerPostgresTest {
 
     private String agenda(String path) throws SQLException {
         return agendaWith(PHONE_KEY, path);
+    }
+
+    private String saveNoteWith(String phoneKey, String noteId, String text, String colour, String seenText)
+            throws SQLException {
+        return answerTo(
+                "anon",
+                "SELECT put_phone_sticky_note(?::uuid, ?, ?::uuid, ?, ?, ?, ?::date)",
+                PHONE_ID,
+                phoneKey,
+                noteId,
+                text,
+                colour,
+                seenText,
+                today.toString());
+    }
+
+    private String addNote(String noteId, String text) throws SQLException {
+        return saveNoteWith(PHONE_KEY, noteId, text, "YELLOW", null);
+    }
+
+    private String editNote(String noteId, String text, String seenText) throws SQLException {
+        return saveNoteWith(PHONE_KEY, noteId, text, "BLUE", seenText);
+    }
+
+    private String settleNote(String noteId) throws SQLException {
+        String call = "SELECT settle_phone_sticky_note(?::uuid, ?, ?::uuid, ?::date)";
+        return answerTo("anon", call, PHONE_ID, PHONE_KEY, noteId, today.toString());
+    }
+
+    private String restoreNote(String noteId) throws SQLException {
+        String call = "SELECT restore_phone_sticky_note(?::uuid, ?, ?::uuid)";
+        return answerTo("anon", call, PHONE_ID, PHONE_KEY, noteId);
+    }
+
+    private String notesWith(String phoneKey, String path) throws SQLException {
+        String call = "SELECT jsonb_path_query_array(organizer_sticky_notes(?::uuid, ?), '" + path + "')::text";
+        return answerTo("anon", call, PHONE_ID, phoneKey);
+    }
+
+    private String notes() throws SQLException {
+        return notesWith(PHONE_KEY, "$.notes[*].text");
+    }
+
+    @Test
+    void addsAStickyNoteFromThePhoneOnceInFrontOfTheOthers() throws SQLException {
+        String first = newId();
+        String second = newId();
+
+        assertThat(addNote(first, "  Filmy:\r\n– Diuna 2\n ")).isEqualTo("saved");
+        assertThat(addNote(second, "Wiertarka")).isEqualTo("saved");
+        assertThat(addNote(first, "Filmy:\n– Diuna 2")).isEqualTo("saved");
+
+        assertThat(notes()).isEqualTo("[\"Wiertarka\", \"Filmy:\\n– Diuna 2\"]");
+        assertThat(notesWith(PHONE_KEY, "$.notes[0].colour")).isEqualTo("[\"YELLOW\"]");
+        assertThat(notesWith(PHONE_KEY, "$.notes[0].id")).isEqualTo("[\"" + second + "\"]");
+    }
+
+    @Test
+    void changesAStickyNoteThatLooksAsItDidOnThePhone() throws SQLException {
+        String note = newId();
+        addNote(note, "Wiertarka");
+
+        assertThat(editNote(note, "Wiertarka Tomka", "Wiertarka")).isEqualTo("saved");
+        assertThat(editNote(note, "Wiertarka Tomka", "Wiertarka")).isEqualTo("saved");
+
+        assertThat(notes()).isEqualTo("[\"Wiertarka Tomka\"]");
+        assertThat(notesWith(PHONE_KEY, "$.notes[0].colour")).isEqualTo("[\"BLUE\"]");
+    }
+
+    @Test
+    void keepsBothTextsWhenTheNoteWasChangedOrSettledOnTheComputer() throws SQLException {
+        String note = newId();
+        addNote(note, "Z komputera");
+
+        assertThat(editNote(note, "Z telefonu", "Widziane")).isEqualTo("saved");
+        assertThat(editNote(note, "Z telefonu", "Widziane")).isEqualTo("saved");
+        assertThat(notes()).isEqualTo("[\"Z telefonu\", \"Z komputera\"]");
+
+        settleNote(note);
+        assertThat(editNote(note, "Po koszu", "Z komputera")).isEqualTo("saved");
+        assertThat(notes()).isEqualTo("[\"Po koszu\", \"Z telefonu\"]");
+    }
+
+    @Test
+    void bringsBackAChangedNoteThatTheComputerRemovedForGood() throws SQLException {
+        String note = newId();
+
+        assertThat(editNote(note, "Wiertarka Tomka", "Wiertarka")).isEqualTo("saved");
+        assertThat(editNote(note, "Wiertarka Adama", "Wiertarka Tomka")).isEqualTo("saved");
+
+        assertThat(notes()).isEqualTo("[\"Wiertarka Adama\"]");
+        assertThat(notesWith(PHONE_KEY, "$.notes[0].id")).isEqualTo("[\"" + note + "\"]");
+    }
+
+    @Test
+    void settlesAStickyNoteAndBringsItBackToItsPlace() throws SQLException {
+        String older = newId();
+        addNote(older, "Starsza");
+        addNote(newId(), "Nowsza");
+
+        assertThat(settleNote(older)).isEqualTo("settled");
+        assertThat(settleNote(older)).isEqualTo("settled");
+        assertThat(notes()).isEqualTo("[\"Nowsza\"]");
+
+        assertThat(restoreNote(older)).isEqualTo("restored");
+        assertThat(notes()).isEqualTo("[\"Nowsza\", \"Starsza\"]");
+    }
+
+    @Test
+    void refusesAStickyNoteThatCannotBeKept() throws SQLException {
+        assertThat(addNote(newId(), " \n ")).isEqualTo("wrong_note");
+        assertThat(addNote(newId(), null)).isEqualTo("wrong_note");
+        assertThat(addNote(newId(), "n".repeat(1001))).isEqualTo("wrong_note");
+        assertThat(saveNoteWith(PHONE_KEY, newId(), "Kolor", "GOLD", null)).isEqualTo("wrong_note");
+        assertThat(addNote(newId(), "n".repeat(1000))).isEqualTo("saved");
+        executeAsSuperuser("INSERT INTO organizer.sticky_note (id, note_text, colour, position, added_on)"
+                + " SELECT gen_random_uuid(), 'n', 'PINK', i, current_date FROM generate_series(1, 299) i");
+
+        assertThat(addNote(newId(), "Za dużo")).isEqualTo("too_many");
+    }
+
+    @Test
+    void showsNoStickyNotesToAPhoneThatIsNotConnected() throws SQLException {
+        String note = newId();
+        addNote(note, "Wiertarka");
+
+        assertThat(notesWith(WRONG_KEY, "$")).isEqualTo("[{\"status\": \"disconnected\"}]");
+        assertThat(saveNoteWith(WRONG_KEY, newId(), "Obca", "PINK", null)).isEqualTo("disconnected");
+        String settle = "SELECT settle_phone_sticky_note(?::uuid, ?, ?::uuid, current_date)";
+        assertThat(answerTo("anon", settle, PHONE_ID, WRONG_KEY, note)).isEqualTo("disconnected");
+        String restore = "SELECT restore_phone_sticky_note(?::uuid, ?, ?::uuid)";
+        assertThat(answerTo("anon", restore, PHONE_ID, WRONG_KEY, note)).isEqualTo("disconnected");
+        assertThat(notes()).isEqualTo("[\"Wiertarka\"]");
     }
 
     @Test
@@ -332,6 +502,85 @@ class PhoneOrganizerPostgresTest {
 
         assertThat(undo()).isEqualTo("undone");
         assertThat(place()).isEqualTo(today + " 18:00 " + today + " " + today.getDayOfMonth() + " false");
+    }
+
+    @Test
+    void changesOnlyTheHourAndKeepsTheSchedule() throws SQLException {
+        String schedule = " " + today + " " + today.getDayOfMonth() + " false";
+        keepTask("Czynsz", dueOn(today), monthlyFromToday);
+
+        assertThat(reschedule(dueOn(today), dueAtSix(today))).isEqualTo("moved");
+        assertThat(reschedule(dueOn(today), dueAtSix(today))).isEqualTo("moved");
+        assertThat(place()).isEqualTo(today + " 18:00" + schedule);
+
+        assertThat(reschedule(dueAtSix(today), dueOn(today))).isEqualTo("moved");
+        assertThat(place()).isEqualTo(today + " -" + schedule);
+    }
+
+    @Test
+    void movesTheDateWithTheHourAndBringsBothBack() throws SQLException {
+        LocalDate later = today.plusDays(3);
+        String oldSchedule = "'" + today + "', " + today.getDayOfMonth();
+        keepTask("Czynsz", dueAtSix(today), monthlyFromToday);
+
+        assertThat(reschedule(dueAtSix(today), "'" + later + "', '07:30'")).isEqualTo("moved");
+        assertThat(place()).isEqualTo(later + " 07:30 " + today + " " + today.getDayOfMonth() + " false");
+
+        assertThat(undoReschedule("'" + later + "', '07:30'", dueAtSix(today), oldSchedule))
+                .isEqualTo("moved");
+        assertThat(undoReschedule("'" + later + "', '07:30'", dueAtSix(today), oldSchedule))
+                .isEqualTo("moved");
+        assertThat(place()).isEqualTo(today + " 18:00 " + today + " " + today.getDayOfMonth() + " false");
+    }
+
+    @Test
+    void givesATaskWithoutADateBothAndTakesThemBack() throws SQLException {
+        keepTask("Kran", NO_DATE, ONE_OFF);
+
+        assertThat(reschedule(NO_DATE, dueAtSix(today))).isEqualTo("moved");
+        assertThat(place()).isEqualTo(today + " 18:00 - - false");
+
+        assertThat(undoReschedule(dueAtSix(today), NO_DATE, NO_DATE)).isEqualTo("moved");
+        assertThat(place()).isEqualTo("- - - - false");
+    }
+
+    @Test
+    void leavesTheHourThatChangedOnTheComputer() throws SQLException {
+        keepTask("Paczka", dueAtSix(today), ONE_OFF);
+
+        assertThat(reschedule(dueOn(today), "'" + today + "', '07:30'")).isEqualTo("changed");
+        assertThat(undoReschedule(dueOn(today), "'" + today + "', '07:30'", NO_DATE))
+                .isEqualTo("changed");
+        assertThat(reschedule(dueAtSix(today), "NULL, '07:30'")).isEqualTo("wrong_task");
+        assertThat(reschedule(dueAtSix(today), "'" + today + "', '07:30:12'")).isEqualTo("wrong_task");
+        assertThat(rescheduleWith(WRONG_KEY, dueAtSix(today), dueOn(today))).isEqualTo("disconnected");
+
+        assertThat(place()).isEqualTo(today + " 18:00 - - false");
+    }
+
+    @Test
+    void changesTheDescriptionUnlessTheComputerChangedItFirst() throws SQLException {
+        keepTask("Paczka", dueOn(today), ONE_OFF);
+
+        assertThat(describe("", "  Kod 1234\r\nPaczkomat ")).isEqualTo("saved");
+        assertThat(describe("", "Kod 1234\nPaczkomat")).isEqualTo("saved");
+        assertThat(describe("", "Inny kod")).isEqualTo("changed");
+        assertThat(describeWith(WRONG_KEY, "Kod 1234\nPaczkomat", "")).isEqualTo("disconnected");
+        assertThat(describe("Kod 1234\nPaczkomat", "p".repeat(4001))).isEqualTo("wrong_task");
+        assertThat(agenda("$.tasks[0].description")).isEqualTo("[\"Kod 1234\\nPaczkomat\"]");
+
+        assertThat(describe("Kod 1234\nPaczkomat", null)).isEqualTo("saved");
+        assertThat(agenda("$.tasks[0].description")).isEqualTo("[\"\"]");
+    }
+
+    @Test
+    void keepsTheDescriptionWrittenWithASentence() throws SQLException {
+        assertThat(writeDescribed("paczka", "p".repeat(3001))).isEqualTo("wrong_task");
+        assertThat(writeDescribed("paczka", " Kod 1234 ")).isEqualTo("added");
+        assertThat(writeDescribed("paczka", " Kod 1234 ")).isEqualTo("added");
+
+        String stored = "SELECT string_agg(written_text || '|' || description, ',') FROM organizer.phone_task";
+        assertThat(answerTo(OWNER, stored)).isEqualTo("paczka|Kod 1234");
     }
 
     @Test
@@ -483,7 +732,13 @@ class PhoneOrganizerPostgresTest {
                 "complete_phone_task(NULL::uuid, NULL, NULL::uuid, NULL::uuid, NULL::date, NULL::date, NULL, NULL::date)",
                 "undo_phone_completion(NULL::uuid, NULL, NULL::uuid)",
                 "move_phone_task(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::date, NULL::boolean)",
-                "undo_phone_move(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::date, NULL::date, NULL::integer)");
+                "undo_phone_move(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::date, NULL::date, NULL::integer)",
+                "write_phone_task(NULL::uuid, NULL, NULL::uuid, NULL, NULL, NULL::timestamp)",
+                "describe_phone_task(NULL::uuid, NULL, NULL::uuid, NULL, NULL)",
+                "reschedule_phone_task(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::time, NULL::date, NULL::time,"
+                        + " NULL::boolean)",
+                "undo_phone_reschedule(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::time, NULL::date, NULL::time,"
+                        + " NULL::date, NULL::integer)");
         List<String> hiddenFromPhones = List.of(
                 "count(*) FROM organizer.task",
                 "count(*) FROM organizer.phone_task",

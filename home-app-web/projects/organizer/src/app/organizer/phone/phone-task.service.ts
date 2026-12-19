@@ -87,7 +87,8 @@ export class PhoneTaskService {
     const day = writtenAt.slice(0, DAY_LENGTH);
     const time = writtenAt.slice(DAY_LENGTH + 1, MINUTES_END);
     const sentence = this.taskSentenceService.read(text, { day, time });
-    const description = text.length > LONGEST_TITLE ? text : '';
+    const sentenceKept = text.length > LONGEST_TITLE ? [text] : [];
+    const description = [...sentenceKept, phoneTask.description].join('\n\n').trim();
     const plan = { ...sentence, id, description };
     return { ...phoneTask, plan, timing: { ...plan, schedule: null } };
   }

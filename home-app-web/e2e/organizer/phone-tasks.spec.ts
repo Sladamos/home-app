@@ -22,7 +22,12 @@ function phoneSends(id: string, text: string, day: string): string {
 
 async function receiveFromPhone(page: Page, agenda: Agenda, ...texts: string[]): Promise<void> {
   const writtenAt = `${agenda.dayAfter(0)}T09:30:00`;
-  const waiting = texts.map((text) => ({ id: randomUUID(), text, writtenAt }));
+  const waiting = texts.map((text) => ({
+    id: randomUUID(),
+    text,
+    description: 'Kod 1234',
+    writtenAt,
+  }));
   await page.route('**/api/organizer/phone-tasks', (route) => route.fulfill({ json: waiting }));
 }
 
@@ -32,6 +37,7 @@ test('sentences from the phone are approved together', async ({ page, agenda }) 
   await expect(page.getByTestId('open-toCheck')).toContainText('3');
   await page.getByTestId('open-toCheck').click();
   await expect(page.getByTestId('phone-task').first()).toContainText('jutro, 18:00');
+  await expect(page.getByTestId('phone-description').first()).toHaveText('Kod 1234');
 
   await page.getByTestId('approve-ready').click();
 

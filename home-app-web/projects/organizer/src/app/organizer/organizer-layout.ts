@@ -13,17 +13,20 @@ import { CompletionDetails } from './dialog/completion-details';
 import { CompletionForm } from './dialog/completion-form';
 import { MoveForm } from './dialog/move-form';
 import { OrganizerDialogService } from './dialog/organizer-dialog.service';
-import { ReminderSettingsForm } from './dialog/reminder-settings-form';
 import { TaskDetails } from './dialog/task-details';
 import { TaskForm } from './dialog/task-form';
+import { NoteWritingService } from './note/note-writing.service';
+import { StickyNoteService } from './note/sticky-note.service';
 import { PhoneTaskService } from './phone/phone-task.service';
 import { QuickEntryService } from './quick/quick-entry.service';
+import { OrganizerSavingService } from './shared/organizer-saving.service';
 import { WarrantyDetails } from './warranty/warranty-details';
 import { WarrantyForm } from './warranty/warranty-form';
 import { WarrantyService } from './warranty/warranty.service';
 
 const CALENDAR = '/';
 const TO_CHECK = '/to-check';
+const STICKY_NOTES = '/sticky-notes';
 const WARRANTIES = '/warranties';
 const PHONE_CHECK_MILLIS = 10_000;
 
@@ -34,7 +37,6 @@ const PHONE_CHECK_MILLIS = 10_000;
     CompletionDetails,
     CompletionForm,
     MoveForm,
-    ReminderSettingsForm,
     RouterOutlet,
     TaskDetails,
     TaskForm,
@@ -58,6 +60,9 @@ const PHONE_CHECK_MILLIS = 10_000;
 export class OrganizerLayout {
   private readonly organizerService = inject(OrganizerService);
   private readonly warrantyService = inject(WarrantyService);
+  private readonly stickyNoteService = inject(StickyNoteService);
+  private readonly noteWritingService = inject(NoteWritingService);
+  private readonly organizerSavingService = inject(OrganizerSavingService);
   protected readonly organizerLoadingService = inject(OrganizerLoadingService);
   protected readonly organizerDialogService = inject(OrganizerDialogService);
   protected readonly organizerBackupService = inject(OrganizerBackupService);
@@ -99,8 +104,19 @@ export class OrganizerLayout {
     {
       address: '/trash',
       name: 'trash',
-      count: this.organizerService.trash().length + this.warrantyService.trash().length,
+      count:
+        this.organizerService.trash().length +
+        this.stickyNoteService.trash().length +
+        this.warrantyService.trash().length,
       open: this.url().startsWith('/trash'),
+    },
+  ]);
+  private readonly notePages = computed(() => [
+    {
+      address: STICKY_NOTES,
+      name: 'stickyNotes',
+      count: this.stickyNoteService.notes().length,
+      open: this.url().startsWith(STICKY_NOTES),
     },
   ]);
   private readonly warrantyPages = computed(() => [
@@ -113,6 +129,7 @@ export class OrganizerLayout {
   ]);
   protected readonly sections = computed(() => [
     { name: 'calendar', pages: this.calendarPages() },
+    { name: 'notes', pages: this.notePages() },
     { name: 'warranties', pages: this.warrantyPages() },
   ]);
 
@@ -124,7 +141,14 @@ export class OrganizerLayout {
         filter(() => this.document.visibilityState === 'visible'),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.phoneTaskService.check());
+      .subscribe(() => this.checkPhone());
+  }
+
+  private checkPhone(): void {
+    this.phoneTaskService.check();
+    if (this.url().startsWith(STICKY_NOTES) && !this.organizerSavingService.saving()) {
+      this.stickyNoteService.reload();
+    }
   }
 
   protected refresh(): void {
@@ -140,7 +164,7 @@ export class OrganizerLayout {
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.quickEntryService.started()) {
+    if (this.quickEntryService.started() || this.noteWritingService.changed()) {
       event.preventDefault();
     }
   }

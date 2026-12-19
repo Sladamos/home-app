@@ -28,7 +28,12 @@ describe('PhoneTaskService', () => {
 
   function receive(...texts: readonly string[]): void {
     phoneTaskService.check();
-    const sent = texts.map((text) => ({ id: text, text, writtenAt: '2026-12-15T17:30:12.345' }));
+    const sent = texts.map((text) => ({
+      id: text,
+      text,
+      description: '',
+      writtenAt: '2026-12-15T17:30:12.345',
+    }));
     backend.expectOne(`${API}/phone-tasks`).flush(sent);
   }
 
@@ -69,6 +74,19 @@ describe('PhoneTaskService', () => {
     expect(first.title).toHaveLength(200);
     expect(first.description).toBe(long);
     expect(second.description).toBe('');
+  });
+
+  it('gives the task the description written on the phone', () => {
+    const long = `kupić ${'x'.repeat(250)}`;
+    const writtenAt = '2026-12-15T17:30:12.345';
+    phoneTaskService.check();
+    backend.expectOne(`${API}/phone-tasks`).flush([
+      { id: '1', text: 'paczka', description: 'Kod 1234', writtenAt },
+      { id: '2', text: long, description: 'Kod 1234', writtenAt },
+    ]);
+
+    const descriptions = phoneTaskService.waiting().map(({ plan }) => plan.description);
+    expect(descriptions).toEqual(['Kod 1234', `${long}\n\nKod 1234`]);
   });
 
   it('saves every ready sentence under the id given by the phone', () => {

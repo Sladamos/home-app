@@ -23,4 +23,6 @@ export * from './lib/phones/phone-models';
 export * from './lib/phones/phone-pairing';
 export * from './lib/phones/phones-route';
 export * from './lib/phones/phones.service';
+export * from './lib/settings/module-settings';
+export * from './lib/settings/settings-box';
 export * from './lib/settings/settings-route';

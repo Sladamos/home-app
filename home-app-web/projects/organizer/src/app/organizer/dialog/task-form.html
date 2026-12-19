@@ -3,29 +3,27 @@
     size="wide"
     testId="task-form"
     [heading]="taskId() ? t('organizer.task.edit') : t('organizer.task.new')"
-    [headingShown]="false"
     [changed]="changed()"
     (closed)="leave()"
   >
-    <input
-      dialogHead
-      class="title-in"
-      form="task-form"
-      maxlength="200"
-      autocomplete="off"
-      cdkFocusInitial
-      data-testid="title"
-      [class.bad]="errors().title"
-      [value]="draft().title"
-      [attr.placeholder]="t('organizer.task.title')"
-      [attr.aria-label]="t('organizer.task.title')"
-      [attr.aria-invalid]="!!errors().title"
-      (input)="changeText('title', $event)"
-    />
-    <form id="task-form" class="task-form" novalidate (submit)="save($event)">
-      @if (errors().title; as problem) {
-        <span class="msg" role="alert">{{ t(problem) }}</span>
-      }
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="task-form-name">{{ t('organizer.task.title') }}</label>
+        <input
+          class="in"
+          id="task-form-name"
+          maxlength="200"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="title"
+          [value]="draft().title"
+          [attr.aria-invalid]="!!errors().title"
+          (input)="changeText('title', $event)"
+        />
+        @if (errors().title; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
       @if (understandable()) {
         <div class="pills" data-testid="form-summary">
           <span class="pill">

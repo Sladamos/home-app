@@ -27,6 +27,7 @@ public class OrganizerPhoneTaskService {
     }
 
     private PhoneTaskView viewOf(PhoneTask phoneTask) {
-        return new PhoneTaskView(phoneTask.id().value(), phoneTask.text(), phoneTask.writtenAt());
+        return new PhoneTaskView(
+                phoneTask.id().value(), phoneTask.text(), phoneTask.description(), phoneTask.writtenAt());
     }
 }

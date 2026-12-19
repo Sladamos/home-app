@@ -18,10 +18,10 @@
       "toCheck": "Do sprawdzenia",
       "history": "Historia",
       "trash": "Kosz",
-      "settings": "Ustawienia",
-      "reminders": "Przypomnienia",
       "backup": "Kopia zapasowa",
-      "warranties": "Gwarancje"
+      "warranties": "Gwarancje",
+      "notes": "Notatki",
+      "stickyNotes": "Karteczki"
     },
     "stat": {
       "late": "po terminie",
@@ -126,8 +126,8 @@
     },
     "task": {
       "new": "Nowe zadanie",
-      "edit": "Edycja zadania",
-      "title": "Co trzeba zrobić?",
+      "edit": "Edytuj zadanie",
+      "title": "Nazwa",
       "due": "Termin",
       "hour": "Godzina",
       "withDate": "Z datą",
@@ -228,7 +228,7 @@
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią i gwarancje z dowodami zakupu.",
+        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią, karteczki i gwarancje z dowodami zakupu.",
         "ok": "Opróżnij"
       }
     },
@@ -238,6 +238,7 @@
       "ok": "Usuń"
     },
     "settings": {
+      "reminders": "Przypomnienia",
       "hour": "Domyślna godzina",
       "notices": "Powiadomienia Windows"
     },
@@ -267,14 +268,14 @@
       "ok": "Porzuć zmiany"
     },
     "error": {
-      "title": "Podaj, co trzeba zrobić",
+      "title": "Podaj nazwę",
       "date": "Wybierz dzień",
       "count": "Liczba od 1 do 999",
       "repeat": "Liczba od 1 do 365",
       "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
       "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa.",
       "load": "Nie udało się wczytać Organizera",
-      "name": "Podaj, co ma gwarancję"
+      "name": "Podaj nazwę"
     },
     "count": {
       "one": "{{count}} zadanie",
@@ -290,7 +291,7 @@
       "format": "To nie jest kopia Organizera",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, gwarancje i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, karteczki, gwarancje i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -324,7 +325,12 @@
       "proofId": "Nieprawidłowy identyfikator dowodu zakupu.",
       "proofName": "Nazwa pliku może mieć najwyżej 255 znaków.",
       "proofKind": "Dowodem zakupu może być zdjęcie albo PDF.",
-      "proofSize": "Plik może mieć najwyżej 20 MB."
+      "proofSize": "Plik może mieć najwyżej 20 MB.",
+      "noteId": "Nieprawidłowy identyfikator karteczki.",
+      "noteText": "Karteczka musi mieć od 1 do 1000 znaków.",
+      "noteColour": "Nieprawidłowy kolor karteczki.",
+      "noteDay": "Nieprawidłowy dzień karteczki.",
+      "noteOrder": "Nieprawidłowa kolejność karteczek."
     },
     "phone": {
       "none": "Nic nie czeka na sprawdzenie",
@@ -341,9 +347,9 @@
       "title": "Gwarancja",
       "add": "Dodaj gwarancję",
       "new": "Nowa gwarancja",
-      "edit": "Edycja gwarancji",
+      "edit": "Edytuj gwarancję",
       "search": "Szukaj gwarancji",
-      "name": "Co ma gwarancję?",
+      "name": "Nazwa",
       "none": "Nie masz jeszcze żadnej gwarancji",
       "over": "Po gwarancji",
       "until": "do {{day}}",
@@ -407,6 +413,34 @@
       "notFound": "Tego pliku już nie ma.",
       "otherWarranty": "Ten plik należy do innej gwarancji.",
       "storage": "Magazyn zdjęć nie odpowiada. Spróbuj ponownie."
+    },
+    "note": {
+      "new": "Nowa karteczka",
+      "search": "Szukaj karteczek",
+      "none": "Nie masz jeszcze żadnej karteczki",
+      "example": "Co zapisać?",
+      "text": "Treść karteczki",
+      "colour": "Kolor",
+      "colours": {
+        "YELLOW": "Żółta",
+        "ORANGE": "Pomarańczowa",
+        "PINK": "Różowa",
+        "VIOLET": "Fioletowa",
+        "BLUE": "Niebieska",
+        "GREEN": "Zielona"
+      },
+      "added": "Dodano karteczkę",
+      "settle": "Załatwione",
+      "settled": "Załatwione",
+      "restored": "Przywrócono karteczkę",
+      "count": {
+        "one": "{{count}} karteczka",
+        "few": "{{count}} karteczki",
+        "many": "{{count}} karteczek",
+        "other": "{{count}} karteczek"
+      },
+      "notFound": "Tej karteczki już nie ma.",
+      "inTrash": "Ta karteczka jest w koszu."
     }
   }
 }
