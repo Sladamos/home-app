@@ -80,8 +80,7 @@ class WebManualDownloadTest {
             exchange.getResponseBody().flush();
         });
 
-        assertThatThrownBy(() -> download(true).download(link("/slow.pdf")))
-                .hasMessage("organizer.manual.unreachable");
+        assertThatThrownBy(() -> download(true).download(link("/slow.pdf"))).hasMessage("organizer.manual.unreachable");
     }
 
     @ParameterizedTest

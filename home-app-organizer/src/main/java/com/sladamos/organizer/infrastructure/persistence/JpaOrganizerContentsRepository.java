@@ -81,8 +81,7 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
         WarrantyContents warrantyContents = new WarrantyContents(warranties, proofs);
         List<StickyNote> stickyNotes = stickyNoteRepository.all();
         ReminderSettings settings = reminderSettingsRepository.current();
-        return new OrganizerContents(
-                tasks, completions, equipmentContents, warrantyContents, stickyNotes, settings);
+        return new OrganizerContents(tasks, completions, equipmentContents, warrantyContents, stickyNotes, settings);
     }
 
     @Override

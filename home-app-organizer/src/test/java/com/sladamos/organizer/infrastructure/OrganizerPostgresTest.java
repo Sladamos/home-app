@@ -126,8 +126,8 @@ class OrganizerPostgresTest {
 
     private Equipment savedEquipment() {
         ManualLink link = new ManualLink("https://example.com/pralka.pdf");
-        EquipmentFacts facts = new EquipmentFacts(
-                new EquipmentDescription("opis"), Optional.of(DECEMBER_15), Optional.of(link));
+        EquipmentFacts facts =
+                new EquipmentFacts(new EquipmentDescription("opis"), Optional.of(DECEMBER_15), Optional.of(link));
         EquipmentDetails details =
                 new EquipmentDetails(new EquipmentName("Pralka"), new EquipmentModel("Bosch", "FD 05"), facts);
         Equipment equipment = new Equipment(new EquipmentId(UUID.randomUUID()), details)

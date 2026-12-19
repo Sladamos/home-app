@@ -28,7 +28,9 @@ public class ZippedEquipmentFiles {
 
     public Map<String, byte[]> entriesOf(EquipmentFiles files) {
         Map<String, byte[]> entries = new LinkedHashMap<>();
-        files.photos().forEach(photo -> entries.put(nameOf(photo.id()), photo.content().bytes()));
+        files.photos()
+                .forEach(
+                        photo -> entries.put(nameOf(photo.id()), photo.content().bytes()));
         files.manuals().forEach(manual -> putManual(entries, manual));
         return entries;
     }

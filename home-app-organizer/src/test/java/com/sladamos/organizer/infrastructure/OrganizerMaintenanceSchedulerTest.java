@@ -214,10 +214,8 @@ class OrganizerMaintenanceSchedulerTest {
     }
 
     private Equipment equipmentTrashedOn(LocalDate day) {
-        EquipmentFacts facts =
-                new EquipmentFacts(new EquipmentDescription(""), Optional.empty(), Optional.empty());
-        EquipmentDetails details =
-                new EquipmentDetails(new EquipmentName("Pralka"), new EquipmentModel("", ""), facts);
+        EquipmentFacts facts = new EquipmentFacts(new EquipmentDescription(""), Optional.empty(), Optional.empty());
+        EquipmentDetails details = new EquipmentDetails(new EquipmentName("Pralka"), new EquipmentModel("", ""), facts);
         Equipment equipment = new Equipment(new EquipmentId(UUID.randomUUID()), details)
                 .withPhoto(new EquipmentPhotoId(UUID.randomUUID()))
                 .trashed(day);

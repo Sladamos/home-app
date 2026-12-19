@@ -146,8 +146,7 @@ class OrganizerEquipmentManualControllerTest {
                 .andExpect(jsonPath("$.messageKey").value("organizer.validation.manualKind"));
         api.putFile("/equipment/" + bike + "/manual", " ", PDF)
                 .andExpect(jsonPath("$.messageKey").value("organizer.validation.manualName"));
-        api.putFile("/equipment/" + UUID.randomUUID() + "/manual", "a.pdf", PDF)
-                .andExpect(status().isNotFound());
+        api.putFile("/equipment/" + UUID.randomUUID() + "/manual", "a.pdf", PDF).andExpect(status().isNotFound());
     }
 
     @Test

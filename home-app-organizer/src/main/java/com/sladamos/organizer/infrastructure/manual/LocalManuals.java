@@ -75,10 +75,9 @@ public class LocalManuals implements ManualStorage {
             ManualContent content = read(added);
             return Optional.of(new ManualFile(addedName(equipment.id()), ManualOrigin.ADDED, content));
         }
-        return nameOf(equipment)
-                .flatMap(name -> downloadedFileOf(equipment)
-                        .map(this::read)
-                        .map(content -> new ManualFile(name, ManualOrigin.DOWNLOADED, content)));
+        return nameOf(equipment).flatMap(name -> downloadedFileOf(equipment)
+                .map(this::read)
+                .map(content -> new ManualFile(name, ManualOrigin.DOWNLOADED, content)));
     }
 
     @Override
