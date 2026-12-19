@@ -63,8 +63,10 @@ public class TaskViewMapper {
 
     private ReminderView reminderView(TaskReminder reminder) {
         return new ReminderView(
-                reminder.lead().count(),
-                reminder.lead().unit(),
-                reminder.repeatEveryDays().orElse(null));
+                reminder.start().lead().count(),
+                reminder.start().lead().unit(),
+                reminder.start().minutesBefore().orElse(null),
+                reminder.repeat().everyDays().orElse(null),
+                reminder.repeat().everyMinutes().orElse(null));
     }
 }

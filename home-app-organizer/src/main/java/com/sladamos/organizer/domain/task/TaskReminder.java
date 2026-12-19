@@ -1,38 +1,34 @@
 package com.sladamos.organizer.domain.task;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
-public record TaskReminder(ReminderLead lead, Optional<Integer> repeatEveryDays) {
-
-    public static final int MAX_REPEAT_DAYS = 365;
+public record TaskReminder(ReminderStart start, ReminderRepeat repeat) {
 
     public TaskReminder {
-        if (lead == null || repeatEveryDays == null) {
-            throw new InvalidOrganizerValueException("organizer.validation.reminder");
-        }
-        boolean repeatOutsideRange = repeatEveryDays
-                .filter(days -> days < 1 || days > MAX_REPEAT_DAYS)
-                .isPresent();
-        if (repeatOutsideRange) {
+        if (start == null || repeat == null) {
             throw new InvalidOrganizerValueException("organizer.validation.reminder");
         }
     }
 
-    public LocalDate firstDay(LocalDate dueDate) {
-        return lead.before(dueDate);
+    public TaskReminder(ReminderLead lead, Optional<Integer> repeatEveryDays) {
+        this(new ReminderStart(lead), new ReminderRepeat(repeatEveryDays, Optional.empty()));
     }
 
-    public Optional<LocalDate> latestDay(LocalDate dueDate, LocalDate today) {
-        LocalDate first = firstDay(dueDate);
-        if (today.isBefore(first)) {
+    public Optional<LocalDateTime> waiting(TaskDue due, ReminderMoment moment) {
+        LocalDateTime first = start.before(due, moment.usualHour());
+        if (first.isAfter(moment.now())) {
             return Optional.empty();
         }
-        long daysSinceFirst = ChronoUnit.DAYS.between(first, today);
-        long repeat = repeatEveryDays.orElse(0);
-        long daysToLatest = repeat == 0 ? 0 : daysSinceFirst - daysSinceFirst % repeat;
-        return Optional.of(first.plusDays(daysToLatest));
+        LocalDateTime latest = repeat.latest(first, moment);
+        boolean missedEarlier = !latest.toLocalDate().equals(moment.today());
+        boolean waitsForUsualHour = !countsByTheClock() && missedEarlier && !moment.isAfterUsualHour();
+        return latest.isAfter(moment.now()) || waitsForUsualHour ? Optional.empty() : Optional.of(latest);
+    }
+
+    private boolean countsByTheClock() {
+        return start.needsHourOfTask() || repeat.everyMinutes().isPresent();
     }
 }

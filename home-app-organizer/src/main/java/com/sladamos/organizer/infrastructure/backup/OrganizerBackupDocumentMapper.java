@@ -1,5 +1,9 @@
 package com.sladamos.organizer.infrastructure.backup;
 
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.QuietHoursDocument;
+import com.sladamos.organizer.domain.task.ReminderStart;
+import com.sladamos.organizer.domain.task.ReminderRepeat;
+import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.contents.EquipmentContents;
 import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
@@ -87,15 +91,17 @@ public class OrganizerBackupDocumentMapper {
 
     public SettingsDocument settingsDocument(OrganizerContents contents) {
         ReminderSettings settings = contents.settings();
-        return new SettingsDocument(settings.reminderHour(), settings.desktopNotices());
+        QuietHours quietHours = settings.quietHours();
+        QuietHoursDocument quietHoursDocument =
+                new QuietHoursDocument(quietHours.on(), quietHours.from(), quietHours.to());
+        return new SettingsDocument(settings.reminderHour(), settings.desktopNotices(), quietHoursDocument);
     }
 
     public OrganizerContents toContents(OrganizerBackupDocument document) {
         List<Task> tasks = document.tasks().stream().map(this::task).toList();
         List<TaskCompletion> completions =
                 document.completions().stream().map(this::completion).toList();
-        SettingsDocument settings = document.settings();
-        ReminderSettings reminderSettings = new ReminderSettings(settings.reminderHour(), settings.desktopNotices());
+        ReminderSettings reminderSettings = reminderSettings(document.settings());
         WarrantyContents warranties = warrantyBackupDocumentMapper.toContents(document.warranties());
         NoteContents notes = noteContents(document);
         EquipmentContents equipment = equipmentBackupDocumentMapper.toContents(document.equipment());
@@ -120,9 +126,11 @@ public class OrganizerBackupDocumentMapper {
                 interval.map(Interval::unit).orElse(null));
         ReminderDocument reminder = timing.reminder()
                 .map(known -> new ReminderDocument(
-                        known.lead().count(),
-                        known.lead().unit(),
-                        known.repeatEveryDays().orElse(null)))
+                        known.start().lead().count(),
+                        known.start().lead().unit(),
+                        known.repeat().everyDays().orElse(null),
+                        known.start().minutesBefore().orElse(null),
+                        known.repeat().everyMinutes().orElse(null)))
                 .orElse(null);
         ScheduleDocument schedule = task.schedule().map(this::scheduleDocument).orElse(null);
         return new TaskDocument(
@@ -159,13 +167,26 @@ public class OrganizerBackupDocumentMapper {
                 .map(count -> new Interval(count, recurrenceDocument.everyUnit()));
         TaskRecurrence recurrence = new TaskRecurrence(recurrenceDocument.kind(), interval);
         Optional<TaskReminder> reminder = Optional.ofNullable(document.reminder())
-                .map(known -> new TaskReminder(
-                        new ReminderLead(known.beforeCount(), known.beforeUnit()),
-                        Optional.ofNullable(known.repeatEveryDays())));
+                .map(this::reminder);
         TaskTiming timing = new TaskTiming(due(document.due()), recurrence, reminder);
         TaskState state = new TaskState(
                 schedule(document.schedule()), document.finished(), Optional.ofNullable(document.trashedOn()));
         return new Task(new TaskId(document.id()), details, timing, state);
+    }
+
+    private TaskReminder reminder(ReminderDocument document) {
+        ReminderLead lead = new ReminderLead(document.beforeCount(), document.beforeUnit());
+        ReminderStart start = new ReminderStart(lead, Optional.ofNullable(document.beforeMinutes()));
+        ReminderRepeat repeat = new ReminderRepeat(
+                Optional.ofNullable(document.repeatEveryDays()), Optional.ofNullable(document.repeatEveryMinutes()));
+        return new TaskReminder(start, repeat);
+    }
+
+    private ReminderSettings reminderSettings(SettingsDocument document) {
+        QuietHours quietHours = Optional.ofNullable(document.quietHours())
+                .map(known -> new QuietHours(known.on(), known.from(), known.to()))
+                .orElseGet(QuietHours::new);
+        return new ReminderSettings(document.reminderHour(), document.desktopNotices(), quietHours);
     }
 
     private TaskCompletion completion(CompletionDocument document) {

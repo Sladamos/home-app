@@ -44,7 +44,7 @@ class OrganizerSettingsControllerTest {
 
     @Test
     void keepsTheChosenHourAndSwitch() throws Exception {
-        api.putJson("/settings", "{\"reminderHour\":\"19:30\",\"desktopNotices\":false}")
+        api.putJson("/settings", DEFAULTS.replace("\"08:00\",\"desktopNotices\":true", "\"19:30\",\"desktopNotices\":false"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.reminderHour").value("19:30:00"))
                 .andExpect(jsonPath("$.desktopNotices").value(false));
@@ -91,9 +91,9 @@ class OrganizerSettingsControllerTest {
     }
 
     @Test
-    void leavesQuietHoursAloneWhenTheyAreNotSent() throws Exception {
-        api.putJson("/settings", "{\"reminderHour\":\"09:00\",\"desktopNotices\":true}").andExpect(status().isOk());
-
-        api.read("/settings").andExpect(jsonPath("$.quietHours.from").value("22:00:00"));
+    void refusesSettingsWithoutQuietHours() throws Exception {
+        api.putJson("/settings", "{\"reminderHour\":\"09:00\",\"desktopNotices\":true}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.quietHours"));
     }
 }

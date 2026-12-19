@@ -14,6 +14,14 @@ public record ReminderMoment(LocalDateTime now, ReminderSettings settings) {
         return settings.reminderHour();
     }
 
+    public boolean isQuiet() {
+        return isQuietAt(now);
+    }
+
+    public boolean isQuietAt(LocalDateTime time) {
+        return settings.quietHours().cover(time.toLocalTime());
+    }
+
     public boolean isAfterUsualHour() {
         return !now.toLocalTime().isBefore(usualHour());
     }

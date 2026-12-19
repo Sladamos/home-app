@@ -1,8 +1,9 @@
 package com.sladamos.organizer.domain.task;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 public record TaskTiming(Optional<TaskDue> due, TaskRecurrence recurrence, Optional<TaskReminder> reminder) {
@@ -17,9 +18,17 @@ public record TaskTiming(Optional<TaskDue> due, TaskRecurrence recurrence, Optio
         return new TaskTiming(newDue, recurrence, reminder);
     }
 
-    public LocalTime reminderHour(LocalTime usualHour) {
-        boolean onTheDay = reminder.filter(known -> known.lead().count() == 0).isPresent();
-        return onTheDay ? due.flatMap(TaskDue::time).orElse(usualHour) : usualHour;
+    public Optional<LocalDateTime> waitingReminder(ReminderMoment moment) {
+        return due.flatMap(known -> reminder.flatMap(chosen -> chosen.waiting(known, moment)));
+    }
+
+    public void requireHourForReminder() {
+        boolean needsHour =
+                reminder.map(TaskReminder::start).filter(ReminderStart::needsHourOfTask).isPresent();
+        boolean hasNoHour = due.filter(known -> known.time().isEmpty()).isPresent();
+        if (needsHour && hasNoHour) {
+            throw new InvalidOrganizerValueException("organizer.validation.reminderHourOfTask");
+        }
     }
 
     public boolean plansTheSameDays(TaskTiming other) {
