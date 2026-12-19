@@ -10,6 +10,7 @@ const DRAWINGS = '/api/organizer/note-drawings';
 export class NoteDrawingService {
   private readonly httpClient = inject(HttpClient);
   private readonly known = new Map<string, readonly Stroke[]>();
+  private readonly reading = new Map<string, Promise<readonly Stroke[]>>();
   private readonly unstored = new Set<string>();
 
   keep(strokes: readonly Stroke[]): string {
@@ -19,15 +20,14 @@ export class NoteDrawingService {
     return id;
   }
 
-  async strokesOf(id: string): Promise<readonly Stroke[]> {
+  strokesOf(id: string): Promise<readonly Stroke[]> {
     const known = this.known.get(id);
     if (known) {
-      return known;
+      return Promise.resolve(known);
     }
-    const reading = this.httpClient.get<OrganizerNoteDrawingView>(`${DRAWINGS}/${id}`);
-    const { strokes } = await firstValueFrom(reading);
-    this.known.set(id, strokes);
-    return strokes;
+    const reading = this.reading.get(id) ?? this.read(id).finally(() => this.reading.delete(id));
+    this.reading.set(id, reading);
+    return reading;
   }
 
   async store(document: string): Promise<void> {
@@ -37,5 +37,12 @@ export class NoteDrawingService {
       await firstValueFrom(this.httpClient.put(`${DRAWINGS}/${id}`, { strokes }));
       this.unstored.delete(id);
     }
+  }
+
+  private async read(id: string): Promise<readonly Stroke[]> {
+    const reading = this.httpClient.get<OrganizerNoteDrawingView>(`${DRAWINGS}/${id}`);
+    const { strokes } = await firstValueFrom(reading);
+    this.known.set(id, strokes);
+    return strokes;
   }
 }

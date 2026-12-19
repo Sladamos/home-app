@@ -16,6 +16,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { PictureViewer } from '../shared/picture-viewer';
 import { NoteEditor } from './editor/note-editor';
+import { NoteExportForm } from './export/note-export-form';
+import { NoteExportService } from './export/note-export.service';
 import { NoteGuide } from './note-guide';
 import { NoteIcon } from './note-icon';
 import { NoteMoveForm } from './note-move-form';
@@ -34,6 +36,7 @@ import { NoteTreeService } from './note-tree.service';
     CdkMenuItem,
     CdkMenuTrigger,
     NoteEditor,
+    NoteExportForm,
     NoteGuide,
     NoteMoveForm,
     PictureViewer,
@@ -52,6 +55,7 @@ export class NotePageView {
   protected readonly notePageWritingService = inject(NotePageWritingService);
   protected readonly notePageActionService = inject(NotePageActionService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
+  protected readonly noteExportService = inject(NoteExportService);
   private readonly notePictureService = inject(NotePictureService);
 
   readonly page = input.required<NotePage>();
@@ -60,6 +64,7 @@ export class NotePageView {
 
   protected readonly longestTitle = LONGEST_PAGE_TITLE;
   protected readonly moving = signal(false);
+  protected readonly exportAsked = signal(false);
   protected readonly guideShown = signal(false);
   protected readonly enlarged = signal('');
   protected readonly starts = computed(() => {

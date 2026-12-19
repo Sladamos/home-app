@@ -181,7 +181,7 @@
                   />
                   {{ t('organizer.task.repeatEvery') }}
                 </label>
-                <fieldset class="line" [disabled]="!draft().repeated">
+                <fieldset class="inline" [disabled]="!draft().repeated">
                   <app-interval-field
                     testId="repeat"
                     [units]="repeatUnits"

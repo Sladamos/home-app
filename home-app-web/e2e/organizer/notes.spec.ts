@@ -531,6 +531,7 @@ test('a note with its subpages is printed in light, each on a new sheet', async 
     localStorage.setItem('home-app.theme', 'dark');
     window.print = () => document.body.setAttribute('data-printed', document.title);
   });
+  await notebook.open();
   await notebook.add('Nauka');
   await notebook.write('Wstęp ');
   await page.keyboard.press('Enter');

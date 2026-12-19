@@ -770,6 +770,21 @@
           "6": "Średnia",
           "12": "Gruba"
         }
+      },
+      "export": {
+        "title": "Eksportuj do PDF",
+        "working": "Przygotowuję PDF…",
+        "scope": {
+          "PAGE": "Ta strona",
+          "FAMILY": "Ta strona z podstronami",
+          "ALL": "Wszystkie notatki"
+        },
+        "pages": {
+          "one": "{{count}} strona",
+          "few": "{{count}} strony",
+          "many": "{{count}} stron",
+          "other": "{{count}} strony"
+        }
       }
     }
   }

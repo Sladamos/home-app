@@ -58,7 +58,7 @@ export function drawingWith(blockViewService: BlockViewService) {
             editor.view.dispatch(editor.state.tr.setNodeMarkup(position, undefined, attributes));
           }
         });
-        if (!id) {
+        if (!id && editor.isEditable) {
           view.instance.start();
         }
 

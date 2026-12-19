@@ -85,6 +85,15 @@
       </button>
       <button
         type="button"
+        cdkMenuItem
+        data-testid="page-export"
+        [cdkMenuItemDisabled]="noteExportService.exporting()"
+        (cdkMenuItemTriggered)="exportAsked.set(true)"
+      >
+        <app-note-icon name="pdf" />{{ t('organizer.page.export.title') }}
+      </button>
+      <button
+        type="button"
         class="bad"
         cdkMenuItem
         data-testid="page-remove"
@@ -164,6 +173,14 @@
       }
     }
   </article>
+  @if (noteExportService.exporting()) {
+    <div class="toast" role="status" data-testid="export-working">
+      {{ t('organizer.page.export.working') }}
+    </div>
+  }
+  @if (exportAsked()) {
+    <app-note-export-form [pageId]="page().id" (closed)="exportAsked.set(false)" />
+  }
   @if (guideShown()) {
     <app-note-guide (closed)="guideShown.set(false)" />
   }

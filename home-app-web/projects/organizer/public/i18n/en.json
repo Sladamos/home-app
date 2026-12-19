@@ -770,6 +770,21 @@
           "6": "Medium",
           "12": "Thick"
         }
+      },
+      "export": {
+        "title": "Export to PDF",
+        "working": "Preparing the PDF…",
+        "scope": {
+          "PAGE": "This page",
+          "FAMILY": "This page with its subpages",
+          "ALL": "All notes"
+        },
+        "pages": {
+          "one": "{{count}} page",
+          "few": "{{count}} pages",
+          "many": "{{count}} pages",
+          "other": "{{count}} pages"
+        }
       }
     }
   }

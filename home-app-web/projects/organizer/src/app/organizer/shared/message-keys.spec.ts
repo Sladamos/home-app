@@ -54,6 +54,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.page.drawing.tool': DRAWING_TOOLS,
   'organizer.page.drawing.colour': INK_COLOURS,
   'organizer.page.drawing.width': PEN_WIDTHS.map(String),
+  'organizer.page.export.pages': PLURALS,
   'organizer.page.export.scope': EXPORT_SCOPES,
   'organizer.page.guide.texts': TEXT_GUIDE.map(({ name }) => name),
   'organizer.page.mark': TEXT_MARKS,

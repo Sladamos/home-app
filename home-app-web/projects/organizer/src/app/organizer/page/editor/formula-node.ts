@@ -39,7 +39,7 @@ function formulaViewWith(blockViewService: BlockViewService, display: boolean): 
       }
     };
     view.instance.finished.subscribe(store);
-    if (!node.attrs['latex']) {
+    if (!node.attrs['latex'] && editor.isEditable) {
       view.instance.edit();
     }
 
