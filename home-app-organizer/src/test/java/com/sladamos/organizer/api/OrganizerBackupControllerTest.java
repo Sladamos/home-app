@@ -173,6 +173,10 @@ class OrganizerBackupControllerTest {
         String picturePath = "/note-pictures/" + UUID.randomUUID();
         byte[] picture = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2};
         api.putFile(picturePath, "a.jpg", picture).andExpect(status().isCreated());
+        String drawingPath = "/note-drawings/" + UUID.randomUUID();
+        String drawing = "{\"strokes\":[{\"shape\":\"LINE\",\"colour\":\"BLUE\",\"width\":6,"
+                + "\"points\":[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]}]}";
+        api.putJson(drawingPath, drawing).andExpect(status().isCreated());
         String flat = api.addNotePage("Mieszkanie", null);
         String viewing = api.addNotePage("Oględziny", flat);
         String first = api.addNotePage("Pierwsza", null);
@@ -184,7 +188,9 @@ class OrganizerBackupControllerTest {
         api.trashNotePage(flat);
         api.remove("/note-page-trash");
         jdbcTemplate.update("DELETE FROM organizer.note_picture");
+        jdbcTemplate.update("DELETE FROM organizer.note_drawing");
         api.read(picturePath).andExpect(status().isNotFound());
+        api.read(drawingPath).andExpect(status().isNotFound());
 
         api.inspect(backup).andExpect(jsonPath("$.notePages").value(4));
         api.restore(backup).andExpect(status().isNoContent());
@@ -197,6 +203,7 @@ class OrganizerBackupControllerTest {
                 .andExpect(jsonPath("$.document").value(containsString("Winda")));
         api.read("/note-page-trash").andExpect(jsonPath("$[0].title").value("W koszu"));
         api.read(picturePath).andExpect(content().bytes(picture));
+        api.read(drawingPath).andExpect(jsonPath("$.strokes[0].points[1].y").value(4.0));
     }
 
     @Test

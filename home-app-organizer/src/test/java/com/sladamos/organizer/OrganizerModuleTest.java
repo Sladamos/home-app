@@ -63,7 +63,8 @@ class OrganizerModuleTest {
                         "sticky_note",
                         "note_page",
                         "note_page_content",
-                        "note_picture");
+                        "note_picture",
+                        "note_drawing");
     }
 
     @Test
