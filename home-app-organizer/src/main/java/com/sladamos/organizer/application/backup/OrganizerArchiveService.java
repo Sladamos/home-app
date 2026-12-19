@@ -2,7 +2,6 @@ package com.sladamos.organizer.application.backup;
 
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.equipment.Equipment;
-import com.sladamos.organizer.domain.page.NotePicture;
 import com.sladamos.organizer.domain.warranty.ProofContent;
 import com.sladamos.organizer.domain.warranty.ProofStorage;
 import com.sladamos.organizer.domain.warranty.WarrantyProof;
@@ -23,19 +22,19 @@ public class OrganizerArchiveService {
     private final OrganizerArchiveFormat organizerArchiveFormat;
     private final ProofStorage proofStorage;
     private final EquipmentFilesService equipmentFilesService;
-    private final NotePictureFilesService notePictureFilesService;
+    private final NoteFilesService noteFilesService;
 
     public OrganizerArchiveService(
             OrganizerBackupService organizerBackupService,
             OrganizerArchiveFormat organizerArchiveFormat,
             ProofStorage proofStorage,
             EquipmentFilesService equipmentFilesService,
-            NotePictureFilesService notePictureFilesService) {
+            NoteFilesService noteFilesService) {
         this.organizerBackupService = organizerBackupService;
         this.organizerArchiveFormat = organizerArchiveFormat;
         this.proofStorage = proofStorage;
         this.equipmentFilesService = equipmentFilesService;
-        this.notePictureFilesService = notePictureFilesService;
+        this.noteFilesService = noteFilesService;
     }
 
     @Transactional(readOnly = true)
@@ -47,9 +46,8 @@ public class OrganizerArchiveService {
                 .toList();
         List<Equipment> equipment = backup.contents().equipment().equipment();
         EquipmentFiles equipmentFiles = equipmentFilesService.filesOf(equipment);
-        List<NotePicture> pictures = backup.contents().notes().pictures();
-        List<BackedUpNotePicture> notePictures = notePictureFilesService.filesOf(pictures);
-        OrganizerArchive archive = new OrganizerArchive(backup, proofs, equipmentFiles, notePictures);
+        NoteFiles noteFiles = noteFilesService.filesOf(backup.contents().notes());
+        OrganizerArchive archive = new OrganizerArchive(backup, proofs, equipmentFiles, noteFiles);
         byte[] content = organizerArchiveFormat.write(archive);
         String name = organizerBackupService.nameOf(backup) + ".zip";
         return new OrganizerBackupFile(name, content);
@@ -71,7 +69,7 @@ public class OrganizerArchiveService {
         OrganizerArchive archive = organizerArchiveFormat.read(file);
         archive.proofs().forEach(backedUp -> proofStorage.store(backedUp.proof(), backedUp.content()));
         equipmentFilesService.store(archive.equipmentFiles());
-        notePictureFilesService.store(archive.notePictures());
+        noteFilesService.store(archive.noteFiles());
         organizerBackupService.replaceWith(archive.backup());
     }
 

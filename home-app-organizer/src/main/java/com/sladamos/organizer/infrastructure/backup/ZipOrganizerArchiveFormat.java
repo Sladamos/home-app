@@ -1,7 +1,7 @@
 package com.sladamos.organizer.infrastructure.backup;
 
 import java.util.LinkedHashMap;
-import com.sladamos.organizer.application.backup.BackedUpNotePicture;
+import com.sladamos.organizer.application.backup.NoteFiles;
 import com.sladamos.organizer.application.backup.BackedUpProof;
 import com.sladamos.organizer.application.backup.EquipmentFiles;
 import com.sladamos.organizer.application.backup.OrganizerArchive;
@@ -11,7 +11,7 @@ import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
 import com.sladamos.organizer.domain.equipment.Equipment;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
-import com.sladamos.organizer.domain.page.NotePicture;
+import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.warranty.ProofContent;
 import com.sladamos.organizer.domain.warranty.WarrantyProof;
 import java.io.ByteArrayInputStream;
@@ -37,15 +37,15 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
 
     private final OrganizerBackupFormat organizerBackupFormat;
     private final ZippedEquipmentFiles zippedEquipmentFiles;
-    private final ZippedNotePictures zippedNotePictures;
+    private final ZippedNoteFiles zippedNoteFiles;
 
     public ZipOrganizerArchiveFormat(
             OrganizerBackupFormat organizerBackupFormat,
             ZippedEquipmentFiles zippedEquipmentFiles,
-            ZippedNotePictures zippedNotePictures) {
+            ZippedNoteFiles zippedNoteFiles) {
         this.organizerBackupFormat = organizerBackupFormat;
         this.zippedEquipmentFiles = zippedEquipmentFiles;
-        this.zippedNotePictures = zippedNotePictures;
+        this.zippedNoteFiles = zippedNoteFiles;
     }
 
     @Override
@@ -68,7 +68,9 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
     public OrganizerArchive read(byte[] file) {
         if (!isZip(file)) {
             OrganizerBackup withoutFiles = organizerBackupFormat.read(file);
-            return new OrganizerArchive(withoutFiles, List.of(), new EquipmentFiles(List.of(), List.of()), List.of());
+            EquipmentFiles noEquipmentFiles = new EquipmentFiles(List.of(), List.of());
+            NoteFiles noNoteFiles = new NoteFiles(List.of(), List.of());
+            return new OrganizerArchive(withoutFiles, List.of(), noEquipmentFiles, noNoteFiles);
         }
         Map<String, byte[]> files = filesIn(file);
         byte[] document = Optional.ofNullable(files.get(DOCUMENT))
@@ -83,14 +85,13 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
         }
         List<Equipment> equipment = backup.contents().equipment().equipment();
         EquipmentFiles equipmentFiles = equipmentFilesFrom(files, equipment);
-        List<NotePicture> pictures = backup.contents().notes().pictures();
-        List<BackedUpNotePicture> notePictures = notePicturesFrom(files, pictures);
-        return new OrganizerArchive(backup, proofs, equipmentFiles, notePictures);
+        NoteFiles noteFiles = noteFilesFrom(files, backup.contents().notes());
+        return new OrganizerArchive(backup, proofs, equipmentFiles, noteFiles);
     }
 
-    private List<BackedUpNotePicture> notePicturesFrom(Map<String, byte[]> files, List<NotePicture> pictures) {
+    private NoteFiles noteFilesFrom(Map<String, byte[]> files, NoteContents notes) {
         try {
-            return zippedNotePictures.picturesFrom(files, pictures);
+            return zippedNoteFiles.filesFrom(files, notes);
         } catch (InvalidOrganizerValueException exception) {
             throw new OrganizerRuleViolationException(UNREADABLE);
         }
@@ -131,14 +132,14 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
     private Map<String, byte[]> entriesOf(OrganizerArchive archive) {
         byte[] document = organizerBackupFormat.write(archive.backup());
         Map<String, byte[]> equipmentFiles = zippedEquipmentFiles.entriesOf(archive.equipmentFiles());
-        Map<String, byte[]> notePictures = zippedNotePictures.entriesOf(archive.notePictures());
+        Map<String, byte[]> noteFiles = zippedNoteFiles.entriesOf(archive.noteFiles());
         Map<String, byte[]> entries = new LinkedHashMap<>();
         entries.put(DOCUMENT, document);
         archive.proofs()
                 .forEach(proof ->
                         entries.put(nameOf(proof.proof()), proof.content().bytes()));
         entries.putAll(equipmentFiles);
-        entries.putAll(notePictures);
+        entries.putAll(noteFiles);
         return entries;
     }
 

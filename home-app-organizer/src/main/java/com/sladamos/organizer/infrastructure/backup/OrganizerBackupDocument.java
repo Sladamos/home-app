@@ -18,7 +18,8 @@ public record OrganizerBackupDocument(
         List<StickyNoteBackupDocument> stickyNotes,
         List<EquipmentBackupDocument> equipment,
         List<NotePageBackupDocument> notePages,
-        List<NotePictureBackupDocument> notePictures) {
+        List<NotePictureBackupDocument> notePictures,
+        List<NoteDrawingBackupDocument> noteDrawings) {
 
     public record TaskDocument(
             UUID id,

@@ -1,5 +1,7 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
+import com.sladamos.organizer.domain.page.NoteDrawingRepository;
+import com.sladamos.organizer.domain.page.NoteDrawing;
 import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.note.StickyNote;
 import com.sladamos.organizer.domain.note.StickyNoteRepository;
@@ -19,16 +21,19 @@ public class NoteContentsTables {
     private final NotePageRepository notePageRepository;
     private final NotePageContentRepository notePageContentRepository;
     private final NotePictureRepository notePictureRepository;
+    private final NoteDrawingRepository noteDrawingRepository;
 
     public NoteContentsTables(
             StickyNoteRepository stickyNoteRepository,
             NotePageRepository notePageRepository,
             NotePageContentRepository notePageContentRepository,
-            NotePictureRepository notePictureRepository) {
+            NotePictureRepository notePictureRepository,
+            NoteDrawingRepository noteDrawingRepository) {
         this.stickyNoteRepository = stickyNoteRepository;
         this.notePageRepository = notePageRepository;
         this.notePageContentRepository = notePageContentRepository;
         this.notePictureRepository = notePictureRepository;
+        this.noteDrawingRepository = noteDrawingRepository;
     }
 
     public NoteContents current() {
@@ -36,7 +41,8 @@ public class NoteContentsTables {
         List<NotePage> pages = notePageRepository.all();
         List<NotePageContent> pageContents = notePageContentRepository.all();
         List<NotePicture> pictures = notePictureRepository.all();
-        return new NoteContents(stickyNotes, pages, pageContents, pictures);
+        List<NoteDrawing> drawings = noteDrawingRepository.all();
+        return new NoteContents(stickyNotes, pages, pageContents, pictures, drawings);
     }
 
     public void fill(NoteContents notes) {
@@ -44,5 +50,6 @@ public class NoteContentsTables {
         notes.tree().fromTheTop().forEach(notePageRepository::save);
         notes.pageContents().forEach(notePageContentRepository::save);
         notes.pictures().forEach(notePictureRepository::save);
+        notes.drawings().forEach(noteDrawingRepository::save);
     }
 }

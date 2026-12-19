@@ -1,5 +1,7 @@
 package com.sladamos.organizer.infrastructure.backup;
 
+import com.sladamos.organizer.domain.page.NoteDrawingId;
+import com.sladamos.organizer.domain.page.NoteDrawing;
 import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.page.NotePage;
 import com.sladamos.organizer.domain.page.NotePageContent;
@@ -39,6 +41,18 @@ public class NotePageBackupDocumentMapper {
     public List<NotePictureBackupDocument> pictureDocuments(NoteContents contents) {
         return contents.pictures().stream()
                 .map(picture -> new NotePictureBackupDocument(picture.id().value(), picture.addedOn()))
+                .toList();
+    }
+
+    public List<NoteDrawingBackupDocument> drawingDocuments(NoteContents contents) {
+        return contents.drawings().stream()
+                .map(drawing -> new NoteDrawingBackupDocument(drawing.id().value(), drawing.addedOn()))
+                .toList();
+    }
+
+    public List<NoteDrawing> drawings(List<NoteDrawingBackupDocument> documents) {
+        return known(documents)
+                .map(document -> new NoteDrawing(new NoteDrawingId(document.id()), document.addedOn()))
                 .toList();
     }
 

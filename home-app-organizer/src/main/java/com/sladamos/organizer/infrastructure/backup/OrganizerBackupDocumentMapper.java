@@ -1,5 +1,6 @@
 package com.sladamos.organizer.infrastructure.backup;
 
+import com.sladamos.organizer.domain.page.NoteDrawing;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.QuietHoursDocument;
 import com.sladamos.organizer.domain.task.ReminderStart;
 import com.sladamos.organizer.domain.task.ReminderRepeat;
@@ -77,6 +78,10 @@ public class OrganizerBackupDocumentMapper {
         return notePageBackupDocumentMapper.pageDocuments(contents.notes());
     }
 
+    public List<NoteDrawingBackupDocument> noteDrawingDocuments(OrganizerContents contents) {
+        return notePageBackupDocumentMapper.drawingDocuments(contents.notes());
+    }
+
     public List<NotePictureBackupDocument> notePictureDocuments(OrganizerContents contents) {
         return notePageBackupDocumentMapper.pictureDocuments(contents.notes());
     }
@@ -113,7 +118,8 @@ public class OrganizerBackupDocumentMapper {
         List<NotePage> pages = notePageBackupDocumentMapper.pages(document.notePages());
         List<NotePageContent> pageContents = notePageBackupDocumentMapper.contents(document.notePages());
         List<NotePicture> pictures = notePageBackupDocumentMapper.pictures(document.notePictures());
-        return new NoteContents(stickyNotes, pages, pageContents, pictures);
+        List<NoteDrawing> drawings = notePageBackupDocumentMapper.drawings(document.noteDrawings());
+        return new NoteContents(stickyNotes, pages, pageContents, pictures, drawings);
     }
 
     private TaskDocument taskDocument(Task task) {
