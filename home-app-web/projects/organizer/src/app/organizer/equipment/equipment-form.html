@@ -1,0 +1,144 @@
+<ng-container *transloco="let t">
+  <app-organizer-modal
+    size="wide"
+    testId="equipment-form"
+    [heading]="equipmentId() ? t('organizer.equipment.edit') : t('organizer.equipment.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)" (drop)="drop($event)">
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="equipment-name">{{ t('organizer.equipment.name') }}</label>
+          <input
+            class="in"
+            id="equipment-name"
+            maxlength="200"
+            autocomplete="off"
+            cdkFocusInitial
+            data-testid="name"
+            [value]="draft().name"
+            [attr.aria-invalid]="!!errors().name"
+            (input)="changeText('name', $event)"
+          />
+          @if (errors().name; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="equipment-model">{{ t('organizer.equipment.model') }}</label>
+          <input
+            class="in"
+            id="equipment-model"
+            maxlength="200"
+            autocomplete="off"
+            data-testid="model"
+            [value]="draft().model"
+            (input)="changeText('model', $event)"
+          />
+        </div>
+      </div>
+      <div class="cards">
+        <section class="card">
+          <h3><app-icon name="image" />{{ t('organizer.equipment.photo') }}</h3>
+          <app-photo-field
+            #photoField
+            [value]="draft().photo"
+            (valueChange)="change({ photo: $event })"
+          />
+        </section>
+        <section class="card">
+          <h3><app-icon name="bag" />{{ t('organizer.warranty.purchase') }}</h3>
+          <div class="labelled">
+            <span class="label" id="equipment-bought-label">{{
+              t('organizer.warranty.boughtOn')
+            }}</span>
+            <app-date-field
+              testId="bought-on"
+              labelledBy="equipment-bought-label"
+              [allowEmpty]="true"
+              [emptyLabel]="t('organizer.warranty.notRemembered')"
+              [value]="draft().boughtOn"
+              (valueChange)="change({ boughtOn: $event })"
+            />
+          </div>
+          <div class="labelled">
+            <label class="label" for="serial-number">{{
+              t('organizer.equipment.serialNumber')
+            }}</label>
+            <input
+              class="in"
+              id="serial-number"
+              maxlength="200"
+              autocomplete="off"
+              data-testid="serial-number"
+              [value]="draft().serialNumber"
+              (input)="changeText('serialNumber', $event)"
+            />
+          </div>
+        </section>
+        <section class="card">
+          <h3><app-icon name="file" />{{ t('organizer.manual.title') }}</h3>
+          <div class="labelled">
+            <label class="label" for="manual-link">{{ t('organizer.manual.link') }}</label>
+            <input
+              class="in"
+              id="manual-link"
+              type="url"
+              maxlength="1990"
+              autocomplete="off"
+              placeholder="https://"
+              data-testid="manual-link"
+              [value]="draft().manualLink"
+              [attr.aria-invalid]="!!errors().manualLink"
+              (input)="changeText('manualLink', $event)"
+            />
+            @if (errors().manualLink; as problem) {
+              <span class="msg" role="alert">{{ t(problem) }}</span>
+            }
+          </div>
+          <app-manual-file-field
+            #manualFileField
+            [value]="draft().manualFile"
+            (valueChange)="change({ manualFile: $event })"
+          />
+        </section>
+        <section class="card">
+          <h3><app-icon name="shield" />{{ t('organizer.side.warranties') }}</h3>
+          <app-pinned-warranties-field
+            [equipmentId]="equipmentId()"
+            [value]="draft().warrantyIds"
+            (valueChange)="change({ warrantyIds: $event })"
+          />
+        </section>
+        <section class="card full">
+          <h3><app-icon name="text" />{{ t('organizer.task.description') }}</h3>
+          <textarea
+            class="in"
+            maxlength="4000"
+            data-testid="description"
+            [value]="draft().description"
+            [attr.aria-label]="t('organizer.task.description')"
+            (input)="changeText('description', $event)"
+          ></textarea>
+        </section>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (changed()) {
+          <span class="note">{{ t('organizer.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="organizerSavingService.saving() || photoField.preparing()"
+        >
+          {{ equipmentId() ? t('organizer.save') : t('organizer.add') }}
+        </button>
+      </div>
+    </form>
+  </app-organizer-modal>
+</ng-container>

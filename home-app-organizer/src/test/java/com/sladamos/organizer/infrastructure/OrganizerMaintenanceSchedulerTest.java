@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.HomeApp;
 import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
+import com.sladamos.organizer.application.equipment.EquipmentViewMapper;
+import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
 import com.sladamos.organizer.application.note.StickyNoteViewMapper;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
@@ -13,6 +15,17 @@ import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService
 import com.sladamos.organizer.application.warranty.WarrantyViewMapper;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
+import com.sladamos.organizer.domain.equipment.Equipment;
+import com.sladamos.organizer.domain.equipment.EquipmentDescription;
+import com.sladamos.organizer.domain.equipment.EquipmentDetails;
+import com.sladamos.organizer.domain.equipment.EquipmentFacts;
+import com.sladamos.organizer.domain.equipment.EquipmentId;
+import com.sladamos.organizer.domain.equipment.EquipmentModel;
+import com.sladamos.organizer.domain.equipment.EquipmentName;
+import com.sladamos.organizer.domain.equipment.EquipmentPhotoId;
+import com.sladamos.organizer.domain.equipment.EquipmentPhotoStorage;
+import com.sladamos.organizer.domain.equipment.EquipmentRepository;
+import com.sladamos.organizer.domain.equipment.PhotoContent;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;
 import com.sladamos.organizer.domain.note.NoteColour;
 import com.sladamos.organizer.domain.note.StickyNote;
@@ -45,6 +58,7 @@ import com.sladamos.organizer.domain.warranty.WarrantyPurchase;
 import com.sladamos.organizer.domain.warranty.WarrantyRepository;
 import com.sladamos.organizer.domain.warranty.WarrantyTerm;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupFolder;
+import com.sladamos.organizer.infrastructure.manual.LocalManuals;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -90,6 +104,11 @@ class OrganizerMaintenanceSchedulerTest {
     @Autowired
     private StickyNoteRepository stickyNoteRepository;
 
+    @Autowired
+    private EquipmentRepository equipmentRepository;
+
+    private final RecordedEquipmentPhotoStorage equipmentPhotoStorage = new RecordedEquipmentPhotoStorage();
+
     private final RecordedProofStorage proofStorage = new RecordedProofStorage();
 
     private TaskId expired;
@@ -121,11 +140,18 @@ class OrganizerMaintenanceSchedulerTest {
                 warrantyRepository, warrantyProofRepository, proofStorage, new WarrantyViewMapper(), clock);
         OrganizerStickyNoteTrashService organizerStickyNoteTrashService =
                 new OrganizerStickyNoteTrashService(stickyNoteRepository, new StickyNoteViewMapper(), clock);
+        OrganizerEquipmentTrashService organizerEquipmentTrashService = new OrganizerEquipmentTrashService(
+                equipmentRepository,
+                equipmentPhotoStorage,
+                new LocalManuals(folder.resolve("manuals")),
+                new EquipmentViewMapper(),
+                clock);
         new OrganizerMaintenanceScheduler(
                         organizerBackupService,
                         organizerTrashService,
                         organizerWarrantyTrashService,
-                        organizerStickyNoteTrashService)
+                        organizerStickyNoteTrashService,
+                        organizerEquipmentTrashService)
                 .runMaintenance();
     }
 
@@ -162,6 +188,63 @@ class OrganizerMaintenanceSchedulerTest {
 
         assertThat(warrantyRepository.findById(old.id())).isPresent();
         assertThat(taskRepository.findById(expired)).isEmpty();
+    }
+
+    @Test
+    void purgesOldEquipmentWithItsPhoto() {
+        Equipment old = equipmentTrashedOn(LocalDate.of(2026, 11, 17));
+        Equipment fresh = equipmentTrashedOn(LocalDate.of(2026, 11, 18));
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(equipmentRepository.findById(old.id())).isEmpty();
+        assertThat(equipmentRepository.findById(fresh.id())).isPresent();
+        assertThat(equipmentPhotoStorage.removed).containsExactly(old.photoId().orElseThrow());
+    }
+
+    @Test
+    void keepsOldEquipmentWhileItsPhotoCannotBeRemoved() {
+        Equipment old = equipmentTrashedOn(LocalDate.of(2026, 11, 17));
+        equipmentPhotoStorage.unavailable = true;
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(equipmentRepository.findById(old.id())).isPresent();
+        assertThat(taskRepository.findById(expired)).isEmpty();
+    }
+
+    private Equipment equipmentTrashedOn(LocalDate day) {
+        EquipmentFacts facts = new EquipmentFacts(new EquipmentDescription(""), Optional.empty(), Optional.empty());
+        EquipmentDetails details = new EquipmentDetails(new EquipmentName("Pralka"), new EquipmentModel("", ""), facts);
+        Equipment equipment = new Equipment(new EquipmentId(UUID.randomUUID()), details)
+                .withPhoto(new EquipmentPhotoId(UUID.randomUUID()))
+                .trashed(day);
+        equipmentRepository.save(equipment);
+        return equipment;
+    }
+
+    private static final class RecordedEquipmentPhotoStorage implements EquipmentPhotoStorage {
+
+        private final List<EquipmentPhotoId> removed = new ArrayList<>();
+        private boolean unavailable;
+
+        @Override
+        public void store(EquipmentPhotoId id, PhotoContent content) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<byte[]> load(EquipmentPhotoId id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public void remove(EquipmentPhotoId id) {
+            if (unavailable) {
+                throw new OrganizerStorageException("organizer.proof.storage", new IOException("no network"));
+            }
+            removed.add(id);
+        }
     }
 
     @Test

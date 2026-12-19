@@ -1,8 +1,13 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
+import com.sladamos.organizer.domain.contents.EquipmentContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
 import com.sladamos.organizer.domain.contents.WarrantyContents;
+import com.sladamos.organizer.domain.equipment.Equipment;
+import com.sladamos.organizer.domain.equipment.EquipmentEntry;
+import com.sladamos.organizer.domain.equipment.EquipmentEntryRepository;
+import com.sladamos.organizer.domain.equipment.EquipmentRepository;
 import com.sladamos.organizer.domain.note.StickyNote;
 import com.sladamos.organizer.domain.note.StickyNoteRepository;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
@@ -27,6 +32,8 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
             "DELETE FROM organizer.shown_warranty_reminder",
             "DELETE FROM organizer.warranty_proof",
             "DELETE FROM organizer.warranty",
+            "DELETE FROM organizer.equipment_entry",
+            "DELETE FROM organizer.equipment",
             "DELETE FROM organizer.shown_reminder",
             "DELETE FROM organizer.task_completion",
             "DELETE FROM organizer.task");
@@ -34,6 +41,8 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
     private final EntityManager entityManager;
     private final TaskRepository taskRepository;
     private final TaskCompletionRepository taskCompletionRepository;
+    private final EquipmentRepository equipmentRepository;
+    private final EquipmentEntryRepository equipmentEntryRepository;
     private final WarrantyRepository warrantyRepository;
     private final WarrantyProofRepository warrantyProofRepository;
     private final StickyNoteRepository stickyNoteRepository;
@@ -43,6 +52,8 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
             EntityManager entityManager,
             TaskRepository taskRepository,
             TaskCompletionRepository taskCompletionRepository,
+            EquipmentRepository equipmentRepository,
+            EquipmentEntryRepository equipmentEntryRepository,
             WarrantyRepository warrantyRepository,
             WarrantyProofRepository warrantyProofRepository,
             StickyNoteRepository stickyNoteRepository,
@@ -50,6 +61,8 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
         this.entityManager = entityManager;
         this.taskRepository = taskRepository;
         this.taskCompletionRepository = taskCompletionRepository;
+        this.equipmentRepository = equipmentRepository;
+        this.equipmentEntryRepository = equipmentEntryRepository;
         this.warrantyRepository = warrantyRepository;
         this.warrantyProofRepository = warrantyProofRepository;
         this.stickyNoteRepository = stickyNoteRepository;
@@ -60,12 +73,15 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
     public OrganizerContents current() {
         List<Task> tasks = taskRepository.all();
         List<TaskCompletion> completions = taskCompletionRepository.all();
+        List<Equipment> equipment = equipmentRepository.all();
+        List<EquipmentEntry> entries = equipmentEntryRepository.allFromNewest();
+        EquipmentContents equipmentContents = new EquipmentContents(equipment, entries);
         List<Warranty> warranties = warrantyRepository.all();
         List<WarrantyProof> proofs = warrantyProofRepository.all();
         WarrantyContents warrantyContents = new WarrantyContents(warranties, proofs);
         List<StickyNote> stickyNotes = stickyNoteRepository.all();
         ReminderSettings settings = reminderSettingsRepository.current();
-        return new OrganizerContents(tasks, completions, warrantyContents, stickyNotes, settings);
+        return new OrganizerContents(tasks, completions, equipmentContents, warrantyContents, stickyNotes, settings);
     }
 
     @Override
@@ -76,6 +92,8 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
         entityManager.clear();
         contents.tasks().forEach(taskRepository::save);
         contents.completions().forEach(taskCompletionRepository::save);
+        contents.equipment().equipment().forEach(equipmentRepository::save);
+        contents.equipment().entries().reversed().forEach(equipmentEntryRepository::save);
         contents.warranties().warranties().forEach(warrantyRepository::save);
         contents.warranties().proofs().forEach(warrantyProofRepository::save);
         contents.stickyNotes().forEach(stickyNoteRepository::save);

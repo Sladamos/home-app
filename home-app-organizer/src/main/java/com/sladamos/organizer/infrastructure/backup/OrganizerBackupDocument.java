@@ -15,7 +15,8 @@ public record OrganizerBackupDocument(
         List<CompletionDocument> completions,
         SettingsDocument settings,
         List<WarrantyBackupDocument> warranties,
-        List<StickyNoteBackupDocument> stickyNotes) {
+        List<StickyNoteBackupDocument> stickyNotes,
+        List<EquipmentBackupDocument> equipment) {
 
     public record TaskDocument(
             UUID id,

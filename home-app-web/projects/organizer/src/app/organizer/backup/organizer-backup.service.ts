@@ -5,6 +5,7 @@ import { OrganizerApiService, OrganizerBackupFile } from '../data/organizer-api.
 import { OrganizerLoadingService } from '../data/organizer-loading.service';
 import { BackupSummary } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
+import { EquipmentService } from '../equipment/equipment.service';
 import { NoteTextService } from '../note/note-text.service';
 import { StickyNoteService } from '../note/sticky-note.service';
 import { messageKeyOf } from '../shared/problem-message';
@@ -21,6 +22,7 @@ export class OrganizerBackupService {
   private readonly organizerLoadingService = inject(OrganizerLoadingService);
   private readonly warrantyService = inject(WarrantyService);
   private readonly warrantyTextService = inject(WarrantyTextService);
+  private readonly equipmentService = inject(EquipmentService);
   private readonly stickyNoteService = inject(StickyNoteService);
   private readonly noteTextService = inject(NoteTextService);
   private readonly confirmService = inject(ConfirmService);
@@ -66,6 +68,7 @@ export class OrganizerBackupService {
         current: this.counted({
           tasks: this.organizerService.waitingTasks().length,
           warranties: this.warrantyService.warranties().length,
+          equipment: this.equipmentService.equipment().length,
           stickyNotes: this.stickyNoteService.notes().length,
         }),
       },
@@ -76,11 +79,18 @@ export class OrganizerBackupService {
     });
   }
 
-  private counted({ tasks, warranties, stickyNotes }: Omit<BackupSummary, 'createdAt'>): string {
-    const key = this.localFormatService.pluralKey('organizer.count', tasks);
-    const countedTasks = this.translocoService.translate(key, { count: tasks });
+  private counted(summary: Omit<BackupSummary, 'createdAt'>): string {
+    const { tasks, warranties, equipment, stickyNotes } = summary;
+    const countedTasks = this.plural('organizer.count', tasks);
+    const countedEquipment = this.plural('organizer.equipment.count', equipment);
     const countedNotes = this.noteTextService.count(stickyNotes);
-    return [countedTasks, countedNotes, this.warrantyTextService.count(warranties)].join(', ');
+    const countedWarranties = this.warrantyTextService.count(warranties);
+    return [countedTasks, countedNotes, countedWarranties, countedEquipment].join(', ');
+  }
+
+  private plural(key: string, count: number): string {
+    const pluralKey = this.localFormatService.pluralKey(key, count);
+    return this.translocoService.translate(pluralKey, { count });
   }
 
   private upload(file: Blob): void {

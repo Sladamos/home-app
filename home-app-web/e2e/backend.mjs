@@ -58,6 +58,8 @@ export function startBackend({
       `--finance.backup.directory=${dataFolder}/backup`,
       `--organizer.backup.directory=${dataFolder}/backup`,
       '--organizer.reminders.cron=-',
+      `--home-app.organizer.manuals.directory=${dataFolder}/manuals`,
+      '--home-app.organizer.manuals.allow-local-links=true',
       `--logging.file.name=${dataFolder}/${module}.log`,
       ...(lookupUrl ? lookupArguments(lookupUrl) : []),
       ...(scannerRelay ? scannerArguments() : []),

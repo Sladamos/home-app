@@ -26,6 +26,7 @@ export interface WarrantyPlan {
   readonly boughtOn: string;
   readonly validUntil: string;
   readonly reminder: Interval | null;
+  readonly equipmentId: string;
 }
 
 export interface Warranty extends Omit<WarrantyPlan, 'reminder'> {

@@ -5,6 +5,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.HomeApp;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
+import com.sladamos.organizer.domain.equipment.EntryText;
+import com.sladamos.organizer.domain.equipment.Equipment;
+import com.sladamos.organizer.domain.equipment.EquipmentDescription;
+import com.sladamos.organizer.domain.equipment.EquipmentDetails;
+import com.sladamos.organizer.domain.equipment.EquipmentEntry;
+import com.sladamos.organizer.domain.equipment.EquipmentEntryId;
+import com.sladamos.organizer.domain.equipment.EquipmentEntryRepository;
+import com.sladamos.organizer.domain.equipment.EquipmentFacts;
+import com.sladamos.organizer.domain.equipment.EquipmentId;
+import com.sladamos.organizer.domain.equipment.EquipmentModel;
+import com.sladamos.organizer.domain.equipment.EquipmentName;
+import com.sladamos.organizer.domain.equipment.EquipmentPhotoId;
+import com.sladamos.organizer.domain.equipment.EquipmentRepository;
+import com.sladamos.organizer.domain.equipment.ManualLink;
 import com.sladamos.organizer.domain.note.NoteColour;
 import com.sladamos.organizer.domain.note.StickyNote;
 import com.sladamos.organizer.domain.note.StickyNoteContent;
@@ -87,6 +101,12 @@ class OrganizerPostgresTest {
     private StickyNoteRepository stickyNoteRepository;
 
     @Autowired
+    private EquipmentRepository equipmentRepository;
+
+    @Autowired
+    private EquipmentEntryRepository equipmentEntryRepository;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
@@ -102,6 +122,23 @@ class OrganizerPostgresTest {
         Task task = new Task(new TaskId(UUID.randomUUID()), details, timing);
         taskRepository.save(task);
         return task;
+    }
+
+    private Equipment savedEquipment() {
+        ManualLink link = new ManualLink("https://example.com/pralka.pdf");
+        EquipmentFacts facts =
+                new EquipmentFacts(new EquipmentDescription("opis"), Optional.of(DECEMBER_15), Optional.of(link));
+        EquipmentDetails details =
+                new EquipmentDetails(new EquipmentName("Pralka"), new EquipmentModel("Bosch", "FD 05"), facts);
+        Equipment equipment = new Equipment(new EquipmentId(UUID.randomUUID()), details)
+                .withPhoto(new EquipmentPhotoId(UUID.randomUUID()));
+        equipmentRepository.save(equipment);
+        for (String text : List.of("Filtr", "Uszczelka")) {
+            EquipmentEntryId entryId = new EquipmentEntryId(UUID.randomUUID());
+            equipmentEntryRepository.save(
+                    new EquipmentEntry(entryId, equipment.id(), DECEMBER_15, new EntryText(text)));
+        }
+        return equipment;
     }
 
     private void replaceInTransaction(OrganizerContents contents) {
@@ -128,10 +165,12 @@ class OrganizerPostgresTest {
         CompletionTime time = new CompletionTime(DECEMBER_15, Instant.parse("2026-12-15T17:00:00Z"));
         TaskCompletion completion = task.completion(new CompletionId(UUID.randomUUID()), time);
         taskCompletionRepository.save(completion);
+        Equipment equipment = savedEquipment();
         WarrantyDetails details = new WarrantyDetails(
                 new WarrantyName("Pralka"),
                 new WarrantyPurchase("x-kom", Optional.empty()),
-                new WarrantyDescription(""));
+                new WarrantyDescription(""),
+                Optional.of(equipment.id()));
         ReminderLead monthBefore = new ReminderLead(1, PeriodUnit.MONTH);
         WarrantyTerm term = new WarrantyTerm(DECEMBER_15, Optional.of(monthBefore));
         Warranty warranty = new Warranty(new WarrantyId(UUID.randomUUID()), details, term);

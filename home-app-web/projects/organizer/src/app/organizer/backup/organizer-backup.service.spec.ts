@@ -30,22 +30,30 @@ describe('OrganizerBackupService', () => {
 
   function inspect(): void {
     organizerBackupService.restore(file);
-    backend
-      .expectOne('/api/organizer/backup/summary')
-      .flush({ createdAt: '2026-12-11T12:30:00', tasks: 3, warranties: 2, stickyNotes: 4 });
+    backend.expectOne('/api/organizer/backup/summary').flush({
+      createdAt: '2026-12-11T12:30:00',
+      tasks: 3,
+      warranties: 2,
+      equipment: 1,
+      stickyNotes: 4,
+    });
   }
 
   it('asks before loading and tells what the file contains', () => {
     organizerBackupService.restore(file);
     expect(organizerBackupService.work()).toBe('checking');
-    backend
-      .expectOne('/api/organizer/backup/summary')
-      .flush({ createdAt: '2026-12-11T12:30:00', tasks: 3, warranties: 2, stickyNotes: 4 });
+    backend.expectOne('/api/organizer/backup/summary').flush({
+      createdAt: '2026-12-11T12:30:00',
+      tasks: 3,
+      warranties: 2,
+      equipment: 1,
+      stickyNotes: 4,
+    });
 
     const question = confirmService.current();
     expect(question?.params?.['date']).toBe('11 grudnia 2026, 12:30');
-    expect(question?.params?.['tasks']).toBe('3 zadania, 4 karteczki, 2 gwarancje');
-    expect(question?.params?.['current']).toBe('0 zadań, 0 karteczek, 0 gwarancji');
+    expect(question?.params?.['tasks']).toBe('3 zadania, 4 karteczki, 2 gwarancje, 1 sprzęt');
+    expect(question?.params?.['current']).toBe('0 zadań, 0 karteczek, 0 gwarancji, 0 sprzętów');
     expect(organizerBackupService.busy()).toBe(false);
   });
 

@@ -7,6 +7,8 @@ import { OrganizerService } from '../data/organizer.service';
 import { CalendarDayService } from '../dates/calendar-day.service';
 import { TodayService } from '../dates/today.service';
 import { TaskActionService } from '../dialog/task-action.service';
+import { EquipmentActionService } from '../equipment/equipment-action.service';
+import { EquipmentService } from '../equipment/equipment.service';
 import { NoteActionService } from '../note/note-action.service';
 import { NoteColour } from '../note/note-models';
 import { StickyNoteService } from '../note/sticky-note.service';
@@ -15,7 +17,7 @@ import { WarrantyActionService } from '../warranty/warranty-action.service';
 import { WarrantyService } from '../warranty/warranty.service';
 
 interface TrashedThing extends TrashedTask {
-  readonly kind: 'task' | 'warranty' | 'note';
+  readonly kind: 'task' | 'warranty' | 'equipment' | 'note';
   readonly colour: NoteColour | null;
 }
 
@@ -45,11 +47,17 @@ interface TrashedThing extends TrashedTask {
               <span class="scrap" [attr.data-colour]="thing.colour"></span>
             }
             <span class="open">
-              <b>{{
-                thing.kind === 'warranty'
-                  ? t('organizer.warranty.named', { name: thing.title })
-                  : thing.title
-              }}</b>
+              @switch (thing.kind) {
+                @case ('warranty') {
+                  <b>{{ t('organizer.warranty.named', { name: thing.title }) }}</b>
+                }
+                @case ('equipment') {
+                  <b>{{ t('organizer.equipment.named', { name: thing.title }) }}</b>
+                }
+                @default {
+                  <b>{{ thing.title }}</b>
+                }
+              }
               <span class="meta">{{ t(leftKey(thing), { count: daysLeft(thing) }) }}</span>
             </span>
             <span class="actions">
@@ -76,6 +84,8 @@ export class TrashPage {
   private readonly organizerService = inject(OrganizerService);
   private readonly warrantyService = inject(WarrantyService);
   private readonly warrantyActionService = inject(WarrantyActionService);
+  private readonly equipmentService = inject(EquipmentService);
+  private readonly equipmentActionService = inject(EquipmentActionService);
   private readonly stickyNoteService = inject(StickyNoteService);
   private readonly noteActionService = inject(NoteActionService);
   private readonly taskActionService = inject(TaskActionService);
@@ -96,12 +106,18 @@ export class TrashPage {
       kind: 'warranty' as const,
       colour: null,
     }));
+    const equipment = this.equipmentService.trash().map(({ name, ...thing }) => ({
+      ...thing,
+      title: name,
+      kind: 'equipment' as const,
+      colour: null,
+    }));
     const notes = this.stickyNoteService.trash().map(({ text, ...note }) => ({
       ...note,
       title: text,
       kind: 'note' as const,
     }));
-    return [...tasks, ...warranties, ...notes].sort((first, second) =>
+    return [...tasks, ...warranties, ...equipment, ...notes].sort((first, second) =>
       second.trashedOn.localeCompare(first.trashedOn),
     );
   });
@@ -113,6 +129,9 @@ export class TrashPage {
         break;
       case 'warranty':
         this.warrantyActionService.restore(id, title);
+        break;
+      case 'equipment':
+        this.equipmentActionService.restore(id, title);
         break;
       case 'note':
         this.noteActionService.restore(id);
@@ -143,6 +162,7 @@ export class TrashPage {
   private empty(): void {
     const emptying = concat(
       this.warrantyService.emptyTrash(),
+      this.equipmentService.emptyTrash(),
       this.stickyNoteService.emptyTrash(),
       this.organizerService.emptyTrash(),
     );

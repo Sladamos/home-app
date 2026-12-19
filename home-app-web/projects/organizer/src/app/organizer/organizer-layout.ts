@@ -15,6 +15,9 @@ import { MoveForm } from './dialog/move-form';
 import { OrganizerDialogService } from './dialog/organizer-dialog.service';
 import { TaskDetails } from './dialog/task-details';
 import { TaskForm } from './dialog/task-form';
+import { EquipmentDetails } from './equipment/equipment-details';
+import { EquipmentForm } from './equipment/equipment-form';
+import { EquipmentService } from './equipment/equipment.service';
 import { NoteWritingService } from './note/note-writing.service';
 import { StickyNoteService } from './note/sticky-note.service';
 import { PhoneTaskService } from './phone/phone-task.service';
@@ -28,6 +31,7 @@ const CALENDAR = '/';
 const TO_CHECK = '/to-check';
 const STICKY_NOTES = '/sticky-notes';
 const WARRANTIES = '/warranties';
+const EQUIPMENT = '/equipment';
 const PHONE_CHECK_MILLIS = 10_000;
 
 @Component({
@@ -36,6 +40,8 @@ const PHONE_CHECK_MILLIS = 10_000;
     AppIcon,
     CompletionDetails,
     CompletionForm,
+    EquipmentDetails,
+    EquipmentForm,
     MoveForm,
     RouterOutlet,
     TaskDetails,
@@ -60,6 +66,7 @@ const PHONE_CHECK_MILLIS = 10_000;
 export class OrganizerLayout {
   private readonly organizerService = inject(OrganizerService);
   private readonly warrantyService = inject(WarrantyService);
+  private readonly equipmentService = inject(EquipmentService);
   private readonly stickyNoteService = inject(StickyNoteService);
   private readonly noteWritingService = inject(NoteWritingService);
   private readonly organizerSavingService = inject(OrganizerSavingService);
@@ -107,7 +114,8 @@ export class OrganizerLayout {
       count:
         this.organizerService.trash().length +
         this.stickyNoteService.trash().length +
-        this.warrantyService.trash().length,
+        this.warrantyService.trash().length +
+        this.equipmentService.trash().length,
       open: this.url().startsWith('/trash'),
     },
   ]);
@@ -127,10 +135,19 @@ export class OrganizerLayout {
       open: this.url().startsWith(WARRANTIES),
     },
   ]);
+  private readonly equipmentPages = computed(() => [
+    {
+      address: EQUIPMENT,
+      name: 'equipment',
+      count: this.equipmentService.equipment().length,
+      open: this.url().startsWith(EQUIPMENT),
+    },
+  ]);
   protected readonly sections = computed(() => [
     { name: 'calendar', pages: this.calendarPages() },
     { name: 'notes', pages: this.notePages() },
     { name: 'warranties', pages: this.warrantyPages() },
+    { name: 'equipment', pages: this.equipmentPages() },
   ]);
 
   constructor() {

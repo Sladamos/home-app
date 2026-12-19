@@ -1,5 +1,6 @@
 package com.sladamos.organizer.domain.warranty;
 
+import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
 import java.time.LocalDate;
@@ -28,6 +29,14 @@ public record Warranty(WarrantyId id, WarrantyDetails details, WarrantyTerm term
     public Warranty edited(WarrantyDetails newDetails, WarrantyTerm newTerm) {
         requireOutsideTrash();
         return new Warranty(id, newDetails, newTerm);
+    }
+
+    public boolean covers(EquipmentId equipmentId) {
+        return details.equipmentId().filter(equipmentId::equals).isPresent();
+    }
+
+    public Warranty covering(Optional<EquipmentId> equipmentId) {
+        return new Warranty(id, details.of(equipmentId), term, trashedOn);
     }
 
     public Optional<LocalDateTime> waitingReminder(LocalDateTime now, LocalTime usualHour) {

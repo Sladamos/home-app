@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { AppIcon, LocalFormatService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { OrganizerDialogService } from '../dialog/organizer-dialog.service';
+import { EquipmentService } from '../equipment/equipment.service';
 import { OrganizerModal } from '../shared/organizer-modal';
 import { ProofViewer } from './proof-viewer';
 import { ShownWarrantyService } from './shown-warranty.service';
@@ -18,6 +19,7 @@ import { WarrantyService } from './warranty.service';
 })
 export class WarrantyDetails {
   private readonly warrantyService = inject(WarrantyService);
+  private readonly equipmentService = inject(EquipmentService);
   protected readonly organizerDialogService = inject(OrganizerDialogService);
   protected readonly shownWarrantyService = inject(ShownWarrantyService);
   protected readonly warrantyActionService = inject(WarrantyActionService);
@@ -26,6 +28,9 @@ export class WarrantyDetails {
 
   readonly warrantyId = input.required<string>();
   protected readonly warranty = computed(() => this.warrantyService.warrantyOf(this.warrantyId()));
+  protected readonly equipment = computed(() =>
+    this.equipmentService.equipmentOf(this.warranty()?.equipmentId ?? ''),
+  );
   protected readonly photos = computed(
     () =>
       this.warranty()?.proofs.filter(

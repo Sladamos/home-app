@@ -1,6 +1,7 @@
 package com.sladamos.organizer.application.warranty;
 
 import com.sladamos.organizer.application.PutOutcome;
+import com.sladamos.organizer.domain.equipment.EquipmentRepository;
 import com.sladamos.organizer.domain.warranty.Warranty;
 import com.sladamos.organizer.domain.warranty.WarrantyId;
 import com.sladamos.organizer.domain.warranty.WarrantyProof;
@@ -19,14 +20,17 @@ public class OrganizerWarrantyService {
 
     private final WarrantyRepository warrantyRepository;
     private final WarrantyProofRepository warrantyProofRepository;
+    private final EquipmentRepository equipmentRepository;
     private final WarrantyViewMapper warrantyViewMapper;
 
     public OrganizerWarrantyService(
             WarrantyRepository warrantyRepository,
             WarrantyProofRepository warrantyProofRepository,
+            EquipmentRepository equipmentRepository,
             WarrantyViewMapper warrantyViewMapper) {
         this.warrantyRepository = warrantyRepository;
         this.warrantyProofRepository = warrantyProofRepository;
+        this.equipmentRepository = equipmentRepository;
         this.warrantyViewMapper = warrantyViewMapper;
     }
 
@@ -47,6 +51,7 @@ public class OrganizerWarrantyService {
     }
 
     public PutOutcome put(PutWarrantyCommand command) {
+        command.details().equipmentId().ifPresent(equipmentRepository::get);
         Optional<Warranty> existing = warrantyRepository.findById(command.id());
         Warranty warranty = existing.map(known -> known.edited(command.details(), command.term()))
                 .orElseGet(() -> new Warranty(command.id(), command.details(), command.term()));

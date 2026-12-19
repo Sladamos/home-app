@@ -5,6 +5,7 @@ import com.sladamos.organizer.api.request.UploadedFile;
 import com.sladamos.organizer.api.request.WarrantyReminderRequest;
 import com.sladamos.organizer.application.warranty.AddProofCommand;
 import com.sladamos.organizer.application.warranty.PutWarrantyCommand;
+import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.task.ReminderLead;
 import com.sladamos.organizer.domain.warranty.ProofContent;
@@ -27,7 +28,9 @@ public class OrganizerWarrantyRequestMapper {
         WarrantyName name = new WarrantyName(request.name());
         WarrantyPurchase purchase = new WarrantyPurchase(request.shop(), Optional.ofNullable(request.boughtOn()));
         WarrantyDescription description = new WarrantyDescription(request.description());
-        WarrantyDetails details = new WarrantyDetails(name, purchase, description);
+        Optional<EquipmentId> equipmentId =
+                Optional.ofNullable(request.equipmentId()).map(EquipmentId::new);
+        WarrantyDetails details = new WarrantyDetails(name, purchase, description, equipmentId);
         Optional<ReminderLead> reminder =
                 Optional.ofNullable(request.reminder()).map(this::reminderLead);
         WarrantyTerm term = new WarrantyTerm(request.validUntil(), reminder);

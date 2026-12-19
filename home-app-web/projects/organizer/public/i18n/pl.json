@@ -21,7 +21,8 @@
       "backup": "Kopia zapasowa",
       "warranties": "Gwarancje",
       "notes": "Notatki",
-      "stickyNotes": "Karteczki"
+      "stickyNotes": "Karteczki",
+      "equipment": "Sprzęty"
     },
     "stat": {
       "late": "po terminie",
@@ -228,7 +229,7 @@
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią, karteczki i gwarancje z dowodami zakupu.",
+        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią, karteczki, gwarancje z dowodami zakupu i sprzęty z wpisami.",
         "ok": "Opróżnij"
       }
     },
@@ -291,7 +292,7 @@
       "format": "To nie jest kopia Organizera",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, karteczki, gwarancje i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, karteczki, gwarancje, sprzęty i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -330,7 +331,20 @@
       "noteText": "Karteczka musi mieć od 1 do 1000 znaków.",
       "noteColour": "Nieprawidłowy kolor karteczki.",
       "noteDay": "Nieprawidłowy dzień karteczki.",
-      "noteOrder": "Nieprawidłowa kolejność karteczek."
+      "noteOrder": "Nieprawidłowa kolejność karteczek.",
+      "equipmentId": "Nieprawidłowy identyfikator sprzętu.",
+      "equipmentName": "Nazwa musi mieć od 1 do 200 znaków.",
+      "equipmentModel": "Model może mieć najwyżej 200 znaków.",
+      "serialNumber": "Numer seryjny może mieć najwyżej 200 znaków.",
+      "equipmentPhoto": "Nieprawidłowe zdjęcie.",
+      "photoSize": "Zdjęcie może mieć najwyżej 20 MB.",
+      "manualLink": "To nie jest adres strony",
+      "manualKind": "Instrukcja musi być plikiem PDF.",
+      "manualSize": "Instrukcja może mieć najwyżej 50 MB.",
+      "manualName": "Nazwa pliku może mieć najwyżej 255 znaków.",
+      "entryId": "Nieprawidłowy identyfikator wpisu.",
+      "entryDay": "Podaj dzień wpisu.",
+      "entryText": "Wpis musi mieć od 1 do 2000 znaków."
     },
     "phone": {
       "none": "Nic nie czeka na sprawdzenie",
@@ -441,6 +455,78 @@
       },
       "notFound": "Tej karteczki już nie ma.",
       "inTrash": "Ta karteczka jest w koszu."
+    },
+    "equipment": {
+      "title": "Sprzęt",
+      "add": "Dodaj sprzęt",
+      "new": "Nowy sprzęt",
+      "edit": "Edytuj sprzęt",
+      "search": "Szukaj sprzętów",
+      "none": "Nie masz jeszcze żadnego sprzętu",
+      "named": "Sprzęt: {{name}}",
+      "without": "Bez sprzętu",
+      "name": "Nazwa",
+      "model": "Model",
+      "serialNumber": "Numer seryjny",
+      "photo": "Zdjęcie",
+      "addPhoto": "Dodaj zdjęcie",
+      "removePhoto": "Usuń zdjęcie",
+      "enlarge": "Powiększ",
+      "photoUnreadable": "Nie da się dodać pliku {{name}}. Potrzebne jest zdjęcie.",
+      "pin": "Przypnij gwarancję",
+      "unpin": "Odepnij: {{name}}",
+      "noFreeWarranties": "Brak wolnych gwarancji",
+      "count": {
+        "one": "{{count}} sprzęt",
+        "few": "{{count}} sprzęty",
+        "many": "{{count}} sprzętów",
+        "other": "{{count}} sprzętów"
+      },
+      "removal": {
+        "title": "Usunąć sprzęt?",
+        "textWithEntries": "„{{title}}” z wpisami trafi do kosza.",
+        "textWithWarranties": "„{{title}}” trafi do kosza. Gwarancje zostaną.",
+        "textWithEntriesAndWarranties": "„{{title}}” z wpisami trafi do kosza. Gwarancje zostaną."
+      },
+      "notFound": "Tego sprzętu już nie ma.",
+      "inTrash": "Ten sprzęt jest w koszu.",
+      "photoNotFound": "Tego zdjęcia już nie ma."
+    },
+    "entry": {
+      "title": "Wpisy",
+      "text": "Wpis",
+      "example": "np. wymiana filtra",
+      "edit": "Zmień wpis",
+      "remove": "Usuń wpis",
+      "added": "Dodano wpis",
+      "removed": "Usunięto wpis",
+      "restored": "Przywrócono wpis",
+      "otherEquipment": "Ten wpis należy do innego sprzętu."
+    },
+    "manual": {
+      "title": "Instrukcja",
+      "link": "Link",
+      "addFile": "Dodaj plik PDF",
+      "removeFile": "Usuń plik",
+      "onlyHere": "Tylko na tym komputerze",
+      "downloadsFrom": "Pobierze się z {{host}}",
+      "downloading": "Pobieram instrukcję z {{host}}…",
+      "openSite": "Otwórz {{host}}",
+      "contents": "Spis treści",
+      "search": "Szukaj w instrukcji",
+      "position": "{{current}} z {{total}}",
+      "previous": "Poprzednia strona",
+      "next": "Następna strona",
+      "smaller": "Pomniejsz",
+      "bigger": "Powiększ",
+      "refused": "Nie da się dodać pliku {{name}}. Potrzebny jest PDF do 50 MB.",
+      "unreadable": "Nie da się otworzyć tego pliku PDF.",
+      "notFound": "Na tym komputerze nie ma tej instrukcji.",
+      "notPdf": "Ten link prowadzi do strony, nie do pliku PDF. Pobierz z niej instrukcję i dodaj ją tutaj.",
+      "unreachable": "Nie udało się pobrać instrukcji. Strona nie odpowiada albo nie pozwala na pobranie.",
+      "withoutLink": "Ten sprzęt nie ma linku do instrukcji.",
+      "tooBig": "Instrukcja pod tym linkiem ma ponad 50 MB.",
+      "storage": "Nie udało się zapisać instrukcji na dysku."
     }
   }
 }

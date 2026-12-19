@@ -1,0 +1,110 @@
+<ng-container *transloco="let t">
+  @if (equipment(); as equipment) {
+    <app-organizer-modal
+      size="wide"
+      testId="equipment-details"
+      [heading]="equipment.name"
+      [changed]="entryWritingService.changed()"
+      (closed)="leave()"
+    >
+      @if (equipment.photo || hasFacts()) {
+        <div [class.with-photo]="equipment.photo">
+          @if (equipment.photo; as photo) {
+            <button
+              type="button"
+              class="equipment-cover"
+              data-testid="photo"
+              [attr.aria-label]="t('organizer.equipment.enlarge')"
+              [attr.title]="t('organizer.equipment.enlarge')"
+              (click)="enlarged.set(true)"
+            >
+              <app-equipment-photo [url]="photo.url" />
+            </button>
+          }
+          <dl class="facts">
+            @if (equipment.model) {
+              <dt>{{ t('organizer.equipment.model') }}</dt>
+              <dd data-testid="details-model">{{ equipment.model }}</dd>
+            }
+            @if (equipment.serialNumber) {
+              <dt>{{ t('organizer.equipment.serialNumber') }}</dt>
+              <dd data-testid="details-serial">{{ equipment.serialNumber }}</dd>
+            }
+            @if (equipment.boughtOn) {
+              <dt>{{ t('organizer.warranty.bought') }}</dt>
+              <dd data-testid="details-bought">
+                {{ localFormatService.longDate(equipment.boughtOn) }}
+              </dd>
+            }
+            @if (equipment.description) {
+              <dt>{{ t('organizer.task.description') }}</dt>
+              <dd class="description" data-testid="details-description">
+                {{ equipment.description }}
+              </dd>
+            }
+          </dl>
+        </div>
+      }
+      @if (equipment.manual.link || equipment.manual.fileName) {
+        <section class="part">
+          <h3>{{ t('organizer.manual.title') }}</h3>
+          <button type="button" class="manual-row" data-testid="manual" (click)="reading.set(true)">
+            <app-icon name="file" />
+            <span>
+              <b>{{ manualTextService.name(equipment.manual) }}</b>
+              @if (manualTextService.source(equipment.manual); as source) {
+                <small>{{ source }}</small>
+              }
+            </span>
+            <app-icon name="next" />
+          </button>
+        </section>
+      }
+      <section class="part" data-testid="equipment-warranties">
+        <h3>
+          {{ t('organizer.side.warranties') }}
+          <button
+            type="button"
+            class="btn small"
+            data-testid="add-warranty"
+            (click)="addWarranty(equipment)"
+          >
+            <app-icon name="plus" />{{ t('organizer.warranty.add') }}
+          </button>
+        </h3>
+        @for (warranty of warranties(); track warranty.id) {
+          <app-warranty-row [warranty]="warranty" (opened)="openWarranty(warranty.id)" />
+        }
+      </section>
+      <section class="part">
+        <h3>{{ t('organizer.entry.title') }}</h3>
+        <app-equipment-entries [entries]="equipment.entries" />
+      </section>
+      <div class="d-footer">
+        <button
+          type="button"
+          class="btn danger left"
+          data-testid="remove"
+          (click)="equipmentActionService.askToRemove(equipment)"
+        >
+          {{ t('organizer.remove') }}
+        </button>
+        <button type="button" class="btn primary" data-testid="edit" (click)="edit()">
+          {{ t('organizer.edit') }}
+        </button>
+      </div>
+    </app-organizer-modal>
+    @if (enlarged() && photos().length) {
+      <app-proof-viewer [photos]="photos()" [start]="photos()[0]" (closed)="enlarged.set(false)" />
+    }
+    @if (reading()) {
+      <app-manual-reader [equipment]="equipment" (closed)="reading.set(false)" />
+    }
+  } @else {
+    <app-organizer-modal
+      testId="equipment-details"
+      [heading]="t('organizer.equipment.notFound')"
+      (closed)="organizerDialogService.close()"
+    />
+  }
+</ng-container>

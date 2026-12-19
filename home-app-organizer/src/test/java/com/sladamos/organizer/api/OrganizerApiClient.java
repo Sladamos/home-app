@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -69,6 +71,25 @@ public class OrganizerApiClient {
 
     public ResultActions trashWarranty(String warrantyId) throws Exception {
         return mockMvc.perform(put(API + "/warranty-trash/" + warrantyId));
+    }
+
+    public String addEquipment(String name) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/equipment/" + id, "{\"name\":\"" + name + "\"}").andExpect(status().isCreated());
+        return id;
+    }
+
+    public ResultActions trashEquipment(String equipmentId) throws Exception {
+        return mockMvc.perform(put(API + "/equipment-trash/" + equipmentId));
+    }
+
+    public ResultActions pinWarranties(String equipmentId, String... warrantyIds) throws Exception {
+        String ids = Stream.of(warrantyIds).map(id -> "\"" + id + "\"").collect(Collectors.joining(","));
+        return putJson("/equipment/" + equipmentId + "/warranties", "{\"warrantyIds\":[" + ids + "]}");
+    }
+
+    public ResultActions download(String equipmentId) throws Exception {
+        return mockMvc.perform(put(API + "/equipment/" + equipmentId + "/manual-download"));
     }
 
     public String stickyNote(String text, String colour) {

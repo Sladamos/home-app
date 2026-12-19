@@ -55,6 +55,10 @@ export class WarrantyService {
     });
   }
 
+  refresh(): Observable<void> {
+    return this.readContents();
+  }
+
   moveToTrash(id: string): Observable<void> {
     return this.changing(this.warrantyApiService.moveToTrash(id));
   }

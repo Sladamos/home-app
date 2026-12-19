@@ -15,6 +15,7 @@ public record WarrantyBackupDocument(
         LocalDate validUntil,
         ReminderDocument reminder,
         LocalDate trashedOn,
+        UUID equipmentId,
         List<ProofDocument> proofs) {
 
     public record ReminderDocument(int beforeCount, PeriodUnit beforeUnit) {}

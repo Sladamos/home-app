@@ -41,6 +41,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./organizer/warranty/warranty-page').then((module) => module.WarrantyPage),
       },
+      {
+        path: 'equipment',
+        loadComponent: () =>
+          import('./organizer/equipment/equipment-page').then((module) => module.EquipmentPage),
+      },
       SETTINGS_ROUTE,
       PHONES_ROUTE,
     ],

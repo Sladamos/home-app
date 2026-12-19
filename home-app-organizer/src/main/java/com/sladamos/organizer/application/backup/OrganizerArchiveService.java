@@ -1,6 +1,7 @@
 package com.sladamos.organizer.application.backup;
 
 import com.sladamos.organizer.domain.contents.OrganizerContents;
+import com.sladamos.organizer.domain.equipment.Equipment;
 import com.sladamos.organizer.domain.warranty.ProofContent;
 import com.sladamos.organizer.domain.warranty.ProofStorage;
 import com.sladamos.organizer.domain.warranty.WarrantyProof;
@@ -20,14 +21,17 @@ public class OrganizerArchiveService {
     private final OrganizerBackupService organizerBackupService;
     private final OrganizerArchiveFormat organizerArchiveFormat;
     private final ProofStorage proofStorage;
+    private final EquipmentFilesService equipmentFilesService;
 
     public OrganizerArchiveService(
             OrganizerBackupService organizerBackupService,
             OrganizerArchiveFormat organizerArchiveFormat,
-            ProofStorage proofStorage) {
+            ProofStorage proofStorage,
+            EquipmentFilesService equipmentFilesService) {
         this.organizerBackupService = organizerBackupService;
         this.organizerArchiveFormat = organizerArchiveFormat;
         this.proofStorage = proofStorage;
+        this.equipmentFilesService = equipmentFilesService;
     }
 
     @Transactional(readOnly = true)
@@ -37,7 +41,9 @@ public class OrganizerArchiveService {
                 .map(this::backedUp)
                 .flatMap(Optional::stream)
                 .toList();
-        byte[] content = organizerArchiveFormat.write(new OrganizerArchive(backup, proofs));
+        List<Equipment> equipment = backup.contents().equipment().equipment();
+        EquipmentFiles equipmentFiles = equipmentFilesService.filesOf(equipment);
+        byte[] content = organizerArchiveFormat.write(new OrganizerArchive(backup, proofs, equipmentFiles));
         String name = organizerBackupService.nameOf(backup) + ".zip";
         return new OrganizerBackupFile(name, content);
     }
@@ -49,12 +55,14 @@ public class OrganizerArchiveService {
         int tasks = contents.tasks().size();
         int warranties = contents.warranties().warranties().size();
         int stickyNotes = contents.stickyNotes().size();
-        return new OrganizerBackupSummaryView(backup.createdAt(), tasks, warranties, stickyNotes);
+        int equipment = contents.equipment().equipment().size();
+        return new OrganizerBackupSummaryView(backup.createdAt(), tasks, warranties, stickyNotes, equipment);
     }
 
     public void restore(byte[] file) {
         OrganizerArchive archive = organizerArchiveFormat.read(file);
         archive.proofs().forEach(backedUp -> proofStorage.store(backedUp.proof(), backedUp.content()));
+        equipmentFilesService.store(archive.equipmentFiles());
         organizerBackupService.replaceWith(archive.backup());
     }
 

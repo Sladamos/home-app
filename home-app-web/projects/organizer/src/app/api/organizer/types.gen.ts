@@ -27,6 +27,7 @@ export type PutOrganizerWarrantyRequest = {
   boughtOn?: string;
   validUntil?: string;
   reminder?: OrganizerWarrantyReminderRequest;
+  equipmentId?: string;
 };
 
 export type OrganizerWarrantyProofView = {
@@ -49,6 +50,7 @@ export type OrganizerWarrantyView = {
   boughtOn?: string;
   validUntil: string;
   reminder?: OrganizerWarrantyReminderView;
+  equipmentId?: string;
   proofs: Array<OrganizerWarrantyProofView>;
 };
 
@@ -145,11 +147,56 @@ export type OrganizerReminderSettingsView = {
   desktopNotices: boolean;
 };
 
+export type PutOrganizerEquipmentRequest = {
+  name?: string;
+  model?: string;
+  serialNumber?: string;
+  description?: string;
+  boughtOn?: string;
+  manualLink?: string;
+};
+
+export type OrganizerEquipmentEntryView = {
+  id: string;
+  day: string;
+  text: string;
+};
+
+export type OrganizerEquipmentManualView = {
+  link?: string;
+  /**
+   * Name of the PDF, when the file is on this computer
+   */
+  fileName?: string;
+};
+
+export type OrganizerEquipmentView = {
+  id: string;
+  name: string;
+  model: string;
+  serialNumber: string;
+  description: string;
+  boughtOn?: string;
+  photoId?: string;
+  manual: OrganizerEquipmentManualView;
+  entries: Array<OrganizerEquipmentEntryView>;
+};
+
+export type PutOrganizerEquipmentWarrantiesRequest = {
+  warrantyIds?: Array<string>;
+};
+
+export type PutOrganizerEquipmentEntryRequest = {
+  day?: string;
+  text?: string;
+};
+
 export type OrganizerBackupSummaryView = {
   createdAt: string;
   tasks: number;
   warranties: number;
   stickyNotes: number;
+  equipment: number;
 };
 
 export type OrganizerTrashedWarrantyView = {
@@ -179,6 +226,13 @@ export type OrganizerPhoneTaskView = {
   text: string;
   description: string;
   writtenAt: string;
+};
+
+export type OrganizerTrashedEquipmentView = {
+  id: string;
+  name: string;
+  trashedOn: string;
+  purgedOn: string;
 };
 
 export type OrganizerCompletionView = {
@@ -941,6 +995,552 @@ export type PutOrganizerSettingsResponses = {
 export type PutOrganizerSettingsResponse =
   PutOrganizerSettingsResponses[keyof PutOrganizerSettingsResponses];
 
+export type PutOrganizerEquipmentData = {
+  body: PutOrganizerEquipmentRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{id}';
+};
+
+export type PutOrganizerEquipmentErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerEquipmentError =
+  PutOrganizerEquipmentErrors[keyof PutOrganizerEquipmentErrors];
+
+export type PutOrganizerEquipmentResponses = {
+  /**
+   * Everything but the photo, the manual and the entries replaced
+   */
+  200: OrganizerEquipmentView;
+  /**
+   * Equipment added
+   */
+  201: OrganizerEquipmentView;
+};
+
+export type PutOrganizerEquipmentResponse =
+  PutOrganizerEquipmentResponses[keyof PutOrganizerEquipmentResponses];
+
+export type PutOrganizerEquipmentWarrantiesData = {
+  body: PutOrganizerEquipmentWarrantiesRequest;
+  path: {
+    equipmentId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/warranties';
+};
+
+export type PutOrganizerEquipmentWarrantiesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerEquipmentWarrantiesError =
+  PutOrganizerEquipmentWarrantiesErrors[keyof PutOrganizerEquipmentWarrantiesErrors];
+
+export type PutOrganizerEquipmentWarrantiesResponses = {
+  /**
+   * Exactly these warranties belong to the equipment
+   */
+  204: void;
+};
+
+export type PutOrganizerEquipmentWarrantiesResponse =
+  PutOrganizerEquipmentWarrantiesResponses[keyof PutOrganizerEquipmentWarrantiesResponses];
+
+export type RemoveOrganizerEquipmentPhotoData = {
+  body?: never;
+  path: {
+    equipmentId: string;
+    photoId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/photos/{photoId}';
+};
+
+export type RemoveOrganizerEquipmentPhotoErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RemoveOrganizerEquipmentPhotoError =
+  RemoveOrganizerEquipmentPhotoErrors[keyof RemoveOrganizerEquipmentPhotoErrors];
+
+export type RemoveOrganizerEquipmentPhotoResponses = {
+  /**
+   * The equipment does not have this photo any more
+   */
+  204: void;
+};
+
+export type RemoveOrganizerEquipmentPhotoResponse =
+  RemoveOrganizerEquipmentPhotoResponses[keyof RemoveOrganizerEquipmentPhotoResponses];
+
+export type OrganizerEquipmentPhotoData = {
+  body?: never;
+  path: {
+    equipmentId: string;
+    photoId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/photos/{photoId}';
+};
+
+export type OrganizerEquipmentPhotoErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerEquipmentPhotoError =
+  OrganizerEquipmentPhotoErrors[keyof OrganizerEquipmentPhotoErrors];
+
+export type OrganizerEquipmentPhotoResponses = {
+  /**
+   * The photo; another photo has another id
+   */
+  200: string;
+};
+
+export type OrganizerEquipmentPhotoResponse =
+  OrganizerEquipmentPhotoResponses[keyof OrganizerEquipmentPhotoResponses];
+
+export type PutOrganizerEquipmentPhotoData = {
+  body: string;
+  path: {
+    equipmentId: string;
+    photoId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/photos/{photoId}';
+};
+
+export type PutOrganizerEquipmentPhotoErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerEquipmentPhotoError =
+  PutOrganizerEquipmentPhotoErrors[keyof PutOrganizerEquipmentPhotoErrors];
+
+export type PutOrganizerEquipmentPhotoResponses = {
+  /**
+   * This photo was stored before; nothing changed
+   */
+  200: unknown;
+  /**
+   * The JPEG photo is stored in place of the previous one
+   */
+  201: unknown;
+};
+
+export type RemoveOrganizerEquipmentManualData = {
+  body?: never;
+  path: {
+    equipmentId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/manual';
+};
+
+export type RemoveOrganizerEquipmentManualErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RemoveOrganizerEquipmentManualError =
+  RemoveOrganizerEquipmentManualErrors[keyof RemoveOrganizerEquipmentManualErrors];
+
+export type RemoveOrganizerEquipmentManualResponses = {
+  /**
+   * This computer does not have the file any more; the link stays
+   */
+  204: void;
+};
+
+export type RemoveOrganizerEquipmentManualResponse =
+  RemoveOrganizerEquipmentManualResponses[keyof RemoveOrganizerEquipmentManualResponses];
+
+export type OrganizerEquipmentManualData = {
+  body?: never;
+  path: {
+    equipmentId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/manual';
+};
+
+export type OrganizerEquipmentManualErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * This computer does not have the file
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerEquipmentManualError =
+  OrganizerEquipmentManualErrors[keyof OrganizerEquipmentManualErrors];
+
+export type OrganizerEquipmentManualResponses = {
+  /**
+   * The PDF kept on this computer
+   */
+  200: string;
+};
+
+export type OrganizerEquipmentManualResponse =
+  OrganizerEquipmentManualResponses[keyof OrganizerEquipmentManualResponses];
+
+export type PutOrganizerEquipmentManualData = {
+  body: string;
+  path: {
+    equipmentId: string;
+  };
+  query: {
+    name: string;
+  };
+  url: '/api/organizer/equipment/{equipmentId}/manual';
+};
+
+export type PutOrganizerEquipmentManualErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerEquipmentManualError =
+  PutOrganizerEquipmentManualErrors[keyof PutOrganizerEquipmentManualErrors];
+
+export type PutOrganizerEquipmentManualResponses = {
+  /**
+   * The PDF is kept on this computer only
+   */
+  204: void;
+};
+
+export type PutOrganizerEquipmentManualResponse =
+  PutOrganizerEquipmentManualResponses[keyof PutOrganizerEquipmentManualResponses];
+
+export type DownloadOrganizerEquipmentManualData = {
+  body?: never;
+  path: {
+    equipmentId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/manual-download';
+};
+
+export type DownloadOrganizerEquipmentManualErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * The link does not lead to a PDF or does not answer
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type DownloadOrganizerEquipmentManualError =
+  DownloadOrganizerEquipmentManualErrors[keyof DownloadOrganizerEquipmentManualErrors];
+
+export type DownloadOrganizerEquipmentManualResponses = {
+  /**
+   * The PDF from the link is on this computer
+   */
+  204: void;
+};
+
+export type DownloadOrganizerEquipmentManualResponse =
+  DownloadOrganizerEquipmentManualResponses[keyof DownloadOrganizerEquipmentManualResponses];
+
+export type RemoveOrganizerEquipmentEntryData = {
+  body?: never;
+  path: {
+    equipmentId: string;
+    entryId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/entries/{entryId}';
+};
+
+export type RemoveOrganizerEquipmentEntryErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RemoveOrganizerEquipmentEntryError =
+  RemoveOrganizerEquipmentEntryErrors[keyof RemoveOrganizerEquipmentEntryErrors];
+
+export type RemoveOrganizerEquipmentEntryResponses = {
+  /**
+   * The entry does not exist any more
+   */
+  204: void;
+};
+
+export type RemoveOrganizerEquipmentEntryResponse =
+  RemoveOrganizerEquipmentEntryResponses[keyof RemoveOrganizerEquipmentEntryResponses];
+
+export type PutOrganizerEquipmentEntryData = {
+  body: PutOrganizerEquipmentEntryRequest;
+  path: {
+    equipmentId: string;
+    entryId: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment/{equipmentId}/entries/{entryId}';
+};
+
+export type PutOrganizerEquipmentEntryErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerEquipmentEntryError =
+  PutOrganizerEquipmentEntryErrors[keyof PutOrganizerEquipmentEntryErrors];
+
+export type PutOrganizerEquipmentEntryResponses = {
+  /**
+   * Entry replaced
+   */
+  200: unknown;
+  /**
+   * Entry added
+   */
+  201: unknown;
+};
+
+export type RestoreOrganizerEquipmentFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment-trash/{id}';
+};
+
+export type RestoreOrganizerEquipmentFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreOrganizerEquipmentFromTrashError =
+  RestoreOrganizerEquipmentFromTrashErrors[keyof RestoreOrganizerEquipmentFromTrashErrors];
+
+export type RestoreOrganizerEquipmentFromTrashResponses = {
+  /**
+   * The equipment is back with everything it had
+   */
+  204: void;
+};
+
+export type RestoreOrganizerEquipmentFromTrashResponse =
+  RestoreOrganizerEquipmentFromTrashResponses[keyof RestoreOrganizerEquipmentFromTrashResponses];
+
+export type PutOrganizerEquipmentInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/equipment-trash/{id}';
+};
+
+export type PutOrganizerEquipmentInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerEquipmentInTrashError =
+  PutOrganizerEquipmentInTrashErrors[keyof PutOrganizerEquipmentInTrashErrors];
+
+export type PutOrganizerEquipmentInTrashResponses = {
+  /**
+   * The equipment waits in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutOrganizerEquipmentInTrashResponse =
+  PutOrganizerEquipmentInTrashResponses[keyof PutOrganizerEquipmentInTrashResponses];
+
 export type DownloadOrganizerBackupData = {
   body?: never;
   path?: never;
@@ -1440,6 +2040,122 @@ export type OrganizerPhoneTasksResponses = {
 
 export type OrganizerPhoneTasksResponse =
   OrganizerPhoneTasksResponses[keyof OrganizerPhoneTasksResponses];
+
+export type OrganizerEquipmentData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/equipment';
+};
+
+export type OrganizerEquipmentErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerEquipmentError = OrganizerEquipmentErrors[keyof OrganizerEquipmentErrors];
+
+export type OrganizerEquipmentResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerEquipmentView>;
+};
+
+export type OrganizerEquipmentResponse =
+  OrganizerEquipmentResponses[keyof OrganizerEquipmentResponses];
+
+export type EmptyOrganizerEquipmentTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/equipment-trash';
+};
+
+export type EmptyOrganizerEquipmentTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptyOrganizerEquipmentTrashError =
+  EmptyOrganizerEquipmentTrashErrors[keyof EmptyOrganizerEquipmentTrashErrors];
+
+export type EmptyOrganizerEquipmentTrashResponses = {
+  /**
+   * Equipment from the trash and its files do not exist any more; its warranties stay
+   */
+  204: void;
+};
+
+export type EmptyOrganizerEquipmentTrashResponse =
+  EmptyOrganizerEquipmentTrashResponses[keyof EmptyOrganizerEquipmentTrashResponses];
+
+export type OrganizerEquipmentTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/equipment-trash';
+};
+
+export type OrganizerEquipmentTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerEquipmentTrashError =
+  OrganizerEquipmentTrashErrors[keyof OrganizerEquipmentTrashErrors];
+
+export type OrganizerEquipmentTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerTrashedEquipmentView>;
+};
+
+export type OrganizerEquipmentTrashResponse =
+  OrganizerEquipmentTrashResponses[keyof OrganizerEquipmentTrashResponses];
 
 export type OrganizerCompletionsData = {
   body?: never;

@@ -20,6 +20,13 @@ export interface WarrantyDraft {
   readonly reminder: DraftWarrantyReminder;
   readonly before: DraftInterval;
   readonly description: string;
+  readonly equipmentId: string;
+}
+
+export interface WarrantyStart {
+  readonly name: string;
+  readonly boughtOn: string;
+  readonly equipmentId: string;
 }
 
 export interface WarrantyDraftErrors {
@@ -47,12 +54,18 @@ export class WarrantyDraftService {
       reminder: 'MONTH',
       before: { count: '2', unit: 'WEEK' },
       description: '',
+      equipmentId: '',
     };
   }
 
+  draftFrom({ boughtOn, ...start }: WarrantyStart): WarrantyDraft {
+    return this.withPurchaseDay({ ...this.empty(), ...start }, boughtOn);
+  }
+
   draftOf(warranty: Warranty): WarrantyDraft {
-    const { name, shop, description, boughtOn, validUntil, reminder } = warranty;
-    const known = { ...this.empty(), name, shop, description, boughtOn, validUntil };
+    const { name, shop, description, boughtOn, validUntil, reminder, equipmentId } = warranty;
+    const facts = { name, shop, description, boughtOn, validUntil, equipmentId };
+    const known = { ...this.empty(), ...facts };
     const period = WARRANTY_PERIODS.find(
       (candidate) => this.validUntilOf({ ...known, period: candidate }) === validUntil,
     );
@@ -77,6 +90,7 @@ export class WarrantyDraftService {
       boughtOn: draft.boughtOn,
       validUntil: this.validUntilOf(draft),
       reminder: this.reminderOf(draft),
+      equipmentId: draft.equipmentId,
     };
   }
 

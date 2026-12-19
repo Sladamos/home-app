@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 public record OrganizerContents(
         List<Task> tasks,
         List<TaskCompletion> completions,
+        EquipmentContents equipment,
         WarrantyContents warranties,
         List<StickyNote> stickyNotes,
         ReminderSettings settings) {
@@ -23,7 +24,8 @@ public record OrganizerContents(
         stickyNotes = List.copyOf(stickyNotes);
         Set<TaskId> taskIds = tasks.stream().map(Task::id).collect(Collectors.toSet());
         boolean allKnown = completions.stream().map(TaskCompletion::taskId).allMatch(taskIds::contains);
-        if (!allKnown || warranties == null || settings == null) {
+        boolean complete = equipment != null && warranties != null && settings != null;
+        if (!allKnown || !complete || !warranties.warranties().stream().allMatch(equipment::hasEquipmentOf)) {
             throw new InvalidOrganizerValueException("organizer.validation.contents");
         }
     }

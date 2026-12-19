@@ -1,5 +1,6 @@
 package com.sladamos.organizer.infrastructure.backup;
 
+import com.sladamos.organizer.domain.contents.EquipmentContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.WarrantyContents;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
@@ -38,12 +39,15 @@ public class OrganizerBackupDocumentMapper {
 
     private final WarrantyBackupDocumentMapper warrantyBackupDocumentMapper;
     private final StickyNoteBackupDocumentMapper stickyNoteBackupDocumentMapper;
+    private final EquipmentBackupDocumentMapper equipmentBackupDocumentMapper;
 
     public OrganizerBackupDocumentMapper(
             WarrantyBackupDocumentMapper warrantyBackupDocumentMapper,
-            StickyNoteBackupDocumentMapper stickyNoteBackupDocumentMapper) {
+            StickyNoteBackupDocumentMapper stickyNoteBackupDocumentMapper,
+            EquipmentBackupDocumentMapper equipmentBackupDocumentMapper) {
         this.warrantyBackupDocumentMapper = warrantyBackupDocumentMapper;
         this.stickyNoteBackupDocumentMapper = stickyNoteBackupDocumentMapper;
+        this.equipmentBackupDocumentMapper = equipmentBackupDocumentMapper;
     }
 
     public List<WarrantyBackupDocument> warrantyDocuments(OrganizerContents contents) {
@@ -52,6 +56,10 @@ public class OrganizerBackupDocumentMapper {
 
     public List<StickyNoteBackupDocument> stickyNoteDocuments(OrganizerContents contents) {
         return stickyNoteBackupDocumentMapper.documents(contents.stickyNotes());
+    }
+
+    public List<EquipmentBackupDocument> equipmentDocuments(OrganizerContents contents) {
+        return equipmentBackupDocumentMapper.documents(contents.equipment());
     }
 
     public List<TaskDocument> taskDocuments(OrganizerContents contents) {
@@ -75,7 +83,8 @@ public class OrganizerBackupDocumentMapper {
         ReminderSettings reminderSettings = new ReminderSettings(settings.reminderHour(), settings.desktopNotices());
         WarrantyContents warranties = warrantyBackupDocumentMapper.toContents(document.warranties());
         List<StickyNote> stickyNotes = stickyNoteBackupDocumentMapper.stickyNotes(document.stickyNotes());
-        return new OrganizerContents(tasks, completions, warranties, stickyNotes, reminderSettings);
+        EquipmentContents equipment = equipmentBackupDocumentMapper.toContents(document.equipment());
+        return new OrganizerContents(tasks, completions, equipment, warranties, stickyNotes, reminderSettings);
     }
 
     private TaskDocument taskDocument(Task task) {

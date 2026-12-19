@@ -25,6 +25,23 @@ describe('WarrantyDraftService', () => {
     expect(reminder).toEqual({ count: 1, unit: 'MONTH' });
   });
 
+  it('takes the name and the purchase from the equipment', () => {
+    const start = { name: 'Pralka Bosch', boughtOn: '2025-07-14', equipmentId: 'washer' };
+    const filled = warrantyDraftService.draftFrom(start);
+
+    expect(filled).toMatchObject({ ...start, period: '2' });
+    expect(warrantyDraftService.startOf(filled)).toMatchObject({
+      validUntil: '2027-07-14',
+      equipmentId: 'washer',
+    });
+  });
+
+  it('asks for the end when the equipment has no day of purchase', () => {
+    const start = { name: 'Grzejnik', boughtOn: '', equipmentId: 'heater' };
+
+    expect(warrantyDraftService.draftFrom(start)).toMatchObject({ boughtOn: '', period: 'DATE' });
+  });
+
   it.each([
     ['2024-02-29', '1', '2025-02-28'],
     ['2026-07-14', '3', '2029-07-14'],
@@ -50,13 +67,18 @@ describe('WarrantyDraftService', () => {
   ] as const)(
     'changes nothing in a warranty that is only opened and saved (%#)',
     (reminder, kind) => {
-      const warranty = warrantyOf('Pralka', '2030-07-14', { shop: 'x-kom', reminder });
+      const warranty = warrantyOf('Pralka', '2030-07-14', {
+        shop: 'x-kom',
+        equipmentId: 'washer',
+        reminder,
+      });
       const opened = warrantyDraftService.draftOf(warranty);
 
       expect(opened.reminder).toBe(kind);
       expect(warrantyDraftService.startOf(opened)).toEqual({
         name: 'Pralka',
         shop: 'x-kom',
+        equipmentId: 'washer',
         description: '',
         boughtOn: '',
         validUntil: '2030-07-14',
