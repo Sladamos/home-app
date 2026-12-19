@@ -11,6 +11,14 @@ export class TaskSearchService {
     return this.plain(title).includes(this.plainQuery());
   }
 
+  placeIn(text: string): number {
+    return this.plain(text).indexOf(this.plainQuery());
+  }
+
+  lengthIn(text: string): number {
+    return this.placeIn(text) < 0 ? 0 : this.plainQuery().length;
+  }
+
   private plain(text: string): string {
     return text
       .toLowerCase()

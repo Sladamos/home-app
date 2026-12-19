@@ -9,6 +9,9 @@ import com.sladamos.organizer.application.equipment.EquipmentViewMapper;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
 import com.sladamos.organizer.application.note.StickyNoteViewMapper;
+import com.sladamos.organizer.application.page.NotePageViewMapper;
+import com.sladamos.organizer.application.page.OrganizerNotePageTrashService;
+import com.sladamos.organizer.application.page.OrganizerNotePictureService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.task.TaskViewMapper;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
@@ -33,6 +36,19 @@ import com.sladamos.organizer.domain.note.StickyNoteContent;
 import com.sladamos.organizer.domain.note.StickyNoteId;
 import com.sladamos.organizer.domain.note.StickyNoteRepository;
 import com.sladamos.organizer.domain.note.StickyNoteState;
+import com.sladamos.organizer.domain.page.NotePage;
+import com.sladamos.organizer.domain.page.NotePageContent;
+import com.sladamos.organizer.domain.page.NotePageContentRepository;
+import com.sladamos.organizer.domain.page.NotePageDocument;
+import com.sladamos.organizer.domain.page.NotePageId;
+import com.sladamos.organizer.domain.page.NotePagePlace;
+import com.sladamos.organizer.domain.page.NotePageRepository;
+import com.sladamos.organizer.domain.page.NotePageState;
+import com.sladamos.organizer.domain.page.NotePageTitle;
+import com.sladamos.organizer.domain.page.NotePicture;
+import com.sladamos.organizer.domain.page.NotePictureId;
+import com.sladamos.organizer.domain.page.NotePictureRepository;
+import com.sladamos.organizer.domain.page.NotePictureStorage;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskDescription;
@@ -107,6 +123,17 @@ class OrganizerMaintenanceSchedulerTest {
     @Autowired
     private EquipmentRepository equipmentRepository;
 
+    @Autowired
+    private NotePageRepository notePageRepository;
+
+    @Autowired
+    private NotePageContentRepository notePageContentRepository;
+
+    @Autowired
+    private NotePictureRepository notePictureRepository;
+
+    private final RecordedNotePictureStorage notePictureStorage = new RecordedNotePictureStorage();
+
     private final RecordedEquipmentPhotoStorage equipmentPhotoStorage = new RecordedEquipmentPhotoStorage();
 
     private final RecordedProofStorage proofStorage = new RecordedProofStorage();
@@ -140,6 +167,10 @@ class OrganizerMaintenanceSchedulerTest {
                 warrantyRepository, warrantyProofRepository, proofStorage, new WarrantyViewMapper(), clock);
         OrganizerStickyNoteTrashService organizerStickyNoteTrashService =
                 new OrganizerStickyNoteTrashService(stickyNoteRepository, new StickyNoteViewMapper(), clock);
+        OrganizerNotePageTrashService organizerNotePageTrashService =
+                new OrganizerNotePageTrashService(notePageRepository, new NotePageViewMapper(), clock);
+        OrganizerNotePictureService organizerNotePictureService =
+                new OrganizerNotePictureService(notePictureRepository, notePictureStorage, clock);
         OrganizerEquipmentTrashService organizerEquipmentTrashService = new OrganizerEquipmentTrashService(
                 equipmentRepository,
                 equipmentPhotoStorage,
@@ -150,8 +181,11 @@ class OrganizerMaintenanceSchedulerTest {
                         organizerBackupService,
                         organizerTrashService,
                         organizerWarrantyTrashService,
-                        organizerStickyNoteTrashService,
-                        organizerEquipmentTrashService)
+                        organizerEquipmentTrashService,
+                        new OrganizerNoteMaintenance(
+                                organizerStickyNoteTrashService,
+                                organizerNotePageTrashService,
+                                organizerNotePictureService))
                 .runMaintenance();
     }
 
@@ -256,6 +290,76 @@ class OrganizerMaintenanceSchedulerTest {
 
         assertThat(stickyNoteRepository.findById(old)).isEmpty();
         assertThat(stickyNoteRepository.findById(fresh)).isPresent();
+    }
+
+    @Test
+    void purgesOldNotePagesAndPicturesNobodyUses() {
+        LocalDate yesterday = LocalDate.of(2026, 12, 16);
+        NotePictureId used = pictureAddedOn(LocalDate.of(2026, 11, 1));
+        NotePictureId orphaned = pictureAddedOn(LocalDate.of(2026, 11, 1));
+        NotePictureId justAdded = pictureAddedOn(yesterday);
+        NotePageId old = pageWith(orphaned, Optional.of(LocalDate.of(2026, 11, 17)));
+        NotePageId recentlyTrashed = pageWith(used, Optional.of(LocalDate.of(2026, 11, 18)));
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(notePageRepository.findById(old)).isEmpty();
+        assertThat(notePageRepository.findById(recentlyTrashed)).isPresent();
+        assertThat(notePictureStorage.removed).containsExactly(orphaned);
+        assertThat(notePictureRepository.contains(orphaned)).isFalse();
+        assertThat(notePictureRepository.contains(used)).isTrue();
+        assertThat(notePictureRepository.contains(justAdded)).isTrue();
+    }
+
+    @Test
+    void remembersAnUnusedPictureWhileItsFileCannotBeRemoved() {
+        NotePictureId orphaned = pictureAddedOn(LocalDate.of(2026, 11, 1));
+        notePictureStorage.unavailable = true;
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(notePictureRepository.contains(orphaned)).isTrue();
+    }
+
+    private NotePictureId pictureAddedOn(LocalDate day) {
+        NotePictureId id = new NotePictureId(UUID.randomUUID());
+        notePictureRepository.save(new NotePicture(id, day));
+        return id;
+    }
+
+    private NotePageId pageWith(NotePictureId picture, Optional<LocalDate> trashedOn) {
+        NotePageId id = new NotePageId(UUID.randomUUID());
+        NotePagePlace place = new NotePagePlace(Optional.empty(), 0);
+        NotePageState state = new NotePageState(false, trashedOn);
+        notePageRepository.save(new NotePage(id, new NotePageTitle("Remont"), place, state));
+        String json = "{\"type\":\"doc\",\"content\":[{\"type\":\"picture\",\"attrs\":{\"id\":\"" + picture.value()
+                + "\"}}]}";
+        notePageContentRepository.save(new NotePageContent(id, new NotePageDocument(json, ""), 1));
+        return id;
+    }
+
+    private static final class RecordedNotePictureStorage implements NotePictureStorage {
+
+        private final List<NotePictureId> removed = new ArrayList<>();
+        private boolean unavailable;
+
+        @Override
+        public void store(NotePictureId id, PhotoContent content) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<byte[]> load(NotePictureId id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public void remove(NotePictureId id) {
+            if (unavailable) {
+                throw new OrganizerStorageException("organizer.proof.storage", new IOException("no network"));
+            }
+            removed.add(id);
+        }
     }
 
     private StickyNoteId stickyNoteTrashedOn(LocalDate day) {

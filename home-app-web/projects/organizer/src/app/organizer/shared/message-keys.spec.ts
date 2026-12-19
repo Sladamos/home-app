@@ -6,6 +6,10 @@ import { PERIOD_UNITS } from '../data/organizer-models';
 import { MOVE_SCOPES, QUICK_SHIFTS } from '../dialog/move-form';
 import { DRAFT_REMINDERS } from '../dialog/task-draft.service';
 import { NOTE_COLOURS } from '../note/note-models';
+import { NOTE_BLOCKS } from '../page/editor/note-blocks';
+import { TEXT_MARKS } from '../page/editor/selection-tools';
+import { TABLE_CHANGES } from '../page/editor/table-tools';
+import { WRITING_STATES } from '../page/note-page-writing.service';
 import { WARRANTY_PERIODS, WARRANTY_REMINDERS } from '../warranty/warranty-draft.service';
 
 const LANGUAGES = { pl, en };
@@ -21,6 +25,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
     'history',
     'trash',
     'notes',
+    'notePages',
     'stickyNotes',
     'warranties',
     'equipment',
@@ -39,6 +44,13 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.equipment.count': PLURALS,
   'organizer.note.colours': NOTE_COLOURS,
   'organizer.note.count': PLURALS,
+  'organizer.page.block': NOTE_BLOCKS.map(({ name }) => name),
+  'organizer.page.count': PLURALS,
+  'organizer.page.mark': TEXT_MARKS,
+  'organizer.page.markSign': TEXT_MARKS.filter((mark) => mark !== 'code'),
+  'organizer.page.state': WRITING_STATES,
+  'organizer.page.subpageCount': PLURALS,
+  'organizer.page.table': TABLE_CHANGES,
   'organizer.warranty.count': PLURALS,
   'organizer.warranty.endsIn': PLURALS,
   'organizer.warranty.periods': WARRANTY_PERIODS,

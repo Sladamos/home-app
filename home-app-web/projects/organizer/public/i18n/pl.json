@@ -21,6 +21,7 @@
       "backup": "Kopia zapasowa",
       "warranties": "Gwarancje",
       "notes": "Notatki",
+      "notePages": "Notatki",
       "stickyNotes": "Karteczki",
       "equipment": "Sprzęty"
     },
@@ -229,7 +230,7 @@
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią, karteczki, gwarancje z dowodami zakupu i sprzęty z wpisami.",
+        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią, notatki z podstronami, karteczki, gwarancje z dowodami zakupu i sprzęty z wpisami.",
         "ok": "Opróżnij"
       }
     },
@@ -292,7 +293,7 @@
       "format": "To nie jest kopia Organizera",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, karteczki, gwarancje, sprzęty i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, notatki, karteczki, gwarancje, sprzęty i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -344,7 +345,12 @@
       "manualName": "Nazwa pliku może mieć najwyżej 255 znaków.",
       "entryId": "Nieprawidłowy identyfikator wpisu.",
       "entryDay": "Podaj dzień wpisu.",
-      "entryText": "Wpis musi mieć od 1 do 2000 znaków."
+      "entryText": "Wpis musi mieć od 1 do 2000 znaków.",
+      "pageId": "Nieprawidłowy identyfikator notatki.",
+      "pictureId": "Nieprawidłowy identyfikator obrazka.",
+      "pageTitle": "Nazwa notatki może mieć najwyżej 200 znaków.",
+      "pageDocument": "Nieprawidłowa treść notatki.",
+      "pageSize": "Ta notatka jest za długa. Podziel ją na podstrony."
     },
     "phone": {
       "none": "Nic nie czeka na sprawdzenie",
@@ -527,6 +533,134 @@
       "withoutLink": "Ten sprzęt nie ma linku do instrukcji.",
       "tooBig": "Instrukcja pod tym linkiem ma ponad 50 MB.",
       "storage": "Nie udało się zapisać instrukcji na dysku."
+    },
+    "page": {
+      "add": "Dodaj notatkę",
+      "addSubpage": "Dodaj podstronę",
+      "addSubpageTo": "Dodaj podstronę: {{title}}",
+      "pinned": "Przypięte",
+      "all": "Wszystkie",
+      "fold": "Zwiń: {{title}}",
+      "unfold": "Rozwiń: {{title}}",
+      "unnamed": "Bez nazwy",
+      "named": "Notatka: {{name}}",
+      "title": "Nazwa",
+      "content": "Treść",
+      "list": "Lista notatek",
+      "path": "Ścieżka",
+      "pin": "Przypnij",
+      "unpin": "Odepnij",
+      "more": "Więcej",
+      "move": "Przenieś",
+      "moveTitle": "Przenieś „{{title}}”",
+      "topLevel": "Na najwyższy poziom",
+      "moved": "Przeniesiono: {{title}}",
+      "subpages": "Podstrony",
+      "none": "Nie masz jeszcze żadnej notatki",
+      "search": "Szukaj w notatkach",
+      "writeHere": "Pisz albo wpisz / i wybierz blok",
+      "openFailed": "Nie udało się otworzyć notatki",
+      "unreadable": "Tę notatkę zapisano w nowszej wersji Organizera. Zaktualizuj moduł, żeby ją otworzyć.",
+      "state": {
+        "saved": "Zapisano",
+        "saving": "Zapisuję…",
+        "retrying": "Nie zapisano, próbuję ponownie",
+        "refused": "Nie zapisano"
+      },
+      "leaving": {
+        "title": "Wyjść bez zapisania?",
+        "text": "Ostatnie zmiany w tej notatce nie są zapisane.",
+        "stay": "Zostań",
+        "leave": "Wyjdź"
+      },
+      "conflict": {
+        "title": "Tę notatkę zmieniono w innym miejscu",
+        "text": "Jeśli wczytasz tamtą wersję, ostatnie zmiany wpisane tutaj przepadną.",
+        "keep": "Zostaw moją",
+        "load": "Wczytaj tamtą"
+      },
+      "removal": {
+        "title": "Usunąć notatkę?",
+        "text": "„{{title}}” trafi do kosza.",
+        "textWithSubpages": "„{{title}}” i {{subpages}} trafią do kosza."
+      },
+      "subpageCount": {
+        "one": "{{count}} podstrona",
+        "few": "{{count}} podstrony",
+        "many": "{{count}} podstron",
+        "other": "{{count}} podstron"
+      },
+      "count": {
+        "one": "{{count}} notatka",
+        "few": "{{count}} notatki",
+        "many": "{{count}} notatek",
+        "other": "{{count}} notatek"
+      },
+      "blocks": "Bloki",
+      "block": {
+        "text": "Tekst",
+        "heading1": "Nagłówek 1",
+        "heading2": "Nagłówek 2",
+        "heading3": "Nagłówek 3",
+        "list": "Lista",
+        "numbers": "Lista numerowana",
+        "toDo": "Lista do odhaczania",
+        "table": "Tabela",
+        "picture": "Obrazek",
+        "code": "Kod",
+        "formula": "Wzór",
+        "quote": "Cytat",
+        "line": "Linia"
+      },
+      "addBlock": "Dodaj blok niżej",
+      "blockActions": "Przeciągnij albo kliknij",
+      "blockAction": {
+        "up": "Wyżej",
+        "down": "Niżej",
+        "copy": "Powiel"
+      },
+      "marks": "Wygląd tekstu",
+      "mark": {
+        "bold": "Pogrubienie (Ctrl+B)",
+        "italic": "Kursywa (Ctrl+I)",
+        "underline": "Podkreślenie (Ctrl+U)",
+        "strike": "Przekreślenie",
+        "code": "Kod"
+      },
+      "markSign": {
+        "bold": "B",
+        "italic": "I",
+        "underline": "U",
+        "strike": "S"
+      },
+      "link": {
+        "address": "Link",
+        "change": "Zmień"
+      },
+      "table": {
+        "addRowAfter": "Wiersz",
+        "addColumnAfter": "Kolumna",
+        "deleteRow": "Usuń wiersz",
+        "deleteColumn": "Usuń kolumnę",
+        "deleteTable": "Usuń tabelę"
+      },
+      "code": {
+        "language": "Język",
+        "plain": "Zwykły tekst",
+        "copy": "Kopiuj",
+        "copied": "Skopiowano"
+      },
+      "formula": {
+        "text": "Wzór",
+        "edit": "Edytuj wzór: {{formula}}"
+      },
+      "enlargePicture": "Powiększ obrazek",
+      "pictureWidth": "Zmień szerokość",
+      "notFound": "Tej notatki już nie ma.",
+      "inTrash": "Ta notatka jest w koszu.",
+      "insideItself": "Notatki nie można przenieść do jej podstrony.",
+      "changedElsewhere": "Tę notatkę zmieniono w innym miejscu.",
+      "pictureNotFound": "Tego obrazka już nie ma."
     }
   }
 }

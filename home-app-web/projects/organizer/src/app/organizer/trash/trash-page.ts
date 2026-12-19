@@ -12,12 +12,14 @@ import { EquipmentService } from '../equipment/equipment.service';
 import { NoteActionService } from '../note/note-action.service';
 import { NoteColour } from '../note/note-models';
 import { StickyNoteService } from '../note/sticky-note.service';
+import { NotePageActionService } from '../page/note-page-action.service';
+import { NotePageService } from '../page/note-page.service';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { WarrantyActionService } from '../warranty/warranty-action.service';
 import { WarrantyService } from '../warranty/warranty.service';
 
 interface TrashedThing extends TrashedTask {
-  readonly kind: 'task' | 'warranty' | 'equipment' | 'note';
+  readonly kind: 'task' | 'warranty' | 'equipment' | 'note' | 'page';
   readonly colour: NoteColour | null;
 }
 
@@ -54,6 +56,9 @@ interface TrashedThing extends TrashedTask {
                 @case ('equipment') {
                   <b>{{ t('organizer.equipment.named', { name: thing.title }) }}</b>
                 }
+                @case ('page') {
+                  <b>{{ t('organizer.page.named', { name: thing.title }) }}</b>
+                }
                 @default {
                   <b>{{ thing.title }}</b>
                 }
@@ -88,6 +93,8 @@ export class TrashPage {
   private readonly equipmentActionService = inject(EquipmentActionService);
   private readonly stickyNoteService = inject(StickyNoteService);
   private readonly noteActionService = inject(NoteActionService);
+  private readonly notePageService = inject(NotePageService);
+  private readonly notePageActionService = inject(NotePageActionService);
   private readonly taskActionService = inject(TaskActionService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
   private readonly calendarDayService = inject(CalendarDayService);
@@ -117,7 +124,13 @@ export class TrashPage {
       title: text,
       kind: 'note' as const,
     }));
-    return [...tasks, ...warranties, ...equipment, ...notes].sort((first, second) =>
+    const pages = this.notePageService.trash().map(({ subpages, ...page }) => ({
+      ...page,
+      title: this.titleOfPage(page.title, subpages),
+      kind: 'page' as const,
+      colour: null,
+    }));
+    return [...tasks, ...warranties, ...equipment, ...notes, ...pages].sort((first, second) =>
       second.trashedOn.localeCompare(first.trashedOn),
     );
   });
@@ -135,6 +148,9 @@ export class TrashPage {
         break;
       case 'note':
         this.noteActionService.restore(id);
+        break;
+      case 'page':
+        this.notePageActionService.restore(id, this.notePageService.trashedTitleOf(id));
         break;
     }
   }
@@ -159,11 +175,17 @@ export class TrashPage {
     });
   }
 
+  private titleOfPage(title: string, subpages: number): string {
+    const name = this.notePageActionService.titleOf({ title });
+    return subpages ? `${name} + ${this.notePageActionService.countOfSubpages(subpages)}` : name;
+  }
+
   private empty(): void {
     const emptying = concat(
       this.warrantyService.emptyTrash(),
       this.equipmentService.emptyTrash(),
       this.stickyNoteService.emptyTrash(),
+      this.notePageService.emptyTrash(),
       this.organizerService.emptyTrash(),
     );
     this.organizerSavingService.save(emptying, () =>

@@ -237,6 +237,11 @@
               "projects/organizer/src/styles/notes.css",
               "projects/organizer/src/styles/equipment.css",
               {
+                "input": "projects/organizer/src/styles/note-pages.css",
+                "bundleName": "note-pages",
+                "inject": false
+              },
+              {
                 "input": "node_modules/pdfjs-dist/legacy/web/pdf_viewer.css",
                 "bundleName": "pdf-viewer",
                 "inject": false

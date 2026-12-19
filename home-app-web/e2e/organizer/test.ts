@@ -1,6 +1,7 @@
 import { APIRequestContext, expect } from '@playwright/test';
 import { test as base } from '../test';
 import { Agenda } from './agenda';
+import { Notebook } from './notebook';
 
 const API = '/api/organizer';
 
@@ -37,6 +38,14 @@ async function startOver(request: APIRequestContext) {
   }
   const thrownAway = await request.delete(`${API}/sticky-note-trash`);
   expect(thrownAway.ok()).toBe(true);
+  const pages = await request.get(`${API}/note-pages`);
+  const notePages: Stored[] = await pages.json();
+  for (const { id } of notePages) {
+    const removed = await request.put(`${API}/note-page-trash/${id}`);
+    expect(removed.ok()).toBe(true);
+  }
+  const torn = await request.delete(`${API}/note-page-trash`);
+  expect(torn.ok()).toBe(true);
   const forgotten = await request.delete(`${API}/warranty-trash`);
   expect(forgotten.ok()).toBe(true);
   const emptied = await request.delete(`${API}/trash`);
@@ -51,10 +60,14 @@ async function startOver(request: APIRequestContext) {
   expect(emptied.ok() && restored.ok()).toBe(true);
 }
 
-export const test = base.extend<{ agenda: Agenda }>({
+export const test = base.extend<{ agenda: Agenda; notebook: Notebook }>({
   agenda: async ({ page, request }, use) => {
     await startOver(request);
     await use(new Agenda(page));
+  },
+  notebook: async ({ page, agenda }, use) => {
+    expect(agenda).toBeDefined();
+    await use(new Notebook(page));
   },
 });
 
