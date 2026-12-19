@@ -21,6 +21,7 @@
       "backup": "Backup",
       "warranties": "Warranties",
       "notes": "Notes",
+      "notePages": "Notes",
       "stickyNotes": "Sticky notes",
       "equipment": "Equipment"
     },
@@ -229,7 +230,7 @@
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Everything in the trash will be gone for good: tasks with their history, sticky notes, warranties with their proofs of purchase and equipment with its entries.",
+        "text": "Everything in the trash will be gone for good: tasks with their history, notes with subpages, sticky notes, warranties with their proofs of purchase and equipment with its entries.",
         "ok": "Empty it"
       }
     },
@@ -292,7 +293,7 @@
       "format": "This is not a backup of the Organizer",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history, sticky notes, warranties, equipment and reminder settings will be replaced with those from the backup.",
+        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history, notes, sticky notes, warranties, equipment and reminder settings will be replaced with those from the backup.",
         "ok": "Load the backup"
       },
       "working": {
@@ -344,7 +345,12 @@
       "manualName": "The file name can have up to 255 characters.",
       "entryId": "Wrong id of the entry.",
       "entryDay": "Choose the day of the entry.",
-      "entryText": "An entry needs 1 to 2000 characters."
+      "entryText": "An entry needs 1 to 2000 characters.",
+      "pageId": "Wrong note identifier.",
+      "pictureId": "Wrong picture identifier.",
+      "pageTitle": "The name of a note can have at most 200 characters.",
+      "pageDocument": "Wrong content of the note.",
+      "pageSize": "This note is too long. Split it into subpages."
     },
     "phone": {
       "none": "Nothing waits to be checked",
@@ -527,6 +533,134 @@
       "withoutLink": "This equipment has no link to a manual.",
       "tooBig": "The manual under this link has more than 50 MB.",
       "storage": "The manual could not be saved on the disk."
+    },
+    "page": {
+      "add": "Add a note",
+      "addSubpage": "Add a subpage",
+      "addSubpageTo": "Add a subpage: {{title}}",
+      "pinned": "Pinned",
+      "all": "All",
+      "fold": "Fold: {{title}}",
+      "unfold": "Unfold: {{title}}",
+      "unnamed": "Untitled",
+      "named": "Note: {{name}}",
+      "title": "Name",
+      "content": "Content",
+      "list": "List of notes",
+      "path": "Path",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "more": "More",
+      "move": "Move",
+      "moveTitle": "Move “{{title}}”",
+      "topLevel": "To the top level",
+      "moved": "Moved: {{title}}",
+      "subpages": "Subpages",
+      "none": "You have no notes yet",
+      "search": "Search notes",
+      "writeHere": "Write, or type / to choose a block",
+      "openFailed": "The note could not be opened",
+      "unreadable": "This note was saved in a newer version of Organizer. Update the module to open it.",
+      "state": {
+        "saved": "Saved",
+        "saving": "Saving…",
+        "retrying": "Not saved, trying again",
+        "refused": "Not saved"
+      },
+      "leaving": {
+        "title": "Leave without saving?",
+        "text": "The last changes in this note are not saved.",
+        "stay": "Stay",
+        "leave": "Leave"
+      },
+      "conflict": {
+        "title": "This note was changed somewhere else",
+        "text": "If you load that version, the last changes written here will be lost.",
+        "keep": "Keep mine",
+        "load": "Load that one"
+      },
+      "removal": {
+        "title": "Delete the note?",
+        "text": "“{{title}}” will go to the trash.",
+        "textWithSubpages": "“{{title}}” and {{subpages}} will go to the trash."
+      },
+      "subpageCount": {
+        "one": "{{count}} subpage",
+        "few": "{{count}} subpages",
+        "many": "{{count}} subpages",
+        "other": "{{count}} subpages"
+      },
+      "count": {
+        "one": "{{count}} note",
+        "few": "{{count}} notes",
+        "many": "{{count}} notes",
+        "other": "{{count}} notes"
+      },
+      "blocks": "Blocks",
+      "block": {
+        "text": "Text",
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "heading3": "Heading 3",
+        "list": "List",
+        "numbers": "Numbered list",
+        "toDo": "Checklist",
+        "table": "Table",
+        "picture": "Picture",
+        "code": "Code",
+        "formula": "Formula",
+        "quote": "Quote",
+        "line": "Line"
+      },
+      "addBlock": "Add a block below",
+      "blockActions": "Drag or click",
+      "blockAction": {
+        "up": "Up",
+        "down": "Down",
+        "copy": "Duplicate"
+      },
+      "marks": "Text style",
+      "mark": {
+        "bold": "Bold (Ctrl+B)",
+        "italic": "Italic (Ctrl+I)",
+        "underline": "Underline (Ctrl+U)",
+        "strike": "Strikethrough",
+        "code": "Code"
+      },
+      "markSign": {
+        "bold": "B",
+        "italic": "I",
+        "underline": "U",
+        "strike": "S"
+      },
+      "link": {
+        "address": "Link",
+        "change": "Change"
+      },
+      "table": {
+        "addRowAfter": "Row",
+        "addColumnAfter": "Column",
+        "deleteRow": "Delete row",
+        "deleteColumn": "Delete column",
+        "deleteTable": "Delete table"
+      },
+      "code": {
+        "language": "Language",
+        "plain": "Plain text",
+        "copy": "Copy",
+        "copied": "Copied"
+      },
+      "formula": {
+        "text": "Formula",
+        "edit": "Edit the formula: {{formula}}"
+      },
+      "enlargePicture": "Enlarge the picture",
+      "pictureWidth": "Change the width",
+      "notFound": "This note no longer exists.",
+      "inTrash": "This note is in the trash.",
+      "insideItself": "A note cannot be moved into its own subpage.",
+      "changedElsewhere": "This note was changed somewhere else.",
+      "pictureNotFound": "This picture no longer exists."
     }
   }
 }

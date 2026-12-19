@@ -2,7 +2,6 @@ package com.sladamos.organizer.infrastructure;
 
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
-import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;
@@ -21,20 +20,20 @@ public class OrganizerMaintenanceScheduler {
     private final OrganizerBackupService organizerBackupService;
     private final OrganizerTrashService organizerTrashService;
     private final OrganizerWarrantyTrashService organizerWarrantyTrashService;
-    private final OrganizerStickyNoteTrashService organizerStickyNoteTrashService;
     private final OrganizerEquipmentTrashService organizerEquipmentTrashService;
+    private final OrganizerNoteMaintenance organizerNoteMaintenance;
 
     public OrganizerMaintenanceScheduler(
             OrganizerBackupService organizerBackupService,
             OrganizerTrashService organizerTrashService,
             OrganizerWarrantyTrashService organizerWarrantyTrashService,
-            OrganizerStickyNoteTrashService organizerStickyNoteTrashService,
-            OrganizerEquipmentTrashService organizerEquipmentTrashService) {
+            OrganizerEquipmentTrashService organizerEquipmentTrashService,
+            OrganizerNoteMaintenance organizerNoteMaintenance) {
         this.organizerBackupService = organizerBackupService;
         this.organizerTrashService = organizerTrashService;
         this.organizerWarrantyTrashService = organizerWarrantyTrashService;
-        this.organizerStickyNoteTrashService = organizerStickyNoteTrashService;
         this.organizerEquipmentTrashService = organizerEquipmentTrashService;
+        this.organizerNoteMaintenance = organizerNoteMaintenance;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -47,7 +46,7 @@ public class OrganizerMaintenanceScheduler {
             return;
         }
         organizerTrashService.purgeExpired();
-        organizerStickyNoteTrashService.purgeExpired();
+        organizerNoteMaintenance.purge();
         purgeWarranties();
         purgeEquipment();
     }

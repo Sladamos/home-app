@@ -1,0 +1,142 @@
+<ng-container *transloco="let t">
+  <div class="page-bar">
+    <button
+      type="button"
+      class="icon-btn"
+      data-testid="toggle-tree"
+      [attr.aria-expanded]="treeShown()"
+      [attr.aria-label]="t('organizer.page.list')"
+      [attr.title]="t('organizer.page.list')"
+      (click)="treeToggled.emit()"
+    >
+      <app-note-icon name="panel" />
+    </button>
+    <nav class="page-path" [attr.aria-label]="t('organizer.page.path')">
+      @for (parent of noteTreeService.pathOf(page().id); track parent.id) {
+        <button
+          type="button"
+          data-testid="path-page"
+          (click)="notePageActionService.open(parent.id)"
+        >
+          {{ notePageActionService.titleOf(parent) }}
+        </button>
+        <span aria-hidden="true">/</span>
+      }
+      <b>{{ notePageActionService.titleOf(page()) }}</b>
+    </nav>
+    @if (notePageWritingService.opening() === 'OPEN') {
+      <span class="page-state" role="status" data-testid="page-state" [class.bad]="unsaved()">
+        @if (unsaved()) {
+          <app-note-icon name="offline" />
+        }
+        {{ t('organizer.page.state.' + notePageWritingService.state()) }}
+      </span>
+    }
+    <button
+      type="button"
+      class="icon-btn page-pin"
+      data-testid="pin-page"
+      [disabled]="organizerSavingService.saving()"
+      [attr.aria-pressed]="page().pinned"
+      [attr.aria-label]="t('organizer.page.pin')"
+      [attr.title]="t(page().pinned ? 'organizer.page.unpin' : 'organizer.page.pin')"
+      (click)="notePageActionService.togglePin(page())"
+    >
+      <app-note-icon name="pin" />
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
+      data-testid="page-more"
+      [cdkMenuTriggerFor]="more"
+      [attr.aria-label]="t('organizer.page.more')"
+      [attr.title]="t('organizer.page.more')"
+    >
+      <app-note-icon name="more" />
+    </button>
+  </div>
+  <ng-template #more>
+    <div class="float menu" cdkMenu>
+      <button
+        type="button"
+        cdkMenuItem
+        data-testid="page-add-subpage"
+        (cdkMenuItemTriggered)="notePageActionService.add(page().id)"
+      >
+        <app-icon name="plus" />{{ t('organizer.page.addSubpage') }}
+      </button>
+      <button
+        type="button"
+        cdkMenuItem
+        data-testid="page-move"
+        (cdkMenuItemTriggered)="moving.set(true)"
+      >
+        <app-note-icon name="forward" />{{ t('organizer.page.move') }}
+      </button>
+      <button
+        type="button"
+        class="bad"
+        cdkMenuItem
+        data-testid="page-remove"
+        (cdkMenuItemTriggered)="notePageActionService.askToRemove(page())"
+      >
+        <app-icon name="trash" />{{ t('organizer.remove') }}
+      </button>
+    </div>
+  </ng-template>
+
+  <article class="sheet" data-testid="note-sheet">
+    @if (notePageWritingService.opening() === 'FAILED') {
+      <div class="empty" role="alert" data-testid="page-failed">
+        <strong>{{ t('organizer.page.openFailed') }}</strong>
+        <button
+          type="button"
+          class="btn"
+          data-testid="page-retry"
+          (click)="notePageWritingService.open(page().id)"
+        >
+          {{ t('organizer.retry') }}
+        </button>
+      </div>
+    }
+    @for (start of starts(); track start) {
+      <textarea
+        #titleField
+        class="sheet-title"
+        rows="1"
+        data-testid="page-title"
+        [attr.maxlength]="longestTitle"
+        [attr.placeholder]="t('organizer.page.unnamed')"
+        [attr.aria-label]="t('organizer.page.title')"
+        [value]="title()"
+        (input)="rename(titleField)"
+        (keydown.enter)="goToText($event)"
+        (keydown.arrowdown)="goDown($event, titleField)"
+      ></textarea>
+      <app-note-editor
+        [document]="start.document"
+        (written)="notePageWritingService.change({ document: $event })"
+        (pictureEnlarged)="enlarged.set($event)"
+      />
+      @if (noteTreeService.subpagesOf(page().id); as subpages) {
+        @if (subpages.length) {
+          <section class="subpages" data-testid="subpages">
+            <h3>{{ t('organizer.page.subpages') }}</h3>
+            @for (subpage of subpages; track subpage.id) {
+              <button type="button" (click)="notePageActionService.open(subpage.id)">
+                <app-icon name="file" />
+                <span>{{ notePageActionService.titleOf(subpage) }}</span>
+              </button>
+            }
+          </section>
+        }
+      }
+    }
+  </article>
+  @if (moving()) {
+    <app-note-move-form [page]="page()" (closed)="moving.set(false)" />
+  }
+  @if (enlarged(); as pictureId) {
+    <app-picture-viewer [url]="pictureUrl(pictureId)" (closed)="enlarged.set('')" />
+  }
+</ng-container>

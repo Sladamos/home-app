@@ -36,6 +36,7 @@ describe('OrganizerBackupService', () => {
       warranties: 2,
       equipment: 1,
       stickyNotes: 4,
+      notePages: 5,
     });
   }
 
@@ -48,12 +49,17 @@ describe('OrganizerBackupService', () => {
       warranties: 2,
       equipment: 1,
       stickyNotes: 4,
+      notePages: 5,
     });
 
     const question = confirmService.current();
     expect(question?.params?.['date']).toBe('11 grudnia 2026, 12:30');
-    expect(question?.params?.['tasks']).toBe('3 zadania, 4 karteczki, 2 gwarancje, 1 sprzęt');
-    expect(question?.params?.['current']).toBe('0 zadań, 0 karteczek, 0 gwarancji, 0 sprzętów');
+    expect(question?.params?.['tasks']).toBe(
+      '3 zadania, 5 notatek, 4 karteczki, 2 gwarancje, 1 sprzęt',
+    );
+    expect(question?.params?.['current']).toBe(
+      '0 zadań, 0 notatek, 0 karteczek, 0 gwarancji, 0 sprzętów',
+    );
     expect(organizerBackupService.busy()).toBe(false);
   });
 

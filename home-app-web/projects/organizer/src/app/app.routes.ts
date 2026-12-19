@@ -31,6 +31,11 @@ export const routes: Routes = [
           import('./organizer/trash/trash-page').then((module) => module.TrashPage),
       },
       {
+        path: 'notes',
+        loadChildren: () =>
+          import('./organizer/page/note-page.routes').then((module) => module.NOTE_PAGE_ROUTES),
+      },
+      {
         path: 'sticky-notes',
         loadComponent: () =>
           import('./organizer/note/sticky-note-page').then((module) => module.StickyNotePage),

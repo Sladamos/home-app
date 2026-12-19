@@ -89,4 +89,5 @@ export interface BackupSummary {
   readonly warranties: number;
   readonly equipment: number;
   readonly stickyNotes: number;
+  readonly notePages: number;
 }

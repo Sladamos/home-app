@@ -147,6 +147,32 @@ export type OrganizerReminderSettingsView = {
   desktopNotices: boolean;
 };
 
+export type PutOrganizerNotePageRequest = {
+  parentId?: string;
+  title?: string;
+};
+
+export type PutOrganizerNotePagePlaceRequest = {
+  /**
+   * Missing for a page at the top of the tree
+   */
+  parentId?: string;
+  /**
+   * Missing for the last place
+   */
+  beforeId?: string;
+};
+
+export type PutOrganizerNotePageContentRequest = {
+  title: string;
+  document: string;
+  revision: number;
+};
+
+export type OrganizerNotePageRevisionView = {
+  revision: number;
+};
+
 export type PutOrganizerEquipmentRequest = {
   name?: string;
   model?: string;
@@ -196,6 +222,7 @@ export type OrganizerBackupSummaryView = {
   tasks: number;
   warranties: number;
   stickyNotes: number;
+  notePages: number;
   equipment: number;
 };
 
@@ -226,6 +253,38 @@ export type OrganizerPhoneTaskView = {
   text: string;
   description: string;
   writtenAt: string;
+};
+
+export type OrganizerFoundNotePageView = {
+  id: string;
+  excerpt: string;
+};
+
+export type OrganizerNotePageView = {
+  id: string;
+  parentId?: string;
+  title: string;
+  pinned: boolean;
+};
+
+export type OrganizerNotePageContentView = {
+  title: string;
+  /**
+   * The document of the editor written as JSON
+   */
+  document: string;
+  /**
+   * Send it back with the next change
+   */
+  revision: number;
+};
+
+export type OrganizerTrashedNotePageView = {
+  id: string;
+  title: string;
+  subpages: number;
+  trashedOn: string;
+  purgedOn: string;
 };
 
 export type OrganizerTrashedEquipmentView = {
@@ -994,6 +1053,418 @@ export type PutOrganizerSettingsResponses = {
 
 export type PutOrganizerSettingsResponse =
   PutOrganizerSettingsResponses[keyof PutOrganizerSettingsResponses];
+
+export type OrganizerNotePictureData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pictures/{id}';
+};
+
+export type OrganizerNotePictureErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerNotePictureError =
+  OrganizerNotePictureErrors[keyof OrganizerNotePictureErrors];
+
+export type OrganizerNotePictureResponses = {
+  /**
+   * The picture; another picture has another id
+   */
+  200: string;
+};
+
+export type OrganizerNotePictureResponse =
+  OrganizerNotePictureResponses[keyof OrganizerNotePictureResponses];
+
+export type PutOrganizerNotePictureData = {
+  body: string;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pictures/{id}';
+};
+
+export type PutOrganizerNotePictureErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerNotePictureError =
+  PutOrganizerNotePictureErrors[keyof PutOrganizerNotePictureErrors];
+
+export type PutOrganizerNotePictureResponses = {
+  /**
+   * This picture was stored before; nothing changed
+   */
+  200: unknown;
+  /**
+   * The JPEG picture waits to be used in a page
+   */
+  201: unknown;
+};
+
+export type PutOrganizerNotePageData = {
+  body: PutOrganizerNotePageRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pages/{id}';
+};
+
+export type PutOrganizerNotePageErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerNotePageError =
+  PutOrganizerNotePageErrors[keyof PutOrganizerNotePageErrors];
+
+export type PutOrganizerNotePageResponses = {
+  /**
+   * This page was added before; nothing changed
+   */
+  200: unknown;
+  /**
+   * An empty page added as the last one in its parent
+   */
+  201: unknown;
+};
+
+export type PutOrganizerNotePagePlaceData = {
+  body: PutOrganizerNotePagePlaceRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pages/{id}/place';
+};
+
+export type PutOrganizerNotePagePlaceErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerNotePagePlaceError =
+  PutOrganizerNotePagePlaceErrors[keyof PutOrganizerNotePagePlaceErrors];
+
+export type PutOrganizerNotePagePlaceResponses = {
+  /**
+   * The page stands there together with its subpages
+   */
+  204: void;
+};
+
+export type PutOrganizerNotePagePlaceResponse =
+  PutOrganizerNotePagePlaceResponses[keyof PutOrganizerNotePagePlaceResponses];
+
+export type RemoveOrganizerNotePagePinData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pages/{id}/pin';
+};
+
+export type RemoveOrganizerNotePagePinErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RemoveOrganizerNotePagePinError =
+  RemoveOrganizerNotePagePinErrors[keyof RemoveOrganizerNotePagePinErrors];
+
+export type RemoveOrganizerNotePagePinResponses = {
+  /**
+   * The page is not pinned any more
+   */
+  204: void;
+};
+
+export type RemoveOrganizerNotePagePinResponse =
+  RemoveOrganizerNotePagePinResponses[keyof RemoveOrganizerNotePagePinResponses];
+
+export type PutOrganizerNotePagePinData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pages/{id}/pin';
+};
+
+export type PutOrganizerNotePagePinErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerNotePagePinError =
+  PutOrganizerNotePagePinErrors[keyof PutOrganizerNotePagePinErrors];
+
+export type PutOrganizerNotePagePinResponses = {
+  /**
+   * The page is pinned
+   */
+  204: void;
+};
+
+export type PutOrganizerNotePagePinResponse =
+  PutOrganizerNotePagePinResponses[keyof PutOrganizerNotePagePinResponses];
+
+export type OrganizerNotePageContentData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pages/{id}/content';
+};
+
+export type OrganizerNotePageContentErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerNotePageContentError =
+  OrganizerNotePageContentErrors[keyof OrganizerNotePageContentErrors];
+
+export type OrganizerNotePageContentResponses = {
+  /**
+   * OK
+   */
+  200: OrganizerNotePageContentView;
+};
+
+export type OrganizerNotePageContentResponse =
+  OrganizerNotePageContentResponses[keyof OrganizerNotePageContentResponses];
+
+export type PutOrganizerNotePageContentData = {
+  body: PutOrganizerNotePageContentRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-pages/{id}/content';
+};
+
+export type PutOrganizerNotePageContentErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerNotePageContentError =
+  PutOrganizerNotePageContentErrors[keyof PutOrganizerNotePageContentErrors];
+
+export type PutOrganizerNotePageContentResponses = {
+  /**
+   * Written; refused when the page changed after the given revision
+   */
+  200: OrganizerNotePageRevisionView;
+};
+
+export type PutOrganizerNotePageContentResponse =
+  PutOrganizerNotePageContentResponses[keyof PutOrganizerNotePageContentResponses];
+
+export type RestoreOrganizerNotePageFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-page-trash/{id}';
+};
+
+export type RestoreOrganizerNotePageFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreOrganizerNotePageFromTrashError =
+  RestoreOrganizerNotePageFromTrashErrors[keyof RestoreOrganizerNotePageFromTrashErrors];
+
+export type RestoreOrganizerNotePageFromTrashResponses = {
+  /**
+   * The page is back with its subpages, at the top of the tree when its parent is in the trash
+   */
+  204: void;
+};
+
+export type RestoreOrganizerNotePageFromTrashResponse =
+  RestoreOrganizerNotePageFromTrashResponses[keyof RestoreOrganizerNotePageFromTrashResponses];
+
+export type PutOrganizerNotePageInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-page-trash/{id}';
+};
+
+export type PutOrganizerNotePageInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerNotePageInTrashError =
+  PutOrganizerNotePageInTrashErrors[keyof PutOrganizerNotePageInTrashErrors];
+
+export type PutOrganizerNotePageInTrashResponses = {
+  /**
+   * The page waits in the trash for 30 days with its subpages
+   */
+  204: void;
+};
+
+export type PutOrganizerNotePageInTrashResponse =
+  PutOrganizerNotePageInTrashResponses[keyof PutOrganizerNotePageInTrashResponses];
 
 export type PutOrganizerEquipmentData = {
   body: PutOrganizerEquipmentRequest;
@@ -2040,6 +2511,162 @@ export type OrganizerPhoneTasksResponses = {
 
 export type OrganizerPhoneTasksResponse =
   OrganizerPhoneTasksResponses[keyof OrganizerPhoneTasksResponses];
+
+export type OrganizerNoteSearchData = {
+  body?: never;
+  path?: never;
+  query: {
+    text: string;
+  };
+  url: '/api/organizer/note-search';
+};
+
+export type OrganizerNoteSearchErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerNoteSearchError = OrganizerNoteSearchErrors[keyof OrganizerNoteSearchErrors];
+
+export type OrganizerNoteSearchResponses = {
+  /**
+   * Pages with these words, those with a matching title first
+   */
+  200: Array<OrganizerFoundNotePageView>;
+};
+
+export type OrganizerNoteSearchResponse =
+  OrganizerNoteSearchResponses[keyof OrganizerNoteSearchResponses];
+
+export type OrganizerNotePagesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/note-pages';
+};
+
+export type OrganizerNotePagesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerNotePagesError = OrganizerNotePagesErrors[keyof OrganizerNotePagesErrors];
+
+export type OrganizerNotePagesResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerNotePageView>;
+};
+
+export type OrganizerNotePagesResponse =
+  OrganizerNotePagesResponses[keyof OrganizerNotePagesResponses];
+
+export type EmptyOrganizerNotePageTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/note-page-trash';
+};
+
+export type EmptyOrganizerNotePageTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptyOrganizerNotePageTrashError =
+  EmptyOrganizerNotePageTrashErrors[keyof EmptyOrganizerNotePageTrashErrors];
+
+export type EmptyOrganizerNotePageTrashResponses = {
+  /**
+   * Pages from the trash do not exist any more
+   */
+  204: void;
+};
+
+export type EmptyOrganizerNotePageTrashResponse =
+  EmptyOrganizerNotePageTrashResponses[keyof EmptyOrganizerNotePageTrashResponses];
+
+export type OrganizerNotePageTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/note-page-trash';
+};
+
+export type OrganizerNotePageTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerNotePageTrashError =
+  OrganizerNotePageTrashErrors[keyof OrganizerNotePageTrashErrors];
+
+export type OrganizerNotePageTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerTrashedNotePageView>;
+};
+
+export type OrganizerNotePageTrashResponse =
+  OrganizerNotePageTrashResponses[keyof OrganizerNotePageTrashResponses];
 
 export type OrganizerEquipmentData = {
   body?: never;

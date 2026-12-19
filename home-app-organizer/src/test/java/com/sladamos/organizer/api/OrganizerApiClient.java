@@ -23,8 +23,8 @@ public class OrganizerApiClient {
         this.mockMvc = mockMvc;
     }
 
-    public ResultActions read(String path) throws Exception {
-        return mockMvc.perform(get(API + path));
+    public ResultActions read(String path, Object... variables) throws Exception {
+        return mockMvc.perform(get(API + path, variables));
     }
 
     public ResultActions putJson(String path, String json) throws Exception {
@@ -110,6 +110,33 @@ public class OrganizerApiClient {
     public ResultActions orderStickyNotes(String... noteIds) throws Exception {
         String ids = String.join("\",\"", noteIds);
         return putJson("/sticky-note-order", "{\"noteIds\":[\"" + ids + "\"]}");
+    }
+
+    public String addNotePage(String title, String parentId) throws Exception {
+        String id = UUID.randomUUID().toString();
+        String json = "{\"title\":\"" + title + "\",\"parentId\":" + quoted(parentId) + "}";
+        putJson("/note-pages/" + id, json).andExpect(status().isCreated());
+        return id;
+    }
+
+    public ResultActions writeNotePage(String pageId, String title, String text, long revision) throws Exception {
+        String document = "{\\\"type\\\":\\\"doc\\\",\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\""
+                + text + "\\\"}]}";
+        String json = "{\"title\":\"" + title + "\",\"document\":\"" + document + "\",\"revision\":" + revision + "}";
+        return putJson("/note-pages/" + pageId + "/content", json);
+    }
+
+    public ResultActions moveNotePage(String pageId, String parentId, String beforeId) throws Exception {
+        String json = "{\"parentId\":" + quoted(parentId) + ",\"beforeId\":" + quoted(beforeId) + "}";
+        return putJson("/note-pages/" + pageId + "/place", json);
+    }
+
+    public ResultActions trashNotePage(String pageId) throws Exception {
+        return mockMvc.perform(put(API + "/note-page-trash/" + pageId));
+    }
+
+    private String quoted(String id) {
+        return id == null ? "null" : "\"" + id + "\"";
     }
 
     public String addTask(String json) throws Exception {

@@ -1,6 +1,7 @@
 package com.sladamos.organizer.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -164,6 +165,38 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackNotePagesWithTheirPictures() throws Exception {
+        jdbcTemplate.update("DELETE FROM organizer.note_page");
+        String picturePath = "/note-pictures/" + UUID.randomUUID();
+        byte[] picture = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2};
+        api.putFile(picturePath, "a.jpg", picture).andExpect(status().isCreated());
+        String flat = api.addNotePage("Mieszkanie", null);
+        String viewing = api.addNotePage("Oględziny", flat);
+        String first = api.addNotePage("Pierwsza", null);
+        api.moveNotePage(first, null, flat);
+        api.writeNotePage(viewing, "Oględziny", "Winda", 0);
+        String trashed = api.addNotePage("W koszu", null);
+        api.trashNotePage(trashed);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trashNotePage(flat);
+        api.remove("/note-page-trash");
+        jdbcTemplate.update("DELETE FROM organizer.note_picture");
+        api.read(picturePath).andExpect(status().isNotFound());
+
+        api.inspect(backup).andExpect(jsonPath("$.notePages").value(4));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/note-pages")
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[?(@.title=='Oględziny')].parentId").value(flat));
+        api.read("/note-pages/" + viewing + "/content")
+                .andExpect(jsonPath("$.revision").value(1))
+                .andExpect(jsonPath("$.document").value(containsString("Winda")));
+        api.read("/note-page-trash").andExpect(jsonPath("$[0].title").value("W koszu"));
+        api.read(picturePath).andExpect(content().bytes(picture));
+    }
+
+    @Test
     void refusesABackupWhoseFilesAreNotPhotosNorPdfs() throws Exception {
         String warranty = api.addWarranty("Pralka", "2030-07-14");
         byte[] pdf = "%PDF-1.7 faktura".getBytes(StandardCharsets.US_ASCII);
@@ -189,7 +222,8 @@ class OrganizerBackupControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.warranties").value(0))
                 .andExpect(jsonPath("$.equipment").value(0))
-                .andExpect(jsonPath("$.stickyNotes").value(0));
+                .andExpect(jsonPath("$.stickyNotes").value(0))
+                .andExpect(jsonPath("$.notePages").value(0));
         api.restore(backup).andExpect(status().isNoContent());
     }
 

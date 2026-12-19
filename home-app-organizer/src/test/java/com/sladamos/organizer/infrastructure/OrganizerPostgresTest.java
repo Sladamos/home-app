@@ -25,6 +25,19 @@ import com.sladamos.organizer.domain.note.StickyNoteContent;
 import com.sladamos.organizer.domain.note.StickyNoteId;
 import com.sladamos.organizer.domain.note.StickyNoteRepository;
 import com.sladamos.organizer.domain.note.StickyNoteState;
+import com.sladamos.organizer.domain.page.NotePage;
+import com.sladamos.organizer.domain.page.NotePageContent;
+import com.sladamos.organizer.domain.page.NotePageContentRepository;
+import com.sladamos.organizer.domain.page.NotePageDocument;
+import com.sladamos.organizer.domain.page.NotePageId;
+import com.sladamos.organizer.domain.page.NotePageMatch;
+import com.sladamos.organizer.domain.page.NotePagePlace;
+import com.sladamos.organizer.domain.page.NotePageRepository;
+import com.sladamos.organizer.domain.page.NotePageTitle;
+import com.sladamos.organizer.domain.page.NotePicture;
+import com.sladamos.organizer.domain.page.NotePictureId;
+import com.sladamos.organizer.domain.page.NotePictureRepository;
+import com.sladamos.organizer.domain.page.SearchedWords;
 import com.sladamos.organizer.domain.task.CompletionId;
 import com.sladamos.organizer.domain.task.CompletionTime;
 import com.sladamos.organizer.domain.task.Interval;
@@ -107,6 +120,15 @@ class OrganizerPostgresTest {
     private EquipmentEntryRepository equipmentEntryRepository;
 
     @Autowired
+    private NotePageRepository notePageRepository;
+
+    @Autowired
+    private NotePageContentRepository notePageContentRepository;
+
+    @Autowired
+    private NotePictureRepository notePictureRepository;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
@@ -139,6 +161,41 @@ class OrganizerPostgresTest {
                     new EquipmentEntry(entryId, equipment.id(), DECEMBER_15, new EntryText(text)));
         }
         return equipment;
+    }
+
+    private NotePageId saveNotePageWithSubpageAndPicture() {
+        NotePictureId pictureId = new NotePictureId(UUID.randomUUID());
+        notePictureRepository.save(new NotePicture(pictureId, DECEMBER_15));
+        String json = "{\"type\":\"doc\",\"content\":[{\"attrs\":{\"id\":\"" + pictureId.value() + "\"}}]}";
+        Optional<NotePageId> parentId = Optional.empty();
+        for (String title : List.of("Remont", "Łazienka")) {
+            NotePageId id = new NotePageId(UUID.randomUUID());
+            NotePagePlace place = new NotePagePlace(parentId, 0);
+            notePageRepository.save(new NotePage(id, new NotePageTitle(title), place));
+            NotePageDocument document = new NotePageDocument(json, "Płytki DO ŁAZIENKI");
+            notePageContentRepository.save(new NotePageContent(id, document, 1));
+            parentId = Optional.of(id);
+        }
+        return parentId.orElseThrow();
+    }
+
+    @Test
+    void findsNotePagesAndUnusedPicturesOnPostgres() {
+        OrganizerContents empty = organizerContentsRepository.current();
+        NotePageId bathroom = saveNotePageWithSubpageAndPicture();
+        NotePictureId unused = new NotePictureId(UUID.randomUUID());
+        notePictureRepository.save(new NotePicture(unused, DECEMBER_15));
+
+        assertThat(notePageContentRepository.matching(new SearchedWords("lazienki")))
+                .hasSize(2);
+        assertThat(notePageContentRepository.matching(new SearchedWords("ŁAZIENKA")))
+                .extracting(NotePageMatch::pageId)
+                .containsExactly(bathroom);
+        assertThat(notePictureRepository.unusedAddedBefore(DECEMBER_15.plusDays(1)))
+                .extracting(NotePicture::id)
+                .containsExactly(unused);
+
+        replaceInTransaction(empty);
     }
 
     private void replaceInTransaction(OrganizerContents contents) {
@@ -181,6 +238,7 @@ class OrganizerPostgresTest {
         StickyNoteContent content = new StickyNoteContent("Książka u babci", NoteColour.YELLOW);
         StickyNoteState state = new StickyNoteState(-3, DECEMBER_15, Optional.of(DECEMBER_15));
         stickyNoteRepository.save(new StickyNote(new StickyNoteId(UUID.randomUUID()), content, state));
+        saveNotePageWithSubpageAndPicture();
         OrganizerContents filled = organizerContentsRepository.current();
 
         replaceInTransaction(empty);

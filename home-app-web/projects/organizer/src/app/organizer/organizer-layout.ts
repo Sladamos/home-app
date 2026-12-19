@@ -20,6 +20,8 @@ import { EquipmentForm } from './equipment/equipment-form';
 import { EquipmentService } from './equipment/equipment.service';
 import { NoteWritingService } from './note/note-writing.service';
 import { StickyNoteService } from './note/sticky-note.service';
+import { NotePageWritingService } from './page/note-page-writing.service';
+import { NotePageService } from './page/note-page.service';
 import { PhoneTaskService } from './phone/phone-task.service';
 import { QuickEntryService } from './quick/quick-entry.service';
 import { OrganizerSavingService } from './shared/organizer-saving.service';
@@ -29,6 +31,7 @@ import { WarrantyService } from './warranty/warranty.service';
 
 const CALENDAR = '/';
 const TO_CHECK = '/to-check';
+const NOTE_PAGES = '/notes';
 const STICKY_NOTES = '/sticky-notes';
 const WARRANTIES = '/warranties';
 const EQUIPMENT = '/equipment';
@@ -68,6 +71,8 @@ export class OrganizerLayout {
   private readonly warrantyService = inject(WarrantyService);
   private readonly equipmentService = inject(EquipmentService);
   private readonly stickyNoteService = inject(StickyNoteService);
+  private readonly notePageService = inject(NotePageService);
+  private readonly notePageWritingService = inject(NotePageWritingService);
   private readonly noteWritingService = inject(NoteWritingService);
   private readonly organizerSavingService = inject(OrganizerSavingService);
   protected readonly organizerLoadingService = inject(OrganizerLoadingService);
@@ -113,6 +118,7 @@ export class OrganizerLayout {
       name: 'trash',
       count:
         this.organizerService.trash().length +
+        this.notePageService.trash().length +
         this.stickyNoteService.trash().length +
         this.warrantyService.trash().length +
         this.equipmentService.trash().length,
@@ -120,6 +126,12 @@ export class OrganizerLayout {
     },
   ]);
   private readonly notePages = computed(() => [
+    {
+      address: NOTE_PAGES,
+      name: 'notePages',
+      count: this.notePageService.pages().length,
+      open: this.url().startsWith(NOTE_PAGES),
+    },
     {
       address: STICKY_NOTES,
       name: 'stickyNotes',
@@ -171,17 +183,24 @@ export class OrganizerLayout {
   protected refresh(): void {
     this.todayService.refresh();
     this.organizerLoadingService.reload();
+    void this.notePageWritingService.refresh();
     this.phoneTaskService.check();
   }
 
   protected refreshWhenShown(): void {
     if (this.document.visibilityState === 'visible') {
       this.refresh();
+    } else {
+      void this.notePageWritingService.saveNow();
     }
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.quickEntryService.started() || this.noteWritingService.changed()) {
+    const unsavedPage = this.notePageWritingService.changed();
+    if (unsavedPage) {
+      void this.notePageWritingService.saveNow();
+    }
+    if (this.quickEntryService.started() || this.noteWritingService.changed() || unsavedPage) {
       event.preventDefault();
     }
   }
