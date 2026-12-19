@@ -11,6 +11,7 @@ import { DRAWING_TOOLS, INK_COLOURS, PEN_WIDTHS } from '../page/drawing/drawing-
 import { NOTE_BLOCKS } from '../page/editor/note-blocks';
 import { TEXT_MARKS } from '../page/editor/selection-tools';
 import { TABLE_CHANGES } from '../page/editor/table-tools';
+import { EXPORT_SCOPES } from '../page/export/note-export.service';
 import { TEXT_GUIDE } from '../page/note-guide.service';
 import { WRITING_STATES } from '../page/note-page-writing.service';
 import { WARRANTY_PERIODS, WARRANTY_REMINDERS } from '../warranty/warranty-draft.service';
@@ -53,6 +54,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.page.drawing.tool': DRAWING_TOOLS,
   'organizer.page.drawing.colour': INK_COLOURS,
   'organizer.page.drawing.width': PEN_WIDTHS.map(String),
+  'organizer.page.export.scope': EXPORT_SCOPES,
   'organizer.page.guide.texts': TEXT_GUIDE.map(({ name }) => name),
   'organizer.page.mark': TEXT_MARKS,
   'organizer.page.markSign': TEXT_MARKS.filter((mark) => mark !== 'code'),

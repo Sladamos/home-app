@@ -60,6 +60,13 @@ describe('NoteDrawingService', () => {
     await noteDrawingService.store('old');
   });
 
+  it('reads a drawing once also when it is wanted twice at the same time', async () => {
+    const readings = [noteDrawingService.strokesOf('old'), noteDrawingService.strokesOf('old')];
+    backend.expectOne(`${API}/old`).flush({ strokes: STROKES });
+
+    expect(await Promise.all(readings)).toEqual([STROKES, STROKES]);
+  });
+
   it('reads again after a failure', async () => {
     const failing = noteDrawingService.strokesOf('old');
     backend.expectOne(`${API}/old`).error(new ProgressEvent('offline'));

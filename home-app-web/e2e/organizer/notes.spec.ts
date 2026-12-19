@@ -522,3 +522,50 @@ test('a drawing that cannot be read is told about and left alone', async ({ page
   await page.getByTestId('drawing-retry').click();
   await expect(page.getByTestId('note-drawing').locator('path.stroke')).toHaveCount(1);
 });
+
+test('a note with its subpages is printed in light, each on a new sheet', async ({
+  page,
+  notebook,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('home-app.theme', 'dark');
+    window.print = () => document.body.setAttribute('data-printed', document.title);
+  });
+  await notebook.add('Nauka');
+  await notebook.write('Wstęp ');
+  await page.keyboard.press('Enter');
+  await notebook.choose('drawing');
+  await notebook.draw([60, 60], [120, 90]);
+  await page.getByTestId('draw-done').click();
+  await notebook.write('$$');
+  await page.keyboard.type(' ');
+  await page.getByTestId('formula-text').fill('x^2');
+  await page.getByTestId('formula-text').press('Enter');
+  await notebook.saved();
+  await notebook.addUnder('Nauka', 'Algebra');
+  await notebook.write('Macierze');
+  await notebook.saved();
+  await notebook.openPage('Nauka');
+
+  await notebook.more('export');
+  await page.getByTestId('export-FAMILY').click();
+
+  await expect(page.locator('body')).toHaveAttribute('data-printed', 'Nauka');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  const sheets = page.locator('.paper article');
+  await expect(sheets).toHaveCount(2);
+  await expect(sheets.first()).toContainText('Wstęp');
+  await expect(sheets.first().locator('path.stroke')).toHaveCount(1);
+  await expect(sheets.first().locator('.katex')).not.toHaveCount(0);
+  await expect(sheets.last()).toContainText('Macierze');
+  await page.emulateMedia({ media: 'print' });
+  await expect(sheets.first()).toBeVisible();
+  await expect(notebook.title).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('.paper')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page).not.toHaveTitle('Nauka');
+  await expect(notebook.text).toContainText('Wstęp');
+});
