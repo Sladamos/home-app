@@ -67,6 +67,25 @@ describe('DrawingShapeService', () => {
     expect(drawingShapeService.outlineOf(dot)).not.toContain('NaN');
   });
 
+  it('draws a line and a circle exactly, without thicker ends', () => {
+    const line = stroke('LINE', [
+      [0, 10],
+      [100, 10],
+    ]);
+    const circle = stroke('CIRCLE', [
+      [100, 100],
+      [150, 100],
+    ]);
+
+    expect(drawingShapeService.outlineOf(line)).toBe(
+      'M0.0 13.0L100.0 13.0A3 3 0 0 0 100.0 7.0L0.0 7.0A3 3 0 0 0 0.0 13.0Z',
+    );
+    expect(drawingShapeService.outlineOf(circle)).toBe(
+      'M153.0 100.0A53 53 0 0 1 47.0 100.0A53 53 0 0 1 153.0 100.0Z' +
+        'M147.0 100.0A47 47 0 0 0 53.0 100.0A47 47 0 0 0 147.0 100.0Z',
+    );
+  });
+
   it('knows how low a drawing reaches', () => {
     const circle = stroke('CIRCLE', [
       [100, 100],

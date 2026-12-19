@@ -537,8 +537,7 @@ test('a note with its subpages is printed in light, each on a new sheet', async 
   await notebook.choose('drawing');
   await notebook.draw([60, 60], [120, 90]);
   await page.getByTestId('draw-done').click();
-  await notebook.write('$$');
-  await page.keyboard.type(' ');
+  await page.keyboard.type('$$');
   await page.getByTestId('formula-text').fill('x^2');
   await page.getByTestId('formula-text').press('Enter');
   await notebook.saved();
