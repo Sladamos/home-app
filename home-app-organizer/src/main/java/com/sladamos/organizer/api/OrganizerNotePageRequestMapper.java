@@ -1,5 +1,6 @@
 package com.sladamos.organizer.api;
 
+import com.sladamos.organizer.domain.page.NotePageTarget;
 import com.sladamos.organizer.api.request.PutNotePageContentRequest;
 import com.sladamos.organizer.api.request.PutNotePagePlaceRequest;
 import com.sladamos.organizer.api.request.PutNotePageRequest;
@@ -39,7 +40,8 @@ public class OrganizerNotePageRequestMapper {
     }
 
     public MoveNotePageCommand moveNotePageCommand(NotePageId id, PutNotePagePlaceRequest request) {
-        return new MoveNotePageCommand(id, pageId(request.parentId()), pageId(request.beforeId()));
+        NotePageTarget target = new NotePageTarget(pageId(request.parentId()), pageId(request.beforeId()));
+        return new MoveNotePageCommand(id, target);
     }
 
     private Optional<NotePageId> pageId(UUID id) {

@@ -1,5 +1,6 @@
 package com.sladamos.organizer.application.reminder;
 
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
 import com.sladamos.organizer.domain.reminder.ShownReminderRepository;
@@ -8,7 +9,6 @@ import com.sladamos.organizer.domain.task.TaskRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -43,42 +43,44 @@ public class OrganizerReminderService {
     }
 
     public void remindNow() {
-        LocalDateTime now = LocalDateTime.now(clock);
-        LocalTime usualHour = reminderSettingsRepository.current().reminderHour();
-        show(now, task -> waitsForReminder(task, now, usualHour));
+        ReminderMoment moment = currentMoment();
+        show(moment, task -> waitsForReminder(task, moment));
     }
 
     public void remindAtStart() {
-        LocalDateTime now = LocalDateTime.now(clock);
-        LocalTime usualHour = reminderSettingsRepository.current().reminderHour();
-        boolean afterUsualHour = !now.toLocalTime().isBefore(usualHour);
+        ReminderMoment moment = currentMoment();
         show(
-                now,
-                task -> waitsForReminder(task, now, usualHour)
-                        || afterUsualHour && isOverdueAndNotShownToday(task, now.toLocalDate()));
+                moment,
+                task -> waitsForReminder(task, moment)
+                        || moment.isAfterUsualHour() && isOverdueAndNotShownToday(task, moment.today()));
     }
 
-    private void show(LocalDateTime now, Predicate<Task> chosen) {
+    private ReminderMoment currentMoment() {
         ReminderSettings settings = reminderSettingsRepository.current();
-        if (!settings.desktopNotices()) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        return new ReminderMoment(now, settings);
+    }
+
+    private void show(ReminderMoment moment, Predicate<Task> chosen) {
+        if (!moment.settings().desktopNotices()) {
             return;
         }
         List<Task> remindedTasks =
                 taskRepository.active().stream().filter(chosen).toList();
         List<RemindedTask> taskReminders =
                 remindedTasks.stream().map(this::remindedTask).toList();
-        List<RemindedWarranty> warrantyReminders = warrantyReminderService.waiting(now, settings.reminderHour());
+        List<RemindedWarranty> warrantyReminders = warrantyReminderService.waiting(moment);
         WaitingReminders waitingReminders = new WaitingReminders(taskReminders, warrantyReminders);
         if (waitingReminders.count() == 0) {
             return;
         }
         reminderNotices.show(waitingReminders);
-        remindedTasks.forEach(task -> shownReminderRepository.markShown(task.id(), now));
-        warrantyReminderService.markShown(warrantyReminders, now);
+        remindedTasks.stream().map(Task::id).forEach(id -> shownReminderRepository.markShown(id, moment.now()));
+        warrantyReminderService.markShown(warrantyReminders, moment.now());
     }
 
-    private boolean waitsForReminder(Task task, LocalDateTime now, LocalTime usualHour) {
-        Optional<LocalDateTime> planned = task.waitingReminder(now, usualHour);
+    private boolean waitsForReminder(Task task, ReminderMoment moment) {
+        Optional<LocalDateTime> planned = task.waitingReminder(moment);
         Optional<LocalDateTime> shownAt = shownReminderRepository.shownAt(task.id());
         return planned.filter(
                         time -> shownAt.filter(shown -> !shown.isBefore(time)).isEmpty())

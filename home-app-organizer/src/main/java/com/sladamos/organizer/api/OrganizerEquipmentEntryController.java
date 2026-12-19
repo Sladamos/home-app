@@ -1,5 +1,6 @@
 package com.sladamos.organizer.api;
 
+import com.sladamos.organizer.application.equipment.EquipmentEntryKey;
 import com.sladamos.organizer.api.request.PutEquipmentEntryRequest;
 import com.sladamos.organizer.application.PutOutcome;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentEntryService;
@@ -39,8 +40,8 @@ public class OrganizerEquipmentEntryController {
     @ApiResponse(responseCode = "200", description = "Entry replaced")
     public ResponseEntity<Void> putOrganizerEquipmentEntry(
             @PathVariable UUID equipmentId, @PathVariable UUID entryId, @RequestBody PutEquipmentEntryRequest request) {
-        EquipmentEntry entry = organizerEquipmentRequestMapper.entry(
-                new EquipmentId(equipmentId), new EquipmentEntryId(entryId), request);
+        EquipmentEntryKey key = new EquipmentEntryKey(new EquipmentId(equipmentId), new EquipmentEntryId(entryId));
+        EquipmentEntry entry = organizerEquipmentRequestMapper.entry(key, request);
         PutOutcome outcome = organizerEquipmentEntryService.put(entry);
         HttpStatus status = outcome == PutOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).build();

@@ -1,11 +1,11 @@
 package com.sladamos.organizer.domain.warranty;
 
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.Optional;
 
 public record Warranty(WarrantyId id, WarrantyDetails details, WarrantyTerm term, Optional<LocalDate> trashedOn) {
@@ -39,15 +39,15 @@ public record Warranty(WarrantyId id, WarrantyDetails details, WarrantyTerm term
         return new Warranty(id, details.of(equipmentId), term, trashedOn);
     }
 
-    public Optional<LocalDateTime> waitingReminder(LocalDateTime now, LocalTime usualHour) {
-        LocalDate today = now.toLocalDate();
+    public Optional<LocalDateTime> waitingReminder(ReminderMoment moment) {
+        LocalDate today = moment.today();
         boolean quiet = isInTrash()
                 || today.isAfter(term.validUntil())
-                || now.toLocalTime().isBefore(usualHour);
+                || !moment.isAfterUsualHour();
         if (quiet) {
             return Optional.empty();
         }
-        return term.reminderDay().filter(day -> !day.isAfter(today)).map(day -> day.atTime(usualHour));
+        return term.reminderDay().filter(day -> !day.isAfter(today)).map(day -> day.atTime(moment.usualHour()));
     }
 
     public boolean isInTrash() {

@@ -1,10 +1,10 @@
 package com.sladamos.organizer.application.reminder;
 
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.warranty.ShownWarrantyReminderRepository;
 import com.sladamos.organizer.domain.warranty.Warranty;
 import com.sladamos.organizer.domain.warranty.WarrantyRepository;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -24,9 +24,9 @@ public class WarrantyReminderService {
     }
 
     @Transactional(readOnly = true)
-    public List<RemindedWarranty> waiting(LocalDateTime now, LocalTime usualHour) {
+    public List<RemindedWarranty> waiting(ReminderMoment moment) {
         return warrantyRepository.active().stream()
-                .filter(warranty -> waitsForReminder(warranty, now, usualHour))
+                .filter(warranty -> waitsForReminder(warranty, moment))
                 .map(this::remindedWarranty)
                 .toList();
     }
@@ -35,8 +35,8 @@ public class WarrantyReminderService {
         warranties.forEach(warranty -> shownWarrantyReminderRepository.markShown(warranty.id(), time));
     }
 
-    private boolean waitsForReminder(Warranty warranty, LocalDateTime now, LocalTime usualHour) {
-        Optional<LocalDateTime> planned = warranty.waitingReminder(now, usualHour);
+    private boolean waitsForReminder(Warranty warranty, ReminderMoment moment) {
+        Optional<LocalDateTime> planned = warranty.waitingReminder(moment);
         Optional<LocalDateTime> shownAt = shownWarrantyReminderRepository.shownAt(warranty.id());
         return planned.filter(
                         time -> shownAt.filter(shown -> !shown.isBefore(time)).isEmpty())

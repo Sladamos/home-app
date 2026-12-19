@@ -1,5 +1,6 @@
 package com.sladamos.organizer.api;
 
+import com.sladamos.organizer.application.warranty.ProofKey;
 import com.sladamos.organizer.api.request.PutWarrantyRequest;
 import com.sladamos.organizer.api.request.UploadedFile;
 import com.sladamos.organizer.api.request.WarrantyReminderRequest;
@@ -9,7 +10,6 @@ import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.task.ReminderLead;
 import com.sladamos.organizer.domain.warranty.ProofContent;
-import com.sladamos.organizer.domain.warranty.ProofId;
 import com.sladamos.organizer.domain.warranty.ProofName;
 import com.sladamos.organizer.domain.warranty.WarrantyDescription;
 import com.sladamos.organizer.domain.warranty.WarrantyDetails;
@@ -37,10 +37,10 @@ public class OrganizerWarrantyRequestMapper {
         return new PutWarrantyCommand(id, details, term);
     }
 
-    public AddProofCommand addProofCommand(WarrantyId warrantyId, ProofId proofId, UploadedFile file) {
+    public AddProofCommand addProofCommand(ProofKey key, UploadedFile file) {
         ProofContent content = new ProofContent(file.content());
         ProofName name = new ProofName(file.name());
-        WarrantyProof proof = new WarrantyProof(proofId, warrantyId, name, content.kind());
+        WarrantyProof proof = new WarrantyProof(key.proofId(), key.warrantyId(), name, content.kind());
         return new AddProofCommand(proof, content);
     }
 

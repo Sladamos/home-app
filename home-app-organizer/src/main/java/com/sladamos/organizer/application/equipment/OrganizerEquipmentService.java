@@ -61,6 +61,7 @@ public class OrganizerEquipmentService {
 
     private EquipmentView viewOf(Equipment equipment, List<EquipmentEntry> entries) {
         Optional<ManualName> manualName = manualStorage.nameOf(equipment);
-        return equipmentViewMapper.viewOf(equipment, entries, manualName);
+        EquipmentCard card = new EquipmentCard(equipment, entries, manualName);
+        return equipmentViewMapper.viewOf(card);
     }
 }

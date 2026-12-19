@@ -1,5 +1,6 @@
 package com.sladamos.organizer.api;
 
+import com.sladamos.organizer.application.equipment.EquipmentEntryKey;
 import com.sladamos.organizer.api.request.PutEquipmentEntryRequest;
 import com.sladamos.organizer.api.request.PutEquipmentRequest;
 import com.sladamos.organizer.api.request.PutEquipmentWarrantiesRequest;
@@ -10,7 +11,6 @@ import com.sladamos.organizer.domain.equipment.EntryText;
 import com.sladamos.organizer.domain.equipment.EquipmentDescription;
 import com.sladamos.organizer.domain.equipment.EquipmentDetails;
 import com.sladamos.organizer.domain.equipment.EquipmentEntry;
-import com.sladamos.organizer.domain.equipment.EquipmentEntryId;
 import com.sladamos.organizer.domain.equipment.EquipmentFacts;
 import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.equipment.EquipmentModel;
@@ -41,9 +41,9 @@ public class OrganizerEquipmentRequestMapper {
         return new PutEquipmentCommand(id, new EquipmentDetails(name, model, facts));
     }
 
-    public EquipmentEntry entry(EquipmentId equipmentId, EquipmentEntryId id, PutEquipmentEntryRequest request) {
+    public EquipmentEntry entry(EquipmentEntryKey key, PutEquipmentEntryRequest request) {
         EntryText text = new EntryText(request.text());
-        return new EquipmentEntry(id, equipmentId, request.day(), text);
+        return new EquipmentEntry(key.entryId(), key.equipmentId(), request.day(), text);
     }
 
     public PinWarrantiesCommand pinWarrantiesCommand(EquipmentId equipmentId, PutEquipmentWarrantiesRequest request) {

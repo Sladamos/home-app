@@ -1,5 +1,6 @@
 package com.sladamos.organizer.infrastructure.backup;
 
+import java.util.LinkedHashMap;
 import com.sladamos.organizer.application.backup.BackedUpNotePicture;
 import com.sladamos.organizer.application.backup.BackedUpProof;
 import com.sladamos.organizer.application.backup.EquipmentFiles;
@@ -49,15 +50,14 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
 
     @Override
     public byte[] write(OrganizerArchive archive) {
-        byte[] document = organizerBackupFormat.write(archive.backup());
+        Map<String, byte[]> entries = entriesOf(archive);
         ByteArrayOutputStream file = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(file)) {
-            add(zip, DOCUMENT, document);
-            for (BackedUpProof backedUp : archive.proofs()) {
-                add(zip, nameOf(backedUp.proof()), backedUp.content().bytes());
+            for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
+                zip.putNextEntry(new ZipEntry(entry.getKey()));
+                zip.write(entry.getValue());
+                zip.closeEntry();
             }
-            addAll(zip, zippedEquipmentFiles.entriesOf(archive.equipmentFiles()));
-            addAll(zip, zippedNotePictures.entriesOf(archive.notePictures()));
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
@@ -128,16 +128,18 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
         return files;
     }
 
-    private void addAll(ZipOutputStream zip, Map<String, byte[]> entries) throws IOException {
-        for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
-            add(zip, entry.getKey(), entry.getValue());
-        }
-    }
-
-    private void add(ZipOutputStream zip, String name, byte[] content) throws IOException {
-        zip.putNextEntry(new ZipEntry(name));
-        zip.write(content);
-        zip.closeEntry();
+    private Map<String, byte[]> entriesOf(OrganizerArchive archive) {
+        byte[] document = organizerBackupFormat.write(archive.backup());
+        Map<String, byte[]> equipmentFiles = zippedEquipmentFiles.entriesOf(archive.equipmentFiles());
+        Map<String, byte[]> notePictures = zippedNotePictures.entriesOf(archive.notePictures());
+        Map<String, byte[]> entries = new LinkedHashMap<>();
+        entries.put(DOCUMENT, document);
+        archive.proofs()
+                .forEach(proof ->
+                        entries.put(nameOf(proof.proof()), proof.content().bytes()));
+        entries.putAll(equipmentFiles);
+        entries.putAll(notePictures);
+        return entries;
     }
 
     private boolean isZip(byte[] file) {
