@@ -1,15 +1,15 @@
 package com.sladamos.organizer.domain.contents;
 
-import java.util.stream.Stream;
-import java.util.Objects;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskCompletion;
 import com.sladamos.organizer.domain.task.TaskId;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public record OrganizerContents(
         List<Task> tasks,

@@ -82,12 +82,10 @@ class NotePageTreeTest {
     @Test
     void refusesACircleAndAnUnknownParent() {
         NotePage first = page("A", Optional.of(viewing.id()), 0);
-        NotePage circle =
-                new NotePage(viewing.id(), viewing.title(), new NotePagePlace(Optional.of(first.id()), 0));
+        NotePage circle = new NotePage(viewing.id(), viewing.title(), new NotePagePlace(Optional.of(first.id()), 0));
 
         assertThatThrownBy(() -> new NotePageTree(List.of(first, circle)))
                 .isInstanceOf(InvalidOrganizerValueException.class);
-        assertThatThrownBy(() -> new NotePageTree(List.of(viewing)))
-                .isInstanceOf(InvalidOrganizerValueException.class);
+        assertThatThrownBy(() -> new NotePageTree(List.of(viewing))).isInstanceOf(InvalidOrganizerValueException.class);
     }
 }

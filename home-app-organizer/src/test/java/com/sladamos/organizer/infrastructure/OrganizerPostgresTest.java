@@ -2,19 +2,6 @@ package com.sladamos.organizer.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.sladamos.organizer.domain.page.NotePictureRepository;
-import com.sladamos.organizer.domain.page.SearchedWords;
-import com.sladamos.organizer.domain.page.NotePictureId;
-import com.sladamos.organizer.domain.page.NotePicture;
-import com.sladamos.organizer.domain.page.NotePageTitle;
-import com.sladamos.organizer.domain.page.NotePageRepository;
-import com.sladamos.organizer.domain.page.NotePagePlace;
-import com.sladamos.organizer.domain.page.NotePageMatch;
-import com.sladamos.organizer.domain.page.NotePageId;
-import com.sladamos.organizer.domain.page.NotePageDocument;
-import com.sladamos.organizer.domain.page.NotePageContentRepository;
-import com.sladamos.organizer.domain.page.NotePageContent;
-import com.sladamos.organizer.domain.page.NotePage;
 import com.sladamos.HomeApp;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
@@ -38,6 +25,19 @@ import com.sladamos.organizer.domain.note.StickyNoteContent;
 import com.sladamos.organizer.domain.note.StickyNoteId;
 import com.sladamos.organizer.domain.note.StickyNoteRepository;
 import com.sladamos.organizer.domain.note.StickyNoteState;
+import com.sladamos.organizer.domain.page.NotePage;
+import com.sladamos.organizer.domain.page.NotePageContent;
+import com.sladamos.organizer.domain.page.NotePageContentRepository;
+import com.sladamos.organizer.domain.page.NotePageDocument;
+import com.sladamos.organizer.domain.page.NotePageId;
+import com.sladamos.organizer.domain.page.NotePageMatch;
+import com.sladamos.organizer.domain.page.NotePagePlace;
+import com.sladamos.organizer.domain.page.NotePageRepository;
+import com.sladamos.organizer.domain.page.NotePageTitle;
+import com.sladamos.organizer.domain.page.NotePicture;
+import com.sladamos.organizer.domain.page.NotePictureId;
+import com.sladamos.organizer.domain.page.NotePictureRepository;
+import com.sladamos.organizer.domain.page.SearchedWords;
 import com.sladamos.organizer.domain.task.CompletionId;
 import com.sladamos.organizer.domain.task.CompletionTime;
 import com.sladamos.organizer.domain.task.Interval;
@@ -186,7 +186,8 @@ class OrganizerPostgresTest {
         NotePictureId unused = new NotePictureId(UUID.randomUUID());
         notePictureRepository.save(new NotePicture(unused, DECEMBER_15));
 
-        assertThat(notePageContentRepository.matching(new SearchedWords("lazienki"))).hasSize(2);
+        assertThat(notePageContentRepository.matching(new SearchedWords("lazienki")))
+                .hasSize(2);
         assertThat(notePageContentRepository.matching(new SearchedWords("ŁAZIENKA")))
                 .extracting(NotePageMatch::pageId)
                 .containsExactly(bathroom);

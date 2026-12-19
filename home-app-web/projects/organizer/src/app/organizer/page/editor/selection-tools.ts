@@ -165,7 +165,8 @@ export class SelectionTools {
     const { view } = this.editor();
     const start = view.coordsAtPos(from);
     const end = view.coordsAtPos(to);
-    const left = start.top === end.top ? (start.left + end.left) / 2 : start.left;
+    const { left: edge, width } = view.dom.getBoundingClientRect();
+    const left = start.top === end.top ? (start.left + end.left) / 2 : edge + width / 2;
     return this.moment() && { left, top: start.top, bottom: end.bottom };
   }
 

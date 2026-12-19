@@ -120,10 +120,9 @@ public class OrganizerApiClient {
     }
 
     public ResultActions writeNotePage(String pageId, String title, String text, long revision) throws Exception {
-        String document = "{\\\"type\\\":\\\"doc\\\",\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"" + text
-                + "\\\"}]}";
-        String json =
-                "{\"title\":\"" + title + "\",\"document\":\"" + document + "\",\"revision\":" + revision + "}";
+        String document = "{\\\"type\\\":\\\"doc\\\",\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\""
+                + text + "\\\"}]}";
+        String json = "{\"title\":\"" + title + "\",\"document\":\"" + document + "\",\"revision\":" + revision + "}";
         return putJson("/note-pages/" + pageId + "/content", json);
     }
 

@@ -29,8 +29,8 @@ public class NotePageBackupDocumentMapper {
     }
 
     public List<NotePageBackupDocument> pageDocuments(NoteContents contents) {
-        Map<NotePageId, NotePageContent> written =
-                contents.pageContents().stream().collect(Collectors.toMap(NotePageContent::pageId, Function.identity()));
+        Map<NotePageId, NotePageContent> written = contents.pageContents().stream()
+                .collect(Collectors.toMap(NotePageContent::pageId, Function.identity()));
         return contents.pages().stream()
                 .map(page -> document(page, written.get(page.id())))
                 .toList();

@@ -1,6 +1,5 @@
 package com.sladamos.organizer.infrastructure.backup;
 
-import com.sladamos.organizer.domain.page.NotePicture;
 import com.sladamos.organizer.application.backup.BackedUpNotePicture;
 import com.sladamos.organizer.application.backup.BackedUpProof;
 import com.sladamos.organizer.application.backup.EquipmentFiles;
@@ -11,6 +10,7 @@ import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
 import com.sladamos.organizer.domain.equipment.Equipment;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
+import com.sladamos.organizer.domain.page.NotePicture;
 import com.sladamos.organizer.domain.warranty.ProofContent;
 import com.sladamos.organizer.domain.warranty.WarrantyProof;
 import java.io.ByteArrayInputStream;

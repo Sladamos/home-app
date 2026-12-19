@@ -749,6 +749,9 @@ app-note-tree {
   color: var(--text);
 }
 
+.block-menu button[aria-selected='false']:hover {
+  background: transparent;
+}
 .block-menu kbd {
   margin-left: auto;
   color: var(--muted);
@@ -761,7 +764,7 @@ app-note-tree {
   gap: 2px;
   padding: 5px;
 }
-.bubble > button {
+.bubble:not(.link-form) > button {
   min-width: 36px;
   height: 36px;
   justify-content: center;
@@ -771,8 +774,7 @@ app-note-tree {
   color: var(--accent);
   background: var(--chip);
 }
-.bubble form {
-  display: flex;
+.link-form {
   gap: 6px;
 }
 .bubble input {
@@ -782,7 +784,7 @@ app-note-tree {
   border-radius: 9px;
   background: var(--field);
 }
-.bubble form button {
+.link-form > button {
   padding: 8px 12px;
   font-weight: 650;
 }

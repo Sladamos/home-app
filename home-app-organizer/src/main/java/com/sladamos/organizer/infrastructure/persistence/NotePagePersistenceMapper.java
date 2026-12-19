@@ -14,7 +14,8 @@ import org.springframework.stereotype.Component;
 public class NotePagePersistenceMapper {
 
     public NotePage toPage(NotePageJpaEntity entity) {
-        Optional<NotePageId> parentId = Optional.ofNullable(entity.getParentId()).map(NotePageId::new);
+        Optional<NotePageId> parentId =
+                Optional.ofNullable(entity.getParentId()).map(NotePageId::new);
         NotePageState state = new NotePageState(entity.isPinned(), Optional.ofNullable(entity.getTrashedOn()));
         return new NotePage(
                 new NotePageId(entity.getId()),

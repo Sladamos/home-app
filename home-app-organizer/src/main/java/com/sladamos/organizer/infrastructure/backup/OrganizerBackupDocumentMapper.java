@@ -1,14 +1,14 @@
 package com.sladamos.organizer.infrastructure.backup;
 
-import com.sladamos.organizer.domain.page.NotePicture;
-import com.sladamos.organizer.domain.page.NotePageContent;
-import com.sladamos.organizer.domain.page.NotePage;
-import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.EquipmentContents;
+import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.WarrantyContents;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.note.StickyNote;
+import com.sladamos.organizer.domain.page.NotePage;
+import com.sladamos.organizer.domain.page.NotePageContent;
+import com.sladamos.organizer.domain.page.NotePicture;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.task.CompletionId;
 import com.sladamos.organizer.domain.task.CompletionTime;

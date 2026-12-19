@@ -49,8 +49,7 @@ public class JsonNotePageDocumentReader implements NotePageDocumentReader {
             return node.path("text").asString("");
         }
         String own = node.path("attrs").path("latex").asString("");
-        String inside =
-                node.path("content").valueStream().map(this::textOf).collect(Collectors.joining());
+        String inside = node.path("content").valueStream().map(this::textOf).collect(Collectors.joining());
         boolean inline = type.equals("formulaInline");
         return inline ? own : " " + own + inside + " ";
     }

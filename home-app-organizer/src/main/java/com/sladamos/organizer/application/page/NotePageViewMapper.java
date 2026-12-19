@@ -20,8 +20,7 @@ public class NotePageViewMapper {
     }
 
     public NotePageContentView contentViewOf(NotePage page, NotePageContent content) {
-        return new NotePageContentView(
-                page.title().value(), content.document().json(), content.revision());
+        return new NotePageContentView(page.title().value(), content.document().json(), content.revision());
     }
 
     public FoundNotePageView foundViewOf(NotePageMatch match, SearchedWords words) {

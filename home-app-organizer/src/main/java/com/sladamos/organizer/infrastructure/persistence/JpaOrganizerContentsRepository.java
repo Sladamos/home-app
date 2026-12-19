@@ -1,7 +1,7 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
-import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.EquipmentContents;
+import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
 import com.sladamos.organizer.domain.contents.WarrantyContents;

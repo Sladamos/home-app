@@ -18,7 +18,8 @@ class NotePageExcerptTest {
 
     @Test
     void showsTheBeginningWhenOnlyTheTitleMatches() {
-        assertThat(new NotePageExcerpt("Krótka treść", new SearchedWords("tytuł")).value()).isEqualTo("Krótka treść");
+        assertThat(new NotePageExcerpt("Krótka treść", new SearchedWords("tytuł")).value())
+                .isEqualTo("Krótka treść");
         assertThat(new NotePageExcerpt("", new SearchedWords("tytuł")).value()).isEmpty();
     }
 

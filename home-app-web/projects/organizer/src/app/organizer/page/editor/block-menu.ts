@@ -47,6 +47,7 @@ interface AskedBlocks {
             tabindex="-1"
             [attr.data-testid]="'block-' + block.name"
             [attr.aria-selected]="$index === at()"
+            (mousemove)="at.set($index)"
             (mousedown)="$event.preventDefault()"
             (click)="choose(block)"
           >

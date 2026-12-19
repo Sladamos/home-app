@@ -128,7 +128,8 @@ class OrganizerNotePageControllerTest {
                 .andExpect(jsonPath("$[1].title").value("Mieszkanie"));
 
         api.moveNotePage(study, flat, null).andExpect(status().isNoContent());
-        api.read("/note-pages").andExpect(jsonPath("$[?(@.title=='Nauka')].parentId").value(flat));
+        api.read("/note-pages")
+                .andExpect(jsonPath("$[?(@.title=='Nauka')].parentId").value(flat));
         api.moveNotePage(flat, study, null)
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("organizer.page.insideItself"));

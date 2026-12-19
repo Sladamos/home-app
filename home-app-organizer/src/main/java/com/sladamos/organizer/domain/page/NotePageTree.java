@@ -55,11 +55,11 @@ public class NotePageTree {
 
     public long subpagesInTrashWith(NotePageId id) {
         return pages.values().stream()
-                .map(this::wayToTheTop)
-                .map(way -> way.stream().filter(NotePage::isInTrash).findFirst())
-                .flatMap(Optional::stream)
-                .filter(nearestInTrash -> nearestInTrash.id().equals(id))
-                .count()
+                        .map(this::wayToTheTop)
+                        .map(way -> way.stream().filter(NotePage::isInTrash).findFirst())
+                        .flatMap(Optional::stream)
+                        .filter(nearestInTrash -> nearestInTrash.id().equals(id))
+                        .count()
                 - 1;
     }
 
@@ -81,9 +81,8 @@ public class NotePageTree {
                 .filter(page -> !page.id().equals(id))
                 .toList());
         List<NotePageId> siblingIds = siblings.stream().map(NotePage::id).toList();
-        int index = beforeId.map(siblingIds::indexOf)
-                .filter(found -> found >= 0)
-                .orElse(siblings.size());
+        int index =
+                beforeId.map(siblingIds::indexOf).filter(found -> found >= 0).orElse(siblings.size());
         siblings.add(index, moved);
         return IntStream.range(0, siblings.size())
                 .mapToObj(position -> siblings.get(position).placed(new NotePagePlace(parentId, position)))
