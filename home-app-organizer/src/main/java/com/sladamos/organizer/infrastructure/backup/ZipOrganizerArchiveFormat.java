@@ -1,10 +1,12 @@
 package com.sladamos.organizer.infrastructure.backup;
 
 import com.sladamos.organizer.application.backup.BackedUpProof;
+import com.sladamos.organizer.application.backup.EquipmentFiles;
 import com.sladamos.organizer.application.backup.OrganizerArchive;
 import com.sladamos.organizer.application.backup.OrganizerArchiveFormat;
 import com.sladamos.organizer.application.backup.OrganizerBackup;
 import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
+import com.sladamos.organizer.domain.equipment.Equipment;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
 import com.sladamos.organizer.domain.warranty.ProofContent;
@@ -31,9 +33,12 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
     private static final String PROOFS = "proofs/";
 
     private final OrganizerBackupFormat organizerBackupFormat;
+    private final ZippedEquipmentFiles zippedEquipmentFiles;
 
-    public ZipOrganizerArchiveFormat(OrganizerBackupFormat organizerBackupFormat) {
+    public ZipOrganizerArchiveFormat(
+            OrganizerBackupFormat organizerBackupFormat, ZippedEquipmentFiles zippedEquipmentFiles) {
         this.organizerBackupFormat = organizerBackupFormat;
+        this.zippedEquipmentFiles = zippedEquipmentFiles;
     }
 
     @Override
@@ -45,6 +50,10 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
             for (BackedUpProof backedUp : archive.proofs()) {
                 add(zip, nameOf(backedUp.proof()), backedUp.content().bytes());
             }
+            Map<String, byte[]> equipmentFiles = zippedEquipmentFiles.entriesOf(archive.equipmentFiles());
+            for (Map.Entry<String, byte[]> equipmentFile : equipmentFiles.entrySet()) {
+                add(zip, equipmentFile.getKey(), equipmentFile.getValue());
+            }
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
@@ -55,7 +64,7 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
     public OrganizerArchive read(byte[] file) {
         if (!isZip(file)) {
             OrganizerBackup withoutFiles = organizerBackupFormat.read(file);
-            return new OrganizerArchive(withoutFiles, List.of());
+            return new OrganizerArchive(withoutFiles, List.of(), new EquipmentFiles(List.of(), List.of()));
         }
         Map<String, byte[]> files = filesIn(file);
         byte[] document = Optional.ofNullable(files.get(DOCUMENT))
@@ -68,7 +77,17 @@ public class ZipOrganizerArchiveFormat implements OrganizerArchiveFormat {
                 proofs.add(backedUp(proof, content));
             }
         }
-        return new OrganizerArchive(backup, proofs);
+        List<Equipment> equipment = backup.contents().equipment().equipment();
+        EquipmentFiles equipmentFiles = equipmentFilesFrom(files, equipment);
+        return new OrganizerArchive(backup, proofs, equipmentFiles);
+    }
+
+    private EquipmentFiles equipmentFilesFrom(Map<String, byte[]> files, List<Equipment> equipment) {
+        try {
+            return zippedEquipmentFiles.filesFrom(files, equipment);
+        } catch (InvalidOrganizerValueException exception) {
+            throw new OrganizerRuleViolationException(UNREADABLE);
+        }
     }
 
     private BackedUpProof backedUp(WarrantyProof proof, byte[] bytes) {

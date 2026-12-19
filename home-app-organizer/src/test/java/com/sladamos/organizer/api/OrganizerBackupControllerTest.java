@@ -46,6 +46,7 @@ class OrganizerBackupControllerTest {
     void startEmpty() {
         jdbcTemplate.update("DELETE FROM organizer.task");
         jdbcTemplate.update("DELETE FROM organizer.warranty");
+        jdbcTemplate.update("DELETE FROM organizer.equipment");
         api = new OrganizerApiClient(mockMvc);
     }
 
@@ -107,6 +108,39 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackEquipmentWithItsFilesEntriesAndWarranties() throws Exception {
+        String washer = api.addEquipment("Pralka");
+        String photoPath = "/equipment/" + washer + "/photos/" + UUID.randomUUID();
+        String manualPath = "/equipment/" + washer + "/manual";
+        byte[] photo = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2};
+        byte[] manual = "%PDF-1.7 instrukcja".getBytes(StandardCharsets.US_ASCII);
+        api.putFile(photoPath, "a.jpg", photo).andExpect(status().isCreated());
+        api.putFile(manualPath, "Pralka – instrukcja.pdf", manual).andExpect(status().isNoContent());
+        String entry = "{\"day\":\"2026-05-03\",\"text\":\"Filtr\"}";
+        api.putJson("/equipment/" + washer + "/entries/" + UUID.randomUUID(), entry);
+        String warranty = api.addWarranty("Pralka Bosch", "2030-07-14");
+        api.pinWarranties(washer, warranty);
+        String trashed = api.addEquipment("Stary rower");
+        api.trashEquipment(trashed);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trashEquipment(washer);
+        api.remove("/equipment-trash").andExpect(status().isNoContent());
+        api.read(manualPath).andExpect(status().isNotFound());
+
+        api.inspect(backup).andExpect(jsonPath("$.equipment").value(2));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/equipment")
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].entries[0].text").value("Filtr"))
+                .andExpect(jsonPath("$[0].manual.fileName").value("Pralka – instrukcja.pdf"));
+        api.read(photoPath).andExpect(content().bytes(photo));
+        api.read(manualPath).andExpect(content().bytes(manual));
+        api.read("/warranties").andExpect(jsonPath("$[0].equipmentId").value(washer));
+        api.read("/equipment-trash").andExpect(jsonPath("$[0].name").value("Stary rower"));
+    }
+
+    @Test
     void bringsBackStickyNotesInTheirOrder() throws Exception {
         jdbcTemplate.update("DELETE FROM organizer.sticky_note");
         String first = api.addStickyNote("A");
@@ -154,6 +188,7 @@ class OrganizerBackupControllerTest {
         api.inspect(backup)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.warranties").value(0))
+                .andExpect(jsonPath("$.equipment").value(0))
                 .andExpect(jsonPath("$.stickyNotes").value(0));
         api.restore(backup).andExpect(status().isNoContent());
     }

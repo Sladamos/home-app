@@ -1,6 +1,7 @@
 package com.sladamos.organizer.infrastructure.backup;
 
 import com.sladamos.organizer.domain.contents.WarrantyContents;
+import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.task.ReminderLead;
 import com.sladamos.organizer.domain.warranty.ProofId;
 import com.sladamos.organizer.domain.warranty.ProofName;
@@ -57,13 +58,17 @@ public class WarrantyBackupDocumentMapper {
                 warranty.term().validUntil(),
                 reminder,
                 warranty.trashedOn().orElse(null),
+                details.equipmentId().map(EquipmentId::value).orElse(null),
                 proofDocuments);
     }
 
     private Warranty warranty(WarrantyBackupDocument document) {
         WarrantyPurchase purchase = new WarrantyPurchase(document.shop(), Optional.ofNullable(document.boughtOn()));
-        WarrantyDetails details = new WarrantyDetails(
-                new WarrantyName(document.name()), purchase, new WarrantyDescription(document.description()));
+        Optional<EquipmentId> equipmentId =
+                Optional.ofNullable(document.equipmentId()).map(EquipmentId::new);
+        WarrantyDescription description = new WarrantyDescription(document.description());
+        WarrantyDetails details =
+                new WarrantyDetails(new WarrantyName(document.name()), purchase, description, equipmentId);
         Optional<ReminderLead> reminder = Optional.ofNullable(document.reminder())
                 .map(known -> new ReminderLead(known.beforeCount(), known.beforeUnit()));
         WarrantyTerm term = new WarrantyTerm(document.validUntil(), reminder);

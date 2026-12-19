@@ -16,4 +16,5 @@ public record WarrantyView(
         LocalDate boughtOn,
         LocalDate validUntil,
         WarrantyReminderView reminder,
+        UUID equipmentId,
         List<WarrantyProofView> proofs) {}

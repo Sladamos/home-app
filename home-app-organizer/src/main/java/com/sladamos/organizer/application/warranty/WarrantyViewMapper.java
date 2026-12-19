@@ -1,5 +1,6 @@
 package com.sladamos.organizer.application.warranty;
 
+import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.task.ReminderLead;
 import com.sladamos.organizer.domain.warranty.Warranty;
 import com.sladamos.organizer.domain.warranty.WarrantyDetails;
@@ -27,6 +28,7 @@ public class WarrantyViewMapper {
                 details.purchase().boughtOn().orElse(null),
                 warranty.term().validUntil(),
                 reminder,
+                details.equipmentId().map(EquipmentId::value).orElse(null),
                 proofViews);
     }
 

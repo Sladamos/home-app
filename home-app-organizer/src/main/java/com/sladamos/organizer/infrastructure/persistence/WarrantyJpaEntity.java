@@ -43,6 +43,9 @@ public class WarrantyJpaEntity {
     @Column(name = "remind_before_unit")
     private PeriodUnit remindBeforeUnit;
 
+    @Column(name = "equipment_id")
+    private UUID equipmentId;
+
     @Column(name = "trashed_on")
     private LocalDate trashedOn;
 
@@ -110,6 +113,14 @@ public class WarrantyJpaEntity {
 
     public void setRemindBeforeUnit(PeriodUnit remindBeforeUnit) {
         this.remindBeforeUnit = remindBeforeUnit;
+    }
+
+    public UUID getEquipmentId() {
+        return equipmentId;
+    }
+
+    public void setEquipmentId(UUID equipmentId) {
+        this.equipmentId = equipmentId;
     }
 
     public LocalDate getTrashedOn() {

@@ -1,5 +1,6 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
+import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.task.ReminderLead;
 import com.sladamos.organizer.domain.warranty.ProofId;
 import com.sladamos.organizer.domain.warranty.ProofName;
@@ -20,8 +21,11 @@ public class WarrantyPersistenceMapper {
     public Warranty toWarranty(WarrantyJpaEntity entity) {
         WarrantyId id = new WarrantyId(entity.getId());
         WarrantyPurchase purchase = new WarrantyPurchase(entity.getShop(), Optional.ofNullable(entity.getBoughtOn()));
-        WarrantyDetails details = new WarrantyDetails(
-                new WarrantyName(entity.getName()), purchase, new WarrantyDescription(entity.getDescription()));
+        Optional<EquipmentId> equipmentId =
+                Optional.ofNullable(entity.getEquipmentId()).map(EquipmentId::new);
+        WarrantyDescription description = new WarrantyDescription(entity.getDescription());
+        WarrantyDetails details =
+                new WarrantyDetails(new WarrantyName(entity.getName()), purchase, description, equipmentId);
         Optional<ReminderLead> reminder = Optional.ofNullable(entity.getRemindBeforeCount())
                 .map(count -> new ReminderLead(count, entity.getRemindBeforeUnit()));
         WarrantyTerm term = new WarrantyTerm(entity.getValidUntil(), reminder);
@@ -38,6 +42,7 @@ public class WarrantyPersistenceMapper {
         Optional<ReminderLead> reminder = warranty.term().reminder();
         entity.setRemindBeforeCount(reminder.map(ReminderLead::count).orElse(null));
         entity.setRemindBeforeUnit(reminder.map(ReminderLead::unit).orElse(null));
+        entity.setEquipmentId(details.equipmentId().map(EquipmentId::value).orElse(null));
         entity.setTrashedOn(warranty.trashedOn().orElse(null));
     }
 

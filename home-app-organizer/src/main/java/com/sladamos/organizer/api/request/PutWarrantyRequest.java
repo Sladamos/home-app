@@ -2,6 +2,7 @@ package com.sladamos.organizer.api.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Schema(name = "PutOrganizerWarrantyRequest")
 public record PutWarrantyRequest(
@@ -10,4 +11,5 @@ public record PutWarrantyRequest(
         String description,
         LocalDate boughtOn,
         LocalDate validUntil,
-        WarrantyReminderRequest reminder) {}
+        WarrantyReminderRequest reminder,
+        UUID equipmentId) {}

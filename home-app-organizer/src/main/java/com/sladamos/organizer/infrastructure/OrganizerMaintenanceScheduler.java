@@ -1,6 +1,7 @@
 package com.sladamos.organizer.infrastructure;
 
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
+import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
@@ -21,16 +22,19 @@ public class OrganizerMaintenanceScheduler {
     private final OrganizerTrashService organizerTrashService;
     private final OrganizerWarrantyTrashService organizerWarrantyTrashService;
     private final OrganizerStickyNoteTrashService organizerStickyNoteTrashService;
+    private final OrganizerEquipmentTrashService organizerEquipmentTrashService;
 
     public OrganizerMaintenanceScheduler(
             OrganizerBackupService organizerBackupService,
             OrganizerTrashService organizerTrashService,
             OrganizerWarrantyTrashService organizerWarrantyTrashService,
-            OrganizerStickyNoteTrashService organizerStickyNoteTrashService) {
+            OrganizerStickyNoteTrashService organizerStickyNoteTrashService,
+            OrganizerEquipmentTrashService organizerEquipmentTrashService) {
         this.organizerBackupService = organizerBackupService;
         this.organizerTrashService = organizerTrashService;
         this.organizerWarrantyTrashService = organizerWarrantyTrashService;
         this.organizerStickyNoteTrashService = organizerStickyNoteTrashService;
+        this.organizerEquipmentTrashService = organizerEquipmentTrashService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -45,6 +49,7 @@ public class OrganizerMaintenanceScheduler {
         organizerTrashService.purgeExpired();
         organizerStickyNoteTrashService.purgeExpired();
         purgeWarranties();
+        purgeEquipment();
     }
 
     private void purgeWarranties() {
@@ -52,6 +57,14 @@ public class OrganizerMaintenanceScheduler {
             organizerWarrantyTrashService.purgeExpired();
         } catch (OrganizerStorageException exception) {
             log.warn("The files of old warranties wait in the trash until their storage answers", exception);
+        }
+    }
+
+    private void purgeEquipment() {
+        try {
+            organizerEquipmentTrashService.purgeExpired();
+        } catch (OrganizerStorageException exception) {
+            log.warn("The files of old equipment wait in the trash until their storage answers", exception);
         }
     }
 }
