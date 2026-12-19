@@ -52,6 +52,17 @@ export class Notebook {
     await this.page.getByTestId(`page-${action}`).click();
   }
 
+  async draw(...points: readonly (readonly [number, number])[]): Promise<void> {
+    const box = await this.page.getByTestId('draw-area').boundingBox();
+    const [first, ...others] = points.map(([x, y]) => [(box?.x ?? 0) + x, (box?.y ?? 0) + y]);
+    await this.page.mouse.move(first[0], first[1]);
+    await this.page.mouse.down();
+    for (const [x, y] of others) {
+      await this.page.mouse.move(x, y, { steps: 5 });
+    }
+    await this.page.mouse.up();
+  }
+
   leaf(title: string): Locator {
     return this.page.getByTestId('tree-page').filter({ hasText: title });
   }

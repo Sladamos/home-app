@@ -7,6 +7,7 @@ import { MOVE_SCOPES, QUICK_SHIFTS } from '../dialog/move-form';
 import { DRAFT_REMINDERS } from '../dialog/task-draft.service';
 import { HISTORY_PERIODS } from '../history/history-period.service';
 import { NOTE_COLOURS } from '../note/note-models';
+import { DRAWING_TOOLS, INK_COLOURS, PEN_WIDTHS } from '../page/drawing/drawing-models';
 import { NOTE_BLOCKS } from '../page/editor/note-blocks';
 import { TEXT_MARKS } from '../page/editor/selection-tools';
 import { TABLE_CHANGES } from '../page/editor/table-tools';
@@ -49,6 +50,9 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.note.count': PLURALS,
   'organizer.page.block': NOTE_BLOCKS.map(({ name }) => name),
   'organizer.page.count': PLURALS,
+  'organizer.page.drawing.tool': DRAWING_TOOLS,
+  'organizer.page.drawing.colour': INK_COLOURS,
+  'organizer.page.drawing.width': PEN_WIDTHS.map(String),
   'organizer.page.guide.texts': TEXT_GUIDE.map(({ name }) => name),
   'organizer.page.mark': TEXT_MARKS,
   'organizer.page.markSign': TEXT_MARKS.filter((mark) => mark !== 'code'),

@@ -6,6 +6,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ConfirmService, ToastService } from '@home-app/shell';
+import { NoteDrawingService } from './drawing/note-drawing.service';
 import { NotePageContent } from './note-page-models';
 import { NotePageWritingService } from './note-page-writing.service';
 
@@ -200,5 +201,55 @@ describe('NotePageWritingService', () => {
     backend.expectOne(CONTENT).error(new ProgressEvent('error'));
     await failing;
     expect(notePageWritingService.opening()).toBe('FAILED');
+  });
+
+  it('stores a new drawing before the note that shows it', async () => {
+    const id = TestBed.inject(NoteDrawingService).keep([
+      { shape: 'PEN', colour: 'INK', width: 3, points: [{ x: 1, y: 2 }] },
+    ]);
+    notePageWritingService.change({ document: `drawing ${id}` });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    const drawing = backend.expectOne(`/api/organizer/note-drawings/${id}`);
+    backend.expectNone({ method: 'PUT', url: CONTENT });
+    drawing.flush(null);
+    await vi.advanceTimersByTimeAsync(0);
+    await answer(written(), 4);
+
+    expect(notePageWritingService.state()).toBe('saved');
+  });
+
+  it('keeps the note unsaved and tries again when its drawing was not stored', async () => {
+    const id = TestBed.inject(NoteDrawingService).keep([
+      { shape: 'PEN', colour: 'INK', width: 3, points: [{ x: 1, y: 2 }] },
+    ]);
+    const drawing = () => backend.expectOne(`/api/organizer/note-drawings/${id}`);
+    notePageWritingService.change({ document: `drawing ${id}` });
+    await vi.advanceTimersByTimeAsync(1000);
+    drawing().flush(null, UNAVAILABLE);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(notePageWritingService.state()).toBe('retrying');
+    expect(notePageWritingService.changed()).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    drawing().flush(null);
+    await vi.advanceTimersByTimeAsync(0);
+    await answer(written(), 4);
+    expect(notePageWritingService.state()).toBe('saved');
+  });
+
+  it('does not write a note that was left while its drawing was being stored', async () => {
+    const id = TestBed.inject(NoteDrawingService).keep([
+      { shape: 'PEN', colour: 'INK', width: 3, points: [{ x: 1, y: 2 }] },
+    ]);
+    notePageWritingService.change({ document: `drawing ${id}` });
+    await vi.advanceTimersByTimeAsync(1000);
+    const drawing = backend.expectOne(`/api/organizer/note-drawings/${id}`);
+
+    notePageWritingService.close();
+    drawing.flush(null);
+    await vi.advanceTimersByTimeAsync(0);
+
+    backend.expectNone({ method: 'PUT', url: CONTENT });
   });
 });

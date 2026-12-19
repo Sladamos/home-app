@@ -343,7 +343,7 @@ test('a note from a newer version is neither shown broken nor overwritten', asyn
   const id = randomUUID();
   const address = `/api/organizer/note-pages/${id}`;
   await request.put(address, { data: { title: 'Szkic' } });
-  const document = JSON.stringify({ type: 'doc', content: [{ type: 'drawing' }] });
+  const document = JSON.stringify({ type: 'doc', content: [{ type: 'hologram' }] });
   await request.put(`${address}/content`, { data: { title: 'Szkic', document, revision: 0 } });
 
   await notebook.open(`?page=${id}`);
@@ -439,4 +439,86 @@ test('the note tells what can be added and how', async ({ page, notebook }) => {
   await notebook.write('/tabela');
   await page.keyboard.press('Enter');
   await expect(notebook.text.locator('table')).toBeVisible();
+});
+
+test('a drawing is made with every tool, kept and changed later', async ({ page, notebook }) => {
+  await notebook.add('Nauka');
+  await notebook.write('');
+  await notebook.choose('drawing');
+  const drawing = page.getByTestId('note-drawing');
+  const strokes = drawing.locator('path.stroke');
+  await expect(page.getByTestId('draw-PEN')).toHaveAttribute('aria-pressed', 'true');
+
+  await notebook.draw([60, 60], [120, 90], [180, 60]);
+  await page.getByTestId('draw-RED').click();
+  await page.getByTestId('draw-LINE').click();
+  await notebook.draw([60, 150], [260, 154]);
+  await page.getByTestId('draw-CIRCLE').click();
+  await notebook.draw([350, 100], [390, 100]);
+  await expect(strokes).toHaveCount(3);
+  await page.keyboard.press('Control+z');
+  await expect(strokes).toHaveCount(2);
+  await page.keyboard.press('Control+y');
+  await expect(strokes).toHaveCount(3);
+  await page.getByTestId('draw-done').click();
+  await expect(page.getByTestId('draw-tools')).toHaveCount(0);
+  await notebook.saved();
+
+  await page.reload();
+  await expect(strokes).toHaveCount(3);
+  await drawing.getByRole('button', { name: 'Edytuj rysunek' }).click();
+  await page.getByTestId('draw-ERASER').click();
+  await notebook.draw([150, 150], [150, 151]);
+  await expect(strokes).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await notebook.saved();
+  await page.reload();
+  await expect(strokes).toHaveCount(2);
+});
+
+test('an empty drawing disappears and a drawing never loses its lowest part', async ({
+  page,
+  notebook,
+}) => {
+  await notebook.add('Nauka');
+  await notebook.write('');
+  await notebook.choose('drawing');
+  const drawing = page.getByTestId('note-drawing');
+  await expect(drawing).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawing).toHaveCount(0);
+  await page.keyboard.type('Dalej');
+  await expect(notebook.text).toContainText('Dalej');
+
+  await notebook.write(' ');
+  await page.keyboard.press('Enter');
+  await notebook.choose('drawing');
+  await notebook.draw([60, 60], [70, 230]);
+  const size = page.getByTestId('draw-size');
+  for (let step = 0; step < 8; step++) {
+    await size.press('ArrowUp');
+  }
+  await page.getByTestId('draw-done').click();
+  const height = async () => {
+    const box = await drawing.locator('svg').getAttribute('viewBox');
+    return Number(box?.split(' ').at(-1));
+  };
+  expect(await height()).toBeGreaterThan(160);
+  expect(await height()).toBeLessThan(360);
+});
+
+test('a drawing that cannot be read is told about and left alone', async ({ page, notebook }) => {
+  await notebook.add('Nauka');
+  await notebook.write('');
+  await notebook.choose('drawing');
+  await notebook.draw([60, 60], [120, 90]);
+  await page.getByTestId('draw-done').click();
+  await notebook.saved();
+
+  await page.route('**/api/organizer/note-drawings/*', (route) => route.abort());
+  await page.reload();
+  await expect(page.getByTestId('drawing-failed')).toContainText('Nie udało się wczytać rysunku');
+  await page.unroute('**/api/organizer/note-drawings/*');
+  await page.getByTestId('drawing-retry').click();
+  await expect(page.getByTestId('note-drawing').locator('path.stroke')).toHaveCount(1);
 });
