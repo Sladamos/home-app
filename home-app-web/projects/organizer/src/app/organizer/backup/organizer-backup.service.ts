@@ -8,6 +8,7 @@ import { OrganizerService } from '../data/organizer.service';
 import { EquipmentService } from '../equipment/equipment.service';
 import { NoteTextService } from '../note/note-text.service';
 import { StickyNoteService } from '../note/sticky-note.service';
+import { NotePageService } from '../page/note-page.service';
 import { messageKeyOf } from '../shared/problem-message';
 import { WarrantyTextService } from '../warranty/warranty-text.service';
 import { WarrantyService } from '../warranty/warranty.service';
@@ -24,6 +25,7 @@ export class OrganizerBackupService {
   private readonly warrantyTextService = inject(WarrantyTextService);
   private readonly equipmentService = inject(EquipmentService);
   private readonly stickyNoteService = inject(StickyNoteService);
+  private readonly notePageService = inject(NotePageService);
   private readonly noteTextService = inject(NoteTextService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
@@ -70,6 +72,7 @@ export class OrganizerBackupService {
           warranties: this.warrantyService.warranties().length,
           equipment: this.equipmentService.equipment().length,
           stickyNotes: this.stickyNoteService.notes().length,
+          notePages: this.notePageService.pages().length,
         }),
       },
       cancelKey: 'app.cancel',
@@ -80,12 +83,14 @@ export class OrganizerBackupService {
   }
 
   private counted(summary: Omit<BackupSummary, 'createdAt'>): string {
-    const { tasks, warranties, equipment, stickyNotes } = summary;
+    const { tasks, warranties, equipment, stickyNotes, notePages } = summary;
     const countedTasks = this.plural('organizer.count', tasks);
     const countedEquipment = this.plural('organizer.equipment.count', equipment);
+    const countedPages = this.plural('organizer.page.count', notePages);
     const countedNotes = this.noteTextService.count(stickyNotes);
     const countedWarranties = this.warrantyTextService.count(warranties);
-    return [countedTasks, countedNotes, countedWarranties, countedEquipment].join(', ');
+    const counted = [countedTasks, countedPages, countedNotes, countedWarranties, countedEquipment];
+    return counted.join(', ');
   }
 
   private plural(key: string, count: number): string {
