@@ -5,6 +5,7 @@ import { DAY_STATS } from '../calendar/calendar-page';
 import { SPAN_UNITS } from '../data/organizer-models';
 import { MOVE_SCOPES, QUICK_SHIFTS } from '../dialog/move-form';
 import { DRAFT_REMINDERS } from '../dialog/task-draft.service';
+import { HISTORY_PERIODS } from '../history/history-period.service';
 import { NOTE_COLOURS } from '../note/note-models';
 import { NOTE_BLOCKS } from '../page/editor/note-blocks';
 import { TEXT_MARKS } from '../page/editor/selection-tools';
@@ -37,6 +38,9 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.every': PLURALS_OF_UNITS,
   'organizer.daysAgo': PLURALS,
   'organizer.history.lateBy': PLURALS,
+  'organizer.history.entries': PLURALS,
+  'organizer.history.toClear': PLURALS,
+  'organizer.history.periods': HISTORY_PERIODS,
   'organizer.trash.left': PLURALS,
   'organizer.count': PLURALS,
   'organizer.equipment.count': PLURALS,

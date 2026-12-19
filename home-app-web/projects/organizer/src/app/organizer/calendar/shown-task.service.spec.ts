@@ -37,8 +37,9 @@ describe('ShownTaskService', () => {
       taskId: 'Pościel',
       doneOn: '2026-12-12',
       due: { date: '2026-12-10', time: '' },
+      forgotten: false,
     },
-    { id: 'second', taskId: 'Kran', doneOn: '2026-12-11', due: null },
+    { id: 'second', taskId: 'Kran', doneOn: '2026-12-11', due: null, forgotten: false },
   ];
   let shownTaskService: ShownTaskService;
   let taskSearchService: TaskSearchService;
@@ -51,7 +52,7 @@ describe('ShownTaskService', () => {
           provide: OrganizerService,
           useValue: {
             waitingTasks: signal(tasks),
-            completions: signal(completions),
+            history: signal(completions),
             taskOf: (id: string) => tasks.find((found) => found.id === id),
           },
         },
