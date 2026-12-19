@@ -394,3 +394,49 @@ test('notes work in a narrow window and are accessible in both themes', async ({
   await expect(notebook.title).toHaveValue('Mieszkanie');
   await expect(notebook.title).toBeVisible();
 });
+
+test('a page is removed from the tree and from the subpages without leaving the open one', async ({
+  page,
+  notebook,
+}) => {
+  await notebook.add('Mieszkanie');
+  await notebook.addUnder('Mieszkanie', 'Oględziny');
+  await notebook.addUnder('Mieszkanie', 'Raty');
+  await notebook.openPage('Mieszkanie');
+  const question = page.getByRole('alertdialog');
+  const subpages = page.getByTestId('subpages').getByTestId('subpage');
+
+  await notebook.leaf('Oględziny').hover();
+  await notebook.leaf('Oględziny').getByTestId('remove-page').click();
+  await question.getByRole('button', { name: 'Anuluj' }).click();
+  await expect(subpages).toHaveCount(2);
+
+  await notebook.leaf('Oględziny').hover();
+  await notebook.leaf('Oględziny').getByTestId('remove-page').click();
+  await question.getByRole('button', { name: 'Usuń' }).click();
+  await expect(subpages).toHaveText([/Raty/]);
+  await expect(notebook.title).toHaveValue('Mieszkanie');
+  await page.getByTestId('toast').getByRole('button').click();
+  await expect(subpages).toHaveCount(2);
+
+  await subpages.filter({ hasText: 'Raty' }).getByTestId('remove-page').click();
+  await question.getByRole('button', { name: 'Usuń' }).click();
+  await expect(subpages).toHaveText([/Oględziny/]);
+  await expect(notebook.title).toHaveValue('Mieszkanie');
+});
+
+test('the note tells what can be added and how', async ({ page, notebook }) => {
+  await notebook.add('Nauka');
+  await page.getByTestId('note-guide-open').click();
+
+  const guide = page.getByTestId('note-guide');
+  await expect(guide).toContainText('Co można dodać');
+  await expect(guide.getByText('/tabela', { exact: true })).toBeInViewport();
+  await expect(guide).toContainText('/obrazek');
+  await page.keyboard.press('Escape');
+  await expect(guide).toHaveCount(0);
+
+  await notebook.write('/tabela');
+  await page.keyboard.press('Enter');
+  await expect(notebook.text.locator('table')).toBeVisible();
+});

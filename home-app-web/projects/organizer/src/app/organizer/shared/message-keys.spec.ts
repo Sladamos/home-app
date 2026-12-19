@@ -10,6 +10,7 @@ import { NOTE_COLOURS } from '../note/note-models';
 import { NOTE_BLOCKS } from '../page/editor/note-blocks';
 import { TEXT_MARKS } from '../page/editor/selection-tools';
 import { TABLE_CHANGES } from '../page/editor/table-tools';
+import { TEXT_GUIDE } from '../page/note-guide.service';
 import { WRITING_STATES } from '../page/note-page-writing.service';
 import { WARRANTY_PERIODS, WARRANTY_REMINDERS } from '../warranty/warranty-draft.service';
 
@@ -48,6 +49,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.note.count': PLURALS,
   'organizer.page.block': NOTE_BLOCKS.map(({ name }) => name),
   'organizer.page.count': PLURALS,
+  'organizer.page.guide.texts': TEXT_GUIDE.map(({ name }) => name),
   'organizer.page.mark': TEXT_MARKS,
   'organizer.page.markSign': TEXT_MARKS.filter((mark) => mark !== 'code'),
   'organizer.page.state': WRITING_STATES,
