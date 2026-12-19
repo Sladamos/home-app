@@ -1,6 +1,9 @@
+import AxeBuilder from '@axe-core/playwright';
 import { ManualSite, manualFile } from './manual-files';
 import { photo } from './proof-files';
 import { expect, test } from './test';
+
+const STANDARD = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 test.beforeEach(async ({ agenda }) => {
   await agenda.open('equipment');
@@ -257,4 +260,49 @@ test.describe('a manual behind a link', () => {
     await page.getByTestId('manual-close').click();
     await expect(page.getByTestId('manual')).toContainText('dyson.pdf');
   });
+});
+
+test('screens of equipment are accessible in both themes', async ({ page, agenda }) => {
+  const problemsOn = async (screen: string) => {
+    await page.evaluate(() =>
+      Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+    );
+    const { violations } = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
+    expect(
+      violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`),
+      screen,
+    ).toEqual([]);
+  };
+  await page.getByTestId('new-equipment').click();
+  await page.getByTestId('name').fill('Pralka');
+  await page.getByTestId('photo-file').setInputFiles(photo('pralka.png'));
+  await page.getByTestId('manual-file').setInputFiles(manualFile('instrukcja.pdf'));
+  await page.getByTestId('save').click();
+  const card = page.getByTestId('equipment-details');
+  await card.getByTestId('entry-text').fill('Filtr');
+  await card.getByTestId('entry-save').click();
+  await expect(card.getByTestId('entry')).toHaveCount(1);
+  await card.getByTestId('add-warranty').click();
+  await page.getByTestId('save').click();
+  await expect(card.getByTestId('warranty')).toHaveCount(1);
+
+  for (const theme of ['dark', 'light']) {
+    await page.evaluate((chosen) => {
+      document.documentElement.dataset['theme'] = chosen;
+    }, theme);
+    await problemsOn(`${theme} card`);
+    await card.getByTestId('edit').click();
+    await expect(page.getByTestId('equipment-form')).toBeVisible();
+    await problemsOn(`${theme} form`);
+    await page.getByTestId('cancel').click();
+    await card.getByTestId('manual').click();
+    await expect(page.getByTestId('manual-pages')).toContainText('Read it before');
+    await problemsOn(`${theme} reader`);
+    await page.getByTestId('manual-close').click();
+    await expect(page.getByTestId('manual-reader')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await agenda.noDialog();
+    await problemsOn(`${theme} page`);
+    await agenda.openEquipment('Pralka');
+  }
 });

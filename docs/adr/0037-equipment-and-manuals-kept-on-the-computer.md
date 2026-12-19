@@ -47,4 +47,4 @@ Option 2 in all cases.
 ### Negative / trade-offs
 - A manual added by hand has to be added again on another computer, or brought there with a backup.
 - Some sites refuse downloads made by a program. The file has to be added by hand then.
-- The module is about 4 MB bigger.
+- The module is about 6 MB bigger.

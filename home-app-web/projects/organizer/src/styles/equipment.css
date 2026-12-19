@@ -477,11 +477,22 @@
     inset: 0;
     z-index: 1;
   }
+  .manual-bar b {
+    min-width: calc(100% - 104px);
+  }
   .manual-search {
     order: 1;
     flex-basis: 100%;
   }
+  .manual-search ~ .num,
+  .manual-search ~ .icon-btn:not(:last-child) {
+    order: 2;
+  }
   .manual-search input {
     width: 100%;
   }
+}
+
+.manual-wait a.btn {
+  text-decoration: none;
 }
