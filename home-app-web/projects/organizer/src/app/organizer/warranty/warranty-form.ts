@@ -13,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { IntervalField } from '../dialog/interval-field';
 import { OrganizerDialogService } from '../dialog/organizer-dialog.service';
 import { EquipmentService } from '../equipment/equipment.service';
+import { PERIOD_UNITS } from '../data/organizer-models';
 import { OrganizerModal } from '../shared/organizer-modal';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
@@ -60,6 +61,7 @@ export class WarrantyForm implements OnInit {
 
   protected readonly periods = WARRANTY_PERIODS;
   protected readonly reminders = WARRANTY_REMINDERS;
+  protected readonly periodUnits = PERIOD_UNITS;
   protected readonly equipment = computed(() =>
     [...this.equipmentService.equipment()].sort((first, second) =>
       first.name.localeCompare(second.name, 'pl'),

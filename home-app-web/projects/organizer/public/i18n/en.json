@@ -60,6 +60,18 @@
       "other": "{{count}} days ago"
     },
     "unit": {
+      "MINUTE": {
+        "one": "minute",
+        "few": "minutes",
+        "many": "minutes",
+        "other": "minutes"
+      },
+      "HOUR": {
+        "one": "hour",
+        "few": "hours",
+        "many": "hours",
+        "other": "hours"
+      },
       "DAY": {
         "one": "day",
         "few": "days",
@@ -86,6 +98,18 @@
       }
     },
     "every": {
+      "MINUTE": {
+        "one": "every minute",
+        "few": "every {{count}} minutes",
+        "many": "every {{count}} minutes",
+        "other": "every {{count}} minutes"
+      },
+      "HOUR": {
+        "one": "every hour",
+        "few": "every {{count}} hours",
+        "many": "every {{count}} hours",
+        "other": "every {{count}} hours"
+      },
       "DAY": {
         "one": "every day",
         "few": "every {{count}} days",
@@ -205,7 +229,8 @@
       "doneOn": "Done",
       "dueWas": "It was due",
       "undo": "Undo completion",
-      "notNewest": "Only the last completion of this task can be undone."
+      "notNewest": "Only the last completion of this task can be undone.",
+      "notFound": "This entry does not exist any more."
     },
     "history": {
       "due": "due: {{when}}",
@@ -242,7 +267,12 @@
     "settings": {
       "reminders": "Reminders",
       "hour": "Usual hour",
-      "notices": "Windows notifications"
+      "notices": "Windows notifications",
+      "quietHours": "Quiet hours",
+      "quietHoursHint": "No repeats every few minutes or hours",
+      "quietFromTo": "From – to",
+      "quietFrom": "Quiet hours from",
+      "quietTo": "Quiet hours to"
     },
     "time": {
       "pick": "Time",
@@ -277,7 +307,9 @@
       "unexpected": "Something went wrong. Try again.",
       "offline": "No connection to the app. Check if it is running.",
       "load": "Could not load the Organizer",
-      "name": "Enter a name"
+      "name": "Enter a name",
+      "hourOfTask": "Give the hour of the task or choose days.",
+      "tooOften": "Every 5 minutes at most."
     },
     "count": {
       "one": "{{count}} task",
@@ -350,7 +382,13 @@
       "pictureId": "Wrong picture identifier.",
       "pageTitle": "The name of a note can have at most 200 characters.",
       "pageDocument": "Wrong content of the note.",
-      "pageSize": "This note is too long. Split it into subpages."
+      "pageSize": "This note is too long. Split it into subpages.",
+      "reminderHourOfTask": "Give the hour of the task or choose days.",
+      "quietHours": "Give the start and the end of quiet hours.",
+      "forgotten": "Incorrect data.",
+      "drawing": "Incorrect drawing.",
+      "drawingSize": "This drawing is too large.",
+      "drawingId": "Incorrect drawing identifier."
     },
     "phone": {
       "none": "Nothing waits to be checked",
@@ -660,7 +698,8 @@
       "inTrash": "This note is in the trash.",
       "insideItself": "A note cannot be moved into its own subpage.",
       "changedElsewhere": "This note was changed somewhere else.",
-      "pictureNotFound": "This picture no longer exists."
+      "pictureNotFound": "This picture no longer exists.",
+      "drawingNotFound": "This drawing does not exist any more."
     }
   }
 }

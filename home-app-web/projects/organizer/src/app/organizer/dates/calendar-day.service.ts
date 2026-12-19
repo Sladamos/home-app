@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Interval } from '../data/organizer-models';
+import { Interval, TaskDue } from '../data/organizer-models';
 
 const MILLIS_IN_DAY = 86_400_000;
 const DAYS_IN_WEEK = 7;
@@ -24,6 +24,13 @@ export class CalendarDayService {
       case 'YEAR':
         return this.plusMonths(day, count * MONTHS_IN_YEAR);
     }
+  }
+
+  minutesBefore({ date, time }: TaskDue, minutes: number): TaskDue {
+    const moment = new Date(`${date}T${time}:00Z`);
+    moment.setUTCMinutes(moment.getUTCMinutes() - minutes);
+    const [day, hour] = moment.toISOString().split('T');
+    return { date: day, time: hour.slice(0, time.length) };
   }
 
   daysBetween(from: string, to: string): number {

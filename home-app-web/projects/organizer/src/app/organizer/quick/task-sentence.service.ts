@@ -1,5 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { Interval, PeriodUnit, Recurrence, Reminder, TaskTiming } from '../data/organizer-models';
+import {
+  Interval,
+  PeriodUnit,
+  Recurrence,
+  Reminder,
+  RepeatUnit,
+  Span,
+  SpanUnit,
+  TaskTiming,
+} from '../data/organizer-models';
 import { CalendarDayService } from '../dates/calendar-day.service';
 
 export interface TaskSentence extends TaskTiming {
@@ -53,6 +62,11 @@ const UNITS: readonly (readonly [PeriodUnit, string])[] = [
   ['YEAR', 'rok|roku|lata|lat|years?'],
 ];
 const UNIT = UNITS.map(([, names]) => names).join('|');
+const CLOCK_UNITS: readonly (readonly [RepeatUnit, string])[] = [
+  ['MINUTE', 'minute|minuty|minut|minutes?|min'],
+  ['HOUR', 'godzine|godziny|godzin|godz|hours?|h'],
+];
+const HALF_AN_HOUR = 'pol godziny|half an hour';
 const NUMBERS: Readonly<Record<string, number>> = {
   a: 1,
   an: 1,
@@ -74,6 +88,14 @@ const NUMBERS: Readonly<Record<string, number>> = {
   seven: 7,
 };
 const NUMBER = `\\d{1,3}|${Object.keys(NUMBERS).join('|')}`;
+const CLOCK_UNIT = CLOCK_UNITS.map(([, names]) => names).join('|');
+const SPAN = `(?:(${NUMBER}) ?)?(${HALF_AN_HOUR}|${CLOCK_UNIT}|${UNIT})`;
+const DAYS = UNITS[0][1];
+const REPEAT = `(?:codziennie|daily|(?:co|every) (?:(${NUMBER}) ?)?(${HALF_AN_HOUR}|${CLOCK_UNIT}|${DAYS}))`;
+const REMIND = '(?:przypomnij|przypominaj|remind me)';
+const THEN = '(?:(?:i|a|potem|and|then) )*';
+const ON_THE_DAY = '(?:w dniu|w dzien|on the day)(?: terminu)?';
+const BEFORE = '(?:wczesniej|przed terminem|przed|before|earlier)';
 const WEEKDAYS: readonly string[] = [
   'pn|pon|poniedzialek|poniedzialku|monday',
   'wt|wtorek|wtorku|tuesday',
@@ -162,25 +184,45 @@ export class TaskSentenceService {
   }
 
   private takeReminder(words: readonly Word[]): Taken<Reminder | null> {
-    const onTheDay = this.take(
-      words,
-      / (?:przypomnij|remind me) (?:w dniu|w dzien|on the day)(?: terminu)? /,
-    );
+    const before = this.takeRepeated(words, `${REMIND} ${SPAN} ${BEFORE}`);
+    if (before.value) {
+      const [count, unit] = before.value.match.slice(1);
+      const reminder = { before: this.spanOf(count, unit), every: before.value.every };
+      return { value: reminder, rest: before.rest };
+    }
+    const onTheDay = this.takeRepeated(words, `${REMIND} ${ON_THE_DAY}`);
     if (onTheDay.value) {
-      return { value: this.onTheDay(), rest: onTheDay.rest };
+      const reminder = { ...this.onTheDay(), every: onTheDay.value.every };
+      return { value: reminder, rest: onTheDay.rest };
     }
-    const before = this.take(
-      words,
-      new RegExp(
-        ` (?:przypomnij|remind me) (?:(${NUMBER}) )?(${UNIT}) (?:wczesniej|przed terminem|przed|before|earlier) `,
-      ),
-    );
-    if (!before.value) {
-      return { value: null, rest: words };
+    const { value: match, rest } = this.take(words, new RegExp(` ${REMIND} ${REPEAT} `));
+    return { value: match && { ...this.onTheDay(), every: this.repeatOf(match) }, rest };
+  }
+
+  private takeRepeated(
+    words: readonly Word[],
+    pattern: string,
+  ): Taken<{ match: RegExpExecArray; every: Span<RepeatUnit> | null } | null> {
+    const repeated = this.take(words, new RegExp(` ${pattern} ${THEN}${REPEAT} `));
+    if (repeated.value) {
+      const value = { match: repeated.value, every: this.repeatOf(repeated.value) };
+      return { value, rest: repeated.rest };
     }
-    const [, count, unit] = before.value;
-    const value = { before: this.intervalOf(count, unit), repeatEveryDays: null };
-    return { value, rest: before.rest };
+    const { value: match, rest } = this.take(words, new RegExp(` ${pattern} `));
+    return { value: match && { match, every: null }, rest };
+  }
+
+  private repeatOf(match: RegExpExecArray): Span<RepeatUnit> {
+    const [count, unit] = match.slice(-2);
+    return unit ? (this.spanOf(count, unit) as Span<RepeatUnit>) : { count: 1, unit: 'DAY' };
+  }
+
+  private spanOf(count: string | undefined, unitName: string): Span {
+    if (new RegExp(`^(?:${HALF_AN_HOUR})$`).test(unitName)) {
+      return { count: 30, unit: 'MINUTE' };
+    }
+    const units: readonly (readonly [SpanUnit, string])[] = [...CLOCK_UNITS, ...UNITS];
+    return { count: this.countOf(count), unit: this.unitIn(units, unitName) };
   }
 
   private takeRecurrence(words: readonly Word[]): Taken<FoundRecurrence | null> {
@@ -361,11 +403,20 @@ export class TaskSentenceService {
   }
 
   private intervalOf(count: string | undefined, unitName: string): Interval {
-    const [unit] = UNITS.find(([, names]) => new RegExp(`^(?:${names})$`).test(unitName)) ?? [
-      'DAY' as const,
-    ];
-    const written = count ? (NUMBERS[count] ?? Number(count)) : 1;
-    return { count: Math.max(written, 1), unit };
+    return { count: this.countOf(count), unit: this.unitIn(UNITS, unitName) };
+  }
+
+  private countOf(written: string | undefined): number {
+    const count = written ? (NUMBERS[written] ?? Number(written)) : 1;
+    return Math.max(count, 1);
+  }
+
+  private unitIn<Unit extends SpanUnit>(
+    units: readonly (readonly [Unit, string])[],
+    name: string,
+  ): Unit {
+    const [unit] = units.find(([, names]) => new RegExp(`^(?:${names})$`).test(name)) ?? units[0];
+    return unit;
   }
 
   private placeOf(names: readonly string[], name: string): number {
@@ -373,7 +424,7 @@ export class TaskSentenceService {
   }
 
   private onTheDay(): Reminder {
-    return { before: { count: 0, unit: 'DAY' }, repeatEveryDays: null };
+    return { before: { count: 0, unit: 'DAY' }, every: null };
   }
 
   private take(words: readonly Word[], pattern: RegExp): Taken<RegExpExecArray | null> {

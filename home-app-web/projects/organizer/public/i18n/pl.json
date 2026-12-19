@@ -60,6 +60,18 @@
       "other": "{{count}} dni temu"
     },
     "unit": {
+      "MINUTE": {
+        "one": "minutę",
+        "few": "minuty",
+        "many": "minut",
+        "other": "minuty"
+      },
+      "HOUR": {
+        "one": "godzinę",
+        "few": "godziny",
+        "many": "godzin",
+        "other": "godziny"
+      },
       "DAY": {
         "one": "dzień",
         "few": "dni",
@@ -86,6 +98,18 @@
       }
     },
     "every": {
+      "MINUTE": {
+        "one": "co minutę",
+        "few": "co {{count}} minuty",
+        "many": "co {{count}} minut",
+        "other": "co {{count}} minuty"
+      },
+      "HOUR": {
+        "one": "co godzinę",
+        "few": "co {{count}} godziny",
+        "many": "co {{count}} godzin",
+        "other": "co {{count}} godziny"
+      },
       "DAY": {
         "one": "codziennie",
         "few": "co {{count}} dni",
@@ -205,7 +229,8 @@
       "doneOn": "Zrobione",
       "dueWas": "Termin był",
       "undo": "Cofnij zrobienie",
-      "notNewest": "Cofnąć można tylko ostatnie zrobienie tego zadania."
+      "notNewest": "Cofnąć można tylko ostatnie zrobienie tego zadania.",
+      "notFound": "Tego wpisu już nie ma."
     },
     "history": {
       "due": "termin: {{when}}",
@@ -242,7 +267,12 @@
     "settings": {
       "reminders": "Przypomnienia",
       "hour": "Domyślna godzina",
-      "notices": "Powiadomienia Windows"
+      "notices": "Powiadomienia Windows",
+      "quietHours": "Cisza nocna",
+      "quietHoursHint": "Bez powtórek co kilka minut lub godzin",
+      "quietFromTo": "Od – do",
+      "quietFrom": "Cisza nocna od",
+      "quietTo": "Cisza nocna do"
     },
     "time": {
       "pick": "Godzina",
@@ -277,7 +307,9 @@
       "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
       "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa.",
       "load": "Nie udało się wczytać Organizera",
-      "name": "Podaj nazwę"
+      "name": "Podaj nazwę",
+      "hourOfTask": "Podaj godzinę zadania albo wybierz dni.",
+      "tooOften": "Najczęściej co 5 minut."
     },
     "count": {
       "one": "{{count}} zadanie",
@@ -350,7 +382,13 @@
       "pictureId": "Nieprawidłowy identyfikator obrazka.",
       "pageTitle": "Nazwa notatki może mieć najwyżej 200 znaków.",
       "pageDocument": "Nieprawidłowa treść notatki.",
-      "pageSize": "Ta notatka jest za długa. Podziel ją na podstrony."
+      "pageSize": "Ta notatka jest za długa. Podziel ją na podstrony.",
+      "reminderHourOfTask": "Podaj godzinę zadania albo wybierz dni.",
+      "quietHours": "Podaj początek i koniec ciszy nocnej.",
+      "forgotten": "Nieprawidłowe dane.",
+      "drawing": "Nieprawidłowy rysunek.",
+      "drawingSize": "Ten rysunek jest za duży.",
+      "drawingId": "Nieprawidłowy identyfikator rysunku."
     },
     "phone": {
       "none": "Nic nie czeka na sprawdzenie",
@@ -660,7 +698,8 @@
       "inTrash": "Ta notatka jest w koszu.",
       "insideItself": "Notatki nie można przenieść do jej podstrony.",
       "changedElsewhere": "Tę notatkę zmieniono w innym miejscu.",
-      "pictureNotFound": "Tego obrazka już nie ma."
+      "pictureNotFound": "Tego obrazka już nie ma.",
+      "drawingNotFound": "Tego rysunku już nie ma."
     }
   }
 }

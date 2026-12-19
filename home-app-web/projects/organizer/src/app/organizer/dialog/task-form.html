@@ -108,6 +108,7 @@
                 <span>{{ t('organizer.task.every') }}</span>
                 <app-interval-field
                   testId="fixed"
+                  [units]="periodUnits"
                   [value]="draft().fixedEvery"
                   (valueChange)="change({ fixedEvery: $event })"
                 />
@@ -131,6 +132,7 @@
                 <span>{{ t('organizer.task.every') }}</span>
                 <app-interval-field
                   testId="after-done"
+                  [units]="periodUnits"
                   [value]="draft().afterDoneEvery"
                   (valueChange)="change({ afterDoneEvery: $event })"
                 />
@@ -161,6 +163,7 @@
               <div class="line">
                 <app-interval-field
                   testId="before"
+                  [units]="spanUnits"
                   [value]="draft().before"
                   (valueChange)="change({ before: $event })"
                 />
@@ -178,19 +181,15 @@
                   />
                   {{ t('organizer.task.repeatEvery') }}
                 </label>
-                <input
-                  class="in num"
-                  type="number"
-                  min="1"
-                  max="365"
-                  data-testid="repeat-days"
-                  [disabled]="!draft().repeated"
-                  [value]="draft().repeatDays"
-                  [attr.aria-label]="t('organizer.task.howMany')"
-                  (input)="changeText('repeatDays', $event)"
-                />
+                <fieldset class="line" [disabled]="!draft().repeated">
+                  <app-interval-field
+                    testId="repeat"
+                    [units]="repeatUnits"
+                    [value]="draft().repeat"
+                    (valueChange)="changeRepeat($event)"
+                  />
+                </fieldset>
                 <span>
-                  {{ taskTextService.unit({ count: +draft().repeatDays, unit: 'DAY' }) }},
                   {{ t('organizer.task.untilDone') }}
                 </span>
               </div>

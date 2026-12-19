@@ -29,6 +29,7 @@ export class OrganizerService {
   private readonly currentSettings = signal<ReminderSettings>({
     reminderHour: '08:00',
     desktopNotices: true,
+    quietHours: { on: true, from: '22:00', to: '08:00' },
   });
   private newestRead = 0;
 

@@ -1,7 +1,7 @@
 import { Injectable, inject, linkedSignal } from '@angular/core';
 import { ToastService } from '@home-app/shell';
 import { EMPTY, Observable, Subject, catchError, concatMap } from 'rxjs';
-import { ReminderSettings } from '../data/organizer-models';
+import { QuietHours, ReminderSettings } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
 import { messageKeyOf } from '../shared/problem-message';
 
@@ -21,6 +21,10 @@ export class ReminderSettingsService {
   change(change: Partial<ReminderSettings>): void {
     this.chosen.update((settings) => ({ ...settings, ...change }));
     this.changes.next(this.chosen());
+  }
+
+  changeQuietHours(change: Partial<QuietHours>): void {
+    this.change({ quietHours: { ...this.chosen().quietHours, ...change } });
   }
 
   private saving(settings: ReminderSettings): Observable<void> {

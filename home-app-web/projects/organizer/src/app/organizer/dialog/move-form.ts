@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { DateField, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Interval, MoveScope } from '../data/organizer-models';
+import { Interval, MoveScope, PERIOD_UNITS } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
 import { CalendarDayService } from '../dates/calendar-day.service';
 import { OrganizerModal } from '../shared/organizer-modal';
@@ -53,6 +53,7 @@ export class MoveForm implements OnInit {
   readonly startDate = input('');
 
   protected readonly quickShifts = QUICK_SHIFTS;
+  protected readonly periodUnits = PERIOD_UNITS;
   protected readonly scopes = MOVE_SCOPES;
   protected readonly task = computed(() => this.organizerService.taskOf(this.taskId()));
   protected readonly date = signal('');

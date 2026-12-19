@@ -1,12 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import {
-  Interval,
   PeriodUnit,
   Recurrence,
   RecurrenceKind,
   Reminder,
+  RepeatUnit,
+  Span,
+  SpanUnit,
   TaskDue,
 } from '../data/organizer-models';
+import { ClockSpanService } from '../dates/clock-span.service';
 import { TodayService } from '../dates/today.service';
 import { TaskStart } from './organizer-dialog.service';
 
@@ -14,9 +17,9 @@ export type DraftRecurrence = 'NONE' | RecurrenceKind;
 export const DRAFT_REMINDERS = ['NONE', 'ON_THE_DAY', 'EARLIER'] as const;
 export type DraftReminder = (typeof DRAFT_REMINDERS)[number];
 
-export interface DraftInterval {
+export interface DraftInterval<Unit extends SpanUnit = PeriodUnit> {
   readonly count: string;
-  readonly unit: PeriodUnit;
+  readonly unit: Unit;
 }
 
 export interface TaskDraft {
@@ -29,9 +32,9 @@ export interface TaskDraft {
   readonly fixedEvery: DraftInterval;
   readonly afterDoneEvery: DraftInterval;
   readonly reminder: DraftReminder;
-  readonly before: DraftInterval;
+  readonly before: DraftInterval<SpanUnit>;
   readonly repeated: boolean;
-  readonly repeatDays: string;
+  readonly repeat: DraftInterval<RepeatUnit>;
 }
 
 export interface TaskDraftErrors {
@@ -43,10 +46,13 @@ export interface TaskDraftErrors {
 
 const MAX_COUNT = 999;
 const MAX_REPEAT_DAYS = 365;
+const MIN_REPEAT_MINUTES = 5;
+const USUAL_REPEAT_MINUTES = 15;
 
 @Injectable({ providedIn: 'root' })
 export class TaskDraftService {
   private readonly todayService = inject(TodayService);
+  private readonly clockSpanService = inject(ClockSpanService);
 
   empty(): TaskDraft {
     return {
@@ -61,7 +67,7 @@ export class TaskDraftService {
       reminder: 'ON_THE_DAY',
       before: { count: '2', unit: 'DAY' },
       repeated: false,
-      repeatDays: '1',
+      repeat: { count: '1', unit: 'DAY' },
     };
   }
 
@@ -81,8 +87,8 @@ export class TaskDraftService {
       ...(every && recurrence.kind === 'AFTER_DONE' && { afterDoneEvery: every }),
       reminder: this.reminderChoice(reminder, !!due || !!recurrence),
       ...(before && { before }),
-      repeated: !!reminder?.repeatEveryDays,
-      repeatDays: String(reminder?.repeatEveryDays ?? empty.repeatDays),
+      repeated: !!reminder?.every,
+      ...(reminder?.every && { repeat: this.written(reminder.every) }),
     };
   }
 
@@ -99,24 +105,55 @@ export class TaskDraftService {
     };
   }
 
+  withRepeat(draft: TaskDraft, repeat: DraftInterval<RepeatUnit>): TaskDraft {
+    const becomesMinutes = repeat.unit === 'MINUTE' && draft.repeat.unit !== 'MINUTE';
+    const tooOften = becomesMinutes && Number(repeat.count) < MIN_REPEAT_MINUTES;
+    const count = tooOften ? String(USUAL_REPEAT_MINUTES) : repeat.count;
+    return { ...draft, repeat: { ...repeat, count } };
+  }
+
   errorsOf(draft: TaskDraft): TaskDraftErrors {
     const every = draft.recurrence === 'FIXED' ? draft.fixedEvery : draft.afterDoneEvery;
     const badInterval = draft.recurrence !== 'NONE' && !this.isInterval(every);
-    const couldRemind = draft.dated || draft.recurrence !== 'NONE';
-    const reminds = couldRemind && draft.reminder !== 'NONE';
-    const badBefore = reminds && draft.reminder === 'EARLIER' && !this.isInterval(draft.before);
-    const badRepeat = reminds && draft.repeated && !this.isCount(draft.repeatDays, MAX_REPEAT_DAYS);
+    const reminder = this.reminderError(draft);
     return {
       ...(!draft.title.trim() && { title: 'organizer.error.title' }),
       ...(draft.dated && !draft.date && { due: 'organizer.error.date' }),
       ...(badInterval && { recurrence: 'organizer.error.count' }),
-      ...(badRepeat && { reminder: 'organizer.error.repeat' }),
-      ...(badBefore && { reminder: 'organizer.error.count' }),
+      ...(reminder && { reminder }),
     };
   }
 
-  isInterval({ count }: DraftInterval): boolean {
+  isInterval({ count }: DraftInterval<SpanUnit>): boolean {
     return this.isCount(count, MAX_COUNT);
+  }
+
+  private reminderError(draft: TaskDraft): string | null {
+    const couldRemind = draft.dated || draft.recurrence !== 'NONE';
+    if (!couldRemind || draft.reminder === 'NONE') {
+      return null;
+    }
+    const beforeError = draft.reminder === 'EARLIER' ? this.beforeError(draft) : null;
+    return beforeError ?? (draft.repeated ? this.repeatError(draft.repeat) : null);
+  }
+
+  private beforeError({ before, dated, time }: TaskDraft): string | null {
+    if (!this.isInterval(before)) {
+      return 'organizer.error.count';
+    }
+    const needsHour = this.clockSpanService.isClockUnit(before.unit) && dated && !time;
+    return needsHour ? 'organizer.error.hourOfTask' : null;
+  }
+
+  private repeatError(repeat: DraftInterval<RepeatUnit>): string | null {
+    if (repeat.unit === 'DAY') {
+      return this.isCount(repeat.count, MAX_REPEAT_DAYS) ? null : 'organizer.error.repeat';
+    }
+    if (!this.isInterval(repeat)) {
+      return 'organizer.error.count';
+    }
+    const tooOften = repeat.unit === 'MINUTE' && Number(repeat.count) < MIN_REPEAT_MINUTES;
+    return tooOften ? 'organizer.error.tooOften' : null;
   }
 
   private dueOf({ dated, date, time }: TaskDraft): TaskDue | null {
@@ -134,13 +171,13 @@ export class TaskDraftService {
     }
   }
 
-  private reminderOf({ reminder, before, repeated, repeatDays }: TaskDraft): Reminder | null {
+  private reminderOf({ reminder, before, repeated, repeat }: TaskDraft): Reminder | null {
     if (reminder === 'NONE') {
       return null;
     }
     return {
       before: reminder === 'EARLIER' ? this.intervalOf(before) : { count: 0, unit: 'DAY' },
-      repeatEveryDays: repeated ? Number(repeatDays) : null,
+      every: repeated ? this.intervalOf(repeat) : null,
     };
   }
 
@@ -156,11 +193,11 @@ export class TaskDraftService {
     return Number.isInteger(count) && count >= 1 && count <= max;
   }
 
-  private written({ count, unit }: Interval): DraftInterval {
+  private written<Unit extends SpanUnit>({ count, unit }: Span<Unit>): DraftInterval<Unit> {
     return { count: String(count), unit };
   }
 
-  private intervalOf({ count, unit }: DraftInterval): Interval {
+  private intervalOf<Unit extends SpanUnit>({ count, unit }: DraftInterval<Unit>): Span<Unit> {
     return { count: Number(count), unit };
   }
 }
