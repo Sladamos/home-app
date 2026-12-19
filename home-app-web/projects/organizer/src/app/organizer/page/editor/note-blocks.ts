@@ -5,6 +5,7 @@ import type {} from '@tiptap/starter-kit';
 import { NoteIconName } from '../note-icon';
 import { FORMULA_BLOCK } from './formula-node';
 
+export const TEXT_BLOCK = 'text';
 export const PICTURE_BLOCK = 'picture';
 
 export interface NoteBlock {
@@ -38,7 +39,7 @@ function heading(level: 1 | 2 | 3): NoteBlock {
 }
 
 export const NOTE_BLOCKS: readonly NoteBlock[] = [
-  block('text', 'text', '', (chain) => chain.setParagraph()),
+  block(TEXT_BLOCK, 'text', '', (chain) => chain.setParagraph()),
   heading(1),
   heading(2),
   heading(3),

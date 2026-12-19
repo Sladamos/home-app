@@ -12,11 +12,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { AppIcon } from '@home-app/shell';
-import { NoteIcon } from './note-icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { PictureViewer } from '../shared/picture-viewer';
 import { NoteEditor } from './editor/note-editor';
+import { NoteGuide } from './note-guide';
+import { NoteIcon } from './note-icon';
 import { NoteMoveForm } from './note-move-form';
 import { NotePageActionService } from './note-page-action.service';
 import { LONGEST_PAGE_TITLE, NotePage } from './note-page-models';
@@ -33,6 +34,7 @@ import { NoteTreeService } from './note-tree.service';
     CdkMenuItem,
     CdkMenuTrigger,
     NoteEditor,
+    NoteGuide,
     NoteMoveForm,
     PictureViewer,
     TranslocoDirective,
@@ -58,6 +60,7 @@ export class NotePageView {
 
   protected readonly longestTitle = LONGEST_PAGE_TITLE;
   protected readonly moving = signal(false);
+  protected readonly guideShown = signal(false);
   protected readonly enlarged = signal('');
   protected readonly starts = computed(() => {
     const start = this.notePageWritingService.start();

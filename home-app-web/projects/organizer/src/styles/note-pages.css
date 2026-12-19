@@ -225,7 +225,17 @@ app-note-tree {
   font-size: 0.95rem;
   color: var(--muted);
 }
-.subpages button {
+.subpage {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+.subpage:hover {
+  background: var(--chip);
+}
+.subpage-name {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -237,16 +247,23 @@ app-note-tree {
   text-align: left;
   font-weight: 600;
 }
-.subpages button:hover {
-  background: var(--chip);
+.subpage-remove {
+  flex: none;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
 }
-.subpages svg {
+.leaf-remove:hover,
+.subpage-remove:hover {
+  color: var(--danger);
+}
+.subpage-name svg {
   flex: none;
   width: 20px;
   height: 20px;
   color: var(--accent);
 }
-.subpages span {
+.subpage-name span {
   min-width: 0;
   overflow-wrap: anywhere;
 }

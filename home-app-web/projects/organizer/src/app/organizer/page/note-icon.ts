@@ -18,7 +18,8 @@ export type NoteIconName =
   | 'link'
   | 'text'
   | 'picture'
-  | 'line';
+  | 'line'
+  | 'info';
 
 @Component({
   selector: 'app-note-icon',
@@ -90,6 +91,11 @@ export type NoteIconName =
           <rect x="3" y="4" width="18" height="16" rx="3" />
           <circle cx="9" cy="10" r="1.8" />
           <path d="M4 18l5-5 4 4 3-3 4 4" />
+        }
+        @case ('info') {
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6" />
+          <path d="M12 7.5h.01" stroke-width="3" />
         }
         @case ('line') {
           <path d="M4 12h16" />

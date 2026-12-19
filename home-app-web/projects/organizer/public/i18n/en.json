@@ -723,7 +723,25 @@
       "insideItself": "A note cannot be moved into its own subpage.",
       "changedElsewhere": "This note was changed somewhere else.",
       "pictureNotFound": "This picture no longer exists.",
-      "drawingNotFound": "This drawing does not exist any more."
+      "drawingNotFound": "This drawing does not exist any more.",
+      "guide": {
+        "title": "What can be added",
+        "type": "Type",
+        "inEmptyRow": "in an empty row, or the name straight away.",
+        "heading": "Heading",
+        "or": "or",
+        "orDrop": "or drop a file",
+        "inText": "In the text",
+        "selectText": "select the text",
+        "texts": {
+          "bold": "Bold",
+          "italic": "Italic",
+          "underline": "Underline",
+          "link": "Link",
+          "formula": "Formula in the text"
+        }
+      },
+      "removeNamed": "Remove: {{title}}"
     }
   }
 }

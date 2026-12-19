@@ -63,11 +63,13 @@ export class NotePageActionService {
     });
   }
 
-  async askToRemove(page: NotePage): Promise<void> {
-    if (!(await this.notePageWritingService.mayLeave())) {
+  async askToRemove(page: NotePage, openId: string): Promise<void> {
+    const family = this.noteTreeService.familyOf(page.id);
+    const leaves = family.includes(openId);
+    if (leaves && !(await this.notePageWritingService.mayLeave())) {
       return;
     }
-    const subpages = this.noteTreeService.familyOf(page.id).length - 1;
+    const subpages = family.length - 1;
     const title = this.titleOf(page);
     this.confirmService.ask({
       titleKey: 'organizer.page.removal.title',
@@ -76,7 +78,7 @@ export class NotePageActionService {
       cancelKey: 'app.cancel',
       confirmKey: 'organizer.remove',
       danger: true,
-      onConfirm: () => this.remove(page),
+      onConfirm: () => this.remove(page, leaves),
     });
   }
 
@@ -96,21 +98,27 @@ export class NotePageActionService {
     return this.translocoService.translate(key, { count });
   }
 
-  private remove(page: NotePage): void {
+  private remove(page: NotePage, leaves: boolean): void {
     const title = this.titleOf(page);
     this.organizerSavingService.save(this.notePageService.moveToTrash(page.id), () => {
-      void this.open(page.parentId);
+      if (leaves) {
+        void this.open(page.parentId);
+      }
       this.toastService.show({
         messageKey: 'organizer.toast.trashed',
         params: { title },
-        undo: () => this.bringBack(page.id),
+        undo: () => this.bringBack(page.id, leaves),
       });
     });
   }
 
-  private bringBack(id: string): void {
+  private bringBack(id: string, opens: boolean): void {
     const restoring = this.notePageService.restoreFromTrash(id);
-    this.organizerSavingService.save(restoring, () => void this.open(id));
+    this.organizerSavingService.save(restoring, () => {
+      if (opens) {
+        void this.open(id);
+      }
+    });
   }
 
   private placeOf({ id, parentId }: NotePage): NotePagePlace {

@@ -723,7 +723,25 @@
       "insideItself": "Notatki nie można przenieść do jej podstrony.",
       "changedElsewhere": "Tę notatkę zmieniono w innym miejscu.",
       "pictureNotFound": "Tego obrazka już nie ma.",
-      "drawingNotFound": "Tego rysunku już nie ma."
+      "drawingNotFound": "Tego rysunku już nie ma.",
+      "guide": {
+        "title": "Co można dodać",
+        "type": "Wpisz",
+        "inEmptyRow": "w pustym wierszu albo od razu nazwę.",
+        "heading": "Nagłówek",
+        "or": "lub",
+        "orDrop": "lub przeciągnij plik",
+        "inText": "W tekście",
+        "selectText": "zaznacz tekst",
+        "texts": {
+          "bold": "Pogrubienie",
+          "italic": "Kursywa",
+          "underline": "Podkreślenie",
+          "link": "Link",
+          "formula": "Wzór w tekście"
+        }
+      },
+      "removeNamed": "Usuń: {{title}}"
     }
   }
 }
