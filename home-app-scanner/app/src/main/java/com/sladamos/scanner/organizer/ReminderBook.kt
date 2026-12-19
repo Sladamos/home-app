@@ -50,7 +50,8 @@ class ReminderBook(
         }
         val missed = reminderPlanner.missed(agenda, now)
         val shown = reminderStore.readShown()
-        reminderStore.saveShown(missed.map { notice -> notice.key }.toSet())
+        val alreadyShown = reminderPlanner.passed(agenda, now).filter { notice -> notice.key in shown }
+        reminderStore.saveShown((alreadyShown + missed).map { notice -> notice.key }.toSet())
         showTogether(missed.filter { notice -> notice.key !in shown }, now)
     }
 
@@ -75,8 +76,9 @@ class ReminderBook(
         if (unseen.isEmpty()) {
             return
         }
-        val tasks = unseen.flatMap { notice -> notice.tasks }.distinct()
-        val together = unseen.singleOrNull() ?: ReminderNotice(NoticeKind.MANY, now, tasks)
+        val newest = unseen.associateBy { notice -> notice.tasks }.values
+        val tasks = newest.flatMap { notice -> notice.tasks }.distinct()
+        val together = newest.singleOrNull() ?: ReminderNotice(NoticeKind.MANY, now, tasks)
         reminderNotifications.show(together)
     }
 }

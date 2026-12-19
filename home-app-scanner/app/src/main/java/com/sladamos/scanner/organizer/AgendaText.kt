@@ -33,7 +33,7 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
         return if (days <= 0) {
             resources.getString(R.string.organizer_today)
         } else {
-            resources.getQuantityString(R.plurals.organizer_days_ago, days, days)
+            quantity(R.plurals.organizer_days_ago, days)
         }
     }
 
@@ -55,14 +55,17 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
     }
 
     fun reminder(taskReminder: TaskReminder, due: TaskDue, usualHour: LocalTime): String {
-        val before = taskReminder.before
-        val first = if (before.count == 0) {
-            resources.getString(R.string.organizer_reminder_on_the_day, time(due.time ?: usualHour))
+        val start = taskReminder.start
+        val hour = time(start.first(due, usualHour).toLocalTime())
+        val minutes = if (due.time == null) null else start.minutesBefore
+        val before = minutes?.let { count -> count(ClockSpan(count)) }
+            ?: if (start.before.count == 0) null else count(start.before)
+        val first = if (before == null) {
+            resources.getString(R.string.organizer_reminder_on_the_day, hour)
         } else {
-            resources.getString(R.string.organizer_reminder_before, count(before), time(usualHour))
+            resources.getString(R.string.organizer_reminder_before, before, hour)
         }
-        val days = taskReminder.repeatEveryDays ?: return first
-        val repeated = every(TaskInterval(days, PeriodUnit.DAY))
+        val repeated = every(taskReminder.repeat) ?: return first
         return resources.getString(R.string.organizer_reminder_repeated, first, repeated)
     }
 
@@ -75,6 +78,23 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
         return withTime(if (due.date.isAfter(today.plusDays(1))) fullDay(due.date) else named, due.time)
     }
 
+    private fun every(reminderRepeat: ReminderRepeat): String? {
+        return reminderRepeat.everyMinutes?.let { minutes -> every(ClockSpan(minutes)) }
+            ?: reminderRepeat.everyDays?.let { days -> every(TaskInterval(days, PeriodUnit.DAY)) }
+    }
+
+    private fun every(clockSpan: ClockSpan): String {
+        val hours = clockSpan.wholeHours ?: return quantity(R.plurals.organizer_every_minutes, clockSpan.minutes)
+        return quantity(R.plurals.organizer_every_hours, hours)
+    }
+
+    private fun count(clockSpan: ClockSpan): String {
+        val hours = clockSpan.wholeHours ?: return quantity(R.plurals.organizer_count_minutes, clockSpan.minutes)
+        return quantity(R.plurals.organizer_count_hours, hours)
+    }
+
+    private fun quantity(plural: Int, count: Int): String = resources.getQuantityString(plural, count, count)
+
     private fun every(taskInterval: TaskInterval): String {
         val plural = when (taskInterval.unit) {
             PeriodUnit.DAY -> R.plurals.organizer_every_days
@@ -82,7 +102,7 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
             PeriodUnit.MONTH -> R.plurals.organizer_every_months
             PeriodUnit.YEAR -> R.plurals.organizer_every_years
         }
-        return resources.getQuantityString(plural, taskInterval.count, taskInterval.count)
+        return quantity(plural, taskInterval.count)
     }
 
     private fun count(taskInterval: TaskInterval): String {
@@ -92,7 +112,7 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
             PeriodUnit.MONTH -> R.plurals.organizer_count_months
             PeriodUnit.YEAR -> R.plurals.organizer_count_years
         }
-        return resources.getQuantityString(plural, taskInterval.count, taskInterval.count)
+        return quantity(plural, taskInterval.count)
     }
 
     private fun onDay(every: String, day: String): String {

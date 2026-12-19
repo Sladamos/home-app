@@ -192,6 +192,30 @@
     <string name="organizer_notice_late">po terminie od %s</string>
     <string name="organizer_notice_overdue">Po terminie: %d</string>
     <string name="organizer_notice_many">Przypomnienia: %d</string>
+    <plurals name="organizer_every_minutes">
+        <item quantity="one" tools:ignore="ImpliedQuantity">co minutę</item>
+        <item quantity="few">co %d minuty</item>
+        <item quantity="many">co %d minut</item>
+        <item quantity="other">co %d minuty</item>
+    </plurals>
+    <plurals name="organizer_every_hours">
+        <item quantity="one" tools:ignore="ImpliedQuantity">co godzinę</item>
+        <item quantity="few">co %d godziny</item>
+        <item quantity="many">co %d godzin</item>
+        <item quantity="other">co %d godziny</item>
+    </plurals>
+    <plurals name="organizer_count_minutes">
+        <item quantity="one">%d minutę</item>
+        <item quantity="few">%d minuty</item>
+        <item quantity="many">%d minut</item>
+        <item quantity="other">%d minuty</item>
+    </plurals>
+    <plurals name="organizer_count_hours">
+        <item quantity="one" tools:ignore="ImpliedQuantity">godzinę</item>
+        <item quantity="few">%d godziny</item>
+        <item quantity="many">%d godzin</item>
+        <item quantity="other">%d godziny</item>
+    </plurals>
     <plurals name="organizer_every_days">
         <item quantity="one" tools:ignore="ImpliedQuantity">codziennie</item>
         <item quantity="few">co %d dni</item>

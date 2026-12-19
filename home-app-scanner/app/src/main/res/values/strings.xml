@@ -184,6 +184,22 @@
     <string name="organizer_notice_late">overdue since %s</string>
     <string name="organizer_notice_overdue">Overdue: %d</string>
     <string name="organizer_notice_many">Reminders: %d</string>
+    <plurals name="organizer_every_minutes">
+        <item quantity="one" tools:ignore="ImpliedQuantity">every minute</item>
+        <item quantity="other">every %d minutes</item>
+    </plurals>
+    <plurals name="organizer_every_hours">
+        <item quantity="one" tools:ignore="ImpliedQuantity">every hour</item>
+        <item quantity="other">every %d hours</item>
+    </plurals>
+    <plurals name="organizer_count_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="organizer_count_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
     <plurals name="organizer_every_days">
         <item quantity="one" tools:ignore="ImpliedQuantity">every day</item>
         <item quantity="other">every %d days</item>
