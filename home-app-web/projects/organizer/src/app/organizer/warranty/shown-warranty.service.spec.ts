@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ClockService } from '@home-app/shell';
+import { equipmentOf } from '../equipment/equipment-testing';
+import { EquipmentService } from '../equipment/equipment.service';
 import { TaskSearchService } from '../shared/task-search.service';
 import { ShownWarrantyService } from './shown-warranty.service';
 import { Warranty } from './warranty-models';
@@ -20,8 +22,9 @@ describe('ShownWarrantyService', () => {
       reminder: { before: MONTH, day: '2026-12-05' },
     }),
     warrantyOf('Telefon', '2027-03-02', { reminder: { before: MONTH, day: '2027-02-02' } }),
-    warrantyOf('Lampa', '2026-12-18'),
+    warrantyOf('Lampa', '2026-12-18', { equipmentId: 'lamp' }),
   ];
+  const equipmentNamed = (id: string) => (id === 'lamp' ? equipmentOf('Kinkiet') : undefined);
   let shownWarrantyService: ShownWarrantyService;
   let taskSearchService: TaskSearchService;
 
@@ -30,6 +33,7 @@ describe('ShownWarrantyService', () => {
       providers: [
         { provide: ClockService, useValue: { today: () => '2026-12-18' } },
         { provide: WarrantyService, useValue: { warranties: signal(warranties) } },
+        { provide: EquipmentService, useValue: { equipmentOf: equipmentNamed } },
       ],
     });
     shownWarrantyService = TestBed.inject(ShownWarrantyService);
@@ -55,8 +59,9 @@ describe('ShownWarrantyService', () => {
     ['media', ['Pralka']],
     ['5012', ['Słuchawki']],
     ['rtv', ['Słuchawki', 'Żelazko']],
+    ['kinkiet', ['Lampa']],
     ['rower', []],
-  ])('finds %s in names, shops and descriptions', (query, expected) => {
+  ])('finds %s in names, shops, descriptions and equipment', (query, expected) => {
     taskSearchService.query.set(query);
 
     const { active, over } = shownWarrantyService;

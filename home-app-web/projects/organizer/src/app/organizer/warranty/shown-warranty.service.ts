@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { TodayService } from '../dates/today.service';
+import { EquipmentService } from '../equipment/equipment.service';
 import { TaskSearchService } from '../shared/task-search.service';
 import { Warranty } from './warranty-models';
 import { WarrantyService } from './warranty.service';
@@ -7,15 +8,14 @@ import { WarrantyService } from './warranty.service';
 @Injectable({ providedIn: 'root' })
 export class ShownWarrantyService {
   private readonly warrantyService = inject(WarrantyService);
+  private readonly equipmentService = inject(EquipmentService);
   private readonly todayService = inject(TodayService);
   private readonly taskSearchService = inject(TaskSearchService);
 
   private readonly found = computed(() =>
     this.warrantyService
       .warranties()
-      .filter(({ name, shop, description }) =>
-        this.taskSearchService.matches([name, shop, description].join('\n')),
-      )
+      .filter((warranty) => this.taskSearchService.matches(this.textOf(warranty)))
       .sort(
         (first, second) =>
           first.validUntil.localeCompare(second.validUntil) ||
@@ -45,5 +45,10 @@ export class ShownWarrantyService {
 
   isOver({ validUntil }: Warranty): boolean {
     return validUntil < this.todayService.today();
+  }
+
+  private textOf({ name, shop, description, equipmentId }: Warranty): string {
+    const equipment = this.equipmentService.equipmentOf(equipmentId)?.name ?? '';
+    return [name, shop, description, equipment].join('\n');
   }
 }

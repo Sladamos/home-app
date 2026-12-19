@@ -87,5 +87,6 @@ export interface BackupSummary {
   readonly createdAt: string;
   readonly tasks: number;
   readonly warranties: number;
+  readonly equipment: number;
   readonly stickyNotes: number;
 }

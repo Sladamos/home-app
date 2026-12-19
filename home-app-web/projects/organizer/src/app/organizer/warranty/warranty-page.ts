@@ -23,7 +23,7 @@ const OPENED_PARAM = 'open';
           type="button"
           class="btn primary"
           data-testid="new-warranty"
-          (click)="organizerDialogService.addWarranty()"
+          (click)="organizerDialogService.addWarranty(null)"
         >
           <app-icon name="plus" />{{ t('organizer.warranty.add') }}
         </button>
@@ -32,7 +32,10 @@ const OPENED_PARAM = 'open';
       @let over = shownWarrantyService.over();
       <div class="rows">
         @for (warranty of active; track warranty.id) {
-          <app-warranty-row [warranty]="warranty" />
+          <app-warranty-row
+            [warranty]="warranty"
+            (opened)="organizerDialogService.openWarranty(warranty.id)"
+          />
         }
       </div>
       @if (over.length) {
@@ -48,7 +51,10 @@ const OPENED_PARAM = 'open';
         @if (overShown()) {
           <div class="rows">
             @for (warranty of over; track warranty.id) {
-              <app-warranty-row [warranty]="warranty" />
+              <app-warranty-row
+                [warranty]="warranty"
+                (opened)="organizerDialogService.openWarranty(warranty.id)"
+              />
             }
           </div>
         }

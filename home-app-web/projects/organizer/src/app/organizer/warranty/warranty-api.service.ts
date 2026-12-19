@@ -33,10 +33,11 @@ export class WarrantyApiService {
     return this.httpClient.get<OrganizerTrashedWarrantyView[]>(TRASH);
   }
 
-  save({ id, boughtOn, reminder, ...plan }: WarrantyPlan): Observable<unknown> {
+  save({ id, boughtOn, reminder, equipmentId, ...plan }: WarrantyPlan): Observable<unknown> {
     const request: PutOrganizerWarrantyRequest = {
       ...plan,
       ...(boughtOn && { boughtOn }),
+      ...(equipmentId && { equipmentId }),
       ...(reminder && {
         reminder: { beforeCount: reminder.count, beforeUnit: reminder.unit },
       }),
@@ -66,10 +67,13 @@ export class WarrantyApiService {
   }
 
   private warrantyOf(view: OrganizerWarrantyView): Warranty {
-    const { id, name, shop, description, boughtOn = '', validUntil } = view;
+    const { id, name, shop, description, validUntil } = view;
+    const boughtOn = view.boughtOn ?? '';
+    const equipmentId = view.equipmentId ?? '';
     const proofs = view.proofs.map((proof) => ({ ...proof, url: this.proofUrl(id, proof.id) }));
     const reminder = this.reminderOf(view);
-    return { id, name, shop, description, boughtOn, validUntil, reminder, proofs };
+    const facts = { id, name, shop, description, boughtOn, validUntil, equipmentId };
+    return { ...facts, reminder, proofs };
   }
 
   private reminderOf({ reminder }: OrganizerWarrantyView): WarrantyReminder | null {

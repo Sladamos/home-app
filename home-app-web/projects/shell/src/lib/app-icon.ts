@@ -29,7 +29,9 @@ export type IconName =
   | 'down'
   | 'file'
   | 'shield'
-  | 'bag';
+  | 'bag'
+  | 'plug'
+  | 'minus';
 
 @Component({
   selector: 'app-icon',
@@ -146,6 +148,12 @@ export type IconName =
           @case ('bag') {
             <path d="M5 8h14l1 12H4L5 8Z" />
             <path d="M9 8V7a3 3 0 0 1 6 0v1" />
+          }
+          @case ('plug') {
+            <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4" />
+          }
+          @case ('minus') {
+            <path d="M5 12h14" />
           }
           @case ('dice') {
             <rect x="3" y="3" width="18" height="18" rx="4" />

@@ -64,6 +64,27 @@
               }
             </datalist>
           </div>
+          @if (equipment().length) {
+            <div class="labelled">
+              <label class="label" for="warranty-equipment">{{
+                t('organizer.equipment.title')
+              }}</label>
+              <select
+                #chosenEquipment
+                class="in"
+                id="warranty-equipment"
+                data-testid="equipment-choice"
+                (change)="change({ equipmentId: chosenEquipment.value })"
+              >
+                <option value="">{{ t('organizer.equipment.without') }}</option>
+                @for (option of equipment(); track option.id) {
+                  <option [value]="option.id" [selected]="option.id === draft().equipmentId">
+                    {{ option.name }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
         </section>
         <section class="card">
           <h3><app-icon name="shield" />{{ t('organizer.warranty.title') }}</h3>

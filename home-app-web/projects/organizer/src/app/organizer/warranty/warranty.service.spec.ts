@@ -14,6 +14,7 @@ const PLAN: WarrantyPlan = {
   boughtOn: '',
   validUntil: '2030-07-14',
   reminder: null,
+  equipmentId: '',
 };
 const PHOTO = { name: 'paragon.jpg', kind: 'JPEG', url: 'blob:a' } as const;
 

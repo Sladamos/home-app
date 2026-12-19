@@ -34,7 +34,7 @@ public class LocalManuals implements ManualStorage {
 
     private final Path folder;
 
-    public LocalManuals(@Value("${organizer.manuals.directory}") Path folder) {
+    public LocalManuals(@Value("${home-app.organizer.manuals.directory}") Path folder) {
         this.folder = folder;
     }
 

@@ -12,6 +12,7 @@ import { AppIcon, DateField, LocalFormatService, ToastService } from '@home-app/
 import { TranslocoDirective } from '@jsverse/transloco';
 import { IntervalField } from '../dialog/interval-field';
 import { OrganizerDialogService } from '../dialog/organizer-dialog.service';
+import { EquipmentService } from '../equipment/equipment.service';
 import { OrganizerModal } from '../shared/organizer-modal';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
@@ -24,6 +25,7 @@ import {
   WarrantyDraftErrors,
   WarrantyDraftService,
   WarrantyPeriod,
+  WarrantyStart,
 } from './warranty-draft.service';
 import { WarrantyService } from './warranty.service';
 
@@ -43,6 +45,7 @@ import { WarrantyService } from './warranty.service';
 })
 export class WarrantyForm implements OnInit {
   private readonly warrantyService = inject(WarrantyService);
+  private readonly equipmentService = inject(EquipmentService);
   private readonly warrantyDraftService = inject(WarrantyDraftService);
   private readonly organizerDialogService = inject(OrganizerDialogService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
@@ -52,10 +55,16 @@ export class WarrantyForm implements OnInit {
   protected readonly localFormatService = inject(LocalFormatService);
 
   readonly warrantyId = input<string | null>(null);
+  readonly start = input<WarrantyStart | null>(null);
   private readonly newWarrantyId = crypto.randomUUID();
 
   protected readonly periods = WARRANTY_PERIODS;
   protected readonly reminders = WARRANTY_REMINDERS;
+  protected readonly equipment = computed(() =>
+    [...this.equipmentService.equipment()].sort((first, second) =>
+      first.name.localeCompare(second.name, 'pl'),
+    ),
+  );
   protected readonly draft = signal<WarrantyDraft>(this.warrantyDraftService.empty());
   private readonly saved = signal<WarrantyDraft>(this.draft());
   private readonly submitted = signal(false);
@@ -71,10 +80,11 @@ export class WarrantyForm implements OnInit {
 
   ngOnInit(): void {
     const warranty = this.warrantyService.warrantyOf(this.warrantyId());
+    const start = this.start();
     if (warranty) {
-      const draft = this.warrantyDraftService.draftOf(warranty);
-      this.draft.set(draft);
-      this.saved.set(draft);
+      this.begin(this.warrantyDraftService.draftOf(warranty));
+    } else if (start) {
+      this.begin(this.warrantyDraftService.draftFrom(start));
     }
   }
 
@@ -123,6 +133,16 @@ export class WarrantyForm implements OnInit {
       this.organizerDialogService.openWarranty(warrantyId);
       return;
     }
+    const start = this.start();
+    if (start) {
+      this.organizerDialogService.openEquipment(start.equipmentId);
+      return;
+    }
     this.organizerDialogService.close();
+  }
+
+  private begin(draft: WarrantyDraft): void {
+    this.draft.set(draft);
+    this.saved.set(draft);
   }
 }

@@ -15,7 +15,16 @@ const PLURALS_OF_UNITS = PERIOD_UNITS.flatMap((unit) =>
 );
 
 const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
-  'organizer.side': ['tasks', 'toCheck', 'history', 'trash', 'notes', 'stickyNotes', 'warranties'],
+  'organizer.side': [
+    'tasks',
+    'toCheck',
+    'history',
+    'trash',
+    'notes',
+    'stickyNotes',
+    'warranties',
+    'equipment',
+  ],
   'organizer.stat': DAY_STATS,
   'organizer.task.recurrences': ['NONE', 'FIXED', 'AFTER_DONE'],
   'organizer.task.reminders': DRAFT_REMINDERS,
@@ -27,6 +36,7 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.history.lateBy': PLURALS,
   'organizer.trash.left': PLURALS,
   'organizer.count': PLURALS,
+  'organizer.equipment.count': PLURALS,
   'organizer.note.colours': NOTE_COLOURS,
   'organizer.note.count': PLURALS,
   'organizer.warranty.count': PLURALS,

@@ -13,6 +13,7 @@ export function warrantyOf(
     boughtOn: '',
     validUntil,
     reminder: null,
+    equipmentId: '',
     proofs: [],
     ...change,
   };

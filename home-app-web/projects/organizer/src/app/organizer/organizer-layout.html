@@ -133,7 +133,13 @@
         <app-warranty-details [warrantyId]="opened.id" />
       }
       @case ('warrantyForm') {
-        <app-warranty-form [warrantyId]="opened.id" />
+        <app-warranty-form [warrantyId]="opened.id" [start]="opened.start" />
+      }
+      @case ('equipment') {
+        <app-equipment-details [equipmentId]="opened.id" />
+      }
+      @case ('equipmentForm') {
+        <app-equipment-form [equipmentId]="opened.id" />
       }
     }
   }

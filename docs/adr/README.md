@@ -59,3 +59,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0034](0034-warranties-with-proofs-of-purchase.md) | Warranties with proofs of purchase | Accepted |
 | [0035](0035-modules-and-whole-backup-in-the-settings.md) | Modules and the backup of everything in the settings | Accepted |
 | [0036](0036-sticky-notes-and-task-details-from-the-phone.md) | Sticky notes and task details from the phone | Accepted |
+| [0037](0037-equipment-and-manuals-kept-on-the-computer.md) | Equipment and manuals kept on the computer | Accepted |

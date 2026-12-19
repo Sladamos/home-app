@@ -1,0 +1,183 @@
+<div
+  class="manual-reader"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  data-testid="manual-reader"
+  [attr.aria-label]="manualTextService.name(equipment().manual)"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true"
+  (keydown.escape)="closeByKey($event)"
+  (keydown.control.f)="startSearch($event)"
+  (dragover)="$event.preventDefault()"
+  (drop)="drop($event)"
+  *transloco="let t"
+>
+  <div class="manual-bar">
+    @if (reading() && manualReadingService.chapters().length) {
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="manual-contents-toggle"
+        [attr.aria-label]="t('organizer.manual.contents')"
+        [attr.title]="t('organizer.manual.contents')"
+        [attr.aria-expanded]="contentsShown()"
+        (click)="contentsShown.set(!contentsShown())"
+      >
+        <app-icon name="text" />
+      </button>
+    }
+    <b>{{ manualTextService.name(equipment().manual) }}</b>
+    @if (reading()) {
+      <div class="manual-search">
+        <app-icon name="search" />
+        <input
+          #searched
+          type="search"
+          autocomplete="off"
+          data-testid="manual-search"
+          [attr.placeholder]="t('organizer.manual.search')"
+          [attr.aria-label]="t('organizer.manual.search')"
+          (input)="manualReadingService.search(searched.value)"
+          (keydown.enter)="manualReadingService.showMatch(false)"
+          (keydown.shift.enter)="manualReadingService.showMatch(true)"
+        />
+        @if (manualReadingService.matches(); as matches) {
+          <span role="status" data-testid="manual-matches">{{
+            t('organizer.manual.position', matches)
+          }}</span>
+        }
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="manual-previous"
+        [attr.aria-label]="t('organizer.manual.previous')"
+        [attr.title]="t('organizer.manual.previous')"
+        [disabled]="manualReadingService.page() === 1"
+        (click)="manualReadingService.showPage(manualReadingService.page() - 1)"
+      >
+        <app-icon name="back" />
+      </button>
+      <span class="num" data-testid="manual-page"
+        >{{ manualReadingService.page() }} / {{ manualReadingService.pages() }}</span
+      >
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="manual-next"
+        [attr.aria-label]="t('organizer.manual.next')"
+        [attr.title]="t('organizer.manual.next')"
+        [disabled]="manualReadingService.page() === manualReadingService.pages()"
+        (click)="manualReadingService.showPage(manualReadingService.page() + 1)"
+      >
+        <app-icon name="next" />
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="manual-smaller"
+        [attr.aria-label]="t('organizer.manual.smaller')"
+        [attr.title]="t('organizer.manual.smaller')"
+        (click)="manualReadingService.zoomOut()"
+      >
+        <app-icon name="minus" />
+      </button>
+      <span class="num" data-testid="manual-zoom">{{ manualReadingService.zoom() }}%</span>
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="manual-bigger"
+        [attr.aria-label]="t('organizer.manual.bigger')"
+        [attr.title]="t('organizer.manual.bigger')"
+        (click)="manualReadingService.zoomIn()"
+      >
+        <app-icon name="plus" />
+      </button>
+    }
+    <button
+      type="button"
+      class="icon-btn"
+      data-testid="manual-close"
+      [attr.aria-label]="t('app.close')"
+      [attr.title]="t('app.close')"
+      (click)="closed.emit()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+  <div class="manual-body">
+    @if (reading() && contentsShown() && manualReadingService.chapters().length) {
+      <nav
+        class="manual-contents"
+        data-testid="manual-contents"
+        [attr.aria-label]="t('organizer.manual.contents')"
+      >
+        @for (chapter of manualReadingService.chapters(); track $index) {
+          <button
+            type="button"
+            [style.padding-left.px]="12 + chapter.level * 16"
+            [attr.aria-current]="$index === shownChapter() ? 'true' : null"
+            (click)="showChapter(chapter.page)"
+          >
+            <span>{{ chapter.title }}</span><small>{{ chapter.page }}</small>
+          </button>
+        }
+      </nav>
+    }
+    <div class="manual-view">
+      <div #pages class="manual-pages" tabindex="0" data-testid="manual-pages">
+        <div class="pdfViewer"></div>
+      </div>
+      @if (!reading()) {
+        <div class="manual-wait">
+          @if (problem(); as problem) {
+            <p role="alert" data-testid="manual-problem">{{ t(problem) }}</p>
+            <div class="seg">
+              @if (problem === notPdf) {
+                <a
+                  class="btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="manual-site"
+                  [href]="equipment().manual.link"
+                  >{{ t('organizer.manual.openSite', { host: host() }) }}</a
+                >
+              } @else {
+                <button type="button" class="btn" data-testid="manual-retry" (click)="start()">
+                  {{ t('organizer.retry') }}
+                </button>
+              }
+              <button
+                type="button"
+                class="btn primary"
+                data-testid="manual-add-file"
+                (click)="chosen.click()"
+              >
+                <app-icon name="plus" />{{ t('organizer.manual.addFile') }}
+              </button>
+              <input
+                #chosen
+                type="file"
+                accept="application/pdf"
+                hidden
+                data-testid="manual-chosen-file"
+                [attr.aria-label]="t('organizer.manual.addFile')"
+                (change)="choose(chosen)"
+              />
+            </div>
+          } @else {
+            <p role="status">
+              {{
+                downloading()
+                  ? t('organizer.manual.downloading', { host: host() })
+                  : t('organizer.loading')
+              }}
+            </p>
+            <div class="manual-progress"><i></i></div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

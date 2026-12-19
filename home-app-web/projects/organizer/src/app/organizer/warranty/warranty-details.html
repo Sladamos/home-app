@@ -56,6 +56,19 @@
             <dt>{{ t('organizer.warranty.shop') }}</dt>
             <dd data-testid="details-shop">{{ warranty.shop }}</dd>
           }
+          @if (equipment(); as equipment) {
+            <dt>{{ t('organizer.equipment.title') }}</dt>
+            <dd>
+              <button
+                type="button"
+                class="in-text"
+                data-testid="details-equipment"
+                (click)="organizerDialogService.openEquipment(equipment.id)"
+              >
+                {{ equipment.name }}
+              </button>
+            </dd>
+          }
           <dt>{{ t('organizer.task.reminder') }}</dt>
           <dd data-testid="details-reminder">{{ warrantyTextService.reminder(warranty) }}</dd>
           @if (warranty.description) {

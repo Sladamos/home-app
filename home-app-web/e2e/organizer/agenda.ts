@@ -94,6 +94,22 @@ export class Agenda {
     return this.page.getByTestId('warranty').filter({ hasText: name });
   }
 
+  equipment(name: string): Locator {
+    return this.page.getByTestId('equipment').filter({ hasText: name });
+  }
+
+  async addEquipment(name: string): Promise<Locator> {
+    await this.page.getByTestId('new-equipment').click();
+    await this.page.getByTestId('name').fill(name);
+    await this.page.getByTestId('save').click();
+    return this.equipmentCard();
+  }
+
+  async openEquipment(name: string): Promise<Locator> {
+    await this.equipment(name).click();
+    return this.equipmentCard();
+  }
+
   note(text: string): Locator {
     return this.page.getByTestId('note').filter({ hasText: text });
   }
@@ -107,6 +123,12 @@ export class Agenda {
 
   async noDialog(): Promise<void> {
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
+  }
+
+  private async equipmentCard(): Promise<Locator> {
+    const card = this.page.getByTestId('equipment-details');
+    await expect(card).toBeVisible();
+    return card;
   }
 
   private textOf(date: Date): string {
