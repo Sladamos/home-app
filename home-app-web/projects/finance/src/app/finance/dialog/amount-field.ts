@@ -1,16 +1,18 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AmountSum } from '../shared/amount-sum';
 
 @Component({
   selector: 'app-amount-field',
-  imports: [A11yModule, TranslocoDirective],
+  imports: [AmountSum, A11yModule, TranslocoDirective],
   template: `
     <div class="f" [class.err]="error()" *transloco="let t">
       <label for="amount">{{ t('finance.field.amount') }}</label>
       <div class="amount-field">
         <input
           id="amount"
+          appAmountSum
           inputmode="decimal"
           autocomplete="off"
           cdkFocusInitial

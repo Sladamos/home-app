@@ -9,6 +9,7 @@ import {
   IncomeStepDraftService,
   IncomeStepProblem,
 } from './income-step-draft.service';
+import { AmountSum } from '../shared/amount-sum';
 
 const PROBLEM_KEYS: Record<IncomeStepProblem, string> = {
   amount: 'finance.error.amount',
@@ -19,7 +20,7 @@ const PROBLEM_KEYS: Record<IncomeStepProblem, string> = {
 
 @Component({
   selector: 'app-income-steps-field',
-  imports: [AppIcon, PurposeChips, TranslocoDirective],
+  imports: [AmountSum, AppIcon, PurposeChips, TranslocoDirective],
   template: `
     <div class="f full" *transloco="let t">
       <span class="f-label">{{ t('finance.recurring.steps.title') }}</span>
@@ -30,6 +31,7 @@ const PROBLEM_KEYS: Record<IncomeStepProblem, string> = {
               <span class="step-label">{{ t('finance.recurring.steps.' + step.type) }}</span>
               <input
                 class="part-amount"
+                appAmountSum
                 inputmode="decimal"
                 autocomplete="off"
                 data-testid="step-amount"

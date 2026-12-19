@@ -7,10 +7,11 @@ import { FinanceModal } from '../shared/finance-modal';
 import { MoneyService } from '../shared/money.service';
 import { FinanceSavingService } from '../shared/finance-saving.service';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
+import { AmountSum } from '../shared/amount-sum';
 
 @Component({
   selector: 'app-deposit-end',
-  imports: [DateField, FinanceModal, TranslocoDirective],
+  imports: [AmountSum, DateField, FinanceModal, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       @if (deposit(); as ended) {
@@ -26,6 +27,7 @@ import { UnsavedChangesService } from '../shared/unsaved-changes.service';
               <div class="amount-field">
                 <input
                   id="returned"
+                  appAmountSum
                   inputmode="decimal"
                   autocomplete="off"
                   cdkFocusInitial
@@ -58,6 +60,7 @@ import { UnsavedChangesService } from '../shared/unsaved-changes.service';
               <div class="amount-field">
                 <input
                   id="interest"
+                  appAmountSum
                   inputmode="decimal"
                   autocomplete="off"
                   data-testid="interest"

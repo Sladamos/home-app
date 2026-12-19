@@ -37,6 +37,24 @@ test('an expense typed as one sentence is filled in and saved with Enter', async
   await expect(saved).toContainText('Gotówka');
 });
 
+test('amounts joined with a plus are added up in the sentence and in the fields', async ({
+  page,
+  budget,
+}) => {
+  await budget.open();
+  await write(page, 'lidl 7+8+12.50+3,20 jedzenie');
+  await expect(page.getByTestId('quick-amount')).toHaveValue('30,70');
+  await page.getByTestId('quick-amount').fill('10+5,50');
+  await page.getByTestId('quick-amount').blur();
+  await expect(page.getByTestId('quick-amount')).toHaveValue('15,50');
+  await saveQuick(page);
+  await expect(budget.operation('Lidl')).toContainText('15,50');
+
+  await budget.startExpense('Obiad', '20+4,50', 'Konto');
+  await budget.save();
+  await expect(budget.operation('Obiad')).toContainText('24,50');
+});
+
 test('what was not understood is asked for and then remembered', async ({ page, budget }) => {
   await budget.open();
   await write(page, 'drobiazg od babci');

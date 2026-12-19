@@ -3,6 +3,7 @@ import { ClockService } from '@home-app/shell';
 import { ExpensePart, ExpensePurpose } from '../data/finance-models';
 import { FinanceService } from '../data/finance.service';
 import { OperationDraftService } from '../dialog/operation-draft.service';
+import { MoneyService } from '../shared/money.service';
 import { EVERYDAY_PURCHASES } from './everyday-purchases';
 
 export interface UnderstoodExpense {
@@ -61,8 +62,9 @@ interface ReadText {
 
 type KindChoice = Pick<UnderstoodExpense, 'kindId' | 'purpose'>;
 
-const WHOLE_OR_WITH_GROSZE = /^\d{1,9}([.,]\d{1,2})?$/;
-const WITH_CURRENCY = /^(\d{1,9}(?:[.,]\d{1,2})?)(zl|pln)$/;
+const AMOUNT_OR_SUM = /^\d{1,9}([.,]\d{1,2})?(\+\d{1,9}([.,]\d{1,2})?)*$/;
+const WITH_CURRENCY = /^(\d{1,9}(?:[.,]\d{1,2})?(?:\+\d{1,9}(?:[.,]\d{1,2})?)*)(zl|pln)$/;
+const PLUS_BETWEEN_AMOUNTS = /(\d)\s*(?:(?:zł|zl|pln|złotych|złote)\s*)?\+\s*(?=\d)/gi;
 const GROSZE = /^\d{1,2}$/;
 const CURRENCY_WORDS = ['zl', 'pln', 'zloty', 'zlote', 'zlotych'];
 const GROSZE_WORDS = ['gr', 'grosz', 'grosze', 'groszy'];
@@ -183,6 +185,7 @@ export class ExpenseTextService {
   private readonly financeService = inject(FinanceService);
   private readonly operationDraftService = inject(OperationDraftService);
   private readonly clockService = inject(ClockService);
+  private readonly moneyService = inject(MoneyService);
 
   understand(text: string, writtenOn = this.clockService.today()): UnderstoodExpense {
     const read = this.read(text, writtenOn);
@@ -240,6 +243,7 @@ export class ExpenseTextService {
 
   private wordsOf(text: string): readonly Word[] {
     return text
+      .replace(PLUS_BETWEEN_AMOUNTS, '$1+')
       .split(/\s+/)
       .map((part) => part.replace(/^[.,;:!?]+|[.,;:!?]+$/g, ''))
       .filter(Boolean)
@@ -258,7 +262,9 @@ export class ExpenseTextService {
   private takeAmount(words: readonly Word[]): Found<string> {
     const priced = words.flatMap((_, index) => this.pricedAt(words, index));
     const numbers = words.flatMap(({ plain }, index) =>
-      WHOLE_OR_WITH_GROSZE.test(plain) ? [{ start: index, length: 1, amount: plain }] : [],
+      AMOUNT_OR_SUM.test(plain)
+        ? [{ start: index, length: 1, amount: this.moneyService.summedText(plain) }]
+        : [],
     );
     const [chosen, ...others] = priced.length > 0 ? priced : numbers;
     const unsure =
@@ -277,12 +283,11 @@ export class ExpenseTextService {
   ): readonly (Place & { readonly amount: string })[] {
     const { plain } = words[index];
     const joined = WITH_CURRENCY.exec(plain);
-    const separate =
-      WHOLE_OR_WITH_GROSZE.test(plain) && CURRENCY_WORDS.includes(words[index + 1]?.plain);
+    const separate = AMOUNT_OR_SUM.test(plain) && CURRENCY_WORDS.includes(words[index + 1]?.plain);
     if (!joined && !separate) {
       return [];
     }
-    const amount = joined ? joined[1] : plain;
+    const amount = this.moneyService.summedText(joined ? joined[1] : plain);
     const length = joined ? 1 : 2;
     const grosze = words[index + length]?.plain;
     const withGrosze =
@@ -384,7 +389,7 @@ export class ExpenseTextService {
     return words.some(
       ({ plain }, index) =>
         (index < start || index >= start + length) &&
-        (WHOLE_OR_WITH_GROSZE.test(plain) || WITH_CURRENCY.test(plain)),
+        (AMOUNT_OR_SUM.test(plain) || WITH_CURRENCY.test(plain)),
     );
   }
 

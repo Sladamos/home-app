@@ -21,6 +21,7 @@ import { PurposeChips } from '../shared/purpose-chips';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
 import { QuickEntryService, QuickGroup } from './quick-entry.service';
 import { TemplateSearchService } from './template-search.service';
+import { AmountSum } from '../shared/amount-sum';
 
 const MOST_USED_SHOWN = 6;
 
@@ -28,7 +29,7 @@ type QuickTextField = 'amount' | 'title' | 'shop' | 'fromId';
 
 @Component({
   selector: 'app-quick-entry',
-  imports: [AppIcon, DateField, FinanceIcon, PurposeChips, TranslocoDirective],
+  imports: [AmountSum, AppIcon, DateField, FinanceIcon, PurposeChips, TranslocoDirective],
   templateUrl: './quick-entry.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

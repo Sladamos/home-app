@@ -117,6 +117,26 @@ describe('ExpenseTextService', () => {
     expectUnderstood('12 złotych 5 groszy', { amount: '12,05' });
   });
 
+  it('adds up amounts joined with a plus', () => {
+    expectUnderstood('zakupki 7+8+12.50+3,20', { title: 'Zakupki', amount: '30,70' });
+    expectUnderstood('zakupki za 7 + 8 zł', { title: 'Zakupki', amount: '15' });
+    expectUnderstood('zakupki 7zł + 8,50 zł', { title: 'Zakupki', amount: '15,50' });
+    expectUnderstood('zakupki 7+8 12 lutego', {
+      title: 'Zakupki',
+      amount: '15',
+      date: '2026-02-12',
+    });
+  });
+
+  it('keeps a sum in the title when another number has the currency', () => {
+    expectUnderstood('promocja 1+1 gratis 20 zł', { title: 'Promocja 1+1 gratis', amount: '20' });
+  });
+
+  it('does not guess between a sum and another number', () => {
+    expectUnderstood('piwo 2 7+8', { title: 'Piwo 2 7+8' });
+    expectUnderstood('zakupki 7+', { title: 'Zakupki 7+' });
+  });
+
   it('prefers the number with the currency over other numbers', () => {
     expectUnderstood('2 piwa 14 zł', { title: '2 piwa', amount: '14' });
     expectUnderstood('szynka 200 gr 15 zł', { title: 'Szynka 200 gr', amount: '15' });

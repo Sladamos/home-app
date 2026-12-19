@@ -22,6 +22,7 @@ import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
 import { RefundService, RefundableItem } from './refund.service';
+import { AmountSum } from '../shared/amount-sum';
 
 interface RefundDraft {
   readonly toId: string;
@@ -31,7 +32,15 @@ interface RefundDraft {
 
 @Component({
   selector: 'app-refund-form',
-  imports: [AccountSelect, AmountField, DateField, FinanceIcon, FinanceModal, TranslocoDirective],
+  imports: [
+    AmountSum,
+    AccountSelect,
+    AmountField,
+    DateField,
+    FinanceIcon,
+    FinanceModal,
+    TranslocoDirective,
+  ],
   templateUrl: './refund-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

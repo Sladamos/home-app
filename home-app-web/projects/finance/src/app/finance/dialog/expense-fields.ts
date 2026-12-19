@@ -24,10 +24,11 @@ import {
   OperationDraftService,
   PartDraft,
 } from './operation-draft.service';
+import { AmountSum } from '../shared/amount-sum';
 
 @Component({
   selector: 'app-expense-fields',
-  imports: [A11yModule, AppIcon, PurposeChips, TranslocoDirective],
+  imports: [AmountSum, A11yModule, AppIcon, PurposeChips, TranslocoDirective],
   templateUrl: './expense-fields.html',
   styles: `
     :host {
