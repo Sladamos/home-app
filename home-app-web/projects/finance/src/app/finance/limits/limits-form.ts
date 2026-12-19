@@ -11,6 +11,7 @@ import { FinanceSavingService } from '../shared/finance-saving.service';
 import { MoneyService } from '../shared/money.service';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
 import { LimitService } from './limit.service';
+import { AmountSum } from '../shared/amount-sum';
 
 const WANT = 'WANT';
 
@@ -18,7 +19,7 @@ type LimitTexts = Readonly<Record<string, string>>;
 
 @Component({
   selector: 'app-limits-form',
-  imports: [FinanceIcon, FinanceModal, NgTemplateOutlet, TranslocoDirective],
+  imports: [AmountSum, FinanceIcon, FinanceModal, NgTemplateOutlet, TranslocoDirective],
   templateUrl: './limits-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

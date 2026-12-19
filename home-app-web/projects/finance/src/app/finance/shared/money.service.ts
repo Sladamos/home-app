@@ -3,6 +3,8 @@ import { LanguageService } from '@home-app/shell';
 
 const LOCALES = { pl: 'pl-PL', en: 'en-GB' } as const;
 const AMOUNT = /^\d{1,9}([.,]\d{1,2})?$/;
+const PLUS = '+';
+const BIGGEST_AMOUNT = 99_999_999_999;
 
 @Injectable({ providedIn: 'root' })
 export class MoneyService {
@@ -30,7 +32,20 @@ export class MoneyService {
   }
 
   centsOf(text: string): number | null {
-    const compact = text.replace(/\s/g, '');
-    return AMOUNT.test(compact) ? Math.round(Number(compact.replace(',', '.')) * 100) : null;
+    const amounts = text.replace(/\s/g, '').split(PLUS);
+    if (!amounts.every((amount) => AMOUNT.test(amount))) {
+      return null;
+    }
+    const sum = amounts.reduce((cents, amount) => cents + this.centsOfOne(amount), 0);
+    return sum <= BIGGEST_AMOUNT ? sum : null;
+  }
+
+  summedText(text: string): string {
+    const sum = text.includes(PLUS) ? this.centsOf(text) : null;
+    return sum === null ? text : this.fieldText(sum).replace(/[.,]00$/, '');
+  }
+
+  private centsOfOne(amount: string): number {
+    return Math.round(Number(amount.replace(',', '.')) * 100);
   }
 }
