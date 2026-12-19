@@ -2,7 +2,7 @@ import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/organizer-backup.service';
 import { DAY_STATS } from '../calendar/calendar-page';
-import { PERIOD_UNITS } from '../data/organizer-models';
+import { SPAN_UNITS } from '../data/organizer-models';
 import { MOVE_SCOPES, QUICK_SHIFTS } from '../dialog/move-form';
 import { DRAFT_REMINDERS } from '../dialog/task-draft.service';
 import { NOTE_COLOURS } from '../note/note-models';
@@ -14,9 +14,7 @@ import { WARRANTY_PERIODS, WARRANTY_REMINDERS } from '../warranty/warranty-draft
 
 const LANGUAGES = { pl, en };
 const PLURALS = ['one', 'few', 'many', 'other'];
-const PLURALS_OF_UNITS = PERIOD_UNITS.flatMap((unit) =>
-  PLURALS.map((plural) => `${unit}.${plural}`),
-);
+const PLURALS_OF_UNITS = SPAN_UNITS.flatMap((unit) => PLURALS.map((plural) => `${unit}.${plural}`));
 
 const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.side': [

@@ -80,21 +80,21 @@ describe('TaskTextService', () => {
       taskTextService.reminder({
         ...UNDATED,
         due,
-        reminder: { before: twoDays, repeatEveryDays: null },
+        reminder: { before: twoDays, every: null },
       }),
     ).toBe('jutro o 08:00');
     expect(
       taskTextService.reminder({
         ...UNDATED,
         due,
-        reminder: { before: onTheDay, repeatEveryDays: null },
+        reminder: { before: onTheDay, every: null },
       }),
     ).toBe('niedz., 20 grudnia o 18:00');
     expect(
       taskTextService.reminder({
         ...UNDATED,
         due,
-        reminder: { before: twoDays, repeatEveryDays: 1 },
+        reminder: { before: twoDays, every: { count: 1, unit: 'DAY' } },
       }),
     ).toBe('jutro o 08:00, potem codziennie aż do zrobienia');
   });
@@ -104,19 +104,58 @@ describe('TaskTextService', () => {
     const before = { count: 0, unit: 'DAY' } as const;
 
     expect(
-      taskTextService.reminder({ ...UNDATED, due, reminder: { before, repeatEveryDays: null } }),
+      taskTextService.reminder({ ...UNDATED, due, reminder: { before, every: null } }),
     ).toContain('(już było)');
     expect(
-      taskTextService.reminder({ ...UNDATED, due, reminder: { before, repeatEveryDays: 2 } }),
+      taskTextService.reminder({
+        ...UNDATED,
+        due,
+        reminder: { before, every: { count: 2, unit: 'DAY' } },
+      }),
     ).not.toContain('(już było)');
   });
 
   it('describes the reminder of a task that waits for a date', () => {
     const before = { count: 5, unit: 'DAY' } as const;
 
-    expect(
-      taskTextService.reminder({ ...UNDATED, reminder: { before, repeatEveryDays: null } }),
-    ).toBe('5 dni przed terminem');
+    expect(taskTextService.reminder({ ...UNDATED, reminder: { before, every: null } })).toBe(
+      '5 dni przed terminem',
+    );
     expect(taskTextService.reminder(UNDATED)).toBe('bez przypomnienia');
+  });
+
+  it('tells the hour of a reminder that comes some hours before', () => {
+    const due = { date: '2026-12-20', time: '18:00' };
+    const before = { count: 3, unit: 'HOUR' } as const;
+
+    expect(taskTextService.reminder({ ...UNDATED, due, reminder: { before, every: null } })).toBe(
+      'niedz., 20 grudnia o 15:00',
+    );
+    expect(
+      taskTextService.reminder({
+        ...UNDATED,
+        due,
+        reminder: { before, every: { count: 1, unit: 'HOUR' } },
+      }),
+    ).toBe('niedz., 20 grudnia o 15:00, potem co godzinę aż do zrobienia');
+    expect(
+      taskTextService.reminder({
+        ...UNDATED,
+        due: { date: '2026-12-18', time: '00:20' },
+        reminder: { before: { count: 45, unit: 'MINUTE' }, every: { count: 10, unit: 'MINUTE' } },
+      }),
+    ).toBe('dziś o 23:35, potem co 10 minut aż do zrobienia');
+  });
+
+  it('counts hours from the due time also when the hour is not known yet', () => {
+    const before = { count: 3, unit: 'HOUR' } as const;
+
+    expect(
+      taskTextService.reminder({
+        ...UNDATED,
+        due: { date: '2026-12-20', time: '' },
+        reminder: { before, every: null },
+      }),
+    ).toBe('3 godziny przed terminem');
   });
 });

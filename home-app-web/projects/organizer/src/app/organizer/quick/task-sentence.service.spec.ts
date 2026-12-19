@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SentenceMoment, TaskSentence, TaskSentenceService } from './task-sentence.service';
 
 const THURSDAY: SentenceMoment = { day: '2026-12-17', time: '10:00' };
-const ON_THE_DAY = { before: { count: 0, unit: 'DAY' }, repeatEveryDays: null };
+const ON_THE_DAY = { before: { count: 0, unit: 'DAY' }, every: null };
 
 describe('TaskSentenceService', () => {
   let taskSentenceService: TaskSentenceService;
@@ -101,7 +101,7 @@ describe('TaskSentenceService', () => {
 
     expect(title).toBe('Dentysta');
     expect(due?.date).toBe('2026-12-18');
-    expect(reminder).toEqual({ before: { count: 2, unit: 'DAY' }, repeatEveryDays: null });
+    expect(reminder).toEqual({ before: { count: 2, unit: 'DAY' }, every: null });
     expect(read('jutro basen przypomnij dzień wcześniej').reminder?.before.count).toBe(1);
   });
 
@@ -120,5 +120,51 @@ describe('TaskSentenceService', () => {
 
   it('cuts a title longer than a task can have', () => {
     expect(read('a'.repeat(250)).title).toHaveLength(200);
+  });
+
+  it.each([
+    ['przypomnij 3h wcześniej', '3 HOUR'],
+    ['przypomnij 3 h wcześniej', '3 HOUR'],
+    ['przypomnij godzinę wcześniej', '1 HOUR'],
+    ['przypomnij dwie godziny przed', '2 HOUR'],
+    ['przypomnij 12 godzin przed terminem', '12 HOUR'],
+    ['przypomnij pół godziny przed', '30 MINUTE'],
+    ['przypomnij 15 minut wcześniej', '15 MINUTE'],
+    ['przypomnij 45 min wcześniej', '45 MINUTE'],
+    ['przypominaj 3h wcześniej co godzinę', '3 HOUR every 1 HOUR'],
+    ['przypomnij 3h wcześniej, potem co 10 minut', '3 HOUR every 10 MINUTE'],
+    ['przypomnij 3h wcześniej i co pół godziny', '3 HOUR every 30 MINUTE'],
+    ['przypomnij 2 dni wcześniej codziennie', '2 DAY every 1 DAY'],
+    ['przypominaj co 2 godziny', '0 DAY every 2 HOUR'],
+    ['przypominaj codziennie', '0 DAY every 1 DAY'],
+    ['przypomnij w dniu, potem co godzinę', '0 DAY every 1 HOUR'],
+    ['remind me 3 hours before', '3 HOUR'],
+    ['remind me an hour before, then every 20 minutes', '1 HOUR every 20 MINUTE'],
+    ['remind me half an hour earlier', '30 MINUTE'],
+    ['remind me every 2 hours', '0 DAY every 2 HOUR'],
+  ])('reminds by the clock after "%s"', (asked, expected) => {
+    const { title, due, reminder, recurrence } = read(`jutro 18 odebrać paczkę ${asked}`);
+    const { before, every } = reminder!;
+    const repeat = every ? ` every ${every.count} ${every.unit}` : '';
+
+    expect(`${before.count} ${before.unit}${repeat}`).toBe(expected);
+    expect(title).toBe('Odebrać paczkę');
+    expect(due).toEqual({ date: '2026-12-18', time: '18:00' });
+    expect(recurrence).toBeNull();
+  });
+
+  it('does not take the hours of the title for a reminder', () => {
+    expect(summaryOf('jutro brać lek co 8 godzin')).toBe('Brać lek co 8 godzin | 2026-12-18');
+    expect(summaryOf('wyjść na 2 godziny')).toBe('Wyjść na 2 godziny | none');
+  });
+
+  it('keeps the recurrence next to a reminder by the clock', () => {
+    const { recurrence, reminder } = read('co piątek 18 śmieci przypomnij godzinę wcześniej');
+
+    expect(recurrence).toEqual({ kind: 'FIXED', every: { count: 1, unit: 'WEEK' } });
+    expect(reminder?.before).toEqual({ count: 1, unit: 'HOUR' });
+    expect(read('jutro basen przypomnij dzień wcześniej co tydzień').recurrence?.every.unit).toBe(
+      'WEEK',
+    );
   });
 });
