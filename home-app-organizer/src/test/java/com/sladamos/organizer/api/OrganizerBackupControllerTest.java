@@ -56,6 +56,7 @@ class OrganizerBackupControllerTest {
         String done = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
         String completionId = UUID.randomUUID().toString();
         api.putJson("/tasks/" + done + "/completions/" + completionId, api.completion("2026-12-17", "SCHEDULE"));
+        api.patchJson("/tasks/" + done + "/completions/" + completionId, "{\"forgotten\":true}");
         String recurring =
                 api.addTask(api.recurring("Prąd", "2026-12-15", "FIXED", "\"everyCount\":2,\"everyUnit\":\"MONTH\""));
         api.putJson("/tasks/" + recurring + "/due", "{\"date\":\"2026-12-19\",\"scope\":\"ONCE\"}");
@@ -79,7 +80,9 @@ class OrganizerBackupControllerTest {
                 .andExpect(jsonPath("$[0].finished").value(true))
                 .andExpect(jsonPath("$[1].due.date").value("2026-12-19"))
                 .andExpect(jsonPath("$[1].scheduledOn").value("2026-12-15"));
-        api.read("/completions").andExpect(jsonPath("$[0].id").value(completionId));
+        api.read("/completions")
+                .andExpect(jsonPath("$[0].id").value(completionId))
+                .andExpect(jsonPath("$[0].forgotten").value(true));
         api.read("/trash").andExpect(jsonPath("$[0].title").value("W koszu"));
     }
 
