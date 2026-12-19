@@ -5,6 +5,7 @@ import com.sladamos.organizer.domain.page.NotePageContent;
 import com.sladamos.organizer.domain.page.NotePageExcerpt;
 import com.sladamos.organizer.domain.page.NotePageId;
 import com.sladamos.organizer.domain.page.NotePageMatch;
+import com.sladamos.organizer.domain.page.SearchedWords;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -23,7 +24,7 @@ public class NotePageViewMapper {
                 page.title().value(), content.document().json(), content.revision());
     }
 
-    public FoundNotePageView foundViewOf(NotePageMatch match, String words) {
+    public FoundNotePageView foundViewOf(NotePageMatch match, SearchedWords words) {
         NotePageExcerpt excerpt = new NotePageExcerpt(match.text(), words);
         return new FoundNotePageView(match.pageId().value(), excerpt.value());
     }

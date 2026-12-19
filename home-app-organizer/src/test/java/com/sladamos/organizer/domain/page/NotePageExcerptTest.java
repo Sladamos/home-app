@@ -10,7 +10,7 @@ class NotePageExcerptTest {
     void showsTheTextAroundTheFoundWords() {
         String text = "a".repeat(200) + " Kolejność partycji " + "b".repeat(200);
 
-        String excerpt = new NotePageExcerpt(text, "partycj").value();
+        String excerpt = new NotePageExcerpt(text, new SearchedWords("partycj")).value();
 
         assertThat(excerpt).startsWith("…").endsWith("…").contains("Kolejność partycji");
         assertThat(excerpt.length()).isLessThanOrEqualTo(NotePageExcerpt.MAX_LENGTH + 2);
@@ -18,13 +18,13 @@ class NotePageExcerptTest {
 
     @Test
     void showsTheBeginningWhenOnlyTheTitleMatches() {
-        assertThat(new NotePageExcerpt("Krótka treść", "tytuł").value()).isEqualTo("Krótka treść");
-        assertThat(new NotePageExcerpt("", "tytuł").value()).isEmpty();
+        assertThat(new NotePageExcerpt("Krótka treść", new SearchedWords("tytuł")).value()).isEqualTo("Krótka treść");
+        assertThat(new NotePageExcerpt("", new SearchedWords("tytuł")).value()).isEmpty();
     }
 
     @Test
     void findsWordsRegardlessOfCase() {
-        assertThat(new NotePageExcerpt("x".repeat(300) + " ŁAZIENKA", "łazienka").value())
+        assertThat(new NotePageExcerpt("x".repeat(300) + " ŁAZIENKA", new SearchedWords("lazienka")).value())
                 .endsWith("ŁAZIENKA");
     }
 }

@@ -218,6 +218,7 @@ class OrganizerNotePageControllerTest {
                 .andExpect(jsonPath("$[0].excerpt").value(""))
                 .andExpect(jsonPath("$[1].id").value(bath))
                 .andExpect(jsonPath("$[1].excerpt").value("Płytki do ŁAZIENKI 100%"));
+        api.read("/note-search?text=lazienk").andExpect(jsonPath("$", hasSize(2)));
         api.read("/note-search?text={text}", "100%").andExpect(jsonPath("$", hasSize(1)));
         api.read("/note-search?text={text}", "%").andExpect(jsonPath("$", hasSize(1)));
         api.read("/note-search?text={text}", "  ").andExpect(jsonPath("$", hasSize(0)));

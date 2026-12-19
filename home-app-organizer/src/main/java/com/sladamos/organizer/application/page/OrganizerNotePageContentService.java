@@ -7,6 +7,7 @@ import com.sladamos.organizer.domain.page.NotePageId;
 import com.sladamos.organizer.domain.page.NotePageMatch;
 import com.sladamos.organizer.domain.page.NotePageRepository;
 import com.sladamos.organizer.domain.page.NotePageTree;
+import com.sladamos.organizer.domain.page.SearchedWords;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +58,7 @@ public class OrganizerNotePageContentService {
 
     @Transactional(readOnly = true)
     public List<FoundNotePageView> search(String text) {
-        String words = text.strip();
+        SearchedWords words = new SearchedWords(text);
         if (words.isEmpty()) {
             return List.of();
         }

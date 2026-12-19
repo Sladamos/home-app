@@ -3,6 +3,7 @@ package com.sladamos.organizer.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.organizer.domain.page.NotePictureRepository;
+import com.sladamos.organizer.domain.page.SearchedWords;
 import com.sladamos.organizer.domain.page.NotePictureId;
 import com.sladamos.organizer.domain.page.NotePicture;
 import com.sladamos.organizer.domain.page.NotePageTitle;
@@ -185,8 +186,8 @@ class OrganizerPostgresTest {
         NotePictureId unused = new NotePictureId(UUID.randomUUID());
         notePictureRepository.save(new NotePicture(unused, DECEMBER_15));
 
-        assertThat(notePageContentRepository.matching("łazienki")).hasSize(2);
-        assertThat(notePageContentRepository.matching("łazienka"))
+        assertThat(notePageContentRepository.matching(new SearchedWords("lazienki"))).hasSize(2);
+        assertThat(notePageContentRepository.matching(new SearchedWords("ŁAZIENKA")))
                 .extracting(NotePageMatch::pageId)
                 .containsExactly(bathroom);
         assertThat(notePictureRepository.unusedAddedBefore(DECEMBER_15.plusDays(1)))

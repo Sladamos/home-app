@@ -26,7 +26,10 @@ public interface NotePageContentJpaEntityRepository extends JpaRepository<NotePa
             SELECT content.pageId AS pageId, content.plainText AS plainText
             FROM OrganizerNotePageContent content
             JOIN OrganizerNotePage page ON page.id = content.pageId
-            WHERE LOCATE(:words, LOWER(content.plainText)) > 0 OR LOCATE(:words, LOWER(page.title)) > 0
+            WHERE LOCATE(:words, function('translate' as String,
+                    LOWER(content.plainText), 'ąćęłńóśźż', 'acelnoszz')) > 0
+                OR LOCATE(:words, function('translate' as String,
+                    LOWER(page.title), 'ąćęłńóśźż', 'acelnoszz')) > 0
             """)
     List<NotePageMatchProjection> findMatching(String words);
 }

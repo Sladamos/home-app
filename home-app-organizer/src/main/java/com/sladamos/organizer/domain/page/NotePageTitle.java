@@ -1,6 +1,5 @@
 package com.sladamos.organizer.domain.page;
 
-import java.util.Locale;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 
 public record NotePageTitle(String value) {
@@ -14,7 +13,7 @@ public record NotePageTitle(String value) {
         }
     }
 
-    public boolean contains(String words) {
-        return value.toLowerCase(Locale.ROOT).contains(words.toLowerCase(Locale.ROOT));
+    public boolean contains(SearchedWords words) {
+        return words.isIn(value);
     }
 }

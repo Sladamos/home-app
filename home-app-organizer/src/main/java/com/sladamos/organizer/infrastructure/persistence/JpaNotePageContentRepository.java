@@ -5,8 +5,8 @@ import com.sladamos.organizer.domain.page.NotePageContent;
 import com.sladamos.organizer.domain.page.NotePageContentRepository;
 import com.sladamos.organizer.domain.page.NotePageId;
 import com.sladamos.organizer.domain.page.NotePageMatch;
+import com.sladamos.organizer.domain.page.SearchedWords;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
@@ -45,9 +45,8 @@ public class JpaNotePageContentRepository implements NotePageContentRepository {
     }
 
     @Override
-    public List<NotePageMatch> matching(String words) {
-        String lowerCase = words.toLowerCase(Locale.ROOT);
-        return notePageContentJpaEntityRepository.findMatching(lowerCase).stream()
+    public List<NotePageMatch> matching(SearchedWords words) {
+        return notePageContentJpaEntityRepository.findMatching(words.plain()).stream()
                 .map(match -> new NotePageMatch(new NotePageId(match.getPageId()), match.getPlainText()))
                 .toList();
     }

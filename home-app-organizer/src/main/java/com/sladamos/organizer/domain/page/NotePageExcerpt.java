@@ -1,8 +1,6 @@
 package com.sladamos.organizer.domain.page;
 
-import java.util.Locale;
-
-public record NotePageExcerpt(String text, String words) {
+public record NotePageExcerpt(String text, SearchedWords words) {
 
     public static final int MAX_LENGTH = 180;
 
@@ -10,7 +8,7 @@ public record NotePageExcerpt(String text, String words) {
     private static final String MORE = "…";
 
     public String value() {
-        int found = text.toLowerCase(Locale.ROOT).indexOf(words.toLowerCase(Locale.ROOT));
+        int found = words.indexIn(text);
         int start = Math.max(0, found - BEFORE);
         int end = Math.min(text.length(), start + MAX_LENGTH);
         String before = start > 0 ? MORE : "";

@@ -10,7 +10,7 @@ public interface NotePageContentRepository {
 
     NotePageContent getToChange(NotePageId pageId);
 
-    List<NotePageMatch> matching(String words);
+    List<NotePageMatch> matching(SearchedWords words);
 
     void save(NotePageContent content);
 }
