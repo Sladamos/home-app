@@ -28,7 +28,7 @@ import { TableTools } from './table-tools';
     <div #place class="note-text" data-testid="note-content"></div>
     <ng-container *transloco="let t">
       @if (editor(); as editor) {
-        <app-block-menu [editor]="editor" [moment]="moment()" (pictureAsked)="pictures.click()" />
+        <app-block-menu [editor]="editor" [moment]="moment" (pictureAsked)="pictures.click()" />
         <app-selection-tools [editor]="editor" [moment]="moment()" />
         <app-table-tools [editor]="editor" [moment]="moment()" />
         <app-block-handle [editor]="editor" />

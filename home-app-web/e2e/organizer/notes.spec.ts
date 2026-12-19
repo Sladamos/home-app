@@ -152,6 +152,22 @@ test('the block menu goes away and a slash stays a slash', async ({ page, notebo
   await expect(notebook.text).toContainText('/tmp');
 });
 
+test('a block is chosen even when Enter comes before the menu is drawn', async ({
+  page,
+  notebook,
+}) => {
+  await notebook.add('Szybko');
+  await page.keyboard.press('Enter');
+  await expect(notebook.text).toBeFocused();
+  await notebook.text.evaluate(async (text) => {
+    document.execCommand('insertText', false, '/kod');
+    await Promise.resolve();
+    text.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  await expect(page.getByTestId('code-language')).toBeVisible();
+  await expect(notebook.text).not.toContainText('/kod');
+});
+
 test('a formula is shown while it is written', async ({ page, notebook }) => {
   await notebook.add('Wzory');
   await page.keyboard.press('Enter');

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Signal,
   afterRenderEffect,
   computed,
   inject,
@@ -71,12 +72,12 @@ export class BlockMenu {
   private readonly translocoService = inject(TranslocoService);
 
   readonly editor = input.required<Editor>();
-  readonly moment = input.required<object>();
+  readonly moment = input.required<Signal<object>>();
   readonly pictureAsked = output();
 
   private readonly options = viewChildren<ElementRef<HTMLElement>>('option');
   private readonly dismissedAt = signal(-1);
-  private readonly asked = computed(() => (this.moment() ? this.askedIn(this.editor()) : null));
+  private readonly asked = computed(() => (this.moment()() ? this.askedIn(this.editor()) : null));
   protected readonly found = computed(() => {
     const words = this.asked()?.words ?? '';
     return NOTE_BLOCKS.filter(({ name }) => this.nameOf(name).includes(words));
@@ -85,7 +86,7 @@ export class BlockMenu {
     const asked = this.asked();
     return asked && asked.from !== this.dismissedAt() && this.found().length ? asked : null;
   });
-  protected readonly at = linkedSignal({ source: this.found, computation: () => 0 });
+  protected readonly at = linkedSignal({ source: () => this.asked()?.words, computation: () => 0 });
 
   constructor() {
     afterRenderEffect(() => {
@@ -137,7 +138,7 @@ export class BlockMenu {
   }
 
   protected place({ from }: AskedBlocks) {
-    return this.moment() && this.editor().view.coordsAtPos(from);
+    return this.moment()() && this.editor().view.coordsAtPos(from);
   }
 
   private move(step: number): void {
