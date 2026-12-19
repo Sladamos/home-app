@@ -283,8 +283,7 @@ class OrganizerReminderServiceTest {
         ReminderRepeat everyHour = new ReminderRepeat(Optional.empty(), Optional.of(60));
         ReminderStart atSix = new ReminderStart(new ReminderLead(0, PeriodUnit.DAY));
         TaskRecurrence once = new TaskRecurrence(RecurrenceKind.NONE, Optional.empty());
-        TaskTiming timing =
-                new TaskTiming(Optional.of(due), once, Optional.of(new TaskReminder(atSix, everyHour)));
+        TaskTiming timing = new TaskTiming(Optional.of(due), once, Optional.of(new TaskReminder(atSix, everyHour)));
         TaskDetails details = new TaskDetails(new TaskTitle("Paczka"), new TaskDescription(""));
         tasks.save(new Task(new TaskId(UUID.randomUUID()), details, timing));
     }

@@ -39,6 +39,9 @@ public record ReminderStart(ReminderLead lead, Optional<Integer> minutesBefore) 
     public LocalDateTime before(TaskDue due, LocalTime usualHour) {
         Optional<LocalTime> hourOfTask = due.time().filter(time -> lead.count() == 0);
         LocalDateTime planned = lead.before(due.date()).atTime(hourOfTask.orElse(usualHour));
-        return hourOfTask.flatMap(time -> minutesBefore).map(planned::minusMinutes).orElse(planned);
+        return hourOfTask
+                .flatMap(time -> minutesBefore)
+                .map(planned::minusMinutes)
+                .orElse(planned);
     }
 }

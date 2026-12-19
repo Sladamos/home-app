@@ -1,8 +1,8 @@
 package com.sladamos.organizer.infrastructure;
 
-import com.sladamos.organizer.application.task.OrganizerHistoryService;
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
+import com.sladamos.organizer.application.task.OrganizerHistoryService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;

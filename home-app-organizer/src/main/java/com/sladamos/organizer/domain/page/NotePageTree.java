@@ -82,8 +82,10 @@ public class NotePageTree {
                 .filter(page -> !page.id().equals(id))
                 .toList());
         List<NotePageId> siblingIds = siblings.stream().map(NotePage::id).toList();
-        int index =
-                target.beforeId().map(siblingIds::indexOf).filter(found -> found >= 0).orElse(siblings.size());
+        int index = target.beforeId()
+                .map(siblingIds::indexOf)
+                .filter(found -> found >= 0)
+                .orElse(siblings.size());
         siblings.add(index, moved);
         return IntStream.range(0, siblings.size())
                 .mapToObj(position -> siblings.get(position).placed(new NotePagePlace(parentId, position)))

@@ -23,8 +23,9 @@ public record TaskTiming(Optional<TaskDue> due, TaskRecurrence recurrence, Optio
     }
 
     public void requireHourForReminder() {
-        boolean needsHour =
-                reminder.map(TaskReminder::start).filter(ReminderStart::needsHourOfTask).isPresent();
+        boolean needsHour = reminder.map(TaskReminder::start)
+                .filter(ReminderStart::needsHourOfTask)
+                .isPresent();
         boolean hasNoHour = due.filter(known -> known.time().isEmpty()).isPresent();
         if (needsHour && hasNoHour) {
             throw new InvalidOrganizerValueException("organizer.validation.reminderHourOfTask");

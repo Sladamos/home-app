@@ -295,6 +295,7 @@ class OrganizerTaskControllerTest {
         api.complete(UUID.randomUUID().toString(), api.completion("2026-12-17", "SCHEDULE"))
                 .andExpect(status().isNotFound());
     }
+
     @Test
     void remindsSomeHoursBeforeAndThenEveryHour() throws Exception {
         String reminder = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"beforeMinutes\":180,\"repeatEveryMinutes\":60}";

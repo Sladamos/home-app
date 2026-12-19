@@ -26,7 +26,8 @@ public class TaskReminderPersistenceMapper {
         Optional<ReminderStart> start = reminder.map(TaskReminder::start);
         entity.setRemindBeforeCount(start.map(known -> known.lead().count()).orElse(null));
         entity.setRemindBeforeUnit(start.map(known -> known.lead().unit()).orElse(null));
-        entity.setRemindBeforeMinutes(start.flatMap(ReminderStart::minutesBefore).orElse(null));
+        entity.setRemindBeforeMinutes(
+                start.flatMap(ReminderStart::minutesBefore).orElse(null));
         Optional<ReminderRepeat> repeat = reminder.map(TaskReminder::repeat);
         Optional<Integer> everyMinutes = repeat.flatMap(ReminderRepeat::everyMinutes);
         Optional<Integer> everyDays =

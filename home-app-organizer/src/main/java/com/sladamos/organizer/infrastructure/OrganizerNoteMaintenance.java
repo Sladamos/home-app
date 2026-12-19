@@ -1,7 +1,7 @@
 package com.sladamos.organizer.infrastructure;
 
-import com.sladamos.organizer.application.page.OrganizerNoteDrawingService;
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
+import com.sladamos.organizer.application.page.OrganizerNoteDrawingService;
 import com.sladamos.organizer.application.page.OrganizerNotePageTrashService;
 import com.sladamos.organizer.application.page.OrganizerNotePictureService;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;

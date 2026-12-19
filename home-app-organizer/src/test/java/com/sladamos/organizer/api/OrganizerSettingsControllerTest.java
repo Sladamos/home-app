@@ -44,7 +44,9 @@ class OrganizerSettingsControllerTest {
 
     @Test
     void keepsTheChosenHourAndSwitch() throws Exception {
-        api.putJson("/settings", DEFAULTS.replace("\"08:00\",\"desktopNotices\":true", "\"19:30\",\"desktopNotices\":false"))
+        api.putJson(
+                        "/settings",
+                        DEFAULTS.replace("\"08:00\",\"desktopNotices\":true", "\"19:30\",\"desktopNotices\":false"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.reminderHour").value("19:30:00"))
                 .andExpect(jsonPath("$.desktopNotices").value(false));

@@ -48,7 +48,8 @@ public record ReminderRepeat(Optional<Integer> everyDays, Optional<Integer> ever
 
     private LocalDateTime latestByDays(LocalDateTime first, ReminderMoment moment) {
         long daysSinceFirst = ChronoUnit.DAYS.between(first.toLocalDate(), moment.today());
-        long daysToLatest = everyDays.map(days -> daysSinceFirst - daysSinceFirst % days).orElse(0L);
+        long daysToLatest =
+                everyDays.map(days -> daysSinceFirst - daysSinceFirst % days).orElse(0L);
         return first.plusDays(daysToLatest);
     }
 }

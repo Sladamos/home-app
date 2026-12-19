@@ -1,11 +1,11 @@
 package com.sladamos.organizer.api;
 
-import com.sladamos.organizer.api.request.QuietHoursRequest;
-import com.sladamos.organizer.domain.reminder.QuietHours;
-import java.util.Optional;
 import com.sladamos.organizer.api.request.PutReminderSettingsRequest;
+import com.sladamos.organizer.api.request.QuietHoursRequest;
 import com.sladamos.organizer.application.reminder.ChangeReminderSettingsCommand;
+import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -13,9 +13,8 @@ public class OrganizerSettingsRequestMapper {
 
     public ChangeReminderSettingsCommand changeReminderSettingsCommand(PutReminderSettingsRequest request) {
         boolean desktopNotices = Boolean.TRUE.equals(request.desktopNotices());
-        QuietHours quietHours = Optional.ofNullable(request.quietHours())
-                .map(this::quietHours)
-                .orElse(null);
+        QuietHours quietHours =
+                Optional.ofNullable(request.quietHours()).map(this::quietHours).orElse(null);
         ReminderSettings settings = new ReminderSettings(request.reminderHour(), desktopNotices, quietHours);
         return new ChangeReminderSettingsCommand(settings);
     }

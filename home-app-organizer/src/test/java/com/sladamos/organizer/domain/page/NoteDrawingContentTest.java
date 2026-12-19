@@ -45,7 +45,8 @@ class NoteDrawingContentTest {
         List<DrawingPoint> three = List.of(CORNER, MIDDLE, CORNER);
 
         for (StrokeShape shape : List.of(StrokeShape.LINE, StrokeShape.CIRCLE)) {
-            assertThat(new DrawingStroke(shape, THIN_INK, List.of(CORNER, MIDDLE)).points()).hasSize(2);
+            assertThat(new DrawingStroke(shape, THIN_INK, List.of(CORNER, MIDDLE)).points())
+                    .hasSize(2);
             assertThatThrownBy(() -> new DrawingStroke(shape, THIN_INK, List.of(CORNER)))
                     .isInstanceOf(InvalidOrganizerValueException.class);
             assertThatThrownBy(() -> new DrawingStroke(shape, THIN_INK, three))
@@ -57,7 +58,8 @@ class NoteDrawingContentTest {
     void refusesStrokesThatCannotBeShown() {
         assertThatThrownBy(() -> new DrawingStroke(StrokeShape.PEN, THIN_INK, List.of()))
                 .isInstanceOf(InvalidOrganizerValueException.class);
-        assertThatThrownBy(() -> new StrokeStyle(StrokeColour.INK, 0)).isInstanceOf(InvalidOrganizerValueException.class);
+        assertThatThrownBy(() -> new StrokeStyle(StrokeColour.INK, 0))
+                .isInstanceOf(InvalidOrganizerValueException.class);
         assertThatThrownBy(() -> new StrokeStyle(StrokeColour.INK, 101))
                 .isInstanceOf(InvalidOrganizerValueException.class);
         assertThatThrownBy(() -> new StrokeStyle(null, 3)).isInstanceOf(InvalidOrganizerValueException.class);

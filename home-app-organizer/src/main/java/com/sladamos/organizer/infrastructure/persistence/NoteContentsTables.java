@@ -1,10 +1,10 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
-import com.sladamos.organizer.domain.page.NoteDrawingRepository;
-import com.sladamos.organizer.domain.page.NoteDrawing;
 import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.note.StickyNote;
 import com.sladamos.organizer.domain.note.StickyNoteRepository;
+import com.sladamos.organizer.domain.page.NoteDrawing;
+import com.sladamos.organizer.domain.page.NoteDrawingRepository;
 import com.sladamos.organizer.domain.page.NotePage;
 import com.sladamos.organizer.domain.page.NotePageContent;
 import com.sladamos.organizer.domain.page.NotePageContentRepository;

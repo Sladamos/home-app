@@ -1,6 +1,5 @@
 package com.sladamos.organizer.api;
 
-import com.sladamos.organizer.domain.page.NotePageTarget;
 import com.sladamos.organizer.api.request.PutNotePageContentRequest;
 import com.sladamos.organizer.api.request.PutNotePagePlaceRequest;
 import com.sladamos.organizer.api.request.PutNotePageRequest;
@@ -11,6 +10,7 @@ import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.page.NotePageDocument;
 import com.sladamos.organizer.domain.page.NotePageDocumentReader;
 import com.sladamos.organizer.domain.page.NotePageId;
+import com.sladamos.organizer.domain.page.NotePageTarget;
 import com.sladamos.organizer.domain.page.NotePageTitle;
 import java.util.Optional;
 import java.util.UUID;

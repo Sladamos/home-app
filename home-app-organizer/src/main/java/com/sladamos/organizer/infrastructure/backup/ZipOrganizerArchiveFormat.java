@@ -1,17 +1,16 @@
 package com.sladamos.organizer.infrastructure.backup;
 
-import java.util.LinkedHashMap;
-import com.sladamos.organizer.application.backup.NoteFiles;
 import com.sladamos.organizer.application.backup.BackedUpProof;
 import com.sladamos.organizer.application.backup.EquipmentFiles;
+import com.sladamos.organizer.application.backup.NoteFiles;
 import com.sladamos.organizer.application.backup.OrganizerArchive;
 import com.sladamos.organizer.application.backup.OrganizerArchiveFormat;
 import com.sladamos.organizer.application.backup.OrganizerBackup;
 import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
+import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.equipment.Equipment;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
-import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.warranty.ProofContent;
 import com.sladamos.organizer.domain.warranty.WarrantyProof;
 import java.io.ByteArrayInputStream;
@@ -20,6 +19,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

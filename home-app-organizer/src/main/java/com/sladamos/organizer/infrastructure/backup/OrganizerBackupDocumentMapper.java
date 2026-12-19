@@ -1,24 +1,23 @@
 package com.sladamos.organizer.infrastructure.backup;
 
-import com.sladamos.organizer.domain.page.NoteDrawing;
-import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.QuietHoursDocument;
-import com.sladamos.organizer.domain.task.ReminderStart;
-import com.sladamos.organizer.domain.task.ReminderRepeat;
-import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.contents.EquipmentContents;
 import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.WarrantyContents;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.note.StickyNote;
+import com.sladamos.organizer.domain.page.NoteDrawing;
 import com.sladamos.organizer.domain.page.NotePage;
 import com.sladamos.organizer.domain.page.NotePageContent;
 import com.sladamos.organizer.domain.page.NotePicture;
+import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.task.CompletionId;
 import com.sladamos.organizer.domain.task.CompletionTime;
 import com.sladamos.organizer.domain.task.Interval;
 import com.sladamos.organizer.domain.task.ReminderLead;
+import com.sladamos.organizer.domain.task.ReminderRepeat;
+import com.sladamos.organizer.domain.task.ReminderStart;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskCompletion;
 import com.sladamos.organizer.domain.task.TaskDescription;
@@ -34,6 +33,7 @@ import com.sladamos.organizer.domain.task.TaskTiming;
 import com.sladamos.organizer.domain.task.TaskTitle;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.CompletionDocument;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.DueDocument;
+import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.QuietHoursDocument;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.RecurrenceDocument;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.ReminderDocument;
 import com.sladamos.organizer.infrastructure.backup.OrganizerBackupDocument.ScheduleDocument;
@@ -173,8 +173,8 @@ public class OrganizerBackupDocumentMapper {
         Optional<Interval> interval = Optional.ofNullable(recurrenceDocument.everyCount())
                 .map(count -> new Interval(count, recurrenceDocument.everyUnit()));
         TaskRecurrence recurrence = new TaskRecurrence(recurrenceDocument.kind(), interval);
-        Optional<TaskReminder> reminder = Optional.ofNullable(document.reminder())
-                .map(this::reminder);
+        Optional<TaskReminder> reminder =
+                Optional.ofNullable(document.reminder()).map(this::reminder);
         TaskTiming timing = new TaskTiming(due(document.due()), recurrence, reminder);
         TaskState state = new TaskState(
                 schedule(document.schedule()), document.finished(), Optional.ofNullable(document.trashedOn()));

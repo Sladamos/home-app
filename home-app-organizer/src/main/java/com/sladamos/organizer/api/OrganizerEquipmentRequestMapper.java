@@ -1,10 +1,10 @@
 package com.sladamos.organizer.api;
 
-import com.sladamos.organizer.application.equipment.EquipmentEntryKey;
 import com.sladamos.organizer.api.request.PutEquipmentEntryRequest;
 import com.sladamos.organizer.api.request.PutEquipmentRequest;
 import com.sladamos.organizer.api.request.PutEquipmentWarrantiesRequest;
 import com.sladamos.organizer.api.request.UploadedFile;
+import com.sladamos.organizer.application.equipment.EquipmentEntryKey;
 import com.sladamos.organizer.application.equipment.PinWarrantiesCommand;
 import com.sladamos.organizer.application.equipment.PutEquipmentCommand;
 import com.sladamos.organizer.domain.equipment.EntryText;

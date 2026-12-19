@@ -12,7 +12,8 @@ public record NoteDrawingContent(List<DrawingStroke> strokes) {
             throw new InvalidOrganizerValueException("organizer.validation.drawing");
         }
         strokes = List.copyOf(strokes);
-        int points = strokes.stream().map(DrawingStroke::points).mapToInt(List::size).sum();
+        int points =
+                strokes.stream().map(DrawingStroke::points).mapToInt(List::size).sum();
         if (points > MOST_POINTS) {
             throw new InvalidOrganizerValueException("organizer.validation.drawingSize");
         }

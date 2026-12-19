@@ -1,7 +1,7 @@
 package com.sladamos.organizer.domain.task;
 
-import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;

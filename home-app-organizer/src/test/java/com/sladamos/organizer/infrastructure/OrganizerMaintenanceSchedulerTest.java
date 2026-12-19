@@ -10,8 +10,8 @@ import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashServi
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
 import com.sladamos.organizer.application.note.StickyNoteViewMapper;
 import com.sladamos.organizer.application.page.NotePageViewMapper;
-import com.sladamos.organizer.application.page.OrganizerNotePageTrashService;
 import com.sladamos.organizer.application.page.OrganizerNoteDrawingService;
+import com.sladamos.organizer.application.page.OrganizerNotePageTrashService;
 import com.sladamos.organizer.application.page.OrganizerNotePictureService;
 import com.sladamos.organizer.application.task.OrganizerHistoryService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
@@ -45,9 +45,6 @@ import com.sladamos.organizer.domain.page.NoteDrawingContent;
 import com.sladamos.organizer.domain.page.NoteDrawingId;
 import com.sladamos.organizer.domain.page.NoteDrawingRepository;
 import com.sladamos.organizer.domain.page.NoteDrawingStorage;
-import com.sladamos.organizer.domain.page.StrokeColour;
-import com.sladamos.organizer.domain.page.StrokeShape;
-import com.sladamos.organizer.domain.page.StrokeStyle;
 import com.sladamos.organizer.domain.page.NotePage;
 import com.sladamos.organizer.domain.page.NotePageContent;
 import com.sladamos.organizer.domain.page.NotePageContentRepository;
@@ -61,13 +58,16 @@ import com.sladamos.organizer.domain.page.NotePicture;
 import com.sladamos.organizer.domain.page.NotePictureId;
 import com.sladamos.organizer.domain.page.NotePictureRepository;
 import com.sladamos.organizer.domain.page.NotePictureStorage;
+import com.sladamos.organizer.domain.page.StrokeColour;
+import com.sladamos.organizer.domain.page.StrokeShape;
+import com.sladamos.organizer.domain.page.StrokeStyle;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.Task;
+import com.sladamos.organizer.domain.task.TaskCompletionRepository;
 import com.sladamos.organizer.domain.task.TaskDescription;
 import com.sladamos.organizer.domain.task.TaskDetails;
 import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRecurrence;
-import com.sladamos.organizer.domain.task.TaskCompletionRepository;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import com.sladamos.organizer.domain.task.TaskTiming;
 import com.sladamos.organizer.domain.task.TaskTitle;
@@ -386,8 +386,7 @@ class OrganizerMaintenanceSchedulerTest {
         NotePagePlace place = new NotePagePlace(Optional.empty(), 0);
         NotePageState state = new NotePageState(false, trashedOn);
         notePageRepository.save(new NotePage(id, new NotePageTitle("Remont"), place, state));
-        String json = "{\"type\":\"doc\",\"content\":[{\"type\":\"picture\",\"attrs\":{\"id\":\"" + fileId
-                + "\"}}]}";
+        String json = "{\"type\":\"doc\",\"content\":[{\"type\":\"picture\",\"attrs\":{\"id\":\"" + fileId + "\"}}]}";
         notePageContentRepository.save(new NotePageContent(id, new NotePageDocument(json, ""), 1));
         return id;
     }

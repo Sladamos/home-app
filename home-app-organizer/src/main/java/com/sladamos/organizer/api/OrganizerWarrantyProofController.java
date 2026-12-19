@@ -1,11 +1,11 @@
 package com.sladamos.organizer.api;
 
-import com.sladamos.organizer.application.warranty.ProofKey;
 import com.sladamos.organizer.api.request.UploadedFile;
 import com.sladamos.organizer.application.PutOutcome;
 import com.sladamos.organizer.application.warranty.AddProofCommand;
 import com.sladamos.organizer.application.warranty.OrganizerProofService;
 import com.sladamos.organizer.application.warranty.ProofFile;
+import com.sladamos.organizer.application.warranty.ProofKey;
 import com.sladamos.organizer.domain.warranty.ProofId;
 import com.sladamos.organizer.domain.warranty.WarrantyId;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

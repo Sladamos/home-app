@@ -19,7 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class OrganizerNoteDrawingControllerTest {
 
-    private static final String DRAWING = """
+    private static final String DRAWING =
+            """
             {"strokes":[
               {"shape":"PEN","colour":"INK","width":3,"points":[{"x":1.5,"y":2},{"x":30,"y":40.25}]},
               {"shape":"CIRCLE","colour":"RED","width":12,"points":[{"x":100,"y":100},{"x":150,"y":100}]}]}""";

@@ -1,7 +1,5 @@
 package com.sladamos.organizer.api;
 
-import com.sladamos.organizer.domain.task.ReminderStart;
-import com.sladamos.organizer.domain.task.ReminderRepeat;
 import com.sladamos.organizer.api.request.DueRequest;
 import com.sladamos.organizer.api.request.PutTaskDueRequest;
 import com.sladamos.organizer.api.request.PutTaskRequest;
@@ -14,6 +12,8 @@ import com.sladamos.organizer.domain.task.Interval;
 import com.sladamos.organizer.domain.task.MoveScope;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.ReminderLead;
+import com.sladamos.organizer.domain.task.ReminderRepeat;
+import com.sladamos.organizer.domain.task.ReminderStart;
 import com.sladamos.organizer.domain.task.TaskDescription;
 import com.sladamos.organizer.domain.task.TaskDetails;
 import com.sladamos.organizer.domain.task.TaskDue;

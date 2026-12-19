@@ -1,10 +1,10 @@
 package com.sladamos.organizer.api;
 
-import com.sladamos.organizer.application.warranty.ProofKey;
 import com.sladamos.organizer.api.request.PutWarrantyRequest;
 import com.sladamos.organizer.api.request.UploadedFile;
 import com.sladamos.organizer.api.request.WarrantyReminderRequest;
 import com.sladamos.organizer.application.warranty.AddProofCommand;
+import com.sladamos.organizer.application.warranty.ProofKey;
 import com.sladamos.organizer.application.warranty.PutWarrantyCommand;
 import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;

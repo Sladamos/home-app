@@ -1,9 +1,9 @@
 package com.sladamos.organizer.domain.warranty;
 
-import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.equipment.EquipmentId;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -41,9 +41,7 @@ public record Warranty(WarrantyId id, WarrantyDetails details, WarrantyTerm term
 
     public Optional<LocalDateTime> waitingReminder(ReminderMoment moment) {
         LocalDate today = moment.today();
-        boolean quiet = isInTrash()
-                || today.isAfter(term.validUntil())
-                || !moment.isAfterUsualHour();
+        boolean quiet = isInTrash() || today.isAfter(term.validUntil()) || !moment.isAfterUsualHour();
         if (quiet) {
             return Optional.empty();
         }

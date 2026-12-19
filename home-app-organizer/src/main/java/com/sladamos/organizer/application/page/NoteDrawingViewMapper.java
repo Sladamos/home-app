@@ -20,6 +20,7 @@ public class NoteDrawingViewMapper {
         List<PointView> points = stroke.points().stream()
                 .map(point -> new PointView(point.x(), point.y()))
                 .toList();
-        return new StrokeView(stroke.shape(), stroke.style().colour(), stroke.style().width(), points);
+        return new StrokeView(
+                stroke.shape(), stroke.style().colour(), stroke.style().width(), points);
     }
 }

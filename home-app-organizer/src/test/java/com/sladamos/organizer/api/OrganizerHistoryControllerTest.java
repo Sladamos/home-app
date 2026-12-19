@@ -142,8 +142,7 @@ class OrganizerHistoryControllerTest {
 
         api.remove("/completions?doneBefore=2026-11-15").andExpect(status().isNoContent());
 
-        api.read("/completions")
-                .andExpect(jsonPath("$[*].doneOn", contains("2026-11-20", "2026-11-15", "2026-11-15")));
+        api.read("/completions").andExpect(jsonPath("$[*].doneOn", contains("2026-11-20", "2026-11-15", "2026-11-15")));
         api.read("/tasks").andExpect(jsonPath("$[*].title", contains("Kwiaty", "Kurtka")));
     }
 

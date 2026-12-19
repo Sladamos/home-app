@@ -36,7 +36,8 @@ public class OrganizerNoteDrawingService {
 
     @Transactional(readOnly = true)
     public NoteDrawingContent drawing(NoteDrawingId id) {
-        Optional<NoteDrawingContent> content = noteDrawingRepository.contains(id) ? noteDrawingStorage.load(id) : Optional.empty();
+        Optional<NoteDrawingContent> content =
+                noteDrawingRepository.contains(id) ? noteDrawingStorage.load(id) : Optional.empty();
         return content.orElseThrow(() -> new OrganizerNotFoundException("organizer.page.drawingNotFound"));
     }
 

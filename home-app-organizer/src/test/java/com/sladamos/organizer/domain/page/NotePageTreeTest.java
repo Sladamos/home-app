@@ -46,7 +46,8 @@ class NotePageTreeTest {
     void putsAPageBeforeTheChosenOne() {
         NotePageTree tree = new NotePageTree(List.of(flat, viewing, photos, loan, study));
 
-        List<NotePage> moved = tree.moved(study.id(), new NotePageTarget(Optional.of(flat.id()), Optional.of(loan.id())));
+        List<NotePage> moved =
+                tree.moved(study.id(), new NotePageTarget(Optional.of(flat.id()), Optional.of(loan.id())));
 
         assertThat(moved).extracting(NotePage::id).containsExactly(viewing.id(), study.id(), loan.id());
         assertThat(moved).extracting(page -> page.place().position()).containsExactly(0L, 1L, 2L);
@@ -67,7 +68,8 @@ class NotePageTreeTest {
         NotePageTree tree = new NotePageTree(List.of(flat, viewing, photos, loan, study));
 
         for (NotePage target : List.of(flat, viewing, photos)) {
-            assertThatThrownBy(() -> tree.moved(flat.id(), new NotePageTarget(Optional.of(target.id()), Optional.empty())))
+            assertThatThrownBy(
+                            () -> tree.moved(flat.id(), new NotePageTarget(Optional.of(target.id()), Optional.empty())))
                     .hasMessageContaining("organizer.page.insideItself");
         }
     }

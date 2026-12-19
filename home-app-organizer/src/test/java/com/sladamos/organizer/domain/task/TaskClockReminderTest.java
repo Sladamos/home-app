@@ -54,7 +54,8 @@ class TaskClockReminderTest {
 
     @Test
     void repeatsFromTheUsualHourWhenTheTaskHasNone() {
-        Task task = task(new TaskDue(TODAY, Optional.empty()), new TaskReminder(new ReminderStart(ON_THE_DAY), EVERY_HOUR));
+        Task task =
+                task(new TaskDue(TODAY, Optional.empty()), new TaskReminder(new ReminderStart(ON_THE_DAY), EVERY_HOUR));
 
         assertThat(waiting(task, TODAY.atTime(7, 59))).isEmpty();
         assertThat(waiting(task, TODAY.atTime(8, 0))).contains(TODAY.atTime(8, 0));

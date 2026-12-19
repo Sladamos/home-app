@@ -1,8 +1,8 @@
 package com.sladamos.organizer.domain.contents;
 
-import com.sladamos.organizer.domain.page.NoteDrawing;
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.note.StickyNote;
+import com.sladamos.organizer.domain.page.NoteDrawing;
 import com.sladamos.organizer.domain.page.NotePage;
 import com.sladamos.organizer.domain.page.NotePageContent;
 import com.sladamos.organizer.domain.page.NotePageId;

@@ -1,8 +1,8 @@
 package com.sladamos.organizer.api;
 
-import com.sladamos.organizer.application.equipment.EquipmentEntryKey;
 import com.sladamos.organizer.api.request.PutEquipmentEntryRequest;
 import com.sladamos.organizer.application.PutOutcome;
+import com.sladamos.organizer.application.equipment.EquipmentEntryKey;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentEntryService;
 import com.sladamos.organizer.domain.equipment.EquipmentEntry;
 import com.sladamos.organizer.domain.equipment.EquipmentEntryId;

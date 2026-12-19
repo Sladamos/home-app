@@ -156,8 +156,8 @@ public class OrganizerApiClient {
     }
 
     public String reminded(String due, String reminder) {
-        return "{\"title\":\"Mechanik\",\"due\":" + due + ",\"recurrence\":{\"kind\":\"NONE\"},\"reminder\":"
-                + reminder + "}";
+        return "{\"title\":\"Mechanik\",\"due\":" + due + ",\"recurrence\":{\"kind\":\"NONE\"},\"reminder\":" + reminder
+                + "}";
     }
 
     public String oneOff(String title, String date) {

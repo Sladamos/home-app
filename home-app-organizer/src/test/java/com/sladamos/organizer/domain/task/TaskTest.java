@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
-import java.time.Instant;
-import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.reminder.ReminderMoment;
+import com.sladamos.organizer.domain.reminder.ReminderSettings;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
@@ -283,7 +283,8 @@ class TaskTest {
         ReminderSettings settings = new ReminderSettings(LocalTime.of(8, 0), true);
         ReminderMoment noon = new ReminderMoment(DECEMBER_17.atTime(12, 0), settings);
 
-        assertThat(task.waitingReminder(noon)).contains(LocalDate.of(2026, 12, 15).atTime(8, 0));
+        assertThat(task.waitingReminder(noon))
+                .contains(LocalDate.of(2026, 12, 15).atTime(8, 0));
         assertThat(undated.waitingReminder(noon)).isEmpty();
         assertThat(done.waitingReminder(noon)).isEmpty();
     }
