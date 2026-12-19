@@ -10,6 +10,8 @@ import com.sladamos.organizer.domain.task.NextDueChoice;
 import com.sladamos.organizer.domain.task.PeriodUnit;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.ReminderLead;
+import com.sladamos.organizer.domain.task.ReminderRepeat;
+import com.sladamos.organizer.domain.task.ReminderStart;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskDescription;
 import com.sladamos.organizer.domain.task.TaskDetails;
@@ -249,6 +251,42 @@ class OrganizerReminderServiceTest {
 
         assertThat(notices.shownWarranties).isEmpty();
         assertThat(shownWarrantyReminders.shown).isEmpty();
+    }
+
+    @Test
+    void remindsEveryHourUntilTheTaskIsDoneButNotAtNight() {
+        taskDueAtSixRemindedEveryHour();
+
+        for (LocalDateTime now = TODAY.atTime(17, 0);
+                now.isBefore(TODAY.plusDays(1).atTime(9, 30));
+                now = now.plusMinutes(1)) {
+            serviceAt(now).remindNow();
+        }
+
+        assertThat(notices.shown).hasSize(6);
+        assertThat(shownReminders.shown.values())
+                .containsExactly(TODAY.plusDays(1).atTime(9, 0));
+    }
+
+    @Test
+    void showsOneReminderInsteadOfAllMissedWhileHomeAppWasClosed() {
+        taskDueAtSixRemindedEveryHour();
+
+        serviceAt(TODAY.atTime(21, 20)).remindAtStart();
+        serviceAt(TODAY.atTime(21, 21)).remindNow();
+
+        assertThat(notices.shown).hasSize(1);
+    }
+
+    private void taskDueAtSixRemindedEveryHour() {
+        TaskDue due = new TaskDue(TODAY, Optional.of(LocalTime.of(18, 0)));
+        ReminderRepeat everyHour = new ReminderRepeat(Optional.empty(), Optional.of(60));
+        ReminderStart atSix = new ReminderStart(new ReminderLead(0, PeriodUnit.DAY));
+        TaskRecurrence once = new TaskRecurrence(RecurrenceKind.NONE, Optional.empty());
+        TaskTiming timing =
+                new TaskTiming(Optional.of(due), once, Optional.of(new TaskReminder(atSix, everyHour)));
+        TaskDetails details = new TaskDetails(new TaskTitle("Paczka"), new TaskDescription(""));
+        tasks.save(new Task(new TaskId(UUID.randomUUID()), details, timing));
     }
 
     private Warranty warrantyUntil(LocalDate validUntil) {

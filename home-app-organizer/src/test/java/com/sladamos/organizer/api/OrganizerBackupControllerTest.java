@@ -211,6 +211,27 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackRemindersByTheClockAndQuietHours() throws Exception {
+        String reminder = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"beforeMinutes\":90,\"repeatEveryMinutes\":15}";
+        String id = api.addTask(api.reminded("{\"date\":\"2026-12-18\",\"time\":\"16:00\"}", reminder));
+        String quiet = "{\"reminderHour\":\"08:00\",\"desktopNotices\":true,"
+                + "\"quietHours\":{\"on\":false,\"from\":\"23:00\",\"to\":\"07:00\"}}";
+        api.putJson("/settings", quiet);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trash(id);
+        api.putJson("/settings", quiet.replace("23:00", "22:00").replace("07:00", "08:00"));
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].reminder.beforeMinutes").value(90))
+                .andExpect(jsonPath("$[0].reminder.repeatEveryMinutes").value(15));
+        api.read("/settings")
+                .andExpect(jsonPath("$.quietHours.on").value(false))
+                .andExpect(jsonPath("$.quietHours.from").value("23:00:00"));
+    }
+
+    @Test
     void readsABackupFromBeforeWarranties() throws Exception {
         byte[] backup =
                 """

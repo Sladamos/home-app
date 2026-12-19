@@ -16,7 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class OrganizerSettingsControllerTest {
 
-    private static final String DEFAULTS = "{\"reminderHour\":\"08:00\",\"desktopNotices\":true}";
+    private static final String DEFAULTS = "{\"reminderHour\":\"08:00\",\"desktopNotices\":true,"
+            + "\"quietHours\":{\"on\":true,\"from\":\"22:00\",\"to\":\"08:00\"}}";
 
     @Autowired
     private MockMvc mockMvc;
@@ -56,5 +57,43 @@ class OrganizerSettingsControllerTest {
         api.putJson("/settings", "{\"desktopNotices\":true}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("organizer.validation.reminderHour"));
+    }
+
+    @Test
+    void keepsRepeatsQuietAtNightAtFirst() throws Exception {
+        api.read("/settings")
+                .andExpect(jsonPath("$.quietHours.on").value(true))
+                .andExpect(jsonPath("$.quietHours.from").value("22:00:00"))
+                .andExpect(jsonPath("$.quietHours.to").value("08:00:00"));
+    }
+
+    @Test
+    void keepsTheHoursOfSwitchedOffQuietHours() throws Exception {
+        String settings = "{\"reminderHour\":\"08:00\",\"desktopNotices\":true,"
+                + "\"quietHours\":{\"on\":false,\"from\":\"23:30\",\"to\":\"06:15\"}}";
+
+        api.putJson("/settings", settings).andExpect(status().isOk());
+
+        api.read("/settings")
+                .andExpect(jsonPath("$.quietHours.on").value(false))
+                .andExpect(jsonPath("$.quietHours.from").value("23:30:00"))
+                .andExpect(jsonPath("$.quietHours.to").value("06:15:00"));
+    }
+
+    @Test
+    void refusesQuietHoursWithoutAnEnd() throws Exception {
+        String settings = "{\"reminderHour\":\"08:00\",\"desktopNotices\":true,"
+                + "\"quietHours\":{\"on\":true,\"from\":\"23:30\"}}";
+
+        api.putJson("/settings", settings)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.quietHours"));
+    }
+
+    @Test
+    void leavesQuietHoursAloneWhenTheyAreNotSent() throws Exception {
+        api.putJson("/settings", "{\"reminderHour\":\"09:00\",\"desktopNotices\":true}").andExpect(status().isOk());
+
+        api.read("/settings").andExpect(jsonPath("$.quietHours.from").value("22:00:00"));
     }
 }

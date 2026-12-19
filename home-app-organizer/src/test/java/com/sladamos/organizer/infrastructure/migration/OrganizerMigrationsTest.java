@@ -44,4 +44,16 @@ class OrganizerMigrationsTest {
                 jdbcTemplate.queryForObject("SELECT desktop_notices FROM organizer.reminder_setting", Boolean.class);
         assertThat(notices).isFalse();
     }
+
+    @Test
+    void leavesRemindersTheWayThePreviousReleaseReadsThem() {
+        migrate();
+        jdbcTemplate.execute("INSERT INTO organizer.task (id, title, description, recurrence, finished)"
+                + " VALUES (RANDOM_UUID(), 'Added by the previous release', '', 'NONE', FALSE)");
+
+        Boolean quiet = jdbcTemplate.queryForObject("SELECT quiet FROM organizer.reminder_setting", Boolean.class);
+        assertThat(quiet).isTrue();
+        assertThat(count("organizer.task WHERE remind_before_minutes IS NULL AND remind_every_minutes IS NULL"))
+                .isEqualTo(1);
+    }
 }

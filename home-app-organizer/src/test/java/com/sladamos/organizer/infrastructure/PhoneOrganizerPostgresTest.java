@@ -469,6 +469,29 @@ class PhoneOrganizerPostgresTest {
     }
 
     @Test
+    void tellsThePhoneAboutRemindersByTheClockAndQuietHours() throws SQLException {
+        keepTask("Mechanik", dueAtSix(today), ONE_OFF);
+        executeAsSuperuser("UPDATE organizer.task SET remind_before_count = 0, remind_before_unit = 'DAY',"
+                + " remind_before_minutes = 180, remind_every_days = 1, remind_every_minutes = 60");
+
+        assertThat(agenda("$.tasks[*].reminder.beforeMinutes")).isEqualTo("[180]");
+        assertThat(agenda("$.tasks[*].reminder.repeatEveryMinutes")).isEqualTo("[60]");
+        assertThat(agenda("$.tasks[*].reminder.count")).isEqualTo("[0]");
+        assertThat(agenda("$.tasks[*].reminder.repeatEveryDays")).isEqualTo("[1]");
+        assertThat(agenda("$.quietHours.from")).isEqualTo("[\"22:00\"]");
+        assertThat(agenda("$.quietHours.to")).isEqualTo("[\"08:00\"]");
+    }
+
+    @Test
+    void sendsNoQuietHoursWhenTheyAreOff() throws SQLException {
+        executeAsSuperuser("UPDATE organizer.reminder_setting SET quiet = FALSE");
+
+        assertThat(agenda("$.quietHours")).isEqualTo("[null]");
+
+        executeAsSuperuser("UPDATE organizer.reminder_setting SET quiet = TRUE");
+    }
+
+    @Test
     void finishesAOneOffTaskAndBringsItBack() throws SQLException {
         keepTask("Paczka", dueAtSix(today), ONE_OFF);
 
