@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConfirmService, ToastService } from '@home-app/shell';
 import { firstValueFrom } from 'rxjs';
 import { messageKeyOf } from '../shared/problem-message';
+import { NoteDrawingService } from './drawing/note-drawing.service';
 import { NotePageApiService } from './note-page-api.service';
 import { NotePageContent, NotePageText } from './note-page-models';
 import { NotePageService } from './note-page.service';
@@ -29,6 +30,7 @@ export class NotePageWritingService {
   private readonly notePageApiService = inject(NotePageApiService);
   private readonly notePageService = inject(NotePageService);
   private readonly notePictureService = inject(NotePictureService);
+  private readonly noteDrawingService = inject(NoteDrawingService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
 
@@ -123,6 +125,10 @@ export class NotePageWritingService {
     const { id, title, document, revision } = written;
     const content = { title: title.trim(), document, revision };
     try {
+      await this.noteDrawingService.store(document);
+      if (opened !== this.opened) {
+        return;
+      }
       const saved = await firstValueFrom(this.notePageApiService.write(id, content));
       this.notePageService.rename(id, content.title);
       if (opened === this.opened) {

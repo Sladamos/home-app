@@ -269,11 +269,11 @@ test('subpages are folded, moved and pinned', async ({ page, notebook }) => {
   await notebook.leaf('Rata').dragTo(notebook.leaf('Mieszkanie'));
   await expect(page.getByTestId('toast')).toContainText('Przeniesiono: Rata');
   await notebook.openPage('Mieszkanie');
-  await expect(page.getByTestId('subpages').getByRole('button')).toHaveText(['Oględziny', 'Rata']);
+  await expect(page.getByTestId('subpage')).toHaveText(['Oględziny', 'Rata']);
 
   await notebook.leaf('Mieszkanie').getByTestId('fold-page').click();
   await expect(notebook.leaves).toHaveCount(1);
-  await page.getByTestId('subpages').getByRole('button', { name: 'Rata' }).click();
+  await page.getByTestId('subpages').getByRole('button', { name: 'Rata', exact: true }).click();
   await expect(notebook.leaves).toHaveCount(3);
 
   await notebook.more('move');
@@ -500,7 +500,7 @@ test('an empty drawing disappears and a drawing never loses its lowest part', as
   }
   await page.getByTestId('draw-done').click();
   const height = async () => {
-    const box = await drawing.locator('svg').getAttribute('viewBox');
+    const box = await page.getByTestId('draw-area').locator('svg').getAttribute('viewBox');
     return Number(box?.split(' ').at(-1));
   };
   expect(await height()).toBeGreaterThan(160);

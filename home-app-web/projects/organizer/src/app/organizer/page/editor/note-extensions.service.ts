@@ -5,6 +5,7 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import StarterKit from '@tiptap/starter-kit';
+import { drawingWith } from '../drawing/drawing-node';
 import { NotePictureService } from '../note-picture.service';
 import { BlockViewService } from './block-view.service';
 import { codeBlockWith } from './code-node';
@@ -37,6 +38,7 @@ export class NoteExtensionsService {
       formulaBlockWith(this.blockViewService),
       formulaInlineWith(this.blockViewService),
       pictureWith(this.blockViewService, { urlOf, enlarge }),
+      drawingWith(this.blockViewService),
       TaskList,
       TaskItem.configure({ nested: true }),
       TableKit.configure({ table: { resizable: true, cellMinWidth: NARROWEST_COLUMN } }),

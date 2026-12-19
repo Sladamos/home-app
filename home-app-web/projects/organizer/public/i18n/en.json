@@ -672,7 +672,8 @@
         "code": "Code",
         "formula": "Formula",
         "quote": "Quote",
-        "line": "Line"
+        "line": "Line",
+        "drawing": "Drawing"
       },
       "addBlock": "Add a block below",
       "blockActions": "Drag or click",
@@ -741,7 +742,35 @@
           "formula": "Formula in the text"
         }
       },
-      "removeNamed": "Remove: {{title}}"
+      "removeNamed": "Remove: {{title}}",
+      "drawing": {
+        "tools": "Drawing",
+        "edit": "Edit the drawing",
+        "undo": "Undo (Ctrl+Z)",
+        "redo": "Redo (Ctrl+Y)",
+        "done": "Done",
+        "height": "Change the height",
+        "failed": "The drawing could not be read",
+        "tool": {
+          "PEN": "Pen",
+          "LINE": "Straight line",
+          "CIRCLE": "Compass",
+          "ERASER": "Eraser"
+        },
+        "colour": {
+          "INK": "Black or white",
+          "RED": "Red",
+          "ORANGE": "Orange",
+          "GREEN": "Green",
+          "BLUE": "Blue",
+          "VIOLET": "Violet"
+        },
+        "width": {
+          "3": "Thin",
+          "6": "Medium",
+          "12": "Thick"
+        }
+      }
     }
   }
 }

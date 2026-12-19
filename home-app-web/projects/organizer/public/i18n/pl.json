@@ -672,7 +672,8 @@
         "code": "Kod",
         "formula": "Wzór",
         "quote": "Cytat",
-        "line": "Linia"
+        "line": "Linia",
+        "drawing": "Rysunek"
       },
       "addBlock": "Dodaj blok niżej",
       "blockActions": "Przeciągnij albo kliknij",
@@ -741,7 +742,35 @@
           "formula": "Wzór w tekście"
         }
       },
-      "removeNamed": "Usuń: {{title}}"
+      "removeNamed": "Usuń: {{title}}",
+      "drawing": {
+        "tools": "Rysowanie",
+        "edit": "Edytuj rysunek",
+        "undo": "Cofnij (Ctrl+Z)",
+        "redo": "Ponów (Ctrl+Y)",
+        "done": "Gotowe",
+        "height": "Zmień wysokość",
+        "failed": "Nie udało się wczytać rysunku",
+        "tool": {
+          "PEN": "Pióro",
+          "LINE": "Linia prosta",
+          "CIRCLE": "Cyrkiel",
+          "ERASER": "Gumka"
+        },
+        "colour": {
+          "INK": "Czarny lub biały",
+          "RED": "Czerwony",
+          "ORANGE": "Pomarańczowy",
+          "GREEN": "Zielony",
+          "BLUE": "Niebieski",
+          "VIOLET": "Fioletowy"
+        },
+        "width": {
+          "3": "Cienka",
+          "6": "Średnia",
+          "12": "Gruba"
+        }
+      }
     }
   }
 }

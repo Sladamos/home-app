@@ -19,7 +19,14 @@ export type NoteIconName =
   | 'text'
   | 'picture'
   | 'line'
-  | 'info';
+  | 'info'
+  | 'pen'
+  | 'ruler'
+  | 'compass'
+  | 'eraser'
+  | 'undo'
+  | 'redo'
+  | 'pdf';
 
 @Component({
   selector: 'app-note-icon',
@@ -91,6 +98,32 @@ export type NoteIconName =
           <rect x="3" y="4" width="18" height="16" rx="3" />
           <circle cx="9" cy="10" r="1.8" />
           <path d="M4 18l5-5 4 4 3-3 4 4" />
+        }
+        @case ('pen') {
+          <path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4" />
+        }
+        @case ('eraser') {
+          <path d="M14 4l6 6-9 9H7l-4-4zM9 9l6 6M11 19h9" />
+        }
+        @case ('undo') {
+          <path d="M8 5L4 9l4 4M4 9h10a6 6 0 010 12h-4" />
+        }
+        @case ('redo') {
+          <path d="M16 5l4 4-4 4M20 9H10a6 6 0 000 12h4" />
+        }
+        @case ('pdf') {
+          <path
+            d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M12 11v6M9 14.5l3 3 3-3"
+          />
+        }
+        @case ('ruler') {
+          <path d="M5 19L19 5" />
+          <path d="M5 19h.01M19 5h.01" stroke-width="5" />
+        }
+        @case ('compass') {
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 12h9" />
+          <path d="M12 12h.01" stroke-width="4" />
         }
         @case ('info') {
           <circle cx="12" cy="12" r="9" />

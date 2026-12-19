@@ -3,6 +3,7 @@ import type {} from '@tiptap/extension-list';
 import type {} from '@tiptap/extension-table';
 import type {} from '@tiptap/starter-kit';
 import { NoteIconName } from '../note-icon';
+import { DRAWING } from '../drawing/drawing-node';
 import { FORMULA_BLOCK } from './formula-node';
 
 export const TEXT_BLOCK = 'text';
@@ -17,6 +18,7 @@ export interface NoteBlock {
 }
 
 const FORMULA = [{ type: FORMULA_BLOCK }, { type: 'paragraph' }];
+const DRAWING_AND_TEXT = [{ type: DRAWING }, { type: 'paragraph' }];
 const TABLE = { rows: 3, cols: 3, withHeaderRow: true };
 
 function block(
@@ -48,6 +50,7 @@ export const NOTE_BLOCKS: readonly NoteBlock[] = [
   block('toDo', 'toDo', '[ ]', (chain) => chain.toggleTaskList()),
   block('table', 'table', '', (chain) => chain.insertTable(TABLE)),
   block(PICTURE_BLOCK, 'picture', 'Ctrl+V', (chain) => chain),
+  block('drawing', 'pen', '', (chain) => chain.insertContent(DRAWING_AND_TEXT)),
   block('code', 'code', '```', (chain) => chain.setCodeBlock()),
   block('formula', 'formula', '$$', (chain) => chain.insertContent(FORMULA)),
   block('quote', 'quote', '>', (chain) => chain.setBlockquote()),
