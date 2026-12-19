@@ -79,7 +79,9 @@ export type OrganizerRecurrenceView = {
 export type OrganizerReminderView = {
   beforeCount: number;
   beforeUnit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  beforeMinutes?: number;
   repeatEveryDays?: number;
+  repeatEveryMinutes?: number;
 };
 
 export type OrganizerTaskView = {
@@ -104,7 +106,9 @@ export type OrganizerRecurrenceRequest = {
 export type OrganizerReminderRequest = {
   beforeCount?: number;
   beforeUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  beforeMinutes?: number;
   repeatEveryDays?: number;
+  repeatEveryMinutes?: number;
 };
 
 export type PutOrganizerTaskRequest = {
@@ -137,14 +141,28 @@ export type PutOrganizerStickyNoteOrderRequest = {
   noteIds?: Array<string>;
 };
 
+export type OrganizerQuietHoursRequest = {
+  on?: boolean;
+  from?: string;
+  to?: string;
+};
+
 export type PutOrganizerReminderSettingsRequest = {
   reminderHour?: string;
   desktopNotices?: boolean;
+  quietHours?: OrganizerQuietHoursRequest;
+};
+
+export type OrganizerQuietHoursView = {
+  on: boolean;
+  from: string;
+  to: string;
 };
 
 export type OrganizerReminderSettingsView = {
   reminderHour: string;
   desktopNotices: boolean;
+  quietHours: OrganizerQuietHoursView;
 };
 
 export type PutOrganizerNotePageRequest = {
@@ -171,6 +189,22 @@ export type PutOrganizerNotePageContentRequest = {
 
 export type OrganizerNotePageRevisionView = {
   revision: number;
+};
+
+export type OrganizerPointRequest = {
+  x?: number;
+  y?: number;
+};
+
+export type OrganizerPutNoteDrawingRequest = {
+  strokes?: Array<OrganizerStrokeRequest>;
+};
+
+export type OrganizerStrokeRequest = {
+  shape?: 'PEN' | 'LINE' | 'CIRCLE';
+  colour?: 'INK' | 'RED' | 'ORANGE' | 'GREEN' | 'BLUE' | 'VIOLET';
+  width?: number;
+  points?: Array<OrganizerPointRequest>;
 };
 
 export type PutOrganizerEquipmentRequest = {
@@ -224,6 +258,19 @@ export type OrganizerBackupSummaryView = {
   stickyNotes: number;
   notePages: number;
   equipment: number;
+};
+
+export type OrganizerPatchCompletionRequest = {
+  forgotten?: boolean;
+};
+
+export type OrganizerCompletionView = {
+  id: string;
+  taskId: string;
+  doneOn: string;
+  recordedAt: string;
+  due?: OrganizerDueView;
+  forgotten: boolean;
 };
 
 export type OrganizerTrashedWarrantyView = {
@@ -287,19 +334,27 @@ export type OrganizerTrashedNotePageView = {
   purgedOn: string;
 };
 
+export type OrganizerNoteDrawingView = {
+  strokes: Array<OrganizerStrokeView>;
+};
+
+export type OrganizerPointView = {
+  x: number;
+  y: number;
+};
+
+export type OrganizerStrokeView = {
+  shape: 'PEN' | 'LINE' | 'CIRCLE';
+  colour: 'INK' | 'RED' | 'ORANGE' | 'GREEN' | 'BLUE' | 'VIOLET';
+  width: number;
+  points: Array<OrganizerPointView>;
+};
+
 export type OrganizerTrashedEquipmentView = {
   id: string;
   name: string;
   trashedOn: string;
   purgedOn: string;
-};
-
-export type OrganizerCompletionView = {
-  id: string;
-  taskId: string;
-  doneOn: string;
-  recordedAt: string;
-  due?: OrganizerDueView;
 };
 
 export type RestoreOrganizerWarrantyFromTrashData = {
@@ -681,6 +736,48 @@ export type DeleteOrganizerCompletionResponses = {
 
 export type DeleteOrganizerCompletionResponse =
   DeleteOrganizerCompletionResponses[keyof DeleteOrganizerCompletionResponses];
+
+export type PatchOrganizerCompletionData = {
+  body: OrganizerPatchCompletionRequest;
+  path: {
+    taskId: string;
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/tasks/{taskId}/completions/{id}';
+};
+
+export type PatchOrganizerCompletionErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PatchOrganizerCompletionError =
+  PatchOrganizerCompletionErrors[keyof PatchOrganizerCompletionErrors];
+
+export type PatchOrganizerCompletionResponses = {
+  /**
+   * The completion left the history or came back; the task is the same
+   */
+  200: OrganizerCompletionView;
+};
+
+export type PatchOrganizerCompletionResponse =
+  PatchOrganizerCompletionResponses[keyof PatchOrganizerCompletionResponses];
 
 export type PutOrganizerCompletionData = {
   body: PutOrganizerCompletionRequest;
@@ -1465,6 +1562,89 @@ export type PutOrganizerNotePageInTrashResponses = {
 
 export type PutOrganizerNotePageInTrashResponse =
   PutOrganizerNotePageInTrashResponses[keyof PutOrganizerNotePageInTrashResponses];
+
+export type OrganizerNoteDrawingData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-drawings/{id}';
+};
+
+export type OrganizerNoteDrawingErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerNoteDrawingError =
+  OrganizerNoteDrawingErrors[keyof OrganizerNoteDrawingErrors];
+
+export type OrganizerNoteDrawingResponses = {
+  /**
+   * The drawing; a changed drawing has another id
+   */
+  200: OrganizerNoteDrawingView;
+};
+
+export type OrganizerNoteDrawingResponse =
+  OrganizerNoteDrawingResponses[keyof OrganizerNoteDrawingResponses];
+
+export type PutOrganizerNoteDrawingData = {
+  body: OrganizerPutNoteDrawingRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/note-drawings/{id}';
+};
+
+export type PutOrganizerNoteDrawingErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerNoteDrawingError =
+  PutOrganizerNoteDrawingErrors[keyof PutOrganizerNoteDrawingErrors];
+
+export type PutOrganizerNoteDrawingResponses = {
+  /**
+   * This drawing was stored before; nothing changed
+   */
+  200: unknown;
+  /**
+   * The drawing waits to be used in a page
+   */
+  201: unknown;
+};
 
 export type PutOrganizerEquipmentData = {
   body: PutOrganizerEquipmentRequest;
@@ -2783,6 +2963,47 @@ export type OrganizerEquipmentTrashResponses = {
 
 export type OrganizerEquipmentTrashResponse =
   OrganizerEquipmentTrashResponses[keyof OrganizerEquipmentTrashResponses];
+
+export type ClearOrganizerHistoryData = {
+  body?: never;
+  path?: never;
+  query: {
+    doneBefore: string;
+  };
+  url: '/api/organizer/completions';
+};
+
+export type ClearOrganizerHistoryErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type ClearOrganizerHistoryError =
+  ClearOrganizerHistoryErrors[keyof ClearOrganizerHistoryErrors];
+
+export type ClearOrganizerHistoryResponses = {
+  /**
+   * The history from before this day is gone; tasks stay as they were
+   */
+  204: void;
+};
+
+export type ClearOrganizerHistoryResponse =
+  ClearOrganizerHistoryResponses[keyof ClearOrganizerHistoryResponses];
 
 export type OrganizerCompletionsData = {
   body?: never;
