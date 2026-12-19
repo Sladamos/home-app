@@ -10,6 +10,7 @@ import {
   OrganizerReminderView,
   OrganizerTaskView,
   OrganizerTrashedTaskView,
+  OrganizerPatchCompletionRequest,
   PutOrganizerCompletionRequest,
   PutOrganizerTaskDueRequest,
   PutOrganizerTaskRequest,
@@ -108,6 +109,15 @@ export class OrganizerApiService {
 
   undoCompletion({ id, taskId }: Completion): Observable<unknown> {
     return this.httpClient.delete(`${API}/tasks/${taskId}/completions/${id}`);
+  }
+
+  changeForgotten({ id, taskId }: Completion, forgotten: boolean): Observable<unknown> {
+    const request: OrganizerPatchCompletionRequest = { forgotten };
+    return this.httpClient.patch(`${API}/tasks/${taskId}/completions/${id}`, request);
+  }
+
+  clearHistory(doneBefore: string): Observable<unknown> {
+    return this.httpClient.delete(`${API}/completions`, { params: { doneBefore } });
   }
 
   moveToTrash(id: string): Observable<unknown> {

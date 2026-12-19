@@ -37,6 +37,7 @@ export class OrganizerService {
   readonly settings = this.currentSettings.asReadonly();
   readonly trash = computed(() => this.contents().trash);
   readonly completions = computed(() => this.contents().completions);
+  readonly history = computed(() => this.completions().filter(({ forgotten }) => !forgotten));
   readonly waitingTasks = computed(() => this.contents().tasks.filter((task) => !task.finished));
 
   load(): void {
@@ -85,6 +86,18 @@ export class OrganizerService {
 
   undoCompletion(completion: Completion): Observable<void> {
     return this.changing(this.organizerApiService.undoCompletion(completion));
+  }
+
+  forgetCompletion(completion: Completion): Observable<void> {
+    return this.changing(this.organizerApiService.changeForgotten(completion, true));
+  }
+
+  recallCompletion(completion: Completion): Observable<void> {
+    return this.changing(this.organizerApiService.changeForgotten(completion, false));
+  }
+
+  clearHistory(doneBefore: string): Observable<void> {
+    return this.changing(this.organizerApiService.clearHistory(doneBefore));
   }
 
   moveToTrash(id: string): Observable<void> {

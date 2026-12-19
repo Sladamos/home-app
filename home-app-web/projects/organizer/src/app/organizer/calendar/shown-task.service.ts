@@ -39,7 +39,7 @@ export class ShownTaskService {
   );
   readonly done = computed<readonly DoneTask[]>(() =>
     this.organizerService
-      .completions()
+      .history()
       .map((completion) => ({
         ...completion,
         title: this.organizerService.taskOf(completion.taskId)?.title ?? '',

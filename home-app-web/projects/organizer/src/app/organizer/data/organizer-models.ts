@@ -73,6 +73,7 @@ export interface Completion {
   readonly taskId: string;
   readonly doneOn: string;
   readonly due: TaskDue | null;
+  readonly forgotten: boolean;
 }
 
 export interface TrashedTask {

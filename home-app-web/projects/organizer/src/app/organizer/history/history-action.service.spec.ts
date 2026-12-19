@@ -74,6 +74,6 @@ describe('HistoryActionService', () => {
       messageKey: 'organizer.toast.forgotten',
       params: { what: '3 wpisy' },
     });
-    expect(toastService.current()?.undo).toBeUndefined();
+    expect(toastService.current()?.undo).toBeNull();
   });
 });

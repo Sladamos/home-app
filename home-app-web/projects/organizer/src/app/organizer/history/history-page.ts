@@ -2,11 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { AppIcon, LocalFormatService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DoneTask, ShownTaskService } from '../calendar/shown-task.service';
+import { OrganizerService } from '../data/organizer.service';
 import { CalendarDayService } from '../dates/calendar-day.service';
 import { OrganizerDialogService } from '../dialog/organizer-dialog.service';
+import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { TaskSearch } from '../shared/task-search';
 import { TaskSearchService } from '../shared/task-search.service';
 import { TaskTextService } from '../shared/task-text.service';
+import { HistoryActionService } from './history-action.service';
 
 @Component({
   selector: 'app-history-page',
@@ -14,6 +17,19 @@ import { TaskTextService } from '../shared/task-text.service';
   template: `
     <app-task-search />
     <ng-container *transloco="let t">
+      <div class="page-top">
+        <h2>{{ t('organizer.side.history') }}</h2>
+        @if (organizerService.history().length) {
+          <button
+            type="button"
+            class="btn danger"
+            data-testid="clear-history"
+            (click)="organizerDialogService.clearHistory()"
+          >
+            <app-icon name="trash" />{{ t('organizer.history.clear') }}
+          </button>
+        }
+      </div>
       @for (day of days(); track day.date) {
         <h3 class="day">{{ taskTextService.day(day.date) }}</h3>
         <div class="rows">
@@ -37,6 +53,17 @@ import { TaskTextService } from '../shared/task-text.service';
                 </span>
               </button>
               <app-icon class="done-mark" name="check" />
+              <button
+                type="button"
+                class="icon-btn forget"
+                data-testid="forget"
+                [attr.title]="t('organizer.history.forget')"
+                [attr.aria-label]="t('organizer.history.forgetNamed', { title: done.title })"
+                [disabled]="organizerSavingService.saving()"
+                (click)="historyActionService.forget(done)"
+              >
+                <app-icon name="trash" />
+              </button>
             </div>
           }
         </div>
@@ -51,12 +78,27 @@ import { TaskTextService } from '../shared/task-text.service';
       }
     </ng-container>
   `,
+  styles: `
+    .forget {
+      flex: none;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .forget:hover,
+    .forget:focus-visible {
+      color: var(--danger);
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HistoryPage {
   private readonly shownTaskService = inject(ShownTaskService);
   private readonly calendarDayService = inject(CalendarDayService);
   private readonly localFormatService = inject(LocalFormatService);
+  protected readonly organizerService = inject(OrganizerService);
+  protected readonly historyActionService = inject(HistoryActionService);
+  protected readonly organizerSavingService = inject(OrganizerSavingService);
   protected readonly organizerDialogService = inject(OrganizerDialogService);
   protected readonly taskSearchService = inject(TaskSearchService);
   protected readonly taskTextService = inject(TaskTextService);

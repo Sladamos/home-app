@@ -87,7 +87,7 @@ test('a reminder hours before asks for the hour of the task', async ({ page, age
   const form = page.getByTestId('task-form');
   await expect(form).toContainText('Podaj godzinę zadania albo wybierz dni.');
   await expect(form.getByTestId('before-count')).toHaveValue('3');
-  await form.getByTestId('time').click();
+  await form.getByTestId('due-time').click();
   await page.getByTestId('hour-18').click();
   await page.getByTestId('minute-00').click();
   await expect(form).not.toContainText('Podaj godzinę zadania');

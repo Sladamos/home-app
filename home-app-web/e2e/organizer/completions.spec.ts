@@ -81,11 +81,11 @@ test('the history lists what was done and only the last one can be undone', asyn
   const items = page.getByTestId('history-item');
   await expect(items).toHaveCount(2);
 
-  await items.last().getByRole('button').click();
+  await items.last().locator('.open').click();
   await expect(page.getByTestId('completion-details')).toBeVisible();
   await expect(page.getByTestId('undo-completion')).toHaveCount(0);
   await page.getByTestId('close').click();
-  await items.first().getByRole('button').click();
+  await items.first().locator('.open').click();
   await page.getByTestId('undo-completion').click();
   await expect(items).toHaveCount(1);
 });

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { OrganizerService } from '../data/organizer.service';
+import { HistoryActionService } from '../history/history-action.service';
 import { OrganizerModal } from '../shared/organizer-modal';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { TaskTextService } from '../shared/task-text.service';
@@ -43,6 +44,15 @@ import { TaskActionService } from './task-action.service';
             }
             <button
               type="button"
+              class="btn danger"
+              data-testid="forget-completion"
+              [disabled]="organizerSavingService.saving()"
+              (click)="historyActionService.forget(completion)"
+            >
+              {{ t('organizer.history.forget') }}
+            </button>
+            <button
+              type="button"
               class="btn primary"
               data-testid="close"
               (click)="organizerDialogService.close()"
@@ -59,6 +69,7 @@ import { TaskActionService } from './task-action.service';
 export class CompletionDetails {
   private readonly organizerService = inject(OrganizerService);
   protected readonly organizerDialogService = inject(OrganizerDialogService);
+  protected readonly historyActionService = inject(HistoryActionService);
   protected readonly taskActionService = inject(TaskActionService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
   protected readonly taskTextService = inject(TaskTextService);

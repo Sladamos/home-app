@@ -11,6 +11,7 @@ export type OpenOrganizerDialog =
   | { readonly kind: 'move'; readonly id: string; readonly date: string }
   | { readonly kind: 'completion'; readonly id: string }
   | { readonly kind: 'done'; readonly id: string }
+  | { readonly kind: 'clearHistory' }
   | { readonly kind: 'warranty'; readonly id: string }
   | {
       readonly kind: 'warrantyForm';
@@ -52,6 +53,10 @@ export class OrganizerDialogService {
 
   openCompletion(id: string): void {
     this.opened.set({ kind: 'done', id });
+  }
+
+  clearHistory(): void {
+    this.opened.set({ kind: 'clearHistory' });
   }
 
   openWarranty(id: string): void {

@@ -18,6 +18,7 @@ import { TaskForm } from './dialog/task-form';
 import { EquipmentDetails } from './equipment/equipment-details';
 import { EquipmentForm } from './equipment/equipment-form';
 import { EquipmentService } from './equipment/equipment.service';
+import { ClearHistoryForm } from './history/clear-history-form';
 import { NoteWritingService } from './note/note-writing.service';
 import { StickyNoteService } from './note/sticky-note.service';
 import { NotePageWritingService } from './page/note-page-writing.service';
@@ -41,6 +42,7 @@ const PHONE_CHECK_MILLIS = 10_000;
   selector: 'app-organizer-layout',
   imports: [
     AppIcon,
+    ClearHistoryForm,
     CompletionDetails,
     CompletionForm,
     EquipmentDetails,
@@ -110,7 +112,7 @@ export class OrganizerLayout {
     {
       address: '/history',
       name: 'history',
-      count: this.organizerService.completions().length,
+      count: this.organizerService.history().length,
       open: this.url().startsWith('/history'),
     },
     {

@@ -31,6 +31,7 @@ export class TaskActionService {
       taskId: task.id,
       doneOn: this.todayService.today(),
       due: task.due,
+      forgotten: false,
     };
     const completing = this.organizerService.complete(completion, next);
     this.organizerSavingService.save(completing, () => {

@@ -241,7 +241,30 @@
         "other": "{{count}} days late"
       },
       "empty": "Nothing done yet",
-      "nothingFound": "Nothing with “{{query}}”"
+      "nothingFound": "Nothing with “{{query}}”",
+      "clear": "Clear history",
+      "forget": "Remove from history",
+      "forgetNamed": "Remove from history: {{title}}",
+      "doneBefore": "Done before",
+      "nothingToClear": "There are no such entries.",
+      "periods": {
+        "MONTH": "Older than a month",
+        "HALF_YEAR": "Older than half a year",
+        "YEAR": "Older than a year",
+        "ALL": "All of it"
+      },
+      "entries": {
+        "one": "{{count}} entry",
+        "few": "{{count}} entries",
+        "many": "{{count}} entries",
+        "other": "{{count}} entries"
+      },
+      "toClear": {
+        "one": "{{count}} entry will be gone. This cannot be undone.",
+        "few": "{{count}} entries will be gone. This cannot be undone.",
+        "many": "{{count}} entries will be gone. This cannot be undone.",
+        "other": "{{count}} entries will be gone. This cannot be undone."
+      }
     },
     "trash": {
       "empty": "The trash is empty",
@@ -291,7 +314,8 @@
       "undone": "Undone",
       "trashed": "“{{title}}” is in the trash",
       "restored": "Restored: {{title}}",
-      "trashEmptied": "The trash was emptied"
+      "trashEmptied": "The trash was emptied",
+      "forgotten": "Removed from history: {{what}}"
     },
     "discard": {
       "title": "Discard changes?",

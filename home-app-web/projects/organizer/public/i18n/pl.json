@@ -241,7 +241,30 @@
         "other": "{{count}} dni po terminie"
       },
       "empty": "Nic jeszcze nie zrobiono",
-      "nothingFound": "Nic ze słowem „{{query}}”"
+      "nothingFound": "Nic ze słowem „{{query}}”",
+      "clear": "Wyczyść historię",
+      "forget": "Usuń z historii",
+      "forgetNamed": "Usuń z historii: {{title}}",
+      "doneBefore": "Zrobione przed",
+      "nothingToClear": "Nie ma takich wpisów.",
+      "periods": {
+        "MONTH": "Starsza niż miesiąc",
+        "HALF_YEAR": "Starsza niż pół roku",
+        "YEAR": "Starsza niż rok",
+        "ALL": "Cała"
+      },
+      "entries": {
+        "one": "{{count}} wpis",
+        "few": "{{count}} wpisy",
+        "many": "{{count}} wpisów",
+        "other": "{{count}} wpisu"
+      },
+      "toClear": {
+        "one": "Zniknie {{count}} wpis. Tego nie da się cofnąć.",
+        "few": "Znikną {{count}} wpisy. Tego nie da się cofnąć.",
+        "many": "Zniknie {{count}} wpisów. Tego nie da się cofnąć.",
+        "other": "Zniknie {{count}} wpisu. Tego nie da się cofnąć."
+      }
     },
     "trash": {
       "empty": "Kosz jest pusty",
@@ -291,7 +314,8 @@
       "undone": "Cofnięto",
       "trashed": "„{{title}}” jest w koszu",
       "restored": "Przywrócono: {{title}}",
-      "trashEmptied": "Opróżniono kosz"
+      "trashEmptied": "Opróżniono kosz",
+      "forgotten": "Usunięto z historii: {{what}}"
     },
     "discard": {
       "title": "Porzucić zmiany?",
