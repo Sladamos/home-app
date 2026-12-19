@@ -23,7 +23,7 @@ public class JpaTaskCompletionRepository implements TaskCompletionRepository {
 
     @Override
     public List<TaskCompletion> all() {
-        return taskCompletionJpaEntityRepository.findAllByOrderByDoneOnDescRecordedAtDesc().stream()
+        return taskCompletionJpaEntityRepository.findAllByOrderByDoneOnDescRecordedAtDescEntryNumberDesc().stream()
                 .map(taskCompletionPersistenceMapper::toCompletion)
                 .toList();
     }
@@ -38,7 +38,7 @@ public class JpaTaskCompletionRepository implements TaskCompletionRepository {
     @Override
     public Optional<TaskCompletion> newestOf(TaskId taskId) {
         return taskCompletionJpaEntityRepository
-                .findFirstByTaskIdOrderByRecordedAtDesc(taskId.value())
+                .findFirstByTaskIdOrderByRecordedAtDescEntryNumberDesc(taskId.value())
                 .map(taskCompletionPersistenceMapper::toCompletion);
     }
 

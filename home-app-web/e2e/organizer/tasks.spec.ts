@@ -43,7 +43,7 @@ test('the form says what is missing and saves nothing', async ({ page, agenda })
   await page.getByTestId('save').click();
 
   const form = page.getByTestId('task-form');
-  await expect(form).toContainText('Podaj, co trzeba zrobić');
+  await expect(form).toContainText('Podaj nazwę');
   await expect(form).toContainText('Liczba od 1 do 999');
   await page.getByTestId('title').fill('Pościel');
   await page.getByTestId('after-done-count').fill('14');

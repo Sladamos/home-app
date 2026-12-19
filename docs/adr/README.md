@@ -58,3 +58,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0033](0033-organizer-on-the-phone.md) | Organizer on the phone | Accepted |
 | [0034](0034-warranties-with-proofs-of-purchase.md) | Warranties with proofs of purchase | Accepted |
 | [0035](0035-modules-and-whole-backup-in-the-settings.md) | Modules and the backup of everything in the settings | Accepted |
+| [0036](0036-sticky-notes-and-task-details-from-the-phone.md) | Sticky notes and task details from the phone | Accepted |

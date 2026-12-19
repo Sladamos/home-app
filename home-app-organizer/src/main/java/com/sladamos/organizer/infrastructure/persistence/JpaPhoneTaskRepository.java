@@ -29,6 +29,6 @@ public class JpaPhoneTaskRepository implements PhoneTaskRepository {
 
     private PhoneTask phoneTaskOf(PhoneTaskJpaEntity entity) {
         PhoneTaskId id = new PhoneTaskId(entity.getId());
-        return new PhoneTask(id, entity.getWrittenText(), entity.getWrittenAt());
+        return new PhoneTask(id, entity.getWrittenText(), entity.getDescription(), entity.getWrittenAt());
     }
 }

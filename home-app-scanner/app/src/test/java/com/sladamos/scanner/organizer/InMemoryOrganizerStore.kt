@@ -5,6 +5,7 @@ class InMemoryOrganizerStore : OrganizerStore {
     var sentences = emptyList<WrittenSentence>()
     var operations = emptyList<QueuedOperation>()
     var draft = ""
+    var descriptionDraft = ""
 
     override fun readSentences(): List<WrittenSentence> = sentences
 
@@ -22,5 +23,11 @@ class InMemoryOrganizerStore : OrganizerStore {
 
     override fun saveDraft(text: String) {
         draft = text
+    }
+
+    override fun readDescriptionDraft(): String = descriptionDraft
+
+    override fun saveDescriptionDraft(description: String) {
+        descriptionDraft = description
     }
 }

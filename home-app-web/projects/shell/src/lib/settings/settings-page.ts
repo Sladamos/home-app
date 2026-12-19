@@ -1,3 +1,4 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppIcon } from '../app-icon';
@@ -9,6 +10,8 @@ import { ThemeService } from '../core/theme/theme.service';
 import { PhonesPage } from '../phones/phones-page';
 import { DesktopShortcutService } from './desktop-shortcut.service';
 import { ModuleChoiceService, OfferedModule } from './module-choice.service';
+import { MODULE_SETTINGS } from './module-settings';
+import { SettingsBox } from './settings-box';
 import { WholeBackupService } from './whole-backup.service';
 
 const OWN_LANGUAGE_NAMES: Record<AppLanguage, string> = { pl: 'Polski', en: 'English' };
@@ -17,7 +20,7 @@ const THEMES: readonly AppTheme[] = ['light', 'dark'];
 
 @Component({
   selector: 'app-settings-page',
-  imports: [AppIcon, PhonesPage, TranslocoDirective],
+  imports: [AppIcon, NgComponentOutlet, PhonesPage, SettingsBox, TranslocoDirective],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +32,7 @@ export class SettingsPage implements OnInit {
   protected readonly moduleChoiceService = inject(ModuleChoiceService);
   protected readonly wholeBackupService = inject(WholeBackupService);
   private readonly localFormatService = inject(LocalFormatService);
+  protected readonly moduleSettingsShown = inject(MODULE_SETTINGS);
   protected readonly languages = APP_LANGUAGES;
   protected readonly ownLanguageNames = OWN_LANGUAGE_NAMES;
   protected readonly themes = THEMES;

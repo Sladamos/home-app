@@ -5,6 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.HomeApp;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
+import com.sladamos.organizer.domain.note.NoteColour;
+import com.sladamos.organizer.domain.note.StickyNote;
+import com.sladamos.organizer.domain.note.StickyNoteContent;
+import com.sladamos.organizer.domain.note.StickyNoteId;
+import com.sladamos.organizer.domain.note.StickyNoteRepository;
+import com.sladamos.organizer.domain.note.StickyNoteState;
 import com.sladamos.organizer.domain.task.CompletionId;
 import com.sladamos.organizer.domain.task.CompletionTime;
 import com.sladamos.organizer.domain.task.Interval;
@@ -78,6 +84,9 @@ class OrganizerPostgresTest {
     private WarrantyProofRepository warrantyProofRepository;
 
     @Autowired
+    private StickyNoteRepository stickyNoteRepository;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
@@ -130,6 +139,9 @@ class OrganizerPostgresTest {
         ProofId proofId = new ProofId(UUID.randomUUID());
         warrantyProofRepository.save(
                 new WarrantyProof(proofId, warranty.id(), new ProofName("faktura.pdf"), ProofKind.PDF));
+        StickyNoteContent content = new StickyNoteContent("Książka u babci", NoteColour.YELLOW);
+        StickyNoteState state = new StickyNoteState(-3, DECEMBER_15, Optional.of(DECEMBER_15));
+        stickyNoteRepository.save(new StickyNote(new StickyNoteId(UUID.randomUUID()), content, state));
         OrganizerContents filled = organizerContentsRepository.current();
 
         replaceInTransaction(empty);

@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -24,24 +23,16 @@ import com.sladamos.scanner.HomeAppColors
 import com.sladamos.scanner.R
 import kotlinx.coroutines.delay
 
-class OrganizerToastBar(
-    private val organizerController: OrganizerController,
-    private val homeAppColors: HomeAppColors,
-) {
+class OrganizerToastBar(private val homeAppColors: HomeAppColors) {
 
     private val shownMillis = 7_000L
     private val barShape = RoundedCornerShape(14.dp)
 
     @Composable
-    fun Content(modifier: Modifier) {
-        val organizerState = organizerController.organizerState
-        val toast = organizerState.toast ?: return
-        val agendaText = AgendaText(LocalResources.current, organizerState.today)
-        val text = toast.date?.let { date -> stringResource(toast.text, agendaText.fullDay(date)) }
-            ?: stringResource(toast.text)
+    fun Content(modifier: Modifier, toast: Any, barMessage: BarMessage) {
         LaunchedEffect(toast) {
             delay(shownMillis)
-            organizerController.hideToast()
+            barMessage.onHide()
         }
         Row(
             modifier = modifier.fillMaxWidth()
@@ -52,13 +43,13 @@ class OrganizerToastBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text,
+                barMessage.text,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
                 color = homeAppColors.surface,
             )
-            if (toast.undo != null) {
-                TextButton(onClick = { organizerController.undo() }) {
+            barMessage.onUndo?.let { undo ->
+                TextButton(onClick = undo) {
                     Text(
                         stringResource(R.string.organizer_undo),
                         style = MaterialTheme.typography.titleSmall,

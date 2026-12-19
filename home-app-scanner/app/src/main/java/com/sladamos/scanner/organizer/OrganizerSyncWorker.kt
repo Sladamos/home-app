@@ -7,6 +7,11 @@ import com.sladamos.scanner.connection.DatabaseFunctions
 import com.sladamos.scanner.connection.EncryptedConnectionStore
 import com.sladamos.scanner.connection.PhoneConnection
 import com.sladamos.scanner.connection.SavedConnectionText
+import com.sladamos.scanner.organizer.note.DatabaseNotesRelay
+import com.sladamos.scanner.organizer.note.NoteDelivery
+import com.sladamos.scanner.organizer.note.NotesReader
+import com.sladamos.scanner.organizer.note.NotesText
+import com.sladamos.scanner.organizer.note.PreferencesNotesStore
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,8 +21,8 @@ class OrganizerSyncWorker(context: Context, workerParameters: WorkerParameters) 
 
     private val answersWorthRepeating =
         listOf(OrganizerAnswer.NOT_DELIVERED, OrganizerAnswer.OLD_ORGANIZER, OrganizerAnswer.TOO_MANY)
-    private val organizerRelay =
-        DatabaseOrganizerRelay(DatabaseFunctions(), AgendaReader(), OrganizerReplyReader())
+    private val phoneFunctions = PhoneFunctions(DatabaseFunctions())
+    private val organizerRelay = DatabaseOrganizerRelay(phoneFunctions, AgendaReader(), OrganizerReplyReader())
 
     override suspend fun doWork(): Result {
         val connectionStore = EncryptedConnectionStore(applicationContext, SavedConnectionText())
@@ -29,11 +34,20 @@ class OrganizerSyncWorker(context: Context, workerParameters: WorkerParameters) 
         val organizerStore =
             PreferencesOrganizerStore(applicationContext, WrittenSentencesText(), QueuedOperationsText())
         val organizerAnswer = OrganizerDelivery(organizerStore, organizerRelay).deliverWaiting(phoneConnection)
+        val notesAnswer = deliverNotes(phoneConnection)
         val organizerReminders = OrganizerReminders(applicationContext)
         val agendaStatus =
             if (organizerReminders.active()) remind(organizerReminders, phoneConnection) else AgendaStatus.RECEIVED
-        val repeat = organizerAnswer in answersWorthRepeating || agendaStatus == AgendaStatus.NOT_RECEIVED
+        val undelivered = listOf(organizerAnswer, notesAnswer).any { answer -> answer in answersWorthRepeating }
+        val repeat = undelivered || agendaStatus == AgendaStatus.NOT_RECEIVED
         return if (repeat) Result.retry() else Result.success()
+    }
+
+    private fun deliverNotes(phoneConnection: PhoneConnection): OrganizerAnswer {
+        val notesText = NotesText()
+        val notesRelay = DatabaseNotesRelay(phoneFunctions, NotesReader(notesText), OrganizerReplyReader())
+        val notesStore = PreferencesNotesStore(applicationContext, notesText)
+        return NoteDelivery(notesStore, notesRelay).deliverWaiting(phoneConnection)
     }
 
     private fun remind(organizerReminders: OrganizerReminders, phoneConnection: PhoneConnection): AgendaStatus {

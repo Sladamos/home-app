@@ -71,6 +71,26 @@ public class OrganizerApiClient {
         return mockMvc.perform(put(API + "/warranty-trash/" + warrantyId));
     }
 
+    public String stickyNote(String text, String colour) {
+        return "{\"text\":\"" + text + "\",\"colour\":\"" + colour + "\"}";
+    }
+
+    public String addStickyNote(String text) throws Exception {
+        String id = UUID.randomUUID().toString();
+        String note = stickyNote(text, "YELLOW");
+        putJson("/sticky-notes/" + id, note).andExpect(status().isCreated());
+        return id;
+    }
+
+    public ResultActions trashStickyNote(String noteId) throws Exception {
+        return mockMvc.perform(put(API + "/sticky-note-trash/" + noteId));
+    }
+
+    public ResultActions orderStickyNotes(String... noteIds) throws Exception {
+        String ids = String.join("\",\"", noteIds);
+        return putJson("/sticky-note-order", "{\"noteIds\":[\"" + ids + "\"]}");
+    }
+
     public String addTask(String json) throws Exception {
         String id = UUID.randomUUID().toString();
         putJson("/tasks/" + id, json).andExpect(status().isCreated());

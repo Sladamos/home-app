@@ -12,6 +12,7 @@ class PreferencesOrganizerStore(
     private val sentencesKey = "sentences"
     private val operationsKey = "operations"
     private val draftKey = "draft"
+    private val descriptionDraftKey = "descriptionDraft"
 
     override fun readSentences(): List<WrittenSentence> {
         return writtenSentencesText.read(preferences.getString(sentencesKey, null).orEmpty())
@@ -39,5 +40,11 @@ class PreferencesOrganizerStore(
 
     override fun saveDraft(text: String) {
         preferences.edit().putString(draftKey, text).apply()
+    }
+
+    override fun readDescriptionDraft(): String = preferences.getString(descriptionDraftKey, null).orEmpty()
+
+    override fun saveDescriptionDraft(description: String) {
+        preferences.edit().putString(descriptionDraftKey, description).apply()
     }
 }

@@ -38,16 +38,18 @@ class MoveSheet(private val organizerController: OrganizerController, private va
     private val organizerParts = OrganizerParts(homeAppLook)
     private val bottomSheet = BottomSheet(homeAppColors)
     private val monthPicker = MonthPicker(homeAppLook)
+    private val hourPicker = HourPicker(homeAppLook)
     private val shiftRow = ShiftRow(organizerParts, homeAppColors)
     private val optionShape = RoundedCornerShape(14.dp)
 
     @Composable
     fun Content(agendaTask: AgendaTask, onClose: () -> Unit) {
-        val from = agendaTask.due?.date
-        var moveDraft by remember(agendaTask) { mutableStateOf(MoveDraft(from, from, false)) }
+        val from = agendaTask.due
+        var moveDraft by remember(agendaTask) { mutableStateOf(MoveDraft(from, from?.date, from?.time, false)) }
         var picking by remember { mutableStateOf(false) }
+        var pickingHour by remember { mutableStateOf(false) }
         var discarding by remember { mutableStateOf(false) }
-        val leave = { if (moveDraft.changed) discarding = true else onClose() }
+        val leave = { if (moveDraft.newDue != null) discarding = true else onClose() }
         bottomSheet.Content(leave) {
             organizerParts.SheetTitle(agendaTask.title)
             ChosenDate(moveDraft)
@@ -56,7 +58,11 @@ class MoveSheet(private val organizerController: OrganizerController, private va
                 shiftRow.Content { count, unit -> moveDraft = moveDraft.shift(count, unit) }
             }
             homeAppParts.SecondaryButton(stringResource(R.string.organizer_pick_day)) { picking = true }
-            if (from != null && agendaTask.recurrence?.kind == RecurrenceKind.FIXED) {
+            if (moveDraft.date != null) {
+                val hour = if (moveDraft.time == null) R.string.organizer_set_hour else R.string.organizer_change_hour
+                homeAppParts.SecondaryButton(stringResource(hour)) { pickingHour = true }
+            }
+            if (from != null && moveDraft.dateChanged && agendaTask.recurrence?.kind == RecurrenceKind.FIXED) {
                 Scope(moveDraft.wholeSchedule) { whole -> moveDraft = moveDraft.copy(wholeSchedule = whole) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -78,23 +84,29 @@ class MoveSheet(private val organizerController: OrganizerController, private va
                 picking = false
             }
         }
+        if (pickingHour) {
+            hourPicker.Content(moveDraft.time, { pickingHour = false }) { time ->
+                moveDraft = moveDraft.copy(time = time)
+                pickingHour = false
+            }
+        }
         if (discarding) {
             organizerParts.DiscardQuestion({ discarding = false }, onClose)
         }
     }
 
     private fun save(agendaTask: AgendaTask, moveDraft: MoveDraft) {
-        moveDraft.newDate?.let { newDate ->
-            organizerController.move(agendaTask, newDate, moveDraft.wholeSchedule)
+        moveDraft.newDue?.let { newDue ->
+            organizerController.move(agendaTask, newDue, moveDraft.wholeSchedule)
         }
     }
 
     @Composable
     private fun ChosenDate(moveDraft: MoveDraft) {
         val agendaText = AgendaText(LocalResources.current, organizerController.organizerState.today)
-        val label = if (moveDraft.newDate == null) R.string.organizer_due else R.string.organizer_new_due
+        val label = if (moveDraft.newDue == null) R.string.organizer_due else R.string.organizer_new_due
         val undated = stringResource(R.string.organizer_undated)
-        val shown = moveDraft.date?.let { date -> agendaText.capital(agendaText.fullDay(date)) } ?: undated
+        val shown = moveDraft.due?.let { due -> agendaText.capital(agendaText.due(due)) } ?: undated
         organizerParts.DateBlock(stringResource(label), shown)
     }
 

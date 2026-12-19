@@ -1,7 +1,6 @@
 <ng-container *transloco="let t">
   <h2>{{ t('settings.title') }}</h2>
-  <section class="box" aria-labelledby="settings-look">
-    <h3 id="settings-look">{{ t('settings.look') }}</h3>
+  <app-settings-box [heading]="t('settings.look')">
     <div class="row">
       <span id="settings-language">{{ t('language.label') }}</span>
       <div class="choice" role="group" aria-labelledby="settings-language">
@@ -33,10 +32,12 @@
         }
       </div>
     </div>
-  </section>
+  </app-settings-box>
+  @for (moduleSettings of moduleSettingsShown; track moduleSettings) {
+    <ng-container [ngComponentOutlet]="moduleSettings" />
+  }
   @if (desktopShortcutService.available()) {
-    <section class="box" aria-labelledby="settings-computer">
-      <h3 id="settings-computer">{{ t('settings.computer') }}</h3>
+    <app-settings-box [heading]="t('settings.computer')">
       <label class="row">
         <span>{{ t('settings.shortcut.label') }}</span>
         <input
@@ -48,11 +49,10 @@
           (change)="changeShortcut($event)"
         />
       </label>
-    </section>
+    </app-settings-box>
   }
   @if (moduleChoiceService.state() !== 'unavailable') {
-    <section class="box" aria-labelledby="settings-modules" data-testid="settings-modules">
-      <h3 id="settings-modules">{{ t('settings.modules.title') }}</h3>
+    <app-settings-box data-testid="settings-modules" [heading]="t('settings.modules.title')">
       @switch (moduleChoiceService.state()) {
         @case ('loading') {
           <p class="quiet" role="status">{{ t('settings.modules.loading') }}</p>
@@ -114,10 +114,9 @@
           }
         }
       }
-    </section>
+    </app-settings-box>
   }
-  <section class="box" aria-labelledby="settings-backup">
-    <h3 id="settings-backup">{{ t('settings.backup.title') }}</h3>
+  <app-settings-box [heading]="t('settings.backup.title')">
     <div class="row">
       <span>{{ t('settings.backup.everything') }}</span>
       <button
@@ -131,6 +130,6 @@
         {{ t(wholeBackupService.busy() ? 'settings.backup.working' : 'settings.backup.download') }}
       </button>
     </div>
-  </section>
+  </app-settings-box>
   <app-phones-page />
 </ng-container>

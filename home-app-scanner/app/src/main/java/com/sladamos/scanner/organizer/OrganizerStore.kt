@@ -13,4 +13,8 @@ interface OrganizerStore {
     fun readDraft(): String
 
     fun saveDraft(text: String)
+
+    fun readDescriptionDraft(): String
+
+    fun saveDescriptionDraft(description: String)
 }

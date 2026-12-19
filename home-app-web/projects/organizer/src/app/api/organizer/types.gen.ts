@@ -119,6 +119,22 @@ export type PutOrganizerTaskDueRequest = {
   scope?: 'ONCE' | 'SCHEDULE';
 };
 
+export type PutOrganizerStickyNoteRequest = {
+  text?: string;
+  colour?: 'YELLOW' | 'ORANGE' | 'PINK' | 'VIOLET' | 'BLUE' | 'GREEN';
+};
+
+export type OrganizerStickyNoteView = {
+  id: string;
+  text: string;
+  colour: 'YELLOW' | 'ORANGE' | 'PINK' | 'VIOLET' | 'BLUE' | 'GREEN';
+  addedOn: string;
+};
+
+export type PutOrganizerStickyNoteOrderRequest = {
+  noteIds?: Array<string>;
+};
+
 export type PutOrganizerReminderSettingsRequest = {
   reminderHour?: string;
   desktopNotices?: boolean;
@@ -133,6 +149,7 @@ export type OrganizerBackupSummaryView = {
   createdAt: string;
   tasks: number;
   warranties: number;
+  stickyNotes: number;
 };
 
 export type OrganizerTrashedWarrantyView = {
@@ -149,9 +166,18 @@ export type OrganizerTrashedTaskView = {
   purgedOn: string;
 };
 
+export type OrganizerTrashedStickyNoteView = {
+  id: string;
+  text: string;
+  colour: 'YELLOW' | 'ORANGE' | 'PINK' | 'VIOLET' | 'BLUE' | 'GREEN';
+  trashedOn: string;
+  purgedOn: string;
+};
+
 export type OrganizerPhoneTaskView = {
   id: string;
   text: string;
+  description: string;
   writtenAt: string;
 };
 
@@ -672,6 +698,172 @@ export type PutOrganizerTaskDueResponses = {
 export type PutOrganizerTaskDueResponse =
   PutOrganizerTaskDueResponses[keyof PutOrganizerTaskDueResponses];
 
+export type PutOrganizerStickyNoteData = {
+  body: PutOrganizerStickyNoteRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/sticky-notes/{id}';
+};
+
+export type PutOrganizerStickyNoteErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerStickyNoteError =
+  PutOrganizerStickyNoteErrors[keyof PutOrganizerStickyNoteErrors];
+
+export type PutOrganizerStickyNoteResponses = {
+  /**
+   * Words and colour replaced
+   */
+  200: OrganizerStickyNoteView;
+  /**
+   * Note added in front of the others
+   */
+  201: OrganizerStickyNoteView;
+};
+
+export type PutOrganizerStickyNoteResponse =
+  PutOrganizerStickyNoteResponses[keyof PutOrganizerStickyNoteResponses];
+
+export type RestoreOrganizerStickyNoteFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/sticky-note-trash/{id}';
+};
+
+export type RestoreOrganizerStickyNoteFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreOrganizerStickyNoteFromTrashError =
+  RestoreOrganizerStickyNoteFromTrashErrors[keyof RestoreOrganizerStickyNoteFromTrashErrors];
+
+export type RestoreOrganizerStickyNoteFromTrashResponses = {
+  /**
+   * The note is back in its place
+   */
+  204: void;
+};
+
+export type RestoreOrganizerStickyNoteFromTrashResponse =
+  RestoreOrganizerStickyNoteFromTrashResponses[keyof RestoreOrganizerStickyNoteFromTrashResponses];
+
+export type PutOrganizerStickyNoteInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/sticky-note-trash/{id}';
+};
+
+export type PutOrganizerStickyNoteInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerStickyNoteInTrashError =
+  PutOrganizerStickyNoteInTrashErrors[keyof PutOrganizerStickyNoteInTrashErrors];
+
+export type PutOrganizerStickyNoteInTrashResponses = {
+  /**
+   * The note waits in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutOrganizerStickyNoteInTrashResponse =
+  PutOrganizerStickyNoteInTrashResponses[keyof PutOrganizerStickyNoteInTrashResponses];
+
+export type PutOrganizerStickyNoteOrderData = {
+  body: PutOrganizerStickyNoteOrderRequest;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/sticky-note-order';
+};
+
+export type PutOrganizerStickyNoteOrderErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerStickyNoteOrderError =
+  PutOrganizerStickyNoteOrderErrors[keyof PutOrganizerStickyNoteOrderErrors];
+
+export type PutOrganizerStickyNoteOrderResponses = {
+  /**
+   * Notes hang in the given order, after those it does not name
+   */
+  204: void;
+};
+
+export type PutOrganizerStickyNoteOrderResponse =
+  PutOrganizerStickyNoteOrderResponses[keyof PutOrganizerStickyNoteOrderResponses];
+
 export type OrganizerSettingsData = {
   body?: never;
   path?: never;
@@ -1093,6 +1285,123 @@ export type OrganizerTasksResponses = {
 };
 
 export type OrganizerTasksResponse = OrganizerTasksResponses[keyof OrganizerTasksResponses];
+
+export type OrganizerStickyNotesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/sticky-notes';
+};
+
+export type OrganizerStickyNotesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerStickyNotesError =
+  OrganizerStickyNotesErrors[keyof OrganizerStickyNotesErrors];
+
+export type OrganizerStickyNotesResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerStickyNoteView>;
+};
+
+export type OrganizerStickyNotesResponse =
+  OrganizerStickyNotesResponses[keyof OrganizerStickyNotesResponses];
+
+export type EmptyOrganizerStickyNoteTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/sticky-note-trash';
+};
+
+export type EmptyOrganizerStickyNoteTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptyOrganizerStickyNoteTrashError =
+  EmptyOrganizerStickyNoteTrashErrors[keyof EmptyOrganizerStickyNoteTrashErrors];
+
+export type EmptyOrganizerStickyNoteTrashResponses = {
+  /**
+   * Notes from the trash do not exist any more
+   */
+  204: void;
+};
+
+export type EmptyOrganizerStickyNoteTrashResponse =
+  EmptyOrganizerStickyNoteTrashResponses[keyof EmptyOrganizerStickyNoteTrashResponses];
+
+export type OrganizerStickyNoteTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/sticky-note-trash';
+};
+
+export type OrganizerStickyNoteTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerStickyNoteTrashError =
+  OrganizerStickyNoteTrashErrors[keyof OrganizerStickyNoteTrashErrors];
+
+export type OrganizerStickyNoteTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerTrashedStickyNoteView>;
+};
+
+export type OrganizerStickyNoteTrashResponse =
+  OrganizerStickyNoteTrashResponses[keyof OrganizerStickyNoteTrashResponses];
 
 export type OrganizerPhoneTasksData = {
   body?: never;

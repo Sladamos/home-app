@@ -131,7 +131,6 @@
     <string name="organizer_undated">Bez daty</string>
     <string name="organizer_mark_done">Zrobione</string>
     <string name="organizer_move">Przesuń</string>
-    <string name="organizer_set_date">Ustaw datę</string>
     <string name="organizer_due">Termin</string>
     <string name="organizer_new_due">Nowy termin</string>
     <string name="organizer_next_due">Następny termin</string>
@@ -247,4 +246,31 @@
         <item quantity="many">%d dni temu</item>
         <item quantity="other">%d dnia temu</item>
     </plurals>
+    <string name="organizer_tab_agenda">Terminarz</string>
+    <string name="organizer_tab_notes">Karteczki</string>
+    <string name="organizer_saved">Zapisano</string>
+    <string name="note">Karteczka</string>
+    <string name="note_new">Nowa karteczka</string>
+    <string name="note_add">Dodaj</string>
+    <string name="note_added">Dodano</string>
+    <string name="note_settled">Załatwione</string>
+    <string name="note_example">Co zapisać?</string>
+    <string name="note_text">Treść karteczki</string>
+    <string name="note_waits">Czeka na internet</string>
+    <string name="note_none">Nie masz jeszcze żadnej karteczki</string>
+    <string name="note_too_many">Na komputerze wisi już 300 karteczek. Załatw kilka, a wyślę resztę.</string>
+    <string name="note_yellow">Żółta</string>
+    <string name="note_orange">Pomarańczowa</string>
+    <string name="note_pink">Różowa</string>
+    <string name="note_violet">Fioletowa</string>
+    <string name="note_blue">Niebieska</string>
+    <string name="note_green">Zielona</string>
+    <string name="organizer_set_due">Ustaw termin</string>
+    <string name="organizer_change_due">Zmień termin</string>
+    <string name="organizer_set_hour">Ustaw godzinę</string>
+    <string name="organizer_change_hour">Zmień godzinę</string>
+    <string name="organizer_hour_is">Godzina: %s</string>
+    <string name="organizer_without_hour">Bez godziny</string>
+    <string name="organizer_add_description">Dodaj opis</string>
+    <string name="organizer_change_description">Zmień opis</string>
 </resources>

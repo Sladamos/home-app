@@ -9,6 +9,10 @@ class OrganizerState(today: LocalDate) {
 
     var text by mutableStateOf("")
 
+    var description by mutableStateOf("")
+
+    var describing by mutableStateOf<DescriptionDraft?>(null)
+
     var today by mutableStateOf(today)
 
     var agendaView by mutableStateOf(AgendaView.LOADING)

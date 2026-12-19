@@ -74,6 +74,7 @@ export interface TrashedTask {
 export interface PhoneTask {
   readonly id: string;
   readonly text: string;
+  readonly description: string;
   readonly writtenAt: string;
 }
 
@@ -86,4 +87,5 @@ export interface BackupSummary {
   readonly createdAt: string;
   readonly tasks: number;
   readonly warranties: number;
+  readonly stickyNotes: number;
 }

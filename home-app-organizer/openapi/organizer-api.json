@@ -42,8 +42,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -52,8 +52,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -100,8 +100,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -110,8 +110,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -168,8 +168,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -178,8 +178,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -260,8 +260,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -270,8 +270,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -329,8 +329,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -339,8 +339,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -399,8 +399,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -409,8 +409,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -476,8 +476,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -486,8 +486,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -534,8 +534,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -544,8 +544,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -612,8 +612,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -622,8 +622,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -695,8 +695,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -705,8 +705,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -765,8 +765,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -775,8 +775,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -852,8 +852,75 @@
               }
             }
           },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "503" : {
             "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The task was moved; ONCE keeps a fixed schedule, SCHEDULE moves it",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerTaskView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizer/sticky-notes/{id}" : {
+      "put" : {
+        "tags" : [ "Organizer sticky notes" ],
+        "operationId" : "putOrganizerStickyNote",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutOrganizerStickyNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -872,15 +939,214 @@
               }
             }
           },
-          "200" : {
-            "description" : "The task was moved; ONCE keeps a fixed schedule, SCHEDULE moves it",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
-              "application/json" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/OrganizerTaskView"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
+          },
+          "201" : {
+            "description" : "Note added in front of the others",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerStickyNoteView"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Words and colour replaced",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerStickyNoteView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizer/sticky-note-trash/{id}" : {
+      "put" : {
+        "tags" : [ "Organizer sticky note trash" ],
+        "operationId" : "putOrganizerStickyNoteInTrash",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The note waits in the trash for 30 days"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Organizer sticky note trash" ],
+        "operationId" : "restoreOrganizerStickyNoteFromTrash",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The note is back in its place"
+          }
+        }
+      }
+    },
+    "/api/organizer/sticky-note-order" : {
+      "put" : {
+        "tags" : [ "Organizer sticky note order" ],
+        "operationId" : "putOrganizerStickyNoteOrder",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutOrganizerStickyNoteOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Notes hang in the given order, after those it does not name"
           }
         }
       }
@@ -910,8 +1176,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -920,8 +1186,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -976,8 +1242,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -986,8 +1252,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1034,8 +1300,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1044,8 +1310,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1102,8 +1368,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1112,8 +1378,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1164,8 +1430,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1174,8 +1440,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1222,8 +1488,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1232,8 +1498,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1281,8 +1547,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1291,8 +1557,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1332,8 +1598,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1342,8 +1608,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1393,8 +1659,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1403,8 +1669,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1452,8 +1718,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1462,8 +1728,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1503,8 +1769,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1513,8 +1779,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1535,6 +1801,177 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/organizer/sticky-notes" : {
+      "get" : {
+        "tags" : [ "Organizer sticky notes" ],
+        "operationId" : "organizerStickyNotes",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganizerStickyNoteView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organizer/sticky-note-trash" : {
+      "get" : {
+        "tags" : [ "Organizer sticky note trash" ],
+        "operationId" : "organizerStickyNoteTrash",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganizerTrashedStickyNoteView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Organizer sticky note trash" ],
+        "operationId" : "emptyOrganizerStickyNoteTrash",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Notes from the trash do not exist any more"
           }
         }
       }
@@ -1564,8 +2001,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1574,8 +2011,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1625,8 +2062,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1635,8 +2072,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1695,8 +2132,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1705,8 +2142,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2050,6 +2487,51 @@
           }
         }
       },
+      "PutOrganizerStickyNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string"
+          },
+          "colour" : {
+            "type" : "string",
+            "enum" : [ "YELLOW", "ORANGE", "PINK", "VIOLET", "BLUE", "GREEN" ]
+          }
+        }
+      },
+      "OrganizerStickyNoteView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "colour" : {
+            "type" : "string",
+            "enum" : [ "YELLOW", "ORANGE", "PINK", "VIOLET", "BLUE", "GREEN" ]
+          },
+          "addedOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "addedOn", "colour", "id", "text" ]
+      },
+      "PutOrganizerStickyNoteOrderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "noteIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
       "PutOrganizerReminderSettingsRequest" : {
         "type" : "object",
         "properties" : {
@@ -2089,9 +2571,13 @@
           "warranties" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "stickyNotes" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         },
-        "required" : [ "createdAt", "tasks", "warranties" ]
+        "required" : [ "createdAt", "stickyNotes", "tasks", "warranties" ]
       },
       "OrganizerTrashedWarrantyView" : {
         "type" : "object",
@@ -2135,6 +2621,31 @@
         },
         "required" : [ "id", "purgedOn", "title", "trashedOn" ]
       },
+      "OrganizerTrashedStickyNoteView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "colour" : {
+            "type" : "string",
+            "enum" : [ "YELLOW", "ORANGE", "PINK", "VIOLET", "BLUE", "GREEN" ]
+          },
+          "trashedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "purgedOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "colour", "id", "purgedOn", "text", "trashedOn" ]
+      },
       "OrganizerPhoneTaskView" : {
         "type" : "object",
         "properties" : {
@@ -2145,12 +2656,15 @@
           "text" : {
             "type" : "string"
           },
+          "description" : {
+            "type" : "string"
+          },
           "writtenAt" : {
             "type" : "string",
             "format" : "date-time"
           }
         },
-        "required" : [ "id", "text", "writtenAt" ]
+        "required" : [ "description", "id", "text", "writtenAt" ]
       },
       "OrganizerCompletionView" : {
         "type" : "object",

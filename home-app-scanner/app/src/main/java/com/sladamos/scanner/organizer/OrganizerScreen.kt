@@ -23,12 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sladamos.scanner.AppNavigation
@@ -38,11 +40,14 @@ import com.sladamos.scanner.PageHeader
 import com.sladamos.scanner.R
 import com.sladamos.scanner.VoiceInput
 import com.sladamos.scanner.WhileVisible
+import com.sladamos.scanner.organizer.note.NotesBoard
+import com.sladamos.scanner.organizer.note.NotesController
 
 class OrganizerScreen(
     private val organizerController: OrganizerController,
     private val appNavigation: AppNavigation,
     private val pageHeader: PageHeader,
+    private val notesController: NotesController,
     private val homeAppLook: HomeAppLook,
 ) {
 
@@ -54,24 +59,31 @@ class OrganizerScreen(
     private val voiceInput = VoiceInput(organizerController)
     private val agendaRows = AgendaRows(homeAppLook)
     private val taskSheets = TaskSheets(organizerController, homeAppLook)
-    private val organizerToastBar = OrganizerToastBar(organizerController, homeAppColors)
+    private val descriptionSheet = DescriptionSheet(organizerController, homeAppLook)
+    private val organizerParts = OrganizerParts(homeAppLook)
+    private val hourPicker = HourPicker(homeAppLook)
+    private val sentenceHour = SentenceHour()
+    private val descriptionLines = 4
+    private val organizerToastBar = OrganizerToastBar(homeAppColors)
+    private val organizerTabs = OrganizerTabs(homeAppColors)
+    private val notesBoard = NotesBoard(notesController, homeAppLook)
 
     @Composable
     fun Content() {
-        var openedTask by remember { mutableStateOf<OpenedTask?>(null) }
-        var openedDone by remember { mutableStateOf<DoneTask?>(null) }
+        var organizerTab by rememberSaveable { mutableStateOf(OrganizerTab.AGENDA) }
         val goBack = { appNavigation.open(AppPage.START) }
         BackHandler(onBack = goBack)
-        val offline = organizerController.organizerState.agendaView == AgendaView.OFFLINE
-        whileVisible.Repeat(if (offline) offlineRepeatMillis else repeatMillis) { organizerController.refresh() }
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 pageHeader.Page(stringResource(R.string.organizer), goBack)
-                Writing()
-                Tasks({ opened -> openedTask = opened }, { opened -> openedDone = opened })
+                organizerTabs.Content(organizerTab) { opened -> organizerTab = opened }
+                when (organizerTab) {
+                    OrganizerTab.AGENDA -> Agenda()
+                    OrganizerTab.NOTES -> notesBoard.Content(Modifier.weight(1f).padding(bottom = 16.dp))
+                }
             }
             if (organizerController.organizerState.changing) {
                 LinearProgressIndicator(
@@ -80,10 +92,44 @@ class OrganizerScreen(
                     trackColor = homeAppColors.raisedSurface,
                 )
             }
-            organizerToastBar.Content(Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            val bottom = Modifier.align(Alignment.BottomCenter).padding(16.dp)
+            when (organizerTab) {
+                OrganizerTab.AGENDA -> AgendaToast(bottom)
+                OrganizerTab.NOTES -> NotesToast(bottom.padding(bottom = 64.dp))
+            }
         }
+    }
+
+    @Composable
+    private fun Agenda() {
+        var openedTask by remember { mutableStateOf<OpenedTask?>(null) }
+        var openedDone by remember { mutableStateOf<DoneTask?>(null) }
+        val offline = organizerController.organizerState.agendaView == AgendaView.OFFLINE
+        whileVisible.Repeat(if (offline) offlineRepeatMillis else repeatMillis) { organizerController.refresh() }
+        Writing()
+        Tasks({ opened -> openedTask = opened }, { opened -> openedDone = opened })
         openedTask?.let { opened -> taskSheets.Content(opened) { next -> openedTask = next } }
+        organizerController.organizerState.describing?.let { draft -> descriptionSheet.Content(draft) }
         openedDone?.let { doneTask -> taskSheets.Done(doneTask) { openedDone = null } }
+    }
+
+    @Composable
+    private fun AgendaToast(modifier: Modifier) {
+        val organizerState = organizerController.organizerState
+        val toast = organizerState.toast ?: return
+        val agendaText = AgendaText(LocalResources.current, organizerState.today)
+        val text = toast.due?.let { due -> stringResource(toast.text, agendaText.due(due)) }
+            ?: stringResource(toast.text)
+        val undo = toast.undo?.let { { organizerController.undo() } }
+        organizerToastBar.Content(modifier, toast, BarMessage(text, undo) { organizerController.hideToast() })
+    }
+
+    @Composable
+    private fun NotesToast(modifier: Modifier) {
+        val toast = notesController.notesState.toast ?: return
+        val undo = toast.settled?.let { { notesController.undo() } }
+        val barMessage = BarMessage(stringResource(toast.text), undo) { notesController.hideToast() }
+        organizerToastBar.Content(modifier, toast, barMessage)
     }
 
     @Composable
@@ -104,9 +150,35 @@ class OrganizerScreen(
             shape = fieldShape,
         )
         if (organizerState.text.isNotBlank()) {
+            WritingMore(organizerState)
             homeAppLook.homeAppParts.PrimaryButton(stringResource(R.string.save)) { organizerController.save() }
         }
         organizerState.notice?.let { notice -> Warning(stringResource(notice.text)) }
+    }
+
+    @Composable
+    private fun WritingMore(organizerState: OrganizerState) {
+        var pickingHour by remember { mutableStateOf(false) }
+        val hour = sentenceHour.hourIn(organizerState.text)
+        val agendaText = AgendaText(LocalResources.current, organizerState.today)
+        OutlinedTextField(
+            value = organizerState.description,
+            onValueChange = { written -> organizerController.writeDescription(written) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.organizer_description)) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            maxLines = descriptionLines,
+            shape = fieldShape,
+        )
+        val label = hour?.let { time -> stringResource(R.string.organizer_hour_is, agendaText.time(time)) }
+            ?: stringResource(R.string.organizer_set_hour)
+        organizerParts.Chip(label, Modifier.fillMaxWidth()) { pickingHour = true }
+        if (pickingHour) {
+            hourPicker.Content(hour, { pickingHour = false }) { time ->
+                organizerController.write(sentenceHour.with(organizerState.text, time))
+                pickingHour = false
+            }
+        }
     }
 
     @Composable

@@ -26,6 +26,7 @@ class WrittenSentencesText {
             .put("id", writtenSentence.id)
             .put("url", writtenSentence.projectUrl)
             .put("text", writtenSentence.text)
+            .put("description", writtenSentence.description)
             .put("writtenAt", writtenSentence.writtenAt.toString())
     }
 
@@ -35,6 +36,7 @@ class WrittenSentencesText {
                 values.getString("id"),
                 values.getString("url"),
                 values.getString("text"),
+                values.optString("description"),
                 LocalDateTime.parse(values.getString("writtenAt")),
             )
         } catch (unreadable: JSONException) {

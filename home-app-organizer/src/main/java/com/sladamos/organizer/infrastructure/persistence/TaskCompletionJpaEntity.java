@@ -16,6 +16,9 @@ public class TaskCompletionJpaEntity {
     @Id
     private UUID id;
 
+    @Column(name = "entry_number", insertable = false, updatable = false)
+    private Long entryNumber;
+
     @Column(name = "task_id", nullable = false)
     private UUID taskId;
 

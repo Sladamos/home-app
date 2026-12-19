@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface TaskCompletionJpaEntityRepository extends JpaRepository<TaskCompletionJpaEntity, UUID> {
 
-    List<TaskCompletionJpaEntity> findAllByOrderByDoneOnDescRecordedAtDesc();
+    List<TaskCompletionJpaEntity> findAllByOrderByDoneOnDescRecordedAtDescEntryNumberDesc();
 
-    Optional<TaskCompletionJpaEntity> findFirstByTaskIdOrderByRecordedAtDesc(UUID taskId);
+    Optional<TaskCompletionJpaEntity> findFirstByTaskIdOrderByRecordedAtDescEntryNumberDesc(UUID taskId);
 }

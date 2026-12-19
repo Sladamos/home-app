@@ -55,3 +55,34 @@ test('modules are turned on in the settings and work after a restart', async ({ 
 
   await expect(page.getByTestId('restarting')).toBeVisible();
 });
+
+test('reminders are set in the settings and kept at once', async ({ page, agenda }) => {
+  await agenda.open();
+  await expect(page.getByTestId('open-tasks')).toBeVisible();
+  await expect(page.getByTestId('open-reminders')).toHaveCount(0);
+  await page.getByTestId('settings-open').click();
+  await page.getByTestId('reminder-hour').click();
+  await page.getByTestId('hour-07').click();
+  await page.getByTestId('minute-30').click();
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/organizer/settings') &&
+      response.request().method() === 'PUT' &&
+      !response.request().postDataJSON().desktopNotices,
+  );
+  await page.getByTestId('desktop-notices').uncheck();
+  await saved;
+
+  await page.reload();
+  await expect(page.getByTestId('reminder-hour')).toContainText('07:30');
+  await expect(page.getByTestId('desktop-notices')).not.toBeChecked();
+});
+
+test('a reminder setting that was not saved goes back', async ({ page, agenda }) => {
+  await agenda.open('settings');
+  await page.route('**/api/organizer/settings', (route) => route.abort());
+  await page.getByTestId('desktop-notices').click();
+
+  await expect(page.getByTestId('toast')).toContainText('Brak połączenia');
+  await expect(page.getByTestId('desktop-notices')).toBeChecked();
+});

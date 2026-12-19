@@ -96,7 +96,7 @@ test('a file that is neither a photo nor a PDF is refused', async ({ page }) => 
 test('a forgotten day of purchase needs the end of the warranty', async ({ page, agenda }) => {
   await page.getByTestId('new-warranty').click();
   await page.getByTestId('save').click();
-  await expect(page.getByTestId('warranty-form')).toContainText('Podaj, co ma gwarancję');
+  await expect(page.getByTestId('warranty-form')).toContainText('Podaj nazwę');
   await page.getByTestId('name').fill('Lampa');
   await page.getByTestId('bought-on').click();
   await page.getByRole('button', { name: 'Nie pamiętam' }).last().click();

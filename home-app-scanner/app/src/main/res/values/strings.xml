@@ -123,7 +123,6 @@
     <string name="organizer_undated">No date</string>
     <string name="organizer_mark_done">Done</string>
     <string name="organizer_move">Move</string>
-    <string name="organizer_set_date">Set a date</string>
     <string name="organizer_due">Due</string>
     <string name="organizer_new_due">New due date</string>
     <string name="organizer_next_due">Next due date</string>
@@ -222,4 +221,31 @@
         <item quantity="other">%d days ago</item>
     </plurals>
     <string name="open_organizer_action" translatable="false">com.sladamos.homeapp.scanner.OPEN_ORGANIZER</string>
+    <string name="organizer_tab_agenda">Tasks</string>
+    <string name="organizer_tab_notes">Sticky notes</string>
+    <string name="organizer_saved">Saved</string>
+    <string name="note">Sticky note</string>
+    <string name="note_new">New sticky note</string>
+    <string name="note_add">Add</string>
+    <string name="note_added">Added</string>
+    <string name="note_settled">Done</string>
+    <string name="note_example">What to write down?</string>
+    <string name="note_text">Text of the note</string>
+    <string name="note_waits">Waiting for the internet</string>
+    <string name="note_none">You have no sticky notes yet</string>
+    <string name="note_too_many">300 sticky notes already hang on the computer. Settle a few and the rest will follow.</string>
+    <string name="note_yellow">Yellow</string>
+    <string name="note_orange">Orange</string>
+    <string name="note_pink">Pink</string>
+    <string name="note_violet">Violet</string>
+    <string name="note_blue">Blue</string>
+    <string name="note_green">Green</string>
+    <string name="organizer_set_due">Set the due date</string>
+    <string name="organizer_change_due">Change the due date</string>
+    <string name="organizer_set_hour">Set the hour</string>
+    <string name="organizer_change_hour">Change the hour</string>
+    <string name="organizer_hour_is">Hour: %s</string>
+    <string name="organizer_without_hour">Without an hour</string>
+    <string name="organizer_add_description">Add a description</string>
+    <string name="organizer_change_description">Change the description</string>
 </resources>

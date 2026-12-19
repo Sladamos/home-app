@@ -11,6 +11,7 @@ import com.sladamos.scanner.connection.PhonePairingCodeReader
 import com.sladamos.scanner.connection.PlayedConnectionRelay
 import com.sladamos.scanner.connection.SavedConnection
 import java.time.LocalDateTime
+import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -166,11 +167,81 @@ class OrganizerControllerTest {
         organizerRelay.operationAnswer = OrganizerAnswer.MOVED
         receive(rent)
 
-        organizerController.move(rent, today.plusDays(1), true)
+        organizerController.move(rent, TaskDue(today.plusDays(1), null), true)
 
-        assertThat(organizerState.toast?.date).isEqualTo(today.plusDays(1))
+        assertThat(organizerState.toast?.due).isEqualTo(TaskDue(today.plusDays(1), null))
         assertThat(organizerState.toast?.undo?.function).isEqualTo("undo_phone_move")
         assertThat(organizerRelay.calls.last()).isEqualTo("agenda 2026-12-18")
+    }
+
+    @Test
+    fun sendsTheDescriptionWithTheSentence() {
+        organizerRelay.sentenceAnswer = OrganizerAnswer.NOT_DELIVERED
+        organizerController.write("paczka")
+        organizerController.writeDescription(" Kod 1234 ")
+        assertThat(controller().organizerState.description).isEqualTo(" Kod 1234 ")
+
+        organizerController.save()
+
+        assertThat(organizerState.sentences.single().description).isEqualTo("Kod 1234")
+        assertThat(organizerState.description).isEmpty()
+        assertThat(organizerStore.descriptionDraft).isEmpty()
+    }
+
+    @Test
+    fun savesAChangedDescription() {
+        organizerRelay.operationAnswer = OrganizerAnswer.SAVED
+        receive(parcel)
+        organizerController.openDescription(parcel)
+        organizerController.changeDescription("Kod 1234 ")
+
+        organizerController.saveDescription()
+
+        assertThat(organizerRelay.operations.single().arguments)
+            .containsEntry("seen_description", "")
+            .containsEntry("new_description", "Kod 1234")
+        assertThat(organizerState.describing).isNull()
+        assertThat(organizerState.toast?.text).isEqualTo(R.string.organizer_saved)
+    }
+
+    @Test
+    fun closesAnUntouchedDescriptionWithoutSending() {
+        receive(parcel)
+        organizerController.openDescription(parcel)
+
+        organizerController.saveDescription()
+
+        assertThat(organizerRelay.operations).isEmpty()
+        assertThat(organizerState.describing).isNull()
+    }
+
+    @Test
+    fun keepsTheWrittenDescriptionUntilItIsSaved() {
+        receive(parcel)
+        organizerController.openDescription(parcel)
+        organizerController.changeDescription("Kod 1234")
+        organizerRelay.operationAnswer = OrganizerAnswer.NOT_DELIVERED
+        organizerController.saveDescription()
+        assertThat(organizerState.describing?.text).isEqualTo("Kod 1234")
+        assertThat(organizerState.describing?.problem).isEqualTo(R.string.organizer_not_saved)
+
+        receive(parcel.copy(description = "Z komputera"))
+        organizerRelay.operationAnswer = OrganizerAnswer.CHANGED
+        organizerController.saveDescription()
+
+        assertThat(organizerState.describing?.problem).isEqualTo(R.string.organizer_changed)
+        assertThat(organizerState.describing?.opened).isEqualTo("Z komputera")
+        assertThat(organizerState.describing?.text).isEqualTo("Kod 1234")
+    }
+
+    @Test
+    fun tellsToUpdateTheComputerThatCannotChangeTheHour() {
+        organizerRelay.operationAnswer = OrganizerAnswer.OLD_ORGANIZER
+        receive(parcel)
+
+        organizerController.move(parcel, TaskDue(today, LocalTime.of(18, 0)), false)
+
+        assertThat(organizerState.toast?.text).isEqualTo(R.string.organizer_old)
     }
 
     @Test

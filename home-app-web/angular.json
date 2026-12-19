@@ -223,7 +223,8 @@
             "styles": [
               "@angular/cdk/overlay-prebuilt.css",
               "projects/shell/src/styles/base.css",
-              "projects/organizer/src/styles/organizer.css"
+              "projects/organizer/src/styles/organizer.css",
+              "projects/organizer/src/styles/notes.css"
             ],
             "outputPath": "dist/organizer",
             "baseHref": "/organizer/"

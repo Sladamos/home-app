@@ -14,11 +14,19 @@ class StoredTextsTest {
 
     @Test
     fun readsBackWrittenSentences() {
-        val sentences = listOf(WrittenSentence("s1", url, "jutro \"paczka\"", writtenAt))
+        val sentences = listOf(WrittenSentence("s1", url, "jutro \"paczka\"", "Kod\n1234", writtenAt))
         val writtenSentencesText = WrittenSentencesText()
 
         assertThat(writtenSentencesText.read(writtenSentencesText.textOf(sentences))).isEqualTo(sentences)
         assertThat(unreadable.map { text -> writtenSentencesText.read(text) }).containsOnly(emptyList())
+    }
+
+    @Test
+    fun readsSentencesKeptByTheOlderVersion() {
+        val kept = """[{"id":"s1","url":"$url","text":"paczka","writtenAt":"$writtenAt"}]"""
+
+        assertThat(WrittenSentencesText().read(kept))
+            .containsExactly(WrittenSentence("s1", url, "paczka", "", writtenAt))
     }
 
     @Test
