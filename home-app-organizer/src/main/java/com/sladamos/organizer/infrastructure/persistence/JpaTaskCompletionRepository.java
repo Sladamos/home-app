@@ -36,6 +36,15 @@ public class JpaTaskCompletionRepository implements TaskCompletionRepository {
     }
 
     @Override
+    public List<TaskCompletion> allOf(TaskId taskId) {
+        return taskCompletionJpaEntityRepository
+                .findAllByTaskIdOrderByRecordedAtDescEntryNumberDesc(taskId.value())
+                .stream()
+                .map(taskCompletionPersistenceMapper::toCompletion)
+                .toList();
+    }
+
+    @Override
     public Optional<TaskCompletion> newestOf(TaskId taskId) {
         return taskCompletionJpaEntityRepository
                 .findFirstByTaskIdOrderByRecordedAtDescEntryNumberDesc(taskId.value())

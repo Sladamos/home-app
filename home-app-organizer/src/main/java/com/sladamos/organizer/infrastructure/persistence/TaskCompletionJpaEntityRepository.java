@@ -9,5 +9,7 @@ public interface TaskCompletionJpaEntityRepository extends JpaRepository<TaskCom
 
     List<TaskCompletionJpaEntity> findAllByOrderByDoneOnDescRecordedAtDescEntryNumberDesc();
 
+    List<TaskCompletionJpaEntity> findAllByTaskIdOrderByRecordedAtDescEntryNumberDesc(UUID taskId);
+
     Optional<TaskCompletionJpaEntity> findFirstByTaskIdOrderByRecordedAtDescEntryNumberDesc(UUID taskId);
 }

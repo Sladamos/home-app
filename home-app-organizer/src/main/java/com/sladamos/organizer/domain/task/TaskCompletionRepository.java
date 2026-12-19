@@ -9,6 +9,8 @@ public interface TaskCompletionRepository {
 
     Optional<TaskCompletion> findById(CompletionId id);
 
+    List<TaskCompletion> allOf(TaskId taskId);
+
     Optional<TaskCompletion> newestOf(TaskId taskId);
 
     void save(TaskCompletion completion);

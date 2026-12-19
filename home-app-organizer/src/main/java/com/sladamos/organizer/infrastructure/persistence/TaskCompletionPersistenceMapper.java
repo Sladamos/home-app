@@ -20,7 +20,12 @@ public class TaskCompletionPersistenceMapper {
         Optional<TaskSchedule> schedule = Optional.ofNullable(entity.getScheduledOn())
                 .map(scheduledOn -> new TaskSchedule(scheduledOn, entity.getFixedDay()));
         TaskPlace place = new TaskPlace(due, schedule);
-        return new TaskCompletion(new CompletionId(entity.getId()), new TaskId(entity.getTaskId()), time, place);
+        return new TaskCompletion(
+                new CompletionId(entity.getId()),
+                new TaskId(entity.getTaskId()),
+                time,
+                place,
+                Optional.ofNullable(entity.getForgottenOn()));
     }
 
     public TaskCompletionJpaEntity toEntity(TaskCompletion completion) {
@@ -34,6 +39,7 @@ public class TaskCompletionPersistenceMapper {
         Optional<TaskSchedule> schedule = completion.place().schedule();
         entity.setScheduledOn(schedule.map(TaskSchedule::scheduledOn).orElse(null));
         entity.setFixedDay(schedule.map(TaskSchedule::dayOfMonth).orElse(null));
+        entity.setForgottenOn(completion.forgottenOn().orElse(null));
         return entity;
     }
 }

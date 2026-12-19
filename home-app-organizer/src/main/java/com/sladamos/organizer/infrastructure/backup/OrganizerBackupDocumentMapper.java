@@ -155,7 +155,8 @@ public class OrganizerBackupDocumentMapper {
                 completion.doneOn(),
                 completion.time().recordedAt(),
                 due,
-                schedule);
+                schedule,
+                completion.forgottenOn().orElse(null));
     }
 
     private Task task(TaskDocument document) {
@@ -192,7 +193,12 @@ public class OrganizerBackupDocumentMapper {
     private TaskCompletion completion(CompletionDocument document) {
         CompletionTime time = new CompletionTime(document.doneOn(), document.recordedAt());
         TaskPlace place = new TaskPlace(due(document.due()), schedule(document.schedule()));
-        return new TaskCompletion(new CompletionId(document.id()), new TaskId(document.taskId()), time, place);
+        return new TaskCompletion(
+                new CompletionId(document.id()),
+                new TaskId(document.taskId()),
+                time,
+                place,
+                Optional.ofNullable(document.forgottenOn()));
     }
 
     private Optional<TaskDue> due(DueDocument document) {

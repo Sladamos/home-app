@@ -45,7 +45,13 @@ public record OrganizerBackupDocument(
     public record ScheduleDocument(LocalDate scheduledOn, int dayOfMonth) {}
 
     public record CompletionDocument(
-            UUID id, UUID taskId, LocalDate doneOn, Instant recordedAt, DueDocument due, ScheduleDocument schedule) {}
+            UUID id,
+            UUID taskId,
+            LocalDate doneOn,
+            Instant recordedAt,
+            DueDocument due,
+            ScheduleDocument schedule,
+            LocalDate forgottenOn) {}
 
     public record SettingsDocument(LocalTime reminderHour, boolean desktopNotices, QuietHoursDocument quietHours) {}
 

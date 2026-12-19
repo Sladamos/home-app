@@ -47,7 +47,8 @@ public class TaskViewMapper {
                 completion.taskId().value(),
                 completion.doneOn(),
                 completion.time().recordedAt(),
-                due);
+                due,
+                completion.isForgotten());
     }
 
     private DueView dueView(TaskDue due) {

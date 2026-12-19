@@ -1,5 +1,11 @@
 package com.sladamos.organizer.api;
 
+import com.sladamos.organizer.application.task.OrganizerHistoryService;
+import com.sladamos.organizer.application.task.ForgetCompletionCommand;
+import com.sladamos.organizer.api.request.PatchCompletionRequest;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PatchMapping;
+import java.time.LocalDate;
 import com.sladamos.organizer.api.request.PutCompletionRequest;
 import com.sladamos.organizer.application.PutOutcome;
 import com.sladamos.organizer.application.task.CompleteTaskCommand;
@@ -32,14 +38,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrganizerCompletionController {
 
     private final OrganizerCompletionService organizerCompletionService;
+    private final OrganizerHistoryService organizerHistoryService;
     private final OrganizerTaskService organizerTaskService;
     private final OrganizerCompletionRequestMapper organizerCompletionRequestMapper;
 
     public OrganizerCompletionController(
             OrganizerCompletionService organizerCompletionService,
+            OrganizerHistoryService organizerHistoryService,
             OrganizerTaskService organizerTaskService,
             OrganizerCompletionRequestMapper organizerCompletionRequestMapper) {
         this.organizerCompletionService = organizerCompletionService;
+        this.organizerHistoryService = organizerHistoryService;
         this.organizerTaskService = organizerTaskService;
         this.organizerCompletionRequestMapper = organizerCompletionRequestMapper;
     }
@@ -47,6 +56,13 @@ public class OrganizerCompletionController {
     @GetMapping("/completions")
     public List<CompletionView> organizerCompletions() {
         return organizerCompletionService.all();
+    }
+
+    @DeleteMapping("/completions")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ApiResponse(responseCode = "204", description = "The history from before this day is gone; tasks stay as they were")
+    public void clearOrganizerHistory(@RequestParam LocalDate doneBefore) {
+        organizerHistoryService.clearBefore(doneBefore);
     }
 
     @PutMapping("/tasks/{taskId}/completions/{id}")
@@ -61,6 +77,15 @@ public class OrganizerCompletionController {
         TaskView view = organizerTaskService.task(key.taskId());
         HttpStatus status = outcome == PutOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(view);
+    }
+
+    @PatchMapping("/tasks/{taskId}/completions/{id}")
+    @ApiResponse(responseCode = "200", description = "The completion left the history or came back; the task is the same")
+    public CompletionView patchOrganizerCompletion(
+            @PathVariable UUID taskId, @PathVariable UUID id, @RequestBody PatchCompletionRequest request) {
+        CompletionKey key = new CompletionKey(new TaskId(taskId), new CompletionId(id));
+        ForgetCompletionCommand command = organizerCompletionRequestMapper.forgetCompletionCommand(key, request);
+        return organizerHistoryService.forget(command);
     }
 
     @DeleteMapping("/tasks/{taskId}/completions/{id}")

@@ -12,6 +12,7 @@ import com.sladamos.organizer.application.note.StickyNoteViewMapper;
 import com.sladamos.organizer.application.page.NotePageViewMapper;
 import com.sladamos.organizer.application.page.OrganizerNotePageTrashService;
 import com.sladamos.organizer.application.page.OrganizerNotePictureService;
+import com.sladamos.organizer.application.task.OrganizerHistoryService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.task.TaskViewMapper;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
@@ -55,6 +56,7 @@ import com.sladamos.organizer.domain.task.TaskDescription;
 import com.sladamos.organizer.domain.task.TaskDetails;
 import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRecurrence;
+import com.sladamos.organizer.domain.task.TaskCompletionRepository;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import com.sladamos.organizer.domain.task.TaskTiming;
 import com.sladamos.organizer.domain.task.TaskTitle;
@@ -110,6 +112,9 @@ class OrganizerMaintenanceSchedulerTest {
 
     @Autowired
     private TaskRepository taskRepository;
+
+    @Autowired
+    private TaskCompletionRepository taskCompletionRepository;
 
     @Autowired
     private WarrantyRepository warrantyRepository;
@@ -177,9 +182,12 @@ class OrganizerMaintenanceSchedulerTest {
                 new LocalManuals(folder.resolve("manuals")),
                 new EquipmentViewMapper(),
                 clock);
+        OrganizerHistoryService organizerHistoryService =
+                new OrganizerHistoryService(taskRepository, taskCompletionRepository, new TaskViewMapper(), clock);
         new OrganizerMaintenanceScheduler(
                         organizerBackupService,
                         organizerTrashService,
+                        organizerHistoryService,
                         organizerWarrantyTrashService,
                         organizerEquipmentTrashService,
                         new OrganizerNoteMaintenance(

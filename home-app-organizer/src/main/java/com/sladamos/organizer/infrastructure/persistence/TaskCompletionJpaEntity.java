@@ -40,6 +40,9 @@ public class TaskCompletionJpaEntity {
     @Column(name = "fixed_day")
     private Integer fixedDay;
 
+    @Column(name = "forgotten_on")
+    private LocalDate forgottenOn;
+
     protected TaskCompletionJpaEntity() {}
 
     public TaskCompletionJpaEntity(UUID id, UUID taskId) {
@@ -101,5 +104,13 @@ public class TaskCompletionJpaEntity {
 
     public void setFixedDay(Integer fixedDay) {
         this.fixedDay = fixedDay;
+    }
+
+    public LocalDate getForgottenOn() {
+        return forgottenOn;
+    }
+
+    public void setForgottenOn(LocalDate forgottenOn) {
+        this.forgottenOn = forgottenOn;
     }
 }
