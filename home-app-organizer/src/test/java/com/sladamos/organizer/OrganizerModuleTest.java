@@ -60,7 +60,10 @@ class OrganizerModuleTest {
                         "shown_warranty_reminder",
                         "equipment",
                         "equipment_entry",
-                        "sticky_note");
+                        "sticky_note",
+                        "note_page",
+                        "note_page_content",
+                        "note_picture");
     }
 
     @Test

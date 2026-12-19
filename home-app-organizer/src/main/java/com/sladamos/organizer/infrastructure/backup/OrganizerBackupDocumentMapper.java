@@ -1,5 +1,9 @@
 package com.sladamos.organizer.infrastructure.backup;
 
+import com.sladamos.organizer.domain.page.NotePicture;
+import com.sladamos.organizer.domain.page.NotePageContent;
+import com.sladamos.organizer.domain.page.NotePage;
+import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.EquipmentContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.WarrantyContents;
@@ -40,14 +44,17 @@ public class OrganizerBackupDocumentMapper {
     private final WarrantyBackupDocumentMapper warrantyBackupDocumentMapper;
     private final StickyNoteBackupDocumentMapper stickyNoteBackupDocumentMapper;
     private final EquipmentBackupDocumentMapper equipmentBackupDocumentMapper;
+    private final NotePageBackupDocumentMapper notePageBackupDocumentMapper;
 
     public OrganizerBackupDocumentMapper(
             WarrantyBackupDocumentMapper warrantyBackupDocumentMapper,
             StickyNoteBackupDocumentMapper stickyNoteBackupDocumentMapper,
-            EquipmentBackupDocumentMapper equipmentBackupDocumentMapper) {
+            EquipmentBackupDocumentMapper equipmentBackupDocumentMapper,
+            NotePageBackupDocumentMapper notePageBackupDocumentMapper) {
         this.warrantyBackupDocumentMapper = warrantyBackupDocumentMapper;
         this.stickyNoteBackupDocumentMapper = stickyNoteBackupDocumentMapper;
         this.equipmentBackupDocumentMapper = equipmentBackupDocumentMapper;
+        this.notePageBackupDocumentMapper = notePageBackupDocumentMapper;
     }
 
     public List<WarrantyBackupDocument> warrantyDocuments(OrganizerContents contents) {
@@ -55,11 +62,19 @@ public class OrganizerBackupDocumentMapper {
     }
 
     public List<StickyNoteBackupDocument> stickyNoteDocuments(OrganizerContents contents) {
-        return stickyNoteBackupDocumentMapper.documents(contents.stickyNotes());
+        return stickyNoteBackupDocumentMapper.documents(contents.notes().stickyNotes());
     }
 
     public List<EquipmentBackupDocument> equipmentDocuments(OrganizerContents contents) {
         return equipmentBackupDocumentMapper.documents(contents.equipment());
+    }
+
+    public List<NotePageBackupDocument> notePageDocuments(OrganizerContents contents) {
+        return notePageBackupDocumentMapper.pageDocuments(contents.notes());
+    }
+
+    public List<NotePictureBackupDocument> notePictureDocuments(OrganizerContents contents) {
+        return notePageBackupDocumentMapper.pictureDocuments(contents.notes());
     }
 
     public List<TaskDocument> taskDocuments(OrganizerContents contents) {
@@ -82,9 +97,17 @@ public class OrganizerBackupDocumentMapper {
         SettingsDocument settings = document.settings();
         ReminderSettings reminderSettings = new ReminderSettings(settings.reminderHour(), settings.desktopNotices());
         WarrantyContents warranties = warrantyBackupDocumentMapper.toContents(document.warranties());
-        List<StickyNote> stickyNotes = stickyNoteBackupDocumentMapper.stickyNotes(document.stickyNotes());
+        NoteContents notes = noteContents(document);
         EquipmentContents equipment = equipmentBackupDocumentMapper.toContents(document.equipment());
-        return new OrganizerContents(tasks, completions, equipment, warranties, stickyNotes, reminderSettings);
+        return new OrganizerContents(tasks, completions, equipment, warranties, notes, reminderSettings);
+    }
+
+    private NoteContents noteContents(OrganizerBackupDocument document) {
+        List<StickyNote> stickyNotes = stickyNoteBackupDocumentMapper.stickyNotes(document.stickyNotes());
+        List<NotePage> pages = notePageBackupDocumentMapper.pages(document.notePages());
+        List<NotePageContent> pageContents = notePageBackupDocumentMapper.contents(document.notePages());
+        List<NotePicture> pictures = notePageBackupDocumentMapper.pictures(document.notePictures());
+        return new NoteContents(stickyNotes, pages, pageContents, pictures);
     }
 
     private TaskDocument taskDocument(Task task) {
