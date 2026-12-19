@@ -49,7 +49,7 @@ class AgendaReaderTest {
                     TaskInterval(2, PeriodUnit.MONTH),
                     TaskSchedule(LocalDate.of(2026, 12, 18), 31),
                 ),
-                TaskReminder(TaskInterval(3, PeriodUnit.DAY), 1),
+                TaskReminder(ReminderStart(TaskInterval(3, PeriodUnit.DAY), null), ReminderRepeat(1, null)),
                 LocalDate.of(2027, 2, 28),
                 LocalDate.of(2026, 10, 18),
             ),
@@ -76,5 +76,29 @@ class AgendaReaderTest {
         )
 
         assertThat(replies.map { reply -> answer(200, reply).status }).containsOnly(AgendaStatus.NOT_RECEIVED)
+    }
+
+    @Test
+    fun readsRemindersByTheClockAndQuietHours() {
+        val reminder = """"reminder": {"count": 0, "unit": "DAY", "beforeMinutes": 180,
+            "repeatEveryDays": 1, "repeatEveryMinutes": 60}"""
+        val hourly = tap.replace(""""reminder": null""", reminder)
+        val body = agendaOf(hourly)
+            .replace(""""tasks":""", """"quietHours": {"from": "22:00", "to": "08:00"}, "tasks":""")
+
+        val agenda = answer(200, body).agenda
+
+        assertThat(agenda?.quietHours).isEqualTo(QuietHours(LocalTime.of(22, 0), LocalTime.of(8, 0)))
+        assertThat(agenda?.tasks?.single()?.reminder).isEqualTo(
+            TaskReminder(ReminderStart(TaskInterval(0, PeriodUnit.DAY), 180), ReminderRepeat(null, 60)),
+        )
+    }
+
+    @Test
+    fun hasNoQuietHoursWhenTheyAreOffOrTheOrganizerIsOlder() {
+        val off = agendaOf(tap).replace(""""tasks":""", """"quietHours": null, "tasks":""")
+
+        assertThat(answer(200, off).agenda?.quietHours).isNull()
+        assertThat(answer(200, agendaOf(tap)).agenda?.quietHours).isNull()
     }
 }
