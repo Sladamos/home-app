@@ -63,3 +63,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0038](0038-notes-as-block-documents-that-save-themselves.md) | Notes as block documents that save themselves | Accepted |
 | [0039](0039-reminders-by-the-clock-with-quiet-hours.md) | Reminders by the clock with quiet hours | Accepted |
 | [0040](0040-drawings-as-files-and-printing-notes.md) | Drawings as files and printing notes to PDF | Accepted |
+| [0041](0041-lists-with-items-changed-one-by-one.md) | Lists with items changed one by one | Accepted |

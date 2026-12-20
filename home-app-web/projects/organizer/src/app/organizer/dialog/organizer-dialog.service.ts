@@ -19,7 +19,8 @@ export type OpenOrganizerDialog =
       readonly start: WarrantyStart | null;
     }
   | { readonly kind: 'equipment'; readonly id: string }
-  | { readonly kind: 'equipmentForm'; readonly id: string | null };
+  | { readonly kind: 'equipmentForm'; readonly id: string | null }
+  | { readonly kind: 'checklistForm'; readonly id: string | null };
 
 @Injectable({ providedIn: 'root' })
 export class OrganizerDialogService {
@@ -81,6 +82,14 @@ export class OrganizerDialogService {
 
   editEquipment(id: string): void {
     this.opened.set({ kind: 'equipmentForm', id });
+  }
+
+  addChecklist(): void {
+    this.opened.set({ kind: 'checklistForm', id: null });
+  }
+
+  editChecklist(id: string): void {
+    this.opened.set({ kind: 'checklistForm', id });
   }
 
   close(): void {

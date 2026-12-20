@@ -168,6 +168,36 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackListsInTheirOrder() throws Exception {
+        jdbcTemplate.update("DELETE FROM organizer.checklist");
+        String archived = api.addChecklist("Mikołajki", "ONE_TIME");
+        api.archiveChecklist(archived);
+        String kept = api.addChecklist("Na basen", "REUSABLE");
+        String slippers = api.addChecklistItem(kept, "Klapki");
+        api.addChecklistItem(kept, "Ręcznik");
+        api.changeChecklist(kept, "{\"" + slippers + "\":{\"checked\":true}}");
+        String trashed = api.addChecklist("W koszu", "ONE_TIME");
+        api.trashChecklist(trashed);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trashChecklist(kept);
+        api.remove("/checklist-trash");
+        api.addChecklist("Później dodana", "ONE_TIME");
+
+        api.inspect(backup).andExpect(jsonPath("$.checklists").value(3));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/checklists")
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].name").value("Na basen"))
+                .andExpect(jsonPath("$[0].items[0].text").value("Klapki"))
+                .andExpect(jsonPath("$[0].items[0].checked").value(true))
+                .andExpect(jsonPath("$[0].items[1].checked").value(false))
+                .andExpect(jsonPath("$[1].name").value("Mikołajki"))
+                .andExpect(jsonPath("$[1].archivedOn").isNotEmpty());
+        api.read("/checklist-trash").andExpect(jsonPath("$[0].name").value("W koszu"));
+    }
+
+    @Test
     void bringsBackNotePagesWithTheirPictures() throws Exception {
         jdbcTemplate.update("DELETE FROM organizer.note_page");
         String picturePath = "/note-pictures/" + UUID.randomUUID();
@@ -254,6 +284,7 @@ class OrganizerBackupControllerTest {
                 .andExpect(jsonPath("$.warranties").value(0))
                 .andExpect(jsonPath("$.equipment").value(0))
                 .andExpect(jsonPath("$.stickyNotes").value(0))
+                .andExpect(jsonPath("$.checklists").value(0))
                 .andExpect(jsonPath("$.notePages").value(0));
         api.restore(backup).andExpect(status().isNoContent());
     }

@@ -251,11 +251,33 @@ export type PutOrganizerEquipmentEntryRequest = {
   text?: string;
 };
 
+export type PutOrganizerChecklistRequest = {
+  name?: string;
+  kind?: 'ONE_TIME' | 'REUSABLE';
+  copyOf?: string;
+};
+
+export type OrganizerChecklistItemView = {
+  id: string;
+  text: string;
+  checked: boolean;
+  position: number;
+};
+
+export type OrganizerChecklistView = {
+  id: string;
+  name: string;
+  kind: 'ONE_TIME' | 'REUSABLE';
+  items: Array<OrganizerChecklistItemView>;
+  archivedOn?: string;
+};
+
 export type OrganizerBackupSummaryView = {
   createdAt: string;
   tasks: number;
   warranties: number;
   stickyNotes: number;
+  checklists: number;
   notePages: number;
   equipment: number;
 };
@@ -271,6 +293,21 @@ export type OrganizerCompletionView = {
   recordedAt: string;
   due?: OrganizerDueView;
   forgotten: boolean;
+};
+
+export type OrganizerChecklistItemRequest = {
+  text?: string;
+  checked?: boolean;
+  position?: number;
+};
+
+/**
+ * Merge patch: items by their id, null removes one, an unknown id with a text adds one
+ */
+export type PatchOrganizerChecklistRequest = {
+  items?: {
+    [key: string]: OrganizerChecklistItemRequest;
+  };
 };
 
 export type OrganizerTrashedWarrantyView = {
@@ -353,6 +390,14 @@ export type OrganizerStrokeView = {
 export type OrganizerTrashedEquipmentView = {
   id: string;
   name: string;
+  trashedOn: string;
+  purgedOn: string;
+};
+
+export type OrganizerTrashedChecklistView = {
+  id: string;
+  name: string;
+  items: number;
   trashedOn: string;
   purgedOn: string;
 };
@@ -2192,6 +2237,256 @@ export type PutOrganizerEquipmentInTrashResponses = {
 export type PutOrganizerEquipmentInTrashResponse =
   PutOrganizerEquipmentInTrashResponses[keyof PutOrganizerEquipmentInTrashResponses];
 
+export type PatchOrganizerChecklistData = {
+  body: PatchOrganizerChecklistRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/checklists/{id}';
+};
+
+export type PatchOrganizerChecklistErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PatchOrganizerChecklistError =
+  PatchOrganizerChecklistErrors[keyof PatchOrganizerChecklistErrors];
+
+export type PatchOrganizerChecklistResponses = {
+  /**
+   * Named items added, changed or removed
+   */
+  200: OrganizerChecklistView;
+};
+
+export type PatchOrganizerChecklistResponse =
+  PatchOrganizerChecklistResponses[keyof PatchOrganizerChecklistResponses];
+
+export type PutOrganizerChecklistData = {
+  body: PutOrganizerChecklistRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/checklists/{id}';
+};
+
+export type PutOrganizerChecklistErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerChecklistError =
+  PutOrganizerChecklistErrors[keyof PutOrganizerChecklistErrors];
+
+export type PutOrganizerChecklistResponses = {
+  /**
+   * Name and kind replaced, items stay
+   */
+  200: OrganizerChecklistView;
+  /**
+   * List added, with the items of the copied one
+   */
+  201: OrganizerChecklistView;
+};
+
+export type PutOrganizerChecklistResponse =
+  PutOrganizerChecklistResponses[keyof PutOrganizerChecklistResponses];
+
+export type RestoreOrganizerChecklistFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/checklist-trash/{id}';
+};
+
+export type RestoreOrganizerChecklistFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreOrganizerChecklistFromTrashError =
+  RestoreOrganizerChecklistFromTrashErrors[keyof RestoreOrganizerChecklistFromTrashErrors];
+
+export type RestoreOrganizerChecklistFromTrashResponses = {
+  /**
+   * The list is back where it was
+   */
+  204: void;
+};
+
+export type RestoreOrganizerChecklistFromTrashResponse =
+  RestoreOrganizerChecklistFromTrashResponses[keyof RestoreOrganizerChecklistFromTrashResponses];
+
+export type PutOrganizerChecklistInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/checklist-trash/{id}';
+};
+
+export type PutOrganizerChecklistInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerChecklistInTrashError =
+  PutOrganizerChecklistInTrashErrors[keyof PutOrganizerChecklistInTrashErrors];
+
+export type PutOrganizerChecklistInTrashResponses = {
+  /**
+   * The list waits in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutOrganizerChecklistInTrashResponse =
+  PutOrganizerChecklistInTrashResponses[keyof PutOrganizerChecklistInTrashResponses];
+
+export type RestoreOrganizerChecklistFromArchiveData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/checklist-archive/{id}';
+};
+
+export type RestoreOrganizerChecklistFromArchiveErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreOrganizerChecklistFromArchiveError =
+  RestoreOrganizerChecklistFromArchiveErrors[keyof RestoreOrganizerChecklistFromArchiveErrors];
+
+export type RestoreOrganizerChecklistFromArchiveResponses = {
+  /**
+   * The list is open again
+   */
+  204: void;
+};
+
+export type RestoreOrganizerChecklistFromArchiveResponse =
+  RestoreOrganizerChecklistFromArchiveResponses[keyof RestoreOrganizerChecklistFromArchiveResponses];
+
+export type PutOrganizerChecklistInArchiveData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/organizer/checklist-archive/{id}';
+};
+
+export type PutOrganizerChecklistInArchiveErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutOrganizerChecklistInArchiveError =
+  PutOrganizerChecklistInArchiveErrors[keyof PutOrganizerChecklistInArchiveErrors];
+
+export type PutOrganizerChecklistInArchiveResponses = {
+  /**
+   * The list is in the archive
+   */
+  204: void;
+};
+
+export type PutOrganizerChecklistInArchiveResponse =
+  PutOrganizerChecklistInArchiveResponses[keyof PutOrganizerChecklistInArchiveResponses];
+
 export type DownloadOrganizerBackupData = {
   body?: never;
   path?: never;
@@ -3043,6 +3338,122 @@ export type OrganizerCompletionsResponses = {
 
 export type OrganizerCompletionsResponse =
   OrganizerCompletionsResponses[keyof OrganizerCompletionsResponses];
+
+export type OrganizerChecklistsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/checklists';
+};
+
+export type OrganizerChecklistsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerChecklistsError = OrganizerChecklistsErrors[keyof OrganizerChecklistsErrors];
+
+export type OrganizerChecklistsResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerChecklistView>;
+};
+
+export type OrganizerChecklistsResponse =
+  OrganizerChecklistsResponses[keyof OrganizerChecklistsResponses];
+
+export type EmptyOrganizerChecklistTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/checklist-trash';
+};
+
+export type EmptyOrganizerChecklistTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptyOrganizerChecklistTrashError =
+  EmptyOrganizerChecklistTrashErrors[keyof EmptyOrganizerChecklistTrashErrors];
+
+export type EmptyOrganizerChecklistTrashResponses = {
+  /**
+   * Lists from the trash do not exist any more
+   */
+  204: void;
+};
+
+export type EmptyOrganizerChecklistTrashResponse =
+  EmptyOrganizerChecklistTrashResponses[keyof EmptyOrganizerChecklistTrashResponses];
+
+export type OrganizerChecklistTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/organizer/checklist-trash';
+};
+
+export type OrganizerChecklistTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type OrganizerChecklistTrashError =
+  OrganizerChecklistTrashErrors[keyof OrganizerChecklistTrashErrors];
+
+export type OrganizerChecklistTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<OrganizerTrashedChecklistView>;
+};
+
+export type OrganizerChecklistTrashResponse =
+  OrganizerChecklistTrashResponses[keyof OrganizerChecklistTrashResponses];
 
 export type DeleteOrganizerPhoneTaskData = {
   body?: never;

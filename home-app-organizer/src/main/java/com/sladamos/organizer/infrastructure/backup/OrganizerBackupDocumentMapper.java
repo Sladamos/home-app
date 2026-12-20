@@ -1,5 +1,6 @@
 package com.sladamos.organizer.infrastructure.backup;
 
+import com.sladamos.organizer.domain.checklist.Checklist;
 import com.sladamos.organizer.domain.contents.EquipmentContents;
 import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
@@ -48,16 +49,19 @@ public class OrganizerBackupDocumentMapper {
 
     private final WarrantyBackupDocumentMapper warrantyBackupDocumentMapper;
     private final StickyNoteBackupDocumentMapper stickyNoteBackupDocumentMapper;
+    private final ChecklistBackupDocumentMapper checklistBackupDocumentMapper;
     private final EquipmentBackupDocumentMapper equipmentBackupDocumentMapper;
     private final NotePageBackupDocumentMapper notePageBackupDocumentMapper;
 
     public OrganizerBackupDocumentMapper(
             WarrantyBackupDocumentMapper warrantyBackupDocumentMapper,
             StickyNoteBackupDocumentMapper stickyNoteBackupDocumentMapper,
+            ChecklistBackupDocumentMapper checklistBackupDocumentMapper,
             EquipmentBackupDocumentMapper equipmentBackupDocumentMapper,
             NotePageBackupDocumentMapper notePageBackupDocumentMapper) {
         this.warrantyBackupDocumentMapper = warrantyBackupDocumentMapper;
         this.stickyNoteBackupDocumentMapper = stickyNoteBackupDocumentMapper;
+        this.checklistBackupDocumentMapper = checklistBackupDocumentMapper;
         this.equipmentBackupDocumentMapper = equipmentBackupDocumentMapper;
         this.notePageBackupDocumentMapper = notePageBackupDocumentMapper;
     }
@@ -68,6 +72,10 @@ public class OrganizerBackupDocumentMapper {
 
     public List<StickyNoteBackupDocument> stickyNoteDocuments(OrganizerContents contents) {
         return stickyNoteBackupDocumentMapper.documents(contents.notes().stickyNotes());
+    }
+
+    public List<ChecklistBackupDocument> checklistDocuments(OrganizerContents contents) {
+        return checklistBackupDocumentMapper.documents(contents.checklists());
     }
 
     public List<EquipmentBackupDocument> equipmentDocuments(OrganizerContents contents) {
@@ -109,8 +117,9 @@ public class OrganizerBackupDocumentMapper {
         ReminderSettings reminderSettings = reminderSettings(document.settings());
         WarrantyContents warranties = warrantyBackupDocumentMapper.toContents(document.warranties());
         NoteContents notes = noteContents(document);
+        List<Checklist> checklists = checklistBackupDocumentMapper.checklists(document.checklists());
         EquipmentContents equipment = equipmentBackupDocumentMapper.toContents(document.equipment());
-        return new OrganizerContents(tasks, completions, equipment, warranties, notes, reminderSettings);
+        return new OrganizerContents(tasks, completions, equipment, warranties, notes, checklists, reminderSettings);
     }
 
     private NoteContents noteContents(OrganizerBackupDocument document) {

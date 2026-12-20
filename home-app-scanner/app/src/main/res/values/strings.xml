@@ -264,4 +264,16 @@
     <string name="organizer_without_hour">Without an hour</string>
     <string name="organizer_add_description">Add a description</string>
     <string name="organizer_change_description">Change the description</string>
+    <string name="organizer_tab_checklists">Lists</string>
+    <string name="checklist_one_time">One-time</string>
+    <string name="checklist_reusable">Reusable</string>
+    <string name="checklist_count">%1$d of %2$d</string>
+    <string name="checklist_ticked">Ticked off</string>
+    <string name="checklist_add">Add an item</string>
+    <string name="checklist_none">You have no lists yet</string>
+    <string name="checklist_restart">Start again</string>
+    <string name="checklist_restarted">List started again</string>
+    <string name="checklist_archive">Move to the archive</string>
+    <string name="checklist_archived">In the archive: %1$s</string>
+    <string name="checklist_too_many">The list already has 200 items. Remove a few on the computer and the rest will follow.</string>
 </resources>

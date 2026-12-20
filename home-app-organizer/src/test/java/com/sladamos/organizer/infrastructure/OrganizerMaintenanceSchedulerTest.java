@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sladamos.HomeApp;
 import com.sladamos.organizer.application.backup.OrganizerBackupFormat;
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
+import com.sladamos.organizer.application.checklist.ChecklistViewMapper;
+import com.sladamos.organizer.application.checklist.OrganizerChecklistTrashService;
 import com.sladamos.organizer.application.equipment.EquipmentViewMapper;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
@@ -18,6 +20,13 @@ import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.task.TaskViewMapper;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
 import com.sladamos.organizer.application.warranty.WarrantyViewMapper;
+import com.sladamos.organizer.domain.checklist.Checklist;
+import com.sladamos.organizer.domain.checklist.ChecklistDetails;
+import com.sladamos.organizer.domain.checklist.ChecklistId;
+import com.sladamos.organizer.domain.checklist.ChecklistItems;
+import com.sladamos.organizer.domain.checklist.ChecklistKind;
+import com.sladamos.organizer.domain.checklist.ChecklistName;
+import com.sladamos.organizer.domain.checklist.ChecklistRepository;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
 import com.sladamos.organizer.domain.equipment.Equipment;
@@ -137,6 +146,9 @@ class OrganizerMaintenanceSchedulerTest {
     private StickyNoteRepository stickyNoteRepository;
 
     @Autowired
+    private ChecklistRepository checklistRepository;
+
+    @Autowired
     private EquipmentRepository equipmentRepository;
 
     @Autowired
@@ -203,6 +215,8 @@ class OrganizerMaintenanceSchedulerTest {
                 clock);
         OrganizerHistoryService organizerHistoryService =
                 new OrganizerHistoryService(taskRepository, taskCompletionRepository, new TaskViewMapper(), clock);
+        OrganizerChecklistTrashService organizerChecklistTrashService =
+                new OrganizerChecklistTrashService(checklistRepository, new ChecklistViewMapper(), clock);
         new OrganizerMaintenanceScheduler(
                         organizerBackupService,
                         organizerTrashService,
@@ -213,7 +227,8 @@ class OrganizerMaintenanceSchedulerTest {
                                 organizerStickyNoteTrashService,
                                 organizerNotePageTrashService,
                                 organizerNotePictureService,
-                                organizerNoteDrawingService))
+                                organizerNoteDrawingService),
+                        organizerChecklistTrashService)
                 .runMaintenance();
     }
 
@@ -318,6 +333,25 @@ class OrganizerMaintenanceSchedulerTest {
 
         assertThat(stickyNoteRepository.findById(old)).isEmpty();
         assertThat(stickyNoteRepository.findById(fresh)).isPresent();
+    }
+
+    @Test
+    void purgesOldLists() {
+        ChecklistId old = checklistTrashedOn(LocalDate.of(2026, 11, 17));
+        ChecklistId fresh = checklistTrashedOn(LocalDate.of(2026, 11, 18));
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(checklistRepository.findById(old)).isEmpty();
+        assertThat(checklistRepository.findById(fresh)).isPresent();
+    }
+
+    private ChecklistId checklistTrashedOn(LocalDate day) {
+        ChecklistId id = new ChecklistId(UUID.randomUUID());
+        ChecklistDetails details = new ChecklistDetails(new ChecklistName("Zakupy"), ChecklistKind.ONE_TIME);
+        Checklist checklist = new Checklist(id, details, new ChecklistItems(List.of())).trashed(day);
+        checklistRepository.save(checklist);
+        return id;
     }
 
     @Test

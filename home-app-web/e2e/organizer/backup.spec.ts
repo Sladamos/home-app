@@ -20,7 +20,7 @@ test('a backup brings back what was removed and forgets what came later', async 
   await page.getByTestId('backup-file').setInputFiles(backup);
   const question = page.getByRole('alertdialog');
   await expect(question).toContainText(
-    '1 zadanie, 0 notatek, 0 karteczek, 0 gwarancji, 0 sprzętów',
+    '1 zadanie, 0 notatek, 0 karteczek, 0 list, 0 gwarancji, 0 sprzętów',
   );
   await expect(question).toContainText('2 zadania');
   await question.getByRole('button', { name: 'Wczytaj kopię' }).click();

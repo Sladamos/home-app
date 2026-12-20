@@ -16,6 +16,7 @@ public record OrganizerBackupDocument(
         SettingsDocument settings,
         List<WarrantyBackupDocument> warranties,
         List<StickyNoteBackupDocument> stickyNotes,
+        List<ChecklistBackupDocument> checklists,
         List<EquipmentBackupDocument> equipment,
         List<NotePageBackupDocument> notePages,
         List<NotePictureBackupDocument> notePictures,

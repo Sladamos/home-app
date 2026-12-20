@@ -64,7 +64,9 @@ class OrganizerModuleTest {
                         "note_page",
                         "note_page_content",
                         "note_picture",
-                        "note_drawing");
+                        "note_drawing",
+                        "checklist",
+                        "checklist_item");
     }
 
     @Test

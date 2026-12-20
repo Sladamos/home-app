@@ -31,7 +31,10 @@ export type IconName =
   | 'shield'
   | 'bag'
   | 'plug'
-  | 'minus';
+  | 'minus'
+  | 'dots'
+  | 'grip'
+  | 'archive';
 
 @Component({
   selector: 'app-icon',
@@ -66,6 +69,16 @@ export type IconName =
           }
           @case ('edit') {
             <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+          }
+          @case ('dots') {
+            <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3" />
+          }
+          @case ('grip') {
+            <path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" stroke-width="3" />
+          }
+          @case ('archive') {
+            <rect x="3" y="4" width="18" height="5" rx="1.5" />
+            <path d="M5 9v10h14V9M10 13h4" />
           }
           @case ('copy') {
             <rect x="8" y="8" width="12" height="12" rx="2" />

@@ -75,6 +75,7 @@ class PhoneOrganizerPostgresTest {
         executeAsSuperuser(
                 "DELETE FROM organizer.phone_task",
                 "DELETE FROM organizer.sticky_note",
+                "DELETE FROM organizer.checklist",
                 "DELETE FROM organizer.task",
                 "DELETE FROM home_app.phone",
                 "INSERT INTO home_app.phone (id, name, key_hash, last_seen_at) VALUES ('" + PHONE_ID
@@ -382,6 +383,134 @@ class PhoneOrganizerPostgresTest {
         String restore = "SELECT restore_phone_sticky_note(?::uuid, ?, ?::uuid)";
         assertThat(answerTo("anon", restore, PHONE_ID, WRONG_KEY, note)).isEqualTo("disconnected");
         assertThat(notes()).isEqualTo("[\"Wiertarka\"]");
+    }
+
+    private String keepList(String name, String kind) throws SQLException {
+        String id = newId();
+        executeAsSuperuser("INSERT INTO organizer.checklist (id, name, kind) VALUES ('" + id + "', '" + name + "', '"
+                + kind + "')");
+        return id;
+    }
+
+    private String changeListWith(String phoneKey, String listId, String items) throws SQLException {
+        String call = "SELECT change_phone_checklist(?::uuid, ?, ?::uuid, ?::jsonb)";
+        return answerTo("anon", call, PHONE_ID, phoneKey, listId, items);
+    }
+
+    private String changeList(String listId, String items) throws SQLException {
+        return changeListWith(PHONE_KEY, listId, items);
+    }
+
+    private String changeItem(String listId, String itemId, String change) throws SQLException {
+        return changeList(listId, "{\"" + itemId + "\":" + change + "}");
+    }
+
+    private String archiveList(String listId, boolean archived) throws SQLException {
+        String call = "SELECT archive_phone_checklist(?::uuid, ?, ?::uuid, " + archived + ", ?::date)";
+        return answerTo("anon", call, PHONE_ID, PHONE_KEY, listId, today.toString());
+    }
+
+    private String listsWith(String phoneKey, String path) throws SQLException {
+        String call = "SELECT jsonb_path_query_array(organizer_checklists(?::uuid, ?), '" + path + "')::text";
+        return answerTo("anon", call, PHONE_ID, phoneKey);
+    }
+
+    private String lists(String path) throws SQLException {
+        return listsWith(PHONE_KEY, "$.lists[*]" + path);
+    }
+
+    @Test
+    void ticksAndAddsItemsFromThePhone() throws SQLException {
+        String list = keepList("Zakupy", "ONE_TIME");
+        String milk = newId();
+        String bread = newId();
+
+        assertThat(changeItem(list, milk, "{\"text\":\" Mleko \"}")).isEqualTo("saved");
+        assertThat(changeItem(list, milk, "{\"text\":\"Mleko\"}")).isEqualTo("saved");
+        assertThat(changeItem(list, bread, "{\"text\":\"Chleb\",\"checked\":true}"))
+                .isEqualTo("saved");
+
+        assertThat(lists(".items[*].text")).isEqualTo("[\"Mleko\", \"Chleb\"]");
+        assertThat(lists(".items[*].checked")).isEqualTo("[false, true]");
+        String both = "{\"" + milk + "\":{\"checked\":true},\"" + bread + "\":{\"checked\":false}}";
+        assertThat(changeList(list, both)).isEqualTo("saved");
+        assertThat(lists(".items[*].checked")).isEqualTo("[true, false]");
+        assertThat(lists(".items[*].text")).isEqualTo("[\"Mleko\", \"Chleb\"]");
+    }
+
+    @Test
+    void showsThePhoneTheNewestListsFirstAndOnlyOpenOnes() throws SQLException {
+        keepList("Starsza", "REUSABLE");
+        String archived = keepList("Gotowa", "ONE_TIME");
+        String trashed = keepList("W koszu", "ONE_TIME");
+        executeAsSuperuser("UPDATE organizer.checklist SET trashed_on = current_date WHERE id = '" + trashed + "'");
+        keepList("Nowsza", "ONE_TIME");
+
+        assertThat(archiveList(archived, true)).isEqualTo("saved");
+        assertThat(archiveList(archived, true)).isEqualTo("saved");
+        assertThat(lists(".name")).isEqualTo("[\"Nowsza\", \"Starsza\"]");
+        assertThat(lists(".kind")).isEqualTo("[\"ONE_TIME\", \"REUSABLE\"]");
+
+        assertThat(archiveList(archived, false)).isEqualTo("saved");
+        assertThat(lists(".name")).isEqualTo("[\"Nowsza\", \"Gotowa\", \"Starsza\"]");
+        assertThat(archiveList(newId(), true)).isEqualTo("missing");
+        assertThat(archiveList(trashed, true)).isEqualTo("missing");
+    }
+
+    @Test
+    void leavesItemsAndListsRemovedOnTheComputerRemoved() throws SQLException {
+        String list = keepList("Zakupy", "ONE_TIME");
+
+        assertThat(changeItem(list, newId(), "{\"checked\":true}")).isEqualTo("saved");
+        assertThat(lists(".items[*]")).isEqualTo("[]");
+        assertThat(changeItem(newId(), newId(), "{\"text\":\"Mleko\"}")).isEqualTo("missing");
+        archiveList(list, true);
+        assertThat(changeItem(list, newId(), "{\"text\":\"Mleko\"}")).isEqualTo("missing");
+    }
+
+    @Test
+    void refusesItemsThatCannotBeKept() throws SQLException {
+        String list = keepList("Zakupy", "ONE_TIME");
+
+        assertThat(changeItem(list, newId(), "{\"text\":\"  \"}")).isEqualTo("wrong_item");
+        assertThat(changeItem(list, newId(), "{\"text\":\"" + "n".repeat(201) + "\"}"))
+                .isEqualTo("wrong_item");
+        assertThat(changeItem(list, "no-id", "{\"text\":\"Mleko\"}")).isEqualTo("wrong_item");
+        assertThat(changeItem(list, newId(), "{\"checked\":\"yes\"}")).isEqualTo("wrong_item");
+        assertThat(changeItem(list, newId(), "{\"text\":5}")).isEqualTo("wrong_item");
+        assertThat(changeItem(list, newId(), "null")).isEqualTo("wrong_item");
+        assertThat(changeList(list, "[]")).isEqualTo("wrong_item");
+        assertThat(changeList(list, null)).isEqualTo("wrong_item");
+        assertThat(lists(".items[*]")).isEqualTo("[]");
+
+        executeAsSuperuser("INSERT INTO organizer.checklist_item (id, checklist_id, item_text, position, checked)"
+                + " SELECT gen_random_uuid(), '" + list + "', 'n', i, FALSE FROM generate_series(1, 200) i");
+        assertThat(changeItem(list, newId(), "{\"text\":\"Za dużo\"}")).isEqualTo("too_many");
+        assertThat(lists(".items.size()")).isEqualTo("[200]");
+    }
+
+    @Test
+    void changesOnlyItemsOfTheGivenList() throws SQLException {
+        String list = keepList("Zakupy", "ONE_TIME");
+        String other = keepList("Inna", "ONE_TIME");
+        String item = newId();
+        changeItem(other, item, "{\"text\":\"Mleko\"}");
+
+        changeItem(list, item, "{\"text\":\"Cudza\",\"checked\":true}");
+
+        assertThat(lists(".items[*].text")).isEqualTo("[\"Mleko\"]");
+        assertThat(lists(".items[*].checked")).isEqualTo("[false]");
+    }
+
+    @Test
+    void showsNoListsToAPhoneThatIsNotConnected() throws SQLException {
+        String list = keepList("Zakupy", "ONE_TIME");
+
+        assertThat(listsWith(WRONG_KEY, "$")).isEqualTo("[{\"status\": \"disconnected\"}]");
+        assertThat(changeListWith(WRONG_KEY, list, "{}")).isEqualTo("disconnected");
+        String archive = "SELECT archive_phone_checklist(?::uuid, ?, ?::uuid, true, current_date)";
+        assertThat(answerTo("anon", archive, PHONE_ID, WRONG_KEY, list)).isEqualTo("disconnected");
+        assertThat(lists(".name")).isEqualTo("[\"Zakupy\"]");
     }
 
     @Test
