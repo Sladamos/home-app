@@ -62,6 +62,13 @@ export class Agenda {
     return this.page.getByTestId('undated').getByTestId('task-chip').filter({ hasText: title });
   }
 
+  async typeInto(field: string, text: string): Promise<void> {
+    await this.page.getByTestId(field).click();
+    await expect(this.page.getByTestId(field)).toBeFocused();
+    await expect(this.page.getByTestId(field)).toHaveJSProperty('tagName', 'INPUT');
+    await this.page.keyboard.type(text);
+  }
+
   async pickDay(field: string, day: string): Promise<void> {
     const [year, month, dayOfMonth] = day.split('-').map(Number);
     await this.page.getByTestId(field).click();

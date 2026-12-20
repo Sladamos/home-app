@@ -300,6 +300,7 @@
       "quietTo": "Quiet hours to"
     },
     "time": {
+      "typed": "hh:mm",
       "pick": "Time",
       "hours": "Hour",
       "minutes": "Minutes",

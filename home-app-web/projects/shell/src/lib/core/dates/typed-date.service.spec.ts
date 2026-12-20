@@ -62,7 +62,9 @@ describe('TypedDateService', () => {
   );
 
   it('writes a day the way it is typed', () => {
-    expect(typedDateService().write('2026-08-05')).toBe('05.08.2026');
-    expect(typedDateService().write('')).toBe('');
+    const service = typedDateService();
+
+    expect(service.write('2026-08-05')).toBe('05.08.2026');
+    expect(service.write('')).toBe('');
   });
 });

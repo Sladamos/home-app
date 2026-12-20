@@ -10,7 +10,7 @@ describe('DateField', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      imports: [DateField, translationTesting()],
+      imports: [DateField, translationTesting],
       providers: [{ provide: ClockService, useValue: { today: () => '2026-12-20' } }],
     });
     fixture = TestBed.createComponent(DateField);

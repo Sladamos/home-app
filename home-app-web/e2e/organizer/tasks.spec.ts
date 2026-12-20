@@ -41,11 +41,9 @@ test('a date and an hour are typed without the pickers', async ({ page, agenda }
   await agenda.open();
   await page.getByTestId('new-task').click();
   await page.getByTestId('title').fill('Rejs');
-  await page.getByTestId('due-date').click();
-  await page.keyboard.type(`${date}${month}${year}`);
+  await agenda.typeInto('due-date', `${date}${month}${year}`);
   await page.keyboard.press('Enter');
-  await page.getByTestId('due-time').click();
-  await page.keyboard.type('1807');
+  await agenda.typeInto('due-time', '1807');
   await page.getByTestId('save').click();
   await agenda.noDialog();
 
