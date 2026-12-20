@@ -102,7 +102,10 @@ class OrganizerScreen(
                     when (organizerTab) {
                         OrganizerTab.AGENDA -> Agenda()
                         OrganizerTab.NOTES -> notesBoard.Content(rest.padding(bottom = 16.dp))
-                        OrganizerTab.CHECKLISTS -> checklistsBoard.Content(rest) { id -> openedChecklist = id }
+                        OrganizerTab.CHECKLISTS -> checklistsBoard.Content(rest) { checklistId ->
+                            checklistsController.hideToast()
+                            openedChecklist = checklistId
+                        }
                     }
                 }
                 Toast(organizerTab, Modifier.align(Alignment.BottomCenter).padding(16.dp))
