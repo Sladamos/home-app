@@ -9,6 +9,7 @@
       "pick": "Pick a date",
       "change": "Change date",
       "add": "Add date",
+      "typed": "dd.mm.yyyy",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
       "today": "Today",

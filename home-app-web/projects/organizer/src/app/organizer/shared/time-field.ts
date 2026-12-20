@@ -7,14 +7,19 @@ import {
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
   model,
   signal,
+  viewChild,
 } from '@angular/core';
-import { AppIcon } from '@home-app/shell';
+import { AppIcon, TypedField } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { TypedTimeService } from './typed-time.service';
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0'));
 const MINUTES = Array.from({ length: 12 }, (_, step) => String(step * 5).padStart(2, '0'));
@@ -27,33 +32,52 @@ const POSITIONS: ConnectedPosition[] = [
 
 @Component({
   selector: 'app-time-field',
-  imports: [AppIcon, CdkConnectedOverlay, CdkOverlayOrigin, TranslocoDirective],
+  imports: [AppIcon, CdkConnectedOverlay, CdkOverlayOrigin, TranslocoDirective, TypedField],
   template: `
     <ng-container *transloco="let t">
-      <button
-        type="button"
-        class="date-field"
-        cdkOverlayOrigin
-        #origin="cdkOverlayOrigin"
-        [attr.aria-expanded]="open()"
-        [attr.aria-label]="label() + (value() ? ': ' + value() : '')"
-        [attr.data-testid]="testId()"
-        (click)="open.set(!open())"
-      >
-        <app-icon name="clock" />
-        @if (value()) {
-          <span>{{ value() }}</span>
+      <span class="time-wrap" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+        @if (open()) {
+          <app-typed-field
+            [value]="value()"
+            [start]="value()"
+            [read]="read"
+            [wholeLength]="4"
+            [placeholder]="t('organizer.time.typed')"
+            [label]="label()"
+            [testId]="testId()"
+            (entered)="value.set($event)"
+            (confirmed)="closeAndReturn()"
+            (cancelled)="leave()"
+            (left)="close()"
+          >
+            <app-icon name="clock" />
+          </app-typed-field>
         } @else {
-          <span class="ph">{{ t('organizer.time.pick') }}</span>
+          <button
+            #opener
+            type="button"
+            class="date-field"
+            aria-expanded="false"
+            [attr.aria-label]="label() + (value() ? ': ' + value() : '')"
+            [attr.data-testid]="testId()"
+            (click)="open.set(true)"
+          >
+            <app-icon name="clock" />
+            @if (value()) {
+              <span>{{ value() }}</span>
+            } @else {
+              <span class="ph">{{ t('organizer.time.pick') }}</span>
+            }
+          </button>
         }
-      </button>
+      </span>
       <ng-template
         cdkConnectedOverlay
         [cdkConnectedOverlayOrigin]="origin"
         [cdkConnectedOverlayOpen]="open()"
         [cdkConnectedOverlayPositions]="positions"
         [cdkConnectedOverlayScrollStrategy]="closeOnScroll"
-        (overlayOutsideClick)="close()"
+        (overlayOutsideClick)="closeOutside($event, origin)"
         (overlayKeydown)="onOverlayKeydown($event)"
         (detach)="close()"
       >
@@ -87,7 +111,12 @@ const POSITIONS: ConnectedPosition[] = [
           @if (value() || allowEmpty()) {
             <div class="cal-foot">
               @if (value()) {
-                <button type="button" class="btn text" data-testid="time-set" (click)="close()">
+                <button
+                  type="button"
+                  class="btn text"
+                  data-testid="time-set"
+                  (click)="closeAndReturn()"
+                >
                   {{ t('organizer.time.set', { time: value() }) }}
                 </button>
               }
@@ -106,15 +135,24 @@ const POSITIONS: ConnectedPosition[] = [
     :host {
       display: contents;
     }
+    .time-wrap {
+      display: block;
+      min-width: 0;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimeField {
+  private readonly typedTimeService = inject(TypedTimeService);
+  private readonly injector = inject(Injector);
+
   readonly value = model('');
   readonly label = input.required<string>();
   readonly allowEmpty = input(false);
   readonly testId = input<string | null>(null);
 
+  private readonly opener = viewChild<ElementRef<HTMLButtonElement>>('opener');
+  private readonly typedField = viewChild(TypedField);
   protected readonly positions = POSITIONS;
   protected readonly closeOnScroll = inject(Overlay).scrollStrategies.close();
   protected readonly hours = HOURS;
@@ -123,29 +161,62 @@ export class TimeField {
   protected readonly hour = computed(() => this.value().slice(0, 2));
   protected readonly minute = computed(() => this.value().slice(3));
 
+  protected readonly read = (text: string): string | null => {
+    if (!text.trim()) {
+      return this.allowEmpty() ? '' : null;
+    }
+    return this.typedTimeService.read(text);
+  };
+
   protected chooseHour(hour: string): void {
+    this.typedField()?.forget();
     this.value.set(`${hour}:${this.minute() || FULL_HOUR}`);
   }
 
   protected chooseMinute(minute: string): void {
     this.value.set(`${this.hour() || FIRST_HOUR}:${minute}`);
-    this.close();
+    this.leave();
   }
 
   protected clear(): void {
     this.value.set('');
-    this.close();
+    this.leave();
   }
 
   protected close(): void {
+    if (this.open()) {
+      this.typedField()?.take();
+      this.open.set(false);
+    }
+  }
+
+  protected closeAndReturn(): void {
+    this.close();
+    this.returnFocus();
+  }
+
+  protected leave(): void {
     this.open.set(false);
+    this.returnFocus();
+  }
+
+  protected closeOutside(event: Event, { elementRef }: CdkOverlayOrigin): void {
+    if (!elementRef.nativeElement.contains(event.target)) {
+      this.close();
+    }
   }
 
   protected onOverlayKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      this.close();
+      this.leave();
     }
+  }
+
+  private returnFocus(): void {
+    afterNextRender(() => this.opener()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
   }
 }

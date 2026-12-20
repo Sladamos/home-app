@@ -7,16 +7,22 @@ import {
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
   model,
   signal,
+  viewChild,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppIcon } from './app-icon';
 import { ClockService } from './core/clock.service';
+import { TypedDateService } from './core/dates/typed-date.service';
 import { LocalFormatService } from './core/i18n/local-format.service';
+import { TypedField } from './typed-field';
 
 interface CalendarMonth {
   readonly value: string;
@@ -42,7 +48,7 @@ const POSITIONS: ConnectedPosition[] = [
 
 @Component({
   selector: 'app-date-field',
-  imports: [AppIcon, CdkConnectedOverlay, CdkOverlayOrigin, TranslocoDirective],
+  imports: [AppIcon, CdkConnectedOverlay, CdkOverlayOrigin, TranslocoDirective, TypedField],
   template: `
     <ng-container *transloco="let t">
       <span
@@ -51,25 +57,44 @@ const POSITIONS: ConnectedPosition[] = [
         cdkOverlayOrigin
         #origin="cdkOverlayOrigin"
       >
-        @if (asLink()) {
+        @if (open()) {
+          <app-typed-field
+            [value]="value()"
+            [start]="typedDateService.write(value())"
+            [read]="read"
+            [wholeLength]="8"
+            [placeholder]="t('app.date.typed')"
+            [label]="labelledBy() ? null : t('app.date.pick')"
+            [labelledBy]="labelledBy()"
+            [testId]="testId()"
+            (entered)="value.set($event)"
+            (confirmed)="closeAndReturn()"
+            (cancelled)="leave()"
+            (left)="close()"
+          >
+            <app-icon name="calendar" />
+          </app-typed-field>
+        } @else if (asLink()) {
           <button
+            #opener
             type="button"
             class="link-btn"
-            [attr.aria-expanded]="open()"
+            aria-expanded="false"
             [attr.data-testid]="testId()"
-            (click)="toggle()"
+            (click)="show()"
           >
             <app-icon name="calendar" />
             {{ value() ? t('app.date.change') : t('app.date.add') }}
           </button>
         } @else {
           <button
+            #opener
             type="button"
             class="date-field"
-            [attr.aria-expanded]="open()"
+            aria-expanded="false"
             [attr.aria-labelledby]="labelledBy() && labelledBy() + ' ' + valueId"
             [attr.data-testid]="testId()"
-            (click)="toggle()"
+            (click)="show()"
           >
             <app-icon name="calendar" />
             @if (value()) {
@@ -86,7 +111,7 @@ const POSITIONS: ConnectedPosition[] = [
         [cdkConnectedOverlayOpen]="open()"
         [cdkConnectedOverlayPositions]="positions"
         [cdkConnectedOverlayScrollStrategy]="closeOnScroll"
-        (overlayOutsideClick)="close()"
+        (overlayOutsideClick)="closeOutside($event, origin)"
         (overlayKeydown)="onOverlayKeydown($event)"
         (detach)="close()"
       >
@@ -220,6 +245,8 @@ const POSITIONS: ConnectedPosition[] = [
 export class DateField {
   protected readonly localFormatService = inject(LocalFormatService);
   protected readonly clockService = inject(ClockService);
+  protected readonly typedDateService = inject(TypedDateService);
+  private readonly injector = inject(Injector);
 
   readonly value = model('');
   readonly allowEmpty = input(false);
@@ -230,6 +257,8 @@ export class DateField {
   readonly testId = input<string | null>(null);
   readonly startMonth = input<string | null>(null);
 
+  private readonly opener = viewChild<ElementRef<HTMLButtonElement>>('opener');
+  private readonly typedField = viewChild(TypedField);
   protected readonly valueId = `date-value-${crypto.randomUUID()}`;
   protected readonly positions = POSITIONS;
   protected readonly closeOnScroll = inject(Overlay).scrollStrategies.close();
@@ -280,23 +309,46 @@ export class DateField {
     });
   });
 
-  protected toggle(): void {
-    if (this.open()) {
-      this.close();
-      return;
+  protected readonly read = (text: string): string | null => {
+    if (!text.trim()) {
+      return this.allowEmpty() ? '' : null;
     }
+    const lastDay = this.allowFuture() ? `${this.lastYear()}-12-31` : this.clockService.today();
+    return this.typedDateService.read(text, lastDay);
+  };
+
+  protected show(): void {
     this.month.set((this.value() || this.startMonth() || this.clockService.today()).slice(0, 7));
     this.choosingMonth.set(false);
     this.open.set(true);
   }
 
   protected close(): void {
+    if (this.open()) {
+      this.typedField()?.take();
+      this.open.set(false);
+    }
+  }
+
+  protected closeAndReturn(): void {
+    this.close();
+    this.returnFocus();
+  }
+
+  protected leave(): void {
     this.open.set(false);
+    this.returnFocus();
+  }
+
+  protected closeOutside(event: Event, { elementRef }: CdkOverlayOrigin): void {
+    if (!elementRef.nativeElement.contains(event.target)) {
+      this.close();
+    }
   }
 
   protected pick(iso: string): void {
     this.value.set(iso);
-    this.close();
+    this.leave();
   }
 
   protected shiftMonth(delta: number): void {
@@ -329,7 +381,13 @@ export class DateField {
         this.choosingMonth.set(false);
         return;
       }
-      this.close();
+      this.leave();
     }
+  }
+
+  private returnFocus(): void {
+    afterNextRender(() => this.opener()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
   }
 }

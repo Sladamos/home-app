@@ -102,6 +102,12 @@ test('quiet hours can be moved and turned off', async ({ page, agenda }) => {
   await page.reload();
   await expect(page.getByTestId('quiet-from')).toContainText('23:30');
 
+  const typed = saved();
+  await agenda.typeInto('quiet-from', '2115');
+  await page.keyboard.press('Enter');
+  expect((await typed).request().postDataJSON().quietHours.from).toContain('21:15');
+  await expect(page.getByTestId('quiet-from')).toContainText('21:15');
+
   const turnedOff = saved();
   await page.getByTestId('quiet-hours').uncheck();
   expect((await turnedOff).ok()).toBe(true);
