@@ -60,9 +60,10 @@ public class OrganizerArchiveService {
         int tasks = contents.tasks().size();
         int warranties = contents.warranties().warranties().size();
         int stickyNotes = contents.notes().stickyNotes().size();
+        int checklists = contents.checklists().size();
         int notePages = contents.notes().pages().size();
         int equipment = contents.equipment().equipment().size();
-        return new OrganizerBackupSummaryView(backup.createdAt(), tasks, warranties, stickyNotes, notePages, equipment);
+        return new OrganizerBackupSummaryView(backup.createdAt(), tasks, warranties, stickyNotes, checklists, notePages, equipment);
     }
 
     public void restore(byte[] file) {

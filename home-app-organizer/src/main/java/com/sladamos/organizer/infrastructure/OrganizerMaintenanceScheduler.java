@@ -1,5 +1,6 @@
 package com.sladamos.organizer.infrastructure;
 
+import com.sladamos.organizer.application.checklist.OrganizerChecklistTrashService;
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
 import com.sladamos.organizer.application.task.OrganizerHistoryService;
@@ -24,6 +25,7 @@ public class OrganizerMaintenanceScheduler {
     private final OrganizerWarrantyTrashService organizerWarrantyTrashService;
     private final OrganizerEquipmentTrashService organizerEquipmentTrashService;
     private final OrganizerNoteMaintenance organizerNoteMaintenance;
+    private final OrganizerChecklistTrashService organizerChecklistTrashService;
 
     public OrganizerMaintenanceScheduler(
             OrganizerBackupService organizerBackupService,
@@ -31,13 +33,15 @@ public class OrganizerMaintenanceScheduler {
             OrganizerHistoryService organizerHistoryService,
             OrganizerWarrantyTrashService organizerWarrantyTrashService,
             OrganizerEquipmentTrashService organizerEquipmentTrashService,
-            OrganizerNoteMaintenance organizerNoteMaintenance) {
+            OrganizerNoteMaintenance organizerNoteMaintenance,
+            OrganizerChecklistTrashService organizerChecklistTrashService) {
         this.organizerBackupService = organizerBackupService;
         this.organizerTrashService = organizerTrashService;
         this.organizerHistoryService = organizerHistoryService;
         this.organizerWarrantyTrashService = organizerWarrantyTrashService;
         this.organizerEquipmentTrashService = organizerEquipmentTrashService;
         this.organizerNoteMaintenance = organizerNoteMaintenance;
+        this.organizerChecklistTrashService = organizerChecklistTrashService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -52,6 +56,7 @@ public class OrganizerMaintenanceScheduler {
         organizerTrashService.purgeExpired();
         organizerHistoryService.purgeForgotten();
         organizerNoteMaintenance.purge();
+        organizerChecklistTrashService.purgeExpired();
         purgeWarranties();
         purgeEquipment();
     }
