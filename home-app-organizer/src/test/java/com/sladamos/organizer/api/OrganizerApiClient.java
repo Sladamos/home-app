@@ -122,6 +122,34 @@ public class OrganizerApiClient {
         return putJson("/sticky-note-order", "{\"noteIds\":[\"" + ids + "\"]}");
     }
 
+    public String checklist(String name, String kind) {
+        return "{\"name\":\"" + name + "\",\"kind\":\"" + kind + "\"}";
+    }
+
+    public String addChecklist(String name, String kind) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/checklists/" + id, checklist(name, kind)).andExpect(status().isCreated());
+        return id;
+    }
+
+    public ResultActions changeChecklist(String listId, String items) throws Exception {
+        return patchJson("/checklists/" + listId, "{\"items\":" + items + "}");
+    }
+
+    public String addChecklistItem(String listId, String text) throws Exception {
+        String id = UUID.randomUUID().toString();
+        changeChecklist(listId, "{\"" + id + "\":{\"text\":\"" + text + "\"}}").andExpect(status().isOk());
+        return id;
+    }
+
+    public ResultActions archiveChecklist(String listId) throws Exception {
+        return mockMvc.perform(put(API + "/checklist-archive/" + listId));
+    }
+
+    public ResultActions trashChecklist(String listId) throws Exception {
+        return mockMvc.perform(put(API + "/checklist-trash/" + listId));
+    }
+
     public String addNotePage(String title, String parentId) throws Exception {
         String id = UUID.randomUUID().toString();
         String json = "{\"title\":\"" + title + "\",\"parentId\":" + quoted(parentId) + "}";

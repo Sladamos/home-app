@@ -3,6 +3,17 @@ package com.sladamos.organizer.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.HomeApp;
+import com.sladamos.organizer.domain.checklist.Checklist;
+import com.sladamos.organizer.domain.checklist.ChecklistDetails;
+import com.sladamos.organizer.domain.checklist.ChecklistId;
+import com.sladamos.organizer.domain.checklist.ChecklistItem;
+import com.sladamos.organizer.domain.checklist.ChecklistItemId;
+import com.sladamos.organizer.domain.checklist.ChecklistItemState;
+import com.sladamos.organizer.domain.checklist.ChecklistItemText;
+import com.sladamos.organizer.domain.checklist.ChecklistItems;
+import com.sladamos.organizer.domain.checklist.ChecklistKind;
+import com.sladamos.organizer.domain.checklist.ChecklistName;
+import com.sladamos.organizer.domain.checklist.ChecklistRepository;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
 import com.sladamos.organizer.domain.contents.OrganizerContentsRepository;
 import com.sladamos.organizer.domain.equipment.EntryText;
@@ -111,6 +122,9 @@ class OrganizerPostgresTest {
     private WarrantyProofRepository warrantyProofRepository;
 
     @Autowired
+    private ChecklistRepository checklistRepository;
+
+    @Autowired
     private StickyNoteRepository stickyNoteRepository;
 
     @Autowired
@@ -161,6 +175,16 @@ class OrganizerPostgresTest {
                     new EquipmentEntry(entryId, equipment.id(), DECEMBER_15, new EntryText(text)));
         }
         return equipment;
+    }
+
+    private void saveChecklist() {
+        ChecklistItem item = new ChecklistItem(
+                new ChecklistItemId(UUID.randomUUID()),
+                new ChecklistItemText("Klapki"),
+                new ChecklistItemState(0, true));
+        ChecklistDetails details = new ChecklistDetails(new ChecklistName("Na basen"), ChecklistKind.REUSABLE);
+        ChecklistItems items = new ChecklistItems(List.of(item));
+        checklistRepository.save(new Checklist(new ChecklistId(UUID.randomUUID()), details, items));
     }
 
     private NotePageId saveNotePageWithSubpageAndPicture() {
@@ -239,6 +263,7 @@ class OrganizerPostgresTest {
         StickyNoteState state = new StickyNoteState(-3, DECEMBER_15, Optional.of(DECEMBER_15));
         stickyNoteRepository.save(new StickyNote(new StickyNoteId(UUID.randomUUID()), content, state));
         saveNotePageWithSubpageAndPicture();
+        saveChecklist();
         OrganizerContents filled = organizerContentsRepository.current();
 
         replaceInTransaction(empty);
