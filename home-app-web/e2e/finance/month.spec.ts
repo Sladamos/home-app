@@ -72,3 +72,25 @@ test('a whole month is counted as in the specification and stays after a reload'
   await expect(poolsOf('Gotówka')).toContainText('200,00');
   await expect(page.getByTestId('all-pools').getByTestId('pool-total')).toContainText('3 895,17');
 });
+
+test('a range of days is typed with the keyboard', async ({ page, budget }) => {
+  await budget.open();
+  await page.getByTestId('period').click();
+  const panel = page.getByTestId('period-panel');
+  await page.getByTestId('unit-RANGE').click();
+  for (const [field, day] of [
+    ['range-from', '05.01.2026'],
+    ['range-to', '25022026'],
+  ]) {
+    await panel.getByTestId(field).click();
+    await expect(panel.locator(`input[data-testid='${field}']`)).toBeFocused();
+    await page.keyboard.type(day);
+    await page.keyboard.press('Enter');
+  }
+  await expect(panel.getByTestId('range-from')).toContainText('5 sty 2026');
+  await expect(panel.getByTestId('range-to')).toContainText('25 lut 2026');
+  await page.getByTestId('range-show').click();
+
+  await expect(page.getByTestId('period')).toContainText('2026');
+  await expect(panel).toHaveCount(0);
+});
