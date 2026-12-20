@@ -47,6 +47,10 @@ import com.sladamos.scanner.organizer.QueuedOperationsText
 import com.sladamos.scanner.organizer.ReminderSettings
 import com.sladamos.scanner.organizer.ReminderSettingsCard
 import com.sladamos.scanner.organizer.WrittenSentencesText
+import com.sladamos.scanner.organizer.checklist.ChecklistTools
+import com.sladamos.scanner.organizer.checklist.ChecklistsController
+import com.sladamos.scanner.organizer.checklist.DatabaseChecklistRelay
+import com.sladamos.scanner.organizer.checklist.PreferencesChecklistStore
 import com.sladamos.scanner.organizer.note.DatabaseNotesRelay
 import com.sladamos.scanner.organizer.note.NotesController
 import com.sladamos.scanner.organizer.note.NotesReader
@@ -115,6 +119,12 @@ class MainActivity : ComponentActivity() {
         )
         val notesController =
             NotesController(notesTools(databaseFunctions, notesStore), connectionController, lifecycleScope)
+        val checklistStore = PreferencesChecklistStore(this)
+        val checklistsController = ChecklistsController(
+            checklistTools(databaseFunctions, checklistStore),
+            connectionController,
+            lifecycleScope,
+        )
         val shownModules = ShownModules(PreferencesHiddenModuleStore(this))
         val reminderSettings = ReminderSettings(PreferencesReminderChoiceStore(this))
         val previousVersionButton = PreviousVersionButton(phoneUpdates, homeAppParts)
@@ -133,7 +143,14 @@ class MainActivity : ComponentActivity() {
             SettingsScreen(appNavigation, connectionController, pageHeader, settingsParts, homeAppLook),
             ScannerScreen(scannerController, appNavigation, cameraAccess, homeAppLook),
             FinanceScreen(financeController, appNavigation, pageHeader, homeAppLook),
-            OrganizerScreen(organizerController, appNavigation, pageHeader, notesController, homeAppLook),
+            OrganizerScreen(
+                organizerController,
+                appNavigation,
+                pageHeader,
+                notesController,
+                checklistsController,
+                homeAppLook,
+            ),
         )
         val updateDialog = UpdateDialog(phoneUpdates, homeAppColors)
         val homeAppScreen = HomeAppScreen(connectionController, appScreens, updateDialog, homeAppColors)
@@ -152,6 +169,7 @@ class MainActivity : ComponentActivity() {
                 organizerReminders.settingsChanged()
                 if (!connected) {
                     notesStore.forgetKnown()
+                    checklistStore.forgetKnown()
                 }
             }
         }
@@ -240,6 +258,19 @@ class MainActivity : ComponentActivity() {
         return NotesTools(
             notesStore,
             DatabaseNotesRelay(phoneFunctions, NotesReader(NotesText()), OrganizerReplyReader()),
+            BackgroundOrganizer(applicationContext),
+            LocalDate::now,
+            Dispatchers.IO,
+        )
+    }
+
+    private fun checklistTools(
+        databaseFunctions: DatabaseFunctions,
+        checklistStore: PreferencesChecklistStore,
+    ): ChecklistTools {
+        return ChecklistTools(
+            checklistStore,
+            DatabaseChecklistRelay(PhoneFunctions(databaseFunctions), OrganizerReplyReader()),
             BackgroundOrganizer(applicationContext),
             LocalDate::now,
             Dispatchers.IO,

@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +27,7 @@ import com.sladamos.scanner.HomeAppLook
 import com.sladamos.scanner.R
 import com.sladamos.scanner.WhileVisible
 import com.sladamos.scanner.organizer.AgendaView
+import com.sladamos.scanner.organizer.WithoutContent
 
 class NotesBoard(
     private val notesController: NotesController,
@@ -37,8 +37,8 @@ class NotesBoard(
     private val repeatMillis = 60_000L
     private val offlineRepeatMillis = 10_000L
     private val mostLines = 10
-    private val homeAppColors = homeAppLook.homeAppColors
     private val whileVisible = WhileVisible()
+    private val withoutContent = WithoutContent(homeAppLook)
     private val notePaper = NotePaper()
     private val noteSheet = NoteSheet(notesController, notePaper, homeAppLook)
 
@@ -48,10 +48,10 @@ class NotesBoard(
         val offline = notesState.agendaView == AgendaView.OFFLINE
         whileVisible.Repeat(if (offline) offlineRepeatMillis else repeatMillis) { notesController.refresh() }
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            notesState.notice?.let { notice -> Warning(stringResource(notice)) }
+            notesState.notice?.let { notice -> withoutContent.Warning(stringResource(notice)) }
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 if (notesState.shownNotes.isEmpty()) {
-                    WithoutNotes(notesState.agendaView)
+                    withoutContent.Content(notesState.agendaView, R.string.note_none) { notesController.readAgain() }
                 } else {
                     Papers(notesState.shownNotes, offline)
                 }
@@ -109,39 +109,5 @@ class NotesBoard(
             }
             notePaper.Tape(Modifier.align(Alignment.TopCenter).offset(y = (-9).dp))
         }
-    }
-
-    @Composable
-    private fun WithoutNotes(agendaView: AgendaView) {
-        when (agendaView) {
-            AgendaView.LOADING -> Quiet(stringResource(R.string.organizer_loading))
-            AgendaView.READY -> Quiet(stringResource(R.string.note_none))
-            AgendaView.OFFLINE -> Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 48.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Warning(stringResource(R.string.connection_no_internet))
-                homeAppLook.homeAppParts.SecondaryButton(stringResource(R.string.organizer_retry)) {
-                    notesController.readAgain()
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun Quiet(text: String) {
-        Text(
-            text,
-            modifier = Modifier.fillMaxWidth().padding(top = 48.dp),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = homeAppColors.muted,
-        )
-    }
-
-    @Composable
-    private fun Warning(text: String) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = homeAppColors.warning)
     }
 }

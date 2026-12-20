@@ -7,6 +7,9 @@ import com.sladamos.scanner.connection.DatabaseFunctions
 import com.sladamos.scanner.connection.EncryptedConnectionStore
 import com.sladamos.scanner.connection.PhoneConnection
 import com.sladamos.scanner.connection.SavedConnectionText
+import com.sladamos.scanner.organizer.checklist.ChecklistDelivery
+import com.sladamos.scanner.organizer.checklist.DatabaseChecklistRelay
+import com.sladamos.scanner.organizer.checklist.PreferencesChecklistStore
 import com.sladamos.scanner.organizer.note.DatabaseNotesRelay
 import com.sladamos.scanner.organizer.note.NoteDelivery
 import com.sladamos.scanner.organizer.note.NotesReader
@@ -35,10 +38,12 @@ class OrganizerSyncWorker(context: Context, workerParameters: WorkerParameters) 
             PreferencesOrganizerStore(applicationContext, WrittenSentencesText(), QueuedOperationsText())
         val organizerAnswer = OrganizerDelivery(organizerStore, organizerRelay).deliverWaiting(phoneConnection)
         val notesAnswer = deliverNotes(phoneConnection)
+        val checklistsAnswer = deliverChecklists(phoneConnection)
         val organizerReminders = OrganizerReminders(applicationContext)
         val agendaStatus =
             if (organizerReminders.active()) remind(organizerReminders, phoneConnection) else AgendaStatus.RECEIVED
-        val undelivered = listOf(organizerAnswer, notesAnswer).any { answer -> answer in answersWorthRepeating }
+        val answers = listOf(organizerAnswer, notesAnswer, checklistsAnswer)
+        val undelivered = answers.any { answer -> answer in answersWorthRepeating }
         val repeat = undelivered || agendaStatus == AgendaStatus.NOT_RECEIVED
         return if (repeat) Result.retry() else Result.success()
     }
@@ -48,6 +53,12 @@ class OrganizerSyncWorker(context: Context, workerParameters: WorkerParameters) 
         val notesRelay = DatabaseNotesRelay(phoneFunctions, NotesReader(notesText), OrganizerReplyReader())
         val notesStore = PreferencesNotesStore(applicationContext, notesText)
         return NoteDelivery(notesStore, notesRelay).deliverWaiting(phoneConnection)
+    }
+
+    private fun deliverChecklists(phoneConnection: PhoneConnection): OrganizerAnswer {
+        val checklistStore = PreferencesChecklistStore(applicationContext)
+        val checklistRelay = DatabaseChecklistRelay(phoneFunctions, OrganizerReplyReader())
+        return ChecklistDelivery(checklistStore, checklistRelay).deliverWaiting(phoneConnection)
     }
 
     private fun remind(organizerReminders: OrganizerReminders, phoneConnection: PhoneConnection): AgendaStatus {

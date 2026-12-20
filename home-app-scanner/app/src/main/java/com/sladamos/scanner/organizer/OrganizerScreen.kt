@@ -40,6 +40,11 @@ import com.sladamos.scanner.PageHeader
 import com.sladamos.scanner.R
 import com.sladamos.scanner.VoiceInput
 import com.sladamos.scanner.WhileVisible
+import com.sladamos.scanner.organizer.checklist.ChecklistPage
+import com.sladamos.scanner.organizer.checklist.ChecklistToastBar
+import com.sladamos.scanner.organizer.checklist.ChecklistsBoard
+import com.sladamos.scanner.organizer.checklist.ChecklistsController
+import com.sladamos.scanner.organizer.checklist.ChecklistsView
 import com.sladamos.scanner.organizer.note.NotesBoard
 import com.sladamos.scanner.organizer.note.NotesController
 
@@ -48,6 +53,7 @@ class OrganizerScreen(
     private val appNavigation: AppNavigation,
     private val pageHeader: PageHeader,
     private val notesController: NotesController,
+    private val checklistsController: ChecklistsController,
     private val homeAppLook: HomeAppLook,
 ) {
 
@@ -67,23 +73,39 @@ class OrganizerScreen(
     private val organizerToastBar = OrganizerToastBar(homeAppColors)
     private val organizerTabs = OrganizerTabs(homeAppColors)
     private val notesBoard = NotesBoard(notesController, homeAppLook)
+    private val checklistsView = ChecklistsView(checklistsController)
+    private val checklistsBoard = ChecklistsBoard(checklistsController, homeAppLook)
+    private val checklistPage = ChecklistPage(checklistsController, pageHeader, homeAppLook)
+    private val checklistToastBar = ChecklistToastBar(checklistsController, homeAppColors)
 
     @Composable
     fun Content() {
         var organizerTab by rememberSaveable { mutableStateOf(OrganizerTab.AGENDA) }
+        var openedChecklist by rememberSaveable { mutableStateOf<String?>(null) }
         val goBack = { appNavigation.open(AppPage.START) }
         BackHandler(onBack = goBack)
+        if (organizerTab == OrganizerTab.CHECKLISTS) {
+            checklistsView.KeepFresh()
+        }
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                pageHeader.Page(stringResource(R.string.organizer), goBack)
-                organizerTabs.Content(organizerTab) { opened -> organizerTab = opened }
-                when (organizerTab) {
-                    OrganizerTab.AGENDA -> Agenda()
-                    OrganizerTab.NOTES -> notesBoard.Content(Modifier.weight(1f).padding(bottom = 16.dp))
+            val checklist = checklistsView.opened(openedChecklist)
+            if (checklist != null) {
+                checklistPage.Content(checklist) { openedChecklist = null }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    pageHeader.Page(stringResource(R.string.organizer), goBack)
+                    organizerTabs.Content(organizerTab) { opened -> organizerTab = opened }
+                    val rest = Modifier.weight(1f)
+                    when (organizerTab) {
+                        OrganizerTab.AGENDA -> Agenda()
+                        OrganizerTab.NOTES -> notesBoard.Content(rest.padding(bottom = 16.dp))
+                        OrganizerTab.CHECKLISTS -> checklistsBoard.Content(rest) { id -> openedChecklist = id }
+                    }
                 }
+                Toast(organizerTab, Modifier.align(Alignment.BottomCenter).padding(16.dp))
             }
             if (organizerController.organizerState.changing) {
                 LinearProgressIndicator(
@@ -92,11 +114,15 @@ class OrganizerScreen(
                     trackColor = homeAppColors.raisedSurface,
                 )
             }
-            val bottom = Modifier.align(Alignment.BottomCenter).padding(16.dp)
-            when (organizerTab) {
-                OrganizerTab.AGENDA -> AgendaToast(bottom)
-                OrganizerTab.NOTES -> NotesToast(bottom.padding(bottom = 64.dp))
-            }
+        }
+    }
+
+    @Composable
+    private fun Toast(organizerTab: OrganizerTab, modifier: Modifier) {
+        when (organizerTab) {
+            OrganizerTab.AGENDA -> AgendaToast(modifier)
+            OrganizerTab.NOTES -> NotesToast(modifier.padding(bottom = 64.dp))
+            OrganizerTab.CHECKLISTS -> checklistToastBar.Content(modifier)
         }
     }
 
