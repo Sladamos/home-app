@@ -42,6 +42,18 @@ export const routes: Routes = [
         canDeactivate: [() => inject(NoteWritingService).mayLeave()],
       },
       {
+        path: 'checklists',
+        loadComponent: () =>
+          import('./organizer/checklist/checklist-page').then((module) => module.ChecklistPage),
+      },
+      {
+        path: 'checklist-archive',
+        loadComponent: () =>
+          import('./organizer/checklist/checklist-archive-page').then(
+            (module) => module.ChecklistArchivePage,
+          ),
+      },
+      {
         path: 'warranties',
         loadComponent: () =>
           import('./organizer/warranty/warranty-page').then((module) => module.WarrantyPage),

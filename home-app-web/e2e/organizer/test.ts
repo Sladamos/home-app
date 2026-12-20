@@ -38,6 +38,14 @@ async function startOver(request: APIRequestContext) {
   }
   const thrownAway = await request.delete(`${API}/sticky-note-trash`);
   expect(thrownAway.ok()).toBe(true);
+  const checked = await request.get(`${API}/checklists`);
+  const checklists: Stored[] = await checked.json();
+  for (const { id } of checklists) {
+    const removed = await request.put(`${API}/checklist-trash/${id}`);
+    expect(removed.ok()).toBe(true);
+  }
+  const dropped = await request.delete(`${API}/checklist-trash`);
+  expect(dropped.ok()).toBe(true);
   const pages = await request.get(`${API}/note-pages`);
   const notePages: Stored[] = await pages.json();
   for (const { id } of notePages) {

@@ -6,6 +6,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { interval } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { OrganizerBackupService } from './backup/organizer-backup.service';
+import { ChecklistForm } from './checklist/checklist-form';
+import { ChecklistService } from './checklist/checklist.service';
 import { OrganizerLoadingService } from './data/organizer-loading.service';
 import { OrganizerService } from './data/organizer.service';
 import { TodayService } from './dates/today.service';
@@ -34,6 +36,8 @@ const CALENDAR = '/';
 const TO_CHECK = '/to-check';
 const NOTE_PAGES = '/notes';
 const STICKY_NOTES = '/sticky-notes';
+const CHECKLISTS = '/checklists';
+const CHECKLIST_ARCHIVE = '/checklist-archive';
 const WARRANTIES = '/warranties';
 const EQUIPMENT = '/equipment';
 const PHONE_CHECK_MILLIS = 10_000;
@@ -42,6 +46,7 @@ const PHONE_CHECK_MILLIS = 10_000;
   selector: 'app-organizer-layout',
   imports: [
     AppIcon,
+    ChecklistForm,
     ClearHistoryForm,
     CompletionDetails,
     CompletionForm,
@@ -73,6 +78,7 @@ export class OrganizerLayout {
   private readonly warrantyService = inject(WarrantyService);
   private readonly equipmentService = inject(EquipmentService);
   private readonly stickyNoteService = inject(StickyNoteService);
+  private readonly checklistService = inject(ChecklistService);
   private readonly notePageService = inject(NotePageService);
   private readonly notePageWritingService = inject(NotePageWritingService);
   private readonly noteWritingService = inject(NoteWritingService);
@@ -122,6 +128,7 @@ export class OrganizerLayout {
         this.organizerService.trash().length +
         this.notePageService.trash().length +
         this.stickyNoteService.trash().length +
+        this.checklistService.trash().length +
         this.warrantyService.trash().length +
         this.equipmentService.trash().length,
       open: this.url().startsWith('/trash'),
@@ -139,6 +146,20 @@ export class OrganizerLayout {
       name: 'stickyNotes',
       count: this.stickyNoteService.notes().length,
       open: this.url().startsWith(STICKY_NOTES),
+    },
+  ]);
+  private readonly checklistPages = computed(() => [
+    {
+      address: CHECKLISTS,
+      name: 'checklists',
+      count: this.checklistService.open().length,
+      open: this.url().startsWith(CHECKLISTS),
+    },
+    {
+      address: CHECKLIST_ARCHIVE,
+      name: 'checklistArchive',
+      count: this.checklistService.archive().length,
+      open: this.url().startsWith(CHECKLIST_ARCHIVE),
     },
   ]);
   private readonly warrantyPages = computed(() => [
@@ -160,6 +181,7 @@ export class OrganizerLayout {
   protected readonly sections = computed(() => [
     { name: 'calendar', pages: this.calendarPages() },
     { name: 'notes', pages: this.notePages() },
+    { name: 'checklists', pages: this.checklistPages() },
     { name: 'warranties', pages: this.warrantyPages() },
     { name: 'equipment', pages: this.equipmentPages() },
   ]);
@@ -177,8 +199,14 @@ export class OrganizerLayout {
 
   private checkPhone(): void {
     this.phoneTaskService.check();
-    if (this.url().startsWith(STICKY_NOTES) && !this.organizerSavingService.saving()) {
+    if (this.organizerSavingService.saving()) {
+      return;
+    }
+    if (this.url().startsWith(STICKY_NOTES)) {
       this.stickyNoteService.reload();
+    }
+    if (this.url().startsWith(CHECKLISTS) && !this.checklistService.changing()) {
+      this.checklistService.reload();
     }
   }
 
@@ -202,7 +230,8 @@ export class OrganizerLayout {
     if (unsavedPage) {
       void this.notePageWritingService.saveNow();
     }
-    if (this.quickEntryService.started() || this.noteWritingService.changed() || unsavedPage) {
+    const unsaved = unsavedPage || this.checklistService.changing();
+    if (this.quickEntryService.started() || this.noteWritingService.changed() || unsaved) {
       event.preventDefault();
     }
   }

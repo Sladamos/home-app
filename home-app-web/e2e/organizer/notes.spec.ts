@@ -468,10 +468,9 @@ test('a drawing is made with every tool, kept and changed later', async ({ page,
   await expect(strokes).toHaveCount(3);
   await drawing.getByRole('button', { name: 'Edytuj rysunek' }).click();
   await page.getByTestId('draw-ERASER').click();
-  await notebook.draw([150, 150], [150, 151]);
+  await notebook.stores(() => notebook.draw([150, 150], [150, 151]));
   await expect(strokes).toHaveCount(2);
   await page.keyboard.press('Escape');
-  await notebook.saved();
   await page.reload();
   await expect(strokes).toHaveCount(2);
 });

@@ -28,7 +28,11 @@ describe('ChecklistChangesService', () => {
   });
 
   it('ticks, renames and removes, and leaves an unknown item alone', () => {
-    const changes = { milk: { checked: true, text: 'Mleko 2%' }, eggs: null, gone: { checked: true } };
+    const changes = {
+      milk: { checked: true, text: 'Mleko 2%' },
+      eggs: null,
+      gone: { checked: true },
+    };
 
     const changed = checklistChangesService.applied(ITEMS, changes);
 

@@ -42,6 +42,15 @@ export class Notebook {
     await expect(this.state).toHaveText('Zapisano');
   }
 
+  async stores(change: () => Promise<void>): Promise<void> {
+    const stored = this.page.waitForResponse(
+      (response) => response.url().endsWith('/content') && response.request().method() !== 'GET',
+    );
+    await change();
+    await stored;
+    await this.saved();
+  }
+
   async openPage(title: string): Promise<void> {
     await this.leaf(title).getByTestId('open-page').click();
     await expect(this.title).toHaveValue(title);

@@ -2,6 +2,7 @@ import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/organizer-backup.service';
 import { DAY_STATS } from '../calendar/calendar-page';
+import { CHECKLIST_KINDS } from '../checklist/checklist-models';
 import { SPAN_UNITS } from '../data/organizer-models';
 import { MOVE_SCOPES, QUICK_SHIFTS } from '../dialog/move-form';
 import { DRAFT_REMINDERS } from '../dialog/task-draft.service';
@@ -29,6 +30,8 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
     'notes',
     'notePages',
     'stickyNotes',
+    'checklists',
+    'checklistArchive',
     'warranties',
     'equipment',
   ],
@@ -47,6 +50,9 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.trash.left': PLURALS,
   'organizer.count': PLURALS,
   'organizer.equipment.count': PLURALS,
+  'organizer.checklist.count': PLURALS,
+  'organizer.checklist.groups': CHECKLIST_KINDS,
+  'organizer.checklist.kinds': CHECKLIST_KINDS,
   'organizer.note.colours': NOTE_COLOURS,
   'organizer.note.count': PLURALS,
   'organizer.page.block': NOTE_BLOCKS.map(({ name }) => name),

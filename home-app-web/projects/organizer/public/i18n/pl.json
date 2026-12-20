@@ -23,7 +23,9 @@
       "notes": "Notatki",
       "notePages": "Notatki",
       "stickyNotes": "Karteczki",
-      "equipment": "Sprzęty"
+      "equipment": "Sprzęty",
+      "checklists": "Listy",
+      "checklistArchive": "Archiwum"
     },
     "stat": {
       "late": "po terminie",
@@ -278,7 +280,7 @@
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią, notatki z podstronami, karteczki, gwarancje z dowodami zakupu i sprzęty z wpisami.",
+        "text": "Wszystko z kosza zniknie na zawsze: zadania z historią, notatki z podstronami, karteczki, listy, gwarancje z dowodami zakupu i sprzęty z wpisami.",
         "ok": "Opróżnij"
       }
     },
@@ -349,7 +351,7 @@
       "format": "To nie jest kopia Organizera",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, notatki, karteczki, gwarancje, sprzęty i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{tasks}}.\nTeraz w Organizerze: {{current}}.\n\nZadania, historia, notatki, karteczki, listy, gwarancje, sprzęty i ustawienia przypomnień zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -412,7 +414,12 @@
       "forgotten": "Nieprawidłowe dane.",
       "drawing": "Nieprawidłowy rysunek.",
       "drawingSize": "Ten rysunek jest za duży.",
-      "drawingId": "Nieprawidłowy identyfikator rysunku."
+      "drawingId": "Nieprawidłowy identyfikator rysunku.",
+      "checklistId": "Nieprawidłowy identyfikator listy.",
+      "checklistName": "Nazwa musi mieć od 1 do 100 znaków.",
+      "checklistKind": "Nieprawidłowy rodzaj listy.",
+      "checklistItem": "Pozycja musi mieć od 1 do 200 znaków.",
+      "checklistItems": "Lista może mieć najwyżej 200 pozycji."
     },
     "phone": {
       "none": "Nic nie czeka na sprawdzenie",
@@ -786,6 +793,58 @@
           "other": "{{count}} strony"
         }
       }
+    },
+    "checklist": {
+      "new": "Nowa lista",
+      "edit": "Edytuj listę",
+      "name": "Nazwa",
+      "kind": "Rodzaj",
+      "kinds": {
+        "ONE_TIME": "Jednorazowa",
+        "REUSABLE": "Wielokrotnego użytku"
+      },
+      "groups": {
+        "ONE_TIME": "Jednorazowe",
+        "REUSABLE": "Wielokrotnego użytku"
+      },
+      "items": "Pozycje",
+      "empty": "Pusta lista",
+      "copyFrom": "Skopiuj z: {{name}}",
+      "search": "Szukaj w listach",
+      "none": "Nie masz jeszcze żadnej listy",
+      "progress": "{{checked}} z {{count}}",
+      "addItem": "Dodaj pozycję",
+      "addItemTo": "Dodaj pozycję: {{name}}",
+      "itemText": "Treść pozycji",
+      "itemsAdded": "Dodano pozycje: {{count}}",
+      "removeItem": "Usuń pozycję",
+      "removeNamed": "Usuń: {{text}}",
+      "itemRemoved": "Usunięto: {{text}}",
+      "checked": "Odhaczone ({{count}})",
+      "showAll": "Pokaż wszystkie ({{count}})",
+      "showLess": "Pokaż mniej",
+      "restart": "Zacznij od nowa",
+      "restarted": "Lista zaczęta od nowa",
+      "more": "Więcej",
+      "moreOf": "Więcej: {{name}}",
+      "makeOneTime": "Zrób z niej jednorazową",
+      "madeOneTime": "Dodano jednorazową: {{name}}",
+      "archive": "Do archiwum",
+      "archived": "W archiwum: {{name}}",
+      "archiveEmpty": "Archiwum jest puste",
+      "noItems": "Bez pozycji",
+      "removeList": "Usuń: {{name}}",
+      "removed": "W koszu: {{name}}",
+      "restored": "Przywrócono: {{name}}",
+      "named": "Lista: {{name}}",
+      "count": {
+        "one": "{{count}} lista",
+        "few": "{{count}} listy",
+        "many": "{{count}} list",
+        "other": "{{count}} listy"
+      },
+      "notFound": "Tej listy już nie ma.",
+      "closed": "Ta lista jest w archiwum albo w koszu."
     }
   }
 }

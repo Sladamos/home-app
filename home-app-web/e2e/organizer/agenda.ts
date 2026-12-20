@@ -121,6 +121,27 @@ export class Agenda {
     await expect(this.note(text)).toBeVisible();
   }
 
+  checklist(name: string): Locator {
+    return this.page.getByTestId('checklist').filter({ hasText: name });
+  }
+
+  async addChecklist(name: string, ...items: readonly string[]): Promise<void> {
+    await this.page.getByTestId('new-checklist').click();
+    await this.page.getByTestId('name').fill(name);
+    await this.page.getByTestId('save').click();
+    await expect(this.page.getByTestId('checklist-form')).toHaveCount(0);
+    await this.addItems(name, ...items);
+  }
+
+  async addItems(name: string, ...items: readonly string[]): Promise<void> {
+    const list = this.checklist(name);
+    for (const item of items) {
+      await list.getByTestId('add-item').fill(item);
+      await list.getByTestId('add-item').press('Enter');
+      await expect(list.getByTestId('waiting-item').filter({ hasText: item })).toBeVisible();
+    }
+  }
+
   async noDialog(): Promise<void> {
     await expect(this.page.getByRole('dialog')).toHaveCount(0);
   }

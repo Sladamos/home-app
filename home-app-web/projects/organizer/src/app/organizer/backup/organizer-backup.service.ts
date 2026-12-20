@@ -5,6 +5,7 @@ import { OrganizerApiService, OrganizerBackupFile } from '../data/organizer-api.
 import { OrganizerLoadingService } from '../data/organizer-loading.service';
 import { BackupSummary } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
+import { ChecklistService } from '../checklist/checklist.service';
 import { EquipmentService } from '../equipment/equipment.service';
 import { NoteTextService } from '../note/note-text.service';
 import { StickyNoteService } from '../note/sticky-note.service';
@@ -26,6 +27,7 @@ export class OrganizerBackupService {
   private readonly equipmentService = inject(EquipmentService);
   private readonly stickyNoteService = inject(StickyNoteService);
   private readonly notePageService = inject(NotePageService);
+  private readonly checklistService = inject(ChecklistService);
   private readonly noteTextService = inject(NoteTextService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
@@ -72,6 +74,7 @@ export class OrganizerBackupService {
           warranties: this.warrantyService.warranties().length,
           equipment: this.equipmentService.equipment().length,
           stickyNotes: this.stickyNoteService.notes().length,
+          checklists: this.checklistService.open().length + this.checklistService.archive().length,
           notePages: this.notePageService.pages().length,
         }),
       },
@@ -83,13 +86,15 @@ export class OrganizerBackupService {
   }
 
   private counted(summary: Omit<BackupSummary, 'createdAt'>): string {
-    const { tasks, warranties, equipment, stickyNotes, notePages } = summary;
+    const { tasks, warranties, equipment, stickyNotes, notePages, checklists } = summary;
     const countedTasks = this.plural('organizer.count', tasks);
     const countedEquipment = this.plural('organizer.equipment.count', equipment);
     const countedPages = this.plural('organizer.page.count', notePages);
     const countedNotes = this.noteTextService.count(stickyNotes);
     const countedWarranties = this.warrantyTextService.count(warranties);
-    const counted = [countedTasks, countedPages, countedNotes, countedWarranties, countedEquipment];
+    const countedLists = this.plural('organizer.checklist.count', checklists);
+    const countedThings = [countedWarranties, countedEquipment];
+    const counted = [countedTasks, countedPages, countedNotes, countedLists, ...countedThings];
     return counted.join(', ');
   }
 

@@ -1,4 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
+import { ChecklistService } from '../checklist/checklist.service';
 import { EquipmentService } from '../equipment/equipment.service';
 import { StickyNoteService } from '../note/sticky-note.service';
 import { NotePageService } from '../page/note-page.service';
@@ -11,7 +12,7 @@ export class OrganizerLoadingService {
   private readonly warrantyService = inject(WarrantyService);
   private readonly equipmentService = inject(EquipmentService);
   private readonly stickyNoteService = inject(StickyNoteService);
-
+  private readonly checklistService = inject(ChecklistService);
   private readonly notePageService = inject(NotePageService);
 
   readonly loading = computed<OrganizerLoading>(() => {
@@ -20,6 +21,7 @@ export class OrganizerLoadingService {
       this.warrantyService.loading(),
       this.equipmentService.loading(),
       this.stickyNoteService.loading(),
+      this.checklistService.loading(),
       this.notePageService.loading(),
     ];
     if (parts.includes('FAILED')) {
@@ -34,6 +36,7 @@ export class OrganizerLoadingService {
     this.warrantyService.load();
     this.equipmentService.load();
     this.stickyNoteService.load();
+    this.checklistService.load();
     this.notePageService.load();
   }
 
@@ -42,6 +45,7 @@ export class OrganizerLoadingService {
     this.warrantyService.reload();
     this.equipmentService.reload();
     this.stickyNoteService.reload();
+    this.checklistService.reload();
     this.notePageService.reload();
   }
 }

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { AppIcon, ConfirmService, LocalFormatService, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { concat } from 'rxjs';
+import { ChecklistActionService } from '../checklist/checklist-action.service';
+import { ChecklistService } from '../checklist/checklist.service';
 import { TrashedTask } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
 import { CalendarDayService } from '../dates/calendar-day.service';
@@ -19,7 +21,7 @@ import { WarrantyActionService } from '../warranty/warranty-action.service';
 import { WarrantyService } from '../warranty/warranty.service';
 
 interface TrashedThing extends TrashedTask {
-  readonly kind: 'task' | 'warranty' | 'equipment' | 'note' | 'page';
+  readonly kind: 'task' | 'warranty' | 'equipment' | 'note' | 'page' | 'checklist';
   readonly colour: NoteColour | null;
 }
 
@@ -59,6 +61,9 @@ interface TrashedThing extends TrashedTask {
                 @case ('page') {
                   <b>{{ t('organizer.page.named', { name: thing.title }) }}</b>
                 }
+                @case ('checklist') {
+                  <b>{{ t('organizer.checklist.named', { name: thing.title }) }}</b>
+                }
                 @default {
                   <b>{{ thing.title }}</b>
                 }
@@ -95,6 +100,8 @@ export class TrashPage {
   private readonly noteActionService = inject(NoteActionService);
   private readonly notePageService = inject(NotePageService);
   private readonly notePageActionService = inject(NotePageActionService);
+  private readonly checklistService = inject(ChecklistService);
+  private readonly checklistActionService = inject(ChecklistActionService);
   private readonly taskActionService = inject(TaskActionService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
   private readonly calendarDayService = inject(CalendarDayService);
@@ -130,9 +137,14 @@ export class TrashPage {
       kind: 'page' as const,
       colour: null,
     }));
-    return [...tasks, ...warranties, ...equipment, ...notes, ...pages].sort((first, second) =>
-      second.trashedOn.localeCompare(first.trashedOn),
-    );
+    const checklists = this.checklistService.trash().map(({ name, ...list }) => ({
+      ...list,
+      title: name,
+      kind: 'checklist' as const,
+      colour: null,
+    }));
+    const things = [...tasks, ...warranties, ...equipment, ...notes, ...pages, ...checklists];
+    return things.sort((first, second) => second.trashedOn.localeCompare(first.trashedOn));
   });
 
   protected restore({ id, title, kind }: TrashedThing): void {
@@ -148,6 +160,9 @@ export class TrashPage {
         break;
       case 'note':
         this.noteActionService.restore(id);
+        break;
+      case 'checklist':
+        this.checklistActionService.restore(id, title);
         break;
       case 'page':
         this.notePageActionService.restore(id, this.notePageService.trashedTitleOf(id));
@@ -185,6 +200,7 @@ export class TrashPage {
       this.warrantyService.emptyTrash(),
       this.equipmentService.emptyTrash(),
       this.stickyNoteService.emptyTrash(),
+      this.checklistService.emptyTrash(),
       this.notePageService.emptyTrash(),
       this.organizerService.emptyTrash(),
     );

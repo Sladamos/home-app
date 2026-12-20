@@ -23,7 +23,9 @@
       "notes": "Notes",
       "notePages": "Notes",
       "stickyNotes": "Sticky notes",
-      "equipment": "Equipment"
+      "equipment": "Equipment",
+      "checklists": "Lists",
+      "checklistArchive": "Archive"
     },
     "stat": {
       "late": "overdue",
@@ -278,7 +280,7 @@
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Everything in the trash will be gone for good: tasks with their history, notes with subpages, sticky notes, warranties with their proofs of purchase and equipment with its entries.",
+        "text": "Everything in the trash will be gone for good: tasks with their history, notes with subpages, sticky notes, lists, warranties with their proofs of purchase and equipment with its entries.",
         "ok": "Empty it"
       }
     },
@@ -349,7 +351,7 @@
       "format": "This is not a backup of the Organizer",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history, notes, sticky notes, warranties, equipment and reminder settings will be replaced with those from the backup.",
+        "text": "Backup from {{date}}: {{tasks}}.\nNow in the Organizer: {{current}}.\n\nTasks, history, notes, sticky notes, lists, warranties, equipment and reminder settings will be replaced with those from the backup.",
         "ok": "Load the backup"
       },
       "working": {
@@ -412,7 +414,12 @@
       "forgotten": "Incorrect data.",
       "drawing": "Incorrect drawing.",
       "drawingSize": "This drawing is too large.",
-      "drawingId": "Incorrect drawing identifier."
+      "drawingId": "Incorrect drawing identifier.",
+      "checklistId": "Wrong id of the list.",
+      "checklistName": "The name needs 1 to 100 characters.",
+      "checklistKind": "Wrong kind of the list.",
+      "checklistItem": "An item needs 1 to 200 characters.",
+      "checklistItems": "A list can have up to 200 items."
     },
     "phone": {
       "none": "Nothing waits to be checked",
@@ -786,6 +793,58 @@
           "other": "{{count}} pages"
         }
       }
+    },
+    "checklist": {
+      "new": "New list",
+      "edit": "Edit list",
+      "name": "Name",
+      "kind": "Kind",
+      "kinds": {
+        "ONE_TIME": "One-time",
+        "REUSABLE": "Reusable"
+      },
+      "groups": {
+        "ONE_TIME": "One-time",
+        "REUSABLE": "Reusable"
+      },
+      "items": "Items",
+      "empty": "Empty list",
+      "copyFrom": "Copy from: {{name}}",
+      "search": "Search lists",
+      "none": "You have no lists yet",
+      "progress": "{{checked}} of {{count}}",
+      "addItem": "Add an item",
+      "addItemTo": "Add an item: {{name}}",
+      "itemText": "Text of the item",
+      "itemsAdded": "Items added: {{count}}",
+      "removeItem": "Remove the item",
+      "removeNamed": "Remove: {{text}}",
+      "itemRemoved": "Removed: {{text}}",
+      "checked": "Checked ({{count}})",
+      "showAll": "Show all ({{count}})",
+      "showLess": "Show less",
+      "restart": "Start over",
+      "restarted": "The list starts over",
+      "more": "More",
+      "moreOf": "More: {{name}}",
+      "makeOneTime": "Make a one-time copy",
+      "madeOneTime": "One-time list added: {{name}}",
+      "archive": "Archive",
+      "archived": "In the archive: {{name}}",
+      "archiveEmpty": "The archive is empty",
+      "noItems": "No items",
+      "removeList": "Remove: {{name}}",
+      "removed": "In the trash: {{name}}",
+      "restored": "Restored: {{name}}",
+      "named": "List: {{name}}",
+      "count": {
+        "one": "{{count}} list",
+        "few": "{{count}} lists",
+        "many": "{{count}} lists",
+        "other": "{{count}} lists"
+      },
+      "notFound": "This list does not exist any more.",
+      "closed": "This list is in the archive or in the trash."
     }
   }
 }

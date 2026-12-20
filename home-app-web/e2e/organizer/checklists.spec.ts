@@ -56,11 +56,13 @@ test('an item is changed, given up, removed and brought back to its place', asyn
   const items = agenda.checklist('Zakupy').getByTestId('waiting-item');
 
   await items.filter({ hasText: 'Mleko' }).getByTestId('item-text').click();
+  await expect(page.getByTestId('item-field')).toBeFocused();
   await page.keyboard.type(' 2%');
   await page.keyboard.press('Enter');
   await expect(items).toHaveText(['Mleko 2%', 'Chleb', 'Jajka']);
 
   await items.filter({ hasText: 'Chleb' }).getByTestId('item-text').click();
+  await expect(page.getByTestId('item-field')).toBeFocused();
   await page.keyboard.type(' żytni');
   await page.keyboard.press('Escape');
   await expect(items).toHaveText(['Mleko 2%', 'Chleb', 'Jajka']);
@@ -126,7 +128,10 @@ test('a finished list goes to the archive and comes back', async ({ page, agenda
 
   await page.getByTestId('open-checklistArchive').click();
   const archived = page.getByTestId('archived-checklist');
-  await archived.getByRole('button', { name: /Zakupy/ }).first().click();
+  await archived
+    .getByRole('button', { name: /Zakupy/ })
+    .first()
+    .click();
   await expect(archived).toContainText('Mleko');
   await archived.getByTestId('unarchive').click();
   await expect(page.getByTestId('archive-empty')).toBeVisible();
@@ -154,7 +159,7 @@ test('a changed form asks before it is closed', async ({ page, agenda }) => {
   await page.getByLabel('Nazwa').fill('Zakupy na święta');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('confirm')).toBeVisible();
-  await page.getByTestId('confirm-cancel').click();
+  await page.getByRole('button', { name: 'Wróć do edycji' }).click();
   await page.getByTestId('save').click();
 
   await expect(agenda.checklist('Zakupy na święta')).toBeVisible();

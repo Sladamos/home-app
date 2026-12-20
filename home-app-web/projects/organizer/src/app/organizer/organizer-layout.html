@@ -154,6 +154,11 @@
           <app-equipment-form [equipmentId]="opened.id" />
         }
       }
+      @case ('checklistForm') {
+        @defer (on immediate) {
+          <app-checklist-form [checklistId]="opened.id" />
+        }
+      }
     }
   }
 </ng-container>

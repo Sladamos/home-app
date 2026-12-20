@@ -236,6 +236,7 @@
               "projects/organizer/src/styles/organizer.css",
               "projects/organizer/src/styles/notes.css",
               "projects/organizer/src/styles/equipment.css",
+              "projects/organizer/src/styles/checklists.css",
               {
                 "input": "projects/organizer/src/styles/note-pages.css",
                 "bundleName": "note-pages",
