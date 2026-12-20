@@ -63,7 +63,8 @@ public class OrganizerArchiveService {
         int checklists = contents.checklists().size();
         int notePages = contents.notes().pages().size();
         int equipment = contents.equipment().equipment().size();
-        return new OrganizerBackupSummaryView(backup.createdAt(), tasks, warranties, stickyNotes, checklists, notePages, equipment);
+        return new OrganizerBackupSummaryView(
+                backup.createdAt(), tasks, warranties, stickyNotes, checklists, notePages, equipment);
     }
 
     public void restore(byte[] file) {

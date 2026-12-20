@@ -1,7 +1,7 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
-import com.sladamos.organizer.domain.checklist.ChecklistRepository;
 import com.sladamos.organizer.domain.checklist.Checklist;
+import com.sladamos.organizer.domain.checklist.ChecklistRepository;
 import com.sladamos.organizer.domain.contents.EquipmentContents;
 import com.sladamos.organizer.domain.contents.NoteContents;
 import com.sladamos.organizer.domain.contents.OrganizerContents;
@@ -91,7 +91,8 @@ public class JpaOrganizerContentsRepository implements OrganizerContentsReposito
         NoteContents notes = noteContentsTables.current();
         List<Checklist> checklists = checklistRepository.allFromOldest();
         ReminderSettings settings = reminderSettingsRepository.current();
-        return new OrganizerContents(tasks, completions, equipmentContents, warrantyContents, notes, checklists, settings);
+        return new OrganizerContents(
+                tasks, completions, equipmentContents, warrantyContents, notes, checklists, settings);
     }
 
     @Override

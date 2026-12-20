@@ -1,7 +1,7 @@
 package com.sladamos.organizer.infrastructure;
 
-import com.sladamos.organizer.application.checklist.OrganizerChecklistTrashService;
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
+import com.sladamos.organizer.application.checklist.OrganizerChecklistTrashService;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
 import com.sladamos.organizer.application.task.OrganizerHistoryService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;

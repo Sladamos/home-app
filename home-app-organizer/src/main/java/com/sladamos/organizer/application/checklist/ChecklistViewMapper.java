@@ -16,8 +16,7 @@ public class ChecklistViewMapper {
         List<ChecklistItemView> items =
                 checklist.items().items().stream().map(this::itemView).toList();
         LocalDate archivedOn = checklist.state().archivedOn().orElse(null);
-        return new ChecklistView(
-                checklist.id().value(), details.name().value(), details.kind(), items, archivedOn);
+        return new ChecklistView(checklist.id().value(), details.name().value(), details.kind(), items, archivedOn);
     }
 
     public TrashedChecklistView trashedViewOf(Checklist checklist) {

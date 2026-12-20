@@ -97,7 +97,9 @@ class OrganizerChecklistControllerTest {
                 .andExpect(jsonPath("$[0].items[*].text", contains("Klapki", "Ręcznik")))
                 .andExpect(jsonPath("$[0].items[*].checked", contains(false, false)))
                 .andExpect(jsonPath("$[1].items[*].checked", contains(true, false)));
-        api.putJson("/checklists/" + UUID.randomUUID(), json.replace(reusable, UUID.randomUUID().toString()))
+        api.putJson(
+                        "/checklists/" + UUID.randomUUID(),
+                        json.replace(reusable, UUID.randomUUID().toString()))
                 .andExpect(status().isNotFound());
     }
 

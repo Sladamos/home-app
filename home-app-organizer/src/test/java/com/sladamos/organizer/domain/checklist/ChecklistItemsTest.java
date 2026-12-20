@@ -89,8 +89,9 @@ class ChecklistItemsTest {
 
     @Test
     void holdsTwoHundredItemsAndNotOneMore() {
-        ChecklistItemChange[] many =
-                IntStream.range(0, 198).mapToObj(number -> added("Pozycja " + number)).toArray(ChecklistItemChange[]::new);
+        ChecklistItemChange[] many = IntStream.range(0, 198)
+                .mapToObj(number -> added("Pozycja " + number))
+                .toArray(ChecklistItemChange[]::new);
         ChecklistItems full = items.changed(changes(many));
 
         assertThat(full.items()).hasSize(200);
