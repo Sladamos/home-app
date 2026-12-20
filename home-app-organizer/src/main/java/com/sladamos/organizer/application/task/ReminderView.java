@@ -6,4 +6,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(
         name = "OrganizerReminderView",
         requiredProperties = {"beforeCount", "beforeUnit"})
-public record ReminderView(int beforeCount, PeriodUnit beforeUnit, Integer repeatEveryDays) {}
+public record ReminderView(
+        int beforeCount,
+        PeriodUnit beforeUnit,
+        Integer beforeMinutes,
+        Integer repeatEveryDays,
+        Integer repeatEveryMinutes) {}

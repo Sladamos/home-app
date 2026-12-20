@@ -1,14 +1,25 @@
 export const PERIOD_UNITS = ['DAY', 'WEEK', 'MONTH', 'YEAR'] as const;
 export type PeriodUnit = (typeof PERIOD_UNITS)[number];
 
+export const CLOCK_UNITS = ['MINUTE', 'HOUR'] as const;
+export type ClockUnit = (typeof CLOCK_UNITS)[number];
+
+export const SPAN_UNITS = [...CLOCK_UNITS, ...PERIOD_UNITS] as const;
+export type SpanUnit = (typeof SPAN_UNITS)[number];
+
+export const REPEAT_UNITS = [...CLOCK_UNITS, 'DAY'] as const;
+export type RepeatUnit = (typeof REPEAT_UNITS)[number];
+
 export type RecurrenceKind = 'FIXED' | 'AFTER_DONE';
 
 export type MoveScope = 'ONCE' | 'SCHEDULE';
 
-export interface Interval {
+export interface Span<Unit extends SpanUnit = SpanUnit> {
   readonly count: number;
-  readonly unit: PeriodUnit;
+  readonly unit: Unit;
 }
+
+export type Interval = Span<PeriodUnit>;
 
 export interface TaskDue {
   readonly date: string;
@@ -21,8 +32,8 @@ export interface Recurrence {
 }
 
 export interface Reminder {
-  readonly before: Interval;
-  readonly repeatEveryDays: number | null;
+  readonly before: Span;
+  readonly every: Span<RepeatUnit> | null;
 }
 
 export interface TaskTiming {
@@ -62,6 +73,7 @@ export interface Completion {
   readonly taskId: string;
   readonly doneOn: string;
   readonly due: TaskDue | null;
+  readonly forgotten: boolean;
 }
 
 export interface TrashedTask {
@@ -81,6 +93,13 @@ export interface PhoneTask {
 export interface ReminderSettings {
   readonly reminderHour: string;
   readonly desktopNotices: boolean;
+  readonly quietHours: QuietHours;
+}
+
+export interface QuietHours {
+  readonly on: boolean;
+  readonly from: string;
+  readonly to: string;
 }
 
 export interface BackupSummary {

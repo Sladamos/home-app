@@ -60,6 +60,18 @@
       "other": "{{count}} days ago"
     },
     "unit": {
+      "MINUTE": {
+        "one": "minute",
+        "few": "minutes",
+        "many": "minutes",
+        "other": "minutes"
+      },
+      "HOUR": {
+        "one": "hour",
+        "few": "hours",
+        "many": "hours",
+        "other": "hours"
+      },
       "DAY": {
         "one": "day",
         "few": "days",
@@ -86,6 +98,18 @@
       }
     },
     "every": {
+      "MINUTE": {
+        "one": "every minute",
+        "few": "every {{count}} minutes",
+        "many": "every {{count}} minutes",
+        "other": "every {{count}} minutes"
+      },
+      "HOUR": {
+        "one": "every hour",
+        "few": "every {{count}} hours",
+        "many": "every {{count}} hours",
+        "other": "every {{count}} hours"
+      },
       "DAY": {
         "one": "every day",
         "few": "every {{count}} days",
@@ -205,7 +229,8 @@
       "doneOn": "Done",
       "dueWas": "It was due",
       "undo": "Undo completion",
-      "notNewest": "Only the last completion of this task can be undone."
+      "notNewest": "Only the last completion of this task can be undone.",
+      "notFound": "This entry does not exist any more."
     },
     "history": {
       "due": "due: {{when}}",
@@ -216,7 +241,30 @@
         "other": "{{count}} days late"
       },
       "empty": "Nothing done yet",
-      "nothingFound": "Nothing with “{{query}}”"
+      "nothingFound": "Nothing with “{{query}}”",
+      "clear": "Clear history",
+      "forget": "Remove from history",
+      "forgetNamed": "Remove from history: {{title}}",
+      "doneBefore": "Done before",
+      "nothingToClear": "There are no such entries.",
+      "periods": {
+        "MONTH": "Older than a month",
+        "HALF_YEAR": "Older than half a year",
+        "YEAR": "Older than a year",
+        "ALL": "All of it"
+      },
+      "entries": {
+        "one": "{{count}} entry",
+        "few": "{{count}} entries",
+        "many": "{{count}} entries",
+        "other": "{{count}} entries"
+      },
+      "toClear": {
+        "one": "{{count}} entry will be gone. This cannot be undone.",
+        "few": "{{count}} entries will be gone. This cannot be undone.",
+        "many": "{{count}} entries will be gone. This cannot be undone.",
+        "other": "{{count}} entries will be gone. This cannot be undone."
+      }
     },
     "trash": {
       "empty": "The trash is empty",
@@ -242,7 +290,12 @@
     "settings": {
       "reminders": "Reminders",
       "hour": "Usual hour",
-      "notices": "Windows notifications"
+      "notices": "Windows notifications",
+      "quietHours": "Quiet hours",
+      "quietHoursHint": "No repeats every few minutes or hours",
+      "quietFromTo": "From – to",
+      "quietFrom": "Quiet hours from",
+      "quietTo": "Quiet hours to"
     },
     "time": {
       "pick": "Time",
@@ -261,7 +314,8 @@
       "undone": "Undone",
       "trashed": "“{{title}}” is in the trash",
       "restored": "Restored: {{title}}",
-      "trashEmptied": "The trash was emptied"
+      "trashEmptied": "The trash was emptied",
+      "forgotten": "Removed from history: {{what}}"
     },
     "discard": {
       "title": "Discard changes?",
@@ -277,7 +331,9 @@
       "unexpected": "Something went wrong. Try again.",
       "offline": "No connection to the app. Check if it is running.",
       "load": "Could not load the Organizer",
-      "name": "Enter a name"
+      "name": "Enter a name",
+      "hourOfTask": "Give the hour of the task or choose days.",
+      "tooOften": "Every 5 minutes at most."
     },
     "count": {
       "one": "{{count}} task",
@@ -350,7 +406,13 @@
       "pictureId": "Wrong picture identifier.",
       "pageTitle": "The name of a note can have at most 200 characters.",
       "pageDocument": "Wrong content of the note.",
-      "pageSize": "This note is too long. Split it into subpages."
+      "pageSize": "This note is too long. Split it into subpages.",
+      "reminderHourOfTask": "Give the hour of the task or choose days.",
+      "quietHours": "Give the start and the end of quiet hours.",
+      "forgotten": "Incorrect data.",
+      "drawing": "Incorrect drawing.",
+      "drawingSize": "This drawing is too large.",
+      "drawingId": "Incorrect drawing identifier."
     },
     "phone": {
       "none": "Nothing waits to be checked",
@@ -610,7 +672,8 @@
         "code": "Code",
         "formula": "Formula",
         "quote": "Quote",
-        "line": "Line"
+        "line": "Line",
+        "drawing": "Drawing"
       },
       "addBlock": "Add a block below",
       "blockActions": "Drag or click",
@@ -660,7 +723,69 @@
       "inTrash": "This note is in the trash.",
       "insideItself": "A note cannot be moved into its own subpage.",
       "changedElsewhere": "This note was changed somewhere else.",
-      "pictureNotFound": "This picture no longer exists."
+      "pictureNotFound": "This picture no longer exists.",
+      "drawingNotFound": "This drawing does not exist any more.",
+      "guide": {
+        "title": "What can be added",
+        "type": "Type",
+        "inEmptyRow": "in an empty row, or the name straight away.",
+        "heading": "Heading",
+        "or": "or",
+        "orDrop": "or drop a file",
+        "inText": "In the text",
+        "selectText": "select the text",
+        "texts": {
+          "bold": "Bold",
+          "italic": "Italic",
+          "underline": "Underline",
+          "link": "Link",
+          "formula": "Formula in the text"
+        }
+      },
+      "removeNamed": "Remove: {{title}}",
+      "drawing": {
+        "tools": "Drawing",
+        "edit": "Edit the drawing",
+        "undo": "Undo (Ctrl+Z)",
+        "redo": "Redo (Ctrl+Y)",
+        "done": "Done",
+        "height": "Change the height",
+        "failed": "The drawing could not be read",
+        "tool": {
+          "PEN": "Pen",
+          "LINE": "Straight line",
+          "CIRCLE": "Compass",
+          "ERASER": "Eraser"
+        },
+        "colour": {
+          "INK": "Black or white",
+          "RED": "Red",
+          "ORANGE": "Orange",
+          "GREEN": "Green",
+          "BLUE": "Blue",
+          "VIOLET": "Violet"
+        },
+        "width": {
+          "3": "Thin",
+          "6": "Medium",
+          "12": "Thick"
+        }
+      },
+      "export": {
+        "title": "Export to PDF",
+        "working": "Preparing the PDF…",
+        "scope": {
+          "PAGE": "This page",
+          "FAMILY": "This page with its subpages",
+          "ALL": "All notes"
+        },
+        "pages": {
+          "one": "{{count}} page",
+          "few": "{{count}} pages",
+          "many": "{{count}} pages",
+          "other": "{{count}} pages"
+        }
+      }
     }
   }
 }

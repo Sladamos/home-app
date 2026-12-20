@@ -11,10 +11,12 @@ import { AppIcon, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { OrganizerService } from '../data/organizer.service';
 import { OrganizerDialogService } from '../dialog/organizer-dialog.service';
+import { TaskDraftService } from '../dialog/task-draft.service';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { TaskTextService } from '../shared/task-text.service';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
 import { QuickEntryService } from './quick-entry.service';
+import { TaskSentence } from './task-sentence.service';
 
 @Component({
   selector: 'app-quick-entry',
@@ -25,6 +27,7 @@ import { QuickEntryService } from './quick-entry.service';
 export class QuickEntry {
   private readonly organizerService = inject(OrganizerService);
   private readonly organizerDialogService = inject(OrganizerDialogService);
+  private readonly taskDraftService = inject(TaskDraftService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
   private readonly toastService = inject(ToastService);
   protected readonly organizerSavingService = inject(OrganizerSavingService);
@@ -55,6 +58,10 @@ export class QuickEntry {
     this.submitted.set(true);
     const sentence = this.quickEntryService.sentence();
     if (!sentence.title) {
+      return;
+    }
+    if (this.needsForm(sentence)) {
+      this.openForm();
       return;
     }
     const id = crypto.randomUUID();
@@ -88,6 +95,11 @@ export class QuickEntry {
 
   protected leave(): void {
     this.unsavedChangesService.leave(true, () => this.startAgain());
+  }
+
+  private needsForm(sentence: TaskSentence): boolean {
+    const draft = this.taskDraftService.draftOf({ ...sentence, description: '' });
+    return !!this.taskDraftService.errorsOf(draft).reminder;
   }
 
   private remove(id: string): void {

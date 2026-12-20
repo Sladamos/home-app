@@ -10,8 +10,10 @@ import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashServi
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
 import com.sladamos.organizer.application.note.StickyNoteViewMapper;
 import com.sladamos.organizer.application.page.NotePageViewMapper;
+import com.sladamos.organizer.application.page.OrganizerNoteDrawingService;
 import com.sladamos.organizer.application.page.OrganizerNotePageTrashService;
 import com.sladamos.organizer.application.page.OrganizerNotePictureService;
+import com.sladamos.organizer.application.task.OrganizerHistoryService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.task.TaskViewMapper;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
@@ -36,6 +38,13 @@ import com.sladamos.organizer.domain.note.StickyNoteContent;
 import com.sladamos.organizer.domain.note.StickyNoteId;
 import com.sladamos.organizer.domain.note.StickyNoteRepository;
 import com.sladamos.organizer.domain.note.StickyNoteState;
+import com.sladamos.organizer.domain.page.DrawingPoint;
+import com.sladamos.organizer.domain.page.DrawingStroke;
+import com.sladamos.organizer.domain.page.NoteDrawing;
+import com.sladamos.organizer.domain.page.NoteDrawingContent;
+import com.sladamos.organizer.domain.page.NoteDrawingId;
+import com.sladamos.organizer.domain.page.NoteDrawingRepository;
+import com.sladamos.organizer.domain.page.NoteDrawingStorage;
 import com.sladamos.organizer.domain.page.NotePage;
 import com.sladamos.organizer.domain.page.NotePageContent;
 import com.sladamos.organizer.domain.page.NotePageContentRepository;
@@ -49,8 +58,12 @@ import com.sladamos.organizer.domain.page.NotePicture;
 import com.sladamos.organizer.domain.page.NotePictureId;
 import com.sladamos.organizer.domain.page.NotePictureRepository;
 import com.sladamos.organizer.domain.page.NotePictureStorage;
+import com.sladamos.organizer.domain.page.StrokeColour;
+import com.sladamos.organizer.domain.page.StrokeShape;
+import com.sladamos.organizer.domain.page.StrokeStyle;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.Task;
+import com.sladamos.organizer.domain.task.TaskCompletionRepository;
 import com.sladamos.organizer.domain.task.TaskDescription;
 import com.sladamos.organizer.domain.task.TaskDetails;
 import com.sladamos.organizer.domain.task.TaskId;
@@ -112,6 +125,9 @@ class OrganizerMaintenanceSchedulerTest {
     private TaskRepository taskRepository;
 
     @Autowired
+    private TaskCompletionRepository taskCompletionRepository;
+
+    @Autowired
     private WarrantyRepository warrantyRepository;
 
     @Autowired
@@ -131,6 +147,12 @@ class OrganizerMaintenanceSchedulerTest {
 
     @Autowired
     private NotePictureRepository notePictureRepository;
+
+    @Autowired
+    private NoteDrawingRepository noteDrawingRepository;
+
+    @Autowired
+    private NoteDrawingStorage noteDrawingStorage;
 
     private final RecordedNotePictureStorage notePictureStorage = new RecordedNotePictureStorage();
 
@@ -169,6 +191,8 @@ class OrganizerMaintenanceSchedulerTest {
                 new OrganizerStickyNoteTrashService(stickyNoteRepository, new StickyNoteViewMapper(), clock);
         OrganizerNotePageTrashService organizerNotePageTrashService =
                 new OrganizerNotePageTrashService(notePageRepository, new NotePageViewMapper(), clock);
+        OrganizerNoteDrawingService organizerNoteDrawingService =
+                new OrganizerNoteDrawingService(noteDrawingRepository, noteDrawingStorage, clock);
         OrganizerNotePictureService organizerNotePictureService =
                 new OrganizerNotePictureService(notePictureRepository, notePictureStorage, clock);
         OrganizerEquipmentTrashService organizerEquipmentTrashService = new OrganizerEquipmentTrashService(
@@ -177,15 +201,19 @@ class OrganizerMaintenanceSchedulerTest {
                 new LocalManuals(folder.resolve("manuals")),
                 new EquipmentViewMapper(),
                 clock);
+        OrganizerHistoryService organizerHistoryService =
+                new OrganizerHistoryService(taskRepository, taskCompletionRepository, new TaskViewMapper(), clock);
         new OrganizerMaintenanceScheduler(
                         organizerBackupService,
                         organizerTrashService,
+                        organizerHistoryService,
                         organizerWarrantyTrashService,
                         organizerEquipmentTrashService,
                         new OrganizerNoteMaintenance(
                                 organizerStickyNoteTrashService,
                                 organizerNotePageTrashService,
-                                organizerNotePictureService))
+                                organizerNotePictureService,
+                                organizerNoteDrawingService))
                 .runMaintenance();
     }
 
@@ -298,8 +326,8 @@ class OrganizerMaintenanceSchedulerTest {
         NotePictureId used = pictureAddedOn(LocalDate.of(2026, 11, 1));
         NotePictureId orphaned = pictureAddedOn(LocalDate.of(2026, 11, 1));
         NotePictureId justAdded = pictureAddedOn(yesterday);
-        NotePageId old = pageWith(orphaned, Optional.of(LocalDate.of(2026, 11, 17)));
-        NotePageId recentlyTrashed = pageWith(used, Optional.of(LocalDate.of(2026, 11, 18)));
+        NotePageId old = pageWith(orphaned.value(), Optional.of(LocalDate.of(2026, 11, 17)));
+        NotePageId recentlyTrashed = pageWith(used.value(), Optional.of(LocalDate.of(2026, 11, 18)));
 
         runMaintenanceKeepingIn(folder);
 
@@ -321,19 +349,44 @@ class OrganizerMaintenanceSchedulerTest {
         assertThat(notePictureRepository.contains(orphaned)).isTrue();
     }
 
+    @Test
+    void removesDrawingsThatNoPageUsesAfterADay() {
+        LocalDate longAgo = LocalDate.of(2026, 11, 1);
+        NoteDrawingId used = drawingAddedOn(longAgo);
+        NoteDrawingId orphaned = drawingAddedOn(longAgo);
+        NoteDrawingId justAdded = drawingAddedOn(LocalDate.of(2026, 12, 16));
+        pageWith(used.value(), Optional.empty());
+
+        runMaintenanceKeepingIn(folder);
+
+        assertThat(noteDrawingRepository.contains(orphaned)).isFalse();
+        assertThat(noteDrawingStorage.load(orphaned)).isEmpty();
+        assertThat(noteDrawingRepository.contains(used)).isTrue();
+        assertThat(noteDrawingStorage.load(used)).isPresent();
+        assertThat(noteDrawingRepository.contains(justAdded)).isTrue();
+    }
+
+    private NoteDrawingId drawingAddedOn(LocalDate day) {
+        NoteDrawingId id = new NoteDrawingId(UUID.randomUUID());
+        StrokeStyle ink = new StrokeStyle(StrokeColour.INK, 3);
+        DrawingStroke dot = new DrawingStroke(StrokeShape.PEN, ink, List.of(new DrawingPoint(1, 1)));
+        noteDrawingRepository.save(new NoteDrawing(id, day));
+        noteDrawingStorage.store(id, new NoteDrawingContent(List.of(dot)));
+        return id;
+    }
+
     private NotePictureId pictureAddedOn(LocalDate day) {
         NotePictureId id = new NotePictureId(UUID.randomUUID());
         notePictureRepository.save(new NotePicture(id, day));
         return id;
     }
 
-    private NotePageId pageWith(NotePictureId picture, Optional<LocalDate> trashedOn) {
+    private NotePageId pageWith(UUID fileId, Optional<LocalDate> trashedOn) {
         NotePageId id = new NotePageId(UUID.randomUUID());
         NotePagePlace place = new NotePagePlace(Optional.empty(), 0);
         NotePageState state = new NotePageState(false, trashedOn);
         notePageRepository.save(new NotePage(id, new NotePageTitle("Remont"), place, state));
-        String json = "{\"type\":\"doc\",\"content\":[{\"type\":\"picture\",\"attrs\":{\"id\":\"" + picture.value()
-                + "\"}}]}";
+        String json = "{\"type\":\"doc\",\"content\":[{\"type\":\"picture\",\"attrs\":{\"id\":\"" + fileId + "\"}}]}";
         notePageContentRepository.save(new NotePageContent(id, new NotePageDocument(json, ""), 1));
         return id;
     }

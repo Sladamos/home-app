@@ -34,7 +34,53 @@ import { ReminderSettingsService } from './reminder-settings.service';
           (valueChange)="reminderSettingsService.change({ reminderHour: $event })"
         />
       </div>
+      <label class="setting">
+        <span>
+          {{ t('organizer.settings.quietHours') }}
+          <small>{{ t('organizer.settings.quietHoursHint') }}</small>
+        </span>
+        <input
+          #quiet
+          type="checkbox"
+          role="switch"
+          data-testid="quiet-hours"
+          [checked]="settings.quietHours.on"
+          (change)="reminderSettingsService.changeQuietHours({ on: quiet.checked })"
+        />
+      </label>
+      @if (settings.quietHours.on) {
+        <div class="setting">
+          <span>{{ t('organizer.settings.quietFromTo') }}</span>
+          <span class="from-to">
+            <app-time-field
+              testId="quiet-from"
+              [label]="t('organizer.settings.quietFrom')"
+              [value]="settings.quietHours.from"
+              (valueChange)="reminderSettingsService.changeQuietHours({ from: $event })"
+            />
+            <span aria-hidden="true">–</span>
+            <app-time-field
+              testId="quiet-to"
+              [label]="t('organizer.settings.quietTo')"
+              [value]="settings.quietHours.to"
+              (valueChange)="reminderSettingsService.changeQuietHours({ to: $event })"
+            />
+          </span>
+        </div>
+      }
     </app-settings-box>
+  `,
+  styles: `
+    small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .from-to {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

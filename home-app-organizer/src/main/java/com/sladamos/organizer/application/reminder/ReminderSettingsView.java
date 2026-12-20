@@ -5,5 +5,5 @@ import java.time.LocalTime;
 
 @Schema(
         name = "OrganizerReminderSettingsView",
-        requiredProperties = {"reminderHour", "desktopNotices"})
-public record ReminderSettingsView(LocalTime reminderHour, boolean desktopNotices) {}
+        requiredProperties = {"reminderHour", "desktopNotices", "quietHours"})
+public record ReminderSettingsView(LocalTime reminderHour, boolean desktopNotices, QuietHoursView quietHours) {}

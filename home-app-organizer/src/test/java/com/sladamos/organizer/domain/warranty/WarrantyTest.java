@@ -3,6 +3,8 @@ package com.sladamos.organizer.domain.warranty;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
+import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.task.PeriodUnit;
 import com.sladamos.organizer.domain.task.ReminderLead;
 import java.time.LocalDate;
@@ -16,6 +18,7 @@ class WarrantyTest {
 
     private static final LocalDate END = LocalDate.of(2027, 1, 31);
     private static final LocalTime EIGHT = LocalTime.of(8, 0);
+    private static final ReminderSettings REMINDERS_AT_EIGHT = new ReminderSettings(EIGHT, true);
     private static final ReminderLead MONTH = new ReminderLead(1, PeriodUnit.MONTH);
 
     private Warranty warranty(Optional<LocalDate> boughtOn, Optional<ReminderLead> reminder) {
@@ -49,18 +52,21 @@ class WarrantyTest {
         Warranty warranty = remindedAMonthBefore();
         LocalDate day = LocalDate.of(2026, 12, 31);
 
-        assertThat(warranty.waitingReminder(day.minusDays(1).atTime(12, 0), EIGHT))
+        assertThat(warranty.waitingReminder(new ReminderMoment(day.minusDays(1).atTime(12, 0), REMINDERS_AT_EIGHT)))
                 .isEmpty();
-        assertThat(warranty.waitingReminder(day.atTime(7, 59), EIGHT)).isEmpty();
-        assertThat(warranty.waitingReminder(day.atTime(8, 0), EIGHT)).contains(day.atTime(8, 0));
+        assertThat(warranty.waitingReminder(new ReminderMoment(day.atTime(7, 59), REMINDERS_AT_EIGHT)))
+                .isEmpty();
+        assertThat(warranty.waitingReminder(new ReminderMoment(day.atTime(8, 0), REMINDERS_AT_EIGHT)))
+                .contains(day.atTime(8, 0));
     }
 
     @Test
     void stillRemindsOnTheLastDayButNotAfterIt() {
         Warranty warranty = remindedAMonthBefore();
 
-        assertThat(warranty.waitingReminder(END.atTime(9, 0), EIGHT)).isPresent();
-        assertThat(warranty.waitingReminder(END.plusDays(1).atTime(9, 0), EIGHT))
+        assertThat(warranty.waitingReminder(new ReminderMoment(END.atTime(9, 0), REMINDERS_AT_EIGHT)))
+                .isPresent();
+        assertThat(warranty.waitingReminder(new ReminderMoment(END.plusDays(1).atTime(9, 0), REMINDERS_AT_EIGHT)))
                 .isEmpty();
     }
 
@@ -68,9 +74,10 @@ class WarrantyTest {
     void staysQuietWithoutAReminderAndInTheTrash() {
         LocalDateTime lastDay = END.atTime(9, 0);
 
-        assertThat(warranty(Optional.empty(), Optional.empty()).waitingReminder(lastDay, EIGHT))
+        assertThat(warranty(Optional.empty(), Optional.empty())
+                        .waitingReminder(new ReminderMoment(lastDay, REMINDERS_AT_EIGHT)))
                 .isEmpty();
-        assertThat(remindedAMonthBefore().trashed(END).waitingReminder(lastDay, EIGHT))
+        assertThat(remindedAMonthBefore().trashed(END).waitingReminder(new ReminderMoment(lastDay, REMINDERS_AT_EIGHT)))
                 .isEmpty();
     }
 

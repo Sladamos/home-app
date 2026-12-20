@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { AppIcon, DateField, LocalFormatService, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { PERIOD_UNITS, REPEAT_UNITS, RepeatUnit, SPAN_UNITS } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
 import { TodayService } from '../dates/today.service';
 import { PhoneTaskService } from '../phone/phone-task.service';
@@ -22,6 +23,7 @@ import { IntervalField } from './interval-field';
 import { OrganizerDialogService, TaskStart } from './organizer-dialog.service';
 import {
   DRAFT_REMINDERS,
+  DraftInterval,
   DraftRecurrence,
   TaskDraft,
   TaskDraftErrors,
@@ -60,6 +62,9 @@ export class TaskForm implements OnInit {
   private readonly newTaskId = crypto.randomUUID();
 
   protected readonly reminders = DRAFT_REMINDERS;
+  protected readonly periodUnits = PERIOD_UNITS;
+  protected readonly spanUnits = SPAN_UNITS;
+  protected readonly repeatUnits = REPEAT_UNITS;
   protected readonly draft = signal<TaskDraft>(this.taskDraftService.empty());
   private readonly saved = signal<TaskDraft>(this.draft());
   private readonly submitted = signal(false);
@@ -108,19 +113,24 @@ export class TaskForm implements OnInit {
     const alreadyWritten = !this.taskId() && !this.phoneTaskId() && !!start.title;
     this.draft.set(draft);
     this.saved.set(alreadyWritten ? this.taskDraftService.empty() : draft);
+    this.submitted.set(alreadyWritten && !!this.taskDraftService.errorsOf(draft).reminder);
   }
 
   protected change(change: Partial<TaskDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...change }));
   }
 
-  protected changeText(field: 'title' | 'description' | 'repeatDays', event: Event): void {
+  protected changeText(field: 'title' | 'description', event: Event): void {
     const { value } = event.target as HTMLInputElement | HTMLTextAreaElement;
     this.change({ [field]: value });
   }
 
   protected changeRepeated(event: Event): void {
     this.change({ repeated: (event.target as HTMLInputElement).checked });
+  }
+
+  protected changeRepeat(repeat: DraftInterval<RepeatUnit>): void {
+    this.draft.update((draft) => this.taskDraftService.withRepeat(draft, repeat));
   }
 
   protected giveDate(): void {

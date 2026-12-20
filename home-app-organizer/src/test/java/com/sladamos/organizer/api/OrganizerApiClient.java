@@ -2,6 +2,7 @@ package com.sladamos.organizer.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,12 +33,21 @@ public class OrganizerApiClient {
                 put(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
+    public ResultActions patchJson(String path, String json) throws Exception {
+        return mockMvc.perform(
+                patch(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
     public ResultActions remove(String path) throws Exception {
         return mockMvc.perform(delete(API + path));
     }
 
     public ResultActions trash(String taskId) throws Exception {
         return mockMvc.perform(put(API + "/trash/" + taskId));
+    }
+
+    public ResultActions restoreFromTrash(String taskId) throws Exception {
+        return remove("/trash/" + taskId);
     }
 
     public ResultActions restore(byte[] backup) throws Exception {
@@ -143,6 +153,11 @@ public class OrganizerApiClient {
         String id = UUID.randomUUID().toString();
         putJson("/tasks/" + id, json).andExpect(status().isCreated());
         return id;
+    }
+
+    public String reminded(String due, String reminder) {
+        return "{\"title\":\"Mechanik\",\"due\":" + due + ",\"recurrence\":{\"kind\":\"NONE\"},\"reminder\":" + reminder
+                + "}";
     }
 
     public String oneOff(String title, String date) {

@@ -55,7 +55,8 @@ async function startOver(request: APIRequestContext) {
     const removed = await request.delete(`${API}/phone-tasks/${id}`);
     expect(removed.ok()).toBe(true);
   }
-  const settings = { reminderHour: '08:00', desktopNotices: true };
+  const quietHours = { on: true, from: '22:00', to: '08:00' };
+  const settings = { reminderHour: '08:00', desktopNotices: true, quietHours };
   const restored = await request.put(`${API}/settings`, { data: settings });
   expect(emptied.ok() && restored.ok()).toBe(true);
 }

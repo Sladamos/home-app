@@ -7,5 +7,6 @@ import java.util.UUID;
 
 @Schema(
         name = "OrganizerCompletionView",
-        requiredProperties = {"id", "taskId", "doneOn", "recordedAt"})
-public record CompletionView(UUID id, UUID taskId, LocalDate doneOn, Instant recordedAt, DueView due) {}
+        requiredProperties = {"id", "taskId", "doneOn", "recordedAt", "forgotten"})
+public record CompletionView(
+        UUID id, UUID taskId, LocalDate doneOn, Instant recordedAt, DueView due, boolean forgotten) {}

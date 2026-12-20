@@ -47,6 +47,16 @@
     <button
       type="button"
       class="icon-btn"
+      data-testid="note-guide-open"
+      [attr.aria-label]="t('organizer.page.guide.title')"
+      [attr.title]="t('organizer.page.guide.title')"
+      (click)="guideShown.set(true)"
+    >
+      <app-note-icon name="info" />
+    </button>
+    <button
+      type="button"
+      class="icon-btn"
       data-testid="page-more"
       [cdkMenuTriggerFor]="more"
       [attr.aria-label]="t('organizer.page.more')"
@@ -75,10 +85,19 @@
       </button>
       <button
         type="button"
+        cdkMenuItem
+        data-testid="page-export"
+        [cdkMenuItemDisabled]="noteExportService.exporting()"
+        (cdkMenuItemTriggered)="exportAsked.set(true)"
+      >
+        <app-note-icon name="pdf" />{{ t('organizer.page.export.title') }}
+      </button>
+      <button
+        type="button"
         class="bad"
         cdkMenuItem
         data-testid="page-remove"
-        (cdkMenuItemTriggered)="notePageActionService.askToRemove(page())"
+        (cdkMenuItemTriggered)="notePageActionService.askToRemove(page(), page().id)"
       >
         <app-icon name="trash" />{{ t('organizer.remove') }}
       </button>
@@ -123,16 +142,48 @@
           <section class="subpages" data-testid="subpages">
             <h3>{{ t('organizer.page.subpages') }}</h3>
             @for (subpage of subpages; track subpage.id) {
-              <button type="button" (click)="notePageActionService.open(subpage.id)">
-                <app-icon name="file" />
-                <span>{{ notePageActionService.titleOf(subpage) }}</span>
-              </button>
+              <div class="subpage" data-testid="subpage">
+                <button
+                  type="button"
+                  class="subpage-name"
+                  (click)="notePageActionService.open(subpage.id)"
+                >
+                  <app-icon name="file" />
+                  <span>{{ notePageActionService.titleOf(subpage) }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn subpage-remove"
+                  data-testid="remove-page"
+                  [disabled]="organizerSavingService.saving()"
+                  [attr.title]="t('organizer.remove')"
+                  [attr.aria-label]="
+                    t('organizer.page.removeNamed', {
+                      title: notePageActionService.titleOf(subpage),
+                    })
+                  "
+                  (click)="notePageActionService.askToRemove(subpage, page().id)"
+                >
+                  <app-icon name="trash" />
+                </button>
+              </div>
             }
           </section>
         }
       }
     }
   </article>
+  @if (noteExportService.exporting()) {
+    <div class="toast" role="status" data-testid="export-working">
+      {{ t('organizer.page.export.working') }}
+    </div>
+  }
+  @if (exportAsked()) {
+    <app-note-export-form [pageId]="page().id" (closed)="exportAsked.set(false)" />
+  }
+  @if (guideShown()) {
+    <app-note-guide (closed)="guideShown.set(false)" />
+  }
   @if (moving()) {
     <app-note-move-form [page]="page()" (closed)="moving.set(false)" />
   }

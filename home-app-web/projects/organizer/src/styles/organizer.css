@@ -1426,6 +1426,9 @@
   padding: 0;
   border: 0;
 }
+.card fieldset.inline {
+  display: contents;
+}
 .card.off h3 {
   color: var(--muted);
 }

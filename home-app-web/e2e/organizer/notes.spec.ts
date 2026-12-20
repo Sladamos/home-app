@@ -269,11 +269,11 @@ test('subpages are folded, moved and pinned', async ({ page, notebook }) => {
   await notebook.leaf('Rata').dragTo(notebook.leaf('Mieszkanie'));
   await expect(page.getByTestId('toast')).toContainText('Przeniesiono: Rata');
   await notebook.openPage('Mieszkanie');
-  await expect(page.getByTestId('subpages').getByRole('button')).toHaveText(['Oględziny', 'Rata']);
+  await expect(page.getByTestId('subpage')).toHaveText(['Oględziny', 'Rata']);
 
   await notebook.leaf('Mieszkanie').getByTestId('fold-page').click();
   await expect(notebook.leaves).toHaveCount(1);
-  await page.getByTestId('subpages').getByRole('button', { name: 'Rata' }).click();
+  await page.getByTestId('subpages').getByRole('button', { name: 'Rata', exact: true }).click();
   await expect(notebook.leaves).toHaveCount(3);
 
   await notebook.more('move');
@@ -343,7 +343,7 @@ test('a note from a newer version is neither shown broken nor overwritten', asyn
   const id = randomUUID();
   const address = `/api/organizer/note-pages/${id}`;
   await request.put(address, { data: { title: 'Szkic' } });
-  const document = JSON.stringify({ type: 'doc', content: [{ type: 'drawing' }] });
+  const document = JSON.stringify({ type: 'doc', content: [{ type: 'hologram' }] });
   await request.put(`${address}/content`, { data: { title: 'Szkic', document, revision: 0 } });
 
   await notebook.open(`?page=${id}`);
@@ -393,4 +393,179 @@ test('notes work in a narrow window and are accessible in both themes', async ({
   await notebook.leaf('Mieszkanie').first().getByTestId('open-page').click();
   await expect(notebook.title).toHaveValue('Mieszkanie');
   await expect(notebook.title).toBeVisible();
+});
+
+test('a page is removed from the tree and from the subpages without leaving the open one', async ({
+  page,
+  notebook,
+}) => {
+  await notebook.add('Mieszkanie');
+  await notebook.addUnder('Mieszkanie', 'Oględziny');
+  await notebook.addUnder('Mieszkanie', 'Raty');
+  await notebook.openPage('Mieszkanie');
+  const question = page.getByRole('alertdialog');
+  const subpages = page.getByTestId('subpages').getByTestId('subpage');
+
+  await notebook.leaf('Oględziny').hover();
+  await notebook.leaf('Oględziny').getByTestId('remove-page').click();
+  await question.getByRole('button', { name: 'Anuluj' }).click();
+  await expect(subpages).toHaveCount(2);
+
+  await notebook.leaf('Oględziny').hover();
+  await notebook.leaf('Oględziny').getByTestId('remove-page').click();
+  await question.getByRole('button', { name: 'Usuń' }).click();
+  await expect(subpages).toHaveText([/Raty/]);
+  await expect(notebook.title).toHaveValue('Mieszkanie');
+  await page.getByTestId('toast').getByRole('button').click();
+  await expect(subpages).toHaveCount(2);
+
+  await subpages.filter({ hasText: 'Raty' }).getByTestId('remove-page').click();
+  await question.getByRole('button', { name: 'Usuń' }).click();
+  await expect(subpages).toHaveText([/Oględziny/]);
+  await expect(notebook.title).toHaveValue('Mieszkanie');
+});
+
+test('the note tells what can be added and how', async ({ page, notebook }) => {
+  await notebook.add('Nauka');
+  await page.getByTestId('note-guide-open').click();
+
+  const guide = page.getByTestId('note-guide');
+  await expect(guide).toContainText('Co można dodać');
+  await expect(guide.getByText('/tabela', { exact: true })).toBeInViewport();
+  await expect(guide).toContainText('/obrazek');
+  await page.keyboard.press('Escape');
+  await expect(guide).toHaveCount(0);
+
+  await notebook.write('/tabela');
+  await page.keyboard.press('Enter');
+  await expect(notebook.text.locator('table')).toBeVisible();
+});
+
+test('a drawing is made with every tool, kept and changed later', async ({ page, notebook }) => {
+  await notebook.add('Nauka');
+  await notebook.write('');
+  await notebook.choose('drawing');
+  const drawing = page.getByTestId('note-drawing');
+  const strokes = drawing.locator('path.stroke');
+  await expect(page.getByTestId('draw-PEN')).toHaveAttribute('aria-pressed', 'true');
+
+  await notebook.draw([60, 60], [120, 90], [180, 60]);
+  await page.getByTestId('draw-RED').click();
+  await page.getByTestId('draw-LINE').click();
+  await notebook.draw([60, 150], [260, 154]);
+  await page.getByTestId('draw-CIRCLE').click();
+  await notebook.draw([350, 100], [390, 100]);
+  await expect(strokes).toHaveCount(3);
+  await page.keyboard.press('Control+z');
+  await expect(strokes).toHaveCount(2);
+  await page.keyboard.press('Control+y');
+  await expect(strokes).toHaveCount(3);
+  await page.getByTestId('draw-done').click();
+  await expect(page.getByTestId('draw-tools')).toHaveCount(0);
+  await notebook.saved();
+
+  await page.reload();
+  await expect(strokes).toHaveCount(3);
+  await drawing.getByRole('button', { name: 'Edytuj rysunek' }).click();
+  await page.getByTestId('draw-ERASER').click();
+  await notebook.draw([150, 150], [150, 151]);
+  await expect(strokes).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await notebook.saved();
+  await page.reload();
+  await expect(strokes).toHaveCount(2);
+});
+
+test('an empty drawing disappears and a drawing never loses its lowest part', async ({
+  page,
+  notebook,
+}) => {
+  await notebook.add('Nauka');
+  await notebook.write('');
+  await notebook.choose('drawing');
+  const drawing = page.getByTestId('note-drawing');
+  await expect(drawing).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawing).toHaveCount(0);
+  await page.keyboard.type('Dalej');
+  await expect(notebook.text).toContainText('Dalej');
+
+  await notebook.write(' ');
+  await page.keyboard.press('Enter');
+  await notebook.choose('drawing');
+  await notebook.draw([60, 60], [70, 230]);
+  const size = page.getByTestId('draw-size');
+  for (let step = 0; step < 8; step++) {
+    await size.press('ArrowUp');
+  }
+  await page.getByTestId('draw-done').click();
+  const height = async () => {
+    const box = await page.getByTestId('draw-area').locator('svg').getAttribute('viewBox');
+    return Number(box?.split(' ').at(-1));
+  };
+  expect(await height()).toBeGreaterThan(160);
+  expect(await height()).toBeLessThan(360);
+});
+
+test('a drawing that cannot be read is told about and left alone', async ({ page, notebook }) => {
+  await notebook.add('Nauka');
+  await notebook.write('');
+  await notebook.choose('drawing');
+  await notebook.draw([60, 60], [120, 90]);
+  await page.getByTestId('draw-done').click();
+  await notebook.saved();
+
+  await page.route('**/api/organizer/note-drawings/*', (route) => route.abort());
+  await page.reload();
+  await expect(page.getByTestId('drawing-failed')).toContainText('Nie udało się wczytać rysunku');
+  await page.unroute('**/api/organizer/note-drawings/*');
+  await page.getByTestId('drawing-retry').click();
+  await expect(page.getByTestId('note-drawing').locator('path.stroke')).toHaveCount(1);
+});
+
+test('a note with its subpages is printed in light, each on a new sheet', async ({
+  page,
+  notebook,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('home-app.theme', 'dark');
+    window.print = () => document.body.setAttribute('data-printed', document.title);
+  });
+  await notebook.open();
+  await notebook.add('Nauka');
+  await notebook.write('Wstęp ');
+  await page.keyboard.press('Enter');
+  await notebook.choose('drawing');
+  await notebook.draw([60, 60], [120, 90]);
+  await page.getByTestId('draw-done').click();
+  await page.keyboard.type('$$');
+  await page.getByTestId('formula-text').fill('x^2');
+  await page.getByTestId('formula-text').press('Enter');
+  await notebook.saved();
+  await notebook.addUnder('Nauka', 'Algebra');
+  await notebook.write('Macierze');
+  await notebook.saved();
+  await notebook.openPage('Nauka');
+
+  await notebook.more('export');
+  await page.getByTestId('export-FAMILY').click();
+
+  await expect(page.locator('body')).toHaveAttribute('data-printed', 'Nauka');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  const sheets = page.locator('.paper article');
+  await expect(sheets).toHaveCount(2);
+  await expect(sheets.first()).toContainText('Wstęp');
+  await expect(sheets.first().locator('path.stroke')).toHaveCount(1);
+  await expect(sheets.first().locator('.katex')).not.toHaveCount(0);
+  await expect(sheets.last()).toContainText('Macierze');
+  await page.emulateMedia({ media: 'print' });
+  await expect(sheets.first()).toBeVisible();
+  await expect(notebook.title).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('.paper')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page).not.toHaveTitle('Nauka');
+  await expect(notebook.text).toContainText('Wstęp');
 });

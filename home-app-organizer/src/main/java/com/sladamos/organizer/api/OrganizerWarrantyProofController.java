@@ -5,6 +5,7 @@ import com.sladamos.organizer.application.PutOutcome;
 import com.sladamos.organizer.application.warranty.AddProofCommand;
 import com.sladamos.organizer.application.warranty.OrganizerProofService;
 import com.sladamos.organizer.application.warranty.ProofFile;
+import com.sladamos.organizer.application.warranty.ProofKey;
 import com.sladamos.organizer.domain.warranty.ProofId;
 import com.sladamos.organizer.domain.warranty.WarrantyId;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -74,8 +75,9 @@ public class OrganizerWarrantyProofController {
             @PathVariable UUID proofId,
             @RequestParam String name,
             @RequestBody byte[] content) {
-        AddProofCommand command = organizerWarrantyRequestMapper.addProofCommand(
-                new WarrantyId(warrantyId), new ProofId(proofId), new UploadedFile(name, content));
+        ProofKey key = new ProofKey(new WarrantyId(warrantyId), new ProofId(proofId));
+        UploadedFile file = new UploadedFile(name, content);
+        AddProofCommand command = organizerWarrantyRequestMapper.addProofCommand(key, file);
         PutOutcome outcome = organizerProofService.add(command);
         HttpStatus status = outcome == PutOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).build();

@@ -1,5 +1,6 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
+import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
 import org.springframework.stereotype.Repository;
@@ -16,7 +17,8 @@ public class JpaReminderSettingsRepository implements ReminderSettingsRepository
     @Override
     public ReminderSettings current() {
         ReminderSettingJpaEntity entity = onlyRow();
-        return new ReminderSettings(entity.getReminderHour(), entity.isDesktopNotices());
+        QuietHours quietHours = new QuietHours(entity.isQuiet(), entity.getQuietFrom(), entity.getQuietTo());
+        return new ReminderSettings(entity.getReminderHour(), entity.isDesktopNotices(), quietHours);
     }
 
     @Override
@@ -24,6 +26,10 @@ public class JpaReminderSettingsRepository implements ReminderSettingsRepository
         ReminderSettingJpaEntity entity = onlyRow();
         entity.setReminderHour(settings.reminderHour());
         entity.setDesktopNotices(settings.desktopNotices());
+        QuietHours quietHours = settings.quietHours();
+        entity.setQuiet(quietHours.on());
+        entity.setQuietFrom(quietHours.from());
+        entity.setQuietTo(quietHours.to());
         reminderSettingJpaEntityRepository.save(entity);
     }
 

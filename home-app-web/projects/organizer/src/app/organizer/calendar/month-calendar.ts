@@ -62,7 +62,7 @@ export class MonthCalendar {
       description: '',
       due: { date, time: '' },
       recurrence: null,
-      reminder: { before: { count: 0, unit: 'DAY' }, repeatEveryDays: null },
+      reminder: { before: { count: 0, unit: 'DAY' }, every: null },
     });
   }
 }

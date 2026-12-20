@@ -2,21 +2,23 @@ import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/organizer-backup.service';
 import { DAY_STATS } from '../calendar/calendar-page';
-import { PERIOD_UNITS } from '../data/organizer-models';
+import { SPAN_UNITS } from '../data/organizer-models';
 import { MOVE_SCOPES, QUICK_SHIFTS } from '../dialog/move-form';
 import { DRAFT_REMINDERS } from '../dialog/task-draft.service';
+import { HISTORY_PERIODS } from '../history/history-period.service';
 import { NOTE_COLOURS } from '../note/note-models';
+import { DRAWING_TOOLS, INK_COLOURS, PEN_WIDTHS } from '../page/drawing/drawing-models';
 import { NOTE_BLOCKS } from '../page/editor/note-blocks';
 import { TEXT_MARKS } from '../page/editor/selection-tools';
 import { TABLE_CHANGES } from '../page/editor/table-tools';
+import { EXPORT_SCOPES } from '../page/export/note-export.service';
+import { TEXT_GUIDE } from '../page/note-guide.service';
 import { WRITING_STATES } from '../page/note-page-writing.service';
 import { WARRANTY_PERIODS, WARRANTY_REMINDERS } from '../warranty/warranty-draft.service';
 
 const LANGUAGES = { pl, en };
 const PLURALS = ['one', 'few', 'many', 'other'];
-const PLURALS_OF_UNITS = PERIOD_UNITS.flatMap((unit) =>
-  PLURALS.map((plural) => `${unit}.${plural}`),
-);
+const PLURALS_OF_UNITS = SPAN_UNITS.flatMap((unit) => PLURALS.map((plural) => `${unit}.${plural}`));
 
 const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.side': [
@@ -39,6 +41,9 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.every': PLURALS_OF_UNITS,
   'organizer.daysAgo': PLURALS,
   'organizer.history.lateBy': PLURALS,
+  'organizer.history.entries': PLURALS,
+  'organizer.history.toClear': PLURALS,
+  'organizer.history.periods': HISTORY_PERIODS,
   'organizer.trash.left': PLURALS,
   'organizer.count': PLURALS,
   'organizer.equipment.count': PLURALS,
@@ -46,6 +51,12 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'organizer.note.count': PLURALS,
   'organizer.page.block': NOTE_BLOCKS.map(({ name }) => name),
   'organizer.page.count': PLURALS,
+  'organizer.page.drawing.tool': DRAWING_TOOLS,
+  'organizer.page.drawing.colour': INK_COLOURS,
+  'organizer.page.drawing.width': PEN_WIDTHS.map(String),
+  'organizer.page.export.pages': PLURALS,
+  'organizer.page.export.scope': EXPORT_SCOPES,
+  'organizer.page.guide.texts': TEXT_GUIDE.map(({ name }) => name),
   'organizer.page.mark': TEXT_MARKS,
   'organizer.page.markSign': TEXT_MARKS.filter((mark) => mark !== 'code'),
   'organizer.page.state': WRITING_STATES,

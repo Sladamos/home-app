@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { PERIOD_UNITS, PeriodUnit } from '../data/organizer-models';
+import { SpanUnit } from '../data/organizer-models';
 import { TaskTextService } from '../shared/task-text.service';
 import { DraftInterval } from './task-draft.service';
 
@@ -25,7 +25,7 @@ import { DraftInterval } from './task-draft.service';
         [attr.aria-label]="t('organizer.task.unit')"
         (change)="changeUnit($event)"
       >
-        @for (unit of units; track unit) {
+        @for (unit of units(); track unit) {
           <option [value]="unit" [selected]="unit === value().unit">
             {{ taskTextService.unit({ count: +value().count, unit }) }}
           </option>
@@ -40,11 +40,11 @@ import { DraftInterval } from './task-draft.service';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class IntervalField {
+export class IntervalField<Unit extends SpanUnit> {
   protected readonly taskTextService = inject(TaskTextService);
-  protected readonly units = PERIOD_UNITS;
 
-  readonly value = model.required<DraftInterval>();
+  readonly value = model.required<DraftInterval<Unit>>();
+  readonly units = input.required<readonly Unit[]>();
   readonly testId = input.required<string>();
 
   protected changeCount(event: Event): void {
@@ -53,7 +53,7 @@ export class IntervalField {
   }
 
   protected changeUnit(event: Event): void {
-    const unit = (event.target as HTMLSelectElement).value as PeriodUnit;
+    const unit = (event.target as HTMLSelectElement).value as Unit;
     this.value.update((interval) => ({ ...interval, unit }));
   }
 }

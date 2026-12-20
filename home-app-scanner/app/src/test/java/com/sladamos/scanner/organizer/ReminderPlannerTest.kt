@@ -50,7 +50,7 @@ class ReminderPlannerTest {
 
     @Test
     fun doesNotRepeatInTheSummaryATaskThatRemindsByItself() {
-        val daily = late.copy(reminder = TaskReminder(TaskInterval(0, PeriodUnit.DAY), 1))
+        val daily = late.copy(reminder = agendaSamples.once(0, PeriodUnit.DAY).copy(repeat = ReminderRepeat(1, null)))
 
         val coming = reminderPlanner.coming(agendaSamples.agenda(daily), at(7))
 
@@ -60,7 +60,7 @@ class ReminderPlannerTest {
     @Test
     fun findsWhatShouldHaveBeenShownAlready() {
         val parcel = agendaSamples.reminded("parcel", 0)
-        val gift = agendaSamples.task("gift", 2).copy(reminder = TaskReminder(TaskInterval(1, PeriodUnit.WEEK), null))
+        val gift = agendaSamples.task("gift", 2).copy(reminder = agendaSamples.once(1, PeriodUnit.WEEK))
         val agenda = agendaSamples.agenda(late, parcel, gift, agendaSamples.reminded("tomorrow", 1))
 
         assertThat(reminderPlanner.missed(agenda, at(7))).isEmpty()
@@ -69,5 +69,36 @@ class ReminderPlannerTest {
             "2026-12-13T08:00 gift",
             "2026-12-18T08:00 late",
         )
+    }
+
+    @Test
+    fun remindsManyTimesADayAndKeepsTheNightQuiet() {
+        val parcel = agendaSamples.task("parcel", 0)
+            .copy(due = TaskDue(today, LocalTime.of(20, 0)), reminder = agendaSamples.byTheClock(60, 60))
+        val night = QuietHours(LocalTime.of(22, 0), LocalTime.of(8, 0))
+        val agenda = agendaSamples.agenda(parcel).copy(quietHours = night)
+
+        val coming = reminderPlanner.coming(agenda, at(19))
+
+        assertThat(summaries(coming).take(4)).containsExactly(
+            "2026-12-18T20:00 parcel",
+            "2026-12-18T21:00 parcel",
+            "2026-12-19T08:00 parcel",
+            "2026-12-19T09:00 parcel",
+        )
+        assertThat(coming.map { notice -> notice.kind }).containsOnly(NoticeKind.TASK)
+    }
+
+    @Test
+    fun neverCrowdsOutOtherTasksWithFrequentReminders() {
+        val frequent = agendaSamples.task("frequent", 0)
+            .copy(due = TaskDue(today, LocalTime.of(8, 0)), reminder = agendaSamples.byTheClock(null, 5))
+        val agenda = agendaSamples.agenda(frequent, agendaSamples.reminded("dentist", 2))
+
+        val coming = reminderPlanner.coming(agenda, at(9))
+
+        assertThat(summaries(coming)).contains("2026-12-20T08:00 dentist")
+        assertThat(coming.size).isLessThanOrEqualTo(200)
+        assertThat(coming).isSortedAccordingTo(compareBy { notice -> notice.moment })
     }
 }

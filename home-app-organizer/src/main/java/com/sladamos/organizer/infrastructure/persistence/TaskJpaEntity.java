@@ -61,6 +61,12 @@ public class TaskJpaEntity {
     @Column(name = "remind_every_days")
     private Integer remindEveryDays;
 
+    @Column(name = "remind_before_minutes")
+    private Integer remindBeforeMinutes;
+
+    @Column(name = "remind_every_minutes")
+    private Integer remindEveryMinutes;
+
     @Column(name = "finished", nullable = false)
     private boolean finished;
 
@@ -187,5 +193,21 @@ public class TaskJpaEntity {
 
     public void setTrashedOn(LocalDate trashedOn) {
         this.trashedOn = trashedOn;
+    }
+
+    public Integer getRemindBeforeMinutes() {
+        return remindBeforeMinutes;
+    }
+
+    public void setRemindBeforeMinutes(Integer remindBeforeMinutes) {
+        this.remindBeforeMinutes = remindBeforeMinutes;
+    }
+
+    public Integer getRemindEveryMinutes() {
+        return remindEveryMinutes;
+    }
+
+    public void setRemindEveryMinutes(Integer remindEveryMinutes) {
+        this.remindEveryMinutes = remindEveryMinutes;
     }
 }

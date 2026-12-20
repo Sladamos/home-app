@@ -38,6 +38,7 @@ class AgendaReader {
         }
         val agenda = Agenda(
             LocalTime.parse(json.getString("reminderHour")),
+            json.optJSONObject("quietHours")?.let { quietHours -> quietHoursOf(quietHours) },
             objectsIn(json.getJSONArray("tasks")).map { task -> taskOf(task) },
             objectsIn(json.getJSONArray("doneToday")).map { done -> doneTaskOf(done) },
             objectsIn(json.getJSONArray("waiting")).map { waiting -> sentenceOf(waiting) },
@@ -71,8 +72,14 @@ class AgendaReader {
     }
 
     private fun reminderOf(json: JSONObject): TaskReminder {
-        val repeatEveryDays = if (json.isNull("repeatEveryDays")) null else json.getInt("repeatEveryDays")
-        return TaskReminder(intervalOf(json), repeatEveryDays)
+        val everyMinutes = numberIn(json, "repeatEveryMinutes")
+        val everyDays = if (everyMinutes == null) numberIn(json, "repeatEveryDays") else null
+        val start = ReminderStart(intervalOf(json), numberIn(json, "beforeMinutes"))
+        return TaskReminder(start, ReminderRepeat(everyDays, everyMinutes))
+    }
+
+    private fun quietHoursOf(json: JSONObject): QuietHours {
+        return QuietHours(LocalTime.parse(json.getString("from")), LocalTime.parse(json.getString("to")))
     }
 
     private fun intervalOf(json: JSONObject): TaskInterval {
@@ -81,6 +88,10 @@ class AgendaReader {
 
     private fun scheduleOf(json: JSONObject): TaskSchedule? {
         return dateIn(json, "scheduledOn")?.let { day -> TaskSchedule(day, json.getInt("scheduledDayOfMonth")) }
+    }
+
+    private fun numberIn(json: JSONObject, name: String): Int? {
+        return if (json.isNull(name)) null else json.getInt(name)
     }
 
     private fun dateIn(json: JSONObject, name: String): LocalDate? {

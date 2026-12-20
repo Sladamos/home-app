@@ -36,7 +36,11 @@ describe('OrganizerService', () => {
   afterEach(() => backend.verify());
 
   function answerSettings(): void {
-    backend.expectOne(`${API}/settings`).flush({ reminderHour: '08:00:00', desktopNotices: true });
+    backend.expectOne(`${API}/settings`).flush({
+      reminderHour: '08:00:00',
+      desktopNotices: true,
+      quietHours: { on: true, from: '22:30:00', to: '07:00:00' },
+    });
   }
 
   function answerContents(tasks: OrganizerTaskView[]): void {
@@ -53,6 +57,11 @@ describe('OrganizerService', () => {
 
     expect(organizerService.loading()).toBe('READY');
     expect(organizerService.settings().reminderHour).toBe('08:00');
+    expect(organizerService.settings().quietHours).toEqual({
+      on: true,
+      from: '22:30',
+      to: '07:00',
+    });
     expect(organizerService.waitingTasks()).toEqual([
       {
         id: 'Prąd',
@@ -60,7 +69,7 @@ describe('OrganizerService', () => {
         description: '',
         due: { date: '2026-12-18', time: '18:00' },
         recurrence: { kind: 'FIXED', every: { count: 1, unit: 'MONTH' } },
-        reminder: { before: { count: 0, unit: 'DAY' }, repeatEveryDays: null },
+        reminder: { before: { count: 0, unit: 'DAY' }, every: null },
         schedule: { date: '2026-12-15', dayOfMonth: 15 },
         nextDateIfDoneToday: '2027-01-15',
         finished: false,
@@ -95,7 +104,7 @@ describe('OrganizerService', () => {
         description: '',
         due: { date: '2026-12-18', time: '' },
         recurrence: null,
-        reminder: { before: { count: 2, unit: 'DAY' }, repeatEveryDays: 1 },
+        reminder: { before: { count: 2, unit: 'DAY' }, every: { count: 1, unit: 'DAY' } },
       })
       .subscribe(saved);
 
@@ -133,7 +142,13 @@ describe('OrganizerService', () => {
   });
 
   it('sends the chosen next date of a done task', () => {
-    const completion = { id: 'done', taskId: 'Prąd', doneOn: '2026-12-17', due: null };
+    const completion = {
+      id: 'done',
+      taskId: 'Prąd',
+      doneOn: '2026-12-17',
+      due: null,
+      forgotten: false,
+    };
     organizerService
       .complete(completion, { choice: 'CHOSEN', due: { date: '2027-01-02', time: '18:00' } })
       .subscribe();
@@ -146,5 +161,91 @@ describe('OrganizerService', () => {
     });
     completing.flush(null);
     answerContents([]);
+  });
+
+  it.each([
+    [{ count: 3, unit: 'HOUR' }, { count: 1, unit: 'HOUR' }, 180, 60],
+    [{ count: 45, unit: 'MINUTE' }, { count: 10, unit: 'MINUTE' }, 45, 10],
+  ] as const)('sends and reads a reminder by the clock %#', (before, every, minutes, repeat) => {
+    const due = { date: '2026-12-18', time: '18:00' };
+    organizerService
+      .saveTask({
+        id: 'mechanic',
+        title: 'Mechanik',
+        description: '',
+        due,
+        recurrence: null,
+        reminder: { before, every },
+      })
+      .subscribe();
+    const reminder = {
+      beforeCount: 0,
+      beforeUnit: 'DAY',
+      beforeMinutes: minutes,
+      repeatEveryMinutes: repeat,
+    };
+
+    const saving = backend.expectOne(`${API}/tasks/mechanic`);
+    expect(saving.request.body.reminder).toEqual(reminder);
+    saving.flush({});
+    backend.expectOne(`${API}/tasks`).flush([
+      {
+        id: 'mechanic',
+        title: 'Mechanik',
+        description: '',
+        due: { date: '2026-12-18', time: '18:00:00' },
+        recurrence: { kind: 'NONE' },
+        reminder,
+        finished: false,
+      },
+    ]);
+    backend.expectOne(`${API}/completions`).flush([]);
+    backend.expectOne(`${API}/trash`).flush([]);
+
+    expect(organizerService.taskOf('mechanic')?.reminder).toEqual({ before, every });
+  });
+
+  it('forgets an entry of the history but still knows when the task was last done', () => {
+    const completion = {
+      id: 'done',
+      taskId: 'bedding',
+      doneOn: '2026-12-12',
+      due: null,
+      forgotten: false,
+    };
+    const answerWith = (forgotten: boolean) => {
+      backend.expectOne(`${API}/tasks`).flush([]);
+      backend
+        .expectOne(`${API}/completions`)
+        .flush([{ id: 'done', taskId: 'bedding', doneOn: '2026-12-12', forgotten }]);
+      backend.expectOne(`${API}/trash`).flush([]);
+    };
+
+    organizerService.forgetCompletion(completion).subscribe();
+    const forgetting = backend.expectOne(`${API}/tasks/bedding/completions/done`);
+    expect(forgetting.request.method).toBe('PATCH');
+    expect(forgetting.request.body).toEqual({ forgotten: true });
+    forgetting.flush({});
+    answerWith(true);
+    expect(organizerService.history()).toEqual([]);
+    expect(organizerService.newestCompletionOf('bedding')?.doneOn).toBe('2026-12-12');
+
+    organizerService.recallCompletion(completion).subscribe();
+    const recalling = backend.expectOne(`${API}/tasks/bedding/completions/done`);
+    expect(recalling.request.body).toEqual({ forgotten: false });
+    recalling.flush({});
+    answerWith(false);
+    expect(organizerService.history()).toHaveLength(1);
+  });
+
+  it('clears the history before a day', () => {
+    organizerService.clearHistory('2026-06-19').subscribe();
+
+    const clearing = backend.expectOne(`${API}/completions?doneBefore=2026-06-19`);
+    expect(clearing.request.method).toBe('DELETE');
+    clearing.flush(null);
+    backend.expectOne(`${API}/tasks`).flush([]);
+    backend.expectOne(`${API}/completions`).flush([]);
+    backend.expectOne(`${API}/trash`).flush([]);
   });
 });

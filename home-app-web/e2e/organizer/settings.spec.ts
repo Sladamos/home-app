@@ -86,3 +86,26 @@ test('a reminder setting that was not saved goes back', async ({ page, agenda })
   await expect(page.getByTestId('toast')).toContainText('Brak połączenia');
   await expect(page.getByTestId('desktop-notices')).toBeChecked();
 });
+
+test('quiet hours can be moved and turned off', async ({ page, agenda }) => {
+  const saved = () =>
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/organizer/settings') && response.request().method() === 'PUT',
+    );
+  await agenda.open('settings');
+  await page.getByTestId('quiet-from').click();
+  await page.getByTestId('hour-23').click();
+  const moved = saved();
+  await page.getByTestId('minute-30').click();
+  expect((await moved).ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId('quiet-from')).toContainText('23:30');
+
+  const turnedOff = saved();
+  await page.getByTestId('quiet-hours').uncheck();
+  expect((await turnedOff).ok()).toBe(true);
+  await expect(page.getByTestId('quiet-from')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('quiet-hours')).not.toBeChecked();
+});

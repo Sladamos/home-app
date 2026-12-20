@@ -1,9 +1,9 @@
 package com.sladamos.organizer.domain.task;
 
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
+import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.Optional;
 
 public record Task(TaskId id, TaskDetails details, TaskTiming timing, TaskState state) {
@@ -117,21 +117,8 @@ public record Task(TaskId id, TaskDetails details, TaskTiming timing, TaskState 
         return new Task(id, details, previousTiming, previousState);
     }
 
-    public Optional<LocalDate> reminderDay(LocalDate today) {
-        if (state.finished() || isInTrash()) {
-            return Optional.empty();
-        }
-        return timing.due()
-                .flatMap(due -> timing.reminder().flatMap(reminder -> reminder.latestDay(due.date(), today)));
-    }
-
-    public Optional<LocalDateTime> waitingReminder(LocalDateTime now, LocalTime usualHour) {
-        LocalTime hour = timing.reminderHour(usualHour);
-        return reminderDay(now.toLocalDate())
-                .map(day -> day.atTime(hour))
-                .filter(planned -> !planned.isAfter(now))
-                .filter(planned -> planned.toLocalDate().equals(now.toLocalDate())
-                        || !now.toLocalTime().isBefore(usualHour));
+    public Optional<LocalDateTime> waitingReminder(ReminderMoment moment) {
+        return state.finished() || isInTrash() ? Optional.empty() : timing.waitingReminder(moment);
     }
 
     public boolean isOverdue(LocalDate today) {

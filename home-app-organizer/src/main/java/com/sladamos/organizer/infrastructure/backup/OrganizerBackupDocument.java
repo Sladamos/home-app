@@ -18,7 +18,8 @@ public record OrganizerBackupDocument(
         List<StickyNoteBackupDocument> stickyNotes,
         List<EquipmentBackupDocument> equipment,
         List<NotePageBackupDocument> notePages,
-        List<NotePictureBackupDocument> notePictures) {
+        List<NotePictureBackupDocument> notePictures,
+        List<NoteDrawingBackupDocument> noteDrawings) {
 
     public record TaskDocument(
             UUID id,
@@ -35,12 +36,25 @@ public record OrganizerBackupDocument(
 
     public record RecurrenceDocument(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit) {}
 
-    public record ReminderDocument(int beforeCount, PeriodUnit beforeUnit, Integer repeatEveryDays) {}
+    public record ReminderDocument(
+            int beforeCount,
+            PeriodUnit beforeUnit,
+            Integer repeatEveryDays,
+            Integer beforeMinutes,
+            Integer repeatEveryMinutes) {}
 
     public record ScheduleDocument(LocalDate scheduledOn, int dayOfMonth) {}
 
     public record CompletionDocument(
-            UUID id, UUID taskId, LocalDate doneOn, Instant recordedAt, DueDocument due, ScheduleDocument schedule) {}
+            UUID id,
+            UUID taskId,
+            LocalDate doneOn,
+            Instant recordedAt,
+            DueDocument due,
+            ScheduleDocument schedule,
+            LocalDate forgottenOn) {}
 
-    public record SettingsDocument(LocalTime reminderHour, boolean desktopNotices) {}
+    public record SettingsDocument(LocalTime reminderHour, boolean desktopNotices, QuietHoursDocument quietHours) {}
+
+    public record QuietHoursDocument(boolean on, LocalTime from, LocalTime to) {}
 }

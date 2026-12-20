@@ -1,7 +1,6 @@
 package com.sladamos.organizer.infrastructure.persistence;
 
 import com.sladamos.organizer.domain.task.Interval;
-import com.sladamos.organizer.domain.task.ReminderLead;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskDescription;
 import com.sladamos.organizer.domain.task.TaskDetails;
@@ -19,6 +18,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class TaskPersistenceMapper {
 
+    private final TaskReminderPersistenceMapper taskReminderPersistenceMapper;
+
+    public TaskPersistenceMapper(TaskReminderPersistenceMapper taskReminderPersistenceMapper) {
+        this.taskReminderPersistenceMapper = taskReminderPersistenceMapper;
+    }
+
     public Task toTask(TaskJpaEntity entity) {
         TaskId id = new TaskId(entity.getId());
         TaskDetails details =
@@ -28,10 +33,7 @@ public class TaskPersistenceMapper {
         Optional<Interval> interval =
                 Optional.ofNullable(entity.getEveryCount()).map(count -> new Interval(count, entity.getEveryUnit()));
         TaskRecurrence recurrence = new TaskRecurrence(entity.getRecurrence(), interval);
-        Optional<TaskReminder> reminder = Optional.ofNullable(entity.getRemindBeforeCount())
-                .map(count -> new TaskReminder(
-                        new ReminderLead(count, entity.getRemindBeforeUnit()),
-                        Optional.ofNullable(entity.getRemindEveryDays())));
+        Optional<TaskReminder> reminder = taskReminderPersistenceMapper.toReminder(entity);
         Optional<TaskSchedule> schedule = Optional.ofNullable(entity.getScheduledOn())
                 .map(scheduledOn -> new TaskSchedule(scheduledOn, entity.getFixedDay()));
         TaskTiming timing = new TaskTiming(due, recurrence, reminder);
@@ -50,10 +52,7 @@ public class TaskPersistenceMapper {
         entity.setEveryCount(recurrence.interval().map(Interval::count).orElse(null));
         entity.setEveryUnit(recurrence.interval().map(Interval::unit).orElse(null));
         Optional<TaskReminder> reminder = task.timing().reminder();
-        entity.setRemindBeforeCount(reminder.map(known -> known.lead().count()).orElse(null));
-        entity.setRemindBeforeUnit(reminder.map(known -> known.lead().unit()).orElse(null));
-        entity.setRemindEveryDays(
-                reminder.flatMap(TaskReminder::repeatEveryDays).orElse(null));
+        taskReminderPersistenceMapper.copy(reminder, entity);
         entity.setScheduledOn(task.schedule().map(TaskSchedule::scheduledOn).orElse(null));
         entity.setFixedDay(task.schedule().map(TaskSchedule::dayOfMonth).orElse(null));
         entity.setFinished(task.finished());

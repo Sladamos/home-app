@@ -4,7 +4,7 @@ import { Reminder } from '../data/organizer-models';
 import { TaskStart } from './organizer-dialog.service';
 import { TaskDraft, TaskDraftService } from './task-draft.service';
 
-const ON_THE_DAY: Reminder = { before: { count: 0, unit: 'DAY' }, repeatEveryDays: null };
+const ON_THE_DAY: Reminder = { before: { count: 0, unit: 'DAY' }, every: null };
 const UNDATED: TaskStart = {
   title: 'Kran',
   description: '',
@@ -43,7 +43,12 @@ describe('TaskDraftService', () => {
       ...UNDATED,
       due: { date: '2026-12-20', time: '' },
       recurrence: { kind: 'FIXED', every: { count: 2, unit: 'MONTH' } },
-      reminder: { before: { count: 3, unit: 'WEEK' }, repeatEveryDays: 2 },
+      reminder: { before: { count: 3, unit: 'WEEK' }, every: { count: 2, unit: 'DAY' } },
+    },
+    {
+      ...UNDATED,
+      due: { date: '2026-12-20', time: '18:00' },
+      reminder: { before: { count: 3, unit: 'HOUR' }, every: { count: 10, unit: 'MINUTE' } },
     },
     { ...UNDATED, recurrence: { kind: 'AFTER_DONE', every: { count: 3, unit: 'MONTH' } } },
     {
@@ -99,10 +104,47 @@ describe('TaskDraftService', () => {
       { reminder: 'EARLIER', before: { count: '1000', unit: 'DAY' } },
       { reminder: 'organizer.error.count' },
     ],
-    [{ repeated: true, repeatDays: '366' }, { reminder: 'organizer.error.repeat' }],
-    [{ repeated: false, repeatDays: '' }, {}],
-    [{ reminder: 'NONE', repeated: true, repeatDays: '' }, {}],
+    [
+      { repeated: true, repeat: { count: '366', unit: 'DAY' } },
+      { reminder: 'organizer.error.repeat' },
+    ],
+    [{ repeated: true, repeat: { count: '365', unit: 'DAY' } }, {}],
+    [{ repeated: true, repeat: { count: '999', unit: 'HOUR' } }, {}],
+    [
+      { repeated: true, repeat: { count: '1000', unit: 'HOUR' } },
+      { reminder: 'organizer.error.count' },
+    ],
+    [
+      { repeated: true, repeat: { count: '4', unit: 'MINUTE' } },
+      { reminder: 'organizer.error.tooOften' },
+    ],
+    [{ repeated: true, repeat: { count: '5', unit: 'MINUTE' } }, {}],
+    [{ repeated: false, repeat: { count: '', unit: 'DAY' } }, {}],
+    [{ reminder: 'NONE', repeated: true, repeat: { count: '', unit: 'DAY' } }, {}],
+    [
+      { reminder: 'EARLIER', before: { count: '3', unit: 'HOUR' } },
+      { reminder: 'organizer.error.hourOfTask' },
+    ],
+    [{ reminder: 'EARLIER', before: { count: '3', unit: 'HOUR' }, time: '18:00' }, {}],
+    [{ reminder: 'ON_THE_DAY', before: { count: '3', unit: 'HOUR' } }, {}],
+    [
+      { reminder: 'EARLIER', before: { count: '0', unit: 'MINUTE' }, time: '18:00' },
+      { reminder: 'organizer.error.count' },
+    ],
   ])('finds what is missing %#', (change, expected) => {
     expect(taskDraftService.errorsOf(draft(change))).toEqual(expected);
+  });
+
+  it('proposes a sensible number when the repeat is changed to minutes', () => {
+    const daily = draft({ repeated: true, repeat: { count: '1', unit: 'DAY' } });
+    const minutes = taskDraftService.withRepeat(daily, { count: '1', unit: 'MINUTE' });
+
+    expect(minutes.repeat).toEqual({ count: '15', unit: 'MINUTE' });
+    expect(taskDraftService.withRepeat(daily, { count: '20', unit: 'MINUTE' }).repeat.count).toBe(
+      '20',
+    );
+    expect(taskDraftService.withRepeat(minutes, { count: '1', unit: 'MINUTE' }).repeat.count).toBe(
+      '1',
+    );
   });
 });

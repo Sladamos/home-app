@@ -32,8 +32,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -52,8 +52,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -90,8 +90,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -110,8 +110,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -158,8 +158,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -178,8 +178,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -250,8 +250,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -270,8 +270,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -319,8 +319,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -339,8 +339,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -389,8 +389,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -409,8 +409,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -466,8 +466,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -486,8 +486,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -524,8 +524,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -544,8 +544,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -602,8 +602,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The task is already finished",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -622,8 +622,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "The task is already finished",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -685,8 +685,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Only the newest completion of a task can be undone",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -705,8 +705,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Only the newest completion of a task can be undone",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -717,6 +717,89 @@
           },
           "204" : {
             "description" : "The task is back as it was before this completion"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Organizer completions" ],
+        "operationId" : "patchOrganizerCompletion",
+        "parameters" : [ {
+          "name" : "taskId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrganizerPatchCompletionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The completion left the history or came back; the task is the same",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerCompletionView"
+                }
+              }
+            }
           }
         }
       }
@@ -755,8 +838,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -775,8 +858,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -842,8 +925,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -862,8 +945,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -919,8 +1002,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -939,8 +1022,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -996,8 +1079,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1016,8 +1099,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1054,8 +1137,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1074,8 +1157,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1115,8 +1198,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1135,8 +1218,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1166,8 +1249,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1186,8 +1269,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1232,8 +1315,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1252,8 +1335,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1299,8 +1382,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1319,8 +1402,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1376,8 +1459,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1396,8 +1479,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1449,8 +1532,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1469,8 +1552,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1522,8 +1605,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1542,8 +1625,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1582,8 +1665,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1602,8 +1685,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1640,8 +1723,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1660,8 +1743,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1700,8 +1783,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1720,8 +1803,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1775,8 +1858,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1795,8 +1878,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1842,8 +1925,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1862,8 +1945,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1900,8 +1983,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1920,8 +2003,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1932,6 +2015,144 @@
           },
           "204" : {
             "description" : "The page is back with its subpages, at the top of the tree when its parent is in the trash"
+          }
+        }
+      }
+    },
+    "/api/organizer/note-drawings/{id}" : {
+      "get" : {
+        "tags" : [ "Organizer note drawings" ],
+        "operationId" : "organizerNoteDrawing",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The drawing; a changed drawing has another id",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganizerNoteDrawingView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Organizer note drawings" ],
+        "operationId" : "putOrganizerNoteDrawing",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrganizerPutNoteDrawingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "The drawing waits to be used in a page"
+          },
+          "200" : {
+            "description" : "This drawing was stored before; nothing changed"
           }
         }
       }
@@ -1970,8 +2191,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1990,8 +2211,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2057,8 +2278,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2077,8 +2298,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2125,8 +2346,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2145,8 +2366,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2210,8 +2431,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2230,8 +2451,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2279,8 +2500,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2299,8 +2520,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2339,8 +2560,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2359,8 +2580,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2423,8 +2644,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2443,8 +2664,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2481,8 +2702,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2501,8 +2722,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2541,8 +2762,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The link does not lead to a PDF or does not answer",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2561,8 +2782,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "The link does not lead to a PDF or does not answer",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2619,8 +2840,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2639,8 +2860,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2688,8 +2909,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2708,8 +2929,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2748,8 +2969,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2768,8 +2989,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2806,8 +3027,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2826,8 +3047,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2857,8 +3078,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2877,8 +3098,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2925,8 +3146,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup of organizer",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2945,8 +3166,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "The file is not a backup of organizer",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2987,8 +3208,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup of organizer",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3007,8 +3228,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "The file is not a backup of organizer",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3045,8 +3266,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3065,8 +3286,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3104,8 +3325,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3124,8 +3345,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3155,8 +3376,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3175,8 +3396,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3216,8 +3437,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3236,8 +3457,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3275,8 +3496,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3295,8 +3516,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3326,8 +3547,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3346,8 +3567,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3387,8 +3608,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3407,8 +3628,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3448,8 +3669,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3468,8 +3689,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3507,8 +3728,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3527,8 +3748,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3558,8 +3779,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3578,8 +3799,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3627,8 +3848,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3647,8 +3868,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3688,8 +3909,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3708,8 +3929,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3749,8 +3970,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3769,8 +3990,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3808,8 +4029,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3828,8 +4049,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3859,8 +4080,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3879,8 +4100,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3920,8 +4141,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3940,8 +4161,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3979,8 +4200,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3999,8 +4220,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4030,8 +4251,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4050,8 +4271,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4072,6 +4293,64 @@
                 }
               }
             }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Organizer completions" ],
+        "operationId" : "clearOrganizerHistory",
+        "parameters" : [ {
+          "name" : "doneBefore",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The history from before this day is gone; tasks stay as they were"
           }
         }
       }
@@ -4100,8 +4379,8 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4120,8 +4399,8 @@
               }
             }
           },
-          "503" : {
-            "description" : "Service Unavailable",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4355,7 +4634,15 @@
             "type" : "string",
             "enum" : [ "DAY", "WEEK", "MONTH", "YEAR" ]
           },
+          "beforeMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "repeatEveryDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repeatEveryMinutes" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -4430,7 +4717,15 @@
             "type" : "string",
             "enum" : [ "DAY", "WEEK", "MONTH", "YEAR" ]
           },
+          "beforeMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "repeatEveryDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repeatEveryMinutes" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -4518,6 +4813,22 @@
           }
         }
       },
+      "OrganizerQuietHoursRequest" : {
+        "type" : "object",
+        "properties" : {
+          "on" : {
+            "type" : "boolean"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        }
+      },
       "PutOrganizerReminderSettingsRequest" : {
         "type" : "object",
         "properties" : {
@@ -4527,8 +4838,28 @@
           },
           "desktopNotices" : {
             "type" : "boolean"
+          },
+          "quietHours" : {
+            "$ref" : "#/components/schemas/OrganizerQuietHoursRequest"
           }
         }
+      },
+      "OrganizerQuietHoursView" : {
+        "type" : "object",
+        "properties" : {
+          "on" : {
+            "type" : "boolean"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        },
+        "required" : [ "from", "on", "to" ]
       },
       "OrganizerReminderSettingsView" : {
         "type" : "object",
@@ -4539,9 +4870,12 @@
           },
           "desktopNotices" : {
             "type" : "boolean"
+          },
+          "quietHours" : {
+            "$ref" : "#/components/schemas/OrganizerQuietHoursView"
           }
         },
-        "required" : [ "desktopNotices", "reminderHour" ]
+        "required" : [ "desktopNotices", "quietHours", "reminderHour" ]
       },
       "PutOrganizerNotePageRequest" : {
         "type" : "object",
@@ -4595,6 +4929,53 @@
           }
         },
         "required" : [ "revision" ]
+      },
+      "OrganizerPointRequest" : {
+        "type" : "object",
+        "properties" : {
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "OrganizerPutNoteDrawingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "strokes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganizerStrokeRequest"
+            }
+          }
+        }
+      },
+      "OrganizerStrokeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "shape" : {
+            "type" : "string",
+            "enum" : [ "PEN", "LINE", "CIRCLE" ]
+          },
+          "colour" : {
+            "type" : "string",
+            "enum" : [ "INK", "RED", "ORANGE", "GREEN", "BLUE", "VIOLET" ]
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganizerPointRequest"
+            }
+          }
+        }
       },
       "PutOrganizerEquipmentRequest" : {
         "type" : "object",
@@ -4741,6 +5122,42 @@
           }
         },
         "required" : [ "createdAt", "equipment", "notePages", "stickyNotes", "tasks", "warranties" ]
+      },
+      "OrganizerPatchCompletionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "forgotten" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "OrganizerCompletionView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "taskId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "doneOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "due" : {
+            "$ref" : "#/components/schemas/OrganizerDueView"
+          },
+          "forgotten" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "doneOn", "forgotten", "id", "recordedAt", "taskId" ]
       },
       "OrganizerTrashedWarrantyView" : {
         "type" : "object",
@@ -4905,6 +5322,56 @@
         },
         "required" : [ "id", "purgedOn", "subpages", "title", "trashedOn" ]
       },
+      "OrganizerNoteDrawingView" : {
+        "type" : "object",
+        "properties" : {
+          "strokes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganizerStrokeView"
+            }
+          }
+        },
+        "required" : [ "strokes" ]
+      },
+      "OrganizerPointView" : {
+        "type" : "object",
+        "properties" : {
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "x", "y" ]
+      },
+      "OrganizerStrokeView" : {
+        "type" : "object",
+        "properties" : {
+          "shape" : {
+            "type" : "string",
+            "enum" : [ "PEN", "LINE", "CIRCLE" ]
+          },
+          "colour" : {
+            "type" : "string",
+            "enum" : [ "INK", "RED", "ORANGE", "GREEN", "BLUE", "VIOLET" ]
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganizerPointView"
+            }
+          }
+        },
+        "required" : [ "colour", "points", "shape", "width" ]
+      },
       "OrganizerTrashedEquipmentView" : {
         "type" : "object",
         "properties" : {
@@ -4925,31 +5392,6 @@
           }
         },
         "required" : [ "id", "name", "purgedOn", "trashedOn" ]
-      },
-      "OrganizerCompletionView" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "taskId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "doneOn" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "recordedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "due" : {
-            "$ref" : "#/components/schemas/OrganizerDueView"
-          }
-        },
-        "required" : [ "doneOn", "id", "recordedAt", "taskId" ]
       }
     }
   }

@@ -295,4 +295,52 @@ class OrganizerTaskControllerTest {
         api.complete(UUID.randomUUID().toString(), api.completion("2026-12-17", "SCHEDULE"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void remindsSomeHoursBeforeAndThenEveryHour() throws Exception {
+        String reminder = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"beforeMinutes\":180,\"repeatEveryMinutes\":60}";
+
+        String id = api.addTask(api.reminded("{\"date\":\"2026-12-18\",\"time\":\"16:00\"}", reminder));
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].id").value(id))
+                .andExpect(jsonPath("$[0].reminder.beforeCount").value(0))
+                .andExpect(jsonPath("$[0].reminder.beforeUnit").value("DAY"))
+                .andExpect(jsonPath("$[0].reminder.beforeMinutes").value(180))
+                .andExpect(jsonPath("$[0].reminder.repeatEveryDays").isEmpty())
+                .andExpect(jsonPath("$[0].reminder.repeatEveryMinutes").value(60));
+    }
+
+    @Test
+    void goesBackFromHoursToDays() throws Exception {
+        String due = "{\"date\":\"2026-12-18\",\"time\":\"16:00\"}";
+        String hours = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"beforeMinutes\":180,\"repeatEveryMinutes\":60}";
+        String days = "{\"beforeCount\":2,\"beforeUnit\":\"DAY\",\"repeatEveryDays\":1}";
+        String id = api.addTask(api.reminded(due, hours));
+
+        api.putJson("/tasks/" + id, api.reminded(due, days))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reminder.beforeCount").value(2))
+                .andExpect(jsonPath("$.reminder.beforeMinutes").isEmpty())
+                .andExpect(jsonPath("$.reminder.repeatEveryDays").value(1))
+                .andExpect(jsonPath("$.reminder.repeatEveryMinutes").isEmpty());
+    }
+
+    @Test
+    void refusesToCountHoursBeforeATaskWithoutAnHour() throws Exception {
+        String reminder = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"beforeMinutes\":180}";
+
+        api.putJson("/tasks/" + UUID.randomUUID(), api.reminded("{\"date\":\"2026-12-18\"}", reminder))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.reminderHourOfTask"));
+    }
+
+    @Test
+    void refusesRemindersMoreOftenThanEveryFiveMinutes() throws Exception {
+        String reminder = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"repeatEveryMinutes\":4}";
+
+        api.putJson("/tasks/" + UUID.randomUUID(), api.reminded("{\"date\":\"2026-12-18\"}", reminder))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.reminder"));
+    }
 }

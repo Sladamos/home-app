@@ -1,6 +1,7 @@
 package com.sladamos.scanner.organizer
 
 import java.time.LocalDateTime
+import java.time.LocalTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -120,5 +121,50 @@ class ReminderBookTest {
         assertThat(reminderNotifications.kept).isEmpty()
         reminderBook.ring("dentist@2026-12-19T08:00")
         assertThat(reminderNotifications.shown).hasSize(1)
+    }
+
+    @Test
+    fun remindsAgainByTheClockOnlyAboutTheNewestTime() {
+        val agenda = agendaSamples.agenda(parcel.copy(reminder = agendaSamples.byTheClock(null, 60)))
+
+        reminderBook.follow(agenda, today.atTime(10, 10))
+        reminderBook.follow(agenda, today.atTime(10, 50))
+        reminderBook.follow(agenda, today.atTime(11, 5))
+
+        assertThat(shownTasks()).containsExactly(listOf("parcel"), listOf("parcel"))
+        assertThat(reminderNotifications.shown.map { notice -> notice.moment.hour }).containsExactly(10, 11)
+        assertThat(reminderNotifications.shown.map { notice -> notice.kind }).containsOnly(NoticeKind.TASK)
+    }
+
+    @Test
+    fun isSilentAtNightAndDoesNotCatchUpInTheMorning() {
+        val night = QuietHours(LocalTime.of(22, 0), LocalTime.of(8, 0))
+        val everyHour = parcel.copy(
+            due = TaskDue(today, LocalTime.of(19, 30)),
+            reminder = agendaSamples.byTheClock(null, 60),
+        )
+        val agenda = agendaSamples.agenda(everyHour).copy(quietHours = night)
+        reminderBook.follow(agenda, today.atTime(21, 40))
+        val evening = reminderNotifications.shown.size
+
+        reminderBook.follow(agenda, today.atTime(23, 0))
+        reminderBook.follow(agenda, today.plusDays(1).atTime(3, 0))
+        reminderBook.follow(agenda, today.plusDays(1).atTime(8, 10))
+        assertThat(reminderNotifications.shown).hasSize(evening)
+
+        reminderBook.follow(agenda, today.plusDays(1).atTime(8, 40))
+        assertThat(reminderNotifications.shown).hasSize(evening + 1)
+    }
+
+    @Test
+    fun doesNotShowAnOldReminderAgainAfterAReadingAtNight() {
+        val gift = agendaSamples.task("gift", 5).copy(reminder = agendaSamples.once(5, PeriodUnit.DAY))
+        val agenda = agendaSamples.agenda(gift)
+
+        reminderBook.follow(agenda, at(9))
+        reminderBook.follow(agenda, at(3).plusDays(1))
+        reminderBook.follow(agenda, at(9).plusDays(1))
+
+        assertThat(shownTasks()).containsExactly(listOf("gift"))
     }
 }

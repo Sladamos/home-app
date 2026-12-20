@@ -73,7 +73,8 @@ public class NotePageTree {
         return new NotePagePlace(parentId, position);
     }
 
-    public List<NotePage> moved(NotePageId id, Optional<NotePageId> parentId, Optional<NotePageId> beforeId) {
+    public List<NotePage> moved(NotePageId id, NotePageTarget target) {
+        Optional<NotePageId> parentId = target.parentId();
         NotePage moved = requireActive(id);
         parentId.map(this::requireActive).ifPresent(parent -> requireOutside(parent, id));
         List<NotePage> siblings = new ArrayList<>(active().stream()
@@ -81,8 +82,10 @@ public class NotePageTree {
                 .filter(page -> !page.id().equals(id))
                 .toList());
         List<NotePageId> siblingIds = siblings.stream().map(NotePage::id).toList();
-        int index =
-                beforeId.map(siblingIds::indexOf).filter(found -> found >= 0).orElse(siblings.size());
+        int index = target.beforeId()
+                .map(siblingIds::indexOf)
+                .filter(found -> found >= 0)
+                .orElse(siblings.size());
         siblings.add(index, moved);
         return IntStream.range(0, siblings.size())
                 .mapToObj(position -> siblings.get(position).placed(new NotePagePlace(parentId, position)))

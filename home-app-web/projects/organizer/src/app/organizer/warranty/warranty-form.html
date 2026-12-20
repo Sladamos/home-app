@@ -137,6 +137,7 @@
             <div class="line">
               <app-interval-field
                 testId="before"
+                [units]="periodUnits"
                 [value]="draft().before"
                 (valueChange)="change({ before: $event })"
               />

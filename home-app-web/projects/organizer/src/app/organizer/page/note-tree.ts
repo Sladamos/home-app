@@ -103,6 +103,19 @@ interface DropTarget {
             >
               <app-icon name="plus" />
             </button>
+            <button
+              type="button"
+              class="leaf-add leaf-remove"
+              data-testid="remove-page"
+              [disabled]="organizerSavingService.saving()"
+              [attr.title]="t('organizer.remove')"
+              [attr.aria-label]="
+                t('organizer.page.removeNamed', { title: notePageActionService.titleOf(page) })
+              "
+              (click)="notePageActionService.askToRemove(page, openId())"
+            >
+              <app-icon name="trash" />
+            </button>
           </div>
           @if (subpages.length && !folded) {
             <ng-container

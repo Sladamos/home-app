@@ -225,7 +225,17 @@ app-note-tree {
   font-size: 0.95rem;
   color: var(--muted);
 }
-.subpages button {
+.subpage {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+.subpage:hover {
+  background: var(--chip);
+}
+.subpage-name {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -237,16 +247,23 @@ app-note-tree {
   text-align: left;
   font-weight: 600;
 }
-.subpages button:hover {
-  background: var(--chip);
+.subpage-remove {
+  flex: none;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
 }
-.subpages svg {
+.leaf-remove:hover,
+.subpage-remove:hover {
+  color: var(--danger);
+}
+.subpage-name svg {
   flex: none;
   width: 20px;
   height: 20px;
   color: var(--accent);
 }
-.subpages span {
+.subpage-name span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -954,5 +971,212 @@ app-note-tree {
     max-width: calc(100vw - 16px);
     overflow-x: auto;
     white-space: nowrap;
+  }
+}
+
+.drawing {
+  --ink-red: #f0706c;
+  --ink-orange: #f2a03d;
+  --ink-green: #5cc389;
+  --ink-blue: #6aa5ff;
+  --ink-violet: #b48cf2;
+  position: relative;
+  display: block;
+  margin: 1em 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+[data-theme='light'] .drawing {
+  --ink-red: #c9302c;
+  --ink-orange: #c96a00;
+  --ink-green: #1f8a4c;
+  --ink-blue: #2563c9;
+  --ink-violet: #7a3fd1;
+}
+.drawing:not(.edited):hover {
+  border-color: var(--line);
+}
+.drawing.edited {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.draw-area {
+  border-radius: 13px;
+  outline-offset: 3px;
+  cursor: pointer;
+}
+.draw-area svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke: none;
+  overflow: hidden;
+}
+.drawing.edited .draw-area {
+  outline: 0;
+  cursor: crosshair;
+  touch-action: none;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1.2px) 0 0/22px 22px;
+}
+.drawing.edited .draw-area[data-tool='ERASER'] {
+  cursor: cell;
+}
+[data-ink] {
+  --ink: var(--text);
+  fill: var(--ink);
+}
+[data-ink='RED'] {
+  --ink: var(--ink-red);
+}
+[data-ink='ORANGE'] {
+  --ink: var(--ink-orange);
+}
+[data-ink='GREEN'] {
+  --ink: var(--ink-green);
+}
+[data-ink='BLUE'] {
+  --ink: var(--ink-blue);
+}
+[data-ink='VIOLET'] {
+  --ink: var(--ink-violet);
+}
+.draw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px;
+  border-bottom: 1px solid var(--soft-line);
+}
+.draw-tools span {
+  display: inline-flex;
+  gap: 2px;
+}
+.draw-tools button {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+}
+.draw-tools button:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+.draw-tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.draw-tools button[aria-pressed='true'] {
+  background: var(--chip);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.draw-tools svg {
+  width: 19px;
+  height: 19px;
+}
+.draw-tools .ink {
+  width: 24px;
+}
+.draw-tools i {
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.draw-tools .weight {
+  border-radius: 8px;
+  background: currentColor;
+}
+.draw-tools .unused {
+  opacity: 0.45;
+}
+.draw-tools .draw-done {
+  width: auto;
+  margin-left: auto;
+  padding: 0 10px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.draw-size {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 64px;
+  height: 13px;
+  padding: 0;
+  transform: translateX(-50%);
+  border: 2px solid var(--surface);
+  border-radius: 8px;
+  background: var(--accent);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.paper {
+  display: none;
+}
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body:has(> .paper),
+  html:has(.paper) {
+    background: #fff !important;
+  }
+  body:has(> .paper) > *:not(.paper) {
+    display: none !important;
+  }
+  .paper {
+    display: block;
+    font-size: 11.5pt;
+  }
+  .paper article + article {
+    break-before: page;
+  }
+  .paper .only-title + article {
+    break-before: auto;
+    margin-top: 1em;
+  }
+  .paper .paper-title {
+    margin: 0 0 0.5em;
+    font-size: 24pt;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .paper .tiptap {
+    font-size: inherit;
+  }
+  .paper .code-bar,
+  .paper .picture-size {
+    display: none !important;
+  }
+  .paper .drawing,
+  .paper .picture,
+  .paper .formula,
+  .paper tr {
+    break-inside: avoid;
+  }
+  .paper h1,
+  .paper h2,
+  .paper h3 {
+    break-after: avoid;
+  }
+  .paper pre {
+    white-space: pre-wrap;
+    overflow: visible;
+  }
+  .paper * {
+    print-color-adjust: exact;
   }
 }

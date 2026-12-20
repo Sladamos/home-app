@@ -7,21 +7,27 @@ import {
   OrganizerDueView,
   OrganizerPhoneTaskView,
   OrganizerReminderSettingsView,
+  OrganizerReminderView,
   OrganizerTaskView,
   OrganizerTrashedTaskView,
+  OrganizerPatchCompletionRequest,
   PutOrganizerCompletionRequest,
   PutOrganizerTaskDueRequest,
   PutOrganizerTaskRequest,
 } from '../../api/organizer';
+import { ClockSpanService } from '../dates/clock-span.service';
 import {
   BackupSummary,
   Completion,
   MoveScope,
   NextDue,
+  PeriodUnit,
   PhoneTask,
   Recurrence,
   Reminder,
   ReminderSettings,
+  RepeatUnit,
+  Span,
   Task,
   TaskDue,
   TaskPlan,
@@ -33,6 +39,8 @@ const API = '/api/organizer';
 const BINARY = { 'Content-Type': 'application/octet-stream' };
 const HOUR_AND_MINUTE_LENGTH = 5;
 
+type ReminderRequest = NonNullable<PutOrganizerTaskRequest['reminder']>;
+
 export interface OrganizerBackupFile {
   readonly name: string;
   readonly content: Blob;
@@ -41,6 +49,7 @@ export interface OrganizerBackupFile {
 @Injectable({ providedIn: 'root' })
 export class OrganizerApiService {
   private readonly httpClient = inject(HttpClient);
+  private readonly clockSpanService = inject(ClockSpanService);
 
   tasks(): Observable<readonly Task[]> {
     return this.httpClient
@@ -100,6 +109,15 @@ export class OrganizerApiService {
 
   undoCompletion({ id, taskId }: Completion): Observable<unknown> {
     return this.httpClient.delete(`${API}/tasks/${taskId}/completions/${id}`);
+  }
+
+  changeForgotten({ id, taskId }: Completion, forgotten: boolean): Observable<unknown> {
+    const request: OrganizerPatchCompletionRequest = { forgotten };
+    return this.httpClient.patch(`${API}/tasks/${taskId}/completions/${id}`, request);
+  }
+
+  clearHistory(doneBefore: string): Observable<unknown> {
+    return this.httpClient.delete(`${API}/completions`, { params: { doneBefore } });
   }
 
   moveToTrash(id: string): Observable<unknown> {
@@ -165,10 +183,22 @@ export class OrganizerApiService {
   private reminderOf({ reminder }: OrganizerTaskView): Reminder | null {
     return reminder
       ? {
-          before: { count: reminder.beforeCount, unit: reminder.beforeUnit },
-          repeatEveryDays: reminder.repeatEveryDays ?? null,
+          before: reminder.beforeMinutes
+            ? this.clockSpanService.spanOf(reminder.beforeMinutes)
+            : { count: reminder.beforeCount, unit: reminder.beforeUnit },
+          every: this.repeatOf(reminder),
         }
       : null;
+  }
+
+  private repeatOf({
+    repeatEveryDays,
+    repeatEveryMinutes,
+  }: OrganizerReminderView): Span<RepeatUnit> | null {
+    if (repeatEveryMinutes) {
+      return this.clockSpanService.spanOf(repeatEveryMinutes);
+    }
+    return repeatEveryDays ? { count: repeatEveryDays, unit: 'DAY' } : null;
   }
 
   private scheduleOf({ scheduledOn, scheduledDayOfMonth }: OrganizerTaskView): TaskSchedule | null {
@@ -182,7 +212,12 @@ export class OrganizerApiService {
   }
 
   private settingsOf(view: OrganizerReminderSettingsView): ReminderSettings {
-    return { ...view, reminderHour: this.hourAndMinute(view.reminderHour) };
+    const { on, from, to } = view.quietHours;
+    return {
+      ...view,
+      reminderHour: this.hourAndMinute(view.reminderHour),
+      quietHours: { on, from: this.hourAndMinute(from), to: this.hourAndMinute(to) },
+    };
   }
 
   private hourAndMinute(time: string): string {
@@ -203,14 +238,23 @@ export class OrganizerApiService {
     return { kind: recurrence.kind, everyCount: count, everyUnit: unit };
   }
 
-  private reminderRequest({
-    before,
-    repeatEveryDays,
-  }: Reminder): NonNullable<PutOrganizerTaskRequest['reminder']> {
-    return {
-      beforeCount: before.count,
-      beforeUnit: before.unit,
-      ...(repeatEveryDays && { repeatEveryDays }),
-    };
+  private reminderRequest({ before, every }: Reminder): ReminderRequest {
+    return { ...this.beforeRequest(before), ...(every && this.repeatRequest(every)) };
+  }
+
+  private beforeRequest(before: Span): ReminderRequest {
+    return this.clockSpanService.isClock(before)
+      ? {
+          beforeCount: 0,
+          beforeUnit: 'DAY',
+          beforeMinutes: this.clockSpanService.minutesOf(before),
+        }
+      : { beforeCount: before.count, beforeUnit: before.unit as PeriodUnit };
+  }
+
+  private repeatRequest(every: Span<RepeatUnit>): ReminderRequest {
+    return this.clockSpanService.isClock(every)
+      ? { repeatEveryMinutes: this.clockSpanService.minutesOf(every) }
+      : { repeatEveryDays: every.count };
   }
 }

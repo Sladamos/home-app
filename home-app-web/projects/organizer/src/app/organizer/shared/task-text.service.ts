@@ -1,9 +1,17 @@
 import { Injectable, inject } from '@angular/core';
 import { LocalFormatService } from '@home-app/shell';
 import { TranslocoService } from '@jsverse/transloco';
-import { Interval, Recurrence, Reminder, ScheduledTiming, TaskDue } from '../data/organizer-models';
+import {
+  Interval,
+  Recurrence,
+  Reminder,
+  ScheduledTiming,
+  Span,
+  TaskDue,
+} from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
 import { CalendarDayService } from '../dates/calendar-day.service';
+import { ClockSpanService } from '../dates/clock-span.service';
 import { TodayService } from '../dates/today.service';
 
 const NAMED_DAYS: Readonly<Record<number, string>> = {
@@ -19,6 +27,7 @@ export class TaskTextService {
   private readonly localFormatService = inject(LocalFormatService);
   private readonly calendarDayService = inject(CalendarDayService);
   private readonly todayService = inject(TodayService);
+  private readonly clockSpanService = inject(ClockSpanService);
   private readonly organizerService = inject(OrganizerService);
 
   day(date: string): string {
@@ -63,15 +72,15 @@ export class TaskTextService {
     if (!reminder) {
       return this.text('organizer.reminder.none');
     }
-    const first = due ? this.reminderMoment(reminder, due) : this.reminderLead(reminder);
-    if (!reminder.repeatEveryDays) {
+    const first = this.firstReminder(reminder, due);
+    if (!reminder.every) {
       return first;
     }
-    const every = this.every({ count: reminder.repeatEveryDays, unit: 'DAY' });
+    const every = this.every(reminder.every);
     return this.text('organizer.reminder.repeated', { first, every });
   }
 
-  unit({ count, unit }: Interval): string {
+  unit({ count, unit }: Span): string {
     return this.plural(`organizer.unit.${unit}`, count, {});
   }
 
@@ -95,17 +104,31 @@ export class TaskTextService {
     }
   }
 
-  private every({ count, unit }: Interval): string {
+  private every({ count, unit }: Span): string {
     return this.plural(`organizer.every.${unit}`, count, { count });
   }
 
-  private reminderMoment({ before, repeatEveryDays }: Reminder, due: TaskDue): string {
-    const day = this.calendarDayService.plus(due.date, { ...before, count: -before.count });
-    const onTheDay = before.count === 0;
-    const time = (onTheDay && due.time) || this.organizerService.settings().reminderHour;
-    const past = day < this.todayService.today() && !repeatEveryDays;
+  private firstReminder(reminder: Reminder, due: TaskDue | null): string {
+    const waitsForHour = this.clockSpanService.isClock(reminder.before) && !due?.time;
+    if (!due || waitsForHour) {
+      return this.reminderLead(reminder);
+    }
+    const { date, time } = this.reminderMoment(reminder.before, due);
+    const past = date < this.todayService.today() && !reminder.every;
     const key = past ? 'organizer.reminder.past' : 'organizer.reminder.at';
-    return this.text(key, { when: this.day(day), time });
+    return this.text(key, { when: this.day(date), time });
+  }
+
+  private reminderMoment(before: Span, due: TaskDue): TaskDue {
+    if (this.clockSpanService.isClock(before)) {
+      const minutes = this.clockSpanService.minutesOf(before);
+      return this.calendarDayService.minutesBefore(due, minutes);
+    }
+    const { count, unit } = before as Interval;
+    const date = this.calendarDayService.plus(due.date, { count: -count, unit });
+    const onTheDay = count === 0;
+    const time = (onTheDay && due.time) || this.organizerService.settings().reminderHour;
+    return { date, time };
   }
 
   private reminderLead({ before }: Reminder): string {

@@ -129,17 +129,30 @@
       @case ('done') {
         <app-completion-details [completionId]="opened.id" />
       }
+      @case ('clearHistory') {
+        @defer (on immediate) {
+          <app-clear-history-form />
+        }
+      }
       @case ('warranty') {
-        <app-warranty-details [warrantyId]="opened.id" />
+        @defer (on immediate) {
+          <app-warranty-details [warrantyId]="opened.id" />
+        }
       }
       @case ('warrantyForm') {
-        <app-warranty-form [warrantyId]="opened.id" [start]="opened.start" />
+        @defer (on immediate) {
+          <app-warranty-form [warrantyId]="opened.id" [start]="opened.start" />
+        }
       }
       @case ('equipment') {
-        <app-equipment-details [equipmentId]="opened.id" />
+        @defer (on immediate) {
+          <app-equipment-details [equipmentId]="opened.id" />
+        }
       }
       @case ('equipmentForm') {
-        <app-equipment-form [equipmentId]="opened.id" />
+        @defer (on immediate) {
+          <app-equipment-form [equipmentId]="opened.id" />
+        }
       }
     }
   }

@@ -10,6 +10,7 @@ import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.page.NotePageDocument;
 import com.sladamos.organizer.domain.page.NotePageDocumentReader;
 import com.sladamos.organizer.domain.page.NotePageId;
+import com.sladamos.organizer.domain.page.NotePageTarget;
 import com.sladamos.organizer.domain.page.NotePageTitle;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,7 +40,8 @@ public class OrganizerNotePageRequestMapper {
     }
 
     public MoveNotePageCommand moveNotePageCommand(NotePageId id, PutNotePagePlaceRequest request) {
-        return new MoveNotePageCommand(id, pageId(request.parentId()), pageId(request.beforeId()));
+        NotePageTarget target = new NotePageTarget(pageId(request.parentId()), pageId(request.beforeId()));
+        return new MoveNotePageCommand(id, target);
     }
 
     private Optional<NotePageId> pageId(UUID id) {

@@ -1,6 +1,7 @@
 package com.sladamos.organizer.infrastructure;
 
 import com.sladamos.organizer.application.note.OrganizerStickyNoteTrashService;
+import com.sladamos.organizer.application.page.OrganizerNoteDrawingService;
 import com.sladamos.organizer.application.page.OrganizerNotePageTrashService;
 import com.sladamos.organizer.application.page.OrganizerNotePictureService;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;
@@ -16,20 +17,32 @@ public class OrganizerNoteMaintenance {
     private final OrganizerStickyNoteTrashService organizerStickyNoteTrashService;
     private final OrganizerNotePageTrashService organizerNotePageTrashService;
     private final OrganizerNotePictureService organizerNotePictureService;
+    private final OrganizerNoteDrawingService organizerNoteDrawingService;
 
     public OrganizerNoteMaintenance(
             OrganizerStickyNoteTrashService organizerStickyNoteTrashService,
             OrganizerNotePageTrashService organizerNotePageTrashService,
-            OrganizerNotePictureService organizerNotePictureService) {
+            OrganizerNotePictureService organizerNotePictureService,
+            OrganizerNoteDrawingService organizerNoteDrawingService) {
         this.organizerStickyNoteTrashService = organizerStickyNoteTrashService;
         this.organizerNotePageTrashService = organizerNotePageTrashService;
         this.organizerNotePictureService = organizerNotePictureService;
+        this.organizerNoteDrawingService = organizerNoteDrawingService;
     }
 
     public void purge() {
         organizerStickyNoteTrashService.purgeExpired();
         organizerNotePageTrashService.purgeExpired();
         purgePictures();
+        purgeDrawings();
+    }
+
+    private void purgeDrawings() {
+        try {
+            organizerNoteDrawingService.purgeUnused();
+        } catch (OrganizerStorageException exception) {
+            log.warn("Drawings no note uses any more wait until their storage answers", exception);
+        }
     }
 
     private void purgePictures() {

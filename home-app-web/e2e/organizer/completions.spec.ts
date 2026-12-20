@@ -81,11 +81,65 @@ test('the history lists what was done and only the last one can be undone', asyn
   const items = page.getByTestId('history-item');
   await expect(items).toHaveCount(2);
 
-  await items.last().getByRole('button').click();
+  await items.last().locator('.open').click();
   await expect(page.getByTestId('completion-details')).toBeVisible();
   await expect(page.getByTestId('undo-completion')).toHaveCount(0);
   await page.getByTestId('close').click();
-  await items.first().getByRole('button').click();
+  await items.first().locator('.open').click();
   await page.getByTestId('undo-completion').click();
   await expect(items).toHaveCount(1);
+});
+
+test('an entry disappears from the history and the calendar and can be brought back', async ({
+  page,
+  agenda,
+}) => {
+  const today = agenda.dayAfter(0);
+  await agenda.open();
+  await agenda.add('zmienić pościel co 14 dni');
+  await (await agenda.taskOn('Zmienić pościel', today)).click();
+  await page.getByTestId('done').click();
+  await page.getByTestId('next-ok').click();
+  await agenda.noDialog();
+  await page.getByTestId('open-history').click();
+  const entry = page.getByTestId('history-item').filter({ hasText: 'Zmienić pościel' });
+
+  await entry.getByTestId('forget').click();
+  await expect(entry).toHaveCount(0);
+  await page.getByTestId('toast').getByRole('button', { name: 'Cofnij' }).click();
+  await expect(entry).toBeVisible();
+
+  await entry.locator('.open').click();
+  await page.getByTestId('forget-completion').click();
+  await agenda.noDialog();
+  await expect(entry).toHaveCount(0);
+
+  await page.getByTestId('open-tasks').click();
+  await expect(await agenda.doneOn('Zmienić pościel', today)).toHaveCount(0);
+  await (await agenda.taskOn('Zmienić pościel', agenda.dayAfter(14))).click();
+  await expect(page.getByTestId('details-recurrence')).toContainText('ostatnio zrobione dziś');
+});
+
+test('the whole history can be cleared, an old one only when there is any', async ({
+  page,
+  agenda,
+}) => {
+  await agenda.open();
+  await agenda.add('jutro oddać książkę');
+  await (await agenda.taskOn('Oddać książkę', agenda.dayAfter(1))).click();
+  await page.getByTestId('done').click();
+  await agenda.noDialog();
+  await page.getByTestId('open-history').click();
+
+  await page.getByTestId('clear-history').click();
+  await expect(page.getByTestId('period-YEAR')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('to-clear')).toHaveText('Nie ma takich wpisów.');
+  await expect(page.getByTestId('clear')).toBeDisabled();
+
+  await page.getByTestId('period-ALL').click();
+  await expect(page.getByTestId('to-clear')).toContainText('Zniknie 1 wpis.');
+  await page.getByTestId('clear').click();
+  await agenda.noDialog();
+  await expect(page.getByTestId('history-empty')).toBeVisible();
+  await expect(page.getByTestId('clear-history')).toHaveCount(0);
 });

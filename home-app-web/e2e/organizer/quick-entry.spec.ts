@@ -68,3 +68,32 @@ test('the form takes over what was already written', async ({ page, agenda }) =>
   await agenda.noDialog();
   await expect(await agenda.taskOn('Dentysta', agenda.dayAfter(1))).toBeVisible();
 });
+
+test('a sentence reminds hours before and repeats every hour', async ({ page, agenda }) => {
+  await agenda.open();
+  await agenda.add('jutro 18 odebrać paczkę przypomnij 3h wcześniej co godzinę');
+
+  await (await agenda.taskOn('Odebrać paczkę', agenda.dayAfter(1))).click();
+  await expect(page.getByTestId('details-reminder')).toContainText(
+    'jutro o 15:00, potem co godzinę aż do zrobienia',
+  );
+});
+
+test('a reminder hours before asks for the hour of the task', async ({ page, agenda }) => {
+  await agenda.open();
+  await page.getByTestId('quick-text').fill('jutro odebrać paczkę przypomnij 3h wcześniej');
+  await page.getByTestId('quick-save').click();
+
+  const form = page.getByTestId('task-form');
+  await expect(form).toContainText('Podaj godzinę zadania albo wybierz dni.');
+  await expect(form.getByTestId('before-count')).toHaveValue('3');
+  await form.getByTestId('due-time').click();
+  await page.getByTestId('hour-18').click();
+  await page.getByTestId('minute-00').click();
+  await expect(form).not.toContainText('Podaj godzinę zadania');
+  await form.getByTestId('save').click();
+
+  await agenda.noDialog();
+  await (await agenda.taskOn('Odebrać paczkę', agenda.dayAfter(1))).click();
+  await expect(page.getByTestId('details-reminder')).toContainText('jutro o 15:00');
+});

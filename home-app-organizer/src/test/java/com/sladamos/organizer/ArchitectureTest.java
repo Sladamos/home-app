@@ -11,6 +11,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -20,9 +21,12 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.Set;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @AnalyzeClasses(packages = "com.sladamos.organizer", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
+
+    private static final int MOST_ARGUMENTS = 2;
 
     private static final Set<String> LANGUAGE_BASE_CLASSES =
             Set.of("java.lang.Object", "java.lang.Enum", "java.lang.Record");
@@ -130,6 +134,23 @@ class ArchitectureTest {
                     codeUnit.getInstanceofChecks()
                             .forEach(check -> events.add(SimpleConditionEvent.violated(
                                     check, codeUnit.getDescription() + " uses instanceof")));
+                }
+            });
+
+    @ArchTest
+    private static final ArchRule methodsTakeFewArguments = methods()
+            .that()
+            .doNotHaveModifier(JavaModifier.SYNTHETIC)
+            .and()
+            .areNotMetaAnnotatedWith(RequestMapping.class)
+            .should(new ArchCondition<JavaMethod>("take at most " + MOST_ARGUMENTS + " arguments") {
+                @Override
+                public void check(JavaMethod method, ConditionEvents events) {
+                    int arguments = method.getRawParameterTypes().size();
+                    if (arguments > MOST_ARGUMENTS) {
+                        String message = method.getFullName() + " takes " + arguments;
+                        events.add(SimpleConditionEvent.violated(method, message));
+                    }
                 }
             });
 

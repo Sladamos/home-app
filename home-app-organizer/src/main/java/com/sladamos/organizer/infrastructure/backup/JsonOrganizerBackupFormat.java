@@ -39,7 +39,8 @@ public class JsonOrganizerBackupFormat implements OrganizerBackupFormat {
                 organizerBackupDocumentMapper.stickyNoteDocuments(contents),
                 organizerBackupDocumentMapper.equipmentDocuments(contents),
                 organizerBackupDocumentMapper.notePageDocuments(contents),
-                organizerBackupDocumentMapper.notePictureDocuments(contents));
+                organizerBackupDocumentMapper.notePictureDocuments(contents),
+                organizerBackupDocumentMapper.noteDrawingDocuments(contents));
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(document);
     }
 

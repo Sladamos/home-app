@@ -55,7 +55,7 @@ public class OrganizerNotePageService {
 
     public void move(MoveNotePageCommand command) {
         NotePageTree tree = notePageRepository.tree();
-        List<NotePage> moved = tree.moved(command.id(), command.parentId(), command.beforeId());
+        List<NotePage> moved = tree.moved(command.id(), command.target());
         moved.forEach(notePageRepository::save);
     }
 

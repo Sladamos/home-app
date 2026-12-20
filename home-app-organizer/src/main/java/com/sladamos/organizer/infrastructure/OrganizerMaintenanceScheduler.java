@@ -2,6 +2,7 @@ package com.sladamos.organizer.infrastructure;
 
 import com.sladamos.organizer.application.backup.OrganizerBackupService;
 import com.sladamos.organizer.application.equipment.OrganizerEquipmentTrashService;
+import com.sladamos.organizer.application.task.OrganizerHistoryService;
 import com.sladamos.organizer.application.task.OrganizerTrashService;
 import com.sladamos.organizer.application.warranty.OrganizerWarrantyTrashService;
 import com.sladamos.organizer.domain.exception.OrganizerStorageException;
@@ -19,6 +20,7 @@ public class OrganizerMaintenanceScheduler {
 
     private final OrganizerBackupService organizerBackupService;
     private final OrganizerTrashService organizerTrashService;
+    private final OrganizerHistoryService organizerHistoryService;
     private final OrganizerWarrantyTrashService organizerWarrantyTrashService;
     private final OrganizerEquipmentTrashService organizerEquipmentTrashService;
     private final OrganizerNoteMaintenance organizerNoteMaintenance;
@@ -26,11 +28,13 @@ public class OrganizerMaintenanceScheduler {
     public OrganizerMaintenanceScheduler(
             OrganizerBackupService organizerBackupService,
             OrganizerTrashService organizerTrashService,
+            OrganizerHistoryService organizerHistoryService,
             OrganizerWarrantyTrashService organizerWarrantyTrashService,
             OrganizerEquipmentTrashService organizerEquipmentTrashService,
             OrganizerNoteMaintenance organizerNoteMaintenance) {
         this.organizerBackupService = organizerBackupService;
         this.organizerTrashService = organizerTrashService;
+        this.organizerHistoryService = organizerHistoryService;
         this.organizerWarrantyTrashService = organizerWarrantyTrashService;
         this.organizerEquipmentTrashService = organizerEquipmentTrashService;
         this.organizerNoteMaintenance = organizerNoteMaintenance;
@@ -46,6 +50,7 @@ public class OrganizerMaintenanceScheduler {
             return;
         }
         organizerTrashService.purgeExpired();
+        organizerHistoryService.purgeForgotten();
         organizerNoteMaintenance.purge();
         purgeWarranties();
         purgeEquipment();

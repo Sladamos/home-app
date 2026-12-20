@@ -1,6 +1,6 @@
 package com.sladamos.organizer.application.page;
 
 import com.sladamos.organizer.domain.page.NotePageId;
-import java.util.Optional;
+import com.sladamos.organizer.domain.page.NotePageTarget;
 
-public record MoveNotePageCommand(NotePageId id, Optional<NotePageId> parentId, Optional<NotePageId> beforeId) {}
+public record MoveNotePageCommand(NotePageId id, NotePageTarget target) {}

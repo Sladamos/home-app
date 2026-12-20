@@ -75,7 +75,7 @@ describe('NotePageActionService', () => {
     vi.spyOn(TestBed.inject(NotePageWritingService), 'mayLeave').mockResolvedValue(false);
 
     await notePageActionService.add('');
-    await notePageActionService.askToRemove(noteTreeService.pageOf('flat')!);
+    await notePageActionService.askToRemove(noteTreeService.pageOf('flat')!, 'flat');
 
     expect(TestBed.inject(ConfirmService).current()).toBeNull();
     expect(navigate).not.toHaveBeenCalled();
@@ -98,7 +98,7 @@ describe('NotePageActionService', () => {
   });
 
   it('asks before removing and opens the parent afterwards', async () => {
-    await notePageActionService.askToRemove(noteTreeService.pageOf('viewing')!);
+    await notePageActionService.askToRemove(noteTreeService.pageOf('viewing')!, 'viewing');
     backend.expectNone({ method: 'PUT' });
 
     TestBed.inject(ConfirmService).confirm();
@@ -114,10 +114,36 @@ describe('NotePageActionService', () => {
   it('tells when the removed page has subpages', async () => {
     const confirmService = TestBed.inject(ConfirmService);
 
-    await notePageActionService.askToRemove(noteTreeService.pageOf('flat')!);
+    await notePageActionService.askToRemove(noteTreeService.pageOf('flat')!, '');
     expect(confirmService.current()?.textKey).toBe('organizer.page.removal.textWithSubpages');
 
-    await notePageActionService.askToRemove(noteTreeService.pageOf('study')!);
+    await notePageActionService.askToRemove(noteTreeService.pageOf('study')!, '');
     expect(confirmService.current()?.textKey).toBe('organizer.page.removal.text');
+  });
+
+  it('opens the parent of a removed page also when its subpage was open', async () => {
+    await notePageActionService.askToRemove(noteTreeService.pageOf('flat')!, 'rates');
+    TestBed.inject(ConfirmService).confirm();
+    backend.expectOne(`${API}/note-page-trash/flat`).flush(null);
+    answerRead();
+
+    expect(navigate).toHaveBeenCalledWith(['/notes'], expect.objectContaining({ queryParams: {} }));
+  });
+
+  it('stays on the open page when another one is removed and brought back', async () => {
+    const mayLeave = vi.spyOn(TestBed.inject(NotePageWritingService), 'mayLeave');
+
+    await notePageActionService.askToRemove(noteTreeService.pageOf('viewing')!, 'flat');
+    TestBed.inject(ConfirmService).confirm();
+    backend.expectOne(`${API}/note-page-trash/viewing`).flush(null);
+    answerRead();
+    TestBed.inject(ToastService).undo();
+    const restoring = backend.expectOne(`${API}/note-page-trash/viewing`);
+    expect(restoring.request.method).toBe('DELETE');
+    restoring.flush(null);
+    answerRead();
+
+    expect(mayLeave).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

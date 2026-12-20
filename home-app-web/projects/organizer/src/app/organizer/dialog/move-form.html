@@ -38,7 +38,7 @@
               <option value="back">{{ t('organizer.move.back') }}</option>
             </select>
             <span>{{ t('organizer.move.by') }}</span>
-            <app-interval-field testId="shift" [(value)]="by" />
+            <app-interval-field testId="shift" [units]="periodUnits" [(value)]="by" />
             <button type="button" class="btn" data-testid="shift-apply" (click)="shiftByWritten()">
               {{ t('organizer.move.apply') }}
             </button>

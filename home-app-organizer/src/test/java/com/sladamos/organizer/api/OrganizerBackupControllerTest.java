@@ -56,6 +56,7 @@ class OrganizerBackupControllerTest {
         String done = api.addTask(api.oneOff("Kurtka", "2026-11-12"));
         String completionId = UUID.randomUUID().toString();
         api.putJson("/tasks/" + done + "/completions/" + completionId, api.completion("2026-12-17", "SCHEDULE"));
+        api.patchJson("/tasks/" + done + "/completions/" + completionId, "{\"forgotten\":true}");
         String recurring =
                 api.addTask(api.recurring("Prąd", "2026-12-15", "FIXED", "\"everyCount\":2,\"everyUnit\":\"MONTH\""));
         api.putJson("/tasks/" + recurring + "/due", "{\"date\":\"2026-12-19\",\"scope\":\"ONCE\"}");
@@ -79,7 +80,9 @@ class OrganizerBackupControllerTest {
                 .andExpect(jsonPath("$[0].finished").value(true))
                 .andExpect(jsonPath("$[1].due.date").value("2026-12-19"))
                 .andExpect(jsonPath("$[1].scheduledOn").value("2026-12-15"));
-        api.read("/completions").andExpect(jsonPath("$[0].id").value(completionId));
+        api.read("/completions")
+                .andExpect(jsonPath("$[0].id").value(completionId))
+                .andExpect(jsonPath("$[0].forgotten").value(true));
         api.read("/trash").andExpect(jsonPath("$[0].title").value("W koszu"));
     }
 
@@ -170,6 +173,10 @@ class OrganizerBackupControllerTest {
         String picturePath = "/note-pictures/" + UUID.randomUUID();
         byte[] picture = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2};
         api.putFile(picturePath, "a.jpg", picture).andExpect(status().isCreated());
+        String drawingPath = "/note-drawings/" + UUID.randomUUID();
+        String drawing = "{\"strokes\":[{\"shape\":\"LINE\",\"colour\":\"BLUE\",\"width\":6,"
+                + "\"points\":[{\"x\":1,\"y\":2},{\"x\":3,\"y\":4}]}]}";
+        api.putJson(drawingPath, drawing).andExpect(status().isCreated());
         String flat = api.addNotePage("Mieszkanie", null);
         String viewing = api.addNotePage("Oględziny", flat);
         String first = api.addNotePage("Pierwsza", null);
@@ -181,7 +188,9 @@ class OrganizerBackupControllerTest {
         api.trashNotePage(flat);
         api.remove("/note-page-trash");
         jdbcTemplate.update("DELETE FROM organizer.note_picture");
+        jdbcTemplate.update("DELETE FROM organizer.note_drawing");
         api.read(picturePath).andExpect(status().isNotFound());
+        api.read(drawingPath).andExpect(status().isNotFound());
 
         api.inspect(backup).andExpect(jsonPath("$.notePages").value(4));
         api.restore(backup).andExpect(status().isNoContent());
@@ -194,6 +203,7 @@ class OrganizerBackupControllerTest {
                 .andExpect(jsonPath("$.document").value(containsString("Winda")));
         api.read("/note-page-trash").andExpect(jsonPath("$[0].title").value("W koszu"));
         api.read(picturePath).andExpect(content().bytes(picture));
+        api.read(drawingPath).andExpect(jsonPath("$.strokes[0].points[1].y").value(4.0));
     }
 
     @Test
@@ -208,6 +218,27 @@ class OrganizerBackupControllerTest {
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("organizer.backup.format"));
         api.restore(new byte[] {'P', 'K', 3, 4, 0}).andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void bringsBackRemindersByTheClockAndQuietHours() throws Exception {
+        String reminder = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"beforeMinutes\":90,\"repeatEveryMinutes\":15}";
+        String id = api.addTask(api.reminded("{\"date\":\"2026-12-18\",\"time\":\"16:00\"}", reminder));
+        String quiet = "{\"reminderHour\":\"08:00\",\"desktopNotices\":true,"
+                + "\"quietHours\":{\"on\":false,\"from\":\"23:00\",\"to\":\"07:00\"}}";
+        api.putJson("/settings", quiet);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trash(id);
+        api.putJson("/settings", quiet.replace("23:00", "22:00").replace("07:00", "08:00"));
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].reminder.beforeMinutes").value(90))
+                .andExpect(jsonPath("$[0].reminder.repeatEveryMinutes").value(15));
+        api.read("/settings")
+                .andExpect(jsonPath("$.quietHours.on").value(false))
+                .andExpect(jsonPath("$.quietHours.from").value("23:00:00"));
     }
 
     @Test

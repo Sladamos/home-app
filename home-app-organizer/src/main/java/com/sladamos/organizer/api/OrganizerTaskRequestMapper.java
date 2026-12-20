@@ -12,6 +12,8 @@ import com.sladamos.organizer.domain.task.Interval;
 import com.sladamos.organizer.domain.task.MoveScope;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.ReminderLead;
+import com.sladamos.organizer.domain.task.ReminderRepeat;
+import com.sladamos.organizer.domain.task.ReminderStart;
 import com.sladamos.organizer.domain.task.TaskDescription;
 import com.sladamos.organizer.domain.task.TaskDetails;
 import com.sladamos.organizer.domain.task.TaskDue;
@@ -69,6 +71,9 @@ public class OrganizerTaskRequestMapper {
             throw new InvalidOrganizerValueException("organizer.validation.reminder");
         }
         ReminderLead lead = new ReminderLead(request.beforeCount(), request.beforeUnit());
-        return new TaskReminder(lead, Optional.ofNullable(request.repeatEveryDays()));
+        ReminderStart start = new ReminderStart(lead, Optional.ofNullable(request.beforeMinutes()));
+        ReminderRepeat repeat = new ReminderRepeat(
+                Optional.ofNullable(request.repeatEveryDays()), Optional.ofNullable(request.repeatEveryMinutes()));
+        return new TaskReminder(start, repeat);
     }
 }

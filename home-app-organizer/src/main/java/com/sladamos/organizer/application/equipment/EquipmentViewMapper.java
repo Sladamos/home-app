@@ -9,19 +9,19 @@ import com.sladamos.organizer.domain.equipment.ManualLink;
 import com.sladamos.organizer.domain.equipment.ManualName;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
 public class EquipmentViewMapper {
 
-    public EquipmentView viewOf(Equipment equipment, List<EquipmentEntry> entries, Optional<ManualName> manualName) {
+    public EquipmentView viewOf(EquipmentCard card) {
+        Equipment equipment = card.equipment();
         EquipmentDetails details = equipment.details();
         EquipmentFacts facts = details.facts();
         String link = facts.manualLink().map(ManualLink::value).orElse(null);
-        String fileName = manualName.map(ManualName::value).orElse(null);
+        String fileName = card.manualName().map(ManualName::value).orElse(null);
         List<EquipmentEntryView> entryViews =
-                entries.stream().map(this::entryViewOf).toList();
+                card.entries().stream().map(this::entryViewOf).toList();
         return new EquipmentView(
                 equipment.id().value(),
                 details.name().value(),
