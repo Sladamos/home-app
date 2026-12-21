@@ -3,9 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "schematicCollections": [
-      "angular-eslint"
-    ]
+    "schematicCollections": ["angular-eslint"]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -89,10 +87,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/books/src/**/*.ts",
-              "projects/books/src/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/books/src/**/*.ts", "projects/books/src/**/*.html"]
           }
         }
       }
@@ -113,10 +108,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/shell/src/**/*.ts",
-              "projects/shell/src/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/shell/src/**/*.ts", "projects/shell/src/**/*.html"]
           }
         }
       }
@@ -200,10 +192,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/finance/src/**/*.ts",
-              "projects/finance/src/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/finance/src/**/*.ts", "projects/finance/src/**/*.html"]
           }
         }
       }
@@ -289,10 +278,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/flat/src/**/*.ts",
-              "projects/flat/src/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/flat/src/**/*.ts", "projects/flat/src/**/*.html"]
           }
         }
       }
