@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,22 +41,44 @@ import java.time.format.TextStyle
 class MonthPicker(private val homeAppLook: HomeAppLook) {
 
     private val homeAppColors = homeAppLook.homeAppColors
+    private val homeAppParts = homeAppLook.homeAppParts
+    private val typedField = TypedField(R.string.organizer_type_day, R.string.organizer_day_example)
 
     @Composable
     fun Content(selected: LocalDate?, today: LocalDate, onClose: () -> Unit, onPick: (LocalDate) -> Unit) {
         var month by remember { mutableStateOf(YearMonth.from(selected ?: today)) }
+        var typedText by remember { mutableStateOf(TypedText(TypedDayReader(today))) }
+        val confirm = {
+            val typedDay = typedText.value
+            if (typedDay == null) typedText = typedText.refuse() else onPick(typedDay)
+        }
         Dialog(onDismissRequest = onClose) {
             Surface(shape = RoundedCornerShape(28.dp), color = homeAppColors.raisedSurface) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    typedField.Content(typedText, { typed ->
+                        typedText = typed
+                        typed.value?.let { day -> month = YearMonth.from(day) }
+                    }, confirm)
                     MonthRow(month) { shown -> month = shown }
                     Column {
                         WeekdayRow()
-                        MonthDays(month).weeks().forEach { week -> WeekRow(week, selected, onPick) }
+                        MonthDays(month).weeks().forEach { week ->
+                            WeekRow(week, typedText.value ?: selected, onPick)
+                        }
                     }
-                    homeAppLook.homeAppParts.SecondaryButton(stringResource(R.string.cancel), onClose)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            homeAppParts.SecondaryButton(stringResource(R.string.cancel), onClose)
+                        }
+                        if (!typedText.empty) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                homeAppParts.PrimaryButton(stringResource(R.string.ok), confirm)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -64,7 +88,6 @@ class MonthPicker(private val homeAppLook: HomeAppLook) {
     private fun MonthRow(month: YearMonth, onChange: (YearMonth) -> Unit) {
         val locale = LocalConfiguration.current.locales[0]
         val name = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
-        val homeAppParts = homeAppLook.homeAppParts
         Row(verticalAlignment = Alignment.CenterVertically) {
             homeAppParts.IconButton(R.drawable.ic_previous, stringResource(R.string.organizer_previous_month)) {
                 onChange(month.minusMonths(1))
