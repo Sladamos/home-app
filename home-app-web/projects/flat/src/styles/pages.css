@@ -722,10 +722,13 @@ textarea {
 
 /* visits */
 .groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
-  gap: 16px;
+  columns: 330px;
+  column-gap: 16px;
   margin-top: 12px;
+}
+.groups .box {
+  break-inside: avoid;
+  margin-bottom: 16px;
 }
 .progress + .muted {
   margin-top: 10px;
@@ -972,4 +975,16 @@ textarea {
   .shot img {
     transition: none;
   }
+}
+
+.thumb.add svg {
+  width: 24px;
+  height: 24px;
+}
+.fields .f-label,
+.impressions .f-label {
+  color: var(--muted);
+}
+.fields .date {
+  grid-column: span 4;
 }
