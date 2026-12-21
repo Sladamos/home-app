@@ -49,7 +49,10 @@ class ModulesTogetherTest {
         assertThat(accounts).isEqualTo(2);
         assertThat(histories)
                 .containsExactlyInAnyOrder(
-                        "flyway_books_history", "flyway_finance_history", "flyway_organizer_history");
+                        "flyway_books_history",
+                        "flyway_finance_history",
+                        "flyway_organizer_history",
+                        "flyway_flat_history");
     }
 
     @Test
@@ -58,6 +61,13 @@ class ModulesTogetherTest {
                 jdbcTemplate.queryForObject("SELECT COUNT(*) FROM organizer.reminder_setting", Integer.class);
 
         assertThat(settings).isEqualTo(1);
+    }
+
+    @Test
+    void migratesFlatsIntoTheirOwnSchemaNextToTheOthers() {
+        Integer requirements = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM flat.requirement", Integer.class);
+
+        assertThat(requirements).isEqualTo(11);
     }
 
     @Test
@@ -70,10 +80,11 @@ class ModulesTogetherTest {
                 names.add(entry.getName());
             }
         }
-        assertThat(names).hasSize(3);
+        assertThat(names).hasSize(4);
         assertThat(names.get(0)).matches("books-.*\\.zip");
         assertThat(names.get(1)).matches("finance-.*\\.json");
-        assertThat(names.get(2)).matches("organizer-.*\\.zip");
+        assertThat(names.get(2)).matches("flat-.*\\.zip");
+        assertThat(names.get(3)).matches("organizer-.*\\.zip");
     }
 
     @Test
