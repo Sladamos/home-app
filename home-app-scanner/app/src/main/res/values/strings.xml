@@ -262,6 +262,10 @@
     <string name="organizer_change_hour">Change the hour</string>
     <string name="organizer_hour_is">Hour: %s</string>
     <string name="organizer_without_hour">Without an hour</string>
+    <string name="organizer_type_day">Type a date</string>
+    <string name="organizer_day_example">dd.mm.yyyy</string>
+    <string name="organizer_type_hour">Type an hour</string>
+    <string name="organizer_hour_example">hh:mm</string>
     <string name="organizer_add_description">Add a description</string>
     <string name="organizer_change_description">Change the description</string>
     <string name="organizer_tab_checklists">Lists</string>
