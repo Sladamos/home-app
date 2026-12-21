@@ -41,8 +41,8 @@ public class FlatApiClient {
                 .content(content));
     }
 
-    public ResultActions put(String path) throws Exception {
-        return mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(API + path));
+    public ResultActions putEmpty(String path) throws Exception {
+        return mockMvc.perform(put(API + path));
     }
 
     public ResultActions remove(String path) throws Exception {

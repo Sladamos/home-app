@@ -264,7 +264,7 @@ class FlatControllerTest {
         String id = api.addFlat("Kwiatowa 12");
         String photo = api.addPhoto(id);
 
-        api.put("/trash/" + id).andExpect(status().isNoContent());
+        api.putEmpty("/trash/" + id).andExpect(status().isNoContent());
         api.read("/flats").andExpect(jsonPath("$", hasSize(0)));
         api.read("/trash")
                 .andExpect(jsonPath("$[0].id").value(id))
@@ -273,7 +273,7 @@ class FlatControllerTest {
         api.remove("/trash/" + id).andExpect(status().isNoContent());
         api.read("/flats").andExpect(jsonPath("$[0].photoIds", contains(photo)));
 
-        api.put("/trash/" + id).andExpect(status().isNoContent());
+        api.putEmpty("/trash/" + id).andExpect(status().isNoContent());
         api.remove("/trash").andExpect(status().isNoContent());
         api.read("/trash").andExpect(jsonPath("$", hasSize(0)));
         api.read("/photos/" + photo).andExpect(status().isNotFound());
