@@ -2,13 +2,13 @@ name: Release
 
 on:
   push:
-    tags: ['core-pc-v*.*.*', 'books-pc-v*.*.*', 'finance-pc-v*.*.*', 'organizer-pc-v*.*.*', 'phone-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
+    tags: ['core-pc-v*.*.*', 'books-pc-v*.*.*', 'finance-pc-v*.*.*', 'organizer-pc-v*.*.*', 'flat-pc-v*.*.*', 'phone-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
   workflow_dispatch:
     inputs:
       app:
-        description: 'What changed: core-pc (HomeApp on the computer), books-pc (the library module), finance-pc (the finance module), organizer-pc (the organizer module), phone (HomeApp on the phone; books-mobile is its old name) or both apps'
+        description: 'What changed: core-pc (HomeApp on the computer), books-pc (the library module), finance-pc (the finance module), organizer-pc (the organizer module), flat-pc (the flat module), phone (HomeApp on the phone; books-mobile is its old name) or both apps'
         type: choice
-        options: [core-pc, books-pc, finance-pc, organizer-pc, phone, books-mobile, both]
+        options: [core-pc, books-pc, finance-pc, organizer-pc, flat-pc, phone, books-mobile, both]
         default: core-pc
       version:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
@@ -56,6 +56,7 @@ jobs:
               books-pc-v*) app=books-pc ;;
               finance-pc-v*) app=finance-pc ;;
               organizer-pc-v*) app=organizer-pc ;;
+              flat-pc-v*) app=flat-pc ;;
               phone-v*) app=phone ;;
               books-mobile-v*) app=books-mobile ;;
               *) app=both ;;
@@ -104,7 +105,7 @@ jobs:
             if [[ "$app" == "phone" || "$app" == "books-mobile" ]]; then
               previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/phone-v*' 'refs/tags/books-mobile-v*' 'refs/tags/v*' | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             fi
-            if [[ "$app" == "books-pc" || "$app" == "finance-pc" || "$app" == "organizer-pc" ]]; then
+            if [[ "$app" == "books-pc" || "$app" == "finance-pc" || "$app" == "organizer-pc" || "$app" == "flat-pc" ]]; then
               previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             fi
             shared_web=(home-app-web/projects/shell home-app-web/package.json home-app-web/package-lock.json home-app-web/angular.json)
@@ -116,6 +117,8 @@ jobs:
               app_files=(home-app-finance home-app-web/projects/finance "${shared_web[@]}" changes/finance)
             elif [[ "$app" == "organizer-pc" ]]; then
               app_files=(home-app-organizer home-app-web/projects/organizer "${shared_web[@]}" changes/organizer)
+            elif [[ "$app" == "flat-pc" ]]; then
+              app_files=(home-app-flat home-app-web/projects/flat "${shared_web[@]}" changes/flat)
             else
               app_files=(. ':!home-app-scanner')
             fi
@@ -330,7 +333,7 @@ jobs:
 
   module:
     needs: version
-    if: needs.version.outputs.app == 'books-pc' || needs.version.outputs.app == 'finance-pc' || needs.version.outputs.app == 'organizer-pc'
+    if: needs.version.outputs.app == 'books-pc' || needs.version.outputs.app == 'finance-pc' || needs.version.outputs.app == 'organizer-pc' || needs.version.outputs.app == 'flat-pc'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
@@ -451,6 +454,7 @@ jobs:
             books-pc) echo "title=Biblioteka (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             finance-pc) echo "title=Finanse (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             organizer-pc) echo "title=Organizer (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
+            flat-pc) echo "title=Mieszkanie (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
           esac
           mkdir release-files

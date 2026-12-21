@@ -8,7 +8,7 @@ Angular CDK (no component library), Polish and English from day one.
 - Node.js from `.nvmrc` (24.15 or newer, required by Angular 22)
 - The backend on `http://localhost:8080` for anything that calls `/api`
 - For acceptance tests: JDK 21 in `JAVA_HOME` and the module jars built with
-  `./mvnw -Pall -DskipTests package -pl home-app-books,home-app-finance,home-app-organizer -am`
+  `./mvnw -Pall -DskipTests package -pl home-app-books,home-app-finance,home-app-flat,home-app-organizer -am`
 
 ## Commands
 
