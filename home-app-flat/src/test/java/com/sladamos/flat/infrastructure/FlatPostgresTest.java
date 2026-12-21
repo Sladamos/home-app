@@ -124,9 +124,13 @@ class FlatPostgresTest {
         assertThat(guest.queryForObject("SELECT COUNT(*) FROM flat.flat", Integer.class))
                 .isZero();
         assertThatThrownBy(() -> guest.queryForList("SELECT * FROM public.private_book"))
+                .rootCause()
                 .hasMessageContaining("permission denied");
-        assertThatThrownBy(() -> guest.execute("DROP TABLE flat.flat")).hasMessageContaining("must be owner");
+        assertThatThrownBy(() -> guest.execute("DROP TABLE flat.flat"))
+                .rootCause()
+                .hasMessageContaining("must be owner");
         assertThatThrownBy(() -> guest.execute("CREATE TABLE flat.mine (id INT)"))
+                .rootCause()
                 .hasMessageContaining("permission denied");
     }
 

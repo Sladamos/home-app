@@ -10,6 +10,7 @@ test.beforeEach(async ({ page, flats }) => {
 test('a ready layout is furnished, undone and kept', async ({ page, flats }) => {
   await page.getByTestId('layout-twoRooms').click();
   const items = page.getByTestId('plan-item');
+  await expect(items).not.toHaveCount(0);
   const before = await items.count();
   await page.getByTestId('find-furniture').fill('fotel');
   await page.getByTestId('add-furniture').click();
