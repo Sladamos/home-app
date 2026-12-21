@@ -1,0 +1,98 @@
+<div class="starts" *transloco="let t" data-testid="plan-start">
+  <section class="box">
+    <h3>{{ t('flat.plan.start.sizes') }}</h3>
+    <div class="size-rows">
+      @for (row of rows(); track $index; let position = $index) {
+        <div>
+          <input
+            #name
+            maxlength="60"
+            autocomplete="off"
+            data-testid="row-name"
+            [value]="row.name"
+            [attr.aria-label]="t('flat.plan.start.roomName', { number: position + 1 })"
+            (input)="changeRow(position, { name: name.value })"
+          />
+          <input
+            #width
+            type="number"
+            min="60"
+            data-testid="row-width"
+            [value]="row.width"
+            [attr.aria-label]="t('flat.plan.start.roomWidth', { number: position + 1 })"
+            (input)="changeRow(position, { width: width.valueAsNumber })"
+          />
+          <span aria-hidden="true">×</span>
+          <input
+            #length
+            type="number"
+            min="60"
+            data-testid="row-length"
+            [value]="row.length"
+            [attr.aria-label]="t('flat.plan.start.roomLength', { number: position + 1 })"
+            (input)="changeRow(position, { length: length.valueAsNumber })"
+          />
+          <span aria-hidden="true">cm</span>
+          <button
+            type="button"
+            data-testid="remove-row"
+            [attr.aria-label]="t('flat.plan.start.removeRoom', { number: position + 1 })"
+            (click)="removeRow(position)"
+          >
+            <app-icon name="close" />
+          </button>
+        </div>
+      }
+    </div>
+    <div class="pair end">
+      <button type="button" class="btn" data-testid="add-row" (click)="addRow()">
+        <app-icon name="plus" />{{ t('flat.plan.room.room') }}
+      </button>
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="arrange"
+        [disabled]="!arrangeable()"
+        (click)="arrange()"
+      >
+        {{ t('flat.plan.start.arrange') }}
+      </button>
+    </div>
+  </section>
+  <section class="box">
+    <h3>{{ t('flat.plan.start.picture') }}</h3>
+    <button
+      type="button"
+      class="picture-place"
+      [disabled]="flatSavingService.saving()"
+      (click)="file.click()"
+    >
+      <app-icon name="image" />
+      {{ t('flat.plan.start.choosePicture') }}
+    </button>
+    <input
+      #file
+      type="file"
+      accept="image/*"
+      hidden
+      data-testid="plan-picture-file"
+      [attr.aria-label]="t('flat.plan.start.choosePicture')"
+      (change)="choosePicture($event)"
+    />
+  </section>
+  <section class="box full">
+    <h3>{{ t('flat.plan.start.ready') }}</h3>
+    <div class="layouts">
+      @for (option of layouts; track option.name) {
+        <button
+          type="button"
+          [attr.data-testid]="'layout-' + option.name"
+          (click)="use(option.name)"
+        >
+          <app-flat-plan-picture [layout]="option.layout" />
+          <span>{{ t('flat.plan.ready.' + option.name) }}</span>
+        </button>
+      }
+    </div>
+  </section>
+</div>

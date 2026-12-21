@@ -2,7 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { IconName } from '../app-icon';
 import { AppLanguage } from '../core/i18n/app-language';
 
-export type ModuleAccent = 'violet' | 'teal' | 'amber';
+export type ModuleAccent = 'violet' | 'teal' | 'amber' | 'blue';
 
 export interface HomeAppModule {
   readonly id: string;

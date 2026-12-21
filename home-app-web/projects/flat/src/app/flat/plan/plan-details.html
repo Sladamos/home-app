@@ -1,0 +1,138 @@
+<ng-container *transloco="let t">
+  @if (planToolService.item(); as item) {
+    <div class="properties" data-testid="item-details">
+      <label class="property">
+        {{ t('flat.plan.name') }}
+        <input
+          #itemName
+          maxlength="60"
+          autocomplete="off"
+          data-testid="item-name"
+          [value]="item.name"
+          (change)="changeItem(item, { name: nameFrom(itemName, item.name) })"
+        />
+      </label>
+      <div class="sizes">
+        @for (side of sides; track side) {
+          <label class="property">
+            {{ t('flat.plan.size.' + side) }}
+            <input
+              #size
+              type="number"
+              min="1"
+              max="1000"
+              [attr.data-testid]="'item-' + side"
+              [value]="item.size[side]"
+              (change)="resizeItem(item, side, size)"
+            />
+          </label>
+        }
+      </div>
+      <app-colour-field [value]="item.color" (picked)="paint(item, $event)" />
+      <button type="button" class="btn" data-testid="turn-item" (click)="planActionService.turn()">
+        <app-icon name="turn" />{{ t('flat.plan.turn') }}
+      </button>
+      <button type="button" class="btn" data-testid="copy-item" (click)="planActionService.copy()">
+        <app-icon name="copy" />{{ t('flat.plan.copy') }}
+      </button>
+      <button
+        type="button"
+        class="btn danger"
+        data-testid="remove-part"
+        (click)="planActionService.remove()"
+      >
+        <app-icon name="trash" />{{ t('flat.remove') }}
+      </button>
+    </div>
+  } @else if (planToolService.room(); as room) {
+    <div class="properties" data-testid="room-details">
+      <label class="property">
+        {{ t('flat.plan.name') }}
+        <input
+          #roomName
+          maxlength="60"
+          autocomplete="off"
+          data-testid="room-name"
+          [value]="room.name"
+          (change)="changeRoom(room, { name: nameFrom(roomName, room.name) })"
+        />
+      </label>
+      <div class="sizes two">
+        @for (side of roomSides; track side) {
+          <label class="property">
+            {{ t('flat.plan.size.' + side) }}
+            <input
+              #roomSize
+              type="number"
+              min="60"
+              max="5000"
+              [attr.data-testid]="'room-' + side"
+              [value]="room.area[side]"
+              (change)="resizeRoom(room, side, roomSize)"
+            />
+          </label>
+        }
+      </div>
+      <div class="switch" role="group" [attr.aria-label]="t('flat.plan.floorKind')">
+        @for (floor of floors; track floor) {
+          <button
+            type="button"
+            [attr.data-testid]="'floor-' + floor"
+            [attr.aria-pressed]="room.floor === floor"
+            (click)="changeRoom(room, { floor })"
+          >
+            {{ t('flat.plan.floor.' + floor) }}
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="btn danger"
+        data-testid="remove-part"
+        (click)="planActionService.remove()"
+      >
+        <app-icon name="trash" />{{ t('flat.remove') }}
+      </button>
+    </div>
+  } @else if (planToolService.opening(); as opening) {
+    <div class="properties" data-testid="opening-details">
+      <h4>{{ t('flat.plan.opening.' + opening.kind) }}</h4>
+      <label class="property">
+        {{ t('flat.plan.size.width') }}
+        <input
+          #openingLength
+          type="number"
+          min="30"
+          data-testid="opening-width"
+          [value]="opening.span.length"
+          (change)="resizeOpening(opening, openingLength)"
+        />
+      </label>
+      <button
+        type="button"
+        class="btn danger"
+        data-testid="remove-part"
+        (click)="planActionService.remove()"
+      >
+        <app-icon name="trash" />{{ t('flat.remove') }}
+      </button>
+    </div>
+  }
+  <h4 data-testid="plan-problems">
+    {{
+      problems().length ? t('flat.plan.wrong', { count: problems().length }) : t('flat.plan.fits')
+    }}
+  </h4>
+  @for (problem of problems(); track $index) {
+    <button
+      type="button"
+      class="problem"
+      data-testid="plan-problem"
+      (click)="planToolService.pickItem(problem.items[0].id)"
+    >
+      {{ t('flat.plan.problem.' + problem.kind, namesOf(problem)) }}
+    </button>
+  }
+  <h4>{{ t('flat.plan.together') }}</h4>
+  <p class="sum small" data-testid="plan-area">{{ area() }}</p>
+</ng-container>

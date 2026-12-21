@@ -1,0 +1,137 @@
+<ng-container *transloco="let t">
+  @if (chosenFlatService.flat(); as flat) {
+    <div class="page-top plan-top">
+      <h2>{{ t('flat.side.plan') }}</h2>
+      <select
+        class="select"
+        data-testid="plan-flat"
+        [attr.aria-label]="t('flat.plan.flat')"
+        (change)="change($event)"
+      >
+        @for (option of flatService.flats(); track option.id) {
+          <option [value]="option.id" [selected]="option.id === flat.id">{{ option.name }}</option>
+        }
+      </select>
+      <span class="grow save-state" role="status" data-testid="save-state">
+        @if (planEditorService.loading() === 'READY') {
+          {{ t('flat.plan.state.' + planEditorService.state()) }}
+        }
+      </span>
+      @if (planEditorService.state() === 'FAILED') {
+        <button
+          type="button"
+          class="btn small"
+          data-testid="save-again"
+          (click)="planEditorService.saveNow()"
+        >
+          {{ t('flat.retry') }}
+        </button>
+      }
+      @if (shownView() === 'SCENE') {
+        <div class="switch" role="group" [attr.aria-label]="t('flat.plan.walls')">
+          <button
+            type="button"
+            data-testid="walls-low"
+            [attr.aria-pressed]="!fullWalls()"
+            (click)="fullWalls.set(false)"
+          >
+            {{ t('flat.plan.lowWalls') }}
+          </button>
+          <button
+            type="button"
+            data-testid="walls-full"
+            [attr.aria-pressed]="fullWalls()"
+            (click)="fullWalls.set(true)"
+          >
+            {{ t('flat.plan.fullWalls') }}
+          </button>
+        </div>
+      }
+      @if (layout().rooms.length) {
+        <div class="switch" role="group" [attr.aria-label]="t('flat.plan.views')">
+          @for (option of views; track option) {
+            <button
+              type="button"
+              [attr.data-testid]="'view-' + option"
+              [attr.aria-pressed]="shownView() === option"
+              (click)="show(option)"
+            >
+              {{ t('flat.plan.view.' + option) }}
+            </button>
+          }
+        </div>
+      }
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="undo"
+        [attr.aria-label]="t('flat.plan.undo')"
+        [attr.title]="t('flat.plan.undo')"
+        [disabled]="!planEditorService.canUndo()"
+        (click)="planEditorService.undo()"
+      >
+        <app-icon name="undo" />
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="redo"
+        [attr.aria-label]="t('flat.plan.redo')"
+        [attr.title]="t('flat.plan.redo')"
+        [disabled]="!planEditorService.canRedo()"
+        (click)="planEditorService.redo()"
+      >
+        <app-icon name="redo" />
+      </button>
+    </div>
+    @if (planEditorService.loading() === 'FAILED') {
+      <div class="empty" data-testid="plan-failed">
+        <strong>{{ t('flat.plan.loadFailed') }}</strong>
+        <button type="button" class="btn" (click)="planEditorService.open(flat.id)">
+          {{ t('flat.retry') }}
+        </button>
+      </div>
+    } @else if (planEditorService.loading() === 'LOADING') {
+      <p class="count" role="status">{{ t('flat.loading') }}</p>
+    } @else if (empty()) {
+      @let flatId = flat.id;
+      <app-plan-start [flatId]="flatId" />
+    } @else if (shownView() === 'PLAN') {
+      <div class="editor">
+        <div class="panel">
+          <div class="switch" role="group" [attr.aria-label]="t('flat.plan.modes')">
+            @for (mode of modes; track mode) {
+              <button
+                type="button"
+                [attr.data-testid]="'mode-' + mode"
+                [attr.aria-pressed]="planToolService.mode() === mode"
+                (click)="planToolService.use(mode)"
+              >
+                {{ t('flat.plan.mode.' + mode) }}
+              </button>
+            }
+          </div>
+          <div class="scroll">
+            @if (planToolService.mode() === 'items') {
+              <app-furniture-panel />
+            } @else {
+              <app-rooms-panel />
+            }
+          </div>
+        </div>
+        <div class="stage"><app-plan-board /></div>
+        <div class="panel details"><app-plan-details /></div>
+      </div>
+    } @else {
+      <div class="editor scene">
+        <app-scene-view
+          [layout]="layout()"
+          [walking]="shownView() === 'WALK'"
+          [fullWalls]="fullWalls()"
+        />
+      </div>
+    }
+  } @else {
+    <div class="empty">{{ t('flat.list.empty') }}</div>
+  }
+</ng-container>

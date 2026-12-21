@@ -1,0 +1,81 @@
+<ng-container *transloco="let t">
+  @if (all().length) {
+    <section class="hero">
+      <div class="hero-top">
+        <h2>{{ t('flat.list.title') }}</h2>
+        <button
+          type="button"
+          class="btn white"
+          data-testid="add-flat"
+          (click)="flatDialogService.openNew()"
+        >
+          <app-icon name="plus" />{{ t('flat.list.add') }}
+        </button>
+      </div>
+      <div class="hero-stats">
+        <button
+          type="button"
+          class="hero-stat"
+          data-testid="filter-all"
+          [attr.aria-pressed]="status() === null"
+          (click)="choose(null)"
+        >
+          <strong>{{ all().length }}</strong><span>{{ t('flat.list.all') }}</span>
+        </button>
+        @for (group of statuses(); track group.status) {
+          <button
+            type="button"
+            class="hero-stat"
+            [attr.data-testid]="'filter-' + group.status"
+            [attr.aria-pressed]="status() === group.status"
+            (click)="choose(group.status)"
+          >
+            <strong>{{ group.count }}</strong><span>{{ t('flat.status.' + group.status) }}</span>
+          </button>
+        }
+        @if (best(); as flat) {
+          <a class="hero-stat wide" data-testid="best-flat" [routerLink]="['/flats', flat.id]">
+            <strong>{{ flat.name }}</strong>
+            <span>{{ t('flat.list.best', { score: flatScoreService.scoreOf(flat) }) }}</span>
+          </a>
+        }
+        @if (nextVisit(); as flat) {
+          <a class="hero-stat wide" data-testid="next-visit" [routerLink]="['/visits', flat.id]">
+            <strong>{{ flatTextService.visit(flat.visitAt!) }}</strong>
+            <span>{{ t('flat.list.nextVisit', { name: flat.name }) }}</span>
+          </a>
+        }
+      </div>
+    </section>
+    <div class="page-top">
+      <h2>{{ t(status() ? 'flat.status.' + status() : 'flat.list.all') }}</h2>
+      <label class="pick">
+        {{ t('flat.list.order') }}
+        <select data-testid="order" (change)="orderBy($event)">
+          @for (option of orders; track option) {
+            <option [value]="option" [selected]="option === order()">
+              {{ t('flat.list.orders.' + option) }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="flat-cards">
+      @for (flat of shown(); track flat.id) {
+        <app-flat-card [flat]="flat" />
+      }
+    </div>
+  } @else {
+    <div class="empty first" data-testid="no-flats">
+      <h2>{{ t('flat.list.empty') }}</h2>
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="add-flat"
+        (click)="flatDialogService.openNew()"
+      >
+        <app-icon name="plus" />{{ t('flat.list.add') }}
+      </button>
+    </div>
+  }
+</ng-container>

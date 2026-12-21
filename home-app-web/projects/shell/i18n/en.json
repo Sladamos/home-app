@@ -18,6 +18,14 @@
       "year": "Year",
       "previousYear": "Previous year",
       "nextYear": "Next year"
+    },
+    "time": {
+      "typed": "hh:mm",
+      "pick": "Time",
+      "hours": "Hour",
+      "minutes": "Minutes",
+      "set": "Set {{time}}",
+      "none": "No time"
     }
   },
   "language": {

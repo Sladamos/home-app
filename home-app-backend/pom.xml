@@ -73,6 +73,11 @@
             <artifactId>home-app-organizer</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.sladamos</groupId>
+            <artifactId>home-app-flat</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>

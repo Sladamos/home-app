@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { AppIcon, DateField, LocalFormatService, ToastService } from '@home-app/shell';
+import { AppIcon, DateField, LocalFormatService, TimeField, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { PERIOD_UNITS, REPEAT_UNITS, RepeatUnit, SPAN_UNITS } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
@@ -17,7 +17,6 @@ import { PhoneTaskService } from '../phone/phone-task.service';
 import { OrganizerModal } from '../shared/organizer-modal';
 import { OrganizerSavingService } from '../shared/organizer-saving.service';
 import { TaskTextService } from '../shared/task-text.service';
-import { TimeField } from '../shared/time-field';
 import { UnsavedChangesService } from '../shared/unsaved-changes.service';
 import { IntervalField } from './interval-field';
 import { OrganizerDialogService, TaskStart } from './organizer-dialog.service';

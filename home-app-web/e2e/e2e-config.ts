@@ -5,9 +5,10 @@ const MODULES = {
     backendPort: 8090,
     webPort: 4300,
     testDir: './e2e',
-    testIgnore: ['**/e2e/finance/**', '**/e2e/organizer/**'],
+    testIgnore: ['**/e2e/finance/**', '**/e2e/flat/**', '**/e2e/organizer/**'],
   },
   finance: { backendPort: 8094, webPort: 4301, testDir: './e2e/finance', testIgnore: [] },
+  flat: { backendPort: 8098, webPort: 4303, testDir: './e2e/flat', testIgnore: [] },
   organizer: { backendPort: 8096, webPort: 4302, testDir: './e2e/organizer', testIgnore: [] },
 };
 

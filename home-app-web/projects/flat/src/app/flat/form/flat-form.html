@@ -1,0 +1,177 @@
+<ng-container *transloco="let t">
+  <app-flat-modal
+    size="wide"
+    testId="flat-form"
+    [heading]="t(flatId() ? 'flat.form.edit' : 'flat.form.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="flat-form" novalidate (submit)="save($event)">
+      <div class="fields">
+        <div class="f full" [class.err]="problems().name">
+          <label for="flat-name">{{ t('flat.form.name') }}</label>
+          <input
+            #name
+            id="flat-name"
+            maxlength="120"
+            autocomplete="off"
+            cdkFocusInitial
+            data-testid="field-name"
+            [value]="draft().name"
+            [attr.aria-invalid]="!!problems().name"
+            (input)="type('name', $event)"
+          />
+          @if (problems().name; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        @for (field of longFields; track field) {
+          <div class="f half">
+            <label [for]="'flat-' + field">{{ t('flat.form.' + field) }}</label>
+            <input
+              autocomplete="off"
+              [id]="'flat-' + field"
+              [attr.maxlength]="field === 'link' ? 990 : 200"
+              [attr.data-testid]="'field-' + field"
+              [value]="draft()[field]"
+              (input)="type(field, $event)"
+            />
+          </div>
+        }
+        @for (field of costFields; track field) {
+          <div class="f" [class.err]="problems()[field]">
+            <label [for]="'flat-' + field">{{ t('flat.form.' + field) }}</label>
+            <input
+              inputmode="numeric"
+              autocomplete="off"
+              [id]="'flat-' + field"
+              [attr.data-testid]="'field-' + field"
+              [value]="draft()[field]"
+              [attr.aria-invalid]="!!problems()[field]"
+              (input)="type(field, $event)"
+            />
+            @if (problems()[field]; as problem) {
+              <span class="msg" role="alert">{{ t(problem) }}</span>
+            }
+          </div>
+        }
+        @for (field of factFields; track field) {
+          <div class="f" [class.err]="problems()[field]">
+            <label [for]="'flat-' + field">{{ t('flat.form.' + field) }}</label>
+            <input
+              inputmode="decimal"
+              autocomplete="off"
+              [id]="'flat-' + field"
+              [attr.data-testid]="'field-' + field"
+              [value]="draft()[field]"
+              [attr.aria-invalid]="!!problems()[field]"
+              (input)="type(field, $event)"
+            />
+            @if (problems()[field]; as problem) {
+              <span class="msg" role="alert">{{ t(problem) }}</span>
+            }
+          </div>
+        }
+        <div class="f date">
+          <span class="f-label" id="flat-visit-date">{{ t('flat.form.visit') }}</span>
+          <app-date-field
+            testId="field-visit-date"
+            labelledBy="flat-visit-date"
+            [allowFuture]="true"
+            [allowEmpty]="true"
+            [value]="draft().visitDate"
+            (valueChange)="change({ visitDate: $event })"
+          />
+        </div>
+        @if (draft().visitDate) {
+          <div class="f">
+            <span class="f-label" aria-hidden="true">{{ t('flat.form.visitTime') }}</span>
+            <app-time-field
+              testId="field-visit-time"
+              [label]="t('flat.form.visitTime')"
+              [value]="draft().visitTime"
+              (valueChange)="change({ visitTime: $event })"
+            />
+          </div>
+        }
+      </div>
+      <div class="strip">
+        @for (photo of photos(); track photo.id; let position = $index) {
+          <span class="thumb">
+            <img alt="" [src]="photo.url" />
+            <button
+              type="button"
+              data-testid="remove-photo"
+              [attr.aria-label]="t('flat.photo.removeNumber', { number: position + 1 })"
+              (click)="removePhoto(photo.id)"
+            >
+              <app-icon name="close" />
+            </button>
+          </span>
+        }
+        <button type="button" class="btn" (click)="files.click()">
+          <app-icon name="image" />{{ t('flat.photo.add') }}
+        </button>
+        <input
+          #files
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          data-testid="photo-files"
+          [attr.aria-label]="t('flat.photo.add')"
+          (change)="addPhotos($event)"
+        />
+      </div>
+      <div class="picks">
+        @for (amenity of amenities; track amenity) {
+          <button
+            type="button"
+            [attr.data-testid]="'amenity-' + amenity"
+            [attr.aria-pressed]="draft().amenities.includes(amenity)"
+            (click)="toggle(amenity)"
+          >
+            {{ t('flat.amenity.' + amenity) }}
+          </button>
+        }
+      </div>
+      <div class="impressions">
+        @for (impression of impressions; track impression) {
+          <div [attr.data-testid]="'impression-' + impression">
+            <span class="f-label">{{ t('flat.impression.' + impression) }}</span>
+            <app-dots-field
+              [label]="t('flat.impression.' + impression)"
+              [value]="draft().impressions[impression]"
+              (picked)="judge(impression, $event)"
+            />
+          </div>
+        }
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (flatId()) {
+          <button
+            type="button"
+            class="btn danger"
+            data-testid="remove-flat"
+            [disabled]="flatSavingService.saving()"
+            (click)="remove()"
+          >
+            <app-icon name="trash" />{{ t('flat.remove') }}
+          </button>
+        }
+        <span class="note">{{ changed() ? t('flat.form.unsaved') : '' }}</span>
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="flatSavingService.saving()"
+        >
+          {{ t(flatId() ? 'flat.save' : 'flat.add') }}
+        </button>
+      </div>
+    </form>
+  </app-flat-modal>
+</ng-container>

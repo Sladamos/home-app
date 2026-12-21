@@ -299,14 +299,6 @@
       "quietFrom": "Quiet hours from",
       "quietTo": "Quiet hours to"
     },
-    "time": {
-      "typed": "hh:mm",
-      "pick": "Time",
-      "hours": "Hour",
-      "minutes": "Minutes",
-      "set": "Set {{time}}",
-      "none": "No time"
-    },
     "toast": {
       "added": "Added: {{title}} ({{when}})",
       "saved": "Saved",

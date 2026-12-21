@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const MODULES = [
   { name: 'books', backendPrefix: 'book' },
   { name: 'finance', backendPrefix: 'finance' },
+  { name: 'flat', backendPrefix: 'flat' },
   { name: 'organizer', backendPrefix: 'organizer' },
 ].map(({ name, backendPrefix }) => ({
   name,

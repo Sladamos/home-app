@@ -299,14 +299,6 @@
       "quietFrom": "Cisza nocna od",
       "quietTo": "Cisza nocna do"
     },
-    "time": {
-      "typed": "gg:mm",
-      "pick": "Godzina",
-      "hours": "Godzina",
-      "minutes": "Minuty",
-      "set": "Ustaw {{time}}",
-      "none": "Bez godziny"
-    },
     "toast": {
       "added": "Dodano: {{title}} ({{when}})",
       "saved": "Zapisano",
