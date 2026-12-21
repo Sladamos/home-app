@@ -84,7 +84,8 @@ public class PostgresGuestLogins implements GuestLogins {
 
     private String grants() {
         try {
-            return new ClassPathResource(GRANTS, getClass().getClassLoader()).getContentAsString(StandardCharsets.UTF_8);
+            return new ClassPathResource(GRANTS, getClass().getClassLoader())
+                    .getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

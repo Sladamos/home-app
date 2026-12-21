@@ -56,12 +56,10 @@ class FlatPreferencesControllerTest {
         api.putJson("/requirements/COST", "{\"weight\":6,\"required\":true,\"limit\":3400}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("flat.validation.requirement"));
-        api.putJson("/requirements/COST", "{\"weight\":5,\"required\":true}")
-                .andExpect(status().isBadRequest());
+        api.putJson("/requirements/COST", "{\"weight\":5,\"required\":true}").andExpect(status().isBadRequest());
         api.putJson("/requirements/PETS", "{\"weight\":5,\"required\":true,\"limit\":3}")
                 .andExpect(status().isBadRequest());
-        api.putJson("/requirements/POOL", "{\"weight\":5,\"required\":true}")
-                .andExpect(status().isBadRequest());
+        api.putJson("/requirements/POOL", "{\"weight\":5,\"required\":true}").andExpect(status().isBadRequest());
     }
 
     @Test

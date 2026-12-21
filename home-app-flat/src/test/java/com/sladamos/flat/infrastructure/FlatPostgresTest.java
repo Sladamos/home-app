@@ -73,8 +73,7 @@ class FlatPostgresTest {
 
     private JdbcTemplate guestOf(String code) {
         SharedDatabaseAddress address = invitationCodes.read(code);
-        return new JdbcTemplate(
-                new DriverManagerDataSource(POSTGRES.getJdbcUrl(), address.user(), address.password()));
+        return new JdbcTemplate(new DriverManagerDataSource(POSTGRES.getJdbcUrl(), address.user(), address.password()));
     }
 
     @Test

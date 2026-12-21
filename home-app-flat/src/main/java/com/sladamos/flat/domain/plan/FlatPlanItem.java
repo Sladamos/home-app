@@ -2,8 +2,7 @@ package com.sladamos.flat.domain.plan;
 
 import java.util.UUID;
 
-public record FlatPlanItem(
-        UUID id, String name, String look, String color, FurniturePlace place, FurnitureSize size) {
+public record FlatPlanItem(UUID id, String name, String look, String color, FurniturePlace place, FurnitureSize size) {
 
     private static final PlanValues VALUES = new PlanValues("flat.validation.furniture");
 

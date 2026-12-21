@@ -23,7 +23,7 @@ public class ZipFlatBackupFormat implements FlatBackupFormat {
 
     private static final String MODULE = "flat";
 
-    private static final String DOCUMENT = "flat.json";
+    private static final String DOCUMENT = "flats.json";
 
     private static final String PHOTOS = "photos/";
 
@@ -41,8 +41,7 @@ public class ZipFlatBackupFormat implements FlatBackupFormat {
         try (ZipOutputStream zip = new ZipOutputStream(file)) {
             zip.putNextEntry(new ZipEntry(DOCUMENT));
             zip.write(jsonMapper.writeValueAsBytes(document));
-            for (Map.Entry<String, byte[]> photo :
-                    backup.photos().contentById().entrySet()) {
+            for (Map.Entry<String, byte[]> photo : backup.photos().contentById().entrySet()) {
                 zip.putNextEntry(new ZipEntry(PHOTOS + photo.getKey()));
                 zip.write(photo.getValue());
             }
@@ -62,8 +61,7 @@ public class ZipFlatBackupFormat implements FlatBackupFormat {
                 photos.put(name.substring(PHOTOS.length()), content);
             }
         });
-        return new FlatBackup(
-                document.createdAt(), new FlatContents(document.tables()), new FlatPhotoFiles(photos));
+        return new FlatBackup(document.createdAt(), new FlatContents(document.tables()), new FlatPhotoFiles(photos));
     }
 
     private Map<String, byte[]> entriesOf(byte[] file) {

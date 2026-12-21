@@ -3,10 +3,7 @@ package com.sladamos.flat.domain.plan;
 import java.util.List;
 
 public record FlatPlanLayout(
-        List<FlatPlanRoom> rooms,
-        List<FlatPlanOpening> openings,
-        List<FlatPlanItem> items,
-        FlatPlanPicture picture) {
+        List<FlatPlanRoom> rooms, List<FlatPlanOpening> openings, List<FlatPlanItem> items, FlatPlanPicture picture) {
 
     public static final int MOST_PARTS = 2000;
 

@@ -11,7 +11,9 @@ public record FlatAttachments(
 
     public FlatAttachments of(FlatId flatId) {
         return new FlatAttachments(
-                ratings.stream().filter(rating -> rating.flatId().equals(flatId)).toList(),
+                ratings.stream()
+                        .filter(rating -> rating.flatId().equals(flatId))
+                        .toList(),
                 checks.stream()
                         .filter(check -> check.id().flatId().equals(flatId))
                         .toList(),

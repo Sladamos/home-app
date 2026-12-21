@@ -36,9 +36,8 @@ public class FlatApiClient {
     }
 
     public ResultActions putFile(String path, byte[] content) throws Exception {
-        return mockMvc.perform(put(API + path)
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .content(content));
+        return mockMvc.perform(
+                put(API + path).contentType(MediaType.APPLICATION_OCTET_STREAM).content(content));
     }
 
     public ResultActions putEmpty(String path) throws Exception {

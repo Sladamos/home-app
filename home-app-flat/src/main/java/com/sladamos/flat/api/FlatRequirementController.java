@@ -38,8 +38,7 @@ public class FlatRequirementController {
 
     @PutMapping("/{criterion}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void putFlatRequirement(
-            @PathVariable Criterion criterion, @RequestBody PutFlatRequirementRequest request) {
+    public void putFlatRequirement(@PathVariable Criterion criterion, @RequestBody PutFlatRequirementRequest request) {
         Requirement requirement = flatPreferencesRequestMapper.requirement(criterion, request);
         flatRequirementService.put(requirement);
     }

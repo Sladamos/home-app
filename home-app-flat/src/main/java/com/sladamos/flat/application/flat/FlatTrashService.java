@@ -53,9 +53,6 @@ public class FlatTrashService {
     public void purgeExpired() {
         LocalDate today = LocalDate.now(clock);
         List<Flat> trashed = flatRepository.trashed();
-        trashed.stream()
-                .filter(flat -> flat.isDueForPurge(today))
-                .map(Flat::id)
-                .forEach(flatRepository::remove);
+        trashed.stream().filter(flat -> flat.isDueForPurge(today)).map(Flat::id).forEach(flatRepository::remove);
     }
 }

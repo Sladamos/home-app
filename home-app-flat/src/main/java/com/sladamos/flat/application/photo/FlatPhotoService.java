@@ -27,9 +27,7 @@ public class FlatPhotoService {
 
     @FlatTransactional(readOnly = true)
     public FlatPhotoContent content(FlatPhotoId id) {
-        return flatPhotoRepository
-                .contentOf(id)
-                .orElseThrow(() -> new FlatNotFoundException("flat.photo.notFound"));
+        return flatPhotoRepository.contentOf(id).orElseThrow(() -> new FlatNotFoundException("flat.photo.notFound"));
     }
 
     public void add(AddFlatPhotoCommand command) {

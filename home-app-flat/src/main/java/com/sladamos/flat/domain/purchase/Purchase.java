@@ -7,11 +7,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 public record Purchase(
-        int price,
-        PurchaseSavings savings,
-        PurchaseCredit credit,
-        BigDecimal extraCosts,
-        Set<PurchaseStep> doneSteps) {
+        int price, PurchaseSavings savings, PurchaseCredit credit, BigDecimal extraCosts, Set<PurchaseStep> doneSteps) {
 
     private static final int HIGHEST_AMOUNT = 100_000_000;
 

@@ -55,8 +55,11 @@ class FlatBackupControllerTest {
         api.putJson("/flats/" + older + "/checks/DAMP", "{\"answer\":\"BAD\"}");
         api.putJson("/flats/" + older + "/plan", api.layout(0));
         api.addFlat("Ogrodowa 31");
-        byte[] file =
-                api.read("/backup").andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        byte[] file = api.read("/backup")
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
         new FlatTables(jdbcTemplate).clear();
         api.addFlat("Dodane później");
 

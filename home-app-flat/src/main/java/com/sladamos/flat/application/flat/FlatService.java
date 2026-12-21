@@ -3,7 +3,6 @@ package com.sladamos.flat.application.flat;
 import com.sladamos.flat.application.FlatTransactional;
 import com.sladamos.flat.application.PutOutcome;
 import com.sladamos.flat.domain.flat.Flat;
-import com.sladamos.flat.domain.flat.FlatId;
 import com.sladamos.flat.domain.flat.FlatRepository;
 import com.sladamos.flat.domain.flat.FlatState;
 import com.sladamos.flat.domain.photo.FlatPhotoRepository;
@@ -55,10 +54,8 @@ public class FlatService {
 
     public PutOutcome put(PutFlatCommand command) {
         Optional<Flat> existing = flatRepository.findById(command.id());
-        FlatState state = new FlatState(
-                command.status(),
-                command.visitAt(),
-                existing.flatMap(flat -> flat.state().trashedOn()));
+        FlatState state = new FlatState(command.status(), command.visitAt(), existing.flatMap(flat -> flat.state()
+                .trashedOn()));
         Flat flat = new Flat(command.id(), command.details(), command.costs(), command.features(), state);
         flatRepository.save(flat);
         return existing.isPresent() ? PutOutcome.ALREADY_EXISTED : PutOutcome.CREATED;

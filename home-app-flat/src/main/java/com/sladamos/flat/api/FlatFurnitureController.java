@@ -37,8 +37,7 @@ public class FlatFurnitureController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Void> putOwnFurniture(@PathVariable UUID id, @RequestBody PutOwnFurnitureRequest request) {
-        OwnFurniture furniture =
-                new OwnFurniture(id, request.name(), request.look(), request.color(), request.size());
+        OwnFurniture furniture = new OwnFurniture(id, request.name(), request.look(), request.color(), request.size());
         PutOutcome outcome = flatFurnitureService.put(furniture);
         HttpStatus status = outcome == PutOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).build();
