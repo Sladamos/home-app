@@ -3,7 +3,9 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "schematicCollections": ["angular-eslint"]
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -87,7 +89,10 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["projects/books/src/**/*.ts", "projects/books/src/**/*.html"]
+            "lintFilePatterns": [
+              "projects/books/src/**/*.ts",
+              "projects/books/src/**/*.html"
+            ]
           }
         }
       }
@@ -108,7 +113,10 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["projects/shell/src/**/*.ts", "projects/shell/src/**/*.html"]
+            "lintFilePatterns": [
+              "projects/shell/src/**/*.ts",
+              "projects/shell/src/**/*.html"
+            ]
           }
         }
       }
@@ -192,7 +200,99 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["projects/finance/src/**/*.ts", "projects/finance/src/**/*.html"]
+            "lintFilePatterns": [
+              "projects/finance/src/**/*.ts",
+              "projects/finance/src/**/*.html"
+            ]
+          }
+        }
+      }
+    },
+    "flat": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/flat",
+      "sourceRoot": "projects/flat/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/flat/src/main.ts",
+            "tsConfig": "projects/flat/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/flat/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "projects/shell/i18n",
+                "output": "i18n/shell"
+              }
+            ],
+            "styles": [
+              "@angular/cdk/overlay-prebuilt.css",
+              "projects/shell/src/styles/base.css",
+              "projects/flat/src/styles/flat.css",
+              "projects/flat/src/styles/pages.css",
+              "projects/flat/src/styles/plan.css"
+            ],
+            "outputPath": "dist/flat",
+            "baseHref": "/flat/"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "flat:build:production"
+            },
+            "development": {
+              "buildTarget": "flat:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/flat/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/flat/src/**/*.ts",
+              "projects/flat/src/**/*.html"
+            ]
           }
         }
       }

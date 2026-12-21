@@ -56,6 +56,8 @@ export function startBackend({
       `--books.covers.directory=${dataFolder}/covers`,
       `--books.backup.directory=${dataFolder}/backup`,
       `--finance.backup.directory=${dataFolder}/backup`,
+      `--flat.backup.directory=${dataFolder}/backup`,
+      `--flat.sharing.directory=${dataFolder}/flat`,
       `--organizer.backup.directory=${dataFolder}/backup`,
       '--organizer.reminders.cron=-',
       `--home-app.organizer.manuals.directory=${dataFolder}/manuals`,
