@@ -247,6 +247,11 @@ select:disabled {
   --logo-glow: 0 8px 24px #b4530959;
 }
 
+[data-accent='blue'] {
+  --logo-bg: linear-gradient(135deg, #60a5fa, #1d4ed8);
+  --logo-glow: 0 8px 24px #1d4ed859;
+}
+
 input[role='switch'] {
   appearance: none;
   position: relative;

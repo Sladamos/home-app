@@ -17,9 +17,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { AppIcon, TypedField } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { TypedTimeService } from './typed-time.service';
+import { AppIcon } from './app-icon';
+import { TypedTimeService } from './core/dates/typed-time.service';
+import { TypedField } from './typed-field';
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0'));
 const MINUTES = Array.from({ length: 12 }, (_, step) => String(step * 5).padStart(2, '0'));
@@ -42,7 +43,7 @@ const POSITIONS: ConnectedPosition[] = [
             [start]="value()"
             [read]="read"
             [wholeLength]="4"
-            [placeholder]="t('organizer.time.typed')"
+            [placeholder]="t('app.time.typed')"
             [label]="label()"
             [testId]="testId()"
             (entered)="value.set($event)"
@@ -66,7 +67,7 @@ const POSITIONS: ConnectedPosition[] = [
             @if (value()) {
               <span>{{ value() }}</span>
             } @else {
-              <span class="ph">{{ t('organizer.time.pick') }}</span>
+              <span class="ph">{{ t('app.time.pick') }}</span>
             }
           </button>
         }
@@ -82,7 +83,7 @@ const POSITIONS: ConnectedPosition[] = [
         (detach)="close()"
       >
         <div class="calendar time-picker" role="dialog" [attr.aria-label]="label()">
-          <h5>{{ t('organizer.time.hours') }}</h5>
+          <h5>{{ t('app.time.hours') }}</h5>
           <div class="time-grid">
             @for (option of hours; track option) {
               <button
@@ -95,7 +96,7 @@ const POSITIONS: ConnectedPosition[] = [
               </button>
             }
           </div>
-          <h5>{{ t('organizer.time.minutes') }}</h5>
+          <h5>{{ t('app.time.minutes') }}</h5>
           <div class="time-grid minutes">
             @for (option of minutes; track option) {
               <button
@@ -117,12 +118,12 @@ const POSITIONS: ConnectedPosition[] = [
                   data-testid="time-set"
                   (click)="closeAndReturn()"
                 >
-                  {{ t('organizer.time.set', { time: value() }) }}
+                  {{ t('app.time.set', { time: value() }) }}
                 </button>
               }
               @if (allowEmpty()) {
                 <button type="button" class="btn text" data-testid="time-none" (click)="clear()">
-                  {{ t('organizer.time.none') }}
+                  {{ t('app.time.none') }}
                 </button>
               }
             </div>

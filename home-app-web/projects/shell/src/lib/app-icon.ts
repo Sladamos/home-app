@@ -34,7 +34,16 @@ export type IconName =
   | 'minus'
   | 'dots'
   | 'grip'
-  | 'archive';
+  | 'archive'
+  | 'home'
+  | 'plan'
+  | 'room'
+  | 'door'
+  | 'window'
+  | 'undo'
+  | 'redo'
+  | 'turn'
+  | 'ruler';
 
 @Component({
   selector: 'app-icon',
@@ -167,6 +176,34 @@ export type IconName =
           }
           @case ('minus') {
             <path d="M5 12h14" />
+          }
+          @case ('home') {
+            <path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6" />
+          }
+          @case ('plan') {
+            <path d="M3 3h18v18H3zM3 12h7M14 12h7M12 3v5M12 16v5" />
+          }
+          @case ('room') {
+            <rect x="4" y="4" width="16" height="16" stroke-dasharray="4 3" />
+            <path d="M12 9v6M9 12h6" />
+          }
+          @case ('door') {
+            <path d="M4 21h16M6 21V3h12v18M14 12h.01" />
+          }
+          @case ('window') {
+            <path d="M4 3h16v18H4zM12 3v18M4 12h16" />
+          }
+          @case ('undo') {
+            <path d="M4 9h10a6 6 0 0 1 0 12H8M8 4 4 9l4 5" />
+          }
+          @case ('redo') {
+            <path d="M20 9H10a6 6 0 0 0 0 12h6M16 4l4 5-4 5" />
+          }
+          @case ('turn') {
+            <path d="M20 12a8 8 0 1 1-3-6.2M20 3v5h-5" />
+          }
+          @case ('ruler') {
+            <path d="M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2" />
           }
           @case ('dice') {
             <rect x="3" y="3" width="18" height="18" rx="4" />

@@ -18,6 +18,14 @@
       "year": "Rok",
       "previousYear": "Poprzedni rok",
       "nextYear": "Następny rok"
+    },
+    "time": {
+      "typed": "gg:mm",
+      "pick": "Godzina",
+      "hours": "Godzina",
+      "minutes": "Minuty",
+      "set": "Ustaw {{time}}",
+      "none": "Bez godziny"
     }
   },
   "language": {

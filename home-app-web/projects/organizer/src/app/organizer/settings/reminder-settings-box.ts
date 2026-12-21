@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { SettingsBox } from '@home-app/shell';
+import { SettingsBox, TimeField } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { TimeField } from '../shared/time-field';
 import { ReminderSettingsService } from './reminder-settings.service';
 
 @Component({
