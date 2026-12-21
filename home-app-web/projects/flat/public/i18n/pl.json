@@ -1,0 +1,548 @@
+{
+  "module": {
+    "name": "Mieszkanie"
+  },
+  "flat": {
+    "loading": "Wczytuję…",
+    "retry": "Spróbuj ponownie",
+    "save": "Zapisz",
+    "add": "Dodaj",
+    "edit": "Edytuj",
+    "remove": "Usuń",
+    "yes": "Tak",
+    "no": "Nie",
+    "none": "Brak",
+    "unknown": "nie wiadomo",
+    "money": "{{amount}} zł",
+    "percent": "{{value}} %",
+    "squareMetres": "{{size}} m²",
+    "outOfFive": "{{value}} / 5",
+    "groundFloor": "parter",
+    "floorNumber": "{{floor}}. piętro",
+    "minutes": "{{minutes}} min",
+    "minutesToWork": "{{minutes}} min do pracy",
+    "notes": "Notatki",
+    "openAdvert": "Ogłoszenie",
+    "advantages": "Plusy",
+    "notFound": "Nie ma już tego mieszkania.",
+    "count": {
+      "one": "{{count}} mieszkanie",
+      "few": "{{count}} mieszkania",
+      "many": "{{count}} mieszkań",
+      "other": "{{count}} mieszkania"
+    },
+    "side": {
+      "searching": "Szukanie",
+      "flats": "Mieszkania",
+      "compare": "Porównanie",
+      "requirements": "Wymagania",
+      "onSite": "Na miejscu",
+      "visits": "Oględziny",
+      "furnishing": "Urządzanie",
+      "plan": "Plan i meble",
+      "own": "Własne",
+      "purchase": "Kupno",
+      "other": "Inne",
+      "trash": "Kosz",
+      "backup": "Kopia zapasowa"
+    },
+    "status": {
+      "label": "Stan",
+      "NEW": "Do sprawdzenia",
+      "VISIT": "Umówione",
+      "SEEN": "Obejrzane",
+      "CHOSEN": "Wybrane",
+      "REJECTED": "Odrzucone"
+    },
+    "amenity": {
+      "PETS": "Zgoda na chomika",
+      "BALCONY": "Balkon",
+      "LIFT": "Winda",
+      "WASHER": "Pralka",
+      "STORAGE": "Piwnica lub miejsce na rower"
+    },
+    "impression": {
+      "bright": "Jasne",
+      "quiet": "Ciche",
+      "kitchen": "Kuchnia i łazienka"
+    },
+    "criterion": {
+      "COST": "Koszt miesięczny",
+      "COMMUTE": "Dojazd do pracy",
+      "SIZE": "Metraż",
+      "PETS": "Zgoda na chomika",
+      "BRIGHT": "Jasne",
+      "QUIET": "Ciche",
+      "KITCHEN": "Kuchnia i łazienka",
+      "BALCONY": "Balkon",
+      "LIFT": "Winda albo niskie piętro",
+      "WASHER": "Pralka",
+      "STORAGE": "Piwnica lub miejsce na rower"
+    },
+    "limit": {
+      "COST": "zł, najwyżej",
+      "COMMUTE": "min, najwyżej",
+      "SIZE": "m², co najmniej"
+    },
+    "fact": {
+      "rooms": "Pokoje",
+      "floor": "Piętro",
+      "commute": "Dojazd",
+      "deposit": "Kaucja",
+      "visit": "Oględziny"
+    },
+    "costs": {
+      "title": "Ile naprawdę kosztuje",
+      "perPerson": "miesięcznie, po {{amount}} na osobę",
+      "rent": "Najem",
+      "administration": "Czynsz administracyjny",
+      "utilities": "Media",
+      "start": "Na start",
+      "startDeposit": "Na start, z kaucją",
+      "startWithAgent": "Na start, z kaucją i prowizją"
+    },
+    "score": {
+      "title": "Dopasowanie",
+      "points": "Dopasowanie {{score}} na 100",
+      "broken": "Odpada: {{criteria}}"
+    },
+    "stars": {
+      "me": "Ja",
+      "mine": "Moja ocena",
+      "ours": "Nasze oceny",
+      "partner": "Druga osoba"
+    },
+    "requirement": {
+      "limit": "Granica: {{name}}",
+      "weight": "Ważność: {{name}}",
+      "required": "Musi być",
+      "requiredNamed": "Musi być: {{name}}",
+      "ranking": "Ranking"
+    },
+    "list": {
+      "title": "Szukamy mieszkania",
+      "all": "Wszystkie",
+      "add": "Dodaj mieszkanie",
+      "empty": "Nie ma jeszcze żadnego mieszkania",
+      "best": "najlepiej pasuje, {{score}} pkt",
+      "nextVisit": "{{name}}, najbliższe oględziny",
+      "order": "Kolejność",
+      "orders": {
+        "score": "Najlepiej pasuje",
+        "cost": "Najtańsze",
+        "size": "Największe",
+        "commute": "Najbliżej pracy"
+      }
+    },
+    "compare": {
+      "none": "Wybierz mieszkania do porównania."
+    },
+    "form": {
+      "new": "Nowe mieszkanie",
+      "edit": "Mieszkanie",
+      "name": "Nazwa lub adres",
+      "link": "Link do ogłoszenia",
+      "contact": "Kontakt",
+      "rent": "Najem, zł",
+      "administration": "Czynsz adm., zł",
+      "utilities": "Media, zł",
+      "deposit": "Kaucja, zł",
+      "commission": "Prowizja, zł",
+      "size": "Metraż, m²",
+      "rooms": "Pokoje",
+      "floor": "Piętro",
+      "commuteMinutes": "Dojazd, min",
+      "visit": "Oględziny",
+      "visitTime": "Godzina",
+      "wrongNumber": "Nieprawidłowa liczba.",
+      "unsaved": "Niezapisane zmiany"
+    },
+    "discard": {
+      "title": "Porzucić zmiany?",
+      "text": "Zmiany nie są zapisane.",
+      "back": "Wróć do edycji",
+      "ok": "Porzuć"
+    },
+    "photo": {
+      "add": "Dodaj zdjęcia",
+      "none": "Brak zdjęć",
+      "numbered": "Zdjęcie {{number}} z {{count}}",
+      "removeNumber": "Usuń zdjęcie {{number}}",
+      "unreadable": "Nie da się otworzyć zdjęcia {{name}}.",
+      "kind": "To nie jest zdjęcie JPEG.",
+      "notFound": "Nie ma już tego zdjęcia.",
+      "size": "Zdjęcie jest za duże.",
+      "tooMany": "To mieszkanie ma już najwięcej zdjęć, ile może."
+    },
+    "visit": {
+      "today": "dziś, {{time}}",
+      "onDay": "{{date}}, {{time}}",
+      "none": "brak terminu",
+      "checked": "Sprawdzone {{count}} z {{all}}",
+      "problems": "Problemy z oględzin",
+      "problemCount": "Problemy: {{count}}",
+      "remarks": "Z oględzin",
+      "fine": "Bez uwag",
+      "unchecked": "Niesprawdzone",
+      "answers": {
+        "GOOD": "Dobrze",
+        "WARNING": "Uwaga",
+        "BAD": "Źle"
+      },
+      "groups": {
+        "condition": "Stan mieszkania",
+        "kitchenAndBathroom": "Kuchnia i łazienka",
+        "surroundings": "Okolica",
+        "agreement": "Umowa"
+      },
+      "questions": {
+        "DAMP": "Wilgoć i grzyb",
+        "WATER": "Ciśnienie i ciepła woda",
+        "WINDOWS": "Szczelne okna",
+        "SOCKETS": "Gniazdka i światło",
+        "HEATING": "Ogrzewanie",
+        "SIGNAL": "Zasięg i internet",
+        "APPLIANCES": "Sprzęty działają",
+        "DRAINS": "Odpływy",
+        "VENTILATION": "Wentylacja",
+        "NOISE": "Hałas za oknem",
+        "NEIGHBOURS": "Klatka i sąsiedzi",
+        "SHOP": "Sklep i przystanek",
+        "BIKE": "Miejsce na rower",
+        "PETS": "Zgoda na chomika",
+        "NOTICE_PERIOD": "Okres wypowiedzenia",
+        "DEPOSIT": "Zwrot kaucji",
+        "METERS": "Protokół z licznikami",
+        "LANDLORD": "Właściciel w księdze wieczystej"
+      }
+    },
+    "purchase": {
+      "price": "Cena mieszkania",
+      "contribution": "Wkład własny",
+      "saved": "Mamy już",
+      "monthlySaving": "Odkładamy co miesiąc",
+      "interest": "Oprocentowanie",
+      "extraCosts": "Koszty dodatkowe",
+      "payment": "Rata",
+      "cash": "Potrzebna gotówka",
+      "ready": "Uzbieramy",
+      "allInterest": "Odsetki razem",
+      "never": "nigdy",
+      "now": "już jest",
+      "payments": "Z czego składają się raty",
+      "capital": "Kapitał",
+      "interestPart": "Odsetki",
+      "span": "rok 1–{{years}}",
+      "year": "Rok {{year}}: kapitał {{capital}}, odsetki {{interest}}",
+      "collected": "Uzbierane",
+      "collectedText": "{{saved}} z {{cash}}. Wkład własny to {{percent}} % ceny.",
+      "stages": "Etapy",
+      "years": {
+        "one": "{{count}} rok",
+        "few": "{{count}} lata",
+        "many": "{{count}} lat",
+        "other": "{{count}} roku"
+      },
+      "steps": {
+        "CREDIT_SCORE": "Zdolność kredytowa sprawdzona w kilku bankach",
+        "CONTRIBUTION": "Wkład własny i zapas na wykończenie",
+        "LAND_REGISTER": "Księga wieczysta bez obciążeń",
+        "LEGAL_STATE": "Stan prawny i opłaty we wspólnocie",
+        "INSPECTION": "Oględziny z kimś od budowlanki",
+        "PRELIMINARY_CONTRACT": "Umowa przedwstępna i zadatek",
+        "CREDIT_APPLICATION": "Wniosek kredytowy",
+        "NOTARY": "Akt notarialny",
+        "HANDOVER": "Protokół odbioru i przepisanie liczników"
+      }
+    },
+    "plan": {
+      "create": "Zrób plan",
+      "flat": "Mieszkanie",
+      "board": "Plan mieszkania",
+      "loadFailed": "Nie udało się wczytać planu.",
+      "changedElsewhere": "Ktoś w tym czasie zmienił ten plan. Wczytano jego wersję.",
+      "undo": "Cofnij",
+      "redo": "Ponów",
+      "modes": "Co układasz",
+      "mode": {
+        "items": "Meble",
+        "rooms": "Ściany"
+      },
+      "views": "Widok",
+      "view": {
+        "PLAN": "Plan",
+        "SCENE": "3D",
+        "WALK": "Spacer"
+      },
+      "walls": "Ściany",
+      "lowWalls": "Niskie ściany",
+      "fullWalls": "Pełne ściany",
+      "sceneView": "Mieszkanie w 3D",
+      "walkView": "Spacer po mieszkaniu",
+      "walkKeys": "ruch, myszka obraca",
+      "name": "Nazwa",
+      "nameMissing": "Podaj nazwę.",
+      "size": {
+        "width": "Szerokość",
+        "depth": "Głębokość",
+        "height": "Wysokość",
+        "length": "Długość"
+      },
+      "shape": "Kształt",
+      "look": {
+        "box": "Prostokąt",
+        "cyl": "Koło",
+        "ell": "Litera L"
+      },
+      "colour": "Kolor",
+      "colourNumber": "Kolor {{number}}",
+      "ownFurniture": "Własny mebel",
+      "find": "Szukaj mebla",
+      "notFound": "Nie ma takiego mebla.",
+      "forget": "Usuń z moich mebli: {{name}}",
+      "group": {
+        "own": "Moje meble",
+        "living": "Salon",
+        "bedroom": "Sypialnia",
+        "storage": "Przechowywanie",
+        "workAndMeals": "Praca i jedzenie",
+        "kitchen": "Kuchnia",
+        "bathroom": "Łazienka",
+        "other": "Inne"
+      },
+      "furniture": {
+        "sofa": "Sofa 3-osobowa",
+        "sofa2": "Sofa 2-osobowa",
+        "corner": "Narożnik",
+        "armchair": "Fotel",
+        "pouf": "Pufa",
+        "coffee": "Stolik kawowy",
+        "coffeeround": "Stolik okrągły",
+        "tv": "Telewizor z szafką",
+        "rug": "Dywan",
+        "lamp": "Lampa stojąca",
+        "plant": "Roślina",
+        "bed90": "Łóżko 90",
+        "bed140": "Łóżko 140",
+        "bed": "Łóżko 160",
+        "bed180": "Łóżko 180",
+        "night": "Szafka nocna",
+        "dresser": "Komoda",
+        "mirror": "Lustro",
+        "wardrobe1": "Szafa 100",
+        "wardrobe15": "Szafa 150",
+        "wardrobe": "Szafa 200",
+        "shelf": "Regał",
+        "shelflow": "Regał niski",
+        "coat": "Wieszak i buty",
+        "desk1": "Biurko 100",
+        "desk": "Biurko 140",
+        "chair": "Krzesło",
+        "table2": "Stół 2 osoby",
+        "table": "Stół 4 osoby",
+        "table6": "Stół 6 osób",
+        "round": "Stół okrągły",
+        "kitchen": "Blat kuchenny",
+        "counter": "Szafka kuchenna",
+        "island": "Wyspa",
+        "fridge": "Lodówka",
+        "stove": "Piekarnik z płytą",
+        "dish": "Zmywarka",
+        "sink": "Umywalka",
+        "toilet": "Toaleta",
+        "tub": "Wanna",
+        "shower": "Prysznic",
+        "washer": "Pralka",
+        "dryer": "Suszarka na pranie",
+        "cage": "Klatka chomika",
+        "bike": "Rower",
+        "piano": "Pianino",
+        "bin": "Kosz",
+        "radiator": "Grzejnik"
+      },
+      "room": {
+        "livingWithKitchen": "Salon z kuchnią",
+        "roomWithKitchen": "Pokój z kuchnią",
+        "living": "Salon",
+        "kitchen": "Kuchnia",
+        "bedroom": "Sypialnia",
+        "study": "Gabinet",
+        "smallRoom": "Mały pokój",
+        "room": "Pokój",
+        "bathroom": "Łazienka",
+        "hall": "Przedpokój"
+      },
+      "newRoom": "Pokój",
+      "rooms": "Pokoje",
+      "floorKind": "Podłoga",
+      "floor": {
+        "WOOD": "Panele",
+        "TILE": "Płytki"
+      },
+      "opening": {
+        "DOOR": "Drzwi",
+        "WINDOW": "Okno"
+      },
+      "tool": {
+        "ROOM": "Pokój",
+        "DOOR": "Drzwi",
+        "WINDOW": "Okno",
+        "SCALE": "Skala rzutu"
+      },
+      "tip": {
+        "ROOM": "Przeciągnij na planie.",
+        "DOOR": "Kliknij ścianę.",
+        "WINDOW": "Kliknij ścianę.",
+        "SCALE": "Przeciągnij wzdłuż ściany, której długość znasz."
+      },
+      "pictureShown": "Rzut pod spodem",
+      "removePicture": "Usuń rzut",
+      "wallLength": "Długość ściany, cm",
+      "turn": "Obróć",
+      "copy": "Kopiuj",
+      "together": "Razem",
+      "fits": "Wszystko się mieści",
+      "wrong": "Nie pasuje ({{count}})",
+      "problem": {
+        "outside": "{{first}}: poza pokojami",
+        "inWall": "{{first}}: wchodzi w ścianę",
+        "blocksDoor": "{{first}}: zastawia drzwi",
+        "overlaps": "{{first}} i {{second}}: nachodzą na siebie"
+      },
+      "state": {
+        "SAVED": "Zapisane",
+        "CHANGED": "Niezapisane zmiany",
+        "SAVING": "Zapisuję…",
+        "FAILED": "Nie zapisano"
+      },
+      "ready": {
+        "studio": "Kawalerka",
+        "twoRooms": "Dwa pokoje",
+        "threeRooms": "Trzy pokoje"
+      },
+      "start": {
+        "sizes": "Z wymiarów pokoi",
+        "picture": "Ze zdjęcia rzutu",
+        "ready": "Gotowy układ",
+        "choosePicture": "Wybierz zdjęcie",
+        "arrange": "Ułóż plan",
+        "roomName": "Nazwa pokoju {{number}}",
+        "roomWidth": "Szerokość pokoju {{number}}",
+        "roomLength": "Długość pokoju {{number}}",
+        "removeRoom": "Usuń pokój {{number}}"
+      }
+    },
+    "trash": {
+      "empty": "Kosz jest pusty",
+      "emptyIt": "Opróżnij kosz",
+      "restore": "Przywróć",
+      "left": {
+        "one": "zniknie za {{count}} dzień",
+        "few": "zniknie za {{count}} dni",
+        "many": "zniknie za {{count}} dni",
+        "other": "zniknie za {{count}} dnia"
+      },
+      "confirm": {
+        "title": "Opróżnić kosz?",
+        "text": "Mieszkania z kosza znikną na zawsze razem ze zdjęciami i planami.",
+        "ok": "Opróżnij"
+      }
+    },
+    "toast": {
+      "removed": "{{name}} jest w koszu.",
+      "restored": "Przywrócono: {{name}}.",
+      "furnitureRemoved": "Usunięto: {{name}}."
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano kopię.",
+      "format": "To nie jest kopia modułu Mieszkanie.",
+      "shared": "Kopię można wczytać tylko u osoby, u której są zapisane mieszkania.",
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Kopia z {{date}}: {{flats}}.\nTeraz: {{current}}.\n\nMieszkania, zdjęcia, plany, wymagania i kupno zostaną zastąpione tymi z kopii.",
+        "ok": "Wczytaj kopię"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "checking": "Sprawdzam plik…",
+        "restoring": "Wczytuję kopię…"
+      }
+    },
+    "sharing": {
+      "title": "Wspólne mieszkania",
+      "settings": "Ustawienia",
+      "name": "Twoje imię",
+      "nameMissing": "Podaj swoje imię.",
+      "create": "Utwórz kod",
+      "another": "Nowy kod",
+      "newCode": "Kod dla drugiej osoby",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano kod.",
+      "notCopied": "Nie udało się skopiować. Zaznacz kod i skopiuj go sam.",
+      "theirCode": "Kod od drugiej osoby",
+      "codeMissing": "Wklej kod.",
+      "connect": "Połącz",
+      "disconnect": "Rozłącz",
+      "takeBack": "Zakończ dzielenie",
+      "waiting": "Kod czeka na wpisanie na drugim komputerze.",
+      "sharedWith": "Te mieszkania widzi też {{name}}.",
+      "connectedWith": "Mieszkania są w bazie osoby {{name}}.",
+      "state": {
+        "CONNECTED": "Mieszkania są w bazie drugiej osoby.",
+        "UNREACHABLE": "Nie ma połączenia ze wspólnymi mieszkaniami.",
+        "OUTDATED": "Zaktualizuj moduł Mieszkanie na obu komputerach."
+      },
+      "ask": {
+        "newCode": {
+          "title": "Utworzyć nowy kod?",
+          "text": "Poprzedni kod przestanie działać.",
+          "ok": "Utwórz"
+        },
+        "takeBack": {
+          "title": "Zakończyć dzielenie?",
+          "text": "Druga osoba przestanie widzieć te mieszkania. U Ciebie zostaną wszystkie.",
+          "ok": "Zakończ"
+        },
+        "disconnect": {
+          "title": "Rozłączyć?",
+          "text": "Wrócisz do mieszkań zapisanych u siebie. Wspólne zostaną u drugiej osoby.",
+          "ok": "Rozłącz"
+        }
+      },
+      "code": "Nieprawidłowy kod.",
+      "connected": "Najpierw rozłącz wspólne mieszkania.",
+      "local": "Dane na tym komputerze nie są w chmurze, więc nikt inny ich nie zobaczy.",
+      "outdated": "Zaktualizuj moduł Mieszkanie na obu komputerach.",
+      "refused": "Ten kod już nie działa albo nie ma połączenia."
+    },
+    "error": {
+      "unexpected": "Coś poszło nie tak.",
+      "offline": "Brak połączenia z HomeApp.",
+      "load": "Nie udało się wczytać mieszkań.",
+      "database": "Baza danych nie odpowiada."
+    },
+    "validation": {
+      "answer": "Nieprawidłowa odpowiedź.",
+      "contact": "Kontakt może mieć najwyżej 200 znaków.",
+      "costs": "Nieprawidłowe koszty.",
+      "facts": "Nieprawidłowe dane mieszkania.",
+      "floorPlan": "Nieprawidłowy rzut mieszkania.",
+      "furniture": "Nieprawidłowy mebel.",
+      "impressions": "Oceny muszą być od 1 do 5.",
+      "link": "Nieprawidłowy link.",
+      "name": "Podaj nazwę lub adres.",
+      "notes": "Notatki mogą mieć najwyżej 5000 znaków.",
+      "opening": "Nieprawidłowe drzwi lub okno.",
+      "person": "Imię musi mieć od 1 do 40 znaków.",
+      "plan": "Nieprawidłowy plan.",
+      "purchase": "Nieprawidłowe dane kupna.",
+      "rating": "Nieprawidłowa ocena.",
+      "request": "Nieprawidłowe dane.",
+      "requirement": "Nieprawidłowe wymaganie.",
+      "room": "Nieprawidłowy pokój."
+    }
+  }
+}

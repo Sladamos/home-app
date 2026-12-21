@@ -1,0 +1,548 @@
+{
+  "module": {
+    "name": "Flat"
+  },
+  "flat": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "save": "Save",
+    "add": "Add",
+    "edit": "Edit",
+    "remove": "Remove",
+    "yes": "Yes",
+    "no": "No",
+    "none": "None",
+    "unknown": "unknown",
+    "money": "PLN {{amount}}",
+    "percent": "{{value}}%",
+    "squareMetres": "{{size}} m²",
+    "outOfFive": "{{value}} / 5",
+    "groundFloor": "ground floor",
+    "floorNumber": "floor {{floor}}",
+    "minutes": "{{minutes}} min",
+    "minutesToWork": "{{minutes}} min to work",
+    "notes": "Notes",
+    "openAdvert": "Advert",
+    "advantages": "Advantages",
+    "notFound": "This flat is no longer here.",
+    "count": {
+      "one": "{{count}} flat",
+      "few": "{{count}} flats",
+      "many": "{{count}} flats",
+      "other": "{{count}} flats"
+    },
+    "side": {
+      "searching": "Searching",
+      "flats": "Flats",
+      "compare": "Comparison",
+      "requirements": "Requirements",
+      "onSite": "On site",
+      "visits": "Visits",
+      "furnishing": "Furnishing",
+      "plan": "Plan and furniture",
+      "own": "Our own",
+      "purchase": "Buying",
+      "other": "Other",
+      "trash": "Trash",
+      "backup": "Backup"
+    },
+    "status": {
+      "label": "Status",
+      "NEW": "To check",
+      "VISIT": "Visit booked",
+      "SEEN": "Seen",
+      "CHOSEN": "Chosen",
+      "REJECTED": "Rejected"
+    },
+    "amenity": {
+      "PETS": "Hamster allowed",
+      "BALCONY": "Balcony",
+      "LIFT": "Lift",
+      "WASHER": "Washing machine",
+      "STORAGE": "Cellar or bike space"
+    },
+    "impression": {
+      "bright": "Bright",
+      "quiet": "Quiet",
+      "kitchen": "Kitchen and bathroom"
+    },
+    "criterion": {
+      "COST": "Monthly cost",
+      "COMMUTE": "Way to work",
+      "SIZE": "Size",
+      "PETS": "Hamster allowed",
+      "BRIGHT": "Bright",
+      "QUIET": "Quiet",
+      "KITCHEN": "Kitchen and bathroom",
+      "BALCONY": "Balcony",
+      "LIFT": "Lift or a low floor",
+      "WASHER": "Washing machine",
+      "STORAGE": "Cellar or bike space"
+    },
+    "limit": {
+      "COST": "PLN at most",
+      "COMMUTE": "min at most",
+      "SIZE": "m² at least"
+    },
+    "fact": {
+      "rooms": "Rooms",
+      "floor": "Floor",
+      "commute": "Way to work",
+      "deposit": "Deposit",
+      "visit": "Visit"
+    },
+    "costs": {
+      "title": "What it really costs",
+      "perPerson": "a month, {{amount}} per person",
+      "rent": "Rent",
+      "administration": "Service charge",
+      "utilities": "Utilities",
+      "start": "To move in",
+      "startDeposit": "To move in, with the deposit",
+      "startWithAgent": "To move in, with the deposit and agent's fee"
+    },
+    "score": {
+      "title": "Match",
+      "points": "Match {{score}} out of 100",
+      "broken": "Ruled out: {{criteria}}"
+    },
+    "stars": {
+      "me": "Me",
+      "mine": "My rating",
+      "ours": "Our ratings",
+      "partner": "The other person"
+    },
+    "requirement": {
+      "limit": "Limit: {{name}}",
+      "weight": "Importance: {{name}}",
+      "required": "Must have",
+      "requiredNamed": "Must have: {{name}}",
+      "ranking": "Ranking"
+    },
+    "list": {
+      "title": "Looking for a flat",
+      "all": "All",
+      "add": "Add a flat",
+      "empty": "No flats yet",
+      "best": "best match, {{score}} points",
+      "nextVisit": "{{name}}, next visit",
+      "order": "Order",
+      "orders": {
+        "score": "Best match",
+        "cost": "Cheapest",
+        "size": "Largest",
+        "commute": "Closest to work"
+      }
+    },
+    "compare": {
+      "none": "Choose flats to compare."
+    },
+    "form": {
+      "new": "New flat",
+      "edit": "Flat",
+      "name": "Name or address",
+      "link": "Advert link",
+      "contact": "Contact",
+      "rent": "Rent, PLN",
+      "administration": "Service charge, PLN",
+      "utilities": "Utilities, PLN",
+      "deposit": "Deposit, PLN",
+      "commission": "Agent's fee, PLN",
+      "size": "Size, m²",
+      "rooms": "Rooms",
+      "floor": "Floor",
+      "commuteMinutes": "Way to work, min",
+      "visit": "Visit",
+      "visitTime": "Time",
+      "wrongNumber": "Wrong number.",
+      "unsaved": "Unsaved changes"
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "Your changes are not saved.",
+      "back": "Keep editing",
+      "ok": "Discard"
+    },
+    "photo": {
+      "add": "Add photos",
+      "none": "No photos",
+      "numbered": "Photo {{number}} of {{count}}",
+      "removeNumber": "Remove photo {{number}}",
+      "unreadable": "The photo {{name}} cannot be opened.",
+      "kind": "This is not a JPEG photo.",
+      "notFound": "This photo is no longer here.",
+      "size": "The photo is too large.",
+      "tooMany": "This flat cannot hold more photos."
+    },
+    "visit": {
+      "today": "today, {{time}}",
+      "onDay": "{{date}}, {{time}}",
+      "none": "not booked",
+      "checked": "Checked {{count}} of {{all}}",
+      "problems": "Problems found",
+      "problemCount": "Problems: {{count}}",
+      "remarks": "From the visit",
+      "fine": "Nothing wrong",
+      "unchecked": "Not checked",
+      "answers": {
+        "GOOD": "Good",
+        "WARNING": "Warning",
+        "BAD": "Bad"
+      },
+      "groups": {
+        "condition": "Condition",
+        "kitchenAndBathroom": "Kitchen and bathroom",
+        "surroundings": "Surroundings",
+        "agreement": "Agreement"
+      },
+      "questions": {
+        "DAMP": "Damp and mould",
+        "WATER": "Water pressure and hot water",
+        "WINDOWS": "Tight windows",
+        "SOCKETS": "Sockets and lights",
+        "HEATING": "Heating",
+        "SIGNAL": "Signal and internet",
+        "APPLIANCES": "Appliances work",
+        "DRAINS": "Drains",
+        "VENTILATION": "Ventilation",
+        "NOISE": "Noise outside",
+        "NEIGHBOURS": "Staircase and neighbours",
+        "SHOP": "Shop and bus stop",
+        "BIKE": "Bike space",
+        "PETS": "Hamster allowed",
+        "NOTICE_PERIOD": "Notice period",
+        "DEPOSIT": "Deposit refund",
+        "METERS": "Meter readings on paper",
+        "LANDLORD": "Landlord in the land register"
+      }
+    },
+    "purchase": {
+      "price": "Price of the flat",
+      "contribution": "Own contribution",
+      "saved": "Saved so far",
+      "monthlySaving": "Saved every month",
+      "interest": "Interest rate",
+      "extraCosts": "Extra costs",
+      "payment": "Monthly payment",
+      "cash": "Cash needed",
+      "ready": "Saved by",
+      "allInterest": "Interest in total",
+      "never": "never",
+      "now": "already here",
+      "payments": "What the payments are made of",
+      "capital": "Capital",
+      "interestPart": "Interest",
+      "span": "years 1–{{years}}",
+      "year": "Year {{year}}: capital {{capital}}, interest {{interest}}",
+      "collected": "Saved",
+      "collectedText": "{{saved}} of {{cash}}. The contribution is {{percent}}% of the price.",
+      "stages": "Stages",
+      "years": {
+        "one": "{{count}} year",
+        "few": "{{count}} years",
+        "many": "{{count}} years",
+        "other": "{{count}} years"
+      },
+      "steps": {
+        "CREDIT_SCORE": "Borrowing power checked in a few banks",
+        "CONTRIBUTION": "Contribution and money for finishing",
+        "LAND_REGISTER": "Land register free of claims",
+        "LEGAL_STATE": "Legal state and community fees",
+        "INSPECTION": "Inspection with a builder",
+        "PRELIMINARY_CONTRACT": "Preliminary contract and down payment",
+        "CREDIT_APPLICATION": "Credit application",
+        "NOTARY": "Notarial deed",
+        "HANDOVER": "Handover and meters signed over"
+      }
+    },
+    "plan": {
+      "create": "Make a plan",
+      "flat": "Flat",
+      "board": "Plan of the flat",
+      "loadFailed": "The plan could not be loaded.",
+      "changedElsewhere": "Somebody else has changed this plan. Their version is loaded.",
+      "undo": "Undo",
+      "redo": "Redo",
+      "modes": "What to arrange",
+      "mode": {
+        "items": "Furniture",
+        "rooms": "Walls"
+      },
+      "views": "View",
+      "view": {
+        "PLAN": "Plan",
+        "SCENE": "3D",
+        "WALK": "Walk"
+      },
+      "walls": "Walls",
+      "lowWalls": "Low walls",
+      "fullWalls": "Full walls",
+      "sceneView": "The flat in 3D",
+      "walkView": "A walk through the flat",
+      "walkKeys": "move, drag to look around",
+      "name": "Name",
+      "nameMissing": "Enter a name.",
+      "size": {
+        "width": "Width",
+        "depth": "Depth",
+        "height": "Height",
+        "length": "Length"
+      },
+      "shape": "Shape",
+      "look": {
+        "box": "Rectangle",
+        "cyl": "Circle",
+        "ell": "L shape"
+      },
+      "colour": "Colour",
+      "colourNumber": "Colour {{number}}",
+      "ownFurniture": "Own furniture",
+      "find": "Find furniture",
+      "notFound": "No such furniture.",
+      "forget": "Remove from my furniture: {{name}}",
+      "group": {
+        "own": "My furniture",
+        "living": "Living room",
+        "bedroom": "Bedroom",
+        "storage": "Storage",
+        "workAndMeals": "Work and meals",
+        "kitchen": "Kitchen",
+        "bathroom": "Bathroom",
+        "other": "Other"
+      },
+      "furniture": {
+        "sofa": "Three-seat sofa",
+        "sofa2": "Two-seat sofa",
+        "corner": "Corner sofa",
+        "armchair": "Armchair",
+        "pouf": "Pouf",
+        "coffee": "Coffee table",
+        "coffeeround": "Round coffee table",
+        "tv": "TV with a cabinet",
+        "rug": "Rug",
+        "lamp": "Floor lamp",
+        "plant": "Plant",
+        "bed90": "Bed 90",
+        "bed140": "Bed 140",
+        "bed": "Bed 160",
+        "bed180": "Bed 180",
+        "night": "Bedside table",
+        "dresser": "Chest of drawers",
+        "mirror": "Mirror",
+        "wardrobe1": "Wardrobe 100",
+        "wardrobe15": "Wardrobe 150",
+        "wardrobe": "Wardrobe 200",
+        "shelf": "Shelves",
+        "shelflow": "Low shelves",
+        "coat": "Coats and shoes",
+        "desk1": "Desk 100",
+        "desk": "Desk 140",
+        "chair": "Chair",
+        "table2": "Table for 2",
+        "table": "Table for 4",
+        "table6": "Table for 6",
+        "round": "Round table",
+        "kitchen": "Kitchen counter",
+        "counter": "Kitchen cabinet",
+        "island": "Kitchen island",
+        "fridge": "Fridge",
+        "stove": "Cooker",
+        "dish": "Dishwasher",
+        "sink": "Washbasin",
+        "toilet": "Toilet",
+        "tub": "Bathtub",
+        "shower": "Shower",
+        "washer": "Washing machine",
+        "dryer": "Drying rack",
+        "cage": "Hamster cage",
+        "bike": "Bike",
+        "piano": "Piano",
+        "bin": "Bin",
+        "radiator": "Radiator"
+      },
+      "room": {
+        "livingWithKitchen": "Living room with kitchen",
+        "roomWithKitchen": "Room with kitchen",
+        "living": "Living room",
+        "kitchen": "Kitchen",
+        "bedroom": "Bedroom",
+        "study": "Study",
+        "smallRoom": "Small room",
+        "room": "Room",
+        "bathroom": "Bathroom",
+        "hall": "Hall"
+      },
+      "newRoom": "Room",
+      "rooms": "Rooms",
+      "floorKind": "Floor",
+      "floor": {
+        "WOOD": "Wood",
+        "TILE": "Tiles"
+      },
+      "opening": {
+        "DOOR": "Door",
+        "WINDOW": "Window"
+      },
+      "tool": {
+        "ROOM": "Room",
+        "DOOR": "Door",
+        "WINDOW": "Window",
+        "SCALE": "Picture scale"
+      },
+      "tip": {
+        "ROOM": "Drag on the plan.",
+        "DOOR": "Click a wall.",
+        "WINDOW": "Click a wall.",
+        "SCALE": "Drag along a wall whose length you know."
+      },
+      "pictureShown": "Picture below",
+      "removePicture": "Remove picture",
+      "wallLength": "Wall length, cm",
+      "turn": "Turn",
+      "copy": "Copy",
+      "together": "Together",
+      "fits": "Everything fits",
+      "wrong": "Does not fit ({{count}})",
+      "problem": {
+        "outside": "{{first}}: outside the rooms",
+        "inWall": "{{first}}: goes into a wall",
+        "blocksDoor": "{{first}}: blocks a door",
+        "overlaps": "{{first}} and {{second}}: overlap"
+      },
+      "state": {
+        "SAVED": "Saved",
+        "CHANGED": "Unsaved changes",
+        "SAVING": "Saving…",
+        "FAILED": "Not saved"
+      },
+      "ready": {
+        "studio": "Studio",
+        "twoRooms": "Two rooms",
+        "threeRooms": "Three rooms"
+      },
+      "start": {
+        "sizes": "From room sizes",
+        "picture": "From a floor plan picture",
+        "ready": "Ready layout",
+        "choosePicture": "Choose a picture",
+        "arrange": "Arrange the plan",
+        "roomName": "Name of room {{number}}",
+        "roomWidth": "Width of room {{number}}",
+        "roomLength": "Length of room {{number}}",
+        "removeRoom": "Remove room {{number}}"
+      }
+    },
+    "trash": {
+      "empty": "The trash is empty",
+      "emptyIt": "Empty the trash",
+      "restore": "Restore",
+      "left": {
+        "one": "disappears in {{count}} day",
+        "few": "disappears in {{count}} days",
+        "many": "disappears in {{count}} days",
+        "other": "disappears in {{count}} days"
+      },
+      "confirm": {
+        "title": "Empty the trash?",
+        "text": "The flats in the trash will be gone for good, with their photos and plans.",
+        "ok": "Empty"
+      }
+    },
+    "toast": {
+      "removed": "{{name}} is in the trash.",
+      "restored": "Restored: {{name}}.",
+      "furnitureRemoved": "Removed: {{name}}."
+    },
+    "backup": {
+      "download": "Download a backup",
+      "restore": "Restore a backup",
+      "downloaded": "The backup is in your downloads.",
+      "restored": "The backup is restored.",
+      "format": "This is not a backup of the Flat module.",
+      "shared": "A backup can be restored only on the computer of the person who keeps the flats.",
+      "confirm": {
+        "title": "Restore the backup?",
+        "text": "Backup from {{date}}: {{flats}}.\nNow: {{current}}.\n\nFlats, photos, plans, requirements and buying will be replaced with those from the backup.",
+        "ok": "Restore"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "checking": "Checking the file…",
+        "restoring": "Restoring the backup…"
+      }
+    },
+    "sharing": {
+      "title": "Shared flats",
+      "settings": "Settings",
+      "name": "Your name",
+      "nameMissing": "Enter your name.",
+      "create": "Create a code",
+      "another": "New code",
+      "newCode": "Code for the other person",
+      "copy": "Copy",
+      "copied": "The code is copied.",
+      "notCopied": "Copying failed. Select the code and copy it by hand.",
+      "theirCode": "Code from the other person",
+      "codeMissing": "Paste the code.",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "takeBack": "Stop sharing",
+      "waiting": "The code is waiting to be entered on the other computer.",
+      "sharedWith": "{{name}} can see these flats too.",
+      "connectedWith": "The flats are kept in the database of {{name}}.",
+      "state": {
+        "CONNECTED": "The flats are kept in the other person's database.",
+        "UNREACHABLE": "The shared flats cannot be reached.",
+        "OUTDATED": "Update the Flat module on both computers."
+      },
+      "ask": {
+        "newCode": {
+          "title": "Create a new code?",
+          "text": "The previous code will stop working.",
+          "ok": "Create"
+        },
+        "takeBack": {
+          "title": "Stop sharing?",
+          "text": "The other person will no longer see these flats. You keep all of them.",
+          "ok": "Stop"
+        },
+        "disconnect": {
+          "title": "Disconnect?",
+          "text": "You go back to your own flats. The shared ones stay with the other person.",
+          "ok": "Disconnect"
+        }
+      },
+      "code": "Wrong code.",
+      "connected": "Disconnect the shared flats first.",
+      "local": "The data on this computer is not in the cloud, so nobody else can see it.",
+      "outdated": "Update the Flat module on both computers.",
+      "refused": "This code no longer works or there is no connection."
+    },
+    "error": {
+      "unexpected": "Something went wrong.",
+      "offline": "No connection to HomeApp.",
+      "load": "The flats could not be loaded.",
+      "database": "The database does not respond."
+    },
+    "validation": {
+      "answer": "Wrong answer.",
+      "contact": "The contact can have at most 200 characters.",
+      "costs": "Wrong costs.",
+      "facts": "Wrong flat details.",
+      "floorPlan": "Wrong floor plan picture.",
+      "furniture": "Wrong furniture.",
+      "impressions": "Impressions must be from 1 to 5.",
+      "link": "Wrong link.",
+      "name": "Enter a name or address.",
+      "notes": "Notes can have at most 5000 characters.",
+      "opening": "Wrong door or window.",
+      "person": "The name must have 1 to 40 characters.",
+      "plan": "Wrong plan.",
+      "purchase": "Wrong buying details.",
+      "rating": "Wrong rating.",
+      "request": "Wrong data.",
+      "requirement": "Wrong requirement.",
+      "room": "Wrong room."
+    }
+  }
+}

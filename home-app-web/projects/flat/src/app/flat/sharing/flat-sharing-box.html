@@ -1,0 +1,119 @@
+<app-settings-box *transloco="let t" data-testid="flat-sharing" [heading]="t('flat.sharing.title')">
+  @if (own()) {
+    @if (sharing().invited) {
+      <p class="sharing-text" data-testid="sharing-invited">
+        {{
+          sharing().partnerName
+            ? t('flat.sharing.sharedWith', { name: sharing().partnerName })
+            : t('flat.sharing.waiting')
+        }}
+      </p>
+    }
+    @if (newCode()) {
+      <div class="f">
+        <label for="sharing-new-code">{{ t('flat.sharing.newCode') }}</label>
+        <span class="with-button">
+          <input
+            #created
+            id="sharing-new-code"
+            readonly
+            data-testid="sharing-new-code"
+            [value]="newCode()"
+            (focus)="created.select()"
+          />
+          <button type="button" class="btn" data-testid="sharing-copy" (click)="copy()">
+            {{ t('flat.sharing.copy') }}
+          </button>
+        </span>
+      </div>
+    }
+    <div class="f" [class.err]="nameMissing()">
+      <label for="sharing-name">{{ t('flat.sharing.name') }}</label>
+      <input
+        #myName
+        id="sharing-name"
+        maxlength="40"
+        autocomplete="off"
+        data-testid="sharing-name"
+        [value]="name()"
+        [attr.aria-invalid]="nameMissing()"
+        (input)="typeName(myName.value)"
+      />
+      @if (nameMissing()) {
+        <span class="msg" role="alert">{{ t('flat.sharing.nameMissing') }}</span>
+      }
+    </div>
+    @if (sharing().invitationsAvailable) {
+      <div class="sharing-buttons">
+        <button
+          type="button"
+          class="btn"
+          data-testid="sharing-invite"
+          [disabled]="flatSavingService.saving()"
+          (click)="invite()"
+        >
+          {{ t(sharing().invited ? 'flat.sharing.another' : 'flat.sharing.create') }}
+        </button>
+        @if (sharing().invited) {
+          <button
+            type="button"
+            class="btn danger"
+            data-testid="sharing-take-back"
+            [disabled]="flatSavingService.saving()"
+            (click)="takeBack()"
+          >
+            {{ t('flat.sharing.takeBack') }}
+          </button>
+        }
+      </div>
+    }
+    @if (!sharing().invited) {
+      <div class="f" [class.err]="codeMissing()">
+        <label for="sharing-code">{{ t('flat.sharing.theirCode') }}</label>
+        <span class="with-button">
+          <input
+            #theirCode
+            id="sharing-code"
+            autocomplete="off"
+            spellcheck="false"
+            data-testid="sharing-code"
+            [value]="code()"
+            [attr.aria-invalid]="codeMissing()"
+            (input)="typeCode(theirCode.value)"
+          />
+          <button
+            type="button"
+            class="btn"
+            data-testid="sharing-connect"
+            [disabled]="flatSavingService.saving()"
+            (click)="connect()"
+          >
+            {{ t('flat.sharing.connect') }}
+          </button>
+        </span>
+        @if (codeMissing()) {
+          <span class="msg" role="alert">{{ t('flat.sharing.codeMissing') }}</span>
+        }
+      </div>
+    }
+  } @else {
+    <p class="sharing-text" data-testid="sharing-state">
+      {{
+        sharing().partnerName
+          ? t('flat.sharing.connectedWith', { name: sharing().partnerName })
+          : t('flat.sharing.state.' + sharing().state)
+      }}
+    </p>
+    <div class="sharing-buttons">
+      <button
+        type="button"
+        class="btn danger"
+        data-testid="sharing-disconnect"
+        [disabled]="flatSavingService.saving()"
+        (click)="disconnect()"
+      >
+        {{ t('flat.sharing.disconnect') }}
+      </button>
+    </div>
+  }
+</app-settings-box>

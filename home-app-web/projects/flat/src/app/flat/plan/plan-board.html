@@ -1,0 +1,141 @@
+<ng-container *transloco="let t">
+  <svg
+    #board
+    class="plan board"
+    tabindex="0"
+    role="application"
+    data-testid="plan-board"
+    [class.items]="planToolService.mode() === 'items'"
+    [class.rooms]="planToolService.mode() === 'rooms'"
+    [class.adding]="planToolService.tool()"
+    [class.tracing]="picture()"
+    [attr.aria-label]="t('flat.plan.board')"
+    [attr.viewBox]="viewBox()"
+    [style.--unit]="unit()"
+    (pointerdown)="grab($event)"
+  >
+    <defs>
+      <pattern id="plan-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+        <path d="M50 0H0V50" class="gridline" />
+      </pattern>
+    </defs>
+    <rect x="-10000" y="-10000" width="30000" height="30000" fill="url(#plan-grid)" />
+    @if (picture(); as picture) {
+      <image
+        class="under"
+        preserveAspectRatio="none"
+        [attr.href]="'/api/flat/photos/' + picture.photoId"
+        [attr.x]="picture.area.x"
+        [attr.y]="picture.area.y"
+        [attr.width]="picture.area.width"
+        [attr.height]="picture.area.length"
+      />
+    }
+    @for (room of layout().rooms; track room.id) {
+      <rect
+        class="floor"
+        data-testid="plan-room"
+        [class.tile]="room.floor === 'TILE'"
+        [attr.data-part]="room.id"
+        [attr.x]="room.area.x"
+        [attr.y]="room.area.y"
+        [attr.width]="room.area.width"
+        [attr.height]="room.area.length"
+      />
+    }
+    @for (item of items(); track item.id) {
+      <g
+        app-furniture-symbol
+        data-testid="plan-item"
+        [furniture]="item"
+        [class.bad]="wrongItems().has(item.id)"
+        [attr.data-part]="item.id"
+        [attr.data-name]="item.name"
+        [attr.transform]="planDrawingService.placeOf(item)"
+      />
+    }
+    @for (wall of walls(); track $index) {
+      <path [attr.d]="wall.d" [attr.class]="wall.paint" />
+    }
+    @for (opening of openings(); track opening.id) {
+      <rect
+        class="hit"
+        rx="4"
+        data-testid="plan-opening"
+        [class.on]="opening.id === planToolService.opening()?.id"
+        [attr.data-part]="opening.id"
+        [attr.x]="opening.x"
+        [attr.y]="opening.y"
+        [attr.width]="opening.width"
+        [attr.height]="opening.height"
+      />
+    }
+    @for (room of layout().rooms; track room.id) {
+      @let middle = room.area.x + room.area.width / 2;
+      <text class="name" [attr.x]="middle" [attr.y]="room.area.y + room.area.length / 2">
+        {{ room.name }}
+        <tspan dy="1.25em" [attr.x]="middle">{{ areaOf(room) }}</tspan>
+      </text>
+    }
+    @if (selection(); as selection) {
+      <rect
+        class="selection"
+        rx="6"
+        [attr.x]="selection.x"
+        [attr.y]="selection.y"
+        [attr.width]="selection.width"
+        [attr.height]="selection.height"
+      />
+    }
+    @if (planToolService.room(); as room) {
+      <rect
+        class="selection"
+        [attr.x]="room.area.x"
+        [attr.y]="room.area.y"
+        [attr.width]="room.area.width"
+        [attr.height]="room.area.length"
+      />
+    }
+    @for (dimension of dimensions(); track $index) {
+      <g class="dimension">
+        <path [attr.d]="dimension.d" />
+        <text
+          dy="-0.5em"
+          [attr.x]="dimension.x"
+          [attr.y]="dimension.y"
+          [attr.transform]="dimension.turn"
+        >
+          {{ dimension.text }}
+        </text>
+      </g>
+    }
+    @if (planToolService.room(); as room) {
+      @for (handle of handles; track $index) {
+        <rect
+          class="handle"
+          rx="4"
+          [attr.data-handle]="$index"
+          [attr.x]="room.area.x + room.area.width * handle.x - handleSize / 2"
+          [attr.y]="room.area.y + room.area.length * handle.y - handleSize / 2"
+          [attr.width]="handleSize"
+          [attr.height]="handleSize"
+        />
+      }
+    }
+    @if (planDragService.newRoom(); as area) {
+      <rect
+        class="ghost"
+        [attr.x]="area.x"
+        [attr.y]="area.y"
+        [attr.width]="area.width"
+        [attr.height]="area.length"
+      />
+      <text class="name" [attr.x]="area.x + area.width / 2" [attr.y]="area.y + area.length / 2">
+        {{ area.width }} × {{ area.length }}
+      </text>
+    }
+    @if (line(); as line) {
+      <path class="measured" [attr.d]="line" />
+    }
+  </svg>
+</ng-container>

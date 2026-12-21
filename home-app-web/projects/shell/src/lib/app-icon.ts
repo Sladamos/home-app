@@ -43,7 +43,8 @@ export type IconName =
   | 'undo'
   | 'redo'
   | 'turn'
-  | 'ruler';
+  | 'ruler'
+  | 'warning';
 
 @Component({
   selector: 'app-icon',
@@ -204,6 +205,9 @@ export type IconName =
           }
           @case ('ruler') {
             <path d="M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2" />
+          }
+          @case ('warning') {
+            <path d="M12 5v9M12 19h.01" stroke-width="3" />
           }
           @case ('dice') {
             <rect x="3" y="3" width="18" height="18" rx="4" />

@@ -1,0 +1,120 @@
+<ng-container *transloco="let t">
+  <div
+    class="chips"
+    role="toolbar"
+    [class.unloaded]="!flatService.ready()"
+    [attr.aria-label]="t('module.name')"
+  >
+    @for (section of sections(); track section.name) {
+      @for (page of section.pages; track page.name) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="page.open"
+          (click)="open(page.address)"
+        >
+          {{ t('flat.side.' + page.name) }}
+          @if (page.count !== null) {
+            <b>{{ page.count }}</b>
+          }
+        </button>
+      }
+    }
+    <button
+      type="button"
+      class="chip"
+      [disabled]="flatBackupService.busy()"
+      (click)="flatBackupService.download()"
+    >
+      {{ t('flat.backup.download') }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [disabled]="flatBackupService.busy()"
+      (click)="backupFile.click()"
+    >
+      {{ t('flat.backup.restore') }}
+    </button>
+  </div>
+  <input
+    #backupFile
+    type="file"
+    accept=".zip"
+    hidden
+    data-testid="backup-file"
+    [attr.aria-label]="t('flat.backup.restore')"
+    (change)="restoreBackup($event)"
+  />
+  <div class="body" [class.unloaded]="!flatService.ready()">
+    <aside class="side">
+      <div class="side-menu">
+        @for (section of sections(); track section.name) {
+          <h3>{{ t('flat.side.' + section.name) }}</h3>
+          @for (page of section.pages; track page.name) {
+            <button
+              type="button"
+              [attr.data-testid]="'open-' + page.name"
+              [attr.aria-pressed]="page.open"
+              (click)="open(page.address)"
+            >
+              {{ t('flat.side.' + page.name) }}
+              @if (page.count !== null) {
+                <b>{{ page.count }}</b>
+              }
+            </button>
+          }
+        }
+        <h3>{{ t('flat.side.backup') }}</h3>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-download"
+          [disabled]="flatBackupService.busy()"
+          (click)="flatBackupService.download()"
+        >
+          {{ t('flat.backup.download') }} <app-icon name="download" />
+        </button>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-restore"
+          [disabled]="flatBackupService.busy()"
+          (click)="backupFile.click()"
+        >
+          {{ t('flat.backup.restore') }} <app-icon name="upload" />
+        </button>
+      </div>
+    </aside>
+    <div class="main" id="main" data-testid="flat-main">
+      @if (flatService.ready() && !flatService.answering()) {
+        <p class="notice" role="status" data-testid="connection-lost">{{ t(failure()) }}</p>
+      }
+      @if (pageShown()) {
+        <router-outlet />
+      } @else if (flatService.loading() === 'FAILED') {
+        <div class="empty" data-testid="load-failed">
+          <strong>{{ t(failure()) }}</strong>
+          <button type="button" class="btn" data-testid="retry" (click)="flatService.load()">
+            {{ t('flat.retry') }}
+          </button>
+          @if (!flatService.answering()) {
+            <button type="button" class="btn text" (click)="open('/settings')">
+              {{ t('flat.sharing.settings') }}
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="count" role="status">{{ t('flat.loading') }}</p>
+      }
+    </div>
+  </div>
+  @if (flatBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      {{ t('flat.backup.working.' + work) }}
+    </div>
+  }
+  @if (flatDialogService.opened(); as opened) {
+    <app-flat-form [flatId]="opened.flatId" />
+  }
+</ng-container>

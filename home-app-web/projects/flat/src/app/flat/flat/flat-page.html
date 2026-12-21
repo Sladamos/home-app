@@ -1,0 +1,225 @@
+<ng-container *transloco="let t">
+  @if (flat(); as flat) {
+    <div class="page-top">
+      <a class="btn small" data-testid="back-to-flats" routerLink="/">
+        <app-icon name="back" />{{ t('flat.side.flats') }}
+      </a>
+      <h2 class="grow" data-testid="flat-name">{{ flat.name }}</h2>
+      <select
+        class="select"
+        data-testid="status"
+        [attr.aria-label]="t('flat.status.label')"
+        (change)="changeStatus($event)"
+      >
+        @for (status of statuses; track status) {
+          <option [value]="status" [selected]="status === flat.status">
+            {{ t('flat.status.' + status) }}
+          </option>
+        }
+      </select>
+      <button
+        type="button"
+        class="btn small"
+        data-testid="edit-flat"
+        (click)="flatDialogService.edit(flat.id)"
+      >
+        <app-icon name="edit" />{{ t('flat.edit') }}
+      </button>
+      <a class="btn small" data-testid="open-visit" [routerLink]="['/visits', flat.id]">
+        <app-icon name="check" />{{ t('flat.side.visits') }}
+      </a>
+      <a class="btn small primary" data-testid="flat-plan" [routerLink]="['/plan', flat.id]">
+        <app-icon name="plan" />{{ t(flat.planned ? 'flat.side.plan' : 'flat.plan.create') }}
+      </a>
+    </div>
+    <div class="flat-columns">
+      <div class="column">
+        <div>
+          <div class="shown">
+            @if (flat.photoIds.length) {
+              <img
+                [src]="'/api/flat/photos/' + flat.photoIds[shownPhoto()]"
+                [alt]="
+                  t('flat.photo.numbered', {
+                    number: shownPhoto() + 1,
+                    count: flat.photoIds.length,
+                  })
+                "
+              />
+            } @else {
+              <span class="no-photo"><app-icon name="image" />{{ t('flat.photo.none') }}</span>
+            }
+          </div>
+          <div class="strip">
+            @for (photo of flat.photoIds; track photo; let position = $index) {
+              <button
+                type="button"
+                class="thumb"
+                data-testid="photo"
+                [attr.aria-pressed]="position === shownPhoto()"
+                [attr.aria-label]="
+                  t('flat.photo.numbered', { number: position + 1, count: flat.photoIds.length })
+                "
+                (click)="showPhoto(position)"
+              >
+                <img alt="" [src]="'/api/flat/photos/' + photo" />
+              </button>
+            }
+            <button
+              type="button"
+              class="thumb add"
+              [disabled]="flatSavingService.saving()"
+              [attr.aria-label]="t('flat.photo.add')"
+              [attr.title]="t('flat.photo.add')"
+              (click)="files.click()"
+            >
+              <app-icon name="plus" />
+            </button>
+            <input
+              #files
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              data-testid="flat-photo-files"
+              [attr.aria-label]="t('flat.photo.add')"
+              (change)="addPhotos($event)"
+            />
+          </div>
+        </div>
+        <dl class="fact-tiles">
+          <div>
+            <dt>{{ t('flat.criterion.SIZE') }}</dt>
+            <dd>{{ flatTextService.size(flat) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('flat.fact.rooms') }}</dt>
+            <dd>{{ flat.facts.rooms ?? t('flat.unknown') }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('flat.fact.floor') }}</dt>
+            <dd>{{ flatTextService.floor(flat) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('flat.fact.commute') }}</dt>
+            <dd>{{ flatTextService.commute(flat) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('flat.fact.deposit') }}</dt>
+            <dd>{{ flatTextService.money(flat.costs.deposit) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('flat.fact.visit') }}</dt>
+            <dd>{{ flat.visitAt ? flatTextService.visit(flat.visitAt) : t('flat.visit.none') }}</dd>
+          </div>
+        </dl>
+        <section class="box">
+          <h3 id="notes-title">{{ t('flat.notes') }}</h3>
+          <textarea
+            #notes
+            rows="4"
+            maxlength="5000"
+            data-testid="notes"
+            aria-labelledby="notes-title"
+            [value]="flatNotesService.textOf(flat)"
+            (input)="flatNotesService.write(flat, notes.value)"
+          ></textarea>
+          @if (flat.contact) {
+            <p>{{ flat.contact }}</p>
+          }
+          @if (flat.link; as address) {
+            <p>
+              <a class="outside" target="_blank" rel="noopener noreferrer" [href]="address">{{
+                t('flat.openAdvert')
+              }}</a>
+            </p>
+          }
+        </section>
+      </div>
+      <div class="column">
+        <section class="box">
+          <div class="score-head">
+            <app-score-ring [flat]="flat" [large]="true" />
+            <div>
+              <h3>{{ t('flat.score.title') }}</h3>
+              @if (broken().length) {
+                <p class="bad" data-testid="broken">
+                  {{ t('flat.score.broken', { criteria: flatTextService.names(broken()) }) }}
+                </p>
+              }
+              <app-flat-stars [flat]="flat" />
+            </div>
+          </div>
+          <div class="bars">
+            @for (row of criteria(); track row.criterion) {
+              <div [class.bad]="row.broken">
+                <span>{{ t('flat.criterion.' + row.criterion) }}</span>
+                <i><u [style.width.%]="row.percent"></u></i>
+                <b>{{ row.text }}</b>
+              </div>
+            }
+          </div>
+        </section>
+        @if (costs(); as costs) {
+          <section class="box">
+            <h3>{{ t('flat.costs.title') }}</h3>
+            <p class="sum" data-testid="monthly-cost">
+              {{ costs.monthly }}
+              <small>{{ t('flat.costs.perPerson', { amount: costs.perPerson }) }}</small>
+            </p>
+            <div class="stack">
+              @for (part of costs.parts; track part.name) {
+                <i [class]="part.name" [style.flex]="part.amount"></i>
+              }
+            </div>
+            <dl class="sums">
+              @for (part of costs.parts; track part.name) {
+                <dt><i class="dot" [class]="part.name"></i>{{ t('flat.costs.' + part.name) }}</dt>
+                <dd>{{ flatTextService.money(part.amount) }}</dd>
+              }
+              <dt class="total">
+                {{ t(costs.commission ? 'flat.costs.startWithAgent' : 'flat.costs.startDeposit') }}
+              </dt>
+              <dd class="total">
+                <b>{{ costs.start }}</b>
+              </dd>
+            </dl>
+          </section>
+        }
+        <section class="box halves">
+          <div>
+            <h3>{{ t('flat.advantages') }}</h3>
+            @if (advantages().length) {
+              <ul class="plus">
+                @for (advantage of advantages(); track advantage) {
+                  <li>{{ advantage }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">{{ t('flat.none') }}</p>
+            }
+          </div>
+          <div>
+            <h3>{{ t('flat.visit.remarks') }}</h3>
+            @if (remarks().length) {
+              <ul class="minus">
+                @for (remark of remarks(); track remark.question) {
+                  <li [class.bad]="remark.answer === 'BAD'">
+                    {{ t('flat.visit.questions.' + remark.question) }}
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">{{ t(checked() ? 'flat.visit.fine' : 'flat.visit.unchecked') }}</p>
+            }
+          </div>
+        </section>
+      </div>
+    </div>
+  } @else {
+    <div class="empty">
+      <strong>{{ t('flat.notFound') }}</strong>
+      <a class="btn" routerLink="/">{{ t('flat.side.flats') }}</a>
+    </div>
+  }
+</ng-container>

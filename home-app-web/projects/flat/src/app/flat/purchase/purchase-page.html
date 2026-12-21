@@ -1,0 +1,121 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('flat.side.purchase') }}</h2>
+  </div>
+  <div class="purchase">
+    <div class="box sliders">
+      @for (slider of sliders; track slider.name) {
+        <div class="slider">
+          <label [for]="'purchase-' + slider.name">{{ t('flat.purchase.' + slider.name) }}</label>
+          <output [attr.for]="'purchase-' + slider.name">{{ textOf(slider.name) }}</output>
+          <input
+            type="range"
+            [id]="'purchase-' + slider.name"
+            [attr.data-testid]="'purchase-' + slider.name"
+            [min]="slider.from"
+            [max]="slider.to"
+            [step]="slider.step"
+            [value]="purchase()[slider.name]"
+            [attr.aria-valuetext]="textOf(slider.name)"
+            (input)="slide(slider.name, $event)"
+            (change)="save()"
+          />
+        </div>
+      }
+    </div>
+    <div class="column">
+      <dl class="tiles">
+        <div>
+          <dt>{{ t('flat.purchase.payment') }}</dt>
+          <dd data-testid="payment">{{ flatTextService.money(plan().payment) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('flat.purchase.cash') }}</dt>
+          <dd data-testid="cash">{{ flatTextService.money(plan().cash) }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('flat.purchase.ready') }}</dt>
+          <dd data-testid="ready-on">{{ readyOn() }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('flat.purchase.allInterest') }}</dt>
+          <dd>{{ flatTextService.money(plan().allInterest) }}</dd>
+        </div>
+      </dl>
+      <section class="box">
+        <h3>{{ t('flat.purchase.payments') }}</h3>
+        <svg
+          class="chart"
+          viewBox="0 0 100 40"
+          preserveAspectRatio="none"
+          role="img"
+          [attr.aria-label]="t('flat.purchase.payments')"
+        >
+          @for (bar of bars(); track bar.year) {
+            <g>
+              <title>
+                {{
+                  t('flat.purchase.year', {
+                    year: bar.year,
+                    capital: bar.capitalText,
+                    interest: bar.interestText,
+                  })
+                }}
+              </title>
+              <rect
+                class="capital"
+                [attr.x]="bar.x"
+                [attr.y]="bar.top + bar.interest"
+                [attr.width]="bar.width"
+                [attr.height]="bar.capital"
+              />
+              <rect
+                class="interest"
+                [attr.x]="bar.x"
+                [attr.y]="bar.top"
+                [attr.width]="bar.width"
+                [attr.height]="bar.interest"
+              />
+            </g>
+          }
+        </svg>
+        <div class="legend">
+          <span><i class="dot capital"></i>{{ t('flat.purchase.capital') }}</span>
+          <span><i class="dot interest"></i>{{ t('flat.purchase.interestPart') }}</span>
+          <span class="end">{{ t('flat.purchase.span', { years: purchase().years }) }}</span>
+        </div>
+      </section>
+      <section class="box">
+        <h3>{{ t('flat.purchase.collected') }}</h3>
+        <div class="progress tall"><i [style.width.%]="savedPercent()"></i></div>
+        <p class="muted">
+          {{
+            t('flat.purchase.collectedText', {
+              saved: flatTextService.money(purchase().saved),
+              cash: flatTextService.money(plan().cash),
+              percent: contributionPercent(),
+            })
+          }}
+        </p>
+      </section>
+    </div>
+  </div>
+  <section class="box">
+    <h3>{{ t('flat.purchase.stages') }}</h3>
+    <div class="stages">
+      @for (step of steps; track step; let position = $index) {
+        @let done = purchase().doneSteps.includes(step);
+        <button
+          type="button"
+          role="checkbox"
+          [attr.aria-checked]="done"
+          [attr.data-testid]="'step-' + step"
+          (click)="toggle(step)"
+        >
+          <i aria-hidden="true">{{ done ? '✓' : position + 1 }}</i>
+          <span>{{ t('flat.purchase.steps.' + step) }}</span>
+        </button>
+      }
+    </div>
+  </section>
+</ng-container>
