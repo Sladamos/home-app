@@ -11,7 +11,10 @@ const DOOR = opening('DOOR', { direction: 'VERTICAL', x: 400, y: 100, length: 80
 
 describe('PlanGeometryService', () => {
   const geometry = () => TestBed.inject(PlanGeometryService);
-  const kinds = (layout: PlanLayout) => geometry().problems(layout).map(({ kind }) => kind);
+  const kinds = (layout: PlanLayout) =>
+    geometry()
+      .problems(layout)
+      .map(({ kind }) => kind);
   const withItems = (...items: PlanItem[]): PlanLayout => ({ ...TWO_ROOMS, items });
 
   it('counts the area of all rooms in square metres', () => {

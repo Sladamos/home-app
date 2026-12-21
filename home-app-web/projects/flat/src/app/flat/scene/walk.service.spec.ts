@@ -73,8 +73,7 @@ describe('WalkService', () => {
 
     for (const { area, name: room } of layout.rooms) {
       const inside = places.some(
-        ([x, y]) =>
-          x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.length,
+        ([x, y]) => x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.length,
       );
       expect(inside, room).toBe(true);
     }

@@ -14,7 +14,10 @@ describe('FlatDraftService', () => {
   });
 
   it('brings a flat back unchanged', () => {
-    const flat = flatNamed('Kwiatowa', { visitAt: '2026-12-28T11:00:00', notes: 'Klucz u sąsiada' });
+    const flat = flatNamed('Kwiatowa', {
+      visitAt: '2026-12-28T11:00:00',
+      notes: 'Klucz u sąsiada',
+    });
     const draft = service().draftOf(flat);
 
     const request = service().requestOf(draft, flat);
@@ -51,6 +54,16 @@ describe('FlatDraftService', () => {
     expect(request.visitAt).toBeUndefined();
   });
 
+  it.each([
+    ['www.otodom.pl/oferta/7', 'https://www.otodom.pl/oferta/7'],
+    [' http://olx.pl/7 ', 'http://olx.pl/7'],
+    ['', ''],
+  ])('makes a web address out of "%s"', (link, address) => {
+    const draft = { ...service().draftOf(null), name: 'Długa', link };
+
+    expect(service().requestOf(draft, null).link).toBe(address);
+  });
+
   it('reads a decimal comma', () => {
     const draft = { ...service().draftOf(null), name: 'Długa', size: '48,5' };
 
@@ -78,18 +91,9 @@ describe('FlatDraftService', () => {
 
   it.each([
     [{ name: ' ' }, { name: 'flat.validation.name' }],
-    [
-      { name: 'A', rent: 'dużo' },
-      { rent: 'flat.form.wrongNumber' },
-    ],
-    [
-      { name: 'A', floor: '2,5' },
-      { floor: 'flat.form.wrongNumber' },
-    ],
-    [
-      { name: 'A', rent: '-5' },
-      { rent: 'flat.form.wrongNumber' },
-    ],
+    [{ name: 'A', rent: 'dużo' }, { rent: 'flat.form.wrongNumber' }],
+    [{ name: 'A', floor: '2,5' }, { floor: 'flat.form.wrongNumber' }],
+    [{ name: 'A', rent: '-5' }, { rent: 'flat.form.wrongNumber' }],
     [{ name: 'A', size: '48,5', floor: '0' }, {}],
   ])('finds problems in %o', (change, problems) => {
     expect(service().problemsOf({ ...service().draftOf(null), ...change })).toEqual(problems);
