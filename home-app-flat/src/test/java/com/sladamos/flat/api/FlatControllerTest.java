@@ -3,7 +3,6 @@ package com.sladamos.flat.api;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -83,9 +82,9 @@ class FlatControllerTest {
         api.read("/flats")
                 .andExpect(jsonPath("$[0].status").value("NEW"))
                 .andExpect(jsonPath("$[0].costs.rent").value(0))
-                .andExpect(jsonPath("$[0].facts.size").value(nullValue()))
-                .andExpect(jsonPath("$[0].facts.rooms").value(nullValue()))
-                .andExpect(jsonPath("$[0].visitAt").value(nullValue()))
+                .andExpect(jsonPath("$[0].facts.size").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$[0].facts.rooms").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$[0].visitAt").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$[0].amenities", hasSize(0)))
                 .andExpect(jsonPath("$[0].impressions.quiet").value(3));
     }

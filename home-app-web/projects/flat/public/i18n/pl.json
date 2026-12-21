@@ -237,12 +237,6 @@
       "collected": "Uzbierane",
       "collectedText": "{{saved}} z {{cash}}. Wkład własny to {{percent}} % ceny.",
       "stages": "Etapy",
-      "years": {
-        "one": "{{count}} rok",
-        "few": "{{count}} lata",
-        "many": "{{count}} lat",
-        "other": "{{count}} roku"
-      },
       "steps": {
         "CREDIT_SCORE": "Zdolność kredytowa sprawdzona w kilku bankach",
         "CONTRIBUTION": "Wkład własny i zapas na wykończenie",
@@ -253,7 +247,14 @@
         "CREDIT_APPLICATION": "Wniosek kredytowy",
         "NOTARY": "Akt notarialny",
         "HANDOVER": "Protokół odbioru i przepisanie liczników"
-      }
+      },
+      "yearCount": {
+        "one": "{{count}} rok",
+        "few": "{{count}} lata",
+        "many": "{{count}} lat",
+        "other": "{{count}} roku"
+      },
+      "years": "Kredyt na"
     },
     "plan": {
       "create": "Zrób plan",

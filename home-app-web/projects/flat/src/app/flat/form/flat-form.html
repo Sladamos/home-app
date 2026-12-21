@@ -55,17 +55,6 @@
             }
           </div>
         }
-        <div class="f">
-          <span class="f-label" id="flat-visit-date">{{ t('flat.form.visit') }}</span>
-          <app-date-field
-            testId="field-visit-date"
-            labelledBy="flat-visit-date"
-            [allowFuture]="true"
-            [allowEmpty]="true"
-            [value]="draft().visitDate"
-            (valueChange)="change({ visitDate: $event })"
-          />
-        </div>
         @for (field of factFields; track field) {
           <div class="f" [class.err]="problems()[field]">
             <label [for]="'flat-' + field">{{ t('flat.form.' + field) }}</label>
@@ -83,15 +72,28 @@
             }
           </div>
         }
-        <div class="f" [class.waiting]="!draft().visitDate">
-          <span class="f-label" aria-hidden="true">{{ t('flat.form.visitTime') }}</span>
-          <app-time-field
-            testId="field-visit-time"
-            [label]="t('flat.form.visitTime')"
-            [value]="draft().visitTime"
-            (valueChange)="change({ visitTime: $event })"
+        <div class="f">
+          <span class="f-label" id="flat-visit-date">{{ t('flat.form.visit') }}</span>
+          <app-date-field
+            testId="field-visit-date"
+            labelledBy="flat-visit-date"
+            [allowFuture]="true"
+            [allowEmpty]="true"
+            [value]="draft().visitDate"
+            (valueChange)="change({ visitDate: $event })"
           />
         </div>
+        @if (draft().visitDate) {
+          <div class="f">
+            <span class="f-label" aria-hidden="true">{{ t('flat.form.visitTime') }}</span>
+            <app-time-field
+              testId="field-visit-time"
+              [label]="t('flat.form.visitTime')"
+              [value]="draft().visitTime"
+              (valueChange)="change({ visitTime: $event })"
+            />
+          </div>
+        }
       </div>
       <div class="strip">
         @for (photo of photos(); track photo.id; let position = $index) {

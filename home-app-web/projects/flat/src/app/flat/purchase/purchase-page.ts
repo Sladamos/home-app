@@ -91,7 +91,7 @@ export class PurchasePage {
         return this.percent(value);
       case 'years':
         return this.translocoService.translate(
-          this.localFormatService.pluralKey('flat.purchase.years', value),
+          this.localFormatService.pluralKey('flat.purchase.yearCount', value),
           { count: value },
         );
       case 'extraCosts': {

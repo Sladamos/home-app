@@ -917,9 +917,6 @@ textarea {
 .fields .half {
   grid-column: span 5;
 }
-.fields .waiting {
-  opacity: 0.5;
-}
 .flat-form .picks {
   margin: 0;
 }

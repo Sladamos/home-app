@@ -1,5 +1,6 @@
 package com.sladamos.flat.application.flat;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.sladamos.flat.domain.flat.FlatAmenity;
 import com.sladamos.flat.domain.flat.FlatStatus;
 import com.sladamos.flat.domain.visit.VisitAnswer;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Schema(
         requiredProperties = {
             "id",

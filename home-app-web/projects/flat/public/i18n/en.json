@@ -237,12 +237,6 @@
       "collected": "Saved",
       "collectedText": "{{saved}} of {{cash}}. The contribution is {{percent}}% of the price.",
       "stages": "Stages",
-      "years": {
-        "one": "{{count}} year",
-        "few": "{{count}} years",
-        "many": "{{count}} years",
-        "other": "{{count}} years"
-      },
       "steps": {
         "CREDIT_SCORE": "Borrowing power checked in a few banks",
         "CONTRIBUTION": "Contribution and money for finishing",
@@ -253,7 +247,14 @@
         "CREDIT_APPLICATION": "Credit application",
         "NOTARY": "Notarial deed",
         "HANDOVER": "Handover and meters signed over"
-      }
+      },
+      "yearCount": {
+        "one": "{{count}} year",
+        "few": "{{count}} years",
+        "many": "{{count}} years",
+        "other": "{{count}} years"
+      },
+      "years": "Credit for"
     },
     "plan": {
       "create": "Make a plan",
