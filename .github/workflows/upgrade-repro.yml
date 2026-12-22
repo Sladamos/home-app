@@ -10,7 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        from: ['2.0.3', '2.3.1', '2.4.0']
+        from: ['2.0.3', '2.4.0']
+        running: [true, false]
     steps:
       - name: Download both installers
         shell: bash
@@ -26,6 +27,14 @@ jobs:
           $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', (Resolve-Path old\*.msi), '/qn', '/l*v', "$PWD\old.log"
           "exit $($p.ExitCode)"
           Get-ChildItem 'C:\Program Files\HomeApp\app' | Select-Object Name, Length
+      - name: Start the old HomeApp and leave it running
+        if: matrix.running
+        shell: pwsh
+        run: |
+          $env:LOCALAPPDATA = "$PWD\local"
+          Start-Process 'C:\Program Files\HomeApp\HomeApp.exe'
+          Start-Sleep 25
+          Get-Process | Where-Object { $_.Path -like 'C:\Program Files\HomeApp\*' } | Select-Object Id, ProcessName, Path
       - name: Update like HomeApp does
         shell: cmd
         run: |
@@ -38,15 +47,17 @@ jobs:
           Get-Content "$app\HomeApp.cfg" | Select-String 'app-version'
           $missing = @('home-app-launcher-1.0.jar') + (Get-Content "$app\HomeApp.cfg" | Select-String '^app.classpath=\$APPDIR\\(.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value }) | Where-Object { -not (Test-Path (Join-Path $app $_)) }
           "missing: $($missing.Count)"; $missing | Select-Object -First 20
+          Get-Process | Where-Object { $_.Path -like 'C:\Program Files\HomeApp\*' } | Select-Object Id, ProcessName
+          (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction Ignore).PendingFileRenameOperations | Where-Object { $_ -like '*HomeApp*' } | Select-Object -First 20
           & 'C:\Program Files\HomeApp\runtime\bin\java.exe' -version
           if ($missing.Count -gt 0) { exit 1 }
       - name: Show what the installer did
         if: always()
         shell: pwsh
         run: |
-          Select-String -Path new.log -Pattern 'Return value 3|error|RemoveExistingProducts|home-app-launcher-1.0.jar' | Select-Object -First 60 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(250, $_.Line.Length)) }
+          Select-String -Path new.log -Pattern 'Return value 3|RemoveExistingProducts|home-app-launcher-1.0.jar|in use|RestartManager|reboot|1603|MSI \\(s\\).*Note' | Select-Object -First 60 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(250, $_.Line.Length)) }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logs-${{ matrix.from }}
+          name: logs-${{ matrix.from }}-${{ matrix.running }}
           path: '*.log'
