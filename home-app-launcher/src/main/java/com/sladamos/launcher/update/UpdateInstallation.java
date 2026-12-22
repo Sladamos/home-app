@@ -25,7 +25,11 @@ public class UpdateInstallation {
         return signedInstallerDownload.installerBefore(installedVersion);
     }
 
-    public void startAfterThisProgramEnds(Path installer) {
-        installerStart.startAfterThisProgramEnds(installer);
+    public Optional<Path> installerOf(AppVersion version) {
+        return signedInstallerDownload.installerOf(version);
+    }
+
+    public void startAfterThisProgramEnds(UpdateInstallers installers) {
+        installerStart.startAfterThisProgramEnds(installers);
     }
 }

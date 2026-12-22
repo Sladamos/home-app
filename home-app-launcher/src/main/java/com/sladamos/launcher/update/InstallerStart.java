@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 public class InstallerStart {
 
@@ -18,9 +19,10 @@ public class InstallerStart {
         this.installedApplication = installedApplication;
     }
 
-    public void startAfterThisProgramEnds(Path installer) {
-        long processId = ProcessHandle.current().pid();
-        UpdateHandover handover = new UpdateHandover(processId, installer, installedApplication);
+    public void startAfterThisProgramEnds(UpdateInstallers installers) {
+        ProcessHandle current = ProcessHandle.current();
+        HomeAppProcess process = new HomeAppProcess(current.pid(), imageNameOf(current));
+        UpdateHandover handover = new UpdateHandover(process, installers, installedApplication);
         Path script = updatesFolder.resolve(SCRIPT_NAME);
         try {
             Files.writeString(script, updateScript.textFor(handover), StandardCharsets.UTF_8);
@@ -29,7 +31,12 @@ public class InstallerStart {
                     .redirectError(ProcessBuilder.Redirect.DISCARD)
                     .start();
         } catch (IOException exception) {
-            throw new UpdateFailedException("Could not start the installer " + installer, exception);
+            throw new UpdateFailedException("Could not start the installer " + installers.wanted(), exception);
         }
+    }
+
+    private String imageNameOf(ProcessHandle process) {
+        Optional<String> command = process.info().command();
+        return command.map(Path::of).map(Path::getFileName).map(Path::toString).orElse(installedApplication.getFileName().toString());
     }
 }

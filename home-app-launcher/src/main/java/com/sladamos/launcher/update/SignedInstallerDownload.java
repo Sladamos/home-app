@@ -35,6 +35,10 @@ public class SignedInstallerDownload {
         return installerDownload.installerBefore(installedVersion);
     }
 
+    public Optional<Path> installerOf(AppVersion version) {
+        return installerDownload.installerOf(version);
+    }
+
     private void deleteRejected(Path downloaded) {
         try {
             Files.deleteIfExists(downloaded);

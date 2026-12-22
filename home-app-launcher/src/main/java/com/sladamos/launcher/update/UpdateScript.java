@@ -7,7 +7,7 @@ public class UpdateScript {
     private static final String LINE_END = "\r\n";
 
     public String textFor(UpdateHandover handover) {
-        String processId = String.valueOf(handover.processId());
+        String processId = String.valueOf(handover.process().id());
         List<String> lines = List.of(
                 "@echo off",
                 "chcp 65001 >nul",
@@ -17,7 +17,7 @@ public class UpdateScript {
                 "  ping -n 2 127.0.0.1 >nul",
                 "  goto wait",
                 ")",
-                "msiexec /i \"" + handover.installer() + "\" /passive /norestart",
+                "msiexec /i \"" + handover.installers().wanted() + "\" /passive /norestart",
                 "start \"\" \"" + handover.application() + "\"");
         return String.join(LINE_END, lines) + LINE_END;
     }

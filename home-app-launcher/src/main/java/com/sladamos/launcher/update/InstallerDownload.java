@@ -89,6 +89,10 @@ public class InstallerDownload {
                 .findFirst();
     }
 
+    public Optional<Path> installerOf(AppVersion version) {
+        return Optional.empty();
+    }
+
     private List<Path> filesInUpdatesFolder() {
         if (!Files.isDirectory(updatesFolder)) {
             return List.of();

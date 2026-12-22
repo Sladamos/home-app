@@ -154,6 +154,18 @@ class InstallerDownloadTest {
     }
 
     @Test
+    void findsTheKeptInstallerOfTheInstalledVersionToComeBackToWhenAnUpdateBreaks() throws IOException {
+        for (String name : List.of("HomeApp-1.6.0.msi", "HomeApp-1.7.0.msi")) {
+            Files.writeString(updatesFolder.resolve(name), name);
+        }
+
+        Optional<Path> kept = installerDownload().installerOf(new AppVersion(1, 6, 0));
+
+        assertThat(kept).contains(updatesFolder.resolve("HomeApp-1.6.0.msi"));
+        assertThat(installerDownload().installerOf(new AppVersion(1, 5, 0))).isEmpty();
+    }
+
+    @Test
     void removesNothingWhenNoUpdateWasEverDownloaded() {
         InstallerDownload installerDownload =
                 new InstallerDownload(HttpClient.newHttpClient(), updatesFolder.resolve("updates"));
@@ -162,6 +174,7 @@ class InstallerDownloadTest {
 
         assertThat(updatesFolder.resolve("updates")).doesNotExist();
         assertThat(installerDownload.installerBefore(new AppVersion(1, 4, 0))).isEmpty();
+        assertThat(installerDownload.installerOf(new AppVersion(1, 4, 0))).isEmpty();
     }
 
     @Test
