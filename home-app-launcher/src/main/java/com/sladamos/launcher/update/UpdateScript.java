@@ -34,8 +34,8 @@ public class UpdateScript {
                 // A power cut in the middle leaves HomeApp without files; Windows runs this again at the next sign-in.
                 REG + " add " + NEXT_SIGN_IN + MARK + " /t REG_SZ /d \"cmd.exe /c \\\"%~f0\\\"\" /f >nul",
                 ":wait",
-                "tasklist /FI \"PID eq " + processId + "\" /FI \"IMAGENAME eq " + process.imageName() + "\" /NH | find \""
-                        + processId + "\" >nul",
+                "tasklist /FI \"PID eq " + processId + "\" /FI \"IMAGENAME eq " + process.imageName()
+                        + "\" /NH | find \"" + processId + "\" >nul",
                 "if not errorlevel 1 (",
                 "  ping -n 2 127.0.0.1 >nul",
                 "  goto wait",
