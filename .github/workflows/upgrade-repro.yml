@@ -1,0 +1,52 @@
+name: Upgrade repro
+on:
+  push:
+    branches: [fix/safe-updates]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        from: ['2.0.3', '2.3.1', '2.4.0']
+    steps:
+      - name: Download both installers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "core-pc-v${{ matrix.from }}" -R "$GITHUB_REPOSITORY" -p '*.msi' -D old
+          gh release download core-pc-v2.5.0 -R "$GITHUB_REPOSITORY" -p '*.msi' -D new
+          ls old new
+      - name: Install the old version
+        shell: pwsh
+        run: |
+          $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', (Resolve-Path old\*.msi), '/qn', '/l*v', "$PWD\old.log"
+          "exit $($p.ExitCode)"
+          Get-ChildItem 'C:\Program Files\HomeApp\app' | Select-Object Name, Length
+      - name: Update like HomeApp does
+        shell: cmd
+        run: |
+          for %%f in (new\*.msi) do msiexec /i "%%~ff" /passive /norestart /l*v "%CD%\new.log"
+          echo exit %ERRORLEVEL%
+      - name: Check the installed files
+        shell: pwsh
+        run: |
+          $app = 'C:\Program Files\HomeApp\app'
+          Get-Content "$app\HomeApp.cfg" | Select-String 'app-version'
+          $missing = @('home-app-launcher-1.0.jar') + (Get-Content "$app\HomeApp.cfg" | Select-String '^app.classpath=\$APPDIR\\(.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value }) | Where-Object { -not (Test-Path (Join-Path $app $_)) }
+          "missing: $($missing.Count)"; $missing | Select-Object -First 20
+          & 'C:\Program Files\HomeApp\runtime\bin\java.exe' -version
+          if ($missing.Count -gt 0) { exit 1 }
+      - name: Show what the installer did
+        if: always()
+        shell: pwsh
+        run: |
+          Select-String -Path new.log -Pattern 'Return value 3|error|RemoveExistingProducts|home-app-launcher-1.0.jar' | Select-Object -First 60 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(250, $_.Line.Length)) }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ matrix.from }}
+          path: '*.log'
