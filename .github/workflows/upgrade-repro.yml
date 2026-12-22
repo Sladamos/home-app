@@ -40,6 +40,7 @@ jobs:
         run: |
           for %%f in (new\*.msi) do msiexec /i "%%~ff" /passive /norestart /l*v "%CD%\new.log"
           echo exit %ERRORLEVEL%
+          exit /b 0
       - name: Check the installed files
         shell: pwsh
         run: |
@@ -48,7 +49,16 @@ jobs:
           $missing = @('home-app-launcher-1.0.jar') + (Get-Content "$app\HomeApp.cfg" | Select-String '^app.classpath=\$APPDIR\\(.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value }) | Where-Object { -not (Test-Path (Join-Path $app $_)) }
           "missing: $($missing.Count)"; $missing | Select-Object -First 20
           Get-Process | Where-Object { $_.Path -like 'C:\Program Files\HomeApp\*' } | Select-Object Id, ProcessName
-          (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction Ignore).PendingFileRenameOperations | Where-Object { $_ -like '*HomeApp*' } | Select-Object -First 20
+          $ops = @((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction Ignore).PendingFileRenameOperations)
+          $gone = @{}
+          for ($i = 0; $i + 1 -lt $ops.Count; $i += 2) {
+            $from = $ops[$i] -replace '^\\\?\?\\', ''; $to = $ops[$i + 1] -replace '^!?\\\?\?\\', ''
+            if ($from -notlike '*HomeApp*' -and $to -notlike '*HomeApp*') { continue }
+            if ($to -eq '') { $gone[$from] = $true } else { $gone.Remove($to); $gone[$from] = $true }
+          }
+          "after a restart these files would be gone: $($gone.Keys.Count)"
+          $gone.Keys | Where-Object { $_ -like '*\HomeApp\app\*' } | Select-Object -First 15
+          if ($gone.Keys | Where-Object { $_ -like '*home-app-launcher-1.0.jar' }) { 'THE MAIN FILE IS REMOVED AT THE NEXT RESTART'; exit 1 }
           & 'C:\Program Files\HomeApp\runtime\bin\java.exe' -version
           if ($missing.Count -gt 0) { exit 1 }
       - name: Show what the installer did
