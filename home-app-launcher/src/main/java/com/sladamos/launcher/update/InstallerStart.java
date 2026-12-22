@@ -37,6 +37,10 @@ public class InstallerStart {
 
     private String imageNameOf(ProcessHandle process) {
         Optional<String> command = process.info().command();
-        return command.map(Path::of).map(Path::getFileName).map(Path::toString).orElse(installedApplication.getFileName().toString());
+        String installedName = installedApplication.getFileName().toString();
+        return command.map(Path::of)
+                .map(Path::getFileName)
+                .map(Path::toString)
+                .orElse(installedName);
     }
 }

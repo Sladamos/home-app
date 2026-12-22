@@ -90,7 +90,11 @@ public class InstallerDownload {
     }
 
     public Optional<Path> installerOf(AppVersion version) {
-        return Optional.empty();
+        List<Path> files = filesInUpdatesFolder();
+        return installersAmong(files).stream()
+                .filter(installer -> installer.version().equals(version))
+                .map(SavedInstaller::file)
+                .findFirst();
     }
 
     private List<Path> filesInUpdatesFolder() {

@@ -42,7 +42,8 @@ public class CoreUpdates {
                 previous.orElseThrow(() -> new UpdateFailedException("No installer of an earlier HomeApp is kept"));
         foregroundHandover.allowNextProgramToComeToFront();
         Optional<Path> kept = updateInstallation.installerOf(installedVersion);
-        updateInstallation.startAfterThisProgramEnds(new UpdateInstallers(installer.file(), kept));
+        UpdateInstallers installers = new UpdateInstallers(installer.file(), kept);
+        updateInstallation.startAfterThisProgramEnds(installers);
         log.info(
                 "Going back to HomeApp {} after a failed start",
                 installer.version().text());
@@ -55,7 +56,8 @@ public class CoreUpdates {
     public void installAfterThisProgramEnds(Path installer) {
         AppVersion installedVersion = updateCheck.installedVersion();
         Optional<Path> kept = updateInstallation.installerOf(installedVersion);
+        UpdateInstallers installers = new UpdateInstallers(installer, kept);
         foregroundHandover.allowNextProgramToComeToFront();
-        updateInstallation.startAfterThisProgramEnds(new UpdateInstallers(installer, kept));
+        updateInstallation.startAfterThisProgramEnds(installers);
     }
 }
