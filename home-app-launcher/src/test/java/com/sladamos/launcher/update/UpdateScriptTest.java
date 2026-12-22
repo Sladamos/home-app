@@ -54,12 +54,15 @@ class UpdateScriptTest {
                         "\"%SystemRoot%\\System32\\reg.exe\" delete " + NEXT_SIGN_IN
                                 + " /v HomeAppUpdate /f >nul 2>nul",
                         "start \"\" \"" + APPLICATION + "\"");
+        Path homeAppFolder = APPLICATION.getParent();
+        Path appFolder = homeAppFolder.resolve("app");
+        Path javaLibrary = homeAppFolder.resolve("runtime").resolve("bin").resolve("java.dll");
         assertThat(script.lines())
                 .contains(
-                        "if not exist \"C:\\Program Files\\HomeApp\\app\\HomeApp.cfg\" exit /b 1",
-                        "if not exist \"C:\\Program Files\\HomeApp\\app\\*.jar\" exit /b 1",
-                        "if not exist \"C:\\Program Files\\HomeApp\\app\\lib\\*.jar\" exit /b 1",
-                        "if not exist \"C:\\Program Files\\HomeApp\\runtime\\bin\\java.dll\" exit /b 1");
+                        "if not exist \"" + appFolder.resolve("HomeApp.cfg") + "\" exit /b 1",
+                        "if not exist \"" + appFolder + "\\*.jar\" exit /b 1",
+                        "if not exist \"" + appFolder.resolve("lib") + "\\*.jar\" exit /b 1",
+                        "if not exist \"" + javaLibrary + "\" exit /b 1");
     }
 
     @Test

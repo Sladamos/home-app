@@ -89,7 +89,7 @@ public class UpdateScript {
     }
 
     private List<String> fileCheck(Path application) {
-        Path applicationFolder = application.toAbsolutePath().getParent();
+        Path applicationFolder = application.getParent();
         Path appFolder = applicationFolder.resolve("app");
         Path javaLibrary = applicationFolder.resolve("runtime").resolve("bin").resolve("java.dll");
         List<String> needed = List.of(
