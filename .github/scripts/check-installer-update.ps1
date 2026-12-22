@@ -106,12 +106,13 @@ foreach ($old in $From) {
             Write-Host "HomeApp $old runs at $address"
         }
 
+        $removedBefore = @(Get-FilesRemovedAtRestart)
         $log = Join-Path $folder 'update.log'
         $process = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', "`"$Installer`"", '/passive', '/norestart', '/l*v', "`"$log`""
         $problems = @()
         if ($process.ExitCode -ne 0) { $problems += "the installer ended with $($process.ExitCode)" }
         if (Get-HomeAppProcesses) { $problems += 'the old HomeApp still runs' }
-        $removed = @(Get-FilesRemovedAtRestart)
+        $removed = @(Get-FilesRemovedAtRestart | Where-Object { $removedBefore -notcontains $_ })
         if ($removed.Count -gt 0) { $problems += "a restart would remove $($removed.Count) files, such as $($removed[0])" }
         $missing = @(Get-MissingFiles)
         if ($missing.Count -gt 0) { $problems += "$($missing.Count) files are missing, such as $($missing[0])" }
