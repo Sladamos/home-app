@@ -26,8 +26,9 @@ public class CoreUpdates {
         return updateCheck.newerRelease();
     }
 
-    public void keepNewestInstallers() {
-        updateInstallation.keepNewestInstallers();
+    public void keepOnlyTheRunningInstaller() {
+        AppVersion installedVersion = updateCheck.installedVersion();
+        updateInstallation.removeInstallersOlderThan(installedVersion);
     }
 
     public InstallationOutcome lastInstallation() {

@@ -33,6 +33,7 @@ Option 2 in both cases.
 - The update script adds `HomeAppUpdate` under `HKCU\...\RunOnce` before anything else. It waits for this HomeApp process by its id and image name, so a program that got the same id after a restart does not hold the update.
 - After `msiexec` the script checks `HomeApp.cfg`, the jars in `app` and `app\lib` and `runtime\bin\java.dll`. A failed or incomplete installation is tried once more. Then the script installs the kept installer of the version that worked, if there is one. Code 1602 (cancelled by the user) is not repeated.
 - The script writes how it ended to `update-result.txt` and keeps logs (`install-update.log`, `install-back.log`) in the updates folder. The next start shows a tray warning when the update failed or was cancelled.
+- Only the installer of the running version stays in the updates folder. Older installers are removed once the new version has started. During an update the previous installer is still there, so the script can go back to it.
 - The mark is removed once HomeApp is complete. It stays only when HomeApp is still broken, so the next sign-in tries again.
 - Every release runs `check-installer-update.ps1` on a clean Windows runner. It updates 2.0.3 and the previous release, with HomeApp running and closed. It cuts an update off during `InstallFiles` and signs in again. It gives the updater a broken installer, stops HomeApp hard and starts it with ports 80 and 41810 taken. The release stops when any case breaks HomeApp.
 
@@ -49,3 +50,4 @@ Option 2 in both cases.
 - The installer closes HomeApp without asking, so unsaved input in an open page is lost. The updater already closed it the same way.
 - An installer started by hand and cut off in the middle is not protected, because HomeApp did not start it. Running the installer again fixes it.
 - The release takes several minutes longer.
+- After the new version has started once, "Go back to the previous version" has no installer to go back to. The updates folder holds about 150 MB instead of 300 MB.

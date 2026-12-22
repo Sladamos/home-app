@@ -19,7 +19,6 @@ public class SignedInstallerDownload {
         Path downloaded = installerDownload.download(installer, downloadProgress);
         try {
             installerSignature.verify(downloaded);
-            installerDownload.keepNewestInstallers();
             return downloaded;
         } catch (UpdateFailedException exception) {
             deleteRejected(downloaded);
@@ -27,8 +26,8 @@ public class SignedInstallerDownload {
         }
     }
 
-    public void keepNewestInstallers() {
-        installerDownload.keepNewestInstallers();
+    public void removeInstallersOlderThan(AppVersion runningVersion) {
+        installerDownload.removeInstallersOlderThan(runningVersion);
     }
 
     public Optional<SavedInstaller> installerBefore(AppVersion installedVersion) {

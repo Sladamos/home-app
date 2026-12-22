@@ -129,15 +129,21 @@ function Get-NextSignInMark {
 }
 
 # HomeApp remembers shown and put off versions there; anything else is rubbish.
-function Get-LeftoverProblems([string] $updates, [string[]] $alsoAllowed = @()) {
+function Get-LeftoverProblems([string] $updates, [string[]] $alsoAllowed = @(), [int] $keptInstallers = 1) {
     $problems = @()
     $names = @('install-update\.cmd', 'install-update\.log', 'install-back\.log', 'seen\.properties', 'put-off\.properties') + $alsoAllowed
     $allowed = '^(HomeApp-[0-9.]+\.msi|' + ($names -join '|') + ')$'
+    # HomeApp removes the older installers in the background after it started.
+    for ($second = 0; $second -lt 60; $second++) {
+        $installers = @(Get-ChildItem $updates -Filter 'HomeApp-*.msi' -File -ErrorAction Ignore)
+        if ($installers.Count -le $keptInstallers) { break }
+        Start-Sleep -Seconds 1
+    }
     $files = @(Get-ChildItem $updates -Recurse -File -ErrorAction Ignore)
     $unexpected = @($files | Where-Object { $_.Name -notmatch $allowed })
     if ($unexpected.Count -gt 0) { $problems += "the updates folder keeps $($unexpected.Name -join ', ')" }
     $installers = @($files | Where-Object { $_.Name -like 'HomeApp-*.msi' })
-    if ($installers.Count -gt 2) { $problems += "the updates folder keeps $($installers.Count) installers" }
+    if ($installers.Count -gt $keptInstallers) { $problems += "the updates folder keeps $($installers.Count) installers: $($installers.Name -join ', ')" }
     $megabytes = [Math]::Round((($files | Measure-Object Length -Sum).Sum) / 1MB)
     Write-Host "The updates folder holds $($files.Count) files, $megabytes MB: $($files.Name -join ', ')"
     return $problems
@@ -338,7 +344,8 @@ if ($result -notlike 'failed *') { $problems += "the updater wrote '$result' ins
 $address = Wait-HomeAppAddress $localAppData
 $problems += @(Get-AnswerProblems $address "HomeApp $previous after the failed update")
 # The version it went back to may be older than this release and not read the result yet; the next update overwrites it.
-$problems += @(Get-LeftoverProblems $updates @('update-result\.txt'))
+# The broken installer stays next to the kept one until the next update replaces it.
+$problems += @(Get-LeftoverProblems $updates @('update-result\.txt') 2)
 Stop-HomeApp
 Report "A broken installer for an update from $previous" $problems 'leaves the working version'
 
