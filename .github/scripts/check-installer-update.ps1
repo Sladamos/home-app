@@ -128,6 +128,28 @@ function Get-NextSignInMark {
     return (Get-ItemProperty $key -Name HomeAppUpdate -ErrorAction Ignore).HomeAppUpdate
 }
 
+function Get-LeftoverProblems([string] $updates) {
+    $problems = @()
+    $allowed = '^(HomeApp-[0-9.]+\.msi|install-update\.cmd|install-update\.log|install-back\.log)$'
+    $files = @(Get-ChildItem $updates -Recurse -File -ErrorAction Ignore)
+    $unexpected = @($files | Where-Object { $_.Name -notmatch $allowed })
+    if ($unexpected.Count -gt 0) { $problems += "the updates folder keeps $($unexpected.Name -join ', ')" }
+    $installers = @($files | Where-Object { $_.Name -like 'HomeApp-*.msi' })
+    if ($installers.Count -gt 2) { $problems += "the updates folder keeps $($installers.Count) installers" }
+    $megabytes = [Math]::Round((($files | Measure-Object Length -Sum).Sum) / 1MB)
+    Write-Host "The updates folder holds $($files.Count) files, $megabytes MB: $($files.Name -join ', ')"
+    return $problems
+}
+
+function Wait-ResultRead([string] $updates) {
+    $result = Join-Path $updates 'update-result.txt'
+    for ($second = 0; $second -lt 60; $second++) {
+        if (-not (Test-Path $result)) { return @() }
+        Start-Sleep -Seconds 1
+    }
+    return @('HomeApp did not read update-result.txt after starting')
+}
+
 function Report([string] $case, [string[]] $problems, [string] $works) {
     Write-Host '::endgroup::'
     if ($problems.Count -gt 0) {
@@ -284,6 +306,8 @@ if (-not $mark) {
     if ($result -ne 'installed') { $problems += "the updater wrote '$result' instead of installed" }
     $address = Wait-HomeAppAddress $localAppData
     $problems += @(Get-AnswerProblems $address 'HomeApp after the sign-in')
+    $problems += @(Wait-ResultRead $updates)
+    $problems += @(Get-LeftoverProblems $updates)
 }
 Stop-HomeApp
 Report "Signing in after an update from $previous was cut off" $problems 'finishes it'
@@ -311,8 +335,26 @@ $result = Get-Content (Join-Path $updates 'update-result.txt') -ErrorAction Igno
 if ($result -notlike 'failed *') { $problems += "the updater wrote '$result' instead of failed" }
 $address = Wait-HomeAppAddress $localAppData
 $problems += @(Get-AnswerProblems $address "HomeApp $previous after the failed update")
+$problems += @(Wait-ResultRead $updates)
+$problems += @(Get-LeftoverProblems $updates)
 Stop-HomeApp
 Report "A broken installer for an update from $previous" $problems 'leaves the working version'
+
+# Uninstalling leaves no program files and no mark for the next sign-in.
+Write-Host '::group::uninstall'
+Stop-HomeApp
+$problems = @()
+$keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+foreach ($product in Get-ItemProperty $keys -ErrorAction Ignore | Where-Object { $_.DisplayName -eq 'HomeApp' }) {
+    $removal = Start-Process msiexec -Wait -PassThru -ArgumentList '/x', $product.PSChildName, '/qn', '/norestart'
+    if ($removal.ExitCode -ne 0) { $problems += "uninstalling ended with $($removal.ExitCode)" }
+}
+if (Test-Path $installed) {
+    $left = @(Get-ChildItem $installed -Recurse -File -ErrorAction Ignore)
+    $problems += "uninstalling leaves $installed with $($left.Count) files, such as $($left[0].FullName)"
+}
+if (Get-NextSignInMark) { $problems += 'uninstalling leaves the update for the next sign-in' }
+Report 'Uninstalling HomeApp' $problems 'leaves nothing in Program Files'
 
 Remove-HomeApp
 if ($failures.Count -gt 0) {
