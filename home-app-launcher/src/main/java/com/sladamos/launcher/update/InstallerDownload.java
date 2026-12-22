@@ -63,6 +63,10 @@ public class InstallerDownload {
         }
     }
 
+    public void removeInstallersOlderThan(AppVersion runningVersion) {
+        keepNewestInstallers();
+    }
+
     public void keepNewestInstallers() {
         List<Path> files = filesInUpdatesFolder();
         List<Path> unfinished =
