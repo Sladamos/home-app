@@ -128,9 +128,11 @@ function Get-NextSignInMark {
     return (Get-ItemProperty $key -Name HomeAppUpdate -ErrorAction Ignore).HomeAppUpdate
 }
 
-function Get-LeftoverProblems([string] $updates) {
+# HomeApp remembers shown and put off versions there; anything else is rubbish.
+function Get-LeftoverProblems([string] $updates, [string[]] $alsoAllowed = @()) {
     $problems = @()
-    $allowed = '^(HomeApp-[0-9.]+\.msi|install-update\.cmd|install-update\.log|install-back\.log)$'
+    $names = @('install-update\.cmd', 'install-update\.log', 'install-back\.log', 'seen\.properties', 'put-off\.properties') + $alsoAllowed
+    $allowed = '^(HomeApp-[0-9.]+\.msi|' + ($names -join '|') + ')$'
     $files = @(Get-ChildItem $updates -Recurse -File -ErrorAction Ignore)
     $unexpected = @($files | Where-Object { $_.Name -notmatch $allowed })
     if ($unexpected.Count -gt 0) { $problems += "the updates folder keeps $($unexpected.Name -join ', ')" }
@@ -335,8 +337,8 @@ $result = Get-Content (Join-Path $updates 'update-result.txt') -ErrorAction Igno
 if ($result -notlike 'failed *') { $problems += "the updater wrote '$result' instead of failed" }
 $address = Wait-HomeAppAddress $localAppData
 $problems += @(Get-AnswerProblems $address "HomeApp $previous after the failed update")
-$problems += @(Wait-ResultRead $updates)
-$problems += @(Get-LeftoverProblems $updates)
+# The version it went back to may be older than this release and not read the result yet; the next update overwrites it.
+$problems += @(Get-LeftoverProblems $updates @('update-result\.txt'))
 Stop-HomeApp
 Report "A broken installer for an update from $previous" $problems 'leaves the working version'
 
