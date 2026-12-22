@@ -236,7 +236,7 @@ foreach ($port in 80, 41810) {
         $listener.Start()
         $listeners += $listener
     } catch {
-        $problems += "port $port could not be taken for the test: $($_.Exception.Message)"
+        Write-Host "Port $port is already closed to programs here, so HomeApp cannot use it either"
     }
 }
 $address = Start-HomeApp $localAppData
