@@ -45,6 +45,16 @@ class HomeAppUpdatesTest {
     private final AtomicInteger restarts = new AtomicInteger();
 
     @Test
+    void tellsOnceThatTheLastUpdateHadToStayOnTheWorkingVersion() throws IOException {
+        Files.createDirectories(updatesFolder());
+        Files.writeString(updatesFolder().resolve("update-result.txt"), "failed 1603\r\n");
+        Updates updates = updates(CORE_2_0, List.of(), List.of());
+
+        assertThat(updates.lastInstallation()).isEqualTo(InstallationOutcome.FAILED);
+        assertThat(updates.lastInstallation()).isEqualTo(InstallationOutcome.NONE);
+    }
+
+    @Test
     void staysQuietOnTheFirstStartEver() throws IOException {
         ModulePackage library = module(BOOKS_2_1, false);
 

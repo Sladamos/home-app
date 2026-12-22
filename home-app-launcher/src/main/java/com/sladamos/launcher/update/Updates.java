@@ -12,6 +12,8 @@ public interface Updates {
 
     List<FreshUpdate> freshUpdates();
 
+    InstallationOutcome lastInstallation();
+
     void offerWhenNewer(RunningApplication runningApplication);
 
     void checkOnRequest(RunningApplication runningApplication, UpdateNotice updateNotice);

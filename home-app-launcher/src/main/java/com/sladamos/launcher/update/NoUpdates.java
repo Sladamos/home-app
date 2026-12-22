@@ -15,6 +15,11 @@ public class NoUpdates implements Updates {
     public void confirmStart() {}
 
     @Override
+    public InstallationOutcome lastInstallation() {
+        return InstallationOutcome.NONE;
+    }
+
+    @Override
     public List<FreshUpdate> freshUpdates() {
         return List.of();
     }
