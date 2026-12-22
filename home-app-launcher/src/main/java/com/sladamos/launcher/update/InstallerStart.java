@@ -13,10 +13,16 @@ public class InstallerStart {
     private final Path updatesFolder;
     private final Path installedApplication;
     private final UpdateScript updateScript = new UpdateScript();
+    private final LastInstallation lastInstallation;
 
     public InstallerStart(Path updatesFolder, Path installedApplication) {
         this.updatesFolder = updatesFolder;
         this.installedApplication = installedApplication;
+        this.lastInstallation = new LastInstallation(updatesFolder);
+    }
+
+    public InstallationOutcome lastInstallation() {
+        return lastInstallation.outcome();
     }
 
     public void startAfterThisProgramEnds(UpdateInstallers installers) {

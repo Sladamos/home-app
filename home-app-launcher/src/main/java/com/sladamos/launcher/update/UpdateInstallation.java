@@ -29,6 +29,10 @@ public class UpdateInstallation {
         return signedInstallerDownload.installerOf(version);
     }
 
+    public InstallationOutcome lastInstallation() {
+        return installerStart.lastInstallation();
+    }
+
     public void startAfterThisProgramEnds(UpdateInstallers installers) {
         installerStart.startAfterThisProgramEnds(installers);
     }

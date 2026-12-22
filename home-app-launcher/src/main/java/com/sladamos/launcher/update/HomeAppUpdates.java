@@ -50,7 +50,7 @@ public class HomeAppUpdates implements Updates {
 
     @Override
     public InstallationOutcome lastInstallation() {
-        return InstallationOutcome.NONE;
+        return updateParts.coreUpdates().lastInstallation();
     }
 
     @Override

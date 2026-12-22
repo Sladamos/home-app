@@ -30,6 +30,10 @@ public class CoreUpdates {
         updateInstallation.keepNewestInstallers();
     }
 
+    public InstallationOutcome lastInstallation() {
+        return updateInstallation.lastInstallation();
+    }
+
     public Optional<AppVersion> rollbackVersion() {
         AppVersion installedVersion = updateCheck.installedVersion();
         return updateInstallation.installerBefore(installedVersion).map(SavedInstaller::version);

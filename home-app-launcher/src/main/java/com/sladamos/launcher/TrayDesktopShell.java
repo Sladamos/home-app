@@ -8,6 +8,7 @@ import com.sladamos.launcher.update.AppVersion;
 import com.sladamos.launcher.update.ApplicationRestart;
 import com.sladamos.launcher.update.FreshUpdate;
 import com.sladamos.launcher.update.FreshUpdateNames;
+import com.sladamos.launcher.update.InstallationOutcome;
 import com.sladamos.launcher.update.ModuleChoiceAssembly;
 import com.sladamos.launcher.update.UpdateFailedException;
 import com.sladamos.launcher.update.UpdateNotice;
@@ -30,6 +31,7 @@ import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.concurrent.atomic.AtomicReference;
@@ -193,6 +195,13 @@ public class TrayDesktopShell implements DesktopShell {
     }
 
     private void showHint(TrayIcon trayIcon) {
+        InstallationOutcome lastInstallation = updates.lastInstallation();
+        if (lastInstallation == InstallationOutcome.FAILED || lastInstallation == InstallationOutcome.CANCELLED) {
+            String key = "update." + lastInstallation.name().toLowerCase(Locale.ROOT);
+            trayIcon.displayMessage(
+                    texts.getString(key + ".title"), texts.getString(key + ".text"), TrayIcon.MessageType.WARNING);
+            return;
+        }
         List<FreshUpdate> freshUpdates = updates.freshUpdates();
         if (freshUpdates.isEmpty()) {
             trayIcon.displayMessage(
