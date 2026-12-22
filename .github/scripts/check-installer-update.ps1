@@ -124,8 +124,13 @@ foreach ($old in $From) {
             if (-not $address) {
                 $problems += 'the new HomeApp did not start'
             } else {
-                $answer = Invoke-WebRequest "$address/api/core/modules" -UseBasicParsing -TimeoutSec 30 -SkipHttpErrorCheck
-                if ($answer.StatusCode -ne 200) { $problems += "the new HomeApp answers $($answer.StatusCode)" }
+                $local = ([Uri] $address).Port
+                try {
+                    $answer = Invoke-WebRequest "http://127.0.0.1:$local/api/core/modules" -UseBasicParsing -TimeoutSec 30 -SkipHttpErrorCheck
+                    if ($answer.StatusCode -ne 200) { $problems += "the new HomeApp answers $($answer.StatusCode)" }
+                } catch {
+                    $problems += "the new HomeApp does not answer: $($_.Exception.Message)"
+                }
             }
             Stop-HomeApp
         }
