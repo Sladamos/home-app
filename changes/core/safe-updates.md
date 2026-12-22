@@ -1,0 +1,2 @@
+pl: Aktualizacja nie psuje już HomeApp, gdy jest otwarty albo gdy komputer zgaśnie w trakcie. Po ponownym zalogowaniu HomeApp sam ją dokończy, a gdy się nie uda, wróci do poprzedniej wersji i powie o tym.
+en: An update no longer breaks HomeApp when it is open or when the computer goes off in the middle. After the next sign-in HomeApp finishes it, and when it fails it goes back to the previous version and says so.
