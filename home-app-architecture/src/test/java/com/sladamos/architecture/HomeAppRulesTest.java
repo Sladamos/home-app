@@ -2,6 +2,8 @@ package com.sladamos.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.architecture.samples.arguments.FrameworkBorder;
+import com.sladamos.architecture.samples.arguments.FrameworkFilter;
 import com.sladamos.architecture.samples.arguments.ManyArguments;
 import com.sladamos.architecture.samples.arguments.ManyArgumentsController;
 import com.sladamos.architecture.samples.arguments.TwoArguments;
@@ -41,6 +43,12 @@ class HomeAppRulesTest {
         assertThat(breaks(HomeAppRules.methodsTakeFewArguments, ManyArguments.class)).isTrue();
         assertThat(breaks(HomeAppRules.methodsTakeFewArguments, TwoArguments.class)).isFalse();
         assertThat(breaks(HomeAppRules.methodsTakeFewArguments, ManyArgumentsController.class)).isFalse();
+    }
+
+    @Test
+    void letsAMethodKeepTheArgumentsOfALibraryMethodItOverrides() {
+        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, FrameworkFilter.class)).isFalse();
+        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, FrameworkBorder.class)).isFalse();
     }
 
     @Test
