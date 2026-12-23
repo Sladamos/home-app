@@ -45,9 +45,9 @@ public class ModuleRollback {
             markRejected(untriedFolder, exception);
         }
         log.info(
-                    "Going back from {} {} to {}",
-                    moduleStep.rejected().id(),
-                    moduleStep.rejected().version().text(),
+                "Going back from {} {} to {}",
+                moduleStep.rejected().id(),
+                moduleStep.rejected().version().text(),
                 moduleStep.previous().version().text());
     }
 

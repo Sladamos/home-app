@@ -140,7 +140,11 @@ public class HomeAppUpdates implements Updates {
         try {
             updateParts.moduleRollback().rejectAndStepBack(moduleStep.get());
         } catch (UpdateFailedException exception) {
-            log.warn("Could not set {} {} aside", brokenModule.id(), brokenModule.version().text(), exception);
+            log.warn(
+                    "Could not set {} {} aside",
+                    brokenModule.id(),
+                    brokenModule.version().text(),
+                    exception);
         }
         return Optional.of(moduleStep.get().previous());
     }

@@ -228,7 +228,9 @@ public class TrayDesktopShell implements DesktopShell {
         String brokenVersion = brokenModule.version().text();
         String title = trouble.previous()
                 .map(previous -> MessageFormat.format(
-                        texts.getString("module.stepBack.title"), name, previous.version().text()))
+                        texts.getString("module.stepBack.title"),
+                        name,
+                        previous.version().text()))
                 .orElseGet(() -> MessageFormat.format(texts.getString("module.off.title"), name));
         String text = trouble.previous().isPresent()
                 ? MessageFormat.format(texts.getString("module.stepBack.text"), brokenVersion)
