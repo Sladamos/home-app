@@ -26,8 +26,8 @@ public class SignedInstallerDownload {
         }
     }
 
-    public void removeInstallersOlderThan(AppVersion runningVersion) {
-        installerDownload.removeInstallersOlderThan(runningVersion);
+    public void removeInstallersOtherThan(AppVersion runningVersion) {
+        installerDownload.removeInstallersOtherThan(runningVersion);
     }
 
     public Optional<SavedInstaller> installerBefore(AppVersion installedVersion) {

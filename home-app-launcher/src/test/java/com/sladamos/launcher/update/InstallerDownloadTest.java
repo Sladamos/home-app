@@ -130,7 +130,7 @@ class InstallerDownloadTest {
             Files.writeString(updatesFolder.resolve(name), name);
         }
 
-        installerDownload().removeInstallersOlderThan(new AppVersion(1, 7, 0));
+        installerDownload().removeInstallersOtherThan(new AppVersion(1, 7, 0));
 
         try (var left = Files.list(updatesFolder)) {
             assertThat(left.map(file -> file.getFileName().toString()))
@@ -144,7 +144,7 @@ class InstallerDownloadTest {
             Files.writeString(updatesFolder.resolve(name), name);
         }
 
-        installerDownload().removeInstallersOlderThan(new AppVersion(1, 7, 0));
+        installerDownload().removeInstallersOtherThan(new AppVersion(1, 7, 0));
 
         try (var left = Files.list(updatesFolder)) {
             assertThat(left.map(file -> file.getFileName().toString())).containsExactly("HomeApp-1.7.0.msi");
@@ -157,7 +157,7 @@ class InstallerDownloadTest {
             Files.writeString(updatesFolder.resolve(name), name);
         }
 
-        installerDownload().removeInstallersOlderThan(new AppVersion(1, 7, 0));
+        installerDownload().removeInstallersOtherThan(new AppVersion(1, 7, 0));
 
         try (var left = Files.list(updatesFolder)) {
             assertThat(left).isEmpty();
@@ -196,7 +196,7 @@ class InstallerDownloadTest {
         InstallerDownload installerDownload =
                 new InstallerDownload(HttpClient.newHttpClient(), updatesFolder.resolve("updates"));
 
-        installerDownload.removeInstallersOlderThan(new AppVersion(1, 4, 0));
+        installerDownload.removeInstallersOtherThan(new AppVersion(1, 4, 0));
 
         assertThat(updatesFolder.resolve("updates")).doesNotExist();
         assertThat(installerDownload.installerBefore(new AppVersion(1, 4, 0))).isEmpty();

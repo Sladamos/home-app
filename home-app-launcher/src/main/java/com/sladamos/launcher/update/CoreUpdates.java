@@ -28,7 +28,7 @@ public class CoreUpdates {
 
     public void keepOnlyTheRunningInstaller() {
         AppVersion installedVersion = updateCheck.installedVersion();
-        updateInstallation.removeInstallersOlderThan(installedVersion);
+        updateInstallation.removeInstallersOtherThan(installedVersion);
     }
 
     public InstallationOutcome lastInstallation() {

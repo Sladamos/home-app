@@ -17,8 +17,8 @@ public class UpdateInstallation {
         return signedInstallerDownload.download(installer, downloadProgress);
     }
 
-    public void removeInstallersOlderThan(AppVersion runningVersion) {
-        signedInstallerDownload.removeInstallersOlderThan(runningVersion);
+    public void removeInstallersOtherThan(AppVersion runningVersion) {
+        signedInstallerDownload.removeInstallersOtherThan(runningVersion);
     }
 
     public Optional<SavedInstaller> installerBefore(AppVersion installedVersion) {

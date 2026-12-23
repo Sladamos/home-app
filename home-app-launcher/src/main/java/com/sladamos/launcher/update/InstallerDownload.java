@@ -62,13 +62,13 @@ public class InstallerDownload {
         }
     }
 
-    public void removeInstallersOlderThan(AppVersion runningVersion) {
+    public void removeInstallersOtherThan(AppVersion runningVersion) {
         List<Path> files = filesInUpdatesFolder();
         List<Path> unfinished =
                 files.stream().filter(file -> nameOf(file).endsWith(PARTIAL)).toList();
         List<SavedInstaller> installers = installersAmong(files);
         List<Path> outdated = installers.stream()
-                .filter(installer -> runningVersion.isNewerThan(installer.version()))
+                .filter(installer -> !installer.version().equals(runningVersion))
                 .map(SavedInstaller::file)
                 .toList();
         try {
