@@ -18,7 +18,8 @@ class ReleaseWaveTest {
         ReleaseWave releaseWave = new ReleaseWave(Duration.ofDays(2), CLOCK);
 
         assertThat(releaseWave.isRipe(NOW.minus(Duration.ofDays(1)))).isFalse();
-        assertThat(releaseWave.isRipe(NOW.minus(Duration.ofDays(2)).plusSeconds(1))).isFalse();
+        assertThat(releaseWave.isRipe(NOW.minus(Duration.ofDays(2)).plusSeconds(1)))
+                .isFalse();
         assertThat(releaseWave.isRipe(NOW.minus(Duration.ofDays(2)))).isTrue();
         assertThat(releaseWave.isRipe(NOW.minus(Duration.ofDays(9)))).isTrue();
     }

@@ -24,7 +24,8 @@ public class UpdatePriority {
                 .filter(release -> !automatic || releaseWave.isRipe(release.published()));
         List<AvailableModuleUpdate> moduleUpdates = candidates.moduleUpdates().stream()
                 .filter(update -> !automatic || !isPutOff(update.release()))
-                .filter(update -> !automatic || releaseWave.isRipe(update.release().published()))
+                .filter(update ->
+                        !automatic || releaseWave.isRipe(update.release().published()))
                 .toList();
         return new ChosenUpdate(coreRelease, moduleUpdates);
     }

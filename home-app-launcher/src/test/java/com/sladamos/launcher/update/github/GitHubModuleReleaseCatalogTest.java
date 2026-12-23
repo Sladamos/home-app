@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.launcher.update.AppVersion;
 import com.sladamos.launcher.update.ReleaseSource;
-import com.sladamos.launcher.update.StubServer.StubAnswer;
 import com.sladamos.launcher.update.StubServer;
+import com.sladamos.launcher.update.StubServer.StubAnswer;
 import com.sladamos.launcher.update.module.ModuleRelease;
 import java.io.IOException;
 import java.io.InputStream;
@@ -63,7 +63,10 @@ class GitHubModuleReleaseCatalogTest {
     void takesAReleaseWithoutADateAsPublishedLongAgo() throws IOException {
         List<ModuleRelease> releases = catalog().newestReleases(List.of("garden"));
 
-        assertThat(releases).singleElement().extracting(ModuleRelease::published).isEqualTo(Instant.EPOCH);
+        assertThat(releases)
+                .singleElement()
+                .extracting(ModuleRelease::published)
+                .isEqualTo(Instant.EPOCH);
     }
 
     @Test
