@@ -189,7 +189,7 @@ public final class HomeAppRules {
             .allowEmptyShould(true);
 
     @ArchTest
-    public static final ArchRule controllersReachOnlyMappersAndServices = noClasses()
+    public static final ArchRule controllersStayOffRepositories = noClasses()
             .that()
             .areAnnotatedWith(REST_CONTROLLER)
             .should()

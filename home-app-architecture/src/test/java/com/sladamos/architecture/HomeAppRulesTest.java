@@ -74,11 +74,11 @@ class HomeAppRulesTest {
 
     @Test
     void refusesAControllerThatReachesARepositoryButLetsItNameDomainValues() {
-        assertThat(breaks(HomeAppRules.controllersReachOnlyMappersAndServices, ShelfRepositoryController.class))
+        assertThat(breaks(HomeAppRules.controllersStayOffRepositories, ShelfRepositoryController.class))
                 .isTrue();
-        assertThat(breaks(HomeAppRules.controllersReachOnlyMappersAndServices, ShelfDomainController.class))
+        assertThat(breaks(HomeAppRules.controllersStayOffRepositories, ShelfDomainController.class))
                 .isFalse();
-        assertThat(breaks(HomeAppRules.controllersReachOnlyMappersAndServices, BookController.class))
+        assertThat(breaks(HomeAppRules.controllersStayOffRepositories, BookController.class))
                 .isFalse();
     }
 }
