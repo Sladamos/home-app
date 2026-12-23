@@ -3,7 +3,7 @@ package com.sladamos.core.backup.application;
 import com.sladamos.core.ModuleBackup;
 import com.sladamos.core.ModuleBackupFile;
 import com.sladamos.core.ModuleDescription;
-import com.sladamos.core.module.ModuleCatalog;
+import com.sladamos.core.module.ModuleCatalogService;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -20,12 +20,12 @@ public class WholeBackupService {
 
     private static final DateTimeFormatter FILE_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
-    private final ModuleCatalog moduleCatalog;
+    private final ModuleCatalogService moduleCatalogService;
     private final List<ModuleBackup> moduleBackups;
     private final Clock clock = Clock.systemDefaultZone();
 
-    public WholeBackupService(ModuleCatalog moduleCatalog, List<ModuleBackup> moduleBackups) {
-        this.moduleCatalog = moduleCatalog;
+    public WholeBackupService(ModuleCatalogService moduleCatalogService, List<ModuleBackup> moduleBackups) {
+        this.moduleCatalogService = moduleCatalogService;
         this.moduleBackups = List.copyOf(moduleBackups);
     }
 
@@ -33,7 +33,7 @@ public class WholeBackupService {
         LocalDateTime now = LocalDateTime.now(clock);
         ByteArrayOutputStream content = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(content)) {
-            for (ModuleDescription module : moduleCatalog.installedModules()) {
+            for (ModuleDescription module : moduleCatalogService.installedModules()) {
                 ModuleBackupFile file = backupOf(module.id());
                 zip.putNextEntry(new ZipEntry(file.name()));
                 zip.write(file.content());

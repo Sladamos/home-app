@@ -8,11 +8,11 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
-public class ModuleCatalog {
+public class ModuleCatalogService {
 
     private final List<ModuleDescription> installedModules;
 
-    public ModuleCatalog(List<HomeAppModule> homeAppModules) {
+    public ModuleCatalogService(List<HomeAppModule> homeAppModules) {
         this.installedModules = homeAppModules.stream()
                 .map(HomeAppModule::description)
                 .sorted(Comparator.comparing(ModuleDescription::id))

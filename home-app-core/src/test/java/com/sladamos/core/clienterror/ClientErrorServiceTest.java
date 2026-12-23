@@ -2,6 +2,8 @@ package com.sladamos.core.clienterror;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.core.clienterror.api.ClientErrorMapper;
+import com.sladamos.core.clienterror.api.ClientErrorRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;

@@ -38,7 +38,7 @@ public class SeriesService {
         Optional<Series> existing = seriesRepository.findById(command.id());
         if (existing.isPresent()) {
             Series series = existing.get();
-            change(series, command.name(), command.mainGenres());
+            change(series, new SeriesChange(command.name(), command.mainGenres()));
             return PutOutcome.ALREADY_EXISTED;
         }
         ensureNameIsFree(command.name(), command.id());
@@ -49,7 +49,7 @@ public class SeriesService {
 
     public void patch(PatchSeriesCommand command) {
         Series series = seriesRepository.get(command.id());
-        change(series, command.name(), command.mainGenres());
+        change(series, new SeriesChange(command.name(), command.mainGenres()));
         SeriesOrder order = command.order();
         if (order != null && order.parts() != null) {
             renumber(series, order.parts());
@@ -112,7 +112,9 @@ public class SeriesService {
         return newParts;
     }
 
-    private void change(Series series, SeriesName name, Set<Genre> mainGenres) {
+    private void change(Series series, SeriesChange seriesChange) {
+        SeriesName name = seriesChange.name();
+        Set<Genre> mainGenres = seriesChange.mainGenres();
         if (name != null) {
             ensureNameIsFree(name, series.id());
             series.rename(name);
@@ -120,14 +122,12 @@ public class SeriesService {
         if (mainGenres != null) {
             Set<Genre> previous = series.mainGenres();
             series.changeMainGenres(mainGenres);
-            booksOf(series).forEach(book -> swapGenres(book, previous, mainGenres));
+            booksOf(series).forEach(book -> {
+                book.swapGenres(previous, mainGenres);
+                bookRepository.save(book);
+            });
         }
         seriesRepository.save(series);
-    }
-
-    private void swapGenres(Book book, Set<Genre> previous, Set<Genre> mainGenres) {
-        book.swapGenres(previous, mainGenres);
-        bookRepository.save(book);
     }
 
     private List<Book> booksOf(Series series) {

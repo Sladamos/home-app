@@ -67,15 +67,15 @@ public class OpenLibraryIsbnSearch implements IsbnCandidateSource {
     private List<FoundIsbnCandidate> candidatesIn(JsonNode answer) {
         List<FoundIsbnCandidate> candidates = new ArrayList<>();
         for (JsonNode work : answer.path("docs")) {
-            List<String> authors = textsOf(work.path("author_name"));
             for (JsonNode edition : work.path("editions").path("docs")) {
-                candidateOf(work, edition, authors).ifPresent(candidates::add);
+                candidateOf(work, edition).ifPresent(candidates::add);
             }
         }
         return candidates;
     }
 
-    private Optional<FoundIsbnCandidate> candidateOf(JsonNode work, JsonNode edition, List<String> authors) {
+    private Optional<FoundIsbnCandidate> candidateOf(JsonNode work, JsonNode edition) {
+        List<String> authors = textsOf(work.path("author_name"));
         Optional<Isbn> isbn = isbnOf(textsOf(edition.path("isbn")));
         String title = edition.path("title").asString(work.path("title").asString(""));
         String publisher =

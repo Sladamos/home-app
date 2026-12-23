@@ -7,13 +7,13 @@ import com.sladamos.book.infrastructure.lookup.FileGenreDictionary;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class EditionMergerTest {
+class EditionMergerServiceTest {
 
     private final GenreTranslationService genreTranslationService =
             new GenreTranslationService(new FileGenreDictionary());
 
-    private final EditionMerger editionMerger =
-            new EditionMerger(genreTranslationService, new KnownSeriesNames(new InMemorySeriesRepository()));
+    private final EditionMergerService editionMergerService =
+            new EditionMergerService(genreTranslationService, new KnownSeriesNamesService(new InMemorySeriesRepository()));
 
     @Test
     void shouldTranslateGenresSkipFormsAndDropUnknownEnglishSubjects() {
@@ -49,7 +49,7 @@ class EditionMergerTest {
                 .series(new FoundSeries("wiedźmin", 8))
                 .build();
 
-        EditionProposal proposal = editionMerger.merge(
+        EditionProposal proposal = editionMergerService.merge(
                 List.of(
                         new SourceEdition(LookupSource.OPEN_LIBRARY, openLibrary),
                         new SourceEdition(LookupSource.NATIONAL_LIBRARY, library)),
@@ -67,7 +67,7 @@ class EditionMergerTest {
                 new FoundEditionBuilder().description(sentence.repeat(6)).build();
 
         EditionProposal proposal =
-                editionMerger.merge(List.of(new SourceEdition(LookupSource.E_ISBN, edition)), List.of());
+                editionMergerService.merge(List.of(new SourceEdition(LookupSource.E_ISBN, edition)), List.of());
 
         assertThat(proposal.description()).hasSizeLessThanOrEqualTo(300).endsWith("znajomych.");
     }
@@ -79,7 +79,7 @@ class EditionMergerTest {
                 .build();
 
         EditionProposal proposal =
-                editionMerger.merge(List.of(new SourceEdition(LookupSource.E_ISBN, edition)), List.of());
+                editionMergerService.merge(List.of(new SourceEdition(LookupSource.E_ISBN, edition)), List.of());
 
         assertThat(proposal.description()).isEqualTo("Bajka \"Folwark\" & jej czasy.");
     }

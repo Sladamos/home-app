@@ -1,5 +1,6 @@
 package com.sladamos.launcher.update;
 
+import com.sladamos.launcher.DesktopButton;
 import com.sladamos.launcher.DesktopButtons;
 import com.sladamos.launcher.DesktopPalette;
 import com.sladamos.launcher.HamsterImage;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -70,23 +72,22 @@ public class UpdateWindow {
         String text = MessageFormat.format(texts.getString(textKey), view.megabytes());
         show(titleOf(parts), withNotes(notes, text));
         if (withCore && (notes.isEmpty() || releaseNotesList.hiddenOf(notes) > 0)) {
-            buttons.add(desktopButtons.button(
-                    texts.getString("update.whatsNew"), DesktopButtons.QUIET, choices::showReleasePage));
+            buttons.add(quietButton("update.whatsNew", choices::showReleasePage));
         }
-        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, () -> {
+        buttons.add(quietButton("update.later", () -> {
             choices.later();
             dialog.dispose();
         }));
-        buttons.add(desktopButtons.button(texts.getString("update.install"), DesktopButtons.ACCENT, choices::install));
+        buttons.add(accentButton("update.install", choices::install));
         showResized();
     }
 
     public void bundleReady(Runnable installNow) {
         body.setText(desktopButtons.wrapped(texts.getString("update.bundle.ready")));
         buttons.removeAll();
-        buttons.add(desktopButtons.button(texts.getString("update.later"), DesktopButtons.QUIET, dialog::dispose));
+        buttons.add(quietButton("update.later", dialog::dispose));
         String buttonKey = withCore ? "update.installNow" : "update.restartNow";
-        buttons.add(desktopButtons.button(texts.getString(buttonKey), DesktopButtons.ACCENT, installNow));
+        buttons.add(accentButton(buttonKey, installNow));
         showResized();
     }
 
@@ -123,7 +124,7 @@ public class UpdateWindow {
         shownPercent = 0;
         body.setText(desktopButtons.wrapped(MessageFormat.format(texts.getString("update.downloading"), 0)));
         buttons.removeAll();
-        buttons.add(desktopButtons.button(texts.getString("update.cancel"), DesktopButtons.QUIET, () -> {
+        buttons.add(quietButton("update.cancel", () -> {
             cancel.run();
             dialog.dispose();
         }));
@@ -148,7 +149,7 @@ public class UpdateWindow {
     public void failed() {
         body.setText(desktopButtons.wrapped(texts.getString("update.failed")));
         buttons.removeAll();
-        buttons.add(desktopButtons.button(texts.getString("update.close"), DesktopButtons.ACCENT, dialog::dispose));
+        buttons.add(accentButton("update.close", dialog::dispose));
         showResized();
     }
 
@@ -161,5 +162,15 @@ public class UpdateWindow {
             dialog.setVisible(true);
         }
         dialog.toFront();
+    }
+
+    private JComponent quietButton(String textKey, Runnable onClick) {
+        DesktopButton desktopButton = new DesktopButton(texts.getString(textKey), onClick);
+        return desktopButtons.button(desktopButton, DesktopButtons.QUIET);
+    }
+
+    private JComponent accentButton(String textKey, Runnable onClick) {
+        DesktopButton desktopButton = new DesktopButton(texts.getString(textKey), onClick);
+        return desktopButtons.button(desktopButton, DesktopButtons.ACCENT);
     }
 }

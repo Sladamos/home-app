@@ -10,7 +10,7 @@ import java.util.function.Function;
 import org.springframework.stereotype.Service;
 
 @Service
-public class EditionMerger {
+public class EditionMergerService {
 
     private static final int MAX_DESCRIPTION = 300;
 
@@ -19,13 +19,13 @@ public class EditionMerger {
     private static final String TAGS = "<[^>]*>";
 
     private final GenreTranslationService genreTranslationService;
-    private final KnownSeriesNames knownSeriesNames;
+    private final KnownSeriesNamesService knownSeriesNamesService;
     private final SeriesInTitles seriesInTitles = new SeriesInTitles();
     private final PublisherNames publisherNames = new PublisherNames();
 
-    public EditionMerger(GenreTranslationService genreTranslationService, KnownSeriesNames knownSeriesNames) {
+    public EditionMergerService(GenreTranslationService genreTranslationService, KnownSeriesNamesService knownSeriesNamesService) {
         this.genreTranslationService = genreTranslationService;
-        this.knownSeriesNames = knownSeriesNames;
+        this.knownSeriesNamesService = knownSeriesNamesService;
     }
 
     public EditionProposal merge(List<SourceEdition> found, List<CoverOption> covers) {
@@ -122,7 +122,7 @@ public class EditionMerger {
                 .findFirst()
                 .orElse(null);
         FoundSeries merged = new FoundSeries(chosen.name(), part);
-        return knownSeriesNames.named(merged);
+        return knownSeriesNamesService.named(merged);
     }
 
     private String shortened(String description) {

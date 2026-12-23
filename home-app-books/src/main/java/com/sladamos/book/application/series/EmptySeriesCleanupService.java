@@ -12,12 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-public class EmptySeriesCleanup {
+public class EmptySeriesCleanupService {
 
     private final SeriesRepository seriesRepository;
     private final BookRepository bookRepository;
 
-    public EmptySeriesCleanup(SeriesRepository seriesRepository, BookRepository bookRepository) {
+    public EmptySeriesCleanupService(SeriesRepository seriesRepository, BookRepository bookRepository) {
         this.seriesRepository = seriesRepository;
         this.bookRepository = bookRepository;
     }

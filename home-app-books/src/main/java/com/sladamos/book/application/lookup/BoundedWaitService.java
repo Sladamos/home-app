@@ -2,7 +2,6 @@ package com.sladamos.book.application.lookup;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -12,18 +11,19 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
-public class BoundedWait {
+public class BoundedWaitService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(BoundedWait.class);
+    private static final Logger LOG = LoggerFactory.getLogger(BoundedWaitService.class);
 
     private final Clock clock;
 
-    public BoundedWait(Clock clock) {
+    public BoundedWaitService(Clock clock) {
         this.clock = clock;
     }
 
-    public <T> T resultOf(Future<T> future, Instant deadline, WaitFallback<T> fallback) {
-        Duration left = Duration.between(clock.instant(), deadline);
+    public <T> T resultOf(PendingResult<T> pendingResult, WaitFallback<T> fallback) {
+        Future<T> future = pendingResult.future();
+        Duration left = Duration.between(clock.instant(), pendingResult.deadline());
         try {
             return future.get(Math.max(left.toMillis(), 0), TimeUnit.MILLISECONDS);
         } catch (TimeoutException exception) {

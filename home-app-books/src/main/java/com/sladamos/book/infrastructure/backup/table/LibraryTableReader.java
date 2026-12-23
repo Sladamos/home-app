@@ -93,7 +93,7 @@ public class LibraryTableReader {
         int headerIndex = headerIndexOf(grid).orElseThrow(() -> new InvalidValueException("book.backup.format"));
         Map<Integer, LibraryColumn> columns = columnsOf(grid.get(headerIndex));
         List<TableRow> rows = IntStream.range(headerIndex + 1, grid.size())
-                .mapToObj(index -> rowOf(index + 1, grid.get(index), columns))
+                .mapToObj(index -> rowOf(new NumberedCells(index + 1, grid.get(index)), columns))
                 .filter(row -> row.text(LibraryColumn.TITLE).isPresent())
                 .toList();
         Map<String, UUID> seriesIds = new LinkedHashMap<>();
@@ -137,14 +137,15 @@ public class LibraryTableReader {
         return columns;
     }
 
-    private TableRow rowOf(int number, List<String> cells, Map<Integer, LibraryColumn> columns) {
+    private TableRow rowOf(NumberedCells numberedCells, Map<Integer, LibraryColumn> columns) {
+        List<String> cells = numberedCells.cells();
         Map<LibraryColumn, String> values = new HashMap<>();
         columns.forEach((index, column) -> {
             if (index < cells.size() && cells.get(index) != null) {
                 values.put(column, cells.get(index));
             }
         });
-        return new TableRow(number, values);
+        return new TableRow(numberedCells.number(), values);
     }
 
     private BackedUpBookDocument documentOf(TableRow row, Map<String, UUID> seriesIds) {
@@ -311,4 +312,6 @@ public class LibraryTableReader {
         genres.forEach(shared::retainAll);
         return shared;
     }
+
+    private record NumberedCells(int number, List<String> cells) {}
 }

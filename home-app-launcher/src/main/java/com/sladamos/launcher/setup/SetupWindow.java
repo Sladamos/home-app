@@ -1,9 +1,9 @@
 package com.sladamos.launcher.setup;
 
+import com.sladamos.launcher.DesktopButton;
 import com.sladamos.launcher.DesktopButtons;
 import com.sladamos.launcher.DesktopPalette;
 import com.sladamos.launcher.HamsterImage;
-import com.sladamos.launcher.HighlightColors;
 import com.sladamos.launcher.module.choice.ModuleChoicePage;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -127,7 +127,7 @@ public class SetupWindow {
                         () -> showPage(cloudWayPage)));
         JLabel hint = new JLabel(texts.getString("setup.where.hint"));
         hint.setForeground(DesktopPalette.MUTED);
-        List<JComponent> buttons = List.of(button("setup.close", DesktopButtons.QUIET, this::askToClose));
+        List<JComponent> buttons = List.of(quietButton("setup.close", this::askToClose));
         return setupLook.panelOf(new SetupPage(
                 texts.getString("setup.where.title"),
                 texts.getString("setup.where.subtitle"),
@@ -149,7 +149,7 @@ public class SetupWindow {
                         () -> showPage(formPage)));
         JLabel hint = new JLabel(texts.getString("setup.cloud.hint"));
         hint.setForeground(DesktopPalette.MUTED);
-        List<JComponent> buttons = List.of(button("setup.back", DesktopButtons.QUIET, () -> showPage(wherePage)));
+        List<JComponent> buttons = List.of(quietButton("setup.back", () -> showPage(wherePage)));
         return setupLook.panelOf(new SetupPage(
                 texts.getString("setup.cloud.title"),
                 texts.getString("setup.cloud.subtitle"),
@@ -161,9 +161,9 @@ public class SetupWindow {
         chosenFileNames.setFont(DesktopPalette.BODY_FONT);
         chosenFileNames.setForeground(DesktopPalette.TEXT);
         List<JComponent> buttons = List.of(
-                button("setup.back", DesktopButtons.QUIET, () -> showPage(cloudWayPage)),
-                button("setup.files.other", DesktopButtons.QUIET, this::chooseFiles),
-                button("setup.save", DesktopButtons.ACCENT, this::saveFiles));
+                quietButton("setup.back", () -> showPage(cloudWayPage)),
+                quietButton("setup.files.other", this::chooseFiles),
+                accentButton("setup.save", this::saveFiles));
         return setupLook.panelOf(new SetupPage(
                 texts.getString("setup.files.title"),
                 texts.getString("setup.files.subtitle"),
@@ -175,8 +175,8 @@ public class SetupWindow {
         formStatus.setText(desktopButtons.wrapped(texts.getString("setup.status.formHint")));
         formStatus.setForeground(DesktopPalette.MUTED);
         List<JComponent> buttons = List.of(
-                button("setup.back", DesktopButtons.QUIET, () -> showPage(cloudWayPage)),
-                button("setup.save", DesktopButtons.ACCENT, this::saveForm));
+                quietButton("setup.back", () -> showPage(cloudWayPage)),
+                accentButton("setup.save", this::saveForm));
         return setupLook.panelOf(new SetupPage(
                 texts.getString("setup.form.title"),
                 texts.getString("setup.form.subtitle"),
@@ -270,7 +270,7 @@ public class SetupWindow {
     private void chooseModules(ModuleChoicePage page) {
         choosingModules = true;
         List<JComponent> buttons =
-                List.of(button("setup.save", DesktopButtons.ACCENT, () -> page.save(this::finishSetup, this::resize)));
+                List.of(accentButton("setup.save", () -> page.save(this::finishSetup, this::resize)));
         showPage(setupLook.panelOf(new SetupPage(
                 texts.getString("setup.modules.title"),
                 texts.getString("setup.modules.subtitle"),
@@ -316,8 +316,14 @@ public class SetupWindow {
         }
     }
 
-    private JComponent button(String textKey, HighlightColors colors, Runnable onClick) {
-        return desktopButtons.button(texts.getString(textKey), colors, onClick);
+    private JComponent quietButton(String textKey, Runnable onClick) {
+        DesktopButton desktopButton = new DesktopButton(texts.getString(textKey), onClick);
+        return desktopButtons.button(desktopButton, DesktopButtons.QUIET);
+    }
+
+    private JComponent accentButton(String textKey, Runnable onClick) {
+        DesktopButton desktopButton = new DesktopButton(texts.getString(textKey), onClick);
+        return desktopButtons.button(desktopButton, DesktopButtons.ACCENT);
     }
 
     private record PendingSave(CloudSettings cloudSettings, JLabel status) {}

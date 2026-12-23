@@ -16,7 +16,7 @@ import java.util.concurrent.Future;
 import org.springframework.stereotype.Service;
 
 @Service
-public class CoverFinder {
+public class CoverFinderService {
 
     public static final String PUBLISHER_COVER = "publisher";
 
@@ -34,25 +34,27 @@ public class CoverFinder {
 
     private final List<OtherEditionCovers> otherEditionCovers;
 
-    private final BoundedWait boundedWait;
+    private final BoundedWaitService boundedWaitService;
 
     private final Clock clock;
 
-    public CoverFinder(
+    public CoverFinderService(
             CoverSource coverSource,
             LinkedCovers linkedCovers,
             List<OtherEditionCovers> otherEditionCovers,
-            BoundedWait boundedWait,
+            BoundedWaitService boundedWaitService,
             Clock clock) {
         this.coverSource = coverSource;
         this.linkedCovers = linkedCovers;
         this.otherEditionCovers = List.copyOf(otherEditionCovers);
-        this.boundedWait = boundedWait;
+        this.boundedWaitService = boundedWaitService;
         this.clock = clock;
     }
 
-    public FoundCovers find(Isbn isbn, List<SourceEdition> editions, EditionTitle editionTitle) {
-        Optional<String> link = editions.stream()
+    public FoundCovers find(CoverSearch coverSearch) {
+        Isbn isbn = coverSearch.isbn();
+        EditionTitle editionTitle = coverSearch.editionTitle();
+        Optional<String> link = coverSearch.editions().stream()
                 .map(found -> found.edition().coverLink())
                 .filter(Objects::nonNull)
                 .findFirst();
@@ -66,15 +68,20 @@ public class CoverFinder {
                             () -> editionTitle.title().isBlank() ? List.<String>of() : covers.coverIdsOf(editionTitle)))
                     .toList();
             Map<String, FoundCover> images = new HashMap<>();
-            boundedWait
-                    .resultOf(publisherCover, deadline, new WaitFallback<>("Publisher cover", Optional.empty()))
+            boundedWaitService
+                    .resultOf(
+                            new PendingResult<>(publisherCover, deadline),
+                            new WaitFallback<>("Publisher cover", Optional.empty()))
                     .ifPresent(cover -> images.put(PUBLISHER_COVER, cover));
-            boundedWait
-                    .resultOf(libraryCover, deadline, new WaitFallback<>("Open Library cover", Optional.empty()))
+            boundedWaitService
+                    .resultOf(
+                            new PendingResult<>(libraryCover, deadline),
+                            new WaitFallback<>("Open Library cover", Optional.empty()))
                     .ifPresent(cover -> images.put(LIBRARY_COVER, cover));
             List<List<String>> otherIds = otherEditions.stream()
-                    .map(future -> boundedWait.resultOf(
-                            future, deadline, new WaitFallback<>("Covers of other editions", List.<String>of())))
+                    .map(future -> boundedWaitService.resultOf(
+                            new PendingResult<>(future, deadline),
+                            new WaitFallback<>("Covers of other editions", List.<String>of())))
                     .toList();
             return new FoundCovers(optionsOf(images, otherIds), images);
         } finally {

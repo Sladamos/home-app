@@ -1,5 +1,6 @@
-package com.sladamos.core.module;
+package com.sladamos.core.module.api;
 
+import com.sladamos.core.module.ModuleCatalogService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,15 +12,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Modules")
 public class ModuleController {
 
-    private final ModuleCatalog moduleCatalog;
+    private final ModuleCatalogService moduleCatalogService;
 
-    public ModuleController(ModuleCatalog moduleCatalog) {
-        this.moduleCatalog = moduleCatalog;
+    public ModuleController(ModuleCatalogService moduleCatalogService) {
+        this.moduleCatalogService = moduleCatalogService;
     }
 
     @GetMapping
     public List<ModuleView> installedModules() {
-        return moduleCatalog.installedModules().stream()
+        return moduleCatalogService.installedModules().stream()
                 .map(module -> new ModuleView(
                         module.id(),
                         module.path(),

@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class ModuleEntryController {
 
-    private final ModuleCatalog moduleCatalog;
+    private final ModuleCatalogService moduleCatalogService;
 
-    public ModuleEntryController(ModuleCatalog moduleCatalog) {
-        this.moduleCatalog = moduleCatalog;
+    public ModuleEntryController(ModuleCatalogService moduleCatalogService) {
+        this.moduleCatalogService = moduleCatalogService;
     }
 
     @GetMapping("/")
@@ -26,7 +26,7 @@ public class ModuleEntryController {
     }
 
     private ResponseEntity<Void> openInFirstModule(String page) {
-        return moduleCatalog
+        return moduleCatalogService
                 .firstModule()
                 .map(module -> URI.create(module.path() + page))
                 .map(address -> ResponseEntity.status(HttpStatus.FOUND)

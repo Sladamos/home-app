@@ -45,9 +45,10 @@ public class JpaGenreRepository implements GenreRepository {
         GenreJpaEntity source = genreJpaEntityRepository.getReferenceById(from.value());
         GenreJpaEntity target = genreJpaEntityRepository.getReferenceById(to.value());
         List<BookJpaEntity> books = bookJpaEntityRepository.findAllByGenresId(from.value());
-        books.forEach(book -> swap(book.getGenres(), source, target));
+        GenreMove genreMove = new GenreMove(source, target);
+        books.forEach(book -> swap(book.getGenres(), genreMove));
         List<SeriesJpaEntity> series = seriesJpaEntityRepository.findAllByGenresId(from.value());
-        series.forEach(oneSeries -> swap(oneSeries.getGenres(), source, target));
+        series.forEach(oneSeries -> swap(oneSeries.getGenres(), genreMove));
     }
 
     @Override
@@ -55,8 +56,10 @@ public class JpaGenreRepository implements GenreRepository {
         genreJpaEntityRepository.deleteById(id.value());
     }
 
-    private void swap(Set<GenreJpaEntity> genres, GenreJpaEntity source, GenreJpaEntity target) {
-        genres.remove(source);
-        genres.add(target);
+    private void swap(Set<GenreJpaEntity> genres, GenreMove genreMove) {
+        genres.remove(genreMove.source());
+        genres.add(genreMove.target());
     }
+
+    private record GenreMove(GenreJpaEntity source, GenreJpaEntity target) {}
 }

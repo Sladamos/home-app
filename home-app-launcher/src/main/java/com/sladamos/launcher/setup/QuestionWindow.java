@@ -1,5 +1,6 @@
 package com.sladamos.launcher.setup;
 
+import com.sladamos.launcher.DesktopButton;
 import com.sladamos.launcher.DesktopButtons;
 import com.sladamos.launcher.DesktopPalette;
 import java.awt.BorderLayout;
@@ -37,12 +38,13 @@ public class QuestionWindow {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         buttons.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
-        buttons.add(
-                desktopButtons.button(texts.getString(textPrefix + ".stay"), DesktopButtons.QUIET, dialog::dispose));
-        buttons.add(desktopButtons.button(texts.getString(textPrefix + ".discard"), DesktopButtons.ACCENT, () -> {
+        DesktopButton stay = new DesktopButton(texts.getString(textPrefix + ".stay"), dialog::dispose);
+        DesktopButton discard = new DesktopButton(texts.getString(textPrefix + ".discard"), () -> {
             leaving = true;
             dialog.dispose();
-        }));
+        });
+        buttons.add(desktopButtons.button(stay, DesktopButtons.QUIET));
+        buttons.add(desktopButtons.button(discard, DesktopButtons.ACCENT));
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(DesktopPalette.SURFACE);
         content.setBorder(BorderFactory.createCompoundBorder(

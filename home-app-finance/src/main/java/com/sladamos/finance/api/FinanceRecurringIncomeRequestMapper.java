@@ -3,6 +3,7 @@ package com.sladamos.finance.api;
 import com.sladamos.finance.api.request.BookRecurringIncomeMonthRequest;
 import com.sladamos.finance.api.request.BookRecurringMonthRequest;
 import com.sladamos.finance.api.request.PutRecurringIncomeRequest;
+import com.sladamos.finance.api.request.RecurringMonthPath;
 import com.sladamos.finance.application.recurring.BookRecurringIncomeMonthCommand;
 import com.sladamos.finance.application.recurring.PlannedRhythm;
 import com.sladamos.finance.application.recurring.PutRecurringIncomeCommand;
@@ -45,11 +46,11 @@ public class FinanceRecurringIncomeRequestMapper {
     }
 
     public BookRecurringIncomeMonthCommand bookRecurringIncomeMonthCommand(
-            RecurringIncomeId id, String month, BookRecurringIncomeMonthRequest request) {
+            RecurringMonthPath path, BookRecurringIncomeMonthRequest request) {
         BookRecurringMonthRequest monthRequest = new BookRecurringMonthRequest(request.date(), request.amount());
-        BookedMonth bookedMonth = financeRecurringMonthRequestMapper.bookedMonth(month, monthRequest);
+        BookedMonth bookedMonth = financeRecurringMonthRequestMapper.bookedMonth(path.month(), monthRequest);
         Optional<List<IncomeStep>> monthSteps =
                 Optional.ofNullable(request.steps()).map(financeIncomeStepRequestMapper::incomeSteps);
-        return new BookRecurringIncomeMonthCommand(id, bookedMonth, monthSteps);
+        return new BookRecurringIncomeMonthCommand(new RecurringIncomeId(path.id()), bookedMonth, monthSteps);
     }
 }

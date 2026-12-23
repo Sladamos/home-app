@@ -48,16 +48,17 @@ public class YearAwardsReader {
         YearMonth currentMonth = YearMonth.now(clock);
         List<MonthAwardsView> months = IntStream.rangeClosed(1, 12)
                 .mapToObj(year::atMonth)
-                .map(month -> monthView(log, month, currentMonth))
+                .map(month -> monthView(log, new AwardMonth(month, currentMonth)))
                 .toList();
         Optional<BookAward> saved = savedAward(log, new AwardPeriod(year));
         if (saved.isPresent()) {
             return new YearAwardsView(year.getValue(), months, savedView(saved.get()), false);
         }
+        List<ReadBook> yearBooks = log.in(year);
         List<ReadBook> monthBooks = months.stream()
                 .map(MonthAwardsView::award)
                 .flatMap(award -> Optional.ofNullable(award).stream())
-                .flatMap(award -> inLog(log, year, award.bookId()).stream())
+                .flatMap(award -> inLog(yearBooks, award.bookId()).stream())
                 .toList();
         AwardView leader =
                 awardRanking.leader(monthBooks).map(this::provisionalView).orElse(null);
@@ -65,10 +66,11 @@ public class YearAwardsReader {
         return new YearAwardsView(year.getValue(), months, leader, tie);
     }
 
-    private MonthAwardsView monthView(ReadingLog log, YearMonth month, YearMonth currentMonth) {
+    private MonthAwardsView monthView(ReadingLog log, AwardMonth awardMonth) {
+        YearMonth month = awardMonth.month();
         List<ReadBook> books = awardRanking.ranked(log.in(month));
         List<ReadBookView> views = books.stream().map(ReadBook::view).toList();
-        boolean ended = month.isBefore(currentMonth);
+        boolean ended = month.isBefore(awardMonth.currentMonth());
         Optional<BookAward> saved = savedAward(log, new AwardPeriod(month));
         if (saved.isPresent()) {
             return new MonthAwardsView(month.getMonthValue(), views, savedView(saved.get()), false, ended);
@@ -83,8 +85,8 @@ public class YearAwardsReader {
         return saved.filter(award -> awardedBookCheck.stillReadThen(award, log));
     }
 
-    private Optional<ReadBook> inLog(ReadingLog log, Year year, UUID bookId) {
-        return log.in(year).stream()
+    private Optional<ReadBook> inLog(List<ReadBook> yearBooks, UUID bookId) {
+        return yearBooks.stream()
                 .filter(book -> book.book().id().value().equals(bookId))
                 .findFirst();
     }
@@ -118,4 +120,6 @@ public class YearAwardsReader {
                 view.volumeNumber(),
                 view.volumeCount());
     }
+
+    private record AwardMonth(YearMonth month, YearMonth currentMonth) {}
 }

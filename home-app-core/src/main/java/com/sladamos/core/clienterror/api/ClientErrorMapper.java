@@ -1,5 +1,6 @@
-package com.sladamos.core.clienterror;
+package com.sladamos.core.clienterror.api;
 
+import com.sladamos.core.clienterror.ClientError;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
 

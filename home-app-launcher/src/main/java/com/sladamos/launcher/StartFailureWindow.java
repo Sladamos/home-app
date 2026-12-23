@@ -44,14 +44,16 @@ public class StartFailureWindow {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         buttons.setOpaque(false);
         buttons.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
-        view.helps()
-                .forEach(
-                        help -> buttons.add(desktopButtons.button(help.label(), DesktopButtons.QUIET, help.onClick())));
+        view.helps().forEach(help -> {
+            DesktopButton helpButton = new DesktopButton(help.label(), help.onClick());
+            buttons.add(desktopButtons.button(helpButton, DesktopButtons.QUIET));
+        });
         List<AnswerButton> answers = view.answers();
         AnswerButton mainAnswer = answers.getLast();
         answers.forEach(answer -> {
             HighlightColors colors = answer.equals(mainAnswer) ? DesktopButtons.ACCENT : DesktopButtons.QUIET;
-            buttons.add(desktopButtons.button(answer.label(), colors, () -> choose(answer.answer())));
+            DesktopButton answerButton = new DesktopButton(answer.label(), () -> choose(answer.answer()));
+            buttons.add(desktopButtons.button(answerButton, colors));
         });
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(DesktopPalette.SURFACE);

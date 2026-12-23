@@ -3,7 +3,7 @@ package com.sladamos.book.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.application.series.EmptySeriesCleanup;
+import com.sladamos.book.application.series.EmptySeriesCleanupService;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
@@ -39,7 +39,7 @@ class BookTrashServiceTest {
 
     private BookTrashService bookTrashServiceAt(Clock time) {
         return new BookTrashService(
-                bookRepository, coverStorage, time, new EmptySeriesCleanup(seriesRepository, bookRepository));
+                bookRepository, coverStorage, time, new EmptySeriesCleanupService(seriesRepository, bookRepository));
     }
 
     private BookId storedDune() {

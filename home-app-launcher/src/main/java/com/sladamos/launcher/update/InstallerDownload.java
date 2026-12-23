@@ -50,7 +50,8 @@ public class InstallerDownload {
                 return target;
             }
             Files.createDirectories(updatesFolder);
-            savePublished(installer, partial, downloadProgress);
+            PendingDownload pendingDownload = new PendingDownload(installer, partial);
+            savePublished(pendingDownload, downloadProgress);
             Files.move(partial, target, StandardCopyOption.REPLACE_EXISTING);
             return target;
         } catch (IOException exception) {
@@ -136,10 +137,11 @@ public class InstallerDownload {
         return sha256.equalsIgnoreCase(installer.sha256());
     }
 
-    private void savePublished(ReleaseInstaller installer, Path partial, DownloadProgress downloadProgress)
+    private void savePublished(PendingDownload pendingDownload, DownloadProgress downloadProgress)
             throws IOException {
+        ReleaseInstaller installer = pendingDownload.installer();
         InputStream body = bodyOf(installer);
-        InstallerTransfer transfer = new InstallerTransfer(body, installer, partial);
+        InstallerTransfer transfer = new InstallerTransfer(body, installer, pendingDownload.partial());
         String sha256 = saved(transfer, downloadProgress);
         if (!sha256.equalsIgnoreCase(installer.sha256())) {
             throw new UpdateFailedException("The downloaded " + installer.name() + " is not the published one");
@@ -218,6 +220,8 @@ public class InstallerDownload {
             throw new IllegalStateException("Java always knows SHA-256", exception);
         }
     }
+
+    private record PendingDownload(ReleaseInstaller installer, Path partial) {}
 
     private record InstallerTransfer(InputStream body, ReleaseInstaller installer, Path file) {}
 }

@@ -7,13 +7,13 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
-public class KnownSeriesNames {
+public class KnownSeriesNamesService {
 
     private static final String LAST_VOWEL = "[aeiouyąęó]$";
 
     private final SeriesRepository seriesRepository;
 
-    public KnownSeriesNames(SeriesRepository seriesRepository) {
+    public KnownSeriesNamesService(SeriesRepository seriesRepository) {
         this.seriesRepository = seriesRepository;
     }
 

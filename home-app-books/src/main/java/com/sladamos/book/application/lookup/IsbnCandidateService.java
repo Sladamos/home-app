@@ -25,20 +25,20 @@ public class IsbnCandidateService {
 
     private final IsbnCandidateRanking isbnCandidateRanking;
 
-    private final BoundedWait boundedWait;
+    private final BoundedWaitService boundedWaitService;
 
     private final Clock clock;
 
     public IsbnCandidateService(
             List<IsbnCandidateSource> isbnCandidateSources,
             IsbnCandidateRanking isbnCandidateRanking,
-            BoundedWait boundedWait,
+            BoundedWaitService boundedWaitService,
             Clock clock) {
         this.isbnCandidateSources = isbnCandidateSources.stream()
                 .sorted(Comparator.comparing(IsbnCandidateSource::source))
                 .toList();
         this.isbnCandidateRanking = isbnCandidateRanking;
-        this.boundedWait = boundedWait;
+        this.boundedWaitService = boundedWaitService;
         this.clock = clock;
     }
 
@@ -63,9 +63,8 @@ public class IsbnCandidateService {
                     .map(source -> executor.submit(() -> answerOf(source, query)))
                     .toList();
             return isbnCandidateSources.stream()
-                    .map(source -> boundedWait.resultOf(
-                            futureAnswers.get(isbnCandidateSources.indexOf(source)),
-                            deadline,
+                    .map(source -> boundedWaitService.resultOf(
+                            new PendingResult<>(futureAnswers.get(isbnCandidateSources.indexOf(source)), deadline),
                             new WaitFallback<>(
                                     "Searching ISBN of \"" + query.title().value() + "\" in " + source.source(),
                                     failed(source))))

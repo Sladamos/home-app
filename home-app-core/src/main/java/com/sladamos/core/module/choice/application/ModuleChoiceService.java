@@ -1,7 +1,7 @@
 package com.sladamos.core.module.choice.application;
 
 import com.sladamos.core.ModuleDescription;
-import com.sladamos.core.module.ModuleCatalog;
+import com.sladamos.core.module.ModuleCatalogService;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -13,11 +13,11 @@ public class ModuleChoiceService {
 
     private static final ModuleChoiceView NO_CHOICE = new ModuleChoiceView(false, false, false, List.of());
 
-    private final ModuleCatalog moduleCatalog;
+    private final ModuleCatalogService moduleCatalogService;
     private Optional<ModuleManager> moduleManager = Optional.empty();
 
-    public ModuleChoiceService(ModuleCatalog moduleCatalog) {
-        this.moduleCatalog = moduleCatalog;
+    public ModuleChoiceService(ModuleCatalogService moduleCatalogService) {
+        this.moduleCatalogService = moduleCatalogService;
     }
 
     public synchronized void attach(ModuleManager newModuleManager) {
@@ -58,7 +58,7 @@ public class ModuleChoiceService {
     }
 
     private ModuleChoiceView viewOf(OfferedModules offered) {
-        Set<String> running = moduleCatalog.installedModules().stream()
+        Set<String> running = moduleCatalogService.installedModules().stream()
                 .map(ModuleDescription::id)
                 .collect(Collectors.toSet());
         boolean restartNeeded = !chosenIn(offered).equals(running);

@@ -16,12 +16,12 @@ public class DesktopButtons {
     public static final HighlightColors ACCENT =
             new HighlightColors(DesktopPalette.ACCENT, DesktopPalette.ACCENT_HOVER);
 
-    public JComponent button(String text, HighlightColors colors, Runnable onClick) {
+    public JComponent button(DesktopButton desktopButton, HighlightColors colors) {
         HighlightBorder highlightBorder = new HighlightBorder(BUTTON_PADDING, colors);
-        ClickableArea clickableArea = new ClickableArea(highlightBorder, onClick);
+        ClickableArea clickableArea = new ClickableArea(highlightBorder, desktopButton.onClick());
         JPanel button = clickableArea.panel();
         button.setLayout(new BorderLayout());
-        button.add(label(text, DesktopPalette.ITEM_FONT), BorderLayout.CENTER);
+        button.add(label(desktopButton.text(), DesktopPalette.ITEM_FONT), BorderLayout.CENTER);
         return button;
     }
 

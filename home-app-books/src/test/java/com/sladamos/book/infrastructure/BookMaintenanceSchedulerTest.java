@@ -10,7 +10,7 @@ import com.sladamos.book.application.backup.LibraryRestorePlanner;
 import com.sladamos.book.application.scanner.InMemoryScanRelay;
 import com.sladamos.book.application.scanner.ScanSessionService;
 import com.sladamos.book.application.scanner.StartScanSessionCommand;
-import com.sladamos.book.application.series.EmptySeriesCleanup;
+import com.sladamos.book.application.series.EmptySeriesCleanupService;
 import com.sladamos.book.application.shelf.ShelfBookQueries;
 import com.sladamos.book.application.statistics.InMemoryReadingStatistics;
 import com.sladamos.book.domain.Book;
@@ -86,7 +86,7 @@ class BookMaintenanceSchedulerTest {
                 new AutomaticBackupService(libraryBackupService, directory, clock);
         InMemorySeriesRepository seriesRepository = new InMemorySeriesRepository();
         BookTrashService bookTrashService = new BookTrashService(
-                bookRepository, coverStorage, clock, new EmptySeriesCleanup(seriesRepository, bookRepository));
+                bookRepository, coverStorage, clock, new EmptySeriesCleanupService(seriesRepository, bookRepository));
         return new BookMaintenanceScheduler(
                 automaticBackupService,
                 bookTrashService,

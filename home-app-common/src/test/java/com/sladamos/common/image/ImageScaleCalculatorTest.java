@@ -20,7 +20,8 @@ class ImageScaleCalculatorTest {
     @ParameterizedTest
     @MethodSource("shouldCalculateScaleProperlyArgs")
     void shouldCalculateScaleProperly(int width, int height, double expectedScale) {
-        double scale = imageScaleCalculator.calculateScale(width, height, MAX_COVER_WIDTH, MAX_COVER_HEIGHT);
+        double scale = imageScaleCalculator.calculateScale(
+                new ImageSize(width, height), new ImageSize(MAX_COVER_WIDTH, MAX_COVER_HEIGHT));
 
         assertThat(scale).isEqualTo(expectedScale);
     }

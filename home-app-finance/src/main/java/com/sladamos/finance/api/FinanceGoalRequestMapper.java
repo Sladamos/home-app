@@ -1,5 +1,6 @@
 package com.sladamos.finance.api;
 
+import com.sladamos.finance.api.request.GoalEntryPath;
 import com.sladamos.finance.api.request.PutGoalEntryRequest;
 import com.sladamos.finance.api.request.PutGoalRequest;
 import com.sladamos.finance.application.goal.PutGoalCommand;
@@ -25,10 +26,10 @@ public class FinanceGoalRequestMapper {
         return new PutGoalCommand(id, details);
     }
 
-    public PutGoalEntryCommand putGoalEntryCommand(GoalId goalId, GoalEntryId entryId, PutGoalEntryRequest request) {
+    public PutGoalEntryCommand putGoalEntryCommand(GoalEntryPath path, PutGoalEntryRequest request) {
         MoneyAmount amount = amountOf(request.amount());
-        GoalEntry entry = new GoalEntry(entryId, amount, request.date());
-        return new PutGoalEntryCommand(goalId, entry);
+        GoalEntry entry = new GoalEntry(new GoalEntryId(path.entryId()), amount, request.date());
+        return new PutGoalEntryCommand(new GoalId(path.goalId()), entry);
     }
 
     private MoneyAmount amountOf(Long cents) {

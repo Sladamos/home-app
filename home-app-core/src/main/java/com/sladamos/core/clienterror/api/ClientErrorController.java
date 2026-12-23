@@ -1,5 +1,7 @@
-package com.sladamos.core.clienterror;
+package com.sladamos.core.clienterror.api;
 
+import com.sladamos.core.clienterror.ClientError;
+import com.sladamos.core.clienterror.ClientErrorService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;

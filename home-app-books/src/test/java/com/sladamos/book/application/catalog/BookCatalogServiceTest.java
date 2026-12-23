@@ -3,7 +3,7 @@ package com.sladamos.book.application.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.sladamos.book.application.series.EmptySeriesCleanup;
+import com.sladamos.book.application.series.EmptySeriesCleanupService;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookNotFoundException;
@@ -69,7 +69,7 @@ class BookCatalogServiceTest {
             coverStorage,
             new BookDuplicationService(bookRepository, coverStorage),
             seriesRepository,
-            new EmptySeriesCleanup(seriesRepository, bookRepository));
+            new EmptySeriesCleanupService(seriesRepository, bookRepository));
     private final Authors herbert = new Authors(Set.of(new AuthorName("Frank Herbert")));
     private final CoverColor darkGreen = PaletteColor.DARK_GREEN.color();
     private final Edition edition = new Edition(

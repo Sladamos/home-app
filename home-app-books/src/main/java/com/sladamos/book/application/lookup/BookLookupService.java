@@ -31,11 +31,11 @@ public class BookLookupService {
 
     private final List<BookDataSource> bookDataSources;
 
-    private final CoverFinder coverFinder;
+    private final CoverFinderService coverFinderService;
 
-    private final EditionMerger editionMerger;
+    private final EditionMergerService editionMergerService;
 
-    private final BoundedWait boundedWait;
+    private final BoundedWaitService boundedWaitService;
 
     private final Clock clock;
 
@@ -45,16 +45,16 @@ public class BookLookupService {
 
     public BookLookupService(
             List<BookDataSource> bookDataSources,
-            CoverFinder coverFinder,
-            EditionMerger editionMerger,
-            BoundedWait boundedWait,
+            CoverFinderService coverFinderService,
+            EditionMergerService editionMergerService,
+            BoundedWaitService boundedWaitService,
             Clock clock) {
         this.bookDataSources = bookDataSources.stream()
                 .sorted(Comparator.comparing(BookDataSource::source))
                 .toList();
-        this.coverFinder = coverFinder;
-        this.editionMerger = editionMerger;
-        this.boundedWait = boundedWait;
+        this.coverFinderService = coverFinderService;
+        this.editionMergerService = editionMergerService;
+        this.boundedWaitService = boundedWaitService;
         this.clock = clock;
     }
 
@@ -64,7 +64,7 @@ public class BookLookupService {
     }
 
     public Optional<FoundCover> coverOf(Isbn isbn, String key) {
-        if (coverFinder.isOtherEdition(key)) {
+        if (coverFinderService.isOtherEdition(key)) {
             return otherEditionCover(key);
         }
         RememberedLookup remembered = rememberedOrFresh(isbn);
@@ -76,7 +76,7 @@ public class BookLookupService {
         if (known != null) {
             return Optional.of(known);
         }
-        Optional<FoundCover> cover = coverFinder.otherEditionCover(key);
+        Optional<FoundCover> cover = coverFinderService.otherEditionCover(key);
         cover.ifPresent(found -> {
             if (otherEditionCovers.size() >= MAX_REMEMBERED) {
                 otherEditionCovers.clear();
@@ -94,12 +94,13 @@ public class BookLookupService {
         }
         RememberedLookup fresh = freshLookup(isbn, now);
         if (fresh.lookup().found()) {
-            remember(isbn, fresh, now);
+            remember(isbn, fresh);
         }
         return fresh;
     }
 
-    private void remember(Isbn isbn, RememberedLookup lookup, Instant now) {
+    private void remember(Isbn isbn, RememberedLookup lookup) {
+        Instant now = clock.instant();
         rememberedLookups.values().removeIf(old -> !now.isBefore(old.until()));
         if (rememberedLookups.size() >= MAX_REMEMBERED) {
             rememberedLookups.clear();
@@ -118,8 +119,8 @@ public class BookLookupService {
                 .toList();
         FoundCovers covers = editions.isEmpty()
                 ? new FoundCovers(List.of(), Map.of())
-                : coverFinder.find(isbn, editions, editionMerger.titleOf(editions));
-        EditionProposal proposal = editionMerger.merge(editions, covers.options());
+                : coverFinderService.find(new CoverSearch(isbn, editions, editionMergerService.titleOf(editions)));
+        EditionProposal proposal = editionMergerService.merge(editions, covers.options());
         BookLookup lookup = new BookLookup(results, proposal);
         Duration rememberedFor = lookup.complete() ? COMPLETE_REMEMBERED_FOR : INCOMPLETE_REMEMBERED_FOR;
         return new RememberedLookup(lookup, covers.images(), clock.instant().plus(rememberedFor));
@@ -132,9 +133,8 @@ public class BookLookupService {
                     .map(bookDataSource -> executor.submit(() -> answerOf(bookDataSource, isbn)))
                     .toList();
             return bookDataSources.stream()
-                    .map(bookDataSource -> boundedWait.resultOf(
-                            futureAnswers.get(bookDataSources.indexOf(bookDataSource)),
-                            deadline,
+                    .map(bookDataSource -> boundedWaitService.resultOf(
+                            new PendingResult<>(futureAnswers.get(bookDataSources.indexOf(bookDataSource)), deadline),
                             new WaitFallback<>(
                                     "Looking up ISBN " + isbn.digits() + " in " + bookDataSource.source(),
                                     new SourceAnswer(bookDataSource.source(), LookupStatus.FAILED, Optional.empty()))))

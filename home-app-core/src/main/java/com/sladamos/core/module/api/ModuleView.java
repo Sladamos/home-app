@@ -1,4 +1,4 @@
-package com.sladamos.core.module;
+package com.sladamos.core.module.api;
 
 import com.sladamos.core.ModuleNames;
 
