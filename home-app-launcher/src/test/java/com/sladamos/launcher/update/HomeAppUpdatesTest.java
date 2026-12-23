@@ -198,6 +198,33 @@ class HomeAppUpdatesTest {
         assertThat(dismissedUpdates().isDismissed("books", BOOKS_2_1)).isTrue();
     }
 
+    @Test
+    void goesBackFromABrokenModuleWithoutAskingAndNeverOffersItAgain() throws IOException {
+        ModulePackage earlier = module(BOOKS_2_0, false);
+        ModulePackage untried = module(BOOKS_2_1, true);
+
+        Optional<ModulePackage> previous =
+                updates(CORE_2_0, List.of(untried), List.of(earlier, untried)).stepBackFrom(untried);
+
+        assertThat(previous).contains(earlier);
+        assertThat(untried.folder().resolveSibling("2.1.0.rejected")).exists();
+        assertThat(dismissedUpdates().isDismissed("books", BOOKS_2_1)).isTrue();
+        assertThat(restarts).hasValue(0);
+    }
+
+    @Test
+    void keepsABrokenModuleThatStartedBeforeWhereItIs() throws IOException {
+        ModulePackage earlier = module(BOOKS_2_0, false);
+        ModulePackage started = module(BOOKS_2_1, false);
+
+        Optional<ModulePackage> previous =
+                updates(CORE_2_0, List.of(started), List.of(earlier, started)).stepBackFrom(started);
+
+        assertThat(previous).isEmpty();
+        assertThat(started.folder()).exists();
+        assertThat(dismissedUpdates().isDismissed("books", BOOKS_2_1)).isFalse();
+    }
+
     private Updates updates(AppVersion coreVersion, List<ModulePackage> loaded, List<ModulePackage> available) {
         return updates(coreVersion, loaded, available, InstallationHistory.NEW);
     }

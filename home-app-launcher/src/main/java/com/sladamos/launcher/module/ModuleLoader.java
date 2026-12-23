@@ -42,7 +42,7 @@ public class ModuleLoader {
                 .filter(Files::isDirectory)
                 .map(this::webLocationOf)
                 .forEach(webLocations::add);
-        return new LoadedModules(moduleClassLoader, List.copyOf(webLocations));
+        return new LoadedModules(moduleClassLoader, List.copyOf(webLocations), List.copyOf(modulePackages));
     }
 
     private Stream<Path> librariesOf(ModulePackage modulePackage) {

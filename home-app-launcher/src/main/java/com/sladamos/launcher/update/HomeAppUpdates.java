@@ -130,6 +130,11 @@ public class HomeAppUpdates implements Updates {
         updateParts.applicationRestart().startAgainAfterThisProgramEnds();
     }
 
+    @Override
+    public Optional<ModulePackage> stepBackFrom(ModulePackage brokenModule) {
+        return Optional.empty();
+    }
+
     private List<String> namesOf(List<ModulePackage> modulePackages) {
         return modulePackages.stream()
                 .map(modulePackage ->

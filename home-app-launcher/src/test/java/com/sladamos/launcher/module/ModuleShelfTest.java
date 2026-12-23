@@ -41,6 +41,17 @@ class ModuleShelfTest {
     }
 
     @Test
+    void skipsAVersionMarkedAsRejected() throws IOException {
+        describeModule(bundled.resolve("books"), "id=books\nversion=2.0.0\nrequires-core=2.0.0\n");
+        describeModule(installed.resolve("books/2.1.0"), "id=books\nversion=2.1.0\nrequires-core=2.0.0\n");
+        Files.createFile(installed.resolve("books/2.1.0/rejected"));
+
+        List<ModulePackage> modules = shelf().modulesFor(Optional.of(CORE_2_0));
+
+        assertThat(modules).extracting(ModulePackage::version).containsExactly(new AppVersion(2, 0, 0));
+    }
+
+    @Test
     void skipsAVersionThatNeedsANewerCore() throws IOException {
         describeModule(bundled.resolve("books"), "id=books\nversion=2.0.0\nrequires-core=2.0.0\n");
         describeModule(installed.resolve("books/2.1.0"), "id=books\nversion=2.1.0\nrequires-core=2.3.0\n");

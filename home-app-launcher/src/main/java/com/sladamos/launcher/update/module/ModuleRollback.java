@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 public class ModuleRollback {
 
     private static final Logger log = LoggerFactory.getLogger(ModuleRollback.class);
+    public static final String REJECTED_MARK = "rejected";
     private static final String REJECTED = ".rejected";
 
     private final ModuleVersions moduleVersions;
@@ -27,7 +28,11 @@ public class ModuleRollback {
     public Optional<ModuleStep> stepBack() {
         Optional<ModulePackage> untried =
                 moduleVersions.loaded().stream().filter(this::isUntried).findFirst();
-        return untried.flatMap(this::stepBackFrom);
+        return untried.flatMap(this::previousStep);
+    }
+
+    public Optional<ModuleStep> stepBackFrom(ModulePackage brokenModule) {
+        return Optional.empty();
     }
 
     public void rejectAndStepBack(ModuleStep moduleStep) {
@@ -58,7 +63,7 @@ public class ModuleRollback {
         }
     }
 
-    private Optional<ModuleStep> stepBackFrom(ModulePackage untried) {
+    private Optional<ModuleStep> previousStep(ModulePackage untried) {
         AppVersion untriedVersion = untried.version();
         return moduleVersions.available().stream()
                 .filter(candidate -> candidate.id().equals(untried.id()))
