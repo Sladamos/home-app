@@ -16,6 +16,5 @@ class ArchitectureTest {
     private static final ArchTests homeAppRules = ArchTests.in(HomeAppRules.class);
 
     @ArchTest
-    private static final ArchRule moduleBoundary =
-            new ModuleBoundary(List.of("com.sladamos.common..")).rule();
+    private static final ArchRule moduleBoundary = new ModuleBoundary(List.of("com.sladamos.common..")).rule();
 }

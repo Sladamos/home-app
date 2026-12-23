@@ -16,14 +16,13 @@ import java.util.stream.Stream;
 public record SafeMigrations(Path folder, Set<String> releasedBefore) {
 
     private static final Pattern COMMENT = Pattern.compile("--[^\\n]*|/\\*.*?\\*/", Pattern.DOTALL);
-    private static final Pattern REMOVAL = Pattern.compile(
-            "\\bdrop\\s+(column|table)\\b|\\brename\\s+(column\\b|to\\b)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern REMOVAL =
+            Pattern.compile("\\bdrop\\s+(column|table)\\b|\\brename\\s+(column\\b|to\\b)", Pattern.CASE_INSENSITIVE);
 
     public List<String> unsafe() {
         List<String> files = migrationFiles();
-        Stream<String> removing = files.stream()
-                .filter(file -> !releasedBefore.contains(file))
-                .filter(this::removesSomething);
+        Stream<String> removing =
+                files.stream().filter(file -> !releasedBefore.contains(file)).filter(this::removesSomething);
         Stream<String> missing = releasedBefore.stream()
                 .filter(file -> !files.contains(file))
                 .map(file -> file + " is allowed but missing");

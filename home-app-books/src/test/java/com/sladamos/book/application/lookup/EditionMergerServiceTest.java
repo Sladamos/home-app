@@ -12,8 +12,8 @@ class EditionMergerServiceTest {
     private final GenreTranslationService genreTranslationService =
             new GenreTranslationService(new FileGenreDictionary());
 
-    private final EditionMergerService editionMergerService =
-            new EditionMergerService(genreTranslationService, new KnownSeriesNamesService(new InMemorySeriesRepository()));
+    private final EditionMergerService editionMergerService = new EditionMergerService(
+            genreTranslationService, new KnownSeriesNamesService(new InMemorySeriesRepository()));
 
     @Test
     void shouldTranslateGenresSkipFormsAndDropUnknownEnglishSubjects() {

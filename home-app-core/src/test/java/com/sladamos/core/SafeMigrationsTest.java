@@ -11,8 +11,7 @@ class SafeMigrationsTest {
 
     @Test
     void keepsTheDatabaseUsableByThePreviousRelease() {
-        SafeMigrations safeMigrations =
-                new SafeMigrations(Path.of("src/main/resources/core/migration"), Set.of());
+        SafeMigrations safeMigrations = new SafeMigrations(Path.of("src/main/resources/core/migration"), Set.of());
 
         assertThat(safeMigrations.unsafe()).isEmpty();
     }

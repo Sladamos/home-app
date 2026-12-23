@@ -13,8 +13,7 @@ import org.junit.jupiter.api.Test;
 class ModuleBoundaryTest {
 
     private final ClassFileImporter classFileImporter = new ClassFileImporter();
-    private final ArchRule alphaAlone =
-            new ModuleBoundary(List.of("com.sladamos.architecture.samples.alpha..")).rule();
+    private final ArchRule alphaAlone = new ModuleBoundary(List.of("com.sladamos.architecture.samples.alpha..")).rule();
 
     @Test
     void refusesAModuleThatReachesIntoAnotherModule() {

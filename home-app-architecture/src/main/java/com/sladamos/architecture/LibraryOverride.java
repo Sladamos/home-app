@@ -11,11 +11,11 @@ public class LibraryOverride {
 
     public boolean isTrueFor(JavaMethod method) {
         JavaClass owner = method.getOwner();
-        String[] parameterTypes = method.getRawParameterTypes().stream()
-                .map(JavaClass::getName)
-                .toArray(String[]::new);
+        String[] parameterTypes =
+                method.getRawParameterTypes().stream().map(JavaClass::getName).toArray(String[]::new);
         return Stream.concat(owner.getAllRawSuperclasses().stream(), owner.getAllRawInterfaces().stream())
                 .filter(type -> !type.getName().startsWith(HOME_APP))
-                .anyMatch(type -> type.tryGetMethod(method.getName(), parameterTypes).isPresent());
+                .anyMatch(type ->
+                        type.tryGetMethod(method.getName(), parameterTypes).isPresent());
     }
 }

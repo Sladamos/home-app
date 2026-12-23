@@ -25,7 +25,8 @@ public class MissingDataCheck {
         lacking.put(MissingData.PAGE_COUNT, edition.pageCount() == null);
         lacking.put(MissingData.BINDING, edition.binding() == null);
         lacking.put(MissingData.LANGUAGE, isBlank(edition.language()));
-        lacking.put(MissingData.GENRES, details.genres() == null || details.genres().isEmpty());
+        lacking.put(
+                MissingData.GENRES, details.genres() == null || details.genres().isEmpty());
         lacking.put(MissingData.RATING, isRead(book) && details.rating() == null);
         lacking.put(MissingData.COVER, book.coverId() == null);
         return lacking.entrySet().stream()

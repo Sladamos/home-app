@@ -29,12 +29,13 @@ class BookLookupServiceTest {
 
     private BookLookupService serviceAsking(List<BookDataSource> bookDataSources) {
         BoundedWaitService boundedWaitService = new BoundedWaitService(clock);
-        CoverFinderService coverFinderService =
-                new CoverFinderService(isbn -> Optional.empty(), link -> Optional.empty(), List.of(), boundedWaitService, clock);
+        CoverFinderService coverFinderService = new CoverFinderService(
+                isbn -> Optional.empty(), link -> Optional.empty(), List.of(), boundedWaitService, clock);
         EditionMergerService editionMergerService = new EditionMergerService(
                 new GenreTranslationService(new FileGenreDictionary()),
                 new KnownSeriesNamesService(new InMemorySeriesRepository()));
-        return new BookLookupService(bookDataSources, coverFinderService, editionMergerService, boundedWaitService, clock);
+        return new BookLookupService(
+                bookDataSources, coverFinderService, editionMergerService, boundedWaitService, clock);
     }
 
     private void lookUpAfter(BookLookupService bookLookupService, Duration passed) {

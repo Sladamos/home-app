@@ -17,8 +17,7 @@ class ArchitectureTest {
     private static final ArchTests homeAppRules = ArchTests.in(HomeAppRules.class);
 
     @ArchTest
-    private static final ArchRule moduleBoundary =
-            new ModuleBoundary(List.of("com.sladamos.book..")).rule();
+    private static final ArchRule moduleBoundary = new ModuleBoundary(List.of("com.sladamos.book..")).rule();
 
     @ArchTest
     private static final ArchRule apiPrefix = new ApiPrefix("/api/books").rule();

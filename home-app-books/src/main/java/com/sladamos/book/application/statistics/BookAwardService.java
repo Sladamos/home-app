@@ -111,9 +111,7 @@ public class BookAwardService {
     }
 
     private Optional<ReadBook> inLog(List<ReadBook> yearBooks, BookId book) {
-        return yearBooks.stream()
-                .filter(read -> read.book().id().equals(book))
-                .findFirst();
+        return yearBooks.stream().filter(read -> read.book().id().equals(book)).findFirst();
     }
 
     private ReadBook chosenAmong(List<ReadBook> candidates, BookId book) {

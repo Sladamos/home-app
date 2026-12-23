@@ -23,7 +23,8 @@ public class EditionMergerService {
     private final SeriesInTitles seriesInTitles = new SeriesInTitles();
     private final PublisherNames publisherNames = new PublisherNames();
 
-    public EditionMergerService(GenreTranslationService genreTranslationService, KnownSeriesNamesService knownSeriesNamesService) {
+    public EditionMergerService(
+            GenreTranslationService genreTranslationService, KnownSeriesNamesService knownSeriesNamesService) {
         this.genreTranslationService = genreTranslationService;
         this.knownSeriesNamesService = knownSeriesNamesService;
     }

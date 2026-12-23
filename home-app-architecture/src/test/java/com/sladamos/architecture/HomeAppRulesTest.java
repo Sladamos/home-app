@@ -35,37 +35,48 @@ class HomeAppRulesTest {
     @Test
     void refusesAClassThatExtendsAnotherOne() {
         assertThat(breaks(HomeAppRules.compositionOverInheritance, Child.class)).isTrue();
-        assertThat(breaks(HomeAppRules.compositionOverInheritance, Parent.class)).isFalse();
+        assertThat(breaks(HomeAppRules.compositionOverInheritance, Parent.class))
+                .isFalse();
     }
 
     @Test
     void refusesAMethodWithThreeArgumentsOutsideAController() {
-        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, ManyArguments.class)).isTrue();
-        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, TwoArguments.class)).isFalse();
-        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, ManyArgumentsController.class)).isFalse();
+        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, ManyArguments.class))
+                .isTrue();
+        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, TwoArguments.class))
+                .isFalse();
+        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, ManyArgumentsController.class))
+                .isFalse();
     }
 
     @Test
     void letsAMethodKeepTheArgumentsOfALibraryMethodItOverrides() {
-        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, FrameworkFilter.class)).isFalse();
-        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, FrameworkBorder.class)).isFalse();
+        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, FrameworkFilter.class))
+                .isFalse();
+        assertThat(breaks(HomeAppRules.methodsTakeFewArguments, FrameworkBorder.class))
+                .isFalse();
     }
 
     @Test
     void refusesAServiceWhoseNameDoesNotEndWithService() {
-        assertThat(breaks(HomeAppRules.servicesEndWithService, BookKeeper.class)).isTrue();
-        assertThat(breaks(HomeAppRules.servicesEndWithService, BookService.class)).isFalse();
+        assertThat(breaks(HomeAppRules.servicesEndWithService, BookKeeper.class))
+                .isTrue();
+        assertThat(breaks(HomeAppRules.servicesEndWithService, BookService.class))
+                .isFalse();
     }
 
     @Test
     void refusesAControllerWithAnotherNameOrOutsideTheApiPackage() {
-        assertThat(breaks(HomeAppRules.controllersEndWithControllerInApi, BooksApi.class)).isTrue();
-        assertThat(breaks(HomeAppRules.controllersEndWithControllerInApi, BookController.class)).isFalse();
+        assertThat(breaks(HomeAppRules.controllersEndWithControllerInApi, BooksApi.class))
+                .isTrue();
+        assertThat(breaks(HomeAppRules.controllersEndWithControllerInApi, BookController.class))
+                .isFalse();
     }
 
     @Test
     void refusesARepositoryWithAnotherNameOrOutsideInfrastructure() {
-        assertThat(breaks(HomeAppRules.repositoriesEndWithRepositoryInInfrastructure, Books.class)).isTrue();
+        assertThat(breaks(HomeAppRules.repositoriesEndWithRepositoryInInfrastructure, Books.class))
+                .isTrue();
         assertThat(breaks(HomeAppRules.repositoriesEndWithRepositoryInInfrastructure, BookRepository.class))
                 .isTrue();
         assertThat(breaks(HomeAppRules.repositoriesEndWithRepositoryInInfrastructure, ShelfRepository.class))

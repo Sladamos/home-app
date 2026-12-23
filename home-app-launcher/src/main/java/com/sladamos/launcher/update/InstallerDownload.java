@@ -137,8 +137,7 @@ public class InstallerDownload {
         return sha256.equalsIgnoreCase(installer.sha256());
     }
 
-    private void savePublished(PendingDownload pendingDownload, DownloadProgress downloadProgress)
-            throws IOException {
+    private void savePublished(PendingDownload pendingDownload, DownloadProgress downloadProgress) throws IOException {
         ReleaseInstaller installer = pendingDownload.installer();
         InputStream body = bodyOf(installer);
         InstallerTransfer transfer = new InstallerTransfer(body, installer, pendingDownload.partial());

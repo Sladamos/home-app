@@ -175,8 +175,7 @@ public class SetupWindow {
         formStatus.setText(desktopButtons.wrapped(texts.getString("setup.status.formHint")));
         formStatus.setForeground(DesktopPalette.MUTED);
         List<JComponent> buttons = List.of(
-                quietButton("setup.back", () -> showPage(cloudWayPage)),
-                accentButton("setup.save", this::saveForm));
+                quietButton("setup.back", () -> showPage(cloudWayPage)), accentButton("setup.save", this::saveForm));
         return setupLook.panelOf(new SetupPage(
                 texts.getString("setup.form.title"),
                 texts.getString("setup.form.subtitle"),
