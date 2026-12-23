@@ -140,7 +140,9 @@ public class HomeAppUpdates implements Updates {
     private Optional<FreshUpdate> freshUpdate(FreshCandidate freshCandidate) {
         SeenVersions seenVersions = updateMemory.seenVersions();
         FreshUpdate update = freshCandidate.update();
-        boolean fresh = seenVersions.isNewSince(freshCandidate.subject(), update.version(), freshCandidate.history());
+        SeenCandidate seenCandidate =
+                new SeenCandidate(freshCandidate.subject(), update.version(), freshCandidate.history());
+        boolean fresh = seenVersions.isNewSince(seenCandidate);
         seenVersions.see(freshCandidate.subject(), update.version());
         return fresh ? Optional.of(update) : Optional.empty();
     }

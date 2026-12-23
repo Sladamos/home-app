@@ -65,3 +65,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0040](0040-drawings-as-files-and-printing-notes.md) | Drawings as files and printing notes to PDF | Accepted |
 | [0041](0041-lists-with-items-changed-one-by-one.md) | Lists with items changed one by one | Accepted |
 | [0043](0043-updates-that-survive-a-running-homeapp-and-a-power-cut.md) | Updates that survive a running HomeApp and a power cut | Accepted |
+| [0044](0044-one-set-of-architecture-rules-for-every-part.md) | One set of architecture rules for every part | Accepted |

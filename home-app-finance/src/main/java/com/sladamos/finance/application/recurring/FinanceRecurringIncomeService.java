@@ -5,6 +5,7 @@ import com.sladamos.finance.domain.exception.FinanceNotFoundException;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.operation.OperationRepository;
 import com.sladamos.finance.domain.recurring.BookedMonth;
+import com.sladamos.finance.domain.recurring.IncomeMonthBooking;
 import com.sladamos.finance.domain.recurring.IncomeStep;
 import com.sladamos.finance.domain.recurring.MonthlySchedule;
 import com.sladamos.finance.domain.recurring.RecurringIncome;
@@ -70,7 +71,8 @@ public class FinanceRecurringIncomeService {
         if (operationRepository.findById(operation.id()).isEmpty()) {
             operationRepository.save(operation);
         }
-        financeIncomeStepService.book(recurringIncome, bookedMonth, monthDetails);
+        IncomeMonthBooking incomeMonthBooking = new IncomeMonthBooking(bookedMonth, monthDetails);
+        financeIncomeStepService.book(recurringIncome, incomeMonthBooking);
         RecurringIncome booked = recurringIncome.afterBooking();
         recurringIncomeRepository.save(booked);
         return PutOutcome.CREATED;

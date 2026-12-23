@@ -28,13 +28,14 @@ class BookLookupServiceTest {
     private final CountingSource failingSource = new CountingSource(LookupSource.WIKIDATA, false);
 
     private BookLookupService serviceAsking(List<BookDataSource> bookDataSources) {
-        BoundedWait boundedWait = new BoundedWait(clock);
-        CoverFinder coverFinder =
-                new CoverFinder(isbn -> Optional.empty(), link -> Optional.empty(), List.of(), boundedWait, clock);
-        EditionMerger editionMerger = new EditionMerger(
+        BoundedWaitService boundedWaitService = new BoundedWaitService(clock);
+        CoverFinderService coverFinderService = new CoverFinderService(
+                isbn -> Optional.empty(), link -> Optional.empty(), List.of(), boundedWaitService, clock);
+        EditionMergerService editionMergerService = new EditionMergerService(
                 new GenreTranslationService(new FileGenreDictionary()),
-                new KnownSeriesNames(new InMemorySeriesRepository()));
-        return new BookLookupService(bookDataSources, coverFinder, editionMerger, boundedWait, clock);
+                new KnownSeriesNamesService(new InMemorySeriesRepository()));
+        return new BookLookupService(
+                bookDataSources, coverFinderService, editionMergerService, boundedWaitService, clock);
     }
 
     private void lookUpAfter(BookLookupService bookLookupService, Duration passed) {

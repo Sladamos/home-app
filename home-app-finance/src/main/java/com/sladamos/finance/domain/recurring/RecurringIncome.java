@@ -34,7 +34,7 @@ public record RecurringIncome(RecurringIncomeId id, RecurringIncomeDetails detai
         List<IncomeStep> steps = monthDetails.steps();
         return IntStream.range(0, steps.size())
                 .filter(place -> steps.get(place).isTransfer())
-                .mapToObj(place -> transferOf(bookedMonth, steps.get(place), place))
+                .mapToObj(place -> transferOf(bookedMonth, new PlacedStep(steps.get(place), place)))
                 .toList();
     }
 
@@ -42,19 +42,21 @@ public record RecurringIncome(RecurringIncomeId id, RecurringIncomeDetails detai
         List<IncomeStep> steps = monthDetails.steps();
         return IntStream.range(0, steps.size())
                 .filter(place -> steps.get(place).isAssignment())
-                .mapToObj(place -> assignmentOf(bookedMonth, steps.get(place), place))
+                .mapToObj(place -> assignmentOf(bookedMonth, new PlacedStep(steps.get(place), place)))
                 .toList();
     }
 
-    private Operation transferOf(BookedMonth bookedMonth, IncomeStep step, int place) {
-        OperationId operationId = new OperationId(idOf(stepSeed(bookedMonth, place)));
+    private Operation transferOf(BookedMonth bookedMonth, PlacedStep placedStep) {
+        IncomeStep step = placedStep.step();
+        OperationId operationId = new OperationId(idOf(stepSeed(bookedMonth, placedStep.place())));
         OperationNote note = new OperationNote(bookedMonth.date(), details.title(), "");
         AccountRoute route = new AccountRoute(details.accountId(), step.accountId());
         return new Operation(operationId, note, new Transfer(route, step.amount()));
     }
 
-    private Assignment assignmentOf(BookedMonth bookedMonth, IncomeStep step, int place) {
-        AssignmentId assignmentId = new AssignmentId(idOf(stepSeed(bookedMonth, place)));
+    private Assignment assignmentOf(BookedMonth bookedMonth, PlacedStep placedStep) {
+        IncomeStep step = placedStep.step();
+        AssignmentId assignmentId = new AssignmentId(idOf(stepSeed(bookedMonth, placedStep.place())));
         PurposeShare share = new PurposeShare(step.purpose(), step.amount());
         return new Assignment(assignmentId, details.accountId(), share, bookedMonth.date());
     }
@@ -67,4 +69,6 @@ public record RecurringIncome(RecurringIncomeId id, RecurringIncomeDetails detai
         byte[] bytes = (id.value() + "/" + seed).getBytes(StandardCharsets.UTF_8);
         return UUID.nameUUIDFromBytes(bytes);
     }
+
+    private record PlacedStep(IncomeStep step, int place) {}
 }

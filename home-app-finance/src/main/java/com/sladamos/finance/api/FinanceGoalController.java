@@ -1,5 +1,6 @@
 package com.sladamos.finance.api;
 
+import com.sladamos.finance.api.request.GoalEntryPath;
 import com.sladamos.finance.api.request.PutGoalEntryRequest;
 import com.sladamos.finance.api.request.PutGoalRequest;
 import com.sladamos.finance.application.PutOutcome;
@@ -68,9 +69,8 @@ public class FinanceGoalController {
     @ApiResponse(responseCode = "200", description = "Entry replaced")
     public ResponseEntity<Void> putFinanceGoalEntry(
             @PathVariable UUID id, @PathVariable UUID entryId, @RequestBody PutGoalEntryRequest request) {
-        GoalId goalId = new GoalId(id);
-        GoalEntryId goalEntryId = new GoalEntryId(entryId);
-        PutGoalEntryCommand command = financeGoalRequestMapper.putGoalEntryCommand(goalId, goalEntryId, request);
+        GoalEntryPath path = new GoalEntryPath(id, entryId);
+        PutGoalEntryCommand command = financeGoalRequestMapper.putGoalEntryCommand(path, request);
         PutOutcome outcome = financeGoalService.putEntry(command);
         HttpStatus status = outcome == PutOutcome.CREATED ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).build();

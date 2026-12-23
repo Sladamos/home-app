@@ -11,6 +11,7 @@ import com.sladamos.finance.domain.assignment.Assignment;
 import com.sladamos.finance.domain.exception.FinanceRuleViolationException;
 import com.sladamos.finance.domain.operation.Operation;
 import com.sladamos.finance.domain.recurring.BookedMonth;
+import com.sladamos.finance.domain.recurring.IncomeMonthBooking;
 import com.sladamos.finance.domain.recurring.IncomeStep;
 import com.sladamos.finance.domain.recurring.RecurringIncome;
 import com.sladamos.finance.domain.recurring.RecurringIncomeDetails;
@@ -44,7 +45,9 @@ public class FinanceIncomeStepService {
         }
     }
 
-    public void book(RecurringIncome recurringIncome, BookedMonth bookedMonth, RecurringIncomeDetails monthDetails) {
+    public void book(RecurringIncome recurringIncome, IncomeMonthBooking incomeMonthBooking) {
+        BookedMonth bookedMonth = incomeMonthBooking.bookedMonth();
+        RecurringIncomeDetails monthDetails = incomeMonthBooking.monthDetails();
         List<Operation> transfers = recurringIncome.transfersOf(bookedMonth, monthDetails);
         transfers.stream().map(PutOperationCommand::new).forEach(financeOperationService::put);
         List<Assignment> assignments = recurringIncome.assignmentsOf(bookedMonth, monthDetails);

@@ -97,11 +97,12 @@ public class BookAwardService {
         if (bookAwardRepository.find(period).isPresent()) {
             return;
         }
+        List<ReadBook> yearBooks = log.in(year);
         List<ReadBook> monthBooks = IntStream.rangeClosed(1, 12)
                 .mapToObj(year::atMonth)
                 .map(month -> bookAwardRepository.find(new AwardPeriod(month)))
                 .flatMap(Optional::stream)
-                .flatMap(award -> inLog(log, year, award.book().id()).stream())
+                .flatMap(award -> inLog(yearBooks, award.book().id()).stream())
                 .toList();
         awardRanking
                 .leader(monthBooks)
@@ -109,10 +110,8 @@ public class BookAwardService {
                         bookAwardRepository.save(new BookAward(period, awarded(leader), AwardChoice.AUTOMATIC)));
     }
 
-    private Optional<ReadBook> inLog(ReadingLog log, Year year, BookId book) {
-        return log.in(year).stream()
-                .filter(read -> read.book().id().equals(book))
-                .findFirst();
+    private Optional<ReadBook> inLog(List<ReadBook> yearBooks, BookId book) {
+        return yearBooks.stream().filter(read -> read.book().id().equals(book)).findFirst();
     }
 
     private ReadBook chosenAmong(List<ReadBook> candidates, BookId book) {

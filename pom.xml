@@ -11,6 +11,7 @@
 
 	<modules>
 		<module>home-app-common</module>
+		<module>home-app-architecture</module>
 	</modules>
 
 	<properties>

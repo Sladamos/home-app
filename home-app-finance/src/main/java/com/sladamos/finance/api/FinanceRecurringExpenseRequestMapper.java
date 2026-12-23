@@ -2,6 +2,7 @@ package com.sladamos.finance.api;
 
 import com.sladamos.finance.api.request.BookRecurringMonthRequest;
 import com.sladamos.finance.api.request.PutRecurringExpenseRequest;
+import com.sladamos.finance.api.request.RecurringMonthPath;
 import com.sladamos.finance.application.recurring.BookRecurringExpenseMonthCommand;
 import com.sladamos.finance.application.recurring.PlannedRhythm;
 import com.sladamos.finance.application.recurring.PutRecurringExpenseCommand;
@@ -39,8 +40,8 @@ public class FinanceRecurringExpenseRequestMapper {
     }
 
     public BookRecurringExpenseMonthCommand bookRecurringExpenseMonthCommand(
-            RecurringExpenseId id, String month, BookRecurringMonthRequest request) {
-        BookedMonth bookedMonth = financeRecurringMonthRequestMapper.bookedMonth(month, request);
-        return new BookRecurringExpenseMonthCommand(id, bookedMonth);
+            RecurringMonthPath path, BookRecurringMonthRequest request) {
+        BookedMonth bookedMonth = financeRecurringMonthRequestMapper.bookedMonth(path.month(), request);
+        return new BookRecurringExpenseMonthCommand(new RecurringExpenseId(path.id()), bookedMonth);
     }
 }

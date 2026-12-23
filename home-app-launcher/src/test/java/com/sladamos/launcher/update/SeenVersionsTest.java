@@ -22,7 +22,7 @@ class SeenVersionsTest {
     void tellsAboutAVersionNewerThanAtTheLastStart() {
         seenVersions().see("books", EARLIER);
 
-        assertThat(seenVersions().isNewSince("books", CURRENT, InstallationHistory.NEW))
+        assertThat(seenVersions().isNewSince(new SeenCandidate("books", CURRENT, InstallationHistory.NEW)))
                 .isTrue();
     }
 
@@ -31,25 +31,25 @@ class SeenVersionsTest {
         seenVersions().see("books", EARLIER);
         seenVersions().see("books", CURRENT);
 
-        assertThat(seenVersions().isNewSince("books", CURRENT, InstallationHistory.NEW))
+        assertThat(seenVersions().isNewSince(new SeenCandidate("books", CURRENT, InstallationHistory.NEW)))
                 .isFalse();
     }
 
     @Test
     void staysQuietOnTheFirstStartEver() {
-        assertThat(seenVersions().isNewSince("books", CURRENT, InstallationHistory.NEW))
+        assertThat(seenVersions().isNewSince(new SeenCandidate("books", CURRENT, InstallationHistory.NEW)))
                 .isFalse();
     }
 
     @Test
     void treatsTheFirstStartAfterAnOlderHomeAppAsAnUpdate() {
-        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.EARLIER))
+        assertThat(seenVersions().isNewSince(new SeenCandidate("core", CURRENT, InstallationHistory.EARLIER)))
                 .isTrue();
     }
 
     @Test
     void staysQuietOnTheFirstStartOfANewInstallation() {
-        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.NEW))
+        assertThat(seenVersions().isNewSince(new SeenCandidate("core", CURRENT, InstallationHistory.NEW)))
                 .isFalse();
     }
 
@@ -57,7 +57,7 @@ class SeenVersionsTest {
     void trustsTheRememberedVersionOverTheInstallationHistory() {
         seenVersions().see("core", CURRENT);
 
-        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.EARLIER))
+        assertThat(seenVersions().isNewSince(new SeenCandidate("core", CURRENT, InstallationHistory.EARLIER)))
                 .isFalse();
     }
 
@@ -65,7 +65,7 @@ class SeenVersionsTest {
     void tellsAboutANewerVersionWhateverTheInstallationHistory() {
         seenVersions().see("core", EARLIER);
 
-        assertThat(seenVersions().isNewSince("core", CURRENT, InstallationHistory.NEW))
+        assertThat(seenVersions().isNewSince(new SeenCandidate("core", CURRENT, InstallationHistory.NEW)))
                 .isTrue();
     }
 }

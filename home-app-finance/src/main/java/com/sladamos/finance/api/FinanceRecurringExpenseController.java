@@ -2,6 +2,7 @@ package com.sladamos.finance.api;
 
 import com.sladamos.finance.api.request.BookRecurringMonthRequest;
 import com.sladamos.finance.api.request.PutRecurringExpenseRequest;
+import com.sladamos.finance.api.request.RecurringMonthPath;
 import com.sladamos.finance.application.PutOutcome;
 import com.sladamos.finance.application.recurring.BookRecurringExpenseMonthCommand;
 import com.sladamos.finance.application.recurring.FinanceRecurringExpenseService;
@@ -65,10 +66,9 @@ public class FinanceRecurringExpenseController {
     @ApiResponse(responseCode = "200", description = "This month was booked or skipped before")
     public ResponseEntity<Void> putFinanceRecurringExpenseBookedMonth(
             @PathVariable UUID id, @PathVariable String month, @RequestBody BookRecurringMonthRequest request) {
-        RecurringExpenseId recurringExpenseId = new RecurringExpenseId(id);
+        RecurringMonthPath path = new RecurringMonthPath(id, month);
         BookRecurringExpenseMonthCommand command =
-                financeRecurringExpenseRequestMapper.bookRecurringExpenseMonthCommand(
-                        recurringExpenseId, month, request);
+                financeRecurringExpenseRequestMapper.bookRecurringExpenseMonthCommand(path, request);
         PutOutcome outcome = financeRecurringExpenseService.bookMonth(command);
         return responseOf(outcome);
     }

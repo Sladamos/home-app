@@ -7,7 +7,7 @@
     "build": "ng build books && ng build finance && ng build organizer",
     "watch": "ng build books --watch --configuration development",
     "test": "ng test --watch=false",
-    "lint": "ng lint && npm run check:text && npm run check:messages",
+    "lint": "ng lint && npm run check:text && npm run check:messages && npm run check:borders",
     "check:text": "node scripts/check-template-text.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -16,7 +16,8 @@
     "check:api": "npm run generate:api && git diff --exit-code -- projects/books/src/app/api projects/finance/src/app/api projects/organizer/src/app/api",
     "e2e": "playwright test && playwright test -c playwright.finance.config.ts && playwright test -c playwright.organizer.config.ts",
     "e2e:postgres": "playwright test -c playwright.postgres.config.ts && playwright test -c playwright.finance-postgres.config.ts && playwright test -c playwright.organizer-postgres.config.ts",
-    "check:messages": "node scripts/check-message-keys.mjs"
+    "check:messages": "node scripts/check-message-keys.mjs",
+    "check:borders": "node --test scripts/check-module-borders.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

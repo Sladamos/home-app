@@ -31,24 +31,26 @@ public class ImageCoverResizer {
         int originalWidth = originalImage.getWidth();
         int originalHeight = originalImage.getHeight();
 
-        double scale = imageScaleCalculator.calculateScale(
-                originalWidth, originalHeight, imageParameters.maxCoverWidth(), imageParameters.maxCoverHeight());
+        ImageSize original = new ImageSize(originalWidth, originalHeight);
+        ImageSize largest = new ImageSize(imageParameters.maxCoverWidth(), imageParameters.maxCoverHeight());
+        double scale = imageScaleCalculator.calculateScale(original, largest);
 
         log.info("Scaling image with: [scale: {}]", scale);
 
         int newWidth = (int) (originalWidth * scale);
         int newHeight = (int) (originalHeight * scale);
 
-        BufferedImage resized = createResizedImage(newWidth, newHeight, originalImage);
+        ImageSize scaled = new ImageSize(newWidth, newHeight);
+        BufferedImage resized = createResizedImage(originalImage, scaled);
 
         return saveToJpg(resized);
     }
 
-    private BufferedImage createResizedImage(int newWidth, int newHeight, BufferedImage originalImage) {
-        BufferedImage resized = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_RGB);
+    private BufferedImage createResizedImage(BufferedImage originalImage, ImageSize scaled) {
+        BufferedImage resized = new BufferedImage(scaled.width(), scaled.height(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = resized.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g2d.drawImage(originalImage, 0, 0, newWidth, newHeight, null);
+        g2d.drawImage(originalImage, 0, 0, scaled.width(), scaled.height(), null);
         g2d.dispose();
         return resized;
     }

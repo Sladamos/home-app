@@ -1,6 +1,6 @@
 package com.sladamos.book.application;
 
-import com.sladamos.book.application.series.EmptySeriesCleanup;
+import com.sladamos.book.application.series.EmptySeriesCleanupService;
 import com.sladamos.book.domain.Book;
 import com.sladamos.book.domain.BookId;
 import com.sladamos.book.domain.BookRepository;
@@ -20,17 +20,17 @@ public class BookTrashService {
     private final BookRepository bookRepository;
     private final CoverStorage coverStorage;
     private final Clock clock;
-    private final EmptySeriesCleanup emptySeriesCleanup;
+    private final EmptySeriesCleanupService emptySeriesCleanupService;
 
     public BookTrashService(
             BookRepository bookRepository,
             CoverStorage coverStorage,
             Clock clock,
-            EmptySeriesCleanup emptySeriesCleanup) {
+            EmptySeriesCleanupService emptySeriesCleanupService) {
         this.bookRepository = bookRepository;
         this.coverStorage = coverStorage;
         this.clock = clock;
-        this.emptySeriesCleanup = emptySeriesCleanup;
+        this.emptySeriesCleanupService = emptySeriesCleanupService;
     }
 
     public void moveToTrash(BookId id) {
@@ -64,9 +64,9 @@ public class BookTrashService {
     }
 
     private void deletePermanently(Book book) {
-        Optional<SeriesId> series = emptySeriesCleanup.seriesOf(book);
+        Optional<SeriesId> series = emptySeriesCleanupService.seriesOf(book);
         bookRepository.remove(book);
         book.cover().ifPresent(coverStorage::remove);
-        emptySeriesCleanup.removeIfEmpty(series);
+        emptySeriesCleanupService.removeIfEmpty(series);
     }
 }

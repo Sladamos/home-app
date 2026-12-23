@@ -49,7 +49,9 @@ class ImageCoverResizerTest {
             int expectedWidth = (int) (originalWidth * scale);
             ImageParameters imageParameters = createImageParameters(originalBytes, MAX_COVER_WIDTH, MAX_COVER_HEIGHT);
 
-            when(imageScaleCalculator.calculateScale(originalWidth, originalHeight, MAX_COVER_WIDTH, MAX_COVER_HEIGHT))
+            when(imageScaleCalculator.calculateScale(
+                            new ImageSize(originalWidth, originalHeight),
+                            new ImageSize(MAX_COVER_WIDTH, MAX_COVER_HEIGHT)))
                     .thenReturn(scale);
 
             byte[] resizedBytes = imageCoverResizer.resizeImage(imageParameters);

@@ -36,8 +36,10 @@ public class JpaGenreQueries implements GenreQueries {
     public List<GenreView> all() {
         Map<UUID, GenreView> genresById = new LinkedHashMap<>();
         List<GenreJpaEntity> seriesGenres = genreJpaEntityRepository.findSeriesGenres();
-        seriesGenres.forEach(genre ->
-                genresById.put(genre.getId(), viewOf(genre.getId(), genre.getName(), 0, genre.getReadingFactor())));
+        seriesGenres.forEach(genre -> {
+            GenreFacts facts = new GenreFacts(genre.getId(), genre.getName(), 0, genre.getReadingFactor());
+            genresById.put(genre.getId(), viewOf(facts));
+        });
         List<GenreUsage> bookUsage = genreJpaEntityRepository.findBookUsage();
         bookUsage.forEach(usage -> genresById.put(usage.getId(), viewOf(usage)));
         Collator collator = Collator.getInstance(POLISH);
@@ -48,12 +50,15 @@ public class JpaGenreQueries implements GenreQueries {
 
     private GenreView viewOf(GenreUsage usage) {
         int books = Math.toIntExact(usage.getBooks());
-        return viewOf(usage.getId(), usage.getName(), books, usage.getReadingFactor());
+        GenreFacts facts = new GenreFacts(usage.getId(), usage.getName(), books, usage.getReadingFactor());
+        return viewOf(facts);
     }
 
-    private GenreView viewOf(UUID id, String name, int books, BigDecimal chosenFactor) {
-        ReadingFactor defaultFactor = defaultReadingFactors.of(new Genre(name));
-        BigDecimal factor = chosenFactor == null ? defaultFactor.value() : chosenFactor;
-        return new GenreView(id, name, books, factor, defaultFactor.value());
+    private GenreView viewOf(GenreFacts facts) {
+        ReadingFactor defaultFactor = defaultReadingFactors.of(new Genre(facts.name()));
+        BigDecimal factor = facts.chosenFactor() == null ? defaultFactor.value() : facts.chosenFactor();
+        return new GenreView(facts.id(), facts.name(), facts.books(), factor, defaultFactor.value());
     }
+
+    private record GenreFacts(UUID id, String name, int books, BigDecimal chosenFactor) {}
 }
