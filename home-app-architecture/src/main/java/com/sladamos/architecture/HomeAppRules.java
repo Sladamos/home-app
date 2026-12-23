@@ -32,6 +32,8 @@ public final class HomeAppRules {
     private static final String REQUEST_MAPPING = "org.springframework.web.bind.annotation.RequestMapping";
     private static final String SPRING_DATA_REPOSITORY = "org.springframework.data.repository.Repository";
 
+    private static final LibraryOverride LIBRARY_OVERRIDE = new LibraryOverride();
+
     private static final Set<String> LANGUAGE_BASE_CLASSES =
             Set.of("java.lang.Object", "java.lang.Enum", "java.lang.Record");
 
@@ -150,7 +152,7 @@ public final class HomeAppRules {
                 @Override
                 public void check(JavaMethod method, ConditionEvents events) {
                     int arguments = method.getRawParameterTypes().size();
-                    if (arguments > MOST_ARGUMENTS) {
+                    if (arguments > MOST_ARGUMENTS && !LIBRARY_OVERRIDE.isTrueFor(method)) {
                         String message = method.getFullName() + " takes " + arguments;
                         events.add(SimpleConditionEvent.violated(method, message));
                     }
