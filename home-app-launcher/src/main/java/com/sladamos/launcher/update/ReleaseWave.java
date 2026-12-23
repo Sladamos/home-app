@@ -8,6 +8,7 @@ import java.time.Instant;
 public record ReleaseWave(Duration delay, Clock clock) {
 
     public boolean isRipe(Instant published) {
-        return true;
+        Instant ripe = published.plus(delay);
+        return !clock.instant().isBefore(ripe);
     }
 }

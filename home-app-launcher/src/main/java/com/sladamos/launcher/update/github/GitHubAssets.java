@@ -3,6 +3,7 @@ package com.sladamos.launcher.update.github;
 import com.sladamos.launcher.update.ReleaseInstaller;
 import java.net.URI;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.StreamSupport;
@@ -36,7 +37,12 @@ public class GitHubAssets {
     }
 
     public Instant published() {
-        return Instant.EPOCH;
+        String published = release.path("published_at").asString("");
+        try {
+            return published.isBlank() ? Instant.EPOCH : Instant.parse(published);
+        } catch (DateTimeParseException exception) {
+            return Instant.EPOCH;
+        }
     }
 
     public Optional<URI> page() {
