@@ -2,4 +2,4 @@ package com.sladamos.launcher.update;
 
 import java.nio.file.Path;
 
-public record UpdateHandover(long processId, Path installer, Path application) {}
+public record UpdateHandover(HomeAppProcess process, UpdateInstallers installers, Path application) {}

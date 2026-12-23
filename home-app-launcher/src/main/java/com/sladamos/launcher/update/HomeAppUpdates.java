@@ -49,6 +49,11 @@ public class HomeAppUpdates implements Updates {
     }
 
     @Override
+    public InstallationOutcome lastInstallation() {
+        return updateParts.coreUpdates().lastInstallation();
+    }
+
+    @Override
     public List<FreshUpdate> freshUpdates() {
         List<FreshUpdate> freshUpdates = new ArrayList<>();
         AppVersion coreVersion = updateParts.coreUpdates().installedVersion();
@@ -77,7 +82,7 @@ public class HomeAppUpdates implements Updates {
     public void offerWhenNewer(RunningApplication runningApplication) {
         Thread.ofVirtual().name("update-check").start(() -> {
             try {
-                updateParts.coreUpdates().keepNewestInstallers();
+                updateParts.coreUpdates().keepOnlyTheRunningInstaller();
                 Optional<Runnable> offer = nextOffer(runningApplication, SKIP_PUT_OFF);
                 offer.ifPresent(SwingUtilities::invokeLater);
             } catch (UpdateFailedException exception) {

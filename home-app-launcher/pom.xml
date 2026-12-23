@@ -23,6 +23,8 @@
 		<desktop.runtime>${project.build.directory}/desktop-runtime</desktop.runtime>
 		<desktop.runtime.modules>java.base,java.compiler,java.datatransfer,java.xml,java.prefs,java.desktop,java.instrument,java.logging,java.management,java.security.sasl,java.naming,java.rmi,java.management.rmi,java.net.http,java.scripting,java.security.jgss,java.smartcardio,java.transaction.xa,java.sql,java.sql.rowset,java.xml.crypto,jdk.accessibility,jdk.charsets,jdk.zipfs,jdk.crypto.ec,jdk.crypto.cryptoki,jdk.crypto.mscapi,jdk.dynalink,jdk.httpserver,jdk.jfr,jdk.jsobject,jdk.localedata,jdk.management,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.random,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom</desktop.runtime.modules>
 		<desktop.training>${project.build.directory}/cds-training</desktop.training>
+		<desktop.installer.template>${project.build.directory}/jpackage-template</desktop.installer.template>
+		<desktop.installer.resources>${project.build.directory}/installer-resources</desktop.installer.resources>
 		<core.libraries>${project.build.directory}/core-libraries</core.libraries>
 		<modules.directory>${project.build.directory}/modules</modules.directory>
 		<books.module.directory>${project.basedir}/../home-app-books/target/module</books.module.directory>
@@ -368,6 +370,38 @@
 									</target>
 								</configuration>
 							</execution>
+							<execution>
+								<id>installer-closes-homeapp</id>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<phase>package</phase>
+								<configuration>
+									<skip>${desktop.installer.skip}</skip>
+									<target>
+										<!-- jpackage removes the old version before Windows looks for open files, so
+										     files of a running HomeApp are deleted at the next restart (ADR-0043). -->
+										<delete dir="${desktop.installer.template}" />
+										<exec executable="${java.home}/bin/jmod" failonerror="true">
+											<arg value="extract" />
+											<arg value="--dir" />
+											<arg value="${desktop.installer.template}" />
+											<arg value="${java.home}/jmods/jdk.jpackage.jmod" />
+										</exec>
+										<copy file="${desktop.installer.template}/classes/jdk/jpackage/internal/resources/main.wxs"
+											todir="${desktop.installer.resources}" overwrite="true" />
+										<replace file="${desktop.installer.resources}/main.wxs" failOnNoReplacements="true">
+											<replacetoken><![CDATA[<InstallExecuteSequence>]]></replacetoken>
+											<replacevalue><![CDATA[<CustomAction Id="HomeAppFindTaskkill" Property="HomeAppTaskkill" Value="[SystemFolder]taskkill.exe" />
+    <CustomAction Id="HomeAppClose" Property="HomeAppTaskkill" ExeCommand="/F /T /IM HomeApp.exe" Execute="immediate" Impersonate="yes" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="HomeAppFindTaskkill" Before="HomeAppClose" />
+      <Custom Action="HomeAppClose" Before="RemoveExistingProducts" />]]></replacevalue>
+										</replace>
+									</target>
+								</configuration>
+							</execution>
 						</executions>
 					</plugin>
 					<plugin>
@@ -494,6 +528,8 @@
 										<argument>${desktop.app.name}</argument>
 										<argument>--win-upgrade-uuid</argument>
 										<argument>${desktop.upgrade.uuid}</argument>
+										<argument>--resource-dir</argument>
+										<argument>${desktop.installer.resources}</argument>
 										<argument>--dest</argument>
 										<argument>${project.build.directory}/installer</argument>
 									</arguments>

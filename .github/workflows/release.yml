@@ -315,6 +315,17 @@ jobs:
             throw "The installer is not signed with the HomeApp certificate"
           }
 
+      - name: Update older HomeApp releases, cut an update off, break the installer, stop HomeApp hard
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $previous = git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/core-pc-v*' |
+            Where-Object { $_ -notmatch '-v0\.0\.' -and $_ -ne 'core-pc-v${{ needs.version.outputs.number }}' } |
+            Select-Object -First 1
+          $from = @('2.0.3', ($previous -replace '^core-pc-v', '')) | Select-Object -Unique
+          ./.github/scripts/check-installer-update.ps1 -Installer (Resolve-Path home-app-launcher/target/installer/HomeApp-${{ needs.version.outputs.number }}.msi) -Version '${{ needs.version.outputs.number }}' -From $from -LauncherClasses (Resolve-Path home-app-launcher/target/classes)
+
       - name: Pack HomeApp into a zip
         shell: pwsh
         run: Compress-Archive -Path home-app-launcher/target/desktop/HomeApp -DestinationPath HomeApp-${{ needs.version.outputs.number }}-windows.zip

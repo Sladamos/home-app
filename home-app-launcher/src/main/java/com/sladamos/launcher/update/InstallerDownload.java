@@ -28,7 +28,6 @@ public class InstallerDownload {
     private static final int BUFFER_SIZE = 64 * 1024;
     private static final int OK = 200;
     private static final int ALL = 100;
-    private static final int KEPT_INSTALLERS = 2;
 
     private static final Logger log = LoggerFactory.getLogger(InstallerDownload.class);
     private static final Pattern INSTALLER_NAME = Pattern.compile("^HomeApp-(.+)\\.msi$");
@@ -63,13 +62,13 @@ public class InstallerDownload {
         }
     }
 
-    public void keepNewestInstallers() {
+    public void removeInstallersOtherThan(AppVersion runningVersion) {
         List<Path> files = filesInUpdatesFolder();
         List<Path> unfinished =
                 files.stream().filter(file -> nameOf(file).endsWith(PARTIAL)).toList();
         List<SavedInstaller> installers = installersAmong(files);
         List<Path> outdated = installers.stream()
-                .skip(KEPT_INSTALLERS)
+                .filter(installer -> !installer.version().equals(runningVersion))
                 .map(SavedInstaller::file)
                 .toList();
         try {
@@ -86,6 +85,14 @@ public class InstallerDownload {
         List<Path> files = filesInUpdatesFolder();
         return installersAmong(files).stream()
                 .filter(installer -> installedVersion.isNewerThan(installer.version()))
+                .findFirst();
+    }
+
+    public Optional<Path> installerOf(AppVersion version) {
+        List<Path> files = filesInUpdatesFolder();
+        return installersAmong(files).stream()
+                .filter(installer -> installer.version().equals(version))
+                .map(SavedInstaller::file)
                 .findFirst();
     }
 

@@ -17,15 +17,23 @@ public class UpdateInstallation {
         return signedInstallerDownload.download(installer, downloadProgress);
     }
 
-    public void keepNewestInstallers() {
-        signedInstallerDownload.keepNewestInstallers();
+    public void removeInstallersOtherThan(AppVersion runningVersion) {
+        signedInstallerDownload.removeInstallersOtherThan(runningVersion);
     }
 
     public Optional<SavedInstaller> installerBefore(AppVersion installedVersion) {
         return signedInstallerDownload.installerBefore(installedVersion);
     }
 
-    public void startAfterThisProgramEnds(Path installer) {
-        installerStart.startAfterThisProgramEnds(installer);
+    public Optional<Path> installerOf(AppVersion version) {
+        return signedInstallerDownload.installerOf(version);
+    }
+
+    public InstallationOutcome lastInstallation() {
+        return installerStart.lastInstallation();
+    }
+
+    public void startAfterThisProgramEnds(UpdateInstallers installers) {
+        installerStart.startAfterThisProgramEnds(installers);
     }
 }
