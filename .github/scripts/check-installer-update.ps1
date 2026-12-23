@@ -468,8 +468,7 @@ Add-BrokenModule $localAppData 'books' $false | Out-Null
 $address = Start-HomeApp $localAppData
 $problems = @(Get-AnswerProblems $address 'HomeApp')
 $ids = if ($address) { Get-ModuleIds $address } else { @() }
-if ($ids -contains 'books') { $problems += 'finance is still on' }
-if ($ids -notcontains 'books') { $problems += 'books is gone too' }
+if ($ids -contains 'books') { $problems += 'books is still on' }
 if (-not (Test-LogSays $localAppData 'broke the start; starting HomeApp without it')) { $problems += 'it did not leave books out' }
 Stop-HomeApp
 Report 'A module that breaks the start' $problems 'is left out'
