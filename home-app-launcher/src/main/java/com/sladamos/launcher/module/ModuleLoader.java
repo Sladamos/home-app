@@ -15,6 +15,8 @@ import org.slf4j.LoggerFactory;
 
 public class ModuleLoader {
 
+    public static final String CLASS_LOADER_NAME = "home-app-modules";
+
     private static final Logger log = LoggerFactory.getLogger(ModuleLoader.class);
     private static final String BUILT_IN_WEB = "classpath:/static/";
 
@@ -34,7 +36,7 @@ public class ModuleLoader {
                 .flatMap(this::librariesOf)
                 .map(this::addressOf)
                 .toArray(URL[]::new);
-        URLClassLoader moduleClassLoader = new URLClassLoader("home-app-modules", libraries, coreClassLoader);
+        URLClassLoader moduleClassLoader = new URLClassLoader(CLASS_LOADER_NAME, libraries, coreClassLoader);
         List<String> webLocations = new ArrayList<>();
         webLocations.add(BUILT_IN_WEB);
         modulePackages.stream()

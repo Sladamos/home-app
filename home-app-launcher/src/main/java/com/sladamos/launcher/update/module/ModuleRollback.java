@@ -1,6 +1,7 @@
 package com.sladamos.launcher.update.module;
 
 import com.sladamos.launcher.module.ModulePackage;
+import com.sladamos.launcher.module.ModuleShelf;
 import com.sladamos.launcher.update.AppVersion;
 import com.sladamos.launcher.update.UpdateFailedException;
 import java.io.IOException;
@@ -16,7 +17,7 @@ import org.slf4j.LoggerFactory;
 public class ModuleRollback {
 
     private static final Logger log = LoggerFactory.getLogger(ModuleRollback.class);
-    public static final String REJECTED_MARK = "rejected";
+    public static final String REJECTED_MARK = ModuleShelf.REJECTED_MARK;
     private static final String REJECTED = ".rejected";
 
     private final ModuleVersions moduleVersions;
@@ -32,7 +33,7 @@ public class ModuleRollback {
     }
 
     public Optional<ModuleStep> stepBackFrom(ModulePackage brokenModule) {
-        return Optional.empty();
+        return isUntried(brokenModule) ? previousStep(brokenModule) : Optional.empty();
     }
 
     public void rejectAndStepBack(ModuleStep moduleStep) {
@@ -40,11 +41,20 @@ public class ModuleRollback {
         Path rejectedFolder = untriedFolder.resolveSibling(untriedFolder.getFileName() + REJECTED);
         try {
             Files.move(untriedFolder, rejectedFolder, StandardCopyOption.REPLACE_EXISTING);
-            log.info(
+        } catch (IOException exception) {
+            markRejected(untriedFolder, exception);
+        }
+        log.info(
                     "Going back from {} {} to {}",
                     moduleStep.rejected().id(),
                     moduleStep.rejected().version().text(),
-                    moduleStep.previous().version().text());
+                moduleStep.previous().version().text());
+    }
+
+    private void markRejected(Path untriedFolder, IOException moveFailure) {
+        log.info("Could not move {} aside ({}); marking it as rejected", untriedFolder, moveFailure.getMessage());
+        try {
+            Files.writeString(untriedFolder.resolve(REJECTED_MARK), "");
         } catch (IOException exception) {
             throw new UpdateFailedException("Could not set aside " + untriedFolder, exception);
         }

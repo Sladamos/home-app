@@ -65,12 +65,16 @@ public class HomeAppLauncher {
         UpdatesAssembly updatesAssembly = new UpdatesAssembly();
         Updates updates = updatesAssembly.updatesFor(installedHomeApp, updatePlaces);
         InstanceRegistry instanceRegistry = new InstanceRegistry(homeAppFolder);
-        TrayParts trayParts = new TrayParts(homeAppFolder, updates, moduleChoiceAssembly);
+        ModuleTroubles moduleTroubles = new ModuleTroubles();
+        TrayParts trayParts = new TrayParts(homeAppFolder, updates, moduleChoiceAssembly, moduleTroubles);
         TrayDesktopShell trayDesktopShell = new TrayDesktopShell(trayParts);
         DesktopStart desktopStart = new DesktopStart(instanceRegistry, trayDesktopShell);
         try {
-            StartSettings startSettings = new StartSettings(List.of(args), homeAppFolder, moduleVersions.loaded());
-            desktopStart.launch(new SpringApplicationStarter(startSettings));
+            StartSettings startSettings = new StartSettings(List.of(args), homeAppFolder);
+            SpringApplicationStarter springApplicationStarter = new SpringApplicationStarter(startSettings);
+            ModuleIsolationParts isolationParts =
+                    new ModuleIsolationParts(springApplicationStarter, updates::stepBackFrom, moduleTroubles);
+            desktopStart.launch(new ModuleIsolation(isolationParts, moduleVersions.loaded()));
         } catch (RuntimeException startFailure) {
             System.exit(START_FAILED);
         }

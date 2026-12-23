@@ -114,7 +114,7 @@ class ModuleIsolationTest {
         moduleStarter.cloudAsleep = true;
         ModuleIsolation moduleIsolation = isolation(BOOKS, FINANCE);
 
-        assertThatThrownBy(moduleIsolation::start).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(moduleIsolation::start).hasRootCauseInstanceOf(ConnectException.class);
         assertThat(moduleStarter.starts).hasSize(1);
         assertThat(setAside).isEmpty();
         assertThat(moduleTroubles.all()).isEmpty();

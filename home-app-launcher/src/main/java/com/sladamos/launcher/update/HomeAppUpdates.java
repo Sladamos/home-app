@@ -132,7 +132,17 @@ public class HomeAppUpdates implements Updates {
 
     @Override
     public Optional<ModulePackage> stepBackFrom(ModulePackage brokenModule) {
-        return Optional.empty();
+        Optional<ModuleStep> moduleStep = updateParts.moduleRollback().stepBackFrom(brokenModule);
+        if (moduleStep.isEmpty()) {
+            return Optional.empty();
+        }
+        updateMemory.dismissedUpdates().dismiss(brokenModule.id(), brokenModule.version());
+        try {
+            updateParts.moduleRollback().rejectAndStepBack(moduleStep.get());
+        } catch (UpdateFailedException exception) {
+            log.warn("Could not set {} {} aside", brokenModule.id(), brokenModule.version().text(), exception);
+        }
+        return Optional.of(moduleStep.get().previous());
     }
 
     private List<String> namesOf(List<ModulePackage> modulePackages) {
