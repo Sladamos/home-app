@@ -444,32 +444,33 @@ Remove-HomeApp
 $exit = Install-Quietly $Installer (Join-Path $folder 'install.log')
 $problems = @()
 if ($exit -ne 0) { $problems += "the installer ended with $exit" }
-$broken = Add-BrokenModule $localAppData 'finance' $true
+$broken = Add-BrokenModule $localAppData 'books' $true
 $address = Start-HomeApp $localAppData
 $problems += @(Get-AnswerProblems $address 'HomeApp')
-if ($address -and (Get-ModuleIds $address) -notcontains 'finance') { $problems += 'finance is gone' }
-if (-not (Test-LogSays $localAppData 'Going back from finance 99.0.0')) { $problems += 'it did not go back from finance 99.0.0' }
-if ((Test-Path $broken) -and -not (Test-Path (Join-Path $broken 'rejected'))) { $problems += 'finance 99.0.0 is still in use' }
+if ($address -and (Get-ModuleIds $address) -notcontains 'books') { $problems += 'books is gone' }
+if (-not (Test-LogSays $localAppData 'Going back from books 99.0.0')) { $problems += 'it did not go back from books 99.0.0' }
+if ((Test-Path $broken) -and -not (Test-Path (Join-Path $broken 'rejected'))) { $problems += 'books 99.0.0 is still in use' }
 $putOff = Get-Content (Join-Path $localAppData 'HomeApp\updates\put-off.properties') -ErrorAction Ignore
-if (-not ($putOff -match '^finance=99\.0\.0$')) { $problems += 'finance 99.0.0 may be offered again' }
+if (-not ($putOff -match '^books=99\.0\.0$')) { $problems += 'books 99.0.0 may be offered again' }
 Stop-HomeApp
 $address = Start-HomeApp $localAppData
 $problems += @(Get-AnswerProblems $address 'HomeApp started again')
-if ($address -and (Get-ModuleIds $address) -notcontains 'finance') { $problems += 'finance is gone after starting again' }
+if ($address -and (Get-ModuleIds $address) -notcontains 'books') { $problems += 'books is gone after starting again' }
 Stop-HomeApp
 Report 'A module update that breaks the start' $problems 'goes back to the working version'
 
 # A module that breaks the start with no version to go back to: HomeApp starts without it.
+# Only books is bundled, so HomeApp starts with no module at all.
 Write-Host '::group::a broken module'
 $folder = New-CaseFolder 'broken-module'
 $localAppData = Join-Path $folder 'local'
-Add-BrokenModule $localAppData 'finance' $false | Out-Null
+Add-BrokenModule $localAppData 'books' $false | Out-Null
 $address = Start-HomeApp $localAppData
 $problems = @(Get-AnswerProblems $address 'HomeApp')
 $ids = if ($address) { Get-ModuleIds $address } else { @() }
-if ($ids -contains 'finance') { $problems += 'finance is still on' }
+if ($ids -contains 'books') { $problems += 'finance is still on' }
 if ($ids -notcontains 'books') { $problems += 'books is gone too' }
-if (-not (Test-LogSays $localAppData 'broke the start; starting HomeApp without it')) { $problems += 'it did not leave finance out' }
+if (-not (Test-LogSays $localAppData 'broke the start; starting HomeApp without it')) { $problems += 'it did not leave books out' }
 Stop-HomeApp
 Report 'A module that breaks the start' $problems 'is left out'
 
