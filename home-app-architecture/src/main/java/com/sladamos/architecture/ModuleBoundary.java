@@ -15,6 +15,12 @@ public record ModuleBoundary(List<String> ownPackages) {
     private static final List<String> SHARED_PACKAGES = List.of("com.sladamos.core..", "com.sladamos.common..");
 
     public ArchRule rule() {
-        return com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses().should().haveSimpleName("NotWrittenYet").allowEmptyShould(true);
+        List<String> known = new ArrayList<>(ownPackages);
+        known.addAll(SHARED_PACKAGES);
+        String[] knownPackages = known.toArray(String[]::new);
+        return noClasses()
+                .should()
+                .dependOnClassesThat(resideInAPackage("com.sladamos..").and(not(resideInAnyPackage(knownPackages))))
+                .as("use only " + String.join(", ", known));
     }
 }

@@ -20,7 +20,14 @@ public record SafeMigrations(Path folder, Set<String> releasedBefore) {
             "\\bdrop\\s+(column|table)\\b|\\brename\\s+(column\\b|to\\b)", Pattern.CASE_INSENSITIVE);
 
     public List<String> unsafe() {
-        return List.of();
+        List<String> files = migrationFiles();
+        Stream<String> removing = files.stream()
+                .filter(file -> !releasedBefore.contains(file))
+                .filter(this::removesSomething);
+        Stream<String> missing = releasedBefore.stream()
+                .filter(file -> !files.contains(file))
+                .map(file -> file + " is allowed but missing");
+        return Stream.concat(removing, missing).sorted().toList();
     }
 
     private List<String> migrationFiles() {

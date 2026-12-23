@@ -19,7 +19,24 @@ public record ApiPrefix(String prefix) {
     private static final String REQUEST_MAPPING = "org.springframework.web.bind.annotation.RequestMapping";
 
     public ArchRule rule() {
-        return com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses().should().haveSimpleName("NotWrittenYet").allowEmptyShould(true);
+        return classes()
+                .that()
+                .areAnnotatedWith(REST_CONTROLLER)
+                .should(new ArchCondition<JavaClass>("serve under " + prefix) {
+                    @Override
+                    public void check(JavaClass controller, ConditionEvents events) {
+                        List<String> paths = pathsOf(controller);
+                        if (paths.isEmpty()) {
+                            String message = controller.getName() + " has no @RequestMapping with its address";
+                            events.add(SimpleConditionEvent.violated(controller, message));
+                        }
+                        paths.stream()
+                                .filter(path -> !isUnderPrefix(path))
+                                .forEach(path -> events.add(SimpleConditionEvent.violated(
+                                        controller, controller.getName() + " serves " + path)));
+                    }
+                })
+                .allowEmptyShould(true);
     }
 
     private List<String> pathsOf(JavaClass controller) {

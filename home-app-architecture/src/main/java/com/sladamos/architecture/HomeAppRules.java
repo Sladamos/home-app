@@ -141,19 +141,60 @@ public final class HomeAppRules {
             .allowEmptyShould(true);
 
     @ArchTest
-    public static final ArchRule methodsTakeFewArguments = noClasses().should().haveSimpleName("NotWrittenYet").allowEmptyShould(true);
+    public static final ArchRule methodsTakeFewArguments = methods()
+            .that()
+            .doNotHaveModifier(JavaModifier.SYNTHETIC)
+            .and()
+            .areNotMetaAnnotatedWith(REQUEST_MAPPING)
+            .should(new ArchCondition<JavaMethod>("take at most " + MOST_ARGUMENTS + " arguments") {
+                @Override
+                public void check(JavaMethod method, ConditionEvents events) {
+                    int arguments = method.getRawParameterTypes().size();
+                    if (arguments > MOST_ARGUMENTS) {
+                        String message = method.getFullName() + " takes " + arguments;
+                        events.add(SimpleConditionEvent.violated(method, message));
+                    }
+                }
+            })
+            .allowEmptyShould(true);
 
     @ArchTest
-    public static final ArchRule servicesEndWithService = noClasses().should().haveSimpleName("NotWrittenYet").allowEmptyShould(true);
+    public static final ArchRule servicesEndWithService = classes()
+            .that()
+            .areAnnotatedWith(SERVICE)
+            .should()
+            .haveSimpleNameEndingWith("Service")
+            .allowEmptyShould(true);
 
     @ArchTest
-    public static final ArchRule controllersEndWithControllerInApi = noClasses().should().haveSimpleName("NotWrittenYet").allowEmptyShould(true);
+    public static final ArchRule controllersEndWithControllerInApi = classes()
+            .that()
+            .areAnnotatedWith(REST_CONTROLLER)
+            .should()
+            .haveSimpleNameEndingWith("Controller")
+            .andShould()
+            .resideInAPackage("..api..")
+            .allowEmptyShould(true);
 
     @ArchTest
-    public static final ArchRule repositoriesEndWithRepositoryInInfrastructure = noClasses().should().haveSimpleName("NotWrittenYet").allowEmptyShould(true);
+    public static final ArchRule repositoriesEndWithRepositoryInInfrastructure = classes()
+            .that()
+            .areAssignableTo(SPRING_DATA_REPOSITORY)
+            .should()
+            .haveSimpleNameEndingWith("Repository")
+            .andShould()
+            .resideInAPackage("..infrastructure..")
+            .allowEmptyShould(true);
 
     @ArchTest
-    public static final ArchRule controllersReachOnlyMappersAndServices = noClasses().should().haveSimpleName("NotWrittenYet").allowEmptyShould(true);
+    public static final ArchRule controllersReachOnlyMappersAndServices = noClasses()
+            .that()
+            .areAnnotatedWith(REST_CONTROLLER)
+            .should()
+            .dependOnClassesThat(resideInAnyPackage("..domain..", "..infrastructure..")
+                    .or(assignableTo(SPRING_DATA_REPOSITORY))
+                    .and(not(resideInAnyPackage("java..", "org.springframework.."))))
+            .allowEmptyShould(true);
 
     @ArchTest
     public static final ArchRule noPackagePrivateClasses = noClasses()
