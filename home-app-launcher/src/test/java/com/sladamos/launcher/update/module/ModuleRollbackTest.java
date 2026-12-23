@@ -65,6 +65,53 @@ class ModuleRollbackTest {
     }
 
     @Test
+    void goesBackFromTheBrokenModuleThatHasNotStartedYet() throws IOException {
+        ModulePackage bundled = module("2.0.0", false);
+        ModulePackage untried = module("2.1.0", true);
+        ModuleRollback moduleRollback =
+                new ModuleRollback(new ModuleVersions(List.of(untried), List.of(bundled, untried)));
+
+        Optional<ModuleStep> stepBack = moduleRollback.stepBackFrom(untried);
+
+        assertThat(stepBack).contains(new ModuleStep(untried, bundled));
+    }
+
+    @Test
+    void keepsABrokenModuleThatStartedBefore() throws IOException {
+        ModulePackage bundled = module("2.0.0", false);
+        ModulePackage started = module("2.1.0", false);
+        ModuleRollback moduleRollback =
+                new ModuleRollback(new ModuleVersions(List.of(started), List.of(bundled, started)));
+
+        assertThat(moduleRollback.stepBackFrom(started)).isEmpty();
+    }
+
+    @Test
+    void goesBackOnlyToAnEarlierVersionOfTheSameModule() throws IOException {
+        ModulePackage untried = module("2.1.0", true);
+        ModulePackage otherModule = new ModulePackage(LIBRARY, "finance", new AppVersion(1, 0, 0), CORE, modulesFolder);
+        ModuleRollback moduleRollback =
+                new ModuleRollback(new ModuleVersions(List.of(untried), List.of(otherModule, untried)));
+
+        assertThat(moduleRollback.stepBackFrom(untried)).isEmpty();
+    }
+
+    @Test
+    void marksTheRejectedVersionWhenItsFolderCannotBeMoved() throws IOException {
+        ModulePackage bundled = module("2.0.0", false);
+        ModulePackage untried = module("2.1.0", true);
+        Path rejectedBefore = modulesFolder.resolve("books/2.1.0.rejected");
+        Files.createDirectories(rejectedBefore);
+        Files.writeString(rejectedBefore.resolve("module.properties"), "id=books");
+        ModuleRollback moduleRollback =
+                new ModuleRollback(new ModuleVersions(List.of(untried), List.of(bundled, untried)));
+
+        moduleRollback.rejectAndStepBack(new ModuleStep(untried, bundled));
+
+        assertThat(untried.folder().resolve(ModuleRollback.REJECTED_MARK)).exists();
+    }
+
+    @Test
     void trustsAVersionOnceHomeAppStartedWithIt() throws IOException {
         ModulePackage bundled = module("2.0.0", false);
         ModulePackage untried = module("2.1.0", true);

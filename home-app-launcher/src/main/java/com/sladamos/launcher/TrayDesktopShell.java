@@ -2,6 +2,7 @@ package com.sladamos.launcher;
 
 import com.sladamos.core.DesktopNotice;
 import com.sladamos.core.DesktopNoticeSink;
+import com.sladamos.launcher.module.ModulePackage;
 import com.sladamos.launcher.module.choice.LauncherModuleManager;
 import com.sladamos.launcher.module.choice.ModuleChoiceService;
 import com.sladamos.launcher.update.AppVersion;
@@ -58,11 +59,13 @@ public class TrayDesktopShell implements DesktopShell {
     private final Updates updates;
     private final FreshUpdateNames freshUpdateNames = new FreshUpdateNames();
     private final ModuleChoiceAssembly moduleChoiceAssembly;
+    private final ModuleTroubles moduleTroubles;
 
     public TrayDesktopShell(TrayParts trayParts) {
         this.homeAppFolder = trayParts.homeAppFolder();
         this.updates = trayParts.updates();
         this.moduleChoiceAssembly = trayParts.moduleChoiceAssembly();
+        this.moduleTroubles = trayParts.moduleTroubles();
     }
 
     @Override
@@ -195,6 +198,11 @@ public class TrayDesktopShell implements DesktopShell {
     }
 
     private void showHint(TrayIcon trayIcon) {
+        List<ModuleTrouble> troubles = moduleTroubles.all();
+        if (!troubles.isEmpty()) {
+            troubles.forEach(trouble -> showTrouble(trayIcon, trouble));
+            return;
+        }
         InstallationOutcome lastInstallation = updates.lastInstallation();
         if (lastInstallation == InstallationOutcome.FAILED || lastInstallation == InstallationOutcome.CANCELLED) {
             String key = "update." + lastInstallation.name().toLowerCase(Locale.ROOT);
@@ -212,6 +220,22 @@ public class TrayDesktopShell implements DesktopShell {
         String title = MessageFormat.format(texts.getString("update.fresh.title"), updated);
         log.info("Showing the notification after the update: {}", updated);
         trayIcon.displayMessage(title, texts.getString("tray.hint.text"), TrayIcon.MessageType.INFO);
+    }
+
+    private void showTrouble(TrayIcon trayIcon, ModuleTrouble trouble) {
+        ModulePackage brokenModule = trouble.brokenModule();
+        String name = brokenModule.names().in(Locale.getDefault());
+        String brokenVersion = brokenModule.version().text();
+        String title = trouble.previous()
+                .map(previous -> MessageFormat.format(
+                        texts.getString("module.stepBack.title"),
+                        name,
+                        previous.version().text()))
+                .orElseGet(() -> MessageFormat.format(texts.getString("module.off.title"), name));
+        String text = trouble.previous().isPresent()
+                ? MessageFormat.format(texts.getString("module.stepBack.text"), brokenVersion)
+                : texts.getString("module.off.text");
+        trayIcon.displayMessage(title, text, TrayIcon.MessageType.WARNING);
     }
 
     private TrayMenu trayMenu(TrayMenuParts trayMenuParts, RunningApplication runningApplication) {

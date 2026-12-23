@@ -18,6 +18,8 @@ import org.slf4j.LoggerFactory;
 
 public class ModuleShelf {
 
+    public static final String REJECTED_MARK = "rejected";
+
     private static final Logger log = LoggerFactory.getLogger(ModuleShelf.class);
     private static final int PLACE_DEPTH = 3;
     private static final List<String> SET_ASIDE = List.of(".partial", ".rejected");
@@ -65,7 +67,8 @@ public class ModuleShelf {
 
     private boolean isInUse(Path folder) {
         String folderName = folder.getFileName().toString();
-        return SET_ASIDE.stream().noneMatch(folderName::endsWith);
+        boolean setAside = SET_ASIDE.stream().anyMatch(folderName::endsWith);
+        return !setAside && !Files.exists(folder.resolve(REJECTED_MARK));
     }
 
     private boolean isDescription(Path file) {
