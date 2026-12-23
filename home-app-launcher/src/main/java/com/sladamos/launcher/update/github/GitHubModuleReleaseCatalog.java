@@ -9,6 +9,7 @@ import com.sladamos.launcher.update.module.ModuleReleaseFiles;
 import com.sladamos.launcher.update.module.PublishedModules;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -75,6 +76,7 @@ public class GitHubModuleReleaseCatalog implements ModuleReleaseCatalog, Publish
         Optional<URI> notes = assets.download((releaseName + "-changes.json")::equals);
         Optional<URI> description = assets.download((releaseName + ".properties")::equals);
         ModuleReleaseFiles releaseFiles = new ModuleReleaseFiles(signature.get(), notes, description);
-        return Optional.of(new ModuleRelease(moduleId, version.get(), packageFile.get(), releaseFiles));
+        Instant published = assets.published();
+        return Optional.of(new ModuleRelease(moduleId, version.get(), packageFile.get(), releaseFiles, published));
     }
 }

@@ -3,6 +3,7 @@ package com.sladamos.launcher.update;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.URI;
+import java.time.Instant;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,8 @@ class UpdateCheckTest {
             URI.create("https://releases.example/1.6.0"),
             new ReleaseInstaller(
                     "HomeApp-1.6.0.msi", URI.create("https://releases.example/HomeApp-1.6.0.msi"), 1L, "ab"),
-            Optional.empty());
+            Optional.empty(),
+            Instant.EPOCH);
 
     private UpdateCheck checkWith(AppVersion installedVersion) {
         ReleaseCatalog releaseCatalog = () -> Optional.of(release160);

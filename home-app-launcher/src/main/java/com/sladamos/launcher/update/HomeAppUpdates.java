@@ -33,7 +33,7 @@ public class HomeAppUpdates implements Updates {
     public HomeAppUpdates(UpdateParts updateParts, UpdateMemory updateMemory) {
         this.updateParts = updateParts;
         this.updateMemory = updateMemory;
-        this.updatePriority = new UpdatePriority(updateMemory.dismissedUpdates());
+        this.updatePriority = new UpdatePriority(updateMemory.dismissedUpdates(), updateMemory.releaseWave());
         this.locale = updateMemory.notesSettings().locale();
         this.combinedUpdates = new CombinedUpdates(updateParts);
     }

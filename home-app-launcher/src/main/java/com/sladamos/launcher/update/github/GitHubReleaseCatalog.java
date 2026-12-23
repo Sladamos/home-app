@@ -7,6 +7,7 @@ import com.sladamos.launcher.update.ReleaseCatalog;
 import com.sladamos.launcher.update.ReleaseInstaller;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +47,7 @@ public class GitHubReleaseCatalog implements ReleaseCatalog {
             return Optional.empty();
         }
         Optional<URI> notes = assets.download(name -> name.endsWith(NOTES_ENDING));
-        return Optional.of(new PublishedRelease(version.get(), page.get(), installer.get(), notes));
+        Instant published = assets.published();
+        return Optional.of(new PublishedRelease(version.get(), page.get(), installer.get(), notes, published));
     }
 }

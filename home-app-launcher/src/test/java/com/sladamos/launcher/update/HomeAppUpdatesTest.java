@@ -20,6 +20,8 @@ import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.KeyPairGenerator;
 import java.security.PublicKey;
+import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -230,7 +232,8 @@ class HomeAppUpdatesTest {
                 dismissedUpdates(),
                 seenVersions,
                 releaseNotesSource,
-                new UpdateNotesSettings(coreNotesFile(), POLISH, installationHistory));
+                new UpdateNotesSettings(coreNotesFile(), POLISH, installationHistory),
+                new ReleaseWave(Duration.ofDays(2), Clock.systemUTC()));
         return new HomeAppUpdates(updateParts, updateMemory);
     }
 

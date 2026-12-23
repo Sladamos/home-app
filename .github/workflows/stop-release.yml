@@ -1,0 +1,44 @@
+name: Stop or resume a release
+
+# A stopped release is marked as a pre-release, which installed HomeApps do not offer.
+# Use it when a release misbehaves on the first computer before the others get it.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. core-pc-v2.7.0 or finance-pc-v1.4.0'
+        required: true
+      action:
+        description: 'stop: nobody is offered it any more; resume: offer it again'
+        type: choice
+        options: [stop, resume]
+        default: stop
+
+permissions:
+  contents: write
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          if ! [[ "$TAG" =~ ^[a-z]+-pc-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' does not look like a release tag such as core-pc-v2.7.0 (only computer releases can be stopped)."
+            exit 1
+          fi
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null; then
+            echo "::error::There is no release $TAG."
+            exit 1
+          fi
+          if [ "$ACTION" = stop ]; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --prerelease
+            echo "$TAG is stopped: installed HomeApps no longer offer it."
+          else
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --prerelease=false
+            echo "$TAG is offered again."
+          fi

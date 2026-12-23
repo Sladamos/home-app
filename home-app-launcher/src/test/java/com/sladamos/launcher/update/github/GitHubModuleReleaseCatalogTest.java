@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -55,6 +56,17 @@ class GitHubModuleReleaseCatalogTest {
                 .isEqualTo(Optional.of(URI.create("https://example.org/HomeApp-books-2.1.0-changes.json")));
         assertThat(release.description())
                 .isEqualTo(Optional.of(URI.create("https://example.org/HomeApp-books-2.1.0.properties")));
+        assertThat(release.published()).isEqualTo(Instant.parse("2026-12-20T09:15:00Z"));
+    }
+
+    @Test
+    void takesAReleaseWithoutADateAsPublishedLongAgo() throws IOException {
+        List<ModuleRelease> releases = catalog().newestReleases(List.of("garden"));
+
+        assertThat(releases)
+                .singleElement()
+                .extracting(ModuleRelease::published)
+                .isEqualTo(Instant.EPOCH);
     }
 
     @Test

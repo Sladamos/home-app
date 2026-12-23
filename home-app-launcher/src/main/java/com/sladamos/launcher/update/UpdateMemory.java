@@ -4,4 +4,5 @@ public record UpdateMemory(
         DismissedUpdates dismissedUpdates,
         SeenVersions seenVersions,
         ReleaseNotesSource releaseNotesSource,
-        UpdateNotesSettings notesSettings) {}
+        UpdateNotesSettings notesSettings,
+        ReleaseWave releaseWave) {}

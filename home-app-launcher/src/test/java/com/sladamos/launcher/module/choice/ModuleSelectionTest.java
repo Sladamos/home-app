@@ -9,6 +9,7 @@ import com.sladamos.launcher.update.ReleaseInstaller;
 import com.sladamos.launcher.update.module.ModuleRelease;
 import com.sladamos.launcher.update.module.ModuleReleaseFiles;
 import java.net.URI;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -113,6 +114,6 @@ class ModuleSelectionTest {
         URI address = URI.create("https://example.org/" + id + ".zip");
         ReleaseInstaller packageFile = new ReleaseInstaller(id + ".zip", address, FINANCE_BYTES, "aa");
         ModuleReleaseFiles releaseFiles = new ModuleReleaseFiles(address, Optional.empty(), Optional.empty());
-        return new ModuleRelease(id, VERSION, packageFile, releaseFiles);
+        return new ModuleRelease(id, VERSION, packageFile, releaseFiles, Instant.EPOCH);
     }
 }
