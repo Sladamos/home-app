@@ -139,7 +139,7 @@ class InstallerDownloadTest {
     }
 
     @Test
-    void keepsADownloadedNewerInstallerThatWasNotInstalledYet() throws IOException {
+    void removesANewerInstallerThatWasNotInstalledOrWasLeftAfterGoingBack() throws IOException {
         for (String name : List.of("HomeApp-1.6.0.msi", "HomeApp-1.7.0.msi", "HomeApp-1.8.0.msi")) {
             Files.writeString(updatesFolder.resolve(name), name);
         }
@@ -147,8 +147,7 @@ class InstallerDownloadTest {
         installerDownload().removeInstallersOlderThan(new AppVersion(1, 7, 0));
 
         try (var left = Files.list(updatesFolder)) {
-            assertThat(left.map(file -> file.getFileName().toString()))
-                    .containsExactlyInAnyOrder("HomeApp-1.7.0.msi", "HomeApp-1.8.0.msi");
+            assertThat(left.map(file -> file.getFileName().toString())).containsExactly("HomeApp-1.7.0.msi");
         }
     }
 
