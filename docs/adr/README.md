@@ -67,3 +67,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0043](0043-updates-that-survive-a-running-homeapp-and-a-power-cut.md) | Updates that survive a running HomeApp and a power cut | Accepted |
 | [0044](0044-one-set-of-architecture-rules-for-every-part.md) | One set of architecture rules for every part | Accepted |
 | [0045](0045-release-waves-with-a-brake.md) | Release waves with a brake | Accepted |
+| [0046](0046-a-broken-module-does-not-stop-homeapp.md) | A broken module does not stop HomeApp | Accepted |

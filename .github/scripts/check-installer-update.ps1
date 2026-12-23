@@ -1,7 +1,8 @@
 # Installs older HomeApp releases, leaves HomeApp running or closed, installs the new
 # installer the way the updater does and checks that a restart of the computer keeps
 # every file and that the new HomeApp starts. Then cuts an update off in the middle,
-# signs in again and gives the updater a broken installer (ADR-0043).
+# signs in again and gives the updater a broken installer (ADR-0043). Then breaks a module
+# (ADR-0046) and restores a backup of the previous release in this one.
 param(
     [Parameter(Mandatory = $true)] [string] $Installer,
     [Parameter(Mandatory = $true)] [string] $Version,
@@ -204,6 +205,92 @@ function Wait-Exit($process, [int] $seconds) {
     return $true
 }
 
+function Get-ApiAddress([string] $address, [string] $path) {
+    $port = ([Uri] $address).Port
+    return "http://127.0.0.1:$port$path"
+}
+
+function Get-ModuleIds([string] $address) {
+    try {
+        $modules = Invoke-RestMethod (Get-ApiAddress $address '/api/core/modules') -TimeoutSec 30
+        return @($modules | ForEach-Object { $_.id })
+    } catch {
+        return @()
+    }
+}
+
+# Copies a bundled module into the downloaded ones as version 99.0.0 with one class broken, as a bad update would be.
+function Add-BrokenModule([string] $localAppData, [string] $id, [bool] $untried) {
+    $folder = Join-Path $localAppData "HomeApp\modules\$id\99.0.0"
+    New-Item -ItemType Directory -Force (Split-Path $folder) | Out-Null
+    Copy-Item (Join-Path $installed "app\modules\$id") $folder -Recurse
+    $description = Join-Path $folder 'module.properties'
+    (Get-Content $description) -replace '^version=.*$', 'version=99.0.0' | Set-Content $description
+    $jar = Get-ChildItem (Join-Path $folder 'lib') -Filter "home-app-$id-*.jar" | Select-Object -First 1
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::Open($jar.FullName, 'Update')
+    try {
+        $entry = $zip.Entries | Where-Object { $_.FullName -like 'com/sladamos/*.class' } | Select-Object -First 1
+        $name = $entry.FullName
+        $entry.Delete()
+        $stream = $zip.CreateEntry($name).Open()
+        $stream.Write([byte[]] (1, 2, 3, 4), 0, 4)
+        $stream.Dispose()
+    } finally {
+        $zip.Dispose()
+    }
+    if ($untried) { New-Item -ItemType File (Join-Path $folder 'untried') | Out-Null }
+    return $folder
+}
+
+function Test-LogSays([string] $localAppData, [string] $text) {
+    $log = Join-Path $localAppData 'HomeApp\logs\home-app.log'
+    return [bool] (Select-String -Path $log -SimpleMatch $text -Quiet -ErrorAction Ignore)
+}
+
+# One record in every module the release has, each found again by a text of its own.
+function Add-BackupSamples([string] $address) {
+    $samples = @()
+    $ids = Get-ModuleIds $address
+    $mark = ([guid]::NewGuid().ToString('N')).Substring(0, 10)
+    if ($ids -contains 'books') {
+        $title = "Backup book $mark"
+        $book = @{
+            title = $title; authors = @('Stanislaw Lem')
+            details = @{ genres = @('Fantastyka'); coverColor = '#1f9894' }
+            copy = @{ status = 'ON_SHELF' }; reading = @{ status = 'NOT_READ' }
+        } | ConvertTo-Json -Depth 5
+        Invoke-RestMethod -Method Put (Get-ApiAddress $address "/api/books/$([guid]::NewGuid())") -ContentType 'application/json' -Body $book | Out-Null
+        $samples += [pscustomobject] @{ Module = 'books'; Path = "/api/books?shelf=ALL&search=$mark&sort=TITLE&page=0&size=12"; Text = $title }
+    }
+    if ($ids -contains 'finance') {
+        $name = "Backup account $mark"
+        $account = @{ name = $name; icon = 'wallet'; type = 'CASH' } | ConvertTo-Json
+        Invoke-RestMethod -Method Put (Get-ApiAddress $address "/api/finance/accounts/$([guid]::NewGuid())") -ContentType 'application/json' -Body $account | Out-Null
+        $samples += [pscustomobject] @{ Module = 'finance'; Path = '/api/finance/accounts'; Text = $name }
+    }
+    if ($ids -contains 'organizer') {
+        $name = "Backup list $mark"
+        $checklist = @{ name = $name; kind = 'REUSABLE' } | ConvertTo-Json
+        Invoke-RestMethod -Method Put (Get-ApiAddress $address "/api/organizer/checklists/$([guid]::NewGuid())") -ContentType 'application/json' -Body $checklist | Out-Null
+        $samples += [pscustomobject] @{ Module = 'organizer'; Path = '/api/organizer/checklists'; Text = $name }
+    }
+    return $samples
+}
+
+function Get-SampleProblems([string] $address, $samples) {
+    $problems = @()
+    foreach ($sample in $samples) {
+        try {
+            $answer = Invoke-WebRequest (Get-ApiAddress $address $sample.Path) -UseBasicParsing -TimeoutSec 30
+            if (-not $answer.Content.Contains($sample.Text)) { $problems += "$($sample.Module) lost '$($sample.Text)'" }
+        } catch {
+            $problems += "$($sample.Module) cannot be read: $($_.Exception.Message)"
+        }
+    }
+    return $problems
+}
+
 foreach ($old in $From) {
     foreach ($running in @($true, $false)) {
         $case = "from $old, HomeApp " + $(if ($running) { 'running' } else { 'closed' })
@@ -348,6 +435,86 @@ $problems += @(Get-AnswerProblems $address "HomeApp $previous after the failed u
 $problems += @(Get-LeftoverProblems $updates @('update-result\.txt') 2)
 Stop-HomeApp
 Report "A broken installer for an update from $previous" $problems 'leaves the working version'
+
+# A module update that breaks the start: HomeApp goes back to the version before it and never offers it again.
+Write-Host '::group::a broken module update'
+$folder = New-CaseFolder 'broken-module-update'
+$localAppData = Join-Path $folder 'local'
+Remove-HomeApp
+$exit = Install-Quietly $Installer (Join-Path $folder 'install.log')
+$problems = @()
+if ($exit -ne 0) { $problems += "the installer ended with $exit" }
+$broken = Add-BrokenModule $localAppData 'finance' $true
+$address = Start-HomeApp $localAppData
+$problems += @(Get-AnswerProblems $address 'HomeApp')
+if ($address -and (Get-ModuleIds $address) -notcontains 'finance') { $problems += 'finance is gone' }
+if (-not (Test-LogSays $localAppData 'Going back from finance 99.0.0')) { $problems += 'it did not go back from finance 99.0.0' }
+if ((Test-Path $broken) -and -not (Test-Path (Join-Path $broken 'rejected'))) { $problems += 'finance 99.0.0 is still in use' }
+$putOff = Get-Content (Join-Path $localAppData 'HomeApp\updates\put-off.properties') -ErrorAction Ignore
+if (-not ($putOff -match '^finance=99\.0\.0$')) { $problems += 'finance 99.0.0 may be offered again' }
+Stop-HomeApp
+$address = Start-HomeApp $localAppData
+$problems += @(Get-AnswerProblems $address 'HomeApp started again')
+if ($address -and (Get-ModuleIds $address) -notcontains 'finance') { $problems += 'finance is gone after starting again' }
+Stop-HomeApp
+Report 'A module update that breaks the start' $problems 'goes back to the working version'
+
+# A module that breaks the start with no version to go back to: HomeApp starts without it.
+Write-Host '::group::a broken module'
+$folder = New-CaseFolder 'broken-module'
+$localAppData = Join-Path $folder 'local'
+Add-BrokenModule $localAppData 'finance' $false | Out-Null
+$address = Start-HomeApp $localAppData
+$problems = @(Get-AnswerProblems $address 'HomeApp')
+$ids = if ($address) { Get-ModuleIds $address } else { @() }
+if ($ids -contains 'finance') { $problems += 'finance is still on' }
+if ($ids -notcontains 'books') { $problems += 'books is gone too' }
+if (-not (Test-LogSays $localAppData 'broke the start; starting HomeApp without it')) { $problems += 'it did not leave finance out' }
+Stop-HomeApp
+Report 'A module that breaks the start' $problems 'is left out'
+
+# A backup made by the previous release comes back whole in this one.
+Write-Host "::group::a backup from $previous"
+$folder = New-CaseFolder 'backup'
+$localAppData = Join-Path $folder 'local'
+Install-Release $previous $folder | Out-Null
+$address = Start-HomeApp $localAppData
+$problems = @(Get-AnswerProblems $address "HomeApp $previous")
+$samples = @()
+$backup = Join-Path $folder 'homeapp.zip'
+if ($problems.Count -eq 0) {
+    try {
+        $samples = @(Add-BackupSamples $address)
+        Invoke-WebRequest (Get-ApiAddress $address '/api/core/backup') -OutFile $backup -TimeoutSec 120
+    } catch {
+        $problems += "HomeApp $previous did not make the backup: $($_.Exception.Message)"
+    }
+}
+Stop-HomeApp
+if ($samples.Count -eq 0) { $problems += "HomeApp $previous has no module to back up" }
+if ($problems.Count -eq 0) {
+    Remove-HomeApp
+    $restored = New-CaseFolder 'backup-restored'
+    $localAppData = Join-Path $restored 'local'
+    $exit = Install-Quietly $Installer (Join-Path $restored 'install.log')
+    if ($exit -ne 0) { $problems += "the installer ended with $exit" }
+    $address = Start-HomeApp $localAppData
+    $problems += @(Get-AnswerProblems $address 'the new HomeApp')
+    $files = Join-Path $restored 'backup'
+    Expand-Archive $backup $files
+    foreach ($sample in $samples) {
+        $file = Get-ChildItem $files -Filter "$($sample.Module)-*" | Select-Object -First 1
+        if (-not $file) { $problems += "the backup has no $($sample.Module)"; continue }
+        try {
+            Invoke-WebRequest -Method Put (Get-ApiAddress $address "/api/$($sample.Module)/backup") -ContentType 'application/octet-stream' -InFile $file.FullName -UseBasicParsing -TimeoutSec 120 | Out-Null
+        } catch {
+            $problems += "$($sample.Module) did not take the backup: $($_.Exception.Message)"
+        }
+    }
+    $problems += @(Get-SampleProblems $address $samples)
+    Stop-HomeApp
+}
+Report "A backup from HomeApp $previous" $problems 'comes back whole'
 
 # Uninstalling leaves no program files and no mark for the next sign-in.
 Write-Host '::group::uninstall'
