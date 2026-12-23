@@ -61,7 +61,7 @@ class GitHubModuleReleaseCatalogTest {
 
     @Test
     void takesAReleaseWithoutADateAsPublishedLongAgo() throws IOException {
-        List<ModuleRelease> releases = catalog().newestReleases(List.of("finance"));
+        List<ModuleRelease> releases = catalog().newestReleases(List.of("garden"));
 
         assertThat(releases).singleElement().extracting(ModuleRelease::published).isEqualTo(Instant.EPOCH);
     }
