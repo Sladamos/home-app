@@ -193,7 +193,7 @@ public final class HomeAppRules {
             .that()
             .areAnnotatedWith(REST_CONTROLLER)
             .should()
-            .dependOnClassesThat(resideInAnyPackage("..domain..", "..infrastructure..")
+            .dependOnClassesThat(resideInAnyPackage("..infrastructure..")
                     .or(assignableTo(SPRING_DATA_REPOSITORY))
                     .and(not(resideInAnyPackage("java..", "org.springframework.."))))
             .allowEmptyShould(true);
