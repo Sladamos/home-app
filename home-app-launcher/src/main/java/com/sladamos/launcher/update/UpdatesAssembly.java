@@ -10,6 +10,7 @@ import com.sladamos.launcher.update.module.ModuleUpdates;
 import com.sladamos.launcher.update.module.ModuleVersions;
 import java.net.http.HttpClient;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -23,6 +24,7 @@ public class UpdatesAssembly {
     private final AppVersionReader appVersionReader = new AppVersionReader();
     private final UpdateContexts updateContexts = new UpdateContexts();
     private final ModuleInstallations moduleInstallations = new ModuleInstallations();
+    private final ReleaseWaveReader releaseWaveReader = new ReleaseWaveReader(Clock.systemUTC());
 
     public Updates updatesFor(InstalledHomeApp installedHomeApp, UpdatePlaces updatePlaces) {
         Optional<AppVersion> installedVersion = appVersionReader.read(installedHomeApp.coreVersion());
@@ -78,7 +80,8 @@ public class UpdatesAssembly {
         Path coreNotesFile = updatePlaces.coreNotesFile();
         Locale locale = Locale.getDefault();
         UpdateNotesSettings notesSettings = new UpdateNotesSettings(coreNotesFile, locale, installationHistory);
-        return new UpdateMemory(dismissedUpdates, seenVersions, releaseNotesSource, notesSettings);
+        ReleaseWave releaseWave = releaseWaveReader.read(updatePlaces.configFolder());
+        return new UpdateMemory(dismissedUpdates, seenVersions, releaseNotesSource, notesSettings, releaseWave);
     }
 
     private Path windowsPowerShell() {

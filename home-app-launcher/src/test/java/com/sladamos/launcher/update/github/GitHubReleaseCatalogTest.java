@@ -6,14 +6,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.sladamos.launcher.update.AppVersion;
 import com.sladamos.launcher.update.PublishedRelease;
 import com.sladamos.launcher.update.ReleaseSource;
-import com.sladamos.launcher.update.StubServer;
 import com.sladamos.launcher.update.StubServer.StubAnswer;
+import com.sladamos.launcher.update.StubServer;
 import com.sladamos.launcher.update.UpdateFailedException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -70,6 +71,7 @@ class GitHubReleaseCatalogTest {
                 .hasToString("https://github.com/Sladamos/home-app/releases/download/v1.4.0/HomeApp-1.4.0.msi");
         assertThat(release.installer().size()).isEqualTo(131_072_000L);
         assertThat(release.installer().sha256()).isEqualTo("ab".repeat(32));
+        assertThat(release.published()).isEqualTo(Instant.parse("2026-12-04T14:38:21Z"));
     }
 
     @Test

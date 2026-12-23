@@ -13,6 +13,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,7 +29,8 @@ class ModuleUnpackingTest {
             "books",
             new AppVersion(2, 1, 0),
             new ReleaseInstaller("HomeApp-books-2.1.0.zip", URI.create("https://example.org/p.zip"), 1L, "aa"),
-            new ModuleReleaseFiles(URI.create("https://example.org/p.zip.sig"), Optional.empty(), Optional.empty()));
+            new ModuleReleaseFiles(URI.create("https://example.org/p.zip.sig"), Optional.empty(), Optional.empty()),
+            Instant.EPOCH);
 
     @TempDir
     private Path downloads;

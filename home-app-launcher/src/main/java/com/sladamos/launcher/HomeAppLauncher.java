@@ -41,8 +41,11 @@ public class HomeAppLauncher {
         Path installedApplication = homeAppFolderLocator.installedApplication(environment, application);
         ModulePlaces modulePlaces = new ModulePlaces(homeAppFolder.modulesFolder(), homeAppFolder.chosenModulesFile());
         ModuleSearch moduleSearch = new ModuleSearch(application, installedVersion, modulePlaces);
-        UpdatePlaces updatePlaces =
-                new UpdatePlaces(homeAppFolder.updatesFolder(), installedApplication, homeAppFolder.modulesFolder());
+        UpdatePlaces updatePlaces = new UpdatePlaces(
+                homeAppFolder.updatesFolder(),
+                installedApplication,
+                homeAppFolder.modulesFolder(),
+                homeAppFolder.configFolder());
         ModuleChoiceAssembly moduleChoiceAssembly = new ModuleChoiceAssembly(moduleSearch, updatePlaces);
         FirstStart firstStart = new FirstStart(homeAppFolder);
         boolean needsSetup = firstStart.needsSetup();

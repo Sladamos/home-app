@@ -10,17 +10,19 @@ public class UpdatePriority {
     public static final String CORE = "core";
 
     private final DismissedUpdates dismissedUpdates;
+    private final ReleaseWave releaseWave;
 
-    public UpdatePriority(DismissedUpdates dismissedUpdates) {
+    public UpdatePriority(DismissedUpdates dismissedUpdates, ReleaseWave releaseWave) {
         this.dismissedUpdates = dismissedUpdates;
+        this.releaseWave = releaseWave;
     }
 
-    public ChosenUpdate choose(UpdateCandidates candidates, boolean skipPutOff) {
+    public ChosenUpdate choose(UpdateCandidates candidates, boolean automatic) {
         Optional<PublishedRelease> coreRelease = candidates
                 .coreRelease()
-                .filter(release -> !skipPutOff || !dismissedUpdates.isDismissed(CORE, release.version()));
+                .filter(release -> !automatic || !dismissedUpdates.isDismissed(CORE, release.version()));
         List<AvailableModuleUpdate> moduleUpdates = candidates.moduleUpdates().stream()
-                .filter(update -> !skipPutOff || !isPutOff(update.release()))
+                .filter(update -> !automatic || !isPutOff(update.release()))
                 .toList();
         return new ChosenUpdate(coreRelease, moduleUpdates);
     }

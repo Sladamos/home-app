@@ -2,7 +2,7 @@ package com.sladamos.launcher.update;
 
 import java.nio.file.Path;
 
-public record UpdatePlaces(Path updatesFolder, Path installedApplication, Path modulesFolder) {
+public record UpdatePlaces(Path updatesFolder, Path installedApplication, Path modulesFolder, Path configFolder) {
 
     public Path moduleDownloadsFolder() {
         return updatesFolder.resolve("modules");

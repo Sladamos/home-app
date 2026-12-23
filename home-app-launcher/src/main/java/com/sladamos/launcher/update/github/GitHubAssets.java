@@ -2,6 +2,7 @@ package com.sladamos.launcher.update.github;
 
 import com.sladamos.launcher.update.ReleaseInstaller;
 import java.net.URI;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.StreamSupport;
@@ -32,6 +33,10 @@ public class GitHubAssets {
                 .map(asset -> asset.path("browser_download_url").asString(""))
                 .filter(address -> !address.isBlank())
                 .map(URI::create);
+    }
+
+    public Instant published() {
+        return Instant.EPOCH;
     }
 
     public Optional<URI> page() {
