@@ -89,6 +89,7 @@ test('every screen is accessible in both themes', async ({ page, agenda }) => {
       expect(problems).toEqual([]);
       await page.keyboard.press('Escape');
       if (screen === 'proof-viewer') {
+        await expect(page.getByTestId('viewed-proof')).toHaveCount(0);
         await page.keyboard.press('Escape');
       }
       await agenda.noDialog();
