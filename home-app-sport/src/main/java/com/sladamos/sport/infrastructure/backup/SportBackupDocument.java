@@ -1,0 +1,11 @@
+package com.sladamos.sport.infrastructure.backup;
+
+import java.time.Instant;
+import java.util.List;
+
+public record SportBackupDocument(
+        int formatVersion,
+        Instant createdAt,
+        List<SwimBackupDocument> swims,
+        List<WeightBackupDocument> weights,
+        List<BloodPressureBackupDocument> bloodPressures) {}

@@ -1,0 +1,125 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.swimming') }}</h2>
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-swim"
+      (click)="sportDialogService.openSwim(null)"
+    >
+      {{ t('sport.swim.add') }}
+    </button>
+  </div>
+  @if (swims().length) {
+    <div class="tiles">
+      <div class="tile" data-testid="swim-year">
+        <span class="tile-label">{{ t('sport.swim.inYear', { year }) }}</span>
+        <strong>{{
+          t('sport.swim.kilometres', {
+            distance: sportTextService.kilometres(swimStatsService.metres(ofYear())),
+          })
+        }}</strong>
+        <span class="tile-sub">{{
+          t(localFormatService.pluralKey('sport.swim.count', ofYear().length), {
+            count: ofYear().length,
+          })
+        }}</span>
+      </div>
+      @if (fastest(); as best) {
+        <div class="tile" data-testid="swim-fastest">
+          <span class="tile-label">{{ t('sport.swim.fastest') }}</span>
+          <strong>{{ pace(best) }}</strong>
+          <span class="tile-sub"
+            >{{ t('sport.swim.styles.' + best.style) }},
+            {{ localFormatService.shortDate(best.day) }}</span
+          >
+        </div>
+      }
+      @if (longest(); as best) {
+        <div class="tile" data-testid="swim-longest">
+          <span class="tile-label">{{ t('sport.swim.longest') }}</span>
+          <strong>{{
+            t('sport.swim.metres', { count: sportTextService.whole(best.distance) })
+          }}</strong>
+          <span class="tile-sub">{{ localFormatService.shortDate(best.day) }}</span>
+        </div>
+      }
+      <div class="tile" data-testid="swim-average">
+        <span class="tile-label">{{ t('sport.swim.average') }}</span>
+        <strong>{{
+          t('sport.swim.metres', { count: sportTextService.whole(averageMetres()) })
+        }}</strong>
+        <span class="tile-sub">{{ sportTextService.clock(averageSeconds()) }}</span>
+      </div>
+    </div>
+    <div class="chart-cards">
+      <section class="chart-card">
+        <h3>{{ t('sport.swim.weekly') }}</h3>
+        <app-bar-chart
+          colour="var(--swim)"
+          [title]="t('sport.swim.weekly')"
+          [bars]="weeks()"
+          [yLabel]="metresLabel"
+        />
+      </section>
+      @if (crawl().length) {
+        <section class="chart-card">
+          <h3>{{ t('sport.swim.crawlPace') }}</h3>
+          <app-line-chart
+            [title]="t('sport.swim.crawlPace')"
+            [series]="crawl()"
+            [yLabel]="paceLabel"
+            [xLabel]="crawlDayLabel"
+          />
+        </section>
+      }
+    </div>
+    <div class="table-card">
+      <table data-testid="swim-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ t('sport.field.day') }}</th>
+            <th scope="col">{{ t('sport.swim.place') }}</th>
+            <th scope="col">{{ t('sport.swim.style') }}</th>
+            <th scope="col" class="num">{{ t('sport.swim.distanceShort') }}</th>
+            <th scope="col" class="num">{{ t('sport.swim.time') }}</th>
+            <th scope="col" class="num">{{ t('sport.swim.pace') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (swim of swims(); track swim.id) {
+            <tr data-testid="swim-row">
+              <td>
+                <button
+                  type="button"
+                  class="row-open"
+                  (click)="sportDialogService.openSwim(swim.id)"
+                >
+                  {{ localFormatService.shortDate(swim.day) }}
+                </button>
+              </td>
+              <td>
+                {{ swim.place }}
+                <span class="pill">
+                  @if (swim.poolLength) {
+                    {{ t('sport.swim.metres', { count: swim.poolLength }) }}
+                  } @else {
+                    {{ t('sport.swim.openWater') }}
+                  }
+                </span>
+              </td>
+              <td>{{ t('sport.swim.styles.' + swim.style) }}</td>
+              <td class="num">
+                {{ t('sport.swim.metres', { count: sportTextService.whole(swim.distance) }) }}
+              </td>
+              <td class="num">{{ sportTextService.clock(swim.durationSeconds) }}</td>
+              <td class="num">{{ pace(swim) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty" data-testid="swim-empty">{{ t('sport.swim.empty') }}</div>
+  }
+</ng-container>

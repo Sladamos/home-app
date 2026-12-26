@@ -33,6 +33,8 @@
     { "path": "./projects/finance/tsconfig.spec.json" },
     { "path": "./projects/organizer/tsconfig.app.json" },
     { "path": "./projects/organizer/tsconfig.spec.json" },
+    { "path": "./projects/sport/tsconfig.app.json" },
+    { "path": "./projects/sport/tsconfig.spec.json" },
     { "path": "./projects/shell/tsconfig.spec.json" }
   ]
 }

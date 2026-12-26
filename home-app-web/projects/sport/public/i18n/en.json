@@ -1,0 +1,207 @@
+{
+  "module": {
+    "name": "Sport"
+  },
+  "sport": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "save": "Save",
+    "add": "Add",
+    "error": {
+      "load": "Sport could not be loaded",
+      "unexpected": "Something went wrong. Try again.",
+      "offline": "The app does not answer. Check that it is running."
+    },
+    "form": {
+      "unsaved": "Unsaved changes"
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "If you leave now, unsaved changes are lost.",
+      "back": "Back to editing",
+      "ok": "Discard changes"
+    },
+    "toast": {
+      "saved": "Saved"
+    },
+    "field": {
+      "day": "Date",
+      "time": "Time",
+      "timeTyped": "hh:mm"
+    },
+    "side": {
+      "water": "Water",
+      "health": "Health",
+      "tidying": "Tidying",
+      "swimming": "Swimming",
+      "weight": "Weight",
+      "bloodPressure": "Blood pressure",
+      "trash": "Trash",
+      "backup": "Backup"
+    },
+    "range": {
+      "title": "Period",
+      "month": "30 days",
+      "quarter": "3 months",
+      "year": "Year",
+      "all": "All",
+      "nothing": "Nothing was measured in this period"
+    },
+    "swim": {
+      "add": "Add a swim",
+      "new": "New swim",
+      "edit": "Swim",
+      "added": "Swim added",
+      "trashed": "The swim is in the trash",
+      "place": "Place",
+      "distance": "Distance (m)",
+      "distanceShort": "Distance",
+      "time": "Time",
+      "timeTyped": "mm:ss",
+      "style": "Stroke",
+      "styles": {
+        "FRONT_CRAWL": "Front crawl",
+        "BREASTSTROKE": "Breaststroke",
+        "BACKSTROKE": "Backstroke",
+        "BUTTERFLY": "Butterfly",
+        "MIXED": "Mixed"
+      },
+      "pool": "Pool",
+      "metres": "{{count}} m",
+      "openWater": "Open water",
+      "note": "Note",
+      "pace": "Pace",
+      "perHundred": "{{pace}} / 100 m",
+      "lengths": "Lengths",
+      "speed": "Speed",
+      "kilometresPerHour": "{{speed}} km/h",
+      "inYear": "In {{year}}",
+      "kilometres": "{{distance}} km",
+      "count": {
+        "one": "{{count}} swim",
+        "few": "{{count}} swims",
+        "many": "{{count}} swims",
+        "other": "{{count}} swims"
+      },
+      "fastest": "Fastest pace",
+      "longest": "Longest",
+      "average": "On average",
+      "weekly": "Metres a week",
+      "crawlPace": "Front crawl pace",
+      "empty": "No swims yet"
+    },
+    "weight": {
+      "add": "Add a weight",
+      "new": "New weight",
+      "edit": "Weight",
+      "added": "Weight added",
+      "trashed": "The weight is in the trash",
+      "kilograms": "Weight (kg)",
+      "inKilograms": "{{weight}} kg",
+      "now": "Now",
+      "change": "Change in the period",
+      "changeShort": "Change",
+      "since": "since {{day}}",
+      "lightest": "Lightest",
+      "heaviest": "Heaviest",
+      "measured": "Weights",
+      "weekAverage": "7-day average",
+      "averageOf": "7-day average: {{weight}}",
+      "count": {
+        "one": "{{count}} weight",
+        "few": "{{count}} weights",
+        "many": "{{count}} weights",
+        "other": "{{count}} weights"
+      },
+      "empty": "No weights yet",
+      "dayTaken": "A weight was already measured that day"
+    },
+    "bloodPressure": {
+      "add": "Add a reading",
+      "new": "New blood pressure",
+      "edit": "Blood pressure",
+      "added": "Blood pressure added",
+      "trashed": "The reading is in the trash",
+      "systolic": "Systolic",
+      "diastolic": "Diastolic",
+      "pulse": "Pulse",
+      "title": "Blood pressure",
+      "when": "When",
+      "reading": "{{systolic}}/{{diastolic}}",
+      "pulseOf": "pulse {{pulse}}",
+      "last": "Last reading",
+      "average": "Average in the period",
+      "highest": "Highest in the period",
+      "count": {
+        "one": "{{count}} blood pressure reading",
+        "few": "{{count}} blood pressure readings",
+        "many": "{{count}} blood pressure readings",
+        "other": "{{count}} blood pressure readings"
+      },
+      "empty": "No blood pressure readings yet"
+    },
+    "trash": {
+      "moveTo": "Move to trash",
+      "emptyIt": "Empty the trash",
+      "restore": "Restore",
+      "restored": "Restored: {{title}}",
+      "emptied": "The trash is empty now",
+      "empty": "The trash is empty",
+      "left": {
+        "one": "gone in {{count}} day",
+        "few": "gone in {{count}} days",
+        "many": "gone in {{count}} days",
+        "other": "gone in {{count}} days"
+      },
+      "kinds": {
+        "swim": "Swim",
+        "weight": "Weight",
+        "bloodPressure": "Blood pressure"
+      },
+      "confirm": {
+        "title": "Empty the trash?",
+        "text": "Everything in the trash is gone for good: swims, weights and blood pressure readings.",
+        "ok": "Empty"
+      }
+    },
+    "backup": {
+      "download": "Download a backup",
+      "restore": "Load a backup",
+      "downloaded": "The backup is in your downloads.",
+      "restored": "The backup was loaded.",
+      "format": "This is not a Sport backup",
+      "confirm": {
+        "title": "Load the backup?",
+        "text": "Backup from {{date}}: {{contents}}.\nIn Sport now: {{current}}.\n\nSwims, weights and blood pressure readings, also those in the trash, are replaced by the ones from the backup.",
+        "ok": "Load the backup"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "checking": "Checking the file…",
+        "restoring": "Loading the backup…"
+      }
+    },
+    "entry": {
+      "inTrash": "This entry is in the trash. Restore it to change it.",
+      "notFound": "This entry is gone"
+    },
+    "validation": {
+      "bloodPressureTime": "Give the day and the time, for example 7:30",
+      "contents": "The backup has two weights on the same day",
+      "diastolic": "Diastolic from 30 to 200 and lower than systolic",
+      "id": "Wrong identifier",
+      "poolLength": "A pool from 10 to 100 m",
+      "pulse": "Pulse from 25 to 250",
+      "request": "The data could not be read",
+      "swimDay": "Give the day",
+      "swimDistance": "Give the distance in metres, from 1 to 30,000",
+      "swimDuration": "Give the time, for example 32:30",
+      "swimNote": "A note has at most 1000 characters",
+      "swimPlace": "A place has at most 100 characters",
+      "swimStyle": "Choose the stroke",
+      "systolic": "Systolic from 50 to 300",
+      "weight": "Give a weight from 20 to 400 kg",
+      "weightDay": "Give the day"
+    }
+  }
+}

@@ -1,0 +1,182 @@
+package com.sladamos.sport.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.sladamos.HomeApp;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest(classes = HomeApp.class)
+@AutoConfigureMockMvc
+class SportBackupControllerTest {
+
+    private static final Path BACKUP_FOLDER = Path.of("target", "test-backups");
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private SportApiClient api;
+
+    @BeforeEach
+    void startEmpty() {
+        jdbcTemplate.update("DELETE FROM sport.swim");
+        jdbcTemplate.update("DELETE FROM sport.weight");
+        jdbcTemplate.update("DELETE FROM sport.blood_pressure");
+        api = new SportApiClient(mockMvc);
+    }
+
+    @Test
+    void downloadsOneZipWithTheContents() throws Exception {
+        api.addSwim("2026-12-01", 1000);
+
+        mockMvc.perform(get("/api/sport/backup"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/zip"))
+                .andExpect(header().string("Content-Disposition", startsWith("attachment; filename=\"sport-")));
+        byte[] backup = api.download();
+
+        assertThat(entriesOf(backup)).containsExactly("contents.json");
+    }
+
+    @Test
+    void bringsBackEverythingIncludingTheTrash() throws Exception {
+        api.addSwim("2026-12-01", 1000);
+        String trashed = api.addSwim("2026-12-02", 1200);
+        api.putEmpty("/swim-trash/" + trashed);
+        api.addWeight("2026-12-01", 85400);
+        api.addBloodPressure("2026-12-20T07:30:00", 128, 82);
+        byte[] backup = api.download();
+        api.remove("/swim-trash");
+        api.addWeight("2026-12-05", 84000);
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/swims").andExpect(jsonPath("$[*].day", contains("2026-12-01")));
+        api.read("/swim-trash").andExpect(jsonPath("$[*].id", contains(trashed)));
+        api.read("/weights").andExpect(jsonPath("$[*].grams", contains(85400)));
+        api.read("/blood-pressures").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void keepsWhatWasThereBeforeRestoring() throws Exception {
+        api.addWeight("2026-12-01", 85400);
+        byte[] backup = api.download();
+        api.addWeight("2026-12-02", 84321);
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        assertThat(contentsOf(newestBackupInFolder())).contains("84321");
+    }
+
+    @Test
+    void tellsWhatABackupHoldsWithoutChangingAnything() throws Exception {
+        api.addSwim("2026-12-01", 1000);
+        api.addWeight("2026-12-01", 85400);
+        api.addWeight("2026-12-02", 85000);
+        byte[] backup = api.download();
+        api.addBloodPressure("2026-12-20T07:30:00", 128, 82);
+
+        api.inspect(backup)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.swims").value(1))
+                .andExpect(jsonPath("$.weights").value(2))
+                .andExpect(jsonPath("$.bloodPressures").value(0))
+                .andExpect(jsonPath("$.createdAt").exists());
+
+        api.read("/blood-pressures").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void refusesAFileThatIsNoBackupOfSport() throws Exception {
+        api.addWeight("2026-12-01", 85400);
+
+        api.restore("nie zip".getBytes(StandardCharsets.UTF_8))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("sport.backup.format"));
+        api.restore(zipWith("contents.json", "{\"formatVersion\":99}"))
+                .andExpect(jsonPath("$.messageKey").value("sport.backup.format"));
+        api.restore(zipWith("other.json", "{}")).andExpect(status().isUnprocessableContent());
+        api.inspect(zipWith(
+                        "contents.json",
+                        "{\"formatVersion\":1,\"createdAt\":\"2026-12-20T10:00:00Z\",\"swims\":[],\"weights\":"
+                                + "[{\"id\":\"8d4c3d0e-36d4-4b0e-9b5a-0d0f3d9d3a11\",\"day\":\"2026-12-01\","
+                                + "\"grams\":1}],\"bloodPressures\":[]}"))
+                .andExpect(status().isUnprocessableContent());
+
+        api.read("/weights").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void refusesABackupWithTwoWeightsOnOneDay() throws Exception {
+        String weight = "{\"id\":\"%s\",\"day\":\"2026-12-01\",\"grams\":85000,\"trashedOn\":null}";
+        String contents = "{\"formatVersion\":1,\"createdAt\":\"2026-12-20T10:00:00Z\",\"swims\":[],\"weights\":["
+                + weight.formatted("8d4c3d0e-36d4-4b0e-9b5a-0d0f3d9d3a11") + ","
+                + weight.formatted("9d4c3d0e-36d4-4b0e-9b5a-0d0f3d9d3a11") + "],\"bloodPressures\":[]}";
+
+        api.restore(zipWith("contents.json", contents)).andExpect(status().isUnprocessableContent());
+    }
+
+    private byte[] newestBackupInFolder() throws IOException {
+        try (Stream<Path> files = Files.list(BACKUP_FOLDER)) {
+            Path newest = files.filter(file -> file.getFileName().toString().startsWith("sport-"))
+                    .max(Comparator.comparing(Path::getFileName))
+                    .orElseThrow();
+            return Files.readAllBytes(newest);
+        }
+    }
+
+    private String contentsOf(byte[] zip) throws IOException {
+        try (ZipInputStream input = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            input.getNextEntry();
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private List<String> entriesOf(byte[] zip) throws IOException {
+        List<String> names = new ArrayList<>();
+        try (ZipInputStream input = new ZipInputStream(new ByteArrayInputStream(zip))) {
+            for (ZipEntry entry = input.getNextEntry(); entry != null; entry = input.getNextEntry()) {
+                names.add(entry.getName());
+            }
+        }
+        return names;
+    }
+
+    private byte[] zipWith(String name, String content) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            zip.putNextEntry(new ZipEntry(name));
+            zip.write(content.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        return bytes.toByteArray();
+    }
+}

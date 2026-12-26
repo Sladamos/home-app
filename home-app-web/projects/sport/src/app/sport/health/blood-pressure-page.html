@@ -1,0 +1,91 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.bloodPressure') }}</h2>
+    <app-range-tabs [(value)]="range" />
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-blood-pressure"
+      (click)="sportDialogService.openBloodPressure(null)"
+    >
+      {{ t('sport.bloodPressure.add') }}
+    </button>
+  </div>
+  @if (last(); as latest) {
+    <div class="tiles">
+      <div class="tile" data-testid="pressure-last">
+        <span class="tile-label">{{ t('sport.bloodPressure.last') }}</span>
+        <strong>{{ reading(latest) }}</strong>
+        <span class="tile-sub">
+          {{ localFormatService.dateAndTime(latest.measuredAt) }}
+          @if (latest.pulse !== null) {
+            · {{ t('sport.bloodPressure.pulseOf', { pulse: latest.pulse }) }}
+          }
+        </span>
+      </div>
+      @if (average(); as usual) {
+        <div class="tile" data-testid="pressure-average">
+          <span class="tile-label">{{ t('sport.bloodPressure.average') }}</span>
+          <strong>{{ reading(usual) }}</strong>
+          <span class="tile-sub">{{
+            t(localFormatService.pluralKey('sport.bloodPressure.count', shown().length), {
+              count: shown().length,
+            })
+          }}</span>
+        </div>
+      }
+      @if (highest(); as top) {
+        <div class="tile" data-testid="pressure-highest">
+          <span class="tile-label">{{ t('sport.bloodPressure.highest') }}</span>
+          <strong>{{ reading(top) }}</strong>
+          <span class="tile-sub">{{ localFormatService.dateAndTime(top.measuredAt) }}</span>
+        </div>
+      }
+    </div>
+    @if (series().length) {
+      <section class="chart-card wide">
+        <h3>{{ t('sport.side.bloodPressure') }}</h3>
+        <app-line-chart
+          [title]="t('sport.side.bloodPressure')"
+          [series]="series()"
+          [yLabel]="pressureLabel"
+          [xLabel]="dayLabel"
+        />
+      </section>
+    }
+    @if (newestFirst().length) {
+      <div class="table-card">
+        <table data-testid="pressure-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('sport.bloodPressure.when') }}</th>
+              <th scope="col" class="num">{{ t('sport.bloodPressure.title') }}</th>
+              <th scope="col" class="num">{{ t('sport.bloodPressure.pulse') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of newestFirst(); track row.id) {
+              <tr data-testid="pressure-row">
+                <td>
+                  <button
+                    type="button"
+                    class="row-open"
+                    (click)="sportDialogService.openBloodPressure(row.id)"
+                  >
+                    {{ localFormatService.dateAndTime(row.measuredAt) }}
+                  </button>
+                </td>
+                <td class="num">{{ reading(row) }}</td>
+                <td class="num">{{ row.pulse ?? '' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty" data-testid="pressure-none-in-range">{{ t('sport.range.nothing') }}</div>
+    }
+  } @else {
+    <div class="empty" data-testid="pressure-empty">{{ t('sport.bloodPressure.empty') }}</div>
+  }
+</ng-container>

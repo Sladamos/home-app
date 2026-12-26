@@ -1,0 +1,95 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.weight') }}</h2>
+    <app-range-tabs [(value)]="range" />
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-weight"
+      (click)="sportDialogService.openWeight(null)"
+    >
+      {{ t('sport.weight.add') }}
+    </button>
+  </div>
+  @if (last(); as now) {
+    <div class="tiles">
+      <div class="tile" data-testid="weight-now">
+        <span class="tile-label">{{ t('sport.weight.now') }}</span>
+        <strong>{{ kilograms(now.grams) }}</strong>
+        <span class="tile-sub">{{ localFormatService.longDate(now.day) }}</span>
+      </div>
+      @if (change(); as changed) {
+        <div class="tile" data-testid="weight-change">
+          <span class="tile-label">{{ t('sport.weight.change') }}</span>
+          <strong>{{ signed(changed.grams) }}</strong>
+          <span class="tile-sub">{{
+            t('sport.weight.since', { day: localFormatService.shortDate(changed.since) })
+          }}</span>
+        </div>
+      }
+      @if (lightest(); as lowest) {
+        <div class="tile" data-testid="weight-lightest">
+          <span class="tile-label">{{ t('sport.weight.lightest') }}</span>
+          <strong>{{ kilograms(lowest.grams) }}</strong>
+          <span class="tile-sub">{{ localFormatService.shortDate(lowest.day) }}</span>
+        </div>
+      }
+      @if (heaviest(); as highest) {
+        <div class="tile" data-testid="weight-heaviest">
+          <span class="tile-label">{{ t('sport.weight.heaviest') }}</span>
+          <strong>{{ kilograms(highest.grams) }}</strong>
+          <span class="tile-sub">{{ localFormatService.shortDate(highest.day) }}</span>
+        </div>
+      }
+    </div>
+    @if (series().length) {
+      <section class="chart-card wide">
+        <h3>{{ t('sport.side.weight') }}</h3>
+        <app-line-chart
+          [title]="t('sport.side.weight')"
+          [series]="series()"
+          [yLabel]="kilogramsLabel"
+          [xLabel]="dayLabel"
+        />
+      </section>
+    }
+    @if (rows().length) {
+      <div class="table-card">
+        <table data-testid="weight-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('sport.field.day') }}</th>
+              <th scope="col" class="num">{{ t('sport.side.weight') }}</th>
+              <th scope="col" class="num">{{ t('sport.weight.changeShort') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.weight.id) {
+              <tr data-testid="weight-row">
+                <td>
+                  <button
+                    type="button"
+                    class="row-open"
+                    (click)="sportDialogService.openWeight(row.weight.id)"
+                  >
+                    {{ localFormatService.shortDate(row.weight.day) }}
+                  </button>
+                </td>
+                <td class="num">{{ kilograms(row.weight.grams) }}</td>
+                <td class="num">
+                  @if (row.change !== null) {
+                    {{ signed(row.change) }}
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty" data-testid="weight-none-in-range">{{ t('sport.range.nothing') }}</div>
+    }
+  } @else {
+    <div class="empty" data-testid="weight-empty">{{ t('sport.weight.empty') }}</div>
+  }
+</ng-container>

@@ -34,7 +34,8 @@ export type IconName =
   | 'minus'
   | 'dots'
   | 'grip'
-  | 'archive';
+  | 'archive'
+  | 'pulse';
 
 @Component({
   selector: 'app-icon',
@@ -95,6 +96,9 @@ export type IconName =
           }
           @case ('up') {
             <path d="M12 19V5M5 12l7-7 7 7" />
+          }
+          @case ('pulse') {
+            <path d="M3 12h4l2-6 4 12 2-6h6" />
           }
           @case ('calendar') {
             <rect x="3" y="5" width="18" height="16" rx="2" />

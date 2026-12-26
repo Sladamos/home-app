@@ -1,0 +1,125 @@
+<ng-container *transloco="let t">
+  <div
+    class="chips"
+    role="toolbar"
+    [class.unloaded]="!sportLoadingService.ready()"
+    [attr.aria-label]="t('module.name')"
+  >
+    @for (section of sections(); track section.name) {
+      @for (page of section.pages; track page.name) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="page.open"
+          (click)="open(page.address)"
+        >
+          {{ t('sport.side.' + page.name) }} <b>{{ page.count }}</b>
+        </button>
+      }
+    }
+    <button
+      type="button"
+      class="chip"
+      [disabled]="sportBackupService.busy()"
+      (click)="sportBackupService.download()"
+    >
+      {{ t('sport.backup.download') }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [disabled]="sportBackupService.busy()"
+      (click)="backupFile.click()"
+    >
+      {{ t('sport.backup.restore') }}
+    </button>
+  </div>
+  <input
+    #backupFile
+    type="file"
+    accept=".zip"
+    hidden
+    data-testid="backup-file"
+    [attr.aria-label]="t('sport.backup.restore')"
+    (change)="restoreBackup($event)"
+  />
+  <div class="body" [class.unloaded]="!sportLoadingService.ready()">
+    <aside class="side">
+      <div class="side-menu">
+        @for (section of sections(); track section.name) {
+          <h3>{{ t('sport.side.' + section.name) }}</h3>
+          @for (page of section.pages; track page.name) {
+            <button
+              type="button"
+              [attr.data-testid]="'open-' + page.name"
+              [attr.aria-pressed]="page.open"
+              (click)="open(page.address)"
+            >
+              {{ t('sport.side.' + page.name) }} <b>{{ page.count }}</b>
+            </button>
+          }
+        }
+        <h3>{{ t('sport.side.backup') }}</h3>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-download"
+          [disabled]="sportBackupService.busy()"
+          (click)="sportBackupService.download()"
+        >
+          {{ t('sport.backup.download') }} <app-icon name="download" />
+        </button>
+        <button
+          type="button"
+          class="side-action"
+          data-testid="backup-restore"
+          [disabled]="sportBackupService.busy()"
+          (click)="backupFile.click()"
+        >
+          {{ t('sport.backup.restore') }} <app-icon name="upload" />
+        </button>
+      </div>
+    </aside>
+    <div class="main" id="main" data-testid="sport-page">
+      @switch (sportLoadingService.loading()) {
+        @case ('READY') {
+          <router-outlet />
+        }
+        @case ('FAILED') {
+          <div class="empty" data-testid="load-failed">
+            <strong>{{ t('sport.error.load') }}</strong>
+            <button
+              type="button"
+              class="btn"
+              data-testid="retry"
+              (click)="sportLoadingService.load()"
+            >
+              {{ t('sport.retry') }}
+            </button>
+          </div>
+        }
+        @default {
+          <p class="count" role="status">{{ t('sport.loading') }}</p>
+        }
+      }
+    </div>
+  </div>
+  @if (sportBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      {{ t('sport.backup.working.' + work) }}
+    </div>
+  }
+  @if (sportDialogService.current(); as opened) {
+    @switch (opened.kind) {
+      @case ('swim') {
+        <app-swim-form [swimId]="opened.id" />
+      }
+      @case ('weight') {
+        <app-weight-form [weightId]="opened.id" />
+      }
+      @case ('bloodPressure') {
+        <app-blood-pressure-form [bloodPressureId]="opened.id" />
+      }
+    }
+  }
+</ng-container>
