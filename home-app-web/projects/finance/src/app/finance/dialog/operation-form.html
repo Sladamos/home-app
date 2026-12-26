@@ -43,7 +43,21 @@
           }
         </div>
       }
-      <div class="f" [class.err]="errors().person">
+      @if (draft().type === 'BORROWED') {
+        <div class="seg full" role="group" [attr.aria-label]="t('finance.debt.got.label')">
+          @for (bought of [false, true]; track bought) {
+            <button
+              type="button"
+              [attr.data-testid]="bought ? 'got-bought' : 'got-money'"
+              [attr.aria-pressed]="draft().bought === bought"
+              (click)="change({ bought })"
+            >
+              {{ t(bought ? 'finance.debt.got.bought' : 'finance.debt.got.money') }}
+            </button>
+          }
+        </div>
+      }
+      <div class="f" [class.err]="errors().person" [class.full]="isPurchase()">
         <label for="person">{{ t('finance.debt.person.' + draft().type) }}</label>
         <input
           id="person"
@@ -65,7 +79,7 @@
         }
       </div>
     }
-    @if (draft().type === 'EXPENSE') {
+    @if (isPurchase()) {
       <app-expense-fields
         [draft]="draft()"
         [errors]="errors()"
@@ -79,7 +93,7 @@
         (valueChange)="change({ amount: $event })"
       />
     }
-    @if (draft().type === 'INCOME' || isLoan()) {
+    @if (draft().type === 'INCOME' || (isLoan() && !isPurchase())) {
       <div class="f" [class.err]="errors().title">
         <label for="title">{{
           isLoan() ? t('finance.debt.title') : t('finance.parts.name')
@@ -135,7 +149,7 @@
         (chosenChange)="change({ fromId: $event })"
       />
     }
-    @if (operationDraftService.needsTo(draft().type)) {
+    @if (operationDraftService.needsAccountTo(draft())) {
       <app-account-select
         fieldId="to"
         [chosen]="draft().toId"
@@ -179,7 +193,7 @@
         />
       </div>
     }
-    @if (draft().type === 'EXPENSE') {
+    @if (isPurchase()) {
       <app-expense-extras [draft]="draft()" (draftEdit)="draft.update($event)" />
     }
     @if (draft().type === 'TRANSFER') {

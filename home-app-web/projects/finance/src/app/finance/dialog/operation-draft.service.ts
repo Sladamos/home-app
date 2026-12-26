@@ -35,6 +35,7 @@ export interface OperationDraft {
   readonly shop: string;
   readonly markers: readonly ExpenseMarker[];
   readonly several: boolean;
+  readonly bought: boolean;
   readonly parts: readonly PartDraft[];
   readonly person: string;
   readonly dueDate: string;
@@ -85,6 +86,7 @@ export class OperationDraftService {
       shop: '',
       markers: [],
       several: false,
+      bought: false,
       parts: [this.emptyPart()],
       person: '',
       dueDate: '',
@@ -99,6 +101,7 @@ export class OperationDraftService {
     const { type, date, description, purpose, source, shop, markers, person, dueDate } = operation;
     const [first] = operation.parts;
     const several = operation.parts.length > 1 || (!!first?.name && !!operation.title);
+    const bought = operation.type === 'BORROWED' && !operation.toId && operation.parts.length > 0;
     const parts = operation.parts.map((part) => ({
       ...part,
       id: crypto.randomUUID(),
@@ -115,6 +118,7 @@ export class OperationDraftService {
       person,
       dueDate,
       several,
+      bought,
       amount: this.moneyService.fieldText(operation.amount),
       title: several ? operation.title : operation.title || (first?.name ?? ''),
       fromId: operation.fromId ?? '',
@@ -161,7 +165,19 @@ export class OperationDraftService {
   }
 
   isSplit(draft: OperationDraft): boolean {
-    return draft.type === 'EXPENSE' && draft.several;
+    return this.isPurchase(draft) && draft.several;
+  }
+
+  isPurchase(draft: OperationDraft): boolean {
+    return draft.type === 'EXPENSE' || this.isBoughtForMe(draft);
+  }
+
+  isBoughtForMe({ type, bought }: OperationDraft): boolean {
+    return type === 'BORROWED' && bought;
+  }
+
+  needsAccountTo(draft: OperationDraft): boolean {
+    return this.needsTo(draft.type) && !this.isBoughtForMe(draft);
   }
 
   isUsed(part: PartDraft, draft: OperationDraft): boolean {
@@ -172,7 +188,7 @@ export class OperationDraftService {
 
   errors(draft: OperationDraft): DraftErrors {
     const { type } = draft;
-    const one = type === 'EXPENSE' && !draft.several;
+    const one = this.isPurchase(draft) && !draft.several;
     const loan = type === 'LENT' || type === 'BORROWED';
     const [first] = draft.parts;
     return this.withoutEmpty({
@@ -198,7 +214,7 @@ export class OperationDraftService {
 
   operation(draft: OperationDraft, id: string): Operation {
     const { type } = draft;
-    const expense = type === 'EXPENSE';
+    const expense = this.isPurchase(draft);
     return {
       id,
       type,
@@ -207,7 +223,7 @@ export class OperationDraftService {
       description: draft.description.trim(),
       amount: this.totalOf(draft),
       fromId: this.needsFrom(type) ? draft.fromId : null,
-      toId: this.needsTo(type) ? draft.toId : null,
+      toId: this.needsAccountTo(draft) ? draft.toId : null,
       purpose: draft.purpose,
       source: draft.source,
       shop: expense ? draft.shop.trim() : '',
@@ -249,7 +265,7 @@ export class OperationDraftService {
   }
 
   private targetError(draft: OperationDraft): string | undefined {
-    if (!this.needsTo(draft.type)) {
+    if (!this.needsAccountTo(draft)) {
       return undefined;
     }
     if (!draft.toId) {

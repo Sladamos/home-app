@@ -163,4 +163,35 @@ describe('OperationDraftService', () => {
       parts: [],
     });
   });
+
+  it('keeps things bought for me as a debt with products and without an account', () => {
+    const borrowed = {
+      ...operationDraftService.empty('BORROWED'),
+      person: 'Paulina',
+      bought: true,
+    };
+    const draft = { ...borrowed, several: true, parts: [food('60'), food('60'), part({})] };
+
+    expect(operationDraftService.errors(draft)).toEqual({});
+    const operation = operationDraftService.operation(draft, 'id');
+    expect(operation).toMatchObject({ type: 'BORROWED', amount: 12000, toId: null, fromId: null });
+    expect(operation.parts.map((saved) => saved.amount)).toEqual([6000, 6000]);
+    expect(operationDraftService.of(operation)).toMatchObject({ bought: true, several: true });
+    expect(operationDraftService.operation(operationDraftService.of(operation), 'id')).toEqual(
+      operation,
+    );
+  });
+
+  it('asks what was bought for me and keeps money borrowed on an account', () => {
+    const borrowed = { ...operationDraftService.empty('BORROWED'), person: 'Paulina' };
+
+    expect(operationDraftService.errors({ ...borrowed, bought: true })).toEqual({
+      amount: 'finance.error.amount',
+      kind: 'finance.choose',
+      purpose: 'finance.choose',
+    });
+    const money = operationDraftService.operation({ ...borrowed, amount: '50' }, 'id');
+    expect(money).toMatchObject({ toId: 'bank', parts: [], amount: 5000 });
+    expect(operationDraftService.of(money).bought).toBe(false);
+  });
 });

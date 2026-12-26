@@ -5,6 +5,7 @@ import com.sladamos.finance.domain.account.AccountId;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.AccountRoute;
 import com.sladamos.finance.domain.operation.Borrowed;
+import com.sladamos.finance.domain.operation.BoughtForMe;
 import com.sladamos.finance.domain.operation.DebtExpense;
 import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.Expense;
@@ -109,10 +110,16 @@ public class OperationPersistenceMapper {
         return new Lent(account, amount, terms);
     }
 
-    private Borrowed borrowedOf(OperationJpaEntity entity) {
+    private MoneyFlow borrowedOf(OperationJpaEntity entity) {
+        DebtTerms terms = new DebtTerms(entity.getPerson(), entity.getDueDate());
+        if (entity.getToAccountId() == null) {
+            List<ExpensePart> parts =
+                    entity.getParts().stream().map(this::partOf).toList();
+            Purchase bought = new Purchase(entity.getShop(), markersOf(entity), parts);
+            return new BoughtForMe(bought, terms);
+        }
         AccountId account = new AccountId(entity.getToAccountId());
         MoneyAmount amount = new MoneyAmount(entity.getAmount());
-        DebtTerms terms = new DebtTerms(entity.getPerson(), entity.getDueDate());
         return new Borrowed(account, amount, terms);
     }
 

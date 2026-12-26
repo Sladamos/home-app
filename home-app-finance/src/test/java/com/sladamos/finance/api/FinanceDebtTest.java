@@ -174,4 +174,76 @@ class FinanceDebtTest {
 
         finance.remove("/accounts/" + savings).andExpect(status().isUnprocessableContent());
     }
+
+    @Test
+    void keepsThingsSomeoneBoughtForMeAsADebtThatTouchesNoAccount() throws Exception {
+        String wallet = finance.namedPart(fun, "Portfel", 6000);
+        String coffee = finance.namedPart(fun, "Kawa", 6000);
+        String bought = finance.addOperation(finance.boughtForMe("Paulina", wallet + "," + coffee));
+
+        finance.read("/operations")
+                .andExpect(jsonPath("$[0].id").value(bought))
+                .andExpect(jsonPath("$[0].flow.type").value("BORROWED"))
+                .andExpect(jsonPath("$[0].flow.amount").value(12000))
+                .andExpect(jsonPath("$[0].flow.person").value("Paulina"))
+                .andExpect(jsonPath("$[0].flow.shop").value("Rossmann"))
+                .andExpect(jsonPath("$[0].flow.toAccountId", nullValue()))
+                .andExpect(jsonPath("$[0].flow.fromAccountId", nullValue()))
+                .andExpect(jsonPath("$[0].flow.parts[*].name", contains("Portfel", "Kawa")))
+                .andExpect(jsonPath("$[0].flow.parts[*].amount", contains(6000, 6000)));
+    }
+
+    @Test
+    void paysThingsBoughtForMeBackFromSeveralAccounts() throws Exception {
+        String bought = finance.addOperation(finance.boughtForMe("Paulina", finance.namedPart(fun, "Portfel", 12000)));
+
+        finance.addOperation(finance.paidBack(10000, bought, CASH));
+        finance.addOperation(finance.paidBack(2000, bought, FIRST));
+
+        assertRefused(finance.paidBack(1, bought, FIRST), "finance.debt.tooMuch");
+        assertRefused(finance.returned(1, bought, FIRST), "finance.debt.direction");
+    }
+
+    @Test
+    void changesMoneyBorrowedIntoThingsBoughtForMeAndBack() throws Exception {
+        String path = "/operations/" + tomek;
+        String bought = finance.boughtForMe("Tomek", finance.namedPart(fun, "Bilety", 15000));
+
+        finance.putJson(path, bought).andExpect(status().isOk());
+        finance.read("/operations").andExpect(jsonPath("$[0].flow.toAccountId", nullValue()));
+
+        finance.putJson(path, finance.borrowed(15000, "Tomek", FIRST)).andExpect(status().isOk());
+        finance.read("/operations")
+                .andExpect(jsonPath("$[0].flow.toAccountId").value(FIRST))
+                .andExpect(jsonPath("$[0].flow.parts", empty()));
+    }
+
+    @Test
+    void refusesThingsBoughtForMeThatDoNotAddUp() throws Exception {
+        String wallet = finance.namedPart(fun, "Portfel", 6000);
+        String unknownKind = finance.namedPart(UUID.randomUUID().toString(), "Kawa", 6000);
+        String wrongTotal = finance.boughtForMe("Paulina", wallet).replace("\"person\"", "\"amount\":5000,\"person\"");
+
+        assertRefused(wrongTotal, "finance.operation.partsSum");
+        assertRefused(finance.boughtForMe("Paulina", unknownKind), "finance.operation.unknownKind");
+        String neitherThingsNorAccount =
+                finance.boughtForMe("Paulina", wallet).replace(",\"parts\":[" + wallet + "]", "");
+        finance.putJson("/operations/" + UUID.randomUUID(), finance.boughtForMe("Paulina", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.validation.parts"));
+        finance.putJson("/operations/" + UUID.randomUUID(), neitherThingsNorAccount)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.validation.accountId"));
+        finance.putJson("/operations/" + UUID.randomUUID(), finance.boughtForMe(" ", wallet))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("finance.validation.person"));
+    }
+
+    @Test
+    void keepsAKindUsedOnlyByThingsBoughtForMe() throws Exception {
+        String gifts = finance.kindNamed("Prezenty");
+        finance.addOperation(finance.boughtForMe("Paulina", finance.namedPart(gifts, "Kawa", 6000)));
+
+        finance.remove("/kinds/" + gifts).andExpect(status().isUnprocessableContent());
+    }
 }

@@ -176,6 +176,12 @@ export class OperationsPage implements OnDestroy {
     return purposes.size > 1 ? 'MIXED' : operation.parts[0].purpose;
   }
 
+  protected debtTagKeyOf(operation: Operation, role: DebtRole): string {
+    return this.spendingService.isBoughtForMe(operation)
+      ? 'finance.debt.bought'
+      : `finance.type.${role}`;
+  }
+
   protected amountOf(operation: Operation): string {
     const text = this.moneyService.text(this.operationFiltersService.matchingAmount(operation));
     return `${this.operationTextService.signOf(operation)}${text}`;

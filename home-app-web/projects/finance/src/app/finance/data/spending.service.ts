@@ -3,8 +3,13 @@ import { ExpensePart, Operation } from './finance-models';
 
 @Injectable({ providedIn: 'root' })
 export class SpendingService {
-  isSpending({ type }: Operation): boolean {
-    return type === 'EXPENSE' || type === 'REFUND';
+  isSpending(operation: Operation): boolean {
+    const { type } = operation;
+    return type === 'EXPENSE' || type === 'REFUND' || this.isBoughtForMe(operation);
+  }
+
+  isBoughtForMe({ type, toId, parts }: Operation): boolean {
+    return type === 'BORROWED' && !toId && parts.length > 0;
   }
 
   amountOf(operation: Operation): number {

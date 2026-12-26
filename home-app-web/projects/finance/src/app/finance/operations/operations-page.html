@@ -289,7 +289,7 @@
           </span>
           <span class="tags">
             @if (debtService.roleOf(operation); as role) {
-              <span [class]="'tag debt ' + role">{{ t('finance.type.' + role) }}</span>
+              <span [class]="'tag debt ' + role">{{ t(debtTagKeyOf(operation, role)) }}</span>
             }
             @if (operation.type === 'REFUND') {
               <span class="tag refund">{{ t('finance.type.REFUND') }}</span>

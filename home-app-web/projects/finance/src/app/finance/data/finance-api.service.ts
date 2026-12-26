@@ -277,7 +277,17 @@ export class FinanceApiService {
       case 'LENT':
         return { type, amount, fromAccountId, person, dueDate };
       case 'BORROWED':
-        return { type, amount, toAccountId, person, dueDate };
+        return operation.parts.length > 0
+          ? {
+              type,
+              amount,
+              person,
+              dueDate,
+              shop,
+              markers: [...operation.markers],
+              parts: [...operation.parts],
+            }
+          : { type, amount, toAccountId, person, dueDate };
       case 'RETURNED':
         return { type, amount, toAccountId, debtId };
       case 'PAID_BACK':

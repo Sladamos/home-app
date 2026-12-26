@@ -69,6 +69,53 @@ test('a borrowed loan is paid with an expense and with money', async ({ page, bu
   await expect(page.getByTestId('settlement')).toHaveCount(2);
 });
 
+test('things someone bought for me are spent once and paid back from two accounts', async ({
+  page,
+  budget,
+}) => {
+  await budget.open('debts');
+  await page.getByTestId('add-debt').click();
+  await budget.press('loan-BORROWED');
+  await budget.press('got-bought');
+  await expect(page.getByTestId('to')).toHaveCount(0);
+  await page.getByTestId('person').fill('Paulina');
+  await budget.press('mode-several');
+  await budget.fillPart(0, 'Prezenty', '60');
+  await page.getByTestId('part-name').nth(0).fill('Portfel');
+  await budget.fillPart(1, 'Prezenty', '60');
+  await page.getByTestId('part-name').nth(1).fill('Kawa');
+  await budget.save();
+  await expect(budget.debt('Paulina')).toContainText('120,00');
+
+  await budget.debt('Paulina').getByTestId('settle').click();
+  await page.getByTestId('amount').fill('100');
+  await page.getByTestId('from').selectOption({ label: 'Gotówka' });
+  await budget.save();
+  await budget.debt('Paulina').getByTestId('settle').click();
+  await expect(page.getByTestId('amount')).toHaveValue('20,00');
+  await page.getByTestId('from').selectOption({ label: 'Konto' });
+  await budget.save();
+  await expect(page.getByTestId('no-debts')).toBeVisible();
+
+  await page.getByTestId('toggle-settled').click();
+  await page.getByTestId('open-debt').click();
+  await expect(page.getByTestId('bought-thing')).toHaveText(['Portfel 60,00 zł', 'Kawa 60,00 zł']);
+  await expect(page.getByTestId('settlement')).toHaveCount(2);
+  await page.getByTestId('edit').click();
+  await expect(page.getByTestId('got-bought')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('part-name').nth(0)).toHaveValue('Portfel');
+  await expect(page.getByTestId('part-name').nth(1)).toHaveValue('Kawa');
+  await page.getByTestId('cancel').click();
+
+  await budget.open();
+  await expect(page.getByTestId('operation')).toHaveCount(3);
+  await expect(budget.operation('Prezenty')).toContainText('Kupione za mnie');
+  await expect(budget.operation('Prezenty')).toContainText('−120,00');
+  await page.getByTestId('open-summary').click();
+  await expect(page.getByTestId('stat-spent')).toContainText('120,00');
+  await expect(page.getByTestId('stat-income')).toContainText('0,00');
+});
+
 test('a settlement is changed and removed, the amount goes back to the debt', async ({
   page,
   budget,

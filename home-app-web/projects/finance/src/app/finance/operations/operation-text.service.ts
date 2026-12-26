@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { FinanceService } from '../data/finance.service';
+import { SpendingService } from '../data/spending.service';
 import { LoanType, Operation, OperationType } from '../data/finance-models';
 import { DebtService } from '../debts/debt.service';
 
@@ -19,10 +20,11 @@ const SIGNS: Readonly<Record<OperationType, string>> = {
 export class OperationTextService {
   private readonly financeService = inject(FinanceService);
   private readonly debtService = inject(DebtService);
+  private readonly spendingService = inject(SpendingService);
   private readonly translocoService = inject(TranslocoService);
 
   signOf(operation: Operation): string {
-    return SIGNS[operation.type];
+    return this.spendingService.isBoughtForMe(operation) ? SIGNS.EXPENSE : SIGNS[operation.type];
   }
 
   titleOf(operation: Operation): string {
@@ -72,7 +74,11 @@ export class OperationTextService {
   private detailPartsOf(operation: Operation): readonly string[] {
     const accounts = this.accountsOf(operation);
     if (this.loanTypeOf(operation)) {
-      return [this.loanOf(operation)?.title ?? '', accounts];
+      return [
+        this.loanOf(operation)?.title ?? '',
+        operation.shop,
+        accounts || this.kindsOf(operation),
+      ];
     }
     const transferWithoutTitle = operation.type === 'TRANSFER' && !operation.title;
     return [

@@ -6,6 +6,7 @@ import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.AccountRoute;
 import com.sladamos.finance.domain.operation.Borrowed;
+import com.sladamos.finance.domain.operation.BoughtForMe;
 import com.sladamos.finance.domain.operation.DebtExpense;
 import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.Expense;
@@ -116,10 +117,16 @@ public class OperationDocumentMapper {
         return new Lent(account, amount, terms);
     }
 
-    private Borrowed borrowedOf(MoneyFlowDocument document) {
+    private MoneyFlow borrowedOf(MoneyFlowDocument document) {
+        DebtTerms terms = new DebtTerms(document.person(), document.dueDate());
+        if (document.toAccountId() == null) {
+            List<ExpensePart> parts =
+                    document.parts().stream().map(this::partOf).toList();
+            Purchase bought = new Purchase(document.shop(), document.markers(), parts);
+            return new BoughtForMe(bought, terms);
+        }
         AccountId account = new AccountId(document.toAccountId());
         MoneyAmount amount = new MoneyAmount(document.amount());
-        DebtTerms terms = new DebtTerms(document.person(), document.dueDate());
         return new Borrowed(account, amount, terms);
     }
 

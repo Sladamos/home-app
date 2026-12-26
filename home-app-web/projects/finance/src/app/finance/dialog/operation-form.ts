@@ -76,6 +76,9 @@ export class OperationForm implements OnInit {
   private readonly start = signal<OperationDraft>(this.draft());
   private readonly submitted = signal(false);
   protected readonly isLoan = computed(() => this.debtService.isLoan(this.draft().type));
+  protected readonly isPurchase = computed(() =>
+    this.operationDraftService.isPurchase(this.draft()),
+  );
   protected readonly headingKey = computed(() => {
     if (!this.operationId()) {
       return 'finance.form.new';
