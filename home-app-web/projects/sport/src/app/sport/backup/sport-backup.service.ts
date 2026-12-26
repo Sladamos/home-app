@@ -4,6 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { SportApiService } from '../data/sport-api.service';
 import { SportLoadingService } from '../data/sport-loading.service';
 import { BackupSummary, SportBackupFile } from '../data/sport-models';
+import { GymService } from '../gym/gym.service';
 import { BloodPressureService } from '../health/blood-pressure.service';
 import { WeightService } from '../health/weight.service';
 import { messageKeyOf } from '../shared/problem-message';
@@ -19,6 +20,7 @@ export class SportBackupService {
   private readonly swimService = inject(SwimService);
   private readonly weightService = inject(WeightService);
   private readonly bloodPressureService = inject(BloodPressureService);
+  private readonly gymService = inject(GymService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
@@ -63,6 +65,9 @@ export class SportBackupService {
           swims: this.swimService.swims().length,
           weights: this.weightService.weights().length,
           bloodPressures: this.bloodPressureService.bloodPressures().length,
+          exercises: this.gymService.exercises().length,
+          plans: this.gymService.plans().length,
+          workouts: this.gymService.workouts().length,
         }),
       },
       cancelKey: 'app.cancel',
@@ -73,11 +78,20 @@ export class SportBackupService {
   }
 
   private counted(summary: Omit<BackupSummary, 'createdAt'>): string {
-    const { swims, weights, bloodPressures } = summary;
-    const countedSwims = this.plural('sport.swim.count', swims);
-    const countedWeights = this.plural('sport.weight.count', weights);
-    const countedReadings = this.plural('sport.bloodPressure.count', bloodPressures);
-    return [countedSwims, countedWeights, countedReadings].join(', ');
+    const { swims, weights, bloodPressures, exercises, plans, workouts } = summary;
+    const counts: readonly [string, number][] = [
+      ['sport.swim.count', swims],
+      ['sport.gym.counts.workouts', workouts],
+      ['sport.gym.counts.plans', plans],
+      ['sport.gym.counts.exercises', exercises],
+      ['sport.weight.count', weights],
+      ['sport.bloodPressure.count', bloodPressures],
+    ];
+    const present = counts.filter(([, count]) => count > 0);
+    if (!present.length) {
+      return this.translocoService.translate('sport.backup.nothing');
+    }
+    return present.map(([key, count]) => this.plural(key, count)).join(', ');
   }
 
   private plural(key: string, count: number): string {

@@ -9,6 +9,7 @@ import {
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { concat } from 'rxjs';
 import { SportKind } from '../data/sport-api.service';
+import { GymService } from '../gym/gym.service';
 import { BloodPressureService } from '../health/blood-pressure.service';
 import { WeightService } from '../health/weight.service';
 import { SportDayService } from '../shared/sport-day.service';
@@ -82,6 +83,7 @@ export class TrashPage {
   private readonly swimService = inject(SwimService);
   private readonly weightService = inject(WeightService);
   private readonly bloodPressureService = inject(BloodPressureService);
+  private readonly gymService = inject(GymService);
   private readonly sportTextService = inject(SportTextService);
   private readonly sportDayService = inject(SportDayService);
   private readonly clockService = inject(ClockService);
@@ -118,7 +120,15 @@ export class TrashPage {
       trashedOn,
       purgedOn,
     }));
-    const entries = [...swims, ...weights, ...readings];
+    const workouts = this.gymService.trash().map(({ entry, trashedOn, purgedOn }) => ({
+      kind: 'workout' as const,
+      id: entry.id,
+      title: entry.name,
+      when: this.localFormatService.shortDate(entry.day),
+      trashedOn,
+      purgedOn,
+    }));
+    const entries = [...swims, ...workouts, ...weights, ...readings];
     return entries.sort((first, second) => second.trashedOn.localeCompare(first.trashedOn));
   });
 
@@ -153,6 +163,7 @@ export class TrashPage {
       this.swimService.emptyTrash(),
       this.weightService.emptyTrash(),
       this.bloodPressureService.emptyTrash(),
+      this.gymService.emptyTrash(),
     );
     this.sportSavingService.save(emptying, () =>
       this.toastService.show({ messageKey: 'sport.trash.emptied' }),
@@ -165,6 +176,8 @@ export class TrashPage {
         return this.swimService.restore(entry.id);
       case 'weight':
         return this.weightService.restore(entry.id);
+      case 'workout':
+        return this.gymService.restore(entry.id);
       default:
         return this.bloodPressureService.restore(entry.id);
     }

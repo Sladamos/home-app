@@ -1,7 +1,7 @@
 import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/sport-backup.service';
-import { SWIM_STYLES } from '../data/sport-models';
+import { EXERCISE_KINDS, SWIM_STYLES, WEEKDAYS } from '../data/sport-models';
 import { HEALTH_RANGES } from '../health/health-range.service';
 import { SIDE_PAGES, SIDE_SECTIONS } from '../sport-layout';
 
@@ -13,7 +13,14 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'sport.swim.styles': SWIM_STYLES,
   'sport.range': HEALTH_RANGES,
   'sport.backup.working': BACKUP_WORKS,
-  'sport.trash.kinds': ['swim', 'weight', 'bloodPressure'],
+  'sport.trash.kinds': ['swim', 'workout', 'weight', 'bloodPressure'],
+  'sport.gym.kinds': EXERCISE_KINDS,
+  'sport.gym.weekdays': WEEKDAYS,
+  'sport.gym.weekdaysShort': WEEKDAYS,
+  'sport.gym.stats.times': PLURALS,
+  'sport.gym.counts.workouts': PLURALS,
+  'sport.gym.counts.plans': PLURALS,
+  'sport.gym.counts.exercises': PLURALS,
   'sport.trash.left': PLURALS,
   'sport.swim.count': PLURALS,
   'sport.weight.count': PLURALS,

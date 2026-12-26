@@ -35,6 +35,9 @@ describe('SportBackupService', () => {
       swims: 3,
       weights: 1,
       bloodPressures: 12,
+      exercises: 4,
+      plans: 1,
+      workouts: 2,
     });
   }
 
@@ -46,12 +49,17 @@ describe('SportBackupService', () => {
       swims: 3,
       weights: 1,
       bloodPressures: 12,
+      exercises: 4,
+      plans: 0,
+      workouts: 2,
     });
 
     const question = confirmService.current();
     expect(question?.params?.['date']).toBe('11 grudnia 2026, 12:30');
-    expect(question?.params?.['contents']).toBe('3 pływania, 1 pomiar wagi, 12 pomiarów ciśnienia');
-    expect(question?.params?.['current']).toBe('0 pływań, 0 pomiarów wagi, 0 pomiarów ciśnienia');
+    expect(question?.params?.['contents']).toBe(
+      '3 pływania, 2 treningi, 4 ćwiczenia, 1 pomiar wagi, 12 pomiarów ciśnienia',
+    );
+    expect(question?.params?.['current']).toBe('nic');
     expect(sportBackupService.busy()).toBe(false);
   });
 

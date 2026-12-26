@@ -4,33 +4,44 @@ import { Observable, map } from 'rxjs';
 import {
   SportBackupSummaryView,
   SportBloodPressureView,
+  SportExerciseView,
   SportSwimView,
   SportTrashedBloodPressureView,
   SportTrashedSwimView,
   SportTrashedWeightView,
+  SportTrashedWorkoutView,
+  SportTrainingPlanView,
   SportWeightView,
+  SportWorkoutView,
 } from '../../api/sport';
 import {
   BackupSummary,
   BloodPressure,
   BloodPressurePlan,
+  Exercise,
+  ExercisePlan,
   InTrash,
   SportBackupFile,
   Swim,
   SwimPlan,
+  TrainingPlan,
+  TrainingPlanPlan,
   Weight,
   WeightPlan,
+  Workout,
+  WorkoutPlan,
 } from './sport-models';
 
 const API = '/api/sport';
 const BINARY = new HttpHeaders({ 'Content-Type': 'application/octet-stream' });
 
-export type SportKind = 'swim' | 'weight' | 'bloodPressure';
+export type SportKind = 'swim' | 'weight' | 'bloodPressure' | 'workout';
 
 const TRASH_ADDRESSES: Readonly<Record<SportKind, string>> = {
   swim: `${API}/swim-trash`,
   weight: `${API}/weight-trash`,
   bloodPressure: `${API}/blood-pressure-trash`,
+  workout: `${API}/workout-trash`,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -113,6 +124,68 @@ export class SportApiService {
     return this.httpClient.patch(`${API}/blood-pressures/${id}`, request);
   }
 
+  exercises(): Observable<readonly Exercise[]> {
+    return this.httpClient.get<SportExerciseView[]>(`${API}/exercises`);
+  }
+
+  addExercise(id: string, plan: ExercisePlan): Observable<unknown> {
+    return this.httpClient.put(`${API}/exercises/${id}`, plan);
+  }
+
+  changeExercise(id: string, plan: ExercisePlan): Observable<unknown> {
+    return this.httpClient.patch(`${API}/exercises/${id}`, plan);
+  }
+
+  removeExercise(id: string): Observable<unknown> {
+    return this.httpClient.delete(`${API}/exercises/${id}`);
+  }
+
+  plans(): Observable<readonly TrainingPlan[]> {
+    return this.httpClient.get<SportTrainingPlanView[]>(`${API}/plans`);
+  }
+
+  addPlan(id: string, plan: TrainingPlanPlan): Observable<unknown> {
+    return this.httpClient.put(`${API}/plans/${id}`, plan);
+  }
+
+  changePlan(id: string, plan: TrainingPlanPlan): Observable<unknown> {
+    return this.httpClient.patch(`${API}/plans/${id}`, plan);
+  }
+
+  activatePlan(id: string): Observable<unknown> {
+    return this.httpClient.patch(`${API}/plans/${id}`, { active: true });
+  }
+
+  removePlan(id: string): Observable<unknown> {
+    return this.httpClient.delete(`${API}/plans/${id}`);
+  }
+
+  workouts(): Observable<readonly Workout[]> {
+    const views = this.httpClient.get<SportWorkoutView[]>(`${API}/workouts`);
+    return views.pipe(map((list) => list.map((view) => this.workoutOf(view))));
+  }
+
+  workoutTrash(): Observable<readonly InTrash<Workout>[]> {
+    const views = this.httpClient.get<SportTrashedWorkoutView[]>(TRASH_ADDRESSES.workout);
+    return views.pipe(
+      map((list) =>
+        list.map(({ trashedOn, purgedOn, ...view }) => ({
+          entry: this.workoutOf({ ...view, note: '' }),
+          trashedOn,
+          purgedOn,
+        })),
+      ),
+    );
+  }
+
+  addWorkout(id: string, plan: WorkoutPlan): Observable<unknown> {
+    return this.httpClient.put(`${API}/workouts/${id}`, this.workoutRequestOf(plan));
+  }
+
+  changeWorkout(id: string, plan: WorkoutPlan): Observable<unknown> {
+    return this.httpClient.patch(`${API}/workouts/${id}`, this.workoutRequestOf(plan));
+  }
+
   moveToTrash(kind: SportKind, id: string): Observable<unknown> {
     return this.httpClient.put(`${TRASH_ADDRESSES[kind]}/${id}`, null);
   }
@@ -168,6 +241,14 @@ export class SportApiService {
       style,
       note,
     };
+  }
+
+  private workoutOf(view: SportWorkoutView): Workout {
+    return { ...view, durationSeconds: view.durationSeconds ?? null };
+  }
+
+  private workoutRequestOf(plan: WorkoutPlan): object {
+    return { ...plan, durationSeconds: plan.durationSeconds ?? 0 };
   }
 
   private bloodPressureOf(view: SportBloodPressureView): BloodPressure {

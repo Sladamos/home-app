@@ -15,6 +15,49 @@ export type ProblemDetail = {
   };
 };
 
+/**
+ * A duration of 0 seconds means it was not measured
+ */
+export type PutSportWorkoutRequest = {
+  day?: string;
+  name?: string;
+  durationSeconds?: number;
+  note?: string;
+  exercises?: Array<SportWorkoutExerciseRequest>;
+};
+
+export type SportWorkoutExerciseRequest = {
+  exerciseId?: string;
+  sets?: Array<SportWorkoutSetRequest>;
+};
+
+/**
+ * Count is repetitions, or seconds for a timed exercise
+ */
+export type SportWorkoutSetRequest = {
+  count?: number;
+  weightGrams?: number;
+};
+
+export type SportWorkoutExerciseView = {
+  exerciseId: string;
+  sets: Array<SportWorkoutSetView>;
+};
+
+export type SportWorkoutSetView = {
+  count: number;
+  weightGrams: number;
+};
+
+export type SportWorkoutView = {
+  id: string;
+  day: string;
+  name: string;
+  durationSeconds?: number;
+  note: string;
+  exercises: Array<SportWorkoutExerciseView>;
+};
+
 export type PutSportWeightRequest = {
   day?: string;
   grams?: number;
@@ -63,6 +106,66 @@ export type SportSwimView = {
   note: string;
 };
 
+/**
+ * Without active, the first plan becomes the active one
+ */
+export type PutSportTrainingPlanRequest = {
+  name?: string;
+  days?: Array<SportPlanDayRequest>;
+  active?: boolean;
+};
+
+export type SportPlanDayRequest = {
+  name?: string;
+  weekday?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+  exercises?: Array<SportPlanExerciseRequest>;
+};
+
+/**
+ * Counts are repetitions, or seconds for a timed exercise; the steps say how much to add once all sets reach countTo
+ */
+export type SportPlanExerciseRequest = {
+  exerciseId?: string;
+  sets?: number;
+  countFrom?: number;
+  countTo?: number;
+  countStep?: number;
+  weightStepGrams?: number;
+};
+
+export type SportPlanDayView = {
+  name: string;
+  weekday: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+  exercises: Array<SportPlanExerciseView>;
+};
+
+export type SportPlanExerciseView = {
+  exerciseId: string;
+  sets: number;
+  countFrom: number;
+  countTo: number;
+  countStep: number;
+  weightStepGrams: number;
+};
+
+export type SportTrainingPlanView = {
+  id: string;
+  name: string;
+  active: boolean;
+  days: Array<SportPlanDayView>;
+};
+
+export type PutSportExerciseRequest = {
+  name?: string;
+  kind?: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
+};
+
+export type SportExerciseView = {
+  id: string;
+  name: string;
+  kind: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
+};
+
 export type PutSportBloodPressureRequest = {
   measuredAt?: string;
   reading?: SportBloodPressureReadingRequest;
@@ -91,6 +194,20 @@ export type SportBackupSummaryView = {
   swims: number;
   weights: number;
   bloodPressures: number;
+  exercises: number;
+  plans: number;
+  workouts: number;
+};
+
+/**
+ * A duration of 0 seconds means it was not measured
+ */
+export type PatchSportWorkoutRequest = {
+  day?: string;
+  name?: string;
+  durationSeconds?: number;
+  note?: string;
+  exercises?: Array<SportWorkoutExerciseRequest>;
 };
 
 export type PatchSportWeightRequest = {
@@ -106,9 +223,32 @@ export type PatchSportSwimRequest = {
   note?: string;
 };
 
+/**
+ * An active plan makes the other plans inactive
+ */
+export type PatchSportTrainingPlanRequest = {
+  name?: string;
+  days?: Array<SportPlanDayRequest>;
+  active?: boolean;
+};
+
+export type PatchSportExerciseRequest = {
+  name?: string;
+  kind?: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
+};
+
 export type PatchSportBloodPressureRequest = {
   measuredAt?: string;
   reading?: SportBloodPressureReadingRequest;
+};
+
+export type SportTrashedWorkoutView = {
+  id: string;
+  day: string;
+  name: string;
+  exercises: Array<SportWorkoutExerciseView>;
+  trashedOn: string;
+  purgedOn: string;
 };
 
 export type SportTrashedWeightView = {
@@ -136,6 +276,155 @@ export type SportTrashedBloodPressureView = {
   trashedOn: string;
   purgedOn: string;
 };
+
+export type PatchSportWorkoutData = {
+  body: PatchSportWorkoutRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/workouts/{id}';
+};
+
+export type PatchSportWorkoutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PatchSportWorkoutError = PatchSportWorkoutErrors[keyof PatchSportWorkoutErrors];
+
+export type PatchSportWorkoutResponses = {
+  /**
+   * The sent parts replaced, the rest kept
+   */
+  200: SportWorkoutView;
+};
+
+export type PatchSportWorkoutResponse =
+  PatchSportWorkoutResponses[keyof PatchSportWorkoutResponses];
+
+export type PutSportWorkoutData = {
+  body: PutSportWorkoutRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/workouts/{id}';
+};
+
+export type PutSportWorkoutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutSportWorkoutError = PutSportWorkoutErrors[keyof PutSportWorkoutErrors];
+
+export type PutSportWorkoutResponses = {
+  /**
+   * Workout replaced
+   */
+  200: SportWorkoutView;
+  /**
+   * Workout added
+   */
+  201: SportWorkoutView;
+};
+
+export type PutSportWorkoutResponse = PutSportWorkoutResponses[keyof PutSportWorkoutResponses];
+
+export type RestoreSportWorkoutFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/workout-trash/{id}';
+};
+
+export type RestoreSportWorkoutFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type RestoreSportWorkoutFromTrashError =
+  RestoreSportWorkoutFromTrashErrors[keyof RestoreSportWorkoutFromTrashErrors];
+
+export type RestoreSportWorkoutFromTrashResponses = {
+  /**
+   * The workout is back
+   */
+  204: void;
+};
+
+export type RestoreSportWorkoutFromTrashResponse =
+  RestoreSportWorkoutFromTrashResponses[keyof RestoreSportWorkoutFromTrashResponses];
+
+export type PutSportWorkoutInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/workout-trash/{id}';
+};
+
+export type PutSportWorkoutInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutSportWorkoutInTrashError =
+  PutSportWorkoutInTrashErrors[keyof PutSportWorkoutInTrashErrors];
+
+export type PutSportWorkoutInTrashResponses = {
+  /**
+   * The workout waits in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutSportWorkoutInTrashResponse =
+  PutSportWorkoutInTrashResponses[keyof PutSportWorkoutInTrashResponses];
 
 export type PatchSportWeightData = {
   body: PatchSportWeightRequest;
@@ -432,6 +721,226 @@ export type PutSportSwimInTrashResponses = {
 export type PutSportSwimInTrashResponse =
   PutSportSwimInTrashResponses[keyof PutSportSwimInTrashResponses];
 
+export type RemoveSportPlanData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/plans/{id}';
+};
+
+export type RemoveSportPlanErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type RemoveSportPlanError = RemoveSportPlanErrors[keyof RemoveSportPlanErrors];
+
+export type RemoveSportPlanResponses = {
+  /**
+   * The plan does not exist any more; its workouts stay
+   */
+  204: void;
+};
+
+export type RemoveSportPlanResponse = RemoveSportPlanResponses[keyof RemoveSportPlanResponses];
+
+export type PatchSportPlanData = {
+  body: PatchSportTrainingPlanRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/plans/{id}';
+};
+
+export type PatchSportPlanErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PatchSportPlanError = PatchSportPlanErrors[keyof PatchSportPlanErrors];
+
+export type PatchSportPlanResponses = {
+  /**
+   * The sent parts replaced, the rest kept
+   */
+  200: SportTrainingPlanView;
+};
+
+export type PatchSportPlanResponse = PatchSportPlanResponses[keyof PatchSportPlanResponses];
+
+export type PutSportPlanData = {
+  body: PutSportTrainingPlanRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/plans/{id}';
+};
+
+export type PutSportPlanErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutSportPlanError = PutSportPlanErrors[keyof PutSportPlanErrors];
+
+export type PutSportPlanResponses = {
+  /**
+   * Plan replaced
+   */
+  200: SportTrainingPlanView;
+  /**
+   * Plan added
+   */
+  201: SportTrainingPlanView;
+};
+
+export type PutSportPlanResponse = PutSportPlanResponses[keyof PutSportPlanResponses];
+
+export type RemoveSportExerciseData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/exercises/{id}';
+};
+
+export type RemoveSportExerciseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type RemoveSportExerciseError = RemoveSportExerciseErrors[keyof RemoveSportExerciseErrors];
+
+export type RemoveSportExerciseResponses = {
+  /**
+   * The exercise does not exist any more
+   */
+  204: void;
+};
+
+export type RemoveSportExerciseResponse =
+  RemoveSportExerciseResponses[keyof RemoveSportExerciseResponses];
+
+export type PatchSportExerciseData = {
+  body: PatchSportExerciseRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/exercises/{id}';
+};
+
+export type PatchSportExerciseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PatchSportExerciseError = PatchSportExerciseErrors[keyof PatchSportExerciseErrors];
+
+export type PatchSportExerciseResponses = {
+  /**
+   * The sent parts replaced, the rest kept
+   */
+  200: SportExerciseView;
+};
+
+export type PatchSportExerciseResponse =
+  PatchSportExerciseResponses[keyof PatchSportExerciseResponses];
+
+export type PutSportExerciseData = {
+  body: PutSportExerciseRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/exercises/{id}';
+};
+
+export type PutSportExerciseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type PutSportExerciseError = PutSportExerciseErrors[keyof PutSportExerciseErrors];
+
+export type PutSportExerciseResponses = {
+  /**
+   * Exercise replaced
+   */
+  200: SportExerciseView;
+  /**
+   * Exercise added
+   */
+  201: SportExerciseView;
+};
+
+export type PutSportExerciseResponse = PutSportExerciseResponses[keyof PutSportExerciseResponses];
+
 export type PatchSportBloodPressureData = {
   body: PatchSportBloodPressureRequest;
   path: {
@@ -686,6 +1195,108 @@ export type InspectSportBackupResponses = {
 export type InspectSportBackupResponse =
   InspectSportBackupResponses[keyof InspectSportBackupResponses];
 
+export type SportWorkoutsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/workouts';
+};
+
+export type SportWorkoutsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type SportWorkoutsError = SportWorkoutsErrors[keyof SportWorkoutsErrors];
+
+export type SportWorkoutsResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportWorkoutView>;
+};
+
+export type SportWorkoutsResponse = SportWorkoutsResponses[keyof SportWorkoutsResponses];
+
+export type EmptySportWorkoutTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/workout-trash';
+};
+
+export type EmptySportWorkoutTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type EmptySportWorkoutTrashError =
+  EmptySportWorkoutTrashErrors[keyof EmptySportWorkoutTrashErrors];
+
+export type EmptySportWorkoutTrashResponses = {
+  /**
+   * Workouts from the trash do not exist any more
+   */
+  204: void;
+};
+
+export type EmptySportWorkoutTrashResponse =
+  EmptySportWorkoutTrashResponses[keyof EmptySportWorkoutTrashResponses];
+
+export type SportWorkoutTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/workout-trash';
+};
+
+export type SportWorkoutTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type SportWorkoutTrashError = SportWorkoutTrashErrors[keyof SportWorkoutTrashErrors];
+
+export type SportWorkoutTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrashedWorkoutView>;
+};
+
+export type SportWorkoutTrashResponse =
+  SportWorkoutTrashResponses[keyof SportWorkoutTrashResponses];
+
 export type SportWeightsData = {
   body?: never;
   path?: never;
@@ -886,6 +1497,72 @@ export type SportSwimTrashResponses = {
 };
 
 export type SportSwimTrashResponse = SportSwimTrashResponses[keyof SportSwimTrashResponses];
+
+export type SportPlansData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/plans';
+};
+
+export type SportPlansErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type SportPlansError = SportPlansErrors[keyof SportPlansErrors];
+
+export type SportPlansResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrainingPlanView>;
+};
+
+export type SportPlansResponse = SportPlansResponses[keyof SportPlansResponses];
+
+export type SportExercisesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/exercises';
+};
+
+export type SportExercisesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+};
+
+export type SportExercisesError = SportExercisesErrors[keyof SportExercisesErrors];
+
+export type SportExercisesResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportExerciseView>;
+};
+
+export type SportExercisesResponse = SportExercisesResponses[keyof SportExercisesResponses];
 
 export type SportBloodPressuresData = {
   body?: never;

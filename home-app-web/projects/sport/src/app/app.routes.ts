@@ -12,6 +12,20 @@ export const routes: Routes = [
         loadComponent: () => import('./sport/swim/swim-page').then((module) => module.SwimPage),
       },
       {
+        path: 'plan',
+        loadComponent: () => import('./sport/gym/plan-page').then((module) => module.PlanPage),
+      },
+      {
+        path: 'workouts',
+        loadComponent: () =>
+          import('./sport/gym/workouts-page').then((module) => module.WorkoutsPage),
+      },
+      {
+        path: 'exercises',
+        loadComponent: () =>
+          import('./sport/gym/exercises-page').then((module) => module.ExercisesPage),
+      },
+      {
         path: 'weight',
         loadComponent: () =>
           import('./sport/health/weight-page').then((module) => module.WeightPage),
