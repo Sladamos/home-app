@@ -206,11 +206,26 @@ export class SummaryService {
     if (type === 'INCOME') {
       return [{ accountId: toId, purpose, amount }];
     }
+    const boughtForMe = this.financeService.operationOf(operation.debtId ?? '');
+    if (type === 'PAID_BACK' && boughtForMe && this.spendingService.isBoughtForMe(boughtForMe)) {
+      return this.paidBackChanges(operation, boughtForMe);
+    }
     const moved = this.financeService.movedAmountOf(operation);
     return [
       { accountId: fromId, purpose: 'UNKNOWN', amount: -moved },
       { accountId: toId, purpose: 'UNKNOWN', amount: moved },
     ];
+  }
+
+  private paidBackChanges(paidBack: Operation, boughtForMe: Operation): PoolChange[] {
+    let left = paidBack.amount;
+    return EXPENSE_PURPOSES.map((purpose, index) => {
+      const share = this.sumOf(boughtForMe.parts.filter((part) => part.purpose === purpose));
+      const last = index === EXPENSE_PURPOSES.length - 1;
+      const amount = last ? left : Math.round((paidBack.amount * share) / boughtForMe.amount);
+      left -= amount;
+      return { accountId: paidBack.fromId, purpose, amount: -amount };
+    });
   }
 
   private lentBy(operation: Operation): number {

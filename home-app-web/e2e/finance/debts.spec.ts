@@ -114,6 +114,9 @@ test('things someone bought for me are spent once and paid back from two account
   await page.getByTestId('open-summary').click();
   await expect(page.getByTestId('stat-spent')).toContainText('120,00');
   await expect(page.getByTestId('stat-income')).toContainText('0,00');
+  const cash = page.getByTestId('account-pools').filter({ hasText: 'Gotówka' });
+  await expect(cash.getByTestId('pool-WANT')).toContainText('−100,00');
+  await expect(cash.getByTestId('pool-UNKNOWN')).toContainText('0,00');
 });
 
 test('a settlement is changed and removed, the amount goes back to the debt', async ({

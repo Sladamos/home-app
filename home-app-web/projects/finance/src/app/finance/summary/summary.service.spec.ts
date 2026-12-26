@@ -353,6 +353,63 @@ describe('summary of a period', () => {
     expect(summaryService.previousSums()).toBeNull();
   });
 
+  it('pays things bought for me back from the purposes of the things', () => {
+    const bought = view('bought', {
+      type: 'BORROWED',
+      amount: 12000,
+      person: 'Paulina',
+      parts: [
+        { kindId: 'food', name: 'Kawa', purpose: 'MUST', amount: 3000 },
+        { kindId: 'fun', name: 'Portfel', purpose: 'WANT', amount: 9000 },
+      ],
+    });
+    const paidBack = (id: string, amount: number, fromAccountId: string) =>
+      view(id, { type: 'PAID_BACK', amount, fromAccountId, debtId: 'bought' }, '2026-12-06');
+    load([
+      SALARY,
+      bought,
+      paidBack('from-cash', 10000, 'cash'),
+      paidBack('from-bank', 2000, 'bank'),
+    ]);
+
+    expect(summaryService.poolsOfAccount('cash')).toEqual({
+      MUST: -2500,
+      WANT: -7500,
+      UNKNOWN: 0,
+      total: -10000,
+    });
+    expect(summaryService.poolsOfAccount('bank')).toEqual({
+      MUST: -500,
+      WANT: -1500,
+      UNKNOWN: 500000,
+      total: 498000,
+    });
+    expect(summaryService.sums().spent).toBe(12000);
+  });
+
+  it('pays money borrowed back from the unknown money', () => {
+    const borrowed = view('borrowed', {
+      type: 'BORROWED',
+      amount: 10000,
+      toAccountId: 'cash',
+      person: 'Tomek',
+    });
+    const paidBack = view('paid', {
+      type: 'PAID_BACK',
+      amount: 4000,
+      fromAccountId: 'cash',
+      debtId: 'borrowed',
+    });
+    load([borrowed, paidBack]);
+
+    expect(summaryService.poolsOfAccount('cash')).toEqual({
+      MUST: 0,
+      WANT: 0,
+      UNKNOWN: 6000,
+      total: 6000,
+    });
+  });
+
   it('is empty without operations', () => {
     load([]);
 
