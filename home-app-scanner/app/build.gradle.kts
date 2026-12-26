@@ -80,7 +80,7 @@ dependencies {
     implementation("androidx.camera:camera-view:1.7.0")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
