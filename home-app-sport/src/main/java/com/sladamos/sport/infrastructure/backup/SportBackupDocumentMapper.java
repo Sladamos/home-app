@@ -1,6 +1,7 @@
 package com.sladamos.sport.infrastructure.backup;
 
 import com.sladamos.sport.application.backup.SportBackup;
+import com.sladamos.sport.domain.contents.GymContents;
 import com.sladamos.sport.domain.contents.SportContents;
 import com.sladamos.sport.domain.health.BloodPressureDetails;
 import com.sladamos.sport.domain.health.BloodPressureId;
@@ -23,6 +24,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class SportBackupDocumentMapper {
 
+    private final GymBackupDocumentMapper gymBackupDocumentMapper;
+
+    public SportBackupDocumentMapper(GymBackupDocumentMapper gymBackupDocumentMapper) {
+        this.gymBackupDocumentMapper = gymBackupDocumentMapper;
+    }
+
     public static final int FORMAT_VERSION = 1;
 
     public SportBackupDocument documentOf(SportBackup backup) {
@@ -34,7 +41,16 @@ public class SportBackupDocumentMapper {
         List<BloodPressureBackupDocument> bloodPressures = contents.bloodPressures().stream()
                 .map(this::bloodPressureDocument)
                 .toList();
-        return new SportBackupDocument(FORMAT_VERSION, backup.createdAt(), swims, weights, bloodPressures);
+        GymContents gym = contents.gym();
+        return new SportBackupDocument(
+                FORMAT_VERSION,
+                backup.createdAt(),
+                swims,
+                weights,
+                bloodPressures,
+                gymBackupDocumentMapper.exerciseDocuments(gym),
+                gymBackupDocumentMapper.planDocuments(gym),
+                gymBackupDocumentMapper.workoutDocuments(gym));
     }
 
     public SportBackup backupOf(SportBackupDocument document) {
@@ -43,7 +59,8 @@ public class SportBackupDocumentMapper {
                 document.weights().stream().map(this::weight).toList();
         List<BloodPressureMeasurement> bloodPressures =
                 document.bloodPressures().stream().map(this::bloodPressure).toList();
-        SportContents contents = new SportContents(swims, weights, bloodPressures);
+        GymContents gym = gymBackupDocumentMapper.gymOf(document);
+        SportContents contents = new SportContents(swims, weights, bloodPressures, gym);
         return new SportBackup(document.createdAt(), contents);
     }
 

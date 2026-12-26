@@ -47,6 +47,8 @@ class SportBackupControllerTest {
 
     @BeforeEach
     void startEmpty() {
+        List.of("workout_set", "workout_exercise", "workout", "plan_exercise", "plan_day", "training_plan", "exercise")
+                .forEach(table -> jdbcTemplate.update("DELETE FROM sport." + table));
         jdbcTemplate.update("DELETE FROM sport.swim");
         jdbcTemplate.update("DELETE FROM sport.weight");
         jdbcTemplate.update("DELETE FROM sport.blood_pressure");
@@ -83,6 +85,65 @@ class SportBackupControllerTest {
         api.read("/swim-trash").andExpect(jsonPath("$[*].id", contains(trashed)));
         api.read("/weights").andExpect(jsonPath("$[*].grams", contains(85400)));
         api.read("/blood-pressures").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void bringsTheGymBackWithPlansWorkoutsAndTheirTrash() throws Exception {
+        String bench = api.addExercise("Wyciskanie leżąc", "WEIGHTED");
+        String plank = api.addExercise("Plank", "TIMED");
+        String push = api.planDay("Push", "MONDAY", api.planExercise(bench, 4, 5, 6));
+        String legs = api.planDay("Nogi", "FRIDAY", api.planExercise(plank, 3, 60, 90));
+        api.addPlan("PPL", push + "," + legs);
+        String sets = api.workoutSet(5, 70000) + "," + api.workoutSet(5, 72500);
+        api.addWorkout(
+                "2026-12-20",
+                "Push",
+                api.workoutExercise(bench, sets) + "," + api.workoutExercise(plank, api.workoutSet(60, 0)));
+        String trashed = api.addWorkout("2026-12-22", "Nogi", api.workoutExercise(plank, api.workoutSet(90, 0)));
+        api.putEmpty("/workout-trash/" + trashed);
+        List<String> before =
+                List.of(readBody("/exercises"), readBody("/plans"), readBody("/workouts"), readBody("/workout-trash"));
+        byte[] backup = api.download();
+        api.remove("/workout-trash");
+        api.addExercise("Dipy", "BODYWEIGHT");
+
+        api.inspect(backup)
+                .andExpect(jsonPath("$.exercises").value(2))
+                .andExpect(jsonPath("$.plans").value(1))
+                .andExpect(jsonPath("$.workouts").value(2));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        List<String> after =
+                List.of(readBody("/exercises"), readBody("/plans"), readBody("/workouts"), readBody("/workout-trash"));
+        assertThat(after).isEqualTo(before);
+    }
+
+    @Test
+    void loadsABackupMadeBeforeTheGym() throws Exception {
+        api.addExercise("Dipy", "BODYWEIGHT");
+        String contents = "{\"formatVersion\":1,\"createdAt\":\"2026-12-20T10:00:00Z\",\"swims\":[],"
+                + "\"weights\":[],\"bloodPressures\":[]}";
+
+        api.restore(zipWith("contents.json", contents)).andExpect(status().isNoContent());
+
+        api.read("/exercises").andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void refusesABackupWithAWorkoutOfAnUnknownExercise() throws Exception {
+        String workout = "{\"id\":\"8d4c3d0e-36d4-4b0e-9b5a-0d0f3d9d3a11\",\"day\":\"2026-12-01\",\"name\":\"Push\","
+                + "\"note\":\"\",\"exercises\":[{\"exerciseId\":\"9d4c3d0e-36d4-4b0e-9b5a-0d0f3d9d3a11\","
+                + "\"sets\":[{\"count\":5,\"weightGrams\":70000}]}]}";
+        String contents = "{\"formatVersion\":1,\"createdAt\":\"2026-12-20T10:00:00Z\",\"swims\":[],"
+                + "\"weights\":[],\"bloodPressures\":[],\"exercises\":[],\"plans\":[],\"workouts\":[" + workout + "]}";
+
+        api.restore(zipWith("contents.json", contents))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("sport.backup.format"));
+    }
+
+    private String readBody(String path) throws Exception {
+        return api.read(path).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 
     @Test

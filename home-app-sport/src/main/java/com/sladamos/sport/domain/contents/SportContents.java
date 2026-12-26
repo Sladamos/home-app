@@ -7,12 +7,16 @@ import com.sladamos.sport.domain.swim.Swim;
 import java.util.List;
 
 public record SportContents(
-        List<Swim> swims, List<WeightMeasurement> weights, List<BloodPressureMeasurement> bloodPressures) {
+        List<Swim> swims,
+        List<WeightMeasurement> weights,
+        List<BloodPressureMeasurement> bloodPressures,
+        GymContents gym) {
 
     public SportContents {
         swims = List.copyOf(swims);
         weights = List.copyOf(weights);
         bloodPressures = List.copyOf(bloodPressures);
+        gym = gym == null ? new GymContents(List.of(), List.of(), List.of()) : gym;
         if (twoWeightsOnOneDay(weights)) {
             throw new InvalidSportValueException("sport.validation.contents");
         }

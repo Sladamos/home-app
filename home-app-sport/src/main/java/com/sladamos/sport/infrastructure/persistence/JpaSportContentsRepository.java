@@ -1,5 +1,6 @@
 package com.sladamos.sport.infrastructure.persistence;
 
+import com.sladamos.sport.domain.contents.GymContents;
 import com.sladamos.sport.domain.contents.SportContents;
 import com.sladamos.sport.domain.contents.SportContentsRepository;
 import com.sladamos.sport.domain.health.BloodPressureMeasurement;
@@ -15,23 +16,35 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class JpaSportContentsRepository implements SportContentsRepository {
 
-    private static final List<String> STATEMENTS_CLEARING_TABLES =
-            List.of("DELETE FROM sport.swim", "DELETE FROM sport.weight", "DELETE FROM sport.blood_pressure");
+    private static final List<String> STATEMENTS_CLEARING_TABLES = List.of(
+            "DELETE FROM sport.swim",
+            "DELETE FROM sport.weight",
+            "DELETE FROM sport.blood_pressure",
+            "DELETE FROM sport.workout_set",
+            "DELETE FROM sport.workout_exercise",
+            "DELETE FROM sport.workout",
+            "DELETE FROM sport.plan_exercise",
+            "DELETE FROM sport.plan_day",
+            "DELETE FROM sport.training_plan",
+            "DELETE FROM sport.exercise");
 
     private final EntityManager entityManager;
     private final SwimRepository swimRepository;
     private final WeightRepository weightRepository;
     private final BloodPressureRepository bloodPressureRepository;
+    private final GymRepositories gymRepositories;
 
     public JpaSportContentsRepository(
             EntityManager entityManager,
             SwimRepository swimRepository,
             WeightRepository weightRepository,
-            BloodPressureRepository bloodPressureRepository) {
+            BloodPressureRepository bloodPressureRepository,
+            GymRepositories gymRepositories) {
         this.entityManager = entityManager;
         this.swimRepository = swimRepository;
         this.weightRepository = weightRepository;
         this.bloodPressureRepository = bloodPressureRepository;
+        this.gymRepositories = gymRepositories;
     }
 
     @Override
@@ -39,7 +52,8 @@ public class JpaSportContentsRepository implements SportContentsRepository {
         List<Swim> swims = swimRepository.all();
         List<WeightMeasurement> weights = weightRepository.all();
         List<BloodPressureMeasurement> bloodPressures = bloodPressureRepository.all();
-        return new SportContents(swims, weights, bloodPressures);
+        GymContents gym = gymRepositories.current();
+        return new SportContents(swims, weights, bloodPressures, gym);
     }
 
     @Override
@@ -51,5 +65,6 @@ public class JpaSportContentsRepository implements SportContentsRepository {
         contents.swims().forEach(swimRepository::save);
         contents.weights().forEach(weightRepository::save);
         contents.bloodPressures().forEach(bloodPressureRepository::save);
+        gymRepositories.saveAll(contents.gym());
     }
 }

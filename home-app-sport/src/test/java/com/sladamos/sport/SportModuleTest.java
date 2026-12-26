@@ -48,7 +48,18 @@ class SportModuleTest {
                 "SELECT LOWER(table_name) FROM information_schema.tables WHERE LOWER(table_schema) = 'sport'",
                 String.class);
 
-        assertThat(tables).containsExactlyInAnyOrder("swim", "weight", "blood_pressure");
+        assertThat(tables)
+                .containsExactlyInAnyOrder(
+                        "swim",
+                        "weight",
+                        "blood_pressure",
+                        "exercise",
+                        "training_plan",
+                        "plan_day",
+                        "plan_exercise",
+                        "workout",
+                        "workout_exercise",
+                        "workout_set");
     }
 
     @Test

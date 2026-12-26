@@ -1,6 +1,7 @@
 package com.sladamos.sport.infrastructure;
 
 import com.sladamos.sport.application.backup.SportBackupService;
+import com.sladamos.sport.application.gym.SportWorkoutTrashService;
 import com.sladamos.sport.application.health.SportBloodPressureTrashService;
 import com.sladamos.sport.application.health.SportWeightTrashService;
 import com.sladamos.sport.application.swim.SportSwimTrashService;
@@ -20,16 +21,19 @@ public class SportMaintenanceScheduler {
     private final SportSwimTrashService sportSwimTrashService;
     private final SportWeightTrashService sportWeightTrashService;
     private final SportBloodPressureTrashService sportBloodPressureTrashService;
+    private final SportWorkoutTrashService sportWorkoutTrashService;
 
     public SportMaintenanceScheduler(
             SportBackupService sportBackupService,
             SportSwimTrashService sportSwimTrashService,
             SportWeightTrashService sportWeightTrashService,
-            SportBloodPressureTrashService sportBloodPressureTrashService) {
+            SportBloodPressureTrashService sportBloodPressureTrashService,
+            SportWorkoutTrashService sportWorkoutTrashService) {
         this.sportBackupService = sportBackupService;
         this.sportSwimTrashService = sportSwimTrashService;
         this.sportWeightTrashService = sportWeightTrashService;
         this.sportBloodPressureTrashService = sportBloodPressureTrashService;
+        this.sportWorkoutTrashService = sportWorkoutTrashService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -44,5 +48,6 @@ public class SportMaintenanceScheduler {
         sportSwimTrashService.purgeExpired();
         sportWeightTrashService.purgeExpired();
         sportBloodPressureTrashService.purgeExpired();
+        sportWorkoutTrashService.purgeExpired();
     }
 }

@@ -97,4 +97,52 @@ public class SportApiClient {
                 .andExpect(status().isCreated());
         return id;
     }
+
+    public String exercise(String name, String kind) {
+        return "{\"name\":\"" + name + "\",\"kind\":\"" + kind + "\"}";
+    }
+
+    public String addExercise(String name, String kind) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/exercises/" + id, exercise(name, kind)).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String planExercise(String exerciseId, int sets, int countFrom, int countTo) {
+        return "{\"exerciseId\":\"" + exerciseId + "\",\"sets\":" + sets + ",\"countFrom\":" + countFrom
+                + ",\"countTo\":" + countTo + ",\"countStep\":1,\"weightStepGrams\":2500}";
+    }
+
+    public String planDay(String name, String weekday, String exercises) {
+        return "{\"name\":\"" + name + "\",\"weekday\":\"" + weekday + "\",\"exercises\":[" + exercises + "]}";
+    }
+
+    public String plan(String name, String days) {
+        return "{\"name\":\"" + name + "\",\"days\":[" + days + "]}";
+    }
+
+    public String addPlan(String name, String days) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/plans/" + id, plan(name, days)).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String workoutSet(int count, int weightGrams) {
+        return "{\"count\":" + count + ",\"weightGrams\":" + weightGrams + "}";
+    }
+
+    public String workoutExercise(String exerciseId, String sets) {
+        return "{\"exerciseId\":\"" + exerciseId + "\",\"sets\":[" + sets + "]}";
+    }
+
+    public String workout(String day, String name, String exercises) {
+        return "{\"day\":\"" + day + "\",\"name\":\"" + name + "\",\"durationSeconds\":3600,\"note\":\"\","
+                + "\"exercises\":[" + exercises + "]}";
+    }
+
+    public String addWorkout(String day, String name, String exercises) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/workouts/" + id, workout(day, name, exercises)).andExpect(status().isCreated());
+        return id;
+    }
 }
