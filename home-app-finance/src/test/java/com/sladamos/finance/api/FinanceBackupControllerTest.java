@@ -168,6 +168,22 @@ class FinanceBackupControllerTest {
     }
 
     @Test
+    void bringsThingsBoughtForMeBackWithTheirRepayments() throws Exception {
+        String gifts = finance.kindNamed("Prezenty");
+        String parts = finance.namedPart(gifts, "Portfel", 6_000) + "," + finance.namedPart(gifts, "Kawa", 6_000);
+        String bought = finance.addOperation(finance.boughtForMe("Paulina", parts));
+        finance.addOperation(finance.paidBack(10_000, bought, CASH));
+        finance.addOperation(finance.paidBack(2_000, bought, FIRST));
+        List<String> before = everything();
+        byte[] backup = download();
+
+        finance.remove("/operations/" + bought).andExpect(status().isNoContent());
+        finance.restore(backup).andExpect(status().isNoContent());
+
+        assertThat(everything()).isEqualTo(before);
+    }
+
+    @Test
     void loadsABackupMadeBeforeAssignments() throws Exception {
         finance.addOperation(finance.income("Wypłata", 500_000, FIRST));
         String backup = new String(download(), StandardCharsets.UTF_8);

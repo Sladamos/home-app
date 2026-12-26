@@ -13,6 +13,7 @@ import com.sladamos.finance.domain.exception.InvalidFinanceValueException;
 import com.sladamos.finance.domain.kind.ExpenseKindId;
 import com.sladamos.finance.domain.operation.AccountRoute;
 import com.sladamos.finance.domain.operation.Borrowed;
+import com.sladamos.finance.domain.operation.BoughtForMe;
 import com.sladamos.finance.domain.operation.DebtExpense;
 import com.sladamos.finance.domain.operation.DebtTerms;
 import com.sladamos.finance.domain.operation.Expense;
@@ -87,10 +88,14 @@ public class FinanceOperationRequestMapper {
         return new Lent(account, amount, terms);
     }
 
-    private Borrowed borrowedOf(MoneyFlowRequest request) {
+    private MoneyFlow borrowedOf(MoneyFlowRequest request) {
+        DebtTerms terms = new DebtTerms(request.person(), request.dueDate());
+        if (request.toAccountId() == null && request.parts() != null) {
+            Purchase bought = purchaseOf(request);
+            return new BoughtForMe(bought, terms);
+        }
         AccountId account = new AccountId(request.toAccountId());
         MoneyAmount amount = amountOf(request.amount());
-        DebtTerms terms = new DebtTerms(request.person(), request.dueDate());
         return new Borrowed(account, amount, terms);
     }
 

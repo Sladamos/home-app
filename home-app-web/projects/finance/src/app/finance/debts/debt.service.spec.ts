@@ -44,6 +44,17 @@ const BORROWED = view('borrowed', '2026-12-05', {
   person: 'Tomek',
 });
 
+const BOUGHT = view('bought', '2026-12-05', {
+  type: 'BORROWED',
+  amount: 12000,
+  person: 'Paulina',
+  shop: 'Rossmann',
+  parts: [
+    { ...FUN, name: 'Portfel', amount: 6000 },
+    { ...FUN, name: 'Kawa', amount: 6000 },
+  ],
+});
+
 describe('debts', () => {
   let debtService: DebtService;
   let backend: HttpTestingController;
@@ -298,5 +309,42 @@ describe('debts', () => {
     load(BORROWED, LOAN, { ...LOAN, id: 'second' });
 
     expect(debtService.people()).toEqual(['Paulina', 'Tomek']);
+  });
+
+  it('counts things bought for me as spending, not as money on an account', () => {
+    const paidFromCash = view('cash-back', '2026-12-06', {
+      type: 'PAID_BACK',
+      amount: 10000,
+      fromAccountId: 'cash',
+      debtId: 'bought',
+    });
+    const paidFromBank = {
+      ...paidFromCash,
+      id: 'bank-back',
+      flow: { ...paidFromCash.flow, amount: 2000, fromAccountId: 'bank' },
+    };
+    load(paidFromCash, paidFromBank, BOUGHT);
+    const financeService = TestBed.inject(FinanceService);
+    const operationTextService = TestBed.inject(OperationTextService);
+    const operationFiltersService = TestBed.inject(OperationFiltersService);
+    const bought = financeService.operationOf('bought')!;
+
+    expect(debtService.debtOf('bought')).toMatchObject({ settled: 12000, left: 0 });
+    expect(operationTextService.signOf(bought)).toBe('−');
+    expect(operationTextService.detailsOf(bought)).toBe('Rossmann · Rozrywka');
+    operationFiltersService.change({ kindId: 'fun' });
+    expect(operationFiltersService.matching().map(({ id }) => id)).toEqual(['bought']);
+    expect(financeService.paidInto('bank')).toBe(0);
+  });
+
+  it('pays things bought for me back from the main account by default', () => {
+    load(BOUGHT);
+    const settlementDraftService = TestBed.inject(SettlementDraftService);
+    const debt = debtService.debtOf('bought')!;
+
+    const start = settlementDraftService.empty(debt);
+
+    expect(start).toMatchObject({ type: 'PAID_BACK', amount: '120,00', fromId: 'bank' });
+    expect(settlementDraftService.errors(debt, start)).toEqual({});
   });
 });

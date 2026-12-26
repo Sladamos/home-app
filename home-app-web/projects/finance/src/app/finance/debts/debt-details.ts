@@ -35,6 +35,15 @@ export class DebtDetails {
     return [loan?.person, loan?.title].filter(Boolean).join(' · ');
   });
 
+  protected boughtOf(
+    loan: Operation,
+  ): readonly { readonly name: string; readonly amount: number }[] {
+    return loan.parts.map((part) => ({
+      name: part.name || loan.title || (this.financeService.kindOf(part.kindId)?.name ?? ''),
+      amount: part.amount,
+    }));
+  }
+
   protected accountNameOf(operation: Operation): string {
     return this.financeService.accountOf(operation.fromId ?? operation.toId)?.name ?? '';
   }

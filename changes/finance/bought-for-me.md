@@ -1,0 +1,2 @@
+pl: Dług „Pożyczone od kogoś” może być rzeczami kupionymi za Ciebie: wpisujesz produkty jak w wydatku, liczą się jako wydatek tego dnia, a konta zmieniają się dopiero przy spłacie, także z kilku kont.
+en: A "Borrowed" debt can be things someone bought for you: you enter the products like an expense, they count as spending that day, and your accounts change only when you pay back, also from several accounts.

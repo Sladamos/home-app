@@ -5,7 +5,7 @@ import com.sladamos.finance.domain.account.AccountId;
 import java.util.Optional;
 
 public sealed interface MoneyFlow
-        permits Borrowed, DebtExpense, Expense, Income, Lent, PaidBack, Refund, Returned, Transfer {
+        permits BoughtForMe, Borrowed, DebtExpense, Expense, Income, Lent, PaidBack, Refund, Returned, Transfer {
 
     OperationType type();
 

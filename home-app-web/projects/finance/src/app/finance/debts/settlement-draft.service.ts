@@ -20,9 +20,10 @@ export class SettlementDraftService {
   empty(debt: Debt): OperationDraft {
     const { loan } = debt;
     const [withMoney] = this.typesOf(loan);
-    const accountId = this.accountIdOf(loan);
+    const start = this.operationDraftService.empty(withMoney);
+    const accountId = this.accountIdOf(loan) || start.fromId || start.toId;
     return {
-      ...this.operationDraftService.empty(withMoney),
+      ...start,
       amount: this.moneyService.fieldText(debt.left),
       title: loan.title,
       fromId: accountId,

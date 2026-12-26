@@ -109,6 +109,17 @@ class FinanceApiClient {
                         + toAccount + "\"");
     }
 
+    String boughtForMe(String person, String parts) {
+        return operation(
+                "",
+                "\"type\":\"BORROWED\",\"person\":\"" + person + "\",\"shop\":\"Rossmann\",\"parts\":[" + parts + "]");
+    }
+
+    String namedPart(String kindId, String name, long amount) {
+        return "{\"kindId\":\"" + kindId + "\",\"purpose\":\"WANT\",\"name\":\"" + name + "\",\"amount\":" + amount
+                + "}";
+    }
+
     String returned(long amount, String debtId, String toAccount) {
         return operation(
                 "",

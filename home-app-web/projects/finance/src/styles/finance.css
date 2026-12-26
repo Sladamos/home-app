@@ -2048,6 +2048,9 @@
   color: var(--danger);
   font-weight: 600;
 }
+.facts .bought {
+  display: block;
+}
 .fact-link {
   padding: 0;
   border: 0;

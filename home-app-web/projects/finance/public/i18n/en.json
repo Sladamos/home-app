@@ -388,7 +388,13 @@
       "tooEarly": "A settlement cannot be earlier than the loan",
       "conversion": "An expense made of a debt keeps the date and the account of the loan",
       "tooMuch": "The settlements exceed the debt",
-      "more": "and {{count}} more"
+      "more": "and {{count}} more",
+      "got": {
+        "label": "What I got",
+        "money": "Money",
+        "bought": "Bought for me"
+      },
+      "bought": "Bought for me"
     },
     "assignment": {
       "assign": "Assign",

@@ -388,7 +388,13 @@
       "tooEarly": "Rozliczenie nie może być wcześniejsze niż pożyczka",
       "conversion": "Wydatek z długu ma datę i konto pożyczki",
       "tooMuch": "Rozliczenia przekraczają kwotę długu",
-      "more": "i jeszcze {{count}}"
+      "more": "i jeszcze {{count}}",
+      "got": {
+        "label": "Co dostałem",
+        "money": "Pieniądze",
+        "bought": "Kupione za mnie"
+      },
+      "bought": "Kupione za mnie"
     },
     "assignment": {
       "assign": "Przypisz",

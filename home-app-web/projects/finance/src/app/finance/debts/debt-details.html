@@ -18,8 +18,19 @@
         <dd>{{ shown.loan.person }}</dd>
         <dt>{{ t('finance.field.date') }}</dt>
         <dd>{{ localFormatService.longDate(shown.loan.date) }}</dd>
-        <dt>{{ shown.loan.fromId ? t('finance.field.from') : t('finance.field.to') }}</dt>
-        <dd>{{ accountNameOf(shown.loan) }}</dd>
+        @if (shown.loan.fromId || shown.loan.toId) {
+          <dt>{{ shown.loan.fromId ? t('finance.field.from') : t('finance.field.to') }}</dt>
+          <dd>{{ accountNameOf(shown.loan) }}</dd>
+        } @else {
+          <dt>{{ t('finance.debt.bought') }}</dt>
+          <dd>
+            @for (thing of boughtOf(shown.loan); track $index) {
+              <span class="bought" data-testid="bought-thing"
+                >{{ thing.name }} {{ moneyService.text(thing.amount) }}</span
+              >
+            }
+          </dd>
+        }
         @if (shown.loan.dueDate) {
           <dt>{{ t('finance.debt.dueShort') }}</dt>
           <dd [class.late]="shown.late">{{ localFormatService.longDate(shown.loan.dueDate) }}</dd>

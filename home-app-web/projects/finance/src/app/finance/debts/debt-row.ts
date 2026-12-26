@@ -63,7 +63,7 @@ export class DebtRow {
   private readonly localFormatService = inject(LocalFormatService);
 
   readonly debt = input.required<Debt>();
-  protected readonly sign = computed(() => this.operationTextService.signOf(this.debt().loan));
+  protected readonly sign = computed(() => (this.debt().loan.type === 'LENT' ? '−' : '+'));
   protected readonly amount = computed(
     () => `${this.sign()}${this.moneyService.text(this.debt().loan.amount)}`,
   );
