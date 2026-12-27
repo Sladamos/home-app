@@ -41,7 +41,11 @@
       </div>
     </div>
 
-    <div class="filter-chips cruise-chips" role="group" [attr.aria-label]="t('sport.sailing.cruises')">
+    <div
+      class="filter-chips cruise-chips"
+      role="group"
+      [attr.aria-label]="t('sport.sailing.cruises')"
+    >
       @for (cruise of cruises(); track cruise.id) {
         <button
           type="button"
