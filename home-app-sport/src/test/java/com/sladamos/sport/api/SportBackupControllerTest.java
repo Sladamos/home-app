@@ -47,7 +47,16 @@ class SportBackupControllerTest {
 
     @BeforeEach
     void startEmpty() {
-        List.of("workout_set", "workout_exercise", "workout", "plan_exercise", "plan_day", "training_plan", "exercise")
+        List.of(
+                        "trip",
+                        "route",
+                        "workout_set",
+                        "workout_exercise",
+                        "workout",
+                        "plan_exercise",
+                        "plan_day",
+                        "training_plan",
+                        "exercise")
                 .forEach(table -> jdbcTemplate.update("DELETE FROM sport." + table));
         jdbcTemplate.update("DELETE FROM sport.swim");
         jdbcTemplate.update("DELETE FROM sport.weight");
@@ -140,6 +149,58 @@ class SportBackupControllerTest {
         api.restore(zipWith("contents.json", contents))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("sport.backup.format"));
+    }
+
+    @Test
+    void bringsBackRoutesTripsAndTheirTrackFiles() throws Exception {
+        String route = api.addRoute("HIKE", "Giewont");
+        String trip = api.addTrip("RIDE", "2026-08-14");
+        api.putEmpty("/trip-trash/" + trip);
+        List<String> before = List.of(readBody("/routes"), readBody("/trips"), readBody("/trip-trash"));
+        byte[] backup = api.download();
+        String tripTrack = jdbcTemplate.queryForObject(
+                "SELECT CAST(track_id AS VARCHAR) FROM sport.trip WHERE id = CAST(? AS UUID)", String.class, trip);
+        String points = readBody("/tracks/" + tripTrack + "/points");
+        api.remove("/trip-trash");
+        api.putEmpty("/route-trash/" + route);
+        api.addRoute("RIDE", "Velo Dunajec");
+        Files.deleteIfExists(Path.of("target", "test-sport-files", "tracks", tripTrack + ".gpx"));
+
+        assertThat(entriesOf(backup))
+                .contains("contents.json", "tracks/" + tripTrack + ".gpx")
+                .hasSize(3);
+        api.inspect(backup)
+                .andExpect(jsonPath("$.routes").value(1))
+                .andExpect(jsonPath("$.trips").value(1));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        List<String> after = List.of(readBody("/routes"), readBody("/trips"), readBody("/trip-trash"));
+        assertThat(after).isEqualTo(before);
+        assertThat(readBody("/tracks/" + tripTrack + "/points")).isEqualTo(points);
+    }
+
+    @Test
+    void refusesABackupWhoseTrackHasNoFile() throws Exception {
+        api.addRoute("HIKE", "Giewont");
+        byte[] backup = api.download();
+        String contents = contentsOf(backup);
+
+        api.restore(zipWith("contents.json", contents))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.messageKey").value("sport.backup.format"));
+
+        api.read("/routes").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void loadsABackupMadeBeforeTheMountains() throws Exception {
+        api.addRoute("HIKE", "Giewont");
+        String contents = "{\"formatVersion\":1,\"createdAt\":\"2026-12-20T10:00:00Z\",\"swims\":[],"
+                + "\"weights\":[],\"bloodPressures\":[],\"exercises\":[],\"plans\":[],\"workouts\":[]}";
+
+        api.restore(zipWith("contents.json", contents)).andExpect(status().isNoContent());
+
+        api.read("/routes").andExpect(jsonPath("$", hasSize(0)));
     }
 
     private String readBody(String path) throws Exception {

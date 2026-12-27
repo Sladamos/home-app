@@ -59,7 +59,10 @@ class SportModuleTest {
                         "plan_exercise",
                         "workout",
                         "workout_exercise",
-                        "workout_set");
+                        "workout_set",
+                        "track",
+                        "route",
+                        "trip");
     }
 
     @Test
