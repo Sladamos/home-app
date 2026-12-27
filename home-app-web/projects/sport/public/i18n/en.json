@@ -41,7 +41,10 @@
       "gym": "Gym",
       "plan": "Training plan",
       "workouts": "Workouts",
-      "exercises": "Exercises and records"
+      "exercises": "Exercises and records",
+      "terrain": "Terrain",
+      "mountains": "Mountains",
+      "bike": "Bike"
     },
     "range": {
       "title": "Period",
@@ -161,11 +164,13 @@
         "swim": "Swim",
         "weight": "Weight",
         "bloodPressure": "Blood pressure",
-        "workout": "Workout"
+        "workout": "Workout",
+        "trip": "Trip",
+        "route": "Ready route"
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Everything in the trash will be gone for good: swims, workouts and weight and blood pressure readings.",
+        "text": "Everything in the trash will be gone for good: swims, trips, ready routes, workouts and weight and blood pressure readings.",
         "ok": "Empty"
       }
     },
@@ -177,7 +182,7 @@
       "format": "This is not a Sport backup",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, will be replaced by those from the backup.",
+        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, trips, ready routes, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, will be replaced by those from the backup.",
         "ok": "Load the backup"
       },
       "working": {
@@ -222,7 +227,18 @@
       "workoutNote": "The note can have at most 1000 characters",
       "workoutExercises": "Add at least one exercise, at most 30",
       "workoutSets": "An exercise can have 1 to 50 sets",
-      "workoutSet": "Every set needs 1 to 3600 reps and a weight up to 1000 kg"
+      "workoutSet": "Every set needs 1 to 3600 reps and a weight up to 1000 kg",
+      "trackPoint": "A point of the route lies outside the world map",
+      "trackPoints": "A route needs at least two points",
+      "track": "Draw the route on the map or load a GPX file",
+      "trailName": "Give a name, at most 100 characters",
+      "trailNote": "A note can have at most 1000 characters",
+      "trailDuration": "Type the time as h:mm, e.g. 3:15",
+      "trailKind": "Choose the kind of route",
+      "routeRegion": "A region can have at most 100 characters",
+      "tripDay": "Give the date",
+      "gpx": "This is not a GPX file with a route",
+      "waypoints": "Too many points at once"
     },
     "gym": {
       "kinds": {
@@ -386,6 +402,135 @@
       "nameTaken": "There is already an exercise with this name",
       "used": "A plan or a workout uses this exercise, also in the trash",
       "unknown": "There is no such exercise"
+    },
+    "track": {
+      "notFound": "This route is gone",
+      "unknown": "There is no such route on the map. Draw it again.",
+      "storage": "The route file could not be saved. Try again.",
+      "fileMissing": "The file of one of the routes is missing, so no backup can be made"
+    },
+    "route": {
+      "unknown": "This ready route is gone"
+    },
+    "routing": {
+      "unavailable": "The route could not follow the trails"
+    },
+    "heights": {
+      "unavailable": "The heights could not be read"
+    },
+    "trail": {
+      "hike": {
+        "new": "New hike",
+        "edit": "Hike",
+        "added": "Hike added",
+        "trashed": "The hike {{name}} is in the trash",
+        "trips": "Hikes",
+        "count": {
+          "one": "{{count}} hike",
+          "few": "{{count}} hikes",
+          "many": "{{count}} hikes",
+          "other": "{{count}} hikes"
+        },
+        "follow": "Follow the trails",
+        "speed": "Pace",
+        "doneIt": "I walked it",
+        "empty": "There are no hikes yet. Pick a ready route or draw your own."
+      },
+      "ride": {
+        "new": "New ride",
+        "edit": "Ride",
+        "added": "Ride added",
+        "trashed": "The ride {{name}} is in the trash",
+        "trips": "Rides",
+        "count": {
+          "one": "{{count}} ride",
+          "few": "{{count}} rides",
+          "many": "{{count}} rides",
+          "other": "{{count}} rides"
+        },
+        "follow": "Follow cycle roads",
+        "speed": "Average",
+        "doneIt": "I rode it",
+        "empty": "There are no rides yet. Pick a ready route or draw your own."
+      },
+      "routes": "Ready routes",
+      "newRoute": "New route",
+      "editRoute": "Ready route",
+      "routeAdded": "Route added",
+      "routeTrashed": "The route {{name}} is in the trash. Its trips stay.",
+      "routesEmpty": "There are no ready routes yet. Draw the first one or load a GPX file.",
+      "tools": "Drawing the route",
+      "undo": "Undo point",
+      "clearIt": "Clear",
+      "importGpx": "Load GPX",
+      "exportGpx": "Download GPX",
+      "clear": {
+        "title": "Clear the whole route?",
+        "text": "The drawn line will be gone from the map.",
+        "ok": "Clear"
+      },
+      "routing": "Finding the way…",
+      "routingFailed": "The route could not follow the trails, joining with a straight line.",
+      "drawFirst": "Draw the route first",
+      "fileName": "route",
+      "name": "Name",
+      "time": "Time",
+      "timeTyped": "h:mm",
+      "estimate": "Estimated time",
+      "region": "Region",
+      "note": "Note",
+      "distance": "Distance",
+      "climb": "Up",
+      "descent": "Down",
+      "highest": "Highest",
+      "profile": "Height profile",
+      "metres": "{{count}} m",
+      "aboveSea": "{{count}} m above sea",
+      "kilometres": "{{distance}} km",
+      "kilometresPerHour": "{{speed}} km/h",
+      "inYear": "In {{year}}",
+      "climbInYear": "Up in {{year}}",
+      "timeInYear": "Time in {{year}}",
+      "everest": "{{share}}% of Mount Everest",
+      "averageSpeed": "{{speed}} km/h on average",
+      "highestEver": "Highest",
+      "longestEver": "Longest",
+      "edit": "Edit",
+      "trail": "Route",
+      "kilometresShort": "km",
+      "climbShort": "↑ m",
+      "speedShort": "km/h",
+      "allRegions": "All",
+      "doneOf": "done {{done}} of {{all}}",
+      "doneTimes": "✓ done {{count}}× · last {{day}}",
+      "notYet": "not yet",
+      "about": "about {{time}}",
+      "map": {
+        "street": "Map",
+        "topographic": "Topographic",
+        "hikingTrails": "Hiking trails",
+        "cyclingTrails": "Cycling trails"
+      },
+      "errors": {
+        "name": "Give a name",
+        "day": "Give the date",
+        "time": "Type the time as h:mm, e.g. 3:15",
+        "track": "Draw the route on the map or load a GPX file"
+      },
+      "counts": {
+        "trips": {
+          "one": "{{count}} trip",
+          "few": "{{count}} trips",
+          "many": "{{count}} trips",
+          "other": "{{count}} trips"
+        },
+        "routes": {
+          "one": "{{count}} ready route",
+          "few": "{{count}} ready routes",
+          "many": "{{count}} ready routes",
+          "other": "{{count}} ready routes"
+        }
+      }
     }
   }
 }

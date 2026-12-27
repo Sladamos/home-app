@@ -41,7 +41,10 @@
       "gym": "Siłownia",
       "plan": "Plan treningowy",
       "workouts": "Treningi",
-      "exercises": "Ćwiczenia i rekordy"
+      "exercises": "Ćwiczenia i rekordy",
+      "terrain": "Teren",
+      "mountains": "Góry",
+      "bike": "Rower"
     },
     "range": {
       "title": "Okres",
@@ -161,11 +164,13 @@
         "swim": "Pływanie",
         "weight": "Waga",
         "bloodPressure": "Ciśnienie",
-        "workout": "Trening"
+        "workout": "Trening",
+        "trip": "Wycieczka",
+        "route": "Gotowa trasa"
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Wszystko z kosza zniknie na zawsze: pływania, treningi i pomiary wagi oraz ciśnienia.",
+        "text": "Wszystko z kosza zniknie na zawsze: pływania, wycieczki, gotowe trasy, treningi i pomiary wagi oraz ciśnienia.",
         "ok": "Opróżnij"
       }
     },
@@ -177,7 +182,7 @@
       "format": "To nie jest kopia Sportu",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, wycieczki, gotowe trasy, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -222,7 +227,18 @@
       "workoutNote": "Notatka może mieć najwyżej 1000 znaków",
       "workoutExercises": "Dodaj choć jedno ćwiczenie, najwyżej 30",
       "workoutSets": "Ćwiczenie może mieć od 1 do 50 serii",
-      "workoutSet": "Każda seria potrzebuje powtórzeń od 1 do 3600 i ciężaru do 1000 kg"
+      "workoutSet": "Każda seria potrzebuje powtórzeń od 1 do 3600 i ciężaru do 1000 kg",
+      "trackPoint": "Punkt trasy leży poza mapą świata",
+      "trackPoints": "Trasa potrzebuje co najmniej dwóch punktów",
+      "track": "Narysuj trasę na mapie albo wczytaj GPX",
+      "trailName": "Podaj nazwę, najwyżej 100 znaków",
+      "trailNote": "Notatka może mieć najwyżej 1000 znaków",
+      "trailDuration": "Wpisz czas jako g:mm, np. 3:15",
+      "trailKind": "Wybierz rodzaj trasy",
+      "routeRegion": "Rejon może mieć najwyżej 100 znaków",
+      "tripDay": "Podaj datę",
+      "gpx": "To nie jest plik GPX z trasą",
+      "waypoints": "Za dużo punktów naraz"
     },
     "gym": {
       "kinds": {
@@ -386,6 +402,135 @@
       "nameTaken": "Jest już ćwiczenie o tej nazwie",
       "used": "Tego ćwiczenia używa plan albo trening, także w koszu",
       "unknown": "Nie ma takiego ćwiczenia"
+    },
+    "track": {
+      "notFound": "Tej trasy już nie ma",
+      "unknown": "Nie ma takiej trasy na mapie. Narysuj ją jeszcze raz.",
+      "storage": "Nie udało się zapisać pliku trasy. Spróbuj ponownie.",
+      "fileMissing": "Brakuje pliku jednej z tras, więc kopii nie da się zrobić"
+    },
+    "route": {
+      "unknown": "Tej gotowej trasy już nie ma"
+    },
+    "routing": {
+      "unavailable": "Nie udało się poprowadzić po szlaku"
+    },
+    "heights": {
+      "unavailable": "Nie udało się odczytać wysokości"
+    },
+    "trail": {
+      "hike": {
+        "new": "Nowe wyjście",
+        "edit": "Wyjście",
+        "added": "Dodano wyjście",
+        "trashed": "Wyjście {{name}} jest w koszu",
+        "trips": "Przejścia",
+        "count": {
+          "one": "{{count}} wyjście",
+          "few": "{{count}} wyjścia",
+          "many": "{{count}} wyjść",
+          "other": "{{count}} wyjścia"
+        },
+        "follow": "Prowadź po szlakach",
+        "speed": "Tempo",
+        "doneIt": "Przeszedłem",
+        "empty": "Nie ma jeszcze żadnych wyjść. Wybierz gotową trasę albo narysuj własną."
+      },
+      "ride": {
+        "new": "Nowy przejazd",
+        "edit": "Przejazd",
+        "added": "Dodano przejazd",
+        "trashed": "Przejazd {{name}} jest w koszu",
+        "trips": "Przejazdy",
+        "count": {
+          "one": "{{count}} przejazd",
+          "few": "{{count}} przejazdy",
+          "many": "{{count}} przejazdów",
+          "other": "{{count}} przejazdu"
+        },
+        "follow": "Prowadź drogami dla rowerów",
+        "speed": "Średnio",
+        "doneIt": "Przejechałem",
+        "empty": "Nie ma jeszcze żadnych przejazdów. Wybierz gotową trasę albo narysuj własną."
+      },
+      "routes": "Gotowe trasy",
+      "newRoute": "Nowa trasa",
+      "editRoute": "Gotowa trasa",
+      "routeAdded": "Dodano trasę",
+      "routeTrashed": "Trasa {{name}} jest w koszu. Przejścia zostają.",
+      "routesEmpty": "Nie ma jeszcze gotowych tras. Narysuj pierwszą albo wczytaj GPX.",
+      "tools": "Rysowanie trasy",
+      "undo": "Cofnij punkt",
+      "clearIt": "Wyczyść",
+      "importGpx": "Wczytaj GPX",
+      "exportGpx": "Pobierz GPX",
+      "clear": {
+        "title": "Wyczyścić całą trasę?",
+        "text": "Narysowana linia zniknie z mapy.",
+        "ok": "Wyczyść"
+      },
+      "routing": "Wyznaczam trasę…",
+      "routingFailed": "Nie udało się poprowadzić po szlaku, łączę prostą linią.",
+      "drawFirst": "Najpierw narysuj trasę",
+      "fileName": "trasa",
+      "name": "Nazwa",
+      "time": "Czas",
+      "timeTyped": "g:mm",
+      "estimate": "Szacowany czas",
+      "region": "Rejon",
+      "note": "Notatka",
+      "distance": "Dystans",
+      "climb": "W górę",
+      "descent": "W dół",
+      "highest": "Najwyżej",
+      "profile": "Profil wysokości",
+      "metres": "{{count}} m",
+      "aboveSea": "{{count}} m n.p.m.",
+      "kilometres": "{{distance}} km",
+      "kilometresPerHour": "{{speed}} km/h",
+      "inYear": "W {{year}}",
+      "climbInYear": "W górę w {{year}}",
+      "timeInYear": "Czas w {{year}}",
+      "everest": "{{share}}% Mount Everestu",
+      "averageSpeed": "średnio {{speed}} km/h",
+      "highestEver": "Najwyżej",
+      "longestEver": "Najdłuższy",
+      "edit": "Edytuj",
+      "trail": "Trasa",
+      "kilometresShort": "km",
+      "climbShort": "↑ m",
+      "speedShort": "km/h",
+      "allRegions": "Wszystkie",
+      "doneOf": "zrobione {{done}} z {{all}}",
+      "doneTimes": "✓ zrobione {{count}}× · ostatnio {{day}}",
+      "notYet": "jeszcze nie",
+      "about": "ok. {{time}}",
+      "map": {
+        "street": "Mapa",
+        "topographic": "Topograficzna",
+        "hikingTrails": "Szlaki piesze",
+        "cyclingTrails": "Szlaki rowerowe"
+      },
+      "errors": {
+        "name": "Podaj nazwę",
+        "day": "Podaj datę",
+        "time": "Wpisz czas jako g:mm, np. 3:15",
+        "track": "Narysuj trasę na mapie albo wczytaj GPX"
+      },
+      "counts": {
+        "trips": {
+          "one": "{{count}} wycieczka",
+          "few": "{{count}} wycieczki",
+          "many": "{{count}} wycieczek",
+          "other": "{{count}} wycieczki"
+        },
+        "routes": {
+          "one": "{{count}} gotowa trasa",
+          "few": "{{count}} gotowe trasy",
+          "many": "{{count}} gotowych tras",
+          "other": "{{count}} gotowej trasy"
+        }
+      }
     }
   }
 }

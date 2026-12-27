@@ -1,0 +1,319 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.' + look.page) }}</h2>
+    @if (tab() === 'trips') {
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="add-trip"
+        (click)="sportDialogService.openTrip(kind, null)"
+      >
+        {{ t(texts + '.new') }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="add-route"
+        (click)="sportDialogService.openRoute(kind, null)"
+      >
+        {{ t('sport.trail.newRoute') }}
+      </button>
+    }
+  </div>
+  <div class="seg trail-tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      data-testid="tab-trips"
+      [attr.aria-selected]="tab() === 'trips'"
+      [attr.aria-pressed]="tab() === 'trips'"
+      (click)="tab.set('trips')"
+    >
+      {{ t(texts + '.trips') }} <b>{{ trips().length }}</b>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      data-testid="tab-routes"
+      [attr.aria-selected]="tab() === 'routes'"
+      [attr.aria-pressed]="tab() === 'routes'"
+      (click)="tab.set('routes')"
+    >
+      {{ t('sport.trail.routes') }} <b>{{ routes().length }}</b>
+    </button>
+  </div>
+
+  @if (tab() === 'trips') {
+    @if (trips().length) {
+      <div class="tiles">
+        <div class="tile" data-testid="trail-year">
+          <span class="tile-label">{{ t('sport.trail.inYear', { year }) }}</span>
+          <strong>{{ kilometres(ofYear().metres) }}</strong>
+          <span class="tile-sub">{{
+            t(localFormatService.pluralKey(texts + '.count', ofYear().trips.length), {
+              count: ofYear().trips.length,
+            })
+          }}</span>
+        </div>
+        <div class="tile" data-testid="trail-climb">
+          <span class="tile-label">{{ t('sport.trail.climbInYear', { year }) }}</span>
+          <strong>{{ metres(ofYear().climb) }}</strong>
+          <span class="tile-sub">{{
+            t('sport.trail.everest', { share: trailStatsService.everestShare(ofYear().climb) })
+          }}</span>
+        </div>
+        <div class="tile" data-testid="trail-time">
+          <span class="tile-label">{{ t('sport.trail.timeInYear', { year }) }}</span>
+          <strong>{{ hours(ofYear().seconds) || '0:00' }}</strong>
+          @if (kind === 'RIDE' && ofYear().speed !== null) {
+            <span class="tile-sub">{{
+              t('sport.trail.averageSpeed', {
+                speed: sportTextService.kilometres((ofYear().speed ?? 0) * 1000),
+              })
+            }}</span>
+          }
+        </div>
+        @if (kind === 'HIKE') {
+          @if (highest(); as best) {
+            <div class="tile" data-testid="trail-highest">
+              <span class="tile-label">{{ t('sport.trail.highestEver') }}</span>
+              <strong>{{
+                t('sport.trail.aboveSea', {
+                  count: sportTextService.whole(best.track.highest ?? 0),
+                })
+              }}</strong>
+              <span class="tile-sub">{{ best.name }}</span>
+            </div>
+          }
+        } @else {
+          @if (longest(); as best) {
+            <div class="tile" data-testid="trail-longest">
+              <span class="tile-label">{{ t('sport.trail.longestEver') }}</span>
+              <strong>{{ kilometres(best.track.distance) }}</strong>
+              <span class="tile-sub">{{ best.name }}</span>
+            </div>
+          }
+        }
+      </div>
+      <div class="trail-columns">
+        @if (chosen(); as trip) {
+          <section class="chart-card trail-chosen" data-testid="trail-chosen">
+            <div class="trail-chosen-top">
+              <div>
+                <h3>{{ trip.name }}</h3>
+                <span class="meta">{{ localFormatService.shortDate(trip.day) }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn small"
+                data-testid="edit-trip"
+                (click)="sportDialogService.openTrip(kind, trip.id)"
+              >
+                {{ t('sport.trail.edit') }}
+              </button>
+            </div>
+            @if (settings(); as mapSettings) {
+              <div class="trail-map-frame">
+                <app-trail-map
+                  testId="trail-chosen-map"
+                  [look]="look"
+                  [settings]="mapSettings"
+                  [lines]="chosenLines()"
+                  [bounds]="trip.track.bounds"
+                  [ends]="true"
+                />
+              </div>
+            }
+            <dl class="live trail-live">
+              <div>
+                <dt>{{ t('sport.trail.distance') }}</dt>
+                <dd>{{ kilometres(trip.track.distance) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('sport.trail.climb') }}</dt>
+                <dd>{{ metres(trip.track.climb) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('sport.trail.descent') }}</dt>
+                <dd>{{ metres(trip.track.descent) }}</dd>
+              </div>
+              @if (trip.track.highest !== null) {
+                <div>
+                  <dt>{{ t('sport.trail.highest') }}</dt>
+                  <dd>
+                    {{
+                      t('sport.trail.aboveSea', {
+                        count: sportTextService.whole(trip.track.highest),
+                      })
+                    }}
+                  </dd>
+                </div>
+              }
+              @if (trip.durationSeconds !== null) {
+                <div>
+                  <dt>{{ t('sport.trail.time') }}</dt>
+                  <dd>{{ hours(trip.durationSeconds) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t(texts + '.speed') }}</dt>
+                  <dd>{{ t('sport.trail.kilometresPerHour', { speed: speed(trip) }) }}</dd>
+                </div>
+              }
+            </dl>
+            @if (chosenProfile().length) {
+              <app-line-chart
+                [title]="t('sport.trail.profile')"
+                [series]="chosenProfile()"
+                [yLabel]="heightLabel"
+                [xLabel]="distanceLabel"
+              />
+            }
+            @if (trip.note) {
+              <p class="trail-note">{{ trip.note }}</p>
+            }
+          </section>
+        }
+        <div class="table-card">
+          <table data-testid="trip-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('sport.field.day') }}</th>
+                <th scope="col">{{ t('sport.trail.trail') }}</th>
+                <th scope="col" class="num">{{ t('sport.trail.kilometresShort') }}</th>
+                @if (kind === 'HIKE') {
+                  <th scope="col" class="num">{{ t('sport.trail.climbShort') }}</th>
+                } @else {
+                  <th scope="col" class="num">{{ t('sport.trail.speedShort') }}</th>
+                }
+                <th scope="col" class="num">{{ t('sport.trail.time') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (trip of trips(); track trip.id) {
+                <tr data-testid="trip-row" [class.chosen]="isChosen(trip)">
+                  <td>
+                    <button
+                      type="button"
+                      class="row-open"
+                      [attr.aria-pressed]="isChosen(trip)"
+                      (click)="choose(trip)"
+                    >
+                      {{ localFormatService.shortDate(trip.day) }}
+                    </button>
+                  </td>
+                  <td>{{ trip.name }}</td>
+                  <td class="num">{{ sportTextService.kilometres(trip.track.distance) }}</td>
+                  @if (kind === 'HIKE') {
+                    <td class="num">{{ sportTextService.whole(trip.track.climb) }}</td>
+                  } @else {
+                    <td class="num">{{ speed(trip) }}</td>
+                  }
+                  <td class="num">
+                    {{ trip.durationSeconds === null ? '–' : hours(trip.durationSeconds) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <div class="empty" data-testid="trip-empty">{{ t(texts + '.empty') }}</div>
+    }
+  } @else {
+    @if (routes().length) {
+      <div class="trail-route-bar">
+        <div class="chips" role="group" [attr.aria-label]="t('sport.trail.region')">
+          <button
+            type="button"
+            class="chip"
+            data-testid="region-all"
+            [attr.aria-pressed]="region() === null"
+            (click)="region.set(null)"
+          >
+            {{ t('sport.trail.allRegions') }}
+          </button>
+          @for (each of regions(); track each) {
+            <button
+              type="button"
+              class="chip"
+              data-testid="region"
+              [attr.aria-pressed]="region() === each"
+              (click)="region.set(each)"
+            >
+              {{ each }}
+            </button>
+          }
+        </div>
+        <span class="meta" data-testid="routes-done">{{
+          t('sport.trail.doneOf', { done: doneCount(), all: shownRoutes().length })
+        }}</span>
+      </div>
+      <div class="trail-columns">
+        @if (settings(); as mapSettings) {
+          <div class="chart-card trail-overview">
+            <div class="trail-map-frame tall">
+              <app-trail-map
+                testId="trail-routes-map"
+                [look]="look"
+                [settings]="mapSettings"
+                [lines]="routeLines()"
+                (lineChosen)="sportDialogService.openRoute(kind, $event)"
+              />
+            </div>
+          </div>
+        }
+        <div class="trail-cards">
+          @for (route of shownRoutes(); track route.id) {
+            @let done = trailStatsService.done(route, trips());
+            <article class="trail-card" data-testid="route-card" [class]="look.texts">
+              <app-trail-shape [points]="pointsOf(route.track.id)" />
+              <div class="trail-card-body">
+                <button
+                  type="button"
+                  class="row-open trail-card-name"
+                  data-testid="open-route"
+                  (click)="sportDialogService.openRoute(kind, route.id)"
+                >
+                  {{ route.name }}
+                </button>
+                <span class="meta">
+                  @if (route.region) {
+                    {{ route.region }} ·
+                  }
+                  {{ kilometres(route.track.distance) }} · ↑ {{ metres(route.track.climb) }}
+                  @if (route.estimatedSeconds !== null) {
+                    · {{ t('sport.trail.about', { time: hours(route.estimatedSeconds) }) }}
+                  }
+                </span>
+                <span class="meta" [class.done]="done.times > 0" data-testid="route-done">
+                  @if (done.times > 0 && done.lastDay) {
+                    {{
+                      t('sport.trail.doneTimes', {
+                        count: done.times,
+                        day: localFormatService.dayAndMonth(done.lastDay),
+                      })
+                    }}
+                  } @else {
+                    {{ t('sport.trail.notYet') }}
+                  }
+                </span>
+              </div>
+              <button
+                type="button"
+                class="btn small"
+                data-testid="route-done-now"
+                (click)="sportDialogService.startTripAlong(kind, route.id)"
+              >
+                {{ t(texts + '.doneIt') }}
+              </button>
+            </article>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="empty" data-testid="route-empty">{{ t('sport.trail.routesEmpty') }}</div>
+    }
+  }
+</ng-container>

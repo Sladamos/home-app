@@ -11,6 +11,8 @@
   --swim: #4aa3ff;
   --weight: #b07ef5;
   --gym: #f2994a;
+  --hike: #6cc35a;
+  --ride: #e9b52a;
   --series-1: #338ced;
   --series-2: #e76624;
 }
@@ -28,6 +30,8 @@
   --swim: #1f7fe0;
   --weight: #9b5de5;
   --gym: #c4620f;
+  --hike: #3f8f2f;
+  --ride: #a87800;
   --series-1: #257de0;
   --series-2: #f47230;
 }
@@ -2218,4 +2222,215 @@ button.proof:hover {
 .chart-host {
   display: block;
   min-width: 0;
+}
+
+.dialog.wide:has(.trail-editor) {
+  width: min(1240px, 100%);
+}
+.trail-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.trail-editor-map,
+.trail-editor-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.trail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.trail-tools .check {
+  margin-right: auto;
+}
+.trail-map-frame {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--soft-line);
+  border-radius: var(--r);
+}
+.trail-map-frame.tall {
+  height: 560px;
+}
+.trail-map,
+.trail-map-area {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trail-map.dimmed .trail-map-area {
+  opacity: 0.55;
+}
+.trail-map-busy {
+  position: absolute;
+  inset: auto 50% 16px auto;
+  z-index: 500;
+  transform: translateX(50%);
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+.trail-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trail-line.hike,
+.trail-start.hike {
+  stroke: var(--hike);
+  fill: var(--hike);
+}
+.trail-line.ride,
+.trail-start.ride {
+  stroke: var(--ride);
+  fill: var(--ride);
+}
+.trail-line.hike,
+.trail-line.ride {
+  fill: none;
+}
+.trail-line.chosen {
+  stroke-opacity: 1;
+}
+.trail-start {
+  fill-opacity: 1;
+  stroke-width: 2;
+}
+.trail-finish {
+  fill: #fff;
+  fill-opacity: 1;
+  stroke-width: 3;
+}
+.trail-finish.hike {
+  stroke: var(--hike);
+}
+.trail-finish.ride {
+  stroke: var(--ride);
+}
+.trail-tabs {
+  width: max-content;
+  margin: 4px 0 14px;
+}
+.trail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 14px;
+}
+.trail-columns > .table-card {
+  margin-top: 0;
+}
+.trail-chosen {
+  display: grid;
+  gap: 12px;
+}
+.trail-chosen-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trail-chosen-top h3 {
+  margin: 0;
+}
+.trail-note {
+  margin: 0;
+  white-space: pre-line;
+}
+.table-card tr.chosen td {
+  background: color-mix(in srgb, var(--accent-strong) 12%, transparent);
+}
+.trail-route-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trail-overview {
+  position: sticky;
+  top: 14px;
+  padding: 0;
+  overflow: hidden;
+}
+.trail-overview .trail-map-frame {
+  border: 0;
+  border-radius: 0;
+}
+.trail-cards {
+  display: grid;
+  gap: 10px;
+}
+.trail-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--soft-line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.trail-card-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.trail-card-name {
+  justify-self: start;
+  font-weight: 700;
+}
+.trail-card .meta,
+.trail-chosen .meta,
+.trail-route-bar .meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.trail-card .meta.done {
+  color: var(--accent-strong);
+}
+.trail-shape {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.trail-shape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trail-shape path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hike .trail-shape path {
+  stroke: var(--hike);
+}
+.ride .trail-shape path {
+  stroke: var(--ride);
+}
+@media (max-width: 1080px) {
+  .trail-editor,
+  .trail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trail-overview {
+    position: static;
+  }
+  .trail-map-frame.tall {
+    height: 420px;
+  }
 }

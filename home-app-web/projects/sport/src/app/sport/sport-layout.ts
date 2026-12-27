@@ -17,9 +17,13 @@ import { WeightService } from './health/weight.service';
 import { SportDialogService } from './shared/sport-dialog.service';
 import { SwimForm } from './swim/swim-form';
 import { SwimService } from './swim/swim.service';
+import { TrailForm } from './trail/trail-form';
+import { TrailService } from './trail/trail.service';
 
 export const SIDE_PAGES = [
   'swimming',
+  'mountains',
+  'bike',
   'plan',
   'workouts',
   'exercises',
@@ -27,7 +31,7 @@ export const SIDE_PAGES = [
   'bloodPressure',
   'trash',
 ] as const;
-export const SIDE_SECTIONS = ['water', 'gym', 'health', 'tidying'] as const;
+export const SIDE_SECTIONS = ['water', 'terrain', 'gym', 'health', 'tidying'] as const;
 type SidePage = (typeof SIDE_PAGES)[number];
 
 interface SideSection {
@@ -49,6 +53,7 @@ interface SideSection {
     PlanForm,
     RouterOutlet,
     SwimForm,
+    TrailForm,
     TranslocoDirective,
     WeightForm,
     WorkoutForm,
@@ -66,6 +71,7 @@ export class SportLayout {
   private readonly weightService = inject(WeightService);
   private readonly bloodPressureService = inject(BloodPressureService);
   private readonly gymService = inject(GymService);
+  private readonly trailService = inject(TrailService);
   private readonly router = inject(Router);
   protected readonly sportLoadingService = inject(SportLoadingService);
   protected readonly sportDialogService = inject(SportDialogService);
@@ -84,11 +90,20 @@ export class SportLayout {
       this.swimService.trash().length +
       this.weightService.trash().length +
       this.bloodPressureService.trash().length +
-      this.gymService.trash().length;
+      this.gymService.trash().length +
+      this.trailService.routeTrash().length +
+      this.trailService.tripTrash().length;
     return [
       {
         name: 'water',
         pages: [this.page('swimming', '/swimming', this.swimService.swims().length)],
+      },
+      {
+        name: 'terrain',
+        pages: [
+          this.page('mountains', '/mountains', this.trailService.tripsOf('HIKE').length),
+          this.page('bike', '/bike', this.trailService.tripsOf('RIDE').length),
+        ],
       },
       {
         name: 'gym',

@@ -1,0 +1,265 @@
+<ng-container *transloco="let t">
+  <app-sport-modal
+    size="wide"
+    testId="trail-form"
+    [heading]="heading()"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="trail-editor" novalidate (submit)="save($event)">
+      <div class="trail-editor-map">
+        <div class="trail-tools" role="toolbar" [attr.aria-label]="t('sport.trail.tools')">
+          <label class="check">
+            <input
+              type="checkbox"
+              data-testid="trail-follow"
+              [checked]="following()"
+              (change)="follow($event)"
+            />
+            {{ t(texts() + '.follow') }}
+          </label>
+          <button
+            type="button"
+            class="btn small"
+            data-testid="trail-undo"
+            [disabled]="!draft().segments.length || routing()"
+            (click)="undo()"
+          >
+            {{ t('sport.trail.undo') }}
+          </button>
+          <button
+            type="button"
+            class="btn small"
+            data-testid="trail-clear"
+            [disabled]="!draft().segments.length || routing()"
+            (click)="askToClear()"
+          >
+            {{ t('sport.trail.clearIt') }}
+          </button>
+          <button
+            type="button"
+            class="btn small"
+            data-testid="trail-import"
+            [disabled]="loading() || routing()"
+            (click)="gpxFile.click()"
+          >
+            {{ t('sport.trail.importGpx') }}
+          </button>
+          <button type="button" class="btn small" data-testid="trail-export" (click)="exportGpx()">
+            {{ t('sport.trail.exportGpx') }}
+          </button>
+          <input
+            #gpxFile
+            type="file"
+            accept=".gpx,application/gpx+xml"
+            hidden
+            data-testid="trail-gpx-file"
+            [attr.aria-label]="t('sport.trail.importGpx')"
+            (change)="importGpx($event)"
+          />
+        </div>
+        @if (settings(); as mapSettings) {
+          <div class="trail-map-frame">
+            <app-trail-map
+              testId="trail-editor-map"
+              [look]="look()"
+              [settings]="mapSettings"
+              [lines]="lines()"
+              [ends]="true"
+              [follow]="false"
+              [dimmed]="routing() || loading()"
+              (picked)="pick($event)"
+            />
+            @if (routing() || loading()) {
+              <div class="trail-map-busy" role="status">
+                {{ routing() ? t('sport.trail.routing') : t('sport.loading') }}
+              </div>
+            }
+          </div>
+        }
+        @if (errors().track; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+        @if (profile().length) {
+          <section class="chart-card trail-profile">
+            <h3>{{ t('sport.trail.profile') }}</h3>
+            <app-line-chart
+              [title]="t('sport.trail.profile')"
+              [series]="profile()"
+              [yLabel]="heightLabel"
+              [xLabel]="distanceLabel"
+            />
+          </section>
+        }
+      </div>
+      <div class="trail-editor-fields">
+        <div class="labelled">
+          <label class="label" for="trail-name">{{ t('sport.trail.name') }}</label>
+          <input
+            class="in"
+            id="trail-name"
+            maxlength="100"
+            autocomplete="off"
+            data-testid="trail-name"
+            [value]="draft().name"
+            [attr.aria-invalid]="!!errors().name"
+            (input)="changeText('name', $event)"
+          />
+          @if (errors().name; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        @if (mode() === 'trip') {
+          <div class="two-fields">
+            <div class="labelled">
+              <span class="label" id="trail-day-label">{{ t('sport.field.day') }}</span>
+              <app-date-field
+                testId="trail-day"
+                labelledBy="trail-day-label"
+                [value]="draft().day"
+                (valueChange)="change({ day: $event })"
+              />
+              @if (errors().day; as problem) {
+                <span class="msg" role="alert">{{ t(problem) }}</span>
+              }
+            </div>
+            <div class="labelled">
+              <label class="label" for="trail-time">{{ t('sport.trail.time') }}</label>
+              <input
+                class="in"
+                id="trail-time"
+                autocomplete="off"
+                data-testid="trail-time"
+                [placeholder]="t('sport.trail.timeTyped')"
+                [value]="draft().time"
+                [attr.aria-invalid]="!!errors().time"
+                (input)="changeText('time', $event)"
+              />
+              @if (errors().time; as problem) {
+                <span class="msg" role="alert">{{ t(problem) }}</span>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="two-fields">
+            <div class="labelled">
+              <label class="label" for="trail-region">{{ t('sport.trail.region') }}</label>
+              <input
+                class="in"
+                id="trail-region"
+                maxlength="100"
+                autocomplete="off"
+                list="trail-regions"
+                data-testid="trail-region"
+                [value]="draft().region"
+                (input)="changeText('region', $event)"
+              />
+              <datalist id="trail-regions">
+                @for (region of regions(); track region) {
+                  <option [value]="region"></option>
+                }
+              </datalist>
+            </div>
+            <div class="labelled">
+              <label class="label" for="trail-time">{{ t('sport.trail.estimate') }}</label>
+              <input
+                class="in"
+                id="trail-time"
+                autocomplete="off"
+                data-testid="trail-time"
+                [placeholder]="t('sport.trail.timeTyped')"
+                [value]="draft().time"
+                [attr.aria-invalid]="!!errors().time"
+                (input)="changeText('time', $event)"
+              />
+              @if (errors().time; as problem) {
+                <span class="msg" role="alert">{{ t(problem) }}</span>
+              }
+            </div>
+          </div>
+        }
+        <div class="labelled">
+          <label class="label" for="trail-note">{{ t('sport.trail.note') }}</label>
+          <textarea
+            class="in"
+            id="trail-note"
+            rows="3"
+            maxlength="1000"
+            data-testid="trail-note"
+            [value]="draft().note"
+            (input)="changeText('note', $event)"
+          ></textarea>
+        </div>
+        <dl class="live trail-live" data-testid="trail-live">
+          <div>
+            <dt>{{ t('sport.trail.distance') }}</dt>
+            <dd data-testid="trail-live-distance">{{ kilometresText(measures().distance) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.trail.climb') }}</dt>
+            <dd>
+              {{ t('sport.trail.metres', { count: sportTextService.whole(measures().climb) }) }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.trail.descent') }}</dt>
+            <dd>
+              {{ t('sport.trail.metres', { count: sportTextService.whole(measures().descent) }) }}
+            </dd>
+          </div>
+          @if (measures().highest !== null) {
+            <div>
+              <dt>{{ t('sport.trail.highest') }}</dt>
+              <dd>
+                {{
+                  t('sport.trail.aboveSea', {
+                    count: sportTextService.whole(measures().highest ?? 0),
+                  })
+                }}
+              </dd>
+            </div>
+          }
+          @if (speed(); as shown) {
+            <div>
+              <dt>{{ t(texts() + '.speed') }}</dt>
+              <dd>
+                {{
+                  t('sport.trail.kilometresPerHour', {
+                    speed: sportTextService.kilometres(shown * 1000),
+                  })
+                }}
+              </dd>
+            </div>
+          }
+        </dl>
+        <div class="d-footer" [class.dirty]="changed()">
+          @if (entryId()) {
+            <button
+              type="button"
+              class="btn danger left"
+              data-testid="move-to-trash"
+              [disabled]="sportSavingService.saving()"
+              (click)="moveToTrash()"
+            >
+              {{ t('sport.trash.moveTo') }}
+            </button>
+          }
+          @if (changed()) {
+            <span class="note">{{ t('sport.form.unsaved') }}</span>
+          }
+          <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+            {{ t('app.cancel') }}
+          </button>
+          <button
+            type="submit"
+            class="btn primary"
+            data-testid="save"
+            [disabled]="sportSavingService.saving() || routing() || loading()"
+          >
+            {{ entryId() ? t('sport.save') : t('sport.add') }}
+          </button>
+        </div>
+      </div>
+    </form>
+  </app-sport-modal>
+</ng-container>

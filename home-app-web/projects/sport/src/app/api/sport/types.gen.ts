@@ -69,6 +69,53 @@ export type SportWeightView = {
   grams: number;
 };
 
+export type PutSportTripRequest = {
+  kind: 'HIKE' | 'RIDE';
+  name: string;
+  day: string;
+  durationSeconds?: number;
+  note?: string;
+  trackId: string;
+  routeId?: string;
+};
+
+export type SportTrackBoundsView = {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+};
+
+export type SportTrackView = {
+  id: string;
+  distance: number;
+  climb: number;
+  descent: number;
+  highest: number;
+  bounds: SportTrackBoundsView;
+};
+
+export type SportTripView = {
+  id: string;
+  kind: 'HIKE' | 'RIDE';
+  name: string;
+  day: string;
+  durationSeconds: number;
+  note: string;
+  track: SportTrackView;
+  routeId: string;
+};
+
+export type PutSportTrackRequest = {
+  points: Array<SportTrackPointRequest>;
+};
+
+export type SportTrackPointRequest = {
+  latitude: number;
+  longitude: number;
+  elevation?: number;
+};
+
 export type PutSportSwimRequest = {
   day?: string;
   place?: SportSwimPlaceRequest;
@@ -104,6 +151,25 @@ export type SportSwimView = {
   effort: SportSwimEffortView;
   style: 'FRONT_CRAWL' | 'BREASTSTROKE' | 'BACKSTROKE' | 'BUTTERFLY' | 'MIXED';
   note: string;
+};
+
+export type PutSportRouteRequest = {
+  kind: 'HIKE' | 'RIDE';
+  name: string;
+  region?: string;
+  estimatedSeconds?: number;
+  note?: string;
+  trackId: string;
+};
+
+export type SportRouteView = {
+  id: string;
+  kind: 'HIKE' | 'RIDE';
+  name: string;
+  region: string;
+  estimatedSeconds: number;
+  note: string;
+  track: SportTrackView;
 };
 
 /**
@@ -189,6 +255,24 @@ export type SportBloodPressureView = {
   reading: SportBloodPressureReadingView;
 };
 
+export type SportImportedTrackView = {
+  points: Array<SportTrackPointView>;
+  name: string;
+  day: string;
+  durationSeconds: number;
+};
+
+export type SportTrackPointView = {
+  latitude: number;
+  longitude: number;
+  elevation: number;
+};
+
+export type SportRoutingRequest = {
+  kind: 'HIKE' | 'RIDE';
+  waypoints: Array<SportTrackPointRequest>;
+};
+
 export type SportBackupSummaryView = {
   createdAt: string;
   swims: number;
@@ -197,6 +281,8 @@ export type SportBackupSummaryView = {
   exercises: number;
   plans: number;
   workouts: number;
+  routes: number;
+  trips: number;
 };
 
 /**
@@ -215,12 +301,28 @@ export type PatchSportWeightRequest = {
   grams?: number;
 };
 
+export type PatchSportTripRequest = {
+  name?: string;
+  day?: string;
+  durationSeconds?: number;
+  note?: string;
+  trackId?: string;
+};
+
 export type PatchSportSwimRequest = {
   day?: string;
   place?: SportSwimPlaceRequest;
   effort?: SportSwimEffortRequest;
   style?: 'FRONT_CRAWL' | 'BREASTSTROKE' | 'BACKSTROKE' | 'BUTTERFLY' | 'MIXED';
   note?: string;
+};
+
+export type PatchSportRouteRequest = {
+  name?: string;
+  region?: string;
+  estimatedSeconds?: number;
+  note?: string;
+  trackId?: string;
 };
 
 /**
@@ -259,6 +361,16 @@ export type SportTrashedWeightView = {
   purgedOn: string;
 };
 
+export type SportTrashedTripView = {
+  id: string;
+  kind: 'HIKE' | 'RIDE';
+  name: string;
+  day: string;
+  distance: number;
+  trashedOn: string;
+  purgedOn: string;
+};
+
 export type SportTrashedSwimView = {
   id: string;
   day: string;
@@ -267,6 +379,29 @@ export type SportTrashedSwimView = {
   style: 'FRONT_CRAWL' | 'BREASTSTROKE' | 'BACKSTROKE' | 'BUTTERFLY' | 'MIXED';
   trashedOn: string;
   purgedOn: string;
+};
+
+export type SportTrashedRouteView = {
+  id: string;
+  kind: 'HIKE' | 'RIDE';
+  name: string;
+  region: string;
+  distance: number;
+  trashedOn: string;
+  purgedOn: string;
+};
+
+export type SportMapLayerView = {
+  address: string;
+  attribution: string;
+  maxZoom: number;
+};
+
+export type SportMapSettingsView = {
+  street: SportMapLayerView;
+  topographic: SportMapLayerView;
+  hikingTrails: SportMapLayerView;
+  cyclingTrails: SportMapLayerView;
 };
 
 export type SportTrashedBloodPressureView = {
@@ -299,6 +434,10 @@ export type PatchSportWorkoutErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PatchSportWorkoutError = PatchSportWorkoutErrors[keyof PatchSportWorkoutErrors];
@@ -335,6 +474,10 @@ export type PutSportWorkoutErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportWorkoutError = PutSportWorkoutErrors[keyof PutSportWorkoutErrors];
@@ -374,6 +517,10 @@ export type RestoreSportWorkoutFromTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RestoreSportWorkoutFromTrashError =
@@ -411,6 +558,10 @@ export type PutSportWorkoutInTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportWorkoutInTrashError =
@@ -448,6 +599,10 @@ export type PatchSportWeightErrors = {
    * Another weight was already measured that day
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PatchSportWeightError = PatchSportWeightErrors[keyof PatchSportWeightErrors];
@@ -483,6 +638,10 @@ export type PutSportWeightErrors = {
    * Another weight was already measured that day
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportWeightError = PutSportWeightErrors[keyof PutSportWeightErrors];
@@ -522,6 +681,10 @@ export type RestoreSportWeightFromTrashErrors = {
    * Another weight was measured that day in the meantime
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RestoreSportWeightFromTrashError =
@@ -559,6 +722,10 @@ export type PutSportWeightInTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportWeightInTrashError =
@@ -573,6 +740,251 @@ export type PutSportWeightInTrashResponses = {
 
 export type PutSportWeightInTrashResponse =
   PutSportWeightInTrashResponses[keyof PutSportWeightInTrashResponses];
+
+export type PatchSportTripData = {
+  body: PatchSportTripRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/trips/{id}';
+};
+
+export type PatchSportTripErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PatchSportTripError = PatchSportTripErrors[keyof PatchSportTripErrors];
+
+export type PatchSportTripResponses = {
+  /**
+   * The sent parts replaced, the rest kept
+   */
+  200: SportTripView;
+};
+
+export type PatchSportTripResponse = PatchSportTripResponses[keyof PatchSportTripResponses];
+
+export type PutSportTripData = {
+  body: PutSportTripRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/trips/{id}';
+};
+
+export type PutSportTripErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportTripError = PutSportTripErrors[keyof PutSportTripErrors];
+
+export type PutSportTripResponses = {
+  /**
+   * Trip replaced
+   */
+  200: SportTripView;
+  /**
+   * Trip added
+   */
+  201: SportTripView;
+};
+
+export type PutSportTripResponse = PutSportTripResponses[keyof PutSportTripResponses];
+
+export type RestoreSportTripFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/trip-trash/{id}';
+};
+
+export type RestoreSportTripFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreSportTripFromTrashError =
+  RestoreSportTripFromTrashErrors[keyof RestoreSportTripFromTrashErrors];
+
+export type RestoreSportTripFromTrashResponses = {
+  /**
+   * The trip is back
+   */
+  204: void;
+};
+
+export type RestoreSportTripFromTrashResponse =
+  RestoreSportTripFromTrashResponses[keyof RestoreSportTripFromTrashResponses];
+
+export type PutSportTripInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/trip-trash/{id}';
+};
+
+export type PutSportTripInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportTripInTrashError = PutSportTripInTrashErrors[keyof PutSportTripInTrashErrors];
+
+export type PutSportTripInTrashResponses = {
+  /**
+   * The trip waits in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutSportTripInTrashResponse =
+  PutSportTripInTrashResponses[keyof PutSportTripInTrashResponses];
+
+export type SportTrackData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/tracks/{id}';
+};
+
+export type SportTrackErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportTrackError = SportTrackErrors[keyof SportTrackErrors];
+
+export type SportTrackResponses = {
+  /**
+   * OK
+   */
+  200: SportTrackView;
+};
+
+export type SportTrackResponse = SportTrackResponses[keyof SportTrackResponses];
+
+export type PutSportTrackData = {
+  body: PutSportTrackRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/tracks/{id}';
+};
+
+export type PutSportTrackErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportTrackError = PutSportTrackErrors[keyof PutSportTrackErrors];
+
+export type PutSportTrackResponses = {
+  /**
+   * Track was already stored
+   */
+  200: SportTrackView;
+  /**
+   * Track stored, never changed later
+   */
+  201: SportTrackView;
+};
+
+export type PutSportTrackResponse = PutSportTrackResponses[keyof PutSportTrackResponses];
 
 export type PatchSportSwimData = {
   body: PatchSportSwimRequest;
@@ -596,6 +1008,10 @@ export type PatchSportSwimErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PatchSportSwimError = PatchSportSwimErrors[keyof PatchSportSwimErrors];
@@ -631,6 +1047,10 @@ export type PutSportSwimErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportSwimError = PutSportSwimErrors[keyof PutSportSwimErrors];
@@ -670,6 +1090,10 @@ export type RestoreSportSwimFromTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RestoreSportSwimFromTrashError =
@@ -707,6 +1131,10 @@ export type PutSportSwimInTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportSwimInTrashError = PutSportSwimInTrashErrors[keyof PutSportSwimInTrashErrors];
@@ -720,6 +1148,170 @@ export type PutSportSwimInTrashResponses = {
 
 export type PutSportSwimInTrashResponse =
   PutSportSwimInTrashResponses[keyof PutSportSwimInTrashResponses];
+
+export type PatchSportRouteData = {
+  body: PatchSportRouteRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/routes/{id}';
+};
+
+export type PatchSportRouteErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PatchSportRouteError = PatchSportRouteErrors[keyof PatchSportRouteErrors];
+
+export type PatchSportRouteResponses = {
+  /**
+   * The sent parts replaced, the rest kept
+   */
+  200: SportRouteView;
+};
+
+export type PatchSportRouteResponse = PatchSportRouteResponses[keyof PatchSportRouteResponses];
+
+export type PutSportRouteData = {
+  body: PutSportRouteRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/routes/{id}';
+};
+
+export type PutSportRouteErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportRouteError = PutSportRouteErrors[keyof PutSportRouteErrors];
+
+export type PutSportRouteResponses = {
+  /**
+   * Route replaced
+   */
+  200: SportRouteView;
+  /**
+   * Route added
+   */
+  201: SportRouteView;
+};
+
+export type PutSportRouteResponse = PutSportRouteResponses[keyof PutSportRouteResponses];
+
+export type RestoreSportRouteFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/route-trash/{id}';
+};
+
+export type RestoreSportRouteFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreSportRouteFromTrashError =
+  RestoreSportRouteFromTrashErrors[keyof RestoreSportRouteFromTrashErrors];
+
+export type RestoreSportRouteFromTrashResponses = {
+  /**
+   * The route is back
+   */
+  204: void;
+};
+
+export type RestoreSportRouteFromTrashResponse =
+  RestoreSportRouteFromTrashResponses[keyof RestoreSportRouteFromTrashResponses];
+
+export type PutSportRouteInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/route-trash/{id}';
+};
+
+export type PutSportRouteInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportRouteInTrashError =
+  PutSportRouteInTrashErrors[keyof PutSportRouteInTrashErrors];
+
+export type PutSportRouteInTrashResponses = {
+  /**
+   * The route waits in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutSportRouteInTrashResponse =
+  PutSportRouteInTrashResponses[keyof PutSportRouteInTrashResponses];
 
 export type RemoveSportPlanData = {
   body?: never;
@@ -743,6 +1335,10 @@ export type RemoveSportPlanErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RemoveSportPlanError = RemoveSportPlanErrors[keyof RemoveSportPlanErrors];
@@ -778,6 +1374,10 @@ export type PatchSportPlanErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PatchSportPlanError = PatchSportPlanErrors[keyof PatchSportPlanErrors];
@@ -813,6 +1413,10 @@ export type PutSportPlanErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportPlanError = PutSportPlanErrors[keyof PutSportPlanErrors];
@@ -852,6 +1456,10 @@ export type RemoveSportExerciseErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RemoveSportExerciseError = RemoveSportExerciseErrors[keyof RemoveSportExerciseErrors];
@@ -888,6 +1496,10 @@ export type PatchSportExerciseErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PatchSportExerciseError = PatchSportExerciseErrors[keyof PatchSportExerciseErrors];
@@ -924,6 +1536,10 @@ export type PutSportExerciseErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportExerciseError = PutSportExerciseErrors[keyof PutSportExerciseErrors];
@@ -963,6 +1579,10 @@ export type PatchSportBloodPressureErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PatchSportBloodPressureError =
@@ -1000,6 +1620,10 @@ export type PutSportBloodPressureErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportBloodPressureError =
@@ -1041,6 +1665,10 @@ export type RestoreSportBloodPressureFromTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RestoreSportBloodPressureFromTrashError =
@@ -1078,6 +1706,10 @@ export type PutSportBloodPressureInTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type PutSportBloodPressureInTrashError =
@@ -1113,6 +1745,10 @@ export type DownloadSportBackupErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type DownloadSportBackupError = DownloadSportBackupErrors[keyof DownloadSportBackupErrors];
@@ -1147,6 +1783,10 @@ export type RestoreSportBackupErrors = {
    * The file is not a backup of sport
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type RestoreSportBackupError = RestoreSportBackupErrors[keyof RestoreSportBackupErrors];
@@ -1160,6 +1800,117 @@ export type RestoreSportBackupResponses = {
 
 export type RestoreSportBackupResponse =
   RestoreSportBackupResponses[keyof RestoreSportBackupResponses];
+
+export type ImportSportTrackData = {
+  body: string;
+  path?: never;
+  query?: never;
+  url: '/api/sport/track-imports';
+};
+
+export type ImportSportTrackErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type ImportSportTrackError = ImportSportTrackErrors[keyof ImportSportTrackErrors];
+
+export type ImportSportTrackResponses = {
+  /**
+   * OK
+   */
+  200: SportImportedTrackView;
+};
+
+export type ImportSportTrackResponse = ImportSportTrackResponses[keyof ImportSportTrackResponses];
+
+export type RouteSportTrailData = {
+  body: SportRoutingRequest;
+  path?: never;
+  query?: never;
+  url: '/api/sport/routing';
+};
+
+export type RouteSportTrailErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RouteSportTrailError = RouteSportTrailErrors[keyof RouteSportTrailErrors];
+
+export type RouteSportTrailResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrackPointView>;
+};
+
+export type RouteSportTrailResponse = RouteSportTrailResponses[keyof RouteSportTrailResponses];
+
+export type FillSportHeightsData = {
+  body: PutSportTrackRequest;
+  path?: never;
+  query?: never;
+  url: '/api/sport/heights';
+};
+
+export type FillSportHeightsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type FillSportHeightsError = FillSportHeightsErrors[keyof FillSportHeightsErrors];
+
+export type FillSportHeightsResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrackPointView>;
+};
+
+export type FillSportHeightsResponse = FillSportHeightsResponses[keyof FillSportHeightsResponses];
 
 export type InspectSportBackupData = {
   body: string;
@@ -1181,6 +1932,10 @@ export type InspectSportBackupErrors = {
    * The file is not a backup of sport
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type InspectSportBackupError = InspectSportBackupErrors[keyof InspectSportBackupErrors];
@@ -1215,6 +1970,10 @@ export type SportWorkoutsErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportWorkoutsError = SportWorkoutsErrors[keyof SportWorkoutsErrors];
@@ -1248,6 +2007,10 @@ export type EmptySportWorkoutTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type EmptySportWorkoutTrashError =
@@ -1283,6 +2046,10 @@ export type SportWorkoutTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportWorkoutTrashError = SportWorkoutTrashErrors[keyof SportWorkoutTrashErrors];
@@ -1317,6 +2084,10 @@ export type SportWeightsErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportWeightsError = SportWeightsErrors[keyof SportWeightsErrors];
@@ -1350,6 +2121,10 @@ export type EmptySportWeightTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type EmptySportWeightTrashError =
@@ -1385,6 +2160,10 @@ export type SportWeightTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportWeightTrashError = SportWeightTrashErrors[keyof SportWeightTrashErrors];
@@ -1397,6 +2176,196 @@ export type SportWeightTrashResponses = {
 };
 
 export type SportWeightTrashResponse = SportWeightTrashResponses[keyof SportWeightTrashResponses];
+
+export type SportTripsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/trips';
+};
+
+export type SportTripsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportTripsError = SportTripsErrors[keyof SportTripsErrors];
+
+export type SportTripsResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTripView>;
+};
+
+export type SportTripsResponse = SportTripsResponses[keyof SportTripsResponses];
+
+export type EmptySportTripTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/trip-trash';
+};
+
+export type EmptySportTripTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptySportTripTrashError = EmptySportTripTrashErrors[keyof EmptySportTripTrashErrors];
+
+export type EmptySportTripTrashResponses = {
+  /**
+   * Trips from the trash do not exist any more
+   */
+  204: void;
+};
+
+export type EmptySportTripTrashResponse =
+  EmptySportTripTrashResponses[keyof EmptySportTripTrashResponses];
+
+export type SportTripTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/trip-trash';
+};
+
+export type SportTripTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportTripTrashError = SportTripTrashErrors[keyof SportTripTrashErrors];
+
+export type SportTripTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrashedTripView>;
+};
+
+export type SportTripTrashResponse = SportTripTrashResponses[keyof SportTripTrashResponses];
+
+export type SportTrackPointsData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/tracks/{id}/points';
+};
+
+export type SportTrackPointsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportTrackPointsError = SportTrackPointsErrors[keyof SportTrackPointsErrors];
+
+export type SportTrackPointsResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrackPointView>;
+};
+
+export type SportTrackPointsResponse = SportTrackPointsResponses[keyof SportTrackPointsResponses];
+
+export type SportTrackGpxData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/tracks/{id}/gpx';
+};
+
+export type SportTrackGpxErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportTrackGpxError = SportTrackGpxErrors[keyof SportTrackGpxErrors];
+
+export type SportTrackGpxResponses = {
+  /**
+   * OK
+   */
+  200: string;
+};
+
+export type SportTrackGpxResponse = SportTrackGpxResponses[keyof SportTrackGpxResponses];
 
 export type SportSwimsData = {
   body?: never;
@@ -1418,6 +2387,10 @@ export type SportSwimsErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportSwimsError = SportSwimsErrors[keyof SportSwimsErrors];
@@ -1451,6 +2424,10 @@ export type EmptySportSwimTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type EmptySportSwimTrashError = EmptySportSwimTrashErrors[keyof EmptySportSwimTrashErrors];
@@ -1485,6 +2462,10 @@ export type SportSwimTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportSwimTrashError = SportSwimTrashErrors[keyof SportSwimTrashErrors];
@@ -1497,6 +2478,119 @@ export type SportSwimTrashResponses = {
 };
 
 export type SportSwimTrashResponse = SportSwimTrashResponses[keyof SportSwimTrashResponses];
+
+export type SportRoutesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/routes';
+};
+
+export type SportRoutesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportRoutesError = SportRoutesErrors[keyof SportRoutesErrors];
+
+export type SportRoutesResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportRouteView>;
+};
+
+export type SportRoutesResponse = SportRoutesResponses[keyof SportRoutesResponses];
+
+export type EmptySportRouteTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/route-trash';
+};
+
+export type EmptySportRouteTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptySportRouteTrashError =
+  EmptySportRouteTrashErrors[keyof EmptySportRouteTrashErrors];
+
+export type EmptySportRouteTrashResponses = {
+  /**
+   * Routes from the trash do not exist any more
+   */
+  204: void;
+};
+
+export type EmptySportRouteTrashResponse =
+  EmptySportRouteTrashResponses[keyof EmptySportRouteTrashResponses];
+
+export type SportRouteTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/route-trash';
+};
+
+export type SportRouteTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportRouteTrashError = SportRouteTrashErrors[keyof SportRouteTrashErrors];
+
+export type SportRouteTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrashedRouteView>;
+};
+
+export type SportRouteTrashResponse = SportRouteTrashResponses[keyof SportRouteTrashResponses];
 
 export type SportPlansData = {
   body?: never;
@@ -1518,6 +2612,10 @@ export type SportPlansErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportPlansError = SportPlansErrors[keyof SportPlansErrors];
@@ -1530,6 +2628,43 @@ export type SportPlansResponses = {
 };
 
 export type SportPlansResponse = SportPlansResponses[keyof SportPlansResponses];
+
+export type SportMapSettingsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/map-settings';
+};
+
+export type SportMapSettingsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportMapSettingsError = SportMapSettingsErrors[keyof SportMapSettingsErrors];
+
+export type SportMapSettingsResponses = {
+  /**
+   * OK
+   */
+  200: SportMapSettingsView;
+};
+
+export type SportMapSettingsResponse = SportMapSettingsResponses[keyof SportMapSettingsResponses];
 
 export type SportExercisesData = {
   body?: never;
@@ -1551,6 +2686,10 @@ export type SportExercisesErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportExercisesError = SportExercisesErrors[keyof SportExercisesErrors];
@@ -1584,6 +2723,10 @@ export type SportBloodPressuresErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportBloodPressuresError = SportBloodPressuresErrors[keyof SportBloodPressuresErrors];
@@ -1618,6 +2761,10 @@ export type EmptySportBloodPressureTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type EmptySportBloodPressureTrashError =
@@ -1653,6 +2800,10 @@ export type SportBloodPressureTrashErrors = {
    * Unprocessable Content
    */
   422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
 };
 
 export type SportBloodPressureTrashError =

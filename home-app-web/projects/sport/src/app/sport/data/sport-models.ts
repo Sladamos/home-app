@@ -55,6 +55,8 @@ export interface BackupSummary {
   readonly exercises: number;
   readonly plans: number;
   readonly workouts: number;
+  readonly routes: number;
+  readonly trips: number;
 }
 
 export interface SportBackupFile {
@@ -130,4 +132,84 @@ export interface WorkoutPlan {
 
 export interface Workout extends WorkoutPlan {
   readonly id: string;
+}
+
+export const TRAIL_KINDS = ['HIKE', 'RIDE'] as const;
+export type TrailKind = (typeof TRAIL_KINDS)[number];
+
+export interface TrackPoint {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly elevation: number | null;
+}
+
+export interface TrackBounds {
+  readonly south: number;
+  readonly west: number;
+  readonly north: number;
+  readonly east: number;
+}
+
+export interface Track {
+  readonly id: string;
+  readonly distance: number;
+  readonly climb: number;
+  readonly descent: number;
+  readonly highest: number | null;
+  readonly bounds: TrackBounds;
+}
+
+export interface RoutePlan {
+  readonly kind: TrailKind;
+  readonly name: string;
+  readonly region: string;
+  readonly estimatedSeconds: number | null;
+  readonly note: string;
+}
+
+export interface Route extends RoutePlan {
+  readonly id: string;
+  readonly track: Track;
+}
+
+export interface TripPlan {
+  readonly kind: TrailKind;
+  readonly name: string;
+  readonly day: string;
+  readonly durationSeconds: number | null;
+  readonly note: string;
+  readonly routeId: string | null;
+}
+
+export interface Trip extends TripPlan {
+  readonly id: string;
+  readonly track: Track;
+}
+
+export interface TrashedTrail {
+  readonly id: string;
+  readonly kind: TrailKind;
+  readonly name: string;
+  readonly when: string;
+  readonly distance: number;
+}
+
+export interface ImportedTrack {
+  readonly points: readonly TrackPoint[];
+  readonly name: string | null;
+  readonly day: string | null;
+  readonly durationSeconds: number | null;
+}
+
+export interface MapLayer {
+  readonly address: string;
+  readonly attribution: string;
+  readonly maxZoom: number;
+}
+
+export interface MapSettings {
+  readonly street: MapLayer;
+  readonly topographic: MapLayer;
+  readonly hikingTrails: MapLayer;
+  readonly cyclingTrails: MapLayer;
 }

@@ -60,6 +60,8 @@ export function startBackend({
       '--organizer.reminders.cron=-',
       `--sport.backup.directory=${dataFolder}/backup`,
       '--sport.backup.cron=-',
+      '--sport.files.storage=local',
+      `--sport.files.directory=${dataFolder}/sport`,
       `--home-app.organizer.manuals.directory=${dataFolder}/manuals`,
       '--home-app.organizer.manuals.allow-local-links=true',
       `--logging.file.name=${dataFolder}/${module}.log`,
@@ -103,6 +105,12 @@ function lookupArguments(lookupUrl) {
     `--books.lookup.internet-archive-url=${lookupUrl}/ia`,
     '--books.lookup.gap-between-calls=0s',
     '--books.lookup.allow-local-links=true',
+    `--home-app.sport.web.routing-address=${lookupUrl}/brouter`,
+    `--home-app.sport.web.heights-address=${lookupUrl}/elevation`,
+    ...['street', 'topographic', 'hiking-trails', 'cycling-trails'].map(
+      (layer) =>
+        `--home-app.sport.maps.${layer}.address=${lookupUrl}/tiles/${layer}/{z}/{x}/{y}.png`,
+    ),
   ];
 }
 

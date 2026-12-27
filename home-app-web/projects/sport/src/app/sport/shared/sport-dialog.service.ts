@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { WorkoutPlan } from '../data/sport-models';
+import { TrailKind, WorkoutPlan } from '../data/sport-models';
+import { TrailMode } from '../trail/trail-draft.service';
 
 export type OpenSportDialog =
   | { readonly kind: 'swim'; readonly id: string | null }
@@ -7,6 +8,13 @@ export type OpenSportDialog =
   | { readonly kind: 'bloodPressure'; readonly id: string | null }
   | { readonly kind: 'exercise'; readonly id: string | null }
   | { readonly kind: 'plan'; readonly id: string | null }
+  | {
+      readonly kind: 'trail';
+      readonly mode: TrailMode;
+      readonly trailKind: TrailKind;
+      readonly id: string | null;
+      readonly alongRouteId: string | null;
+    }
   | {
       readonly kind: 'workout';
       readonly id: string | null;
@@ -45,6 +53,18 @@ export class SportDialogService {
 
   startWorkout(start: WorkoutPlan): void {
     this.opened.set({ kind: 'workout', id: null, start });
+  }
+
+  openTrip(trailKind: TrailKind, id: string | null): void {
+    this.opened.set({ kind: 'trail', mode: 'trip', trailKind, id, alongRouteId: null });
+  }
+
+  startTripAlong(trailKind: TrailKind, routeId: string): void {
+    this.opened.set({ kind: 'trail', mode: 'trip', trailKind, id: null, alongRouteId: routeId });
+  }
+
+  openRoute(trailKind: TrailKind, id: string | null): void {
+    this.opened.set({ kind: 'trail', mode: 'route', trailKind, id, alongRouteId: null });
   }
 
   close(): void {

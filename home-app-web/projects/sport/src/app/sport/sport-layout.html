@@ -126,6 +126,14 @@
       @case ('plan') {
         <app-plan-form [planId]="opened.id" />
       }
+      @case ('trail') {
+        <app-trail-form
+          [mode]="opened.mode"
+          [trailKind]="opened.trailKind"
+          [entryId]="opened.id"
+          [alongRouteId]="opened.alongRouteId"
+        />
+      }
       @case ('workout') {
         <app-workout-form [workoutId]="opened.id" [start]="opened.start" />
       }

@@ -2,6 +2,6 @@ package com.sladamos.sport.infrastructure.maps;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties("sport.maps")
+@ConfigurationProperties("home-app.sport.maps")
 public record SportMapProperties(
         SportMapLayer street, SportMapLayer topographic, SportMapLayer hikingTrails, SportMapLayer cyclingTrails) {}

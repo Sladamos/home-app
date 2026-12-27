@@ -4,6 +4,7 @@ import { GymService } from '../gym/gym.service';
 import { BloodPressureService } from '../health/blood-pressure.service';
 import { WeightService } from '../health/weight.service';
 import { SwimService } from '../swim/swim.service';
+import { TrailService } from '../trail/trail.service';
 
 export type SportLoading = 'LOADING' | 'READY' | 'FAILED';
 
@@ -13,6 +14,7 @@ export class SportLoadingService {
   private readonly weightService = inject(WeightService);
   private readonly bloodPressureService = inject(BloodPressureService);
   private readonly gymService = inject(GymService);
+  private readonly trailService = inject(TrailService);
   private readonly state = signal<SportLoading>('LOADING');
 
   readonly loading = this.state.asReadonly();
@@ -25,6 +27,7 @@ export class SportLoadingService {
       this.weightService.refresh(),
       this.bloodPressureService.refresh(),
       this.gymService.refresh(),
+      this.trailService.refresh(),
     ]);
     everything.subscribe({
       next: () => this.state.set('READY'),
