@@ -8,4 +8,7 @@ public record SportBackupDocument(
         Instant createdAt,
         List<SwimBackupDocument> swims,
         List<WeightBackupDocument> weights,
-        List<BloodPressureBackupDocument> bloodPressures) {}
+        List<BloodPressureBackupDocument> bloodPressures,
+        List<ExerciseBackupDocument> exercises,
+        List<TrainingPlanBackupDocument> plans,
+        List<WorkoutBackupDocument> workouts) {}

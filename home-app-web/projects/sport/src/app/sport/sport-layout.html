@@ -120,6 +120,15 @@
       @case ('bloodPressure') {
         <app-blood-pressure-form [bloodPressureId]="opened.id" />
       }
+      @case ('exercise') {
+        <app-exercise-form [exerciseId]="opened.id" />
+      }
+      @case ('plan') {
+        <app-plan-form [planId]="opened.id" />
+      }
+      @case ('workout') {
+        <app-workout-form [workoutId]="opened.id" [start]="opened.start" />
+      }
     }
   }
 </ng-container>

@@ -6,6 +6,10 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, map } from 'rxjs/operators';
 import { SportBackupService } from './backup/sport-backup.service';
 import { SportLoadingService } from './data/sport-loading.service';
+import { ExerciseForm } from './gym/exercise-form';
+import { GymService } from './gym/gym.service';
+import { PlanForm } from './gym/plan-form';
+import { WorkoutForm } from './gym/workout-form';
 import { BloodPressureForm } from './health/blood-pressure-form';
 import { BloodPressureService } from './health/blood-pressure.service';
 import { WeightForm } from './health/weight-form';
@@ -14,8 +18,16 @@ import { SportDialogService } from './shared/sport-dialog.service';
 import { SwimForm } from './swim/swim-form';
 import { SwimService } from './swim/swim.service';
 
-export const SIDE_PAGES = ['swimming', 'weight', 'bloodPressure', 'trash'] as const;
-export const SIDE_SECTIONS = ['water', 'health', 'tidying'] as const;
+export const SIDE_PAGES = [
+  'swimming',
+  'plan',
+  'workouts',
+  'exercises',
+  'weight',
+  'bloodPressure',
+  'trash',
+] as const;
+export const SIDE_SECTIONS = ['water', 'gym', 'health', 'tidying'] as const;
 type SidePage = (typeof SIDE_PAGES)[number];
 
 interface SideSection {
@@ -30,7 +42,17 @@ interface SideSection {
 
 @Component({
   selector: 'app-sport-layout',
-  imports: [AppIcon, BloodPressureForm, RouterOutlet, SwimForm, TranslocoDirective, WeightForm],
+  imports: [
+    AppIcon,
+    BloodPressureForm,
+    ExerciseForm,
+    PlanForm,
+    RouterOutlet,
+    SwimForm,
+    TranslocoDirective,
+    WeightForm,
+    WorkoutForm,
+  ],
   templateUrl: './sport-layout.html',
   styles: `
     :host {
@@ -43,6 +65,7 @@ export class SportLayout {
   private readonly swimService = inject(SwimService);
   private readonly weightService = inject(WeightService);
   private readonly bloodPressureService = inject(BloodPressureService);
+  private readonly gymService = inject(GymService);
   private readonly router = inject(Router);
   protected readonly sportLoadingService = inject(SportLoadingService);
   protected readonly sportDialogService = inject(SportDialogService);
@@ -60,11 +83,20 @@ export class SportLayout {
     const trashCount =
       this.swimService.trash().length +
       this.weightService.trash().length +
-      this.bloodPressureService.trash().length;
+      this.bloodPressureService.trash().length +
+      this.gymService.trash().length;
     return [
       {
         name: 'water',
         pages: [this.page('swimming', '/swimming', this.swimService.swims().length)],
+      },
+      {
+        name: 'gym',
+        pages: [
+          this.page('plan', '/plan', this.gymService.plans().length),
+          this.page('workouts', '/workouts', this.gymService.workouts().length),
+          this.page('exercises', '/exercises', this.gymService.exercises().length),
+        ],
       },
       {
         name: 'health',

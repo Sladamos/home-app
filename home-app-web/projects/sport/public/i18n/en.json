@@ -37,7 +37,11 @@
       "weight": "Weight",
       "bloodPressure": "Blood pressure",
       "trash": "Trash",
-      "backup": "Backup"
+      "backup": "Backup",
+      "gym": "Gym",
+      "plan": "Training plan",
+      "workouts": "Workouts",
+      "exercises": "Exercises and records"
     },
     "range": {
       "title": "Period",
@@ -156,11 +160,12 @@
       "kinds": {
         "swim": "Swim",
         "weight": "Weight",
-        "bloodPressure": "Blood pressure"
+        "bloodPressure": "Blood pressure",
+        "workout": "Workout"
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Everything in the trash is gone for good: swims, weights and blood pressure readings.",
+        "text": "Everything in the trash will be gone for good: swims, workouts and weight and blood pressure readings.",
         "ok": "Empty"
       }
     },
@@ -172,14 +177,15 @@
       "format": "This is not a Sport backup",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{contents}}.\nIn Sport now: {{current}}.\n\nSwims, weights and blood pressure readings, also those in the trash, are replaced by the ones from the backup.",
+        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, will be replaced by those from the backup.",
         "ok": "Load the backup"
       },
       "working": {
         "downloading": "Preparing the file…",
         "checking": "Checking the file…",
         "restoring": "Loading the backup…"
-      }
+      },
+      "nothing": "nothing"
     },
     "entry": {
       "inTrash": "This entry is in the trash. Restore it to change it.",
@@ -187,7 +193,7 @@
     },
     "validation": {
       "bloodPressureTime": "Give the day and the time, for example 7:30",
-      "contents": "The backup has two weights on the same day",
+      "contents": "The backup has entries that contradict each other",
       "diastolic": "Diastolic from 30 to 200 and lower than systolic",
       "id": "Wrong identifier",
       "poolLength": "A pool from 10 to 100 m",
@@ -201,7 +207,185 @@
       "swimStyle": "Choose the stroke",
       "systolic": "Systolic from 50 to 300",
       "weight": "Give a weight from 20 to 400 kg",
-      "weightDay": "Give the day"
+      "weightDay": "Give the day",
+      "exerciseName": "Give the exercise a name, at most 100 characters",
+      "exerciseKind": "Choose the kind of exercise",
+      "planName": "Give the plan a name, at most 100 characters",
+      "planDays": "A plan needs 1 to 7 days with different names",
+      "planDayName": "Every day needs a name, at most 60 characters",
+      "planWeekday": "Choose a day of the week",
+      "planExercises": "A day can have at most 30 exercises",
+      "planTarget": "Check the sets and reps: 1 to 20 sets, “from” not above “to”, a step given",
+      "workoutDay": "Give the day",
+      "workoutName": "Give the workout a name, at most 60 characters",
+      "workoutDuration": "Time from 1 to 1440 minutes",
+      "workoutNote": "The note can have at most 1000 characters",
+      "workoutExercises": "Add at least one exercise, at most 30",
+      "workoutSets": "An exercise can have 1 to 50 sets",
+      "workoutSet": "Every set needs 1 to 3600 reps and a weight up to 1000 kg"
+    },
+    "gym": {
+      "kinds": {
+        "WEIGHTED": "With weight",
+        "BODYWEIGHT": "Bodyweight",
+        "TIMED": "Timed"
+      },
+      "weekdays": {
+        "MONDAY": "Monday",
+        "TUESDAY": "Tuesday",
+        "WEDNESDAY": "Wednesday",
+        "THURSDAY": "Thursday",
+        "FRIDAY": "Friday",
+        "SATURDAY": "Saturday",
+        "SUNDAY": "Sunday"
+      },
+      "weekdaysShort": {
+        "MONDAY": "Mon",
+        "TUESDAY": "Tue",
+        "WEDNESDAY": "Wed",
+        "THURSDAY": "Thu",
+        "FRIDAY": "Fri",
+        "SATURDAY": "Sat",
+        "SUNDAY": "Sun"
+      },
+      "addExercise": "Add exercise",
+      "newExercise": "New exercise…",
+      "exerciseName": "Exercise name",
+      "exerciseKind": "Kind",
+      "kilograms": "{{weight}} kg",
+      "tonnes": "{{value}} t",
+      "minutes": "{{count}} min",
+      "exercise": {
+        "new": "New exercise",
+        "edit": "Exercise",
+        "added": "Exercise added",
+        "removed": "Exercise removed",
+        "remove": "Remove",
+        "empty": "No exercises yet"
+      },
+      "workout": {
+        "add": "Add workout",
+        "new": "New workout",
+        "edit": "Workout",
+        "added": "Workout added",
+        "trashed": "The workout is in the trash",
+        "name": "Name",
+        "minutes": "Time (min)",
+        "note": "Note",
+        "count": "Reps",
+        "seconds": "Seconds",
+        "weight": "Weight (kg)",
+        "countOf": "{{exercise}}, set {{number}}: reps",
+        "secondsOf": "{{exercise}}, set {{number}}: seconds",
+        "weightOf": "{{exercise}}, set {{number}}: weight in kg",
+        "addSet": "+ Set",
+        "removeSet": "Remove set {{number}}",
+        "removeExercise": "Remove",
+        "lastTime": "last time {{sets}}",
+        "newRecord": "new record",
+        "sets": "Sets",
+        "empty": "No workouts yet"
+      },
+      "plan": {
+        "add": "Add plan",
+        "new": "New training plan",
+        "edit": "Training plan",
+        "editIt": "Edit plan",
+        "added": "Plan added",
+        "name": "Plan name",
+        "day": "Day",
+        "weekday": "When",
+        "addDay": "+ Day",
+        "removeDay": "Remove day",
+        "exercise": "Exercise",
+        "sets": "Sets",
+        "from": "From",
+        "to": "To",
+        "step": "Step",
+        "setsOf": "{{exercise}}: sets",
+        "fromOf": "{{exercise}}: reps from",
+        "toOf": "{{exercise}}: reps to",
+        "stepOf": "{{exercise}}: how many more",
+        "stepKilogramsOf": "{{exercise}}: how many kg more",
+        "removeExercise": "Remove {{exercise}} from the day",
+        "activate": "Make it active",
+        "activated": "Active plan: {{name}}",
+        "activeMark": "active",
+        "empty": "No training plan yet",
+        "rest": "rest",
+        "start": "Start",
+        "startNamed": "Start: {{name}}",
+        "next": "Next workout",
+        "late": "late",
+        "thisWeek": "This week",
+        "ofDays": "{{done}} of {{all}}",
+        "streak": "Full weeks in a row",
+        "ups": "To increase",
+        "done": "done {{day}}",
+        "nextPill": "next",
+        "last": "Last time",
+        "nextTime": "Next time",
+        "up": "+{{weight}} kg",
+        "upCount": "more",
+        "targetCount": "aim {{count}}",
+        "noExercises": "This day has no exercises",
+        "remove": "Remove plan",
+        "removed": "Plan removed",
+        "removeConfirm": {
+          "title": "Remove the plan?",
+          "text": "Plan {{name}} will be gone. Done workouts stay.",
+          "ok": "Remove plan"
+        }
+      },
+      "stats": {
+        "weekly": "Volume per week (t)",
+        "byName": "By plan day",
+        "times": {
+          "one": "{{count}} time",
+          "few": "{{count}} times",
+          "many": "{{count}} times",
+          "other": "{{count}} times"
+        },
+        "lastOn": "last {{day}}",
+        "repeat": "Repeat",
+        "workout": "Workout",
+        "exercises": "Exercises",
+        "volume": "Volume",
+        "time": "Time",
+        "chart": "Exercise charts",
+        "oneRepMax": "{{name}}: estimated one rep max (kg)",
+        "bestCount": "{{name}}: best set",
+        "perWorkout": "{{name}}: volume per workout (kg)",
+        "best": "Best set",
+        "estimated": "Est. max",
+        "heaviest": "Heaviest",
+        "setsTotal": "Sets in all"
+      },
+      "counts": {
+        "workouts": {
+          "one": "{{count}} workout",
+          "few": "{{count}} workouts",
+          "many": "{{count}} workouts",
+          "other": "{{count}} workouts"
+        },
+        "plans": {
+          "one": "{{count}} plan",
+          "few": "{{count}} plans",
+          "many": "{{count}} plans",
+          "other": "{{count}} plans"
+        },
+        "exercises": {
+          "one": "{{count}} exercise",
+          "few": "{{count}} exercises",
+          "many": "{{count}} exercises",
+          "other": "{{count}} exercises"
+        }
+      }
+    },
+    "exercise": {
+      "nameTaken": "There is already an exercise with this name",
+      "used": "A plan or a workout uses this exercise, also in the trash",
+      "unknown": "There is no such exercise"
     }
   }
 }

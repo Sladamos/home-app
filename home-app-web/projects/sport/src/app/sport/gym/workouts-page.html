@@ -1,0 +1,124 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.workouts') }}</h2>
+    @if (next(); as coming) {
+      <button
+        type="button"
+        class="btn"
+        data-testid="start-next"
+        (click)="planStartService.start(coming.day)"
+      >
+        {{ t('sport.gym.plan.startNamed', { name: coming.day.name }) }}
+      </button>
+    }
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-workout"
+      (click)="sportDialogService.openWorkout(null)"
+    >
+      {{ t('sport.gym.workout.add') }}
+    </button>
+  </div>
+  @if (workouts().length) {
+    <div class="chart-cards">
+      <section class="chart-card">
+        <h3>{{ t('sport.gym.stats.weekly') }}</h3>
+        <app-bar-chart
+          colour="var(--gym)"
+          [title]="t('sport.gym.stats.weekly')"
+          [bars]="weeks()"
+          [yLabel]="tonnesLabel"
+        />
+      </section>
+      <section class="chart-card">
+        <h3>{{ t('sport.gym.stats.byName') }}</h3>
+        <div class="table-card flat">
+          <table data-testid="by-name">
+            <tbody>
+              @for (entry of byName(); track entry.name) {
+                <tr>
+                  <td>
+                    <b>{{ entry.name }}</b>
+                  </td>
+                  <td>
+                    {{
+                      t(localFormatService.pluralKey('sport.gym.stats.times', entry.count), {
+                        count: entry.count,
+                      })
+                    }}
+                  </td>
+                  <td class="meta">
+                    {{
+                      t('sport.gym.stats.lastOn', {
+                        day: localFormatService.dayAndMonth(entry.last.day),
+                      })
+                    }}
+                  </td>
+                  <td class="num">
+                    <button
+                      type="button"
+                      class="btn small"
+                      data-testid="repeat"
+                      (click)="repeat(entry.last)"
+                    >
+                      {{ t('sport.gym.stats.repeat') }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div class="table-card">
+      <table data-testid="workout-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ t('sport.field.day') }}</th>
+            <th scope="col">{{ t('sport.gym.stats.workout') }}</th>
+            <th scope="col">{{ t('sport.gym.stats.exercises') }}</th>
+            <th scope="col" class="num">{{ t('sport.gym.stats.volume') }}</th>
+            <th scope="col" class="num">{{ t('sport.gym.stats.time') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (workout of workouts(); track workout.id) {
+            <tr data-testid="workout-row">
+              <td>
+                <button
+                  type="button"
+                  class="row-open"
+                  (click)="sportDialogService.openWorkout(workout.id)"
+                >
+                  {{ localFormatService.shortDate(workout.day) }}
+                </button>
+              </td>
+              <td>
+                <b>{{ workout.name }}</b>
+              </td>
+              <td class="meta">{{ exerciseNames(workout) }}</td>
+              <td class="num">
+                @if (volume(workout); as shown) {
+                  {{ t('sport.gym.kilograms', { weight: shown }) }}
+                } @else {
+                  —
+                }
+              </td>
+              <td class="num">
+                @if (minutes(workout); as shown) {
+                  {{ t('sport.gym.minutes', { count: shown }) }}
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty" data-testid="workouts-empty">{{ t('sport.gym.workout.empty') }}</div>
+  }
+</ng-container>

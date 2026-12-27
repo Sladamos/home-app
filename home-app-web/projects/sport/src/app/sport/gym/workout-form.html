@@ -1,0 +1,205 @@
+<ng-container *transloco="let t">
+  <app-sport-modal
+    size="wide"
+    testId="workout-form"
+    [heading]="workoutId() ? t('sport.gym.workout.edit') : t('sport.gym.workout.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="three-fields">
+        <div class="labelled">
+          <label class="label" for="workout-name">{{ t('sport.gym.workout.name') }}</label>
+          <input
+            class="in"
+            id="workout-name"
+            maxlength="60"
+            autocomplete="off"
+            list="workout-names"
+            cdkFocusInitial
+            data-testid="workout-name"
+            [value]="draft().name"
+            [attr.aria-invalid]="!!errors().name"
+            (input)="changeText('name', $event)"
+          />
+          <datalist id="workout-names">
+            @for (name of names(); track name) {
+              <option [value]="name"></option>
+            }
+          </datalist>
+          @if (errors().name; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <span class="label" id="workout-day-label">{{ t('sport.field.day') }}</span>
+          <app-date-field
+            testId="workout-day"
+            labelledBy="workout-day-label"
+            [value]="draft().day"
+            (valueChange)="change({ day: $event })"
+          />
+          @if (errors().day; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="workout-minutes">{{ t('sport.gym.workout.minutes') }}</label>
+          <input
+            class="in"
+            id="workout-minutes"
+            inputmode="numeric"
+            autocomplete="off"
+            data-testid="workout-minutes"
+            [value]="draft().minutes"
+            [attr.aria-invalid]="!!errors().minutes"
+            (input)="changeText('minutes', $event)"
+          />
+          @if (errors().minutes; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      @for (row of exercises(); track $index; let place = $index) {
+        <section class="gym-exercise" data-testid="workout-exercise">
+          <div class="gym-exercise-head">
+            <b>{{ row.name }}</b>
+            @if (row.last; as last) {
+              <span class="meta">{{ t('sport.gym.workout.lastTime', { sets: last }) }}</span>
+            }
+            @if (row.record) {
+              <span class="pill" data-testid="new-record">{{
+                t('sport.gym.workout.newRecord')
+              }}</span>
+            }
+            <button
+              type="button"
+              class="btn small"
+              data-testid="remove-exercise"
+              (click)="removeExercise(place)"
+            >
+              {{ t('sport.gym.workout.removeExercise') }}
+            </button>
+          </div>
+          <div class="set-row set-head" aria-hidden="true">
+            <span>#</span>
+            <span>{{
+              row.timed ? t('sport.gym.workout.seconds') : t('sport.gym.workout.count')
+            }}</span>
+            @if (!row.timed) {
+              <span>{{ t('sport.gym.workout.weight') }}</span>
+            }
+          </div>
+          @for (set of row.exercise.sets; track $index; let setPlace = $index) {
+            <div class="set-row" data-testid="workout-set">
+              <span class="n">{{ setPlace + 1 }}</span>
+              <input
+                class="in"
+                inputmode="numeric"
+                autocomplete="off"
+                data-testid="set-count"
+                [attr.aria-label]="
+                  t(row.timed ? 'sport.gym.workout.secondsOf' : 'sport.gym.workout.countOf', {
+                    exercise: row.name,
+                    number: setPlace + 1,
+                  })
+                "
+                [attr.aria-invalid]="setIsWrong(set)"
+                [value]="set.count"
+                (input)="changeSet(place, setPlace, 'count', $event)"
+              />
+              @if (!row.timed) {
+                <input
+                  class="in"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  data-testid="set-weight"
+                  [attr.aria-label]="
+                    t('sport.gym.workout.weightOf', { exercise: row.name, number: setPlace + 1 })
+                  "
+                  [attr.aria-invalid]="setIsWrong(set)"
+                  [value]="set.weight"
+                  (input)="changeSet(place, setPlace, 'weight', $event)"
+                />
+              }
+              <button
+                type="button"
+                class="icon-btn"
+                data-testid="remove-set"
+                [disabled]="row.exercise.sets.length === 1"
+                [attr.aria-label]="t('sport.gym.workout.removeSet', { number: setPlace + 1 })"
+                [attr.title]="t('sport.gym.workout.removeSet', { number: setPlace + 1 })"
+                (click)="removeSet(place, setPlace)"
+              >
+                −
+              </button>
+            </div>
+          }
+          <div>
+            <button type="button" class="btn small" data-testid="add-set" (click)="addSet(place)">
+              {{ t('sport.gym.workout.addSet') }}
+            </button>
+          </div>
+        </section>
+      }
+      @if (errors().exercises; as problem) {
+        <span class="msg" role="alert">{{ t(problem) }}</span>
+      }
+      @if (errors().sets; as problem) {
+        <span class="msg" role="alert">{{ t(problem) }}</span>
+      }
+      <app-exercise-picker (picked)="addExercise($event)" />
+      @if (draft().exercises.length) {
+        <dl class="live" data-testid="workout-live">
+          <div>
+            <dt>{{ t('sport.gym.stats.volume') }}</dt>
+            <dd>{{ t('sport.gym.kilograms', { weight: volume() }) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.gym.workout.sets') }}</dt>
+            <dd>{{ setCount() }}</dd>
+          </div>
+        </dl>
+      }
+      <div class="labelled">
+        <label class="label" for="workout-note">{{ t('sport.gym.workout.note') }}</label>
+        <textarea
+          class="in"
+          id="workout-note"
+          rows="2"
+          maxlength="1000"
+          data-testid="workout-note"
+          [value]="draft().note"
+          (input)="changeText('note', $event)"
+        ></textarea>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (workoutId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="sportSavingService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('sport.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('sport.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="sportSavingService.saving()"
+        >
+          {{ workoutId() ? t('sport.save') : t('sport.add') }}
+        </button>
+      </div>
+    </form>
+  </app-sport-modal>
+</ng-container>

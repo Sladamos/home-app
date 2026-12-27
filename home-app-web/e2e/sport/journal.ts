@@ -55,7 +55,7 @@ export class SportJournal {
     await this.noDialog();
   }
 
-  row(kind: 'swim' | 'weight' | 'pressure', text: string): Locator {
+  row(kind: 'swim' | 'weight' | 'pressure' | 'workout' | 'exercise', text: string): Locator {
     return this.page.getByTestId(`${kind}-row`).filter({ hasText: text });
   }
 

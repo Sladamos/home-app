@@ -1,0 +1,194 @@
+<ng-container *transloco="let t">
+  <app-sport-modal
+    size="wide"
+    testId="plan-form"
+    [heading]="planId() ? t('sport.gym.plan.edit') : t('sport.gym.plan.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="plan-name">{{ t('sport.gym.plan.name') }}</label>
+        <input
+          class="in"
+          id="plan-name"
+          maxlength="100"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="plan-name"
+          [value]="draft().name"
+          [attr.aria-invalid]="!!errors().name"
+          (input)="changeName($event)"
+        />
+        @if (errors().name; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      @for (day of draft().days; track $index; let place = $index) {
+        <section class="gym-exercise" data-testid="plan-day">
+          <div class="two-fields">
+            <div class="labelled">
+              <label class="label" [attr.for]="'plan-day-' + place">{{
+                t('sport.gym.plan.day')
+              }}</label>
+              <input
+                class="in"
+                maxlength="60"
+                autocomplete="off"
+                data-testid="plan-day-name"
+                [id]="'plan-day-' + place"
+                [value]="day.name"
+                [attr.aria-invalid]="!!errors().dayNames && !day.name.trim()"
+                (input)="changeDayName(place, $event)"
+              />
+            </div>
+            <div class="labelled">
+              <label class="label" [attr.for]="'plan-weekday-' + place">{{
+                t('sport.gym.plan.weekday')
+              }}</label>
+              <select
+                class="in"
+                data-testid="plan-weekday"
+                [id]="'plan-weekday-' + place"
+                (change)="changeWeekday(place, $event)"
+              >
+                @for (weekday of weekdays; track weekday) {
+                  <option [value]="weekday" [selected]="day.weekday === weekday">
+                    {{ t('sport.gym.weekdays.' + weekday) }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+          @if (day.exercises.length) {
+            <div class="target-row set-head" aria-hidden="true">
+              <span>{{ t('sport.gym.plan.exercise') }}</span>
+              <span>{{ t('sport.gym.plan.sets') }}</span>
+              <span>{{ t('sport.gym.plan.from') }}</span>
+              <span>{{ t('sport.gym.plan.to') }}</span>
+              <span>{{ t('sport.gym.plan.step') }}</span>
+            </div>
+          }
+          @for (exercise of day.exercises; track $index; let exercisePlace = $index) {
+            @let name = gymService.nameOf(exercise.exerciseId);
+            <div class="target-row" data-testid="plan-exercise">
+              <span class="target-name">{{ name }}</span>
+              <input
+                class="in"
+                inputmode="numeric"
+                autocomplete="off"
+                data-testid="target-sets"
+                [attr.aria-label]="t('sport.gym.plan.setsOf', { exercise: name })"
+                [attr.aria-invalid]="targetIsWrong(exercise)"
+                [value]="exercise.sets"
+                (input)="changeTarget(place, exercisePlace, { field: 'sets', event: $event })"
+              />
+              <input
+                class="in"
+                inputmode="numeric"
+                autocomplete="off"
+                data-testid="target-from"
+                [attr.aria-label]="t('sport.gym.plan.fromOf', { exercise: name })"
+                [attr.aria-invalid]="targetIsWrong(exercise)"
+                [value]="exercise.from"
+                (input)="changeTarget(place, exercisePlace, { field: 'from', event: $event })"
+              />
+              <input
+                class="in"
+                inputmode="numeric"
+                autocomplete="off"
+                data-testid="target-to"
+                [attr.aria-label]="t('sport.gym.plan.toOf', { exercise: name })"
+                [attr.aria-invalid]="targetIsWrong(exercise)"
+                [value]="exercise.to"
+                (input)="changeTarget(place, exercisePlace, { field: 'to', event: $event })"
+              />
+              <input
+                class="in"
+                autocomplete="off"
+                data-testid="target-step"
+                [attr.inputmode]="weighted(exercise.exerciseId) ? 'decimal' : 'numeric'"
+                [attr.aria-label]="
+                  t(
+                    weighted(exercise.exerciseId)
+                      ? 'sport.gym.plan.stepKilogramsOf'
+                      : 'sport.gym.plan.stepOf',
+                    { exercise: name }
+                  )
+                "
+                [attr.aria-invalid]="targetIsWrong(exercise)"
+                [value]="exercise.step"
+                (input)="changeTarget(place, exercisePlace, { field: 'step', event: $event })"
+              />
+              <button
+                type="button"
+                class="icon-btn"
+                data-testid="remove-target"
+                [attr.aria-label]="t('sport.gym.plan.removeExercise', { exercise: name })"
+                [attr.title]="t('sport.gym.plan.removeExercise', { exercise: name })"
+                (click)="removeExercise(place, exercisePlace)"
+              >
+                −
+              </button>
+            </div>
+          }
+          <div class="gym-exercise-foot">
+            <app-exercise-picker (picked)="addExercise(place, $event)" />
+            <button
+              type="button"
+              class="btn small"
+              data-testid="remove-day"
+              [disabled]="draft().days.length === 1"
+              (click)="removeDay(place)"
+            >
+              {{ t('sport.gym.plan.removeDay') }}
+            </button>
+          </div>
+        </section>
+      }
+      @for (problem of [errors().days, errors().dayNames, errors().targets]; track $index) {
+        @if (problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      }
+      <div>
+        <button
+          type="button"
+          class="btn small"
+          data-testid="add-day"
+          [disabled]="draft().days.length >= mostDays"
+          (click)="addDay()"
+        >
+          {{ t('sport.gym.plan.addDay') }}
+        </button>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (planId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="remove-plan"
+            [disabled]="sportSavingService.saving()"
+            (click)="askToRemove()"
+          >
+            {{ t('sport.gym.plan.remove') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('sport.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="sportSavingService.saving()"
+        >
+          {{ planId() ? t('sport.save') : t('sport.add') }}
+        </button>
+      </div>
+    </form>
+  </app-sport-modal>
+</ng-container>

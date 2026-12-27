@@ -17,8 +17,8 @@ test('a backup brings back what was there and forgets what came later', async ({
 
   await page.getByTestId('backup-file').setInputFiles(backup);
   const question = page.getByRole('alertdialog');
-  await expect(question).toContainText('1 pływanie, 0 pomiarów wagi, 0 pomiarów ciśnienia');
-  await expect(question).toContainText('2 pływania');
+  await expect(question).toContainText(': 1 pływanie.');
+  await expect(question).toContainText('Teraz w Sporcie: 2 pływania.');
   await question.getByRole('button', { name: 'Wczytaj kopię' }).click();
 
   await expect(page.getByTestId('toast')).toContainText('Wczytano kopię');

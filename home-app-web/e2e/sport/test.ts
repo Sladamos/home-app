@@ -7,10 +7,20 @@ const KINDS = [
   { list: 'swims', trash: 'swim-trash' },
   { list: 'weights', trash: 'weight-trash' },
   { list: 'blood-pressures', trash: 'blood-pressure-trash' },
+  { list: 'workouts', trash: 'workout-trash' },
 ];
 
 interface Stored {
   readonly id: string;
+}
+
+async function removeAll(request: APIRequestContext, list: string): Promise<void> {
+  const response = await request.get(`${API}/${list}`);
+  const entries: Stored[] = await response.json();
+  for (const { id } of entries) {
+    const removed = await request.delete(`${API}/${list}/${id}`);
+    expect(removed.ok()).toBe(true);
+  }
 }
 
 async function startOver(request: APIRequestContext) {
@@ -24,6 +34,8 @@ async function startOver(request: APIRequestContext) {
     const emptied = await request.delete(`${API}/${trash}`);
     expect(emptied.ok()).toBe(true);
   }
+  await removeAll(request, 'plans');
+  await removeAll(request, 'exercises');
 }
 
 export const test = base.extend<{ journal: SportJournal }>({

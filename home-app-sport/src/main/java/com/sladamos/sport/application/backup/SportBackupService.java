@@ -55,7 +55,10 @@ public class SportBackupService {
                 backup.createdAt(),
                 contents.swims().size(),
                 contents.weights().size(),
-                contents.bloodPressures().size());
+                contents.bloodPressures().size(),
+                contents.gym().exercises().size(),
+                contents.gym().plans().size(),
+                contents.gym().workouts().size());
     }
 
     public void restore(byte[] file) {

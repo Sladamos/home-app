@@ -37,7 +37,11 @@
       "weight": "Waga",
       "bloodPressure": "Ciśnienie",
       "trash": "Kosz",
-      "backup": "Kopia zapasowa"
+      "backup": "Kopia zapasowa",
+      "gym": "Siłownia",
+      "plan": "Plan treningowy",
+      "workouts": "Treningi",
+      "exercises": "Ćwiczenia i rekordy"
     },
     "range": {
       "title": "Okres",
@@ -156,11 +160,12 @@
       "kinds": {
         "swim": "Pływanie",
         "weight": "Waga",
-        "bloodPressure": "Ciśnienie"
+        "bloodPressure": "Ciśnienie",
+        "workout": "Trening"
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Wszystko z kosza zniknie na zawsze: pływania i pomiary wagi oraz ciśnienia.",
+        "text": "Wszystko z kosza zniknie na zawsze: pływania, treningi i pomiary wagi oraz ciśnienia.",
         "ok": "Opróżnij"
       }
     },
@@ -172,14 +177,15 @@
       "format": "To nie jest kopia Sportu",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, pomiary wagi i ciśnienia, także te w koszu, zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
         "downloading": "Przygotowuję plik…",
         "checking": "Sprawdzam plik…",
         "restoring": "Wczytuję kopię…"
-      }
+      },
+      "nothing": "nic"
     },
     "entry": {
       "inTrash": "Ten wpis jest w koszu. Przywróć go, żeby zmienić.",
@@ -187,7 +193,7 @@
     },
     "validation": {
       "bloodPressureTime": "Podaj dzień i godzinę, np. 7:30",
-      "contents": "W kopii są dwa pomiary wagi tego samego dnia",
+      "contents": "W kopii są sprzeczne wpisy",
       "diastolic": "Rozkurczowe od 30 do 200 i niższe niż skurczowe",
       "id": "Niepoprawny identyfikator",
       "poolLength": "Basen od 10 do 100 m",
@@ -201,7 +207,185 @@
       "swimStyle": "Wybierz styl",
       "systolic": "Skurczowe od 50 do 300",
       "weight": "Podaj wagę od 20 do 400 kg",
-      "weightDay": "Podaj dzień"
+      "weightDay": "Podaj dzień",
+      "exerciseName": "Podaj nazwę ćwiczenia, najwyżej 100 znaków",
+      "exerciseKind": "Wybierz rodzaj ćwiczenia",
+      "planName": "Podaj nazwę planu, najwyżej 100 znaków",
+      "planDays": "Plan potrzebuje od 1 do 7 dni o różnych nazwach",
+      "planDayName": "Każdy dzień potrzebuje nazwy, najwyżej 60 znaków",
+      "planWeekday": "Wybierz dzień tygodnia",
+      "planExercises": "Dzień może mieć najwyżej 30 ćwiczeń",
+      "planTarget": "Sprawdź serie i powtórzenia: od 1 do 20 serii, „od” nie większe niż „do”, podany krok",
+      "workoutDay": "Podaj dzień",
+      "workoutName": "Podaj nazwę treningu, najwyżej 60 znaków",
+      "workoutDuration": "Czas od 1 do 1440 minut",
+      "workoutNote": "Notatka może mieć najwyżej 1000 znaków",
+      "workoutExercises": "Dodaj choć jedno ćwiczenie, najwyżej 30",
+      "workoutSets": "Ćwiczenie może mieć od 1 do 50 serii",
+      "workoutSet": "Każda seria potrzebuje powtórzeń od 1 do 3600 i ciężaru do 1000 kg"
+    },
+    "gym": {
+      "kinds": {
+        "WEIGHTED": "Z ciężarem",
+        "BODYWEIGHT": "Masa ciała",
+        "TIMED": "Na czas"
+      },
+      "weekdays": {
+        "MONDAY": "poniedziałek",
+        "TUESDAY": "wtorek",
+        "WEDNESDAY": "środa",
+        "THURSDAY": "czwartek",
+        "FRIDAY": "piątek",
+        "SATURDAY": "sobota",
+        "SUNDAY": "niedziela"
+      },
+      "weekdaysShort": {
+        "MONDAY": "pon",
+        "TUESDAY": "wt",
+        "WEDNESDAY": "śr",
+        "THURSDAY": "czw",
+        "FRIDAY": "pt",
+        "SATURDAY": "sob",
+        "SUNDAY": "nd"
+      },
+      "addExercise": "Dodaj ćwiczenie",
+      "newExercise": "Nowe ćwiczenie…",
+      "exerciseName": "Nazwa ćwiczenia",
+      "exerciseKind": "Rodzaj",
+      "kilograms": "{{weight}} kg",
+      "tonnes": "{{value}} t",
+      "minutes": "{{count}} min",
+      "exercise": {
+        "new": "Nowe ćwiczenie",
+        "edit": "Ćwiczenie",
+        "added": "Dodano ćwiczenie",
+        "removed": "Usunięto ćwiczenie",
+        "remove": "Usuń",
+        "empty": "Nie ma jeszcze ćwiczeń"
+      },
+      "workout": {
+        "add": "Dodaj trening",
+        "new": "Nowy trening",
+        "edit": "Trening",
+        "added": "Dodano trening",
+        "trashed": "Trening jest w koszu",
+        "name": "Nazwa",
+        "minutes": "Czas (min)",
+        "note": "Notatka",
+        "count": "Powtórzenia",
+        "seconds": "Sekundy",
+        "weight": "Ciężar (kg)",
+        "countOf": "{{exercise}}, seria {{number}}: powtórzenia",
+        "secondsOf": "{{exercise}}, seria {{number}}: sekundy",
+        "weightOf": "{{exercise}}, seria {{number}}: ciężar w kg",
+        "addSet": "+ Seria",
+        "removeSet": "Usuń serię {{number}}",
+        "removeExercise": "Usuń",
+        "lastTime": "ostatnio {{sets}}",
+        "newRecord": "nowy rekord",
+        "sets": "Serie",
+        "empty": "Nie ma jeszcze treningów"
+      },
+      "plan": {
+        "add": "Dodaj plan",
+        "new": "Nowy plan treningowy",
+        "edit": "Plan treningowy",
+        "editIt": "Edytuj plan",
+        "added": "Dodano plan",
+        "name": "Nazwa planu",
+        "day": "Dzień",
+        "weekday": "Kiedy",
+        "addDay": "+ Dzień",
+        "removeDay": "Usuń dzień",
+        "exercise": "Ćwiczenie",
+        "sets": "Serie",
+        "from": "Od",
+        "to": "Do",
+        "step": "Krok",
+        "setsOf": "{{exercise}}: serie",
+        "fromOf": "{{exercise}}: powtórzenia od",
+        "toOf": "{{exercise}}: powtórzenia do",
+        "stepOf": "{{exercise}}: o ile więcej",
+        "stepKilogramsOf": "{{exercise}}: o ile kg więcej",
+        "removeExercise": "Usuń {{exercise}} z dnia",
+        "activate": "Ustaw jako aktywny",
+        "activated": "Aktywny plan: {{name}}",
+        "activeMark": "aktywny",
+        "empty": "Nie ma jeszcze planu treningowego",
+        "rest": "odpoczynek",
+        "start": "Zacznij",
+        "startNamed": "Zacznij: {{name}}",
+        "next": "Następny trening",
+        "late": "zaległy",
+        "thisWeek": "W tym tygodniu",
+        "ofDays": "{{done}} z {{all}}",
+        "streak": "Pełne tygodnie z rzędu",
+        "ups": "Do podbicia",
+        "done": "zrobione {{day}}",
+        "nextPill": "następny",
+        "last": "Ostatnio",
+        "nextTime": "Następnym razem",
+        "up": "+{{weight}} kg",
+        "upCount": "więcej",
+        "targetCount": "cel {{count}}",
+        "noExercises": "Ten dzień nie ma ćwiczeń",
+        "remove": "Usuń plan",
+        "removed": "Usunięto plan",
+        "removeConfirm": {
+          "title": "Usunąć plan?",
+          "text": "Plan {{name}} zniknie. Zrobione treningi zostaną.",
+          "ok": "Usuń plan"
+        }
+      },
+      "stats": {
+        "weekly": "Objętość w tygodniu (t)",
+        "byName": "Według dnia planu",
+        "times": {
+          "one": "{{count}} raz",
+          "few": "{{count}} razy",
+          "many": "{{count}} razy",
+          "other": "{{count}} razy"
+        },
+        "lastOn": "ostatnio {{day}}",
+        "repeat": "Powtórz",
+        "workout": "Trening",
+        "exercises": "Ćwiczenia",
+        "volume": "Objętość",
+        "time": "Czas",
+        "chart": "Wykresy ćwiczenia",
+        "oneRepMax": "{{name}}: szacowany max na 1 powtórzenie (kg)",
+        "bestCount": "{{name}}: najlepsza seria",
+        "perWorkout": "{{name}}: objętość na trening (kg)",
+        "best": "Najlepsza seria",
+        "estimated": "Szac. max",
+        "heaviest": "Najcięższe",
+        "setsTotal": "Serii łącznie"
+      },
+      "counts": {
+        "workouts": {
+          "one": "{{count}} trening",
+          "few": "{{count}} treningi",
+          "many": "{{count}} treningów",
+          "other": "{{count}} treningu"
+        },
+        "plans": {
+          "one": "{{count}} plan",
+          "few": "{{count}} plany",
+          "many": "{{count}} planów",
+          "other": "{{count}} planu"
+        },
+        "exercises": {
+          "one": "{{count}} ćwiczenie",
+          "few": "{{count}} ćwiczenia",
+          "many": "{{count}} ćwiczeń",
+          "other": "{{count}} ćwiczenia"
+        }
+      }
+    },
+    "exercise": {
+      "nameTaken": "Jest już ćwiczenie o tej nazwie",
+      "used": "Tego ćwiczenia używa plan albo trening, także w koszu",
+      "unknown": "Nie ma takiego ćwiczenia"
     }
   }
 }
