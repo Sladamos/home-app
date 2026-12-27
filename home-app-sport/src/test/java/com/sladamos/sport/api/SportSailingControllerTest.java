@@ -139,7 +139,7 @@ class SportSailingControllerTest {
         api.putJson("/cruises/" + first + "/logbook/" + entry, api.logbookEntry("2026-07-04T08:00:00", "Wyjście"));
 
         api.putJson("/cruises/" + second + "/logbook/" + entry, api.logbookEntry("2026-09-12T08:00:00", "Split"))
-                .andExpect(status().isConflict())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("sport.logbook.elsewhere"));
     }
 
@@ -157,7 +157,7 @@ class SportSailingControllerTest {
                 .andExpect(jsonPath("$[0].trashedOn").value(LocalDate.now().toString()))
                 .andExpect(jsonPath("$[0].purgedOn").value(LocalDate.now().plusDays(30).toString()));
         api.patchJson("/cruises/" + id, "{\"name\":\"Nic\"}")
-                .andExpect(status().isConflict())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("sport.entry.inTrash"));
 
         api.remove("/cruise-trash/" + id).andExpect(status().isNoContent());
