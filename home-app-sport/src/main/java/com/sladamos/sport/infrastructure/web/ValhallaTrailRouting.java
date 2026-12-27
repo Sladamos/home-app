@@ -22,6 +22,7 @@ public class ValhallaTrailRouting implements TrailRouting {
     private static final String UNAVAILABLE = "sport.routing.unavailable";
     private static final int MOST_WAYPOINTS = 50;
     private static final int HARDEST_TRAILS = 6;
+    private static final int HEIGHT_STEP_METRES = 20;
 
     private final SportWebProperties sportWebProperties;
     private final SportWebClient sportWebClient;
@@ -50,7 +51,7 @@ public class ValhallaTrailRouting implements TrailRouting {
     }
 
     private void addLeg(List<TrackPoint> points, JsonNode leg) {
-        List<TrackPoint> legPoints = valhallaShapes.pointsOf(leg.path("shape").asString(""));
+        List<TrackPoint> legPoints = valhallaShapes.pointsOfLeg(leg);
         boolean continues =
                 !points.isEmpty() && !legPoints.isEmpty() && points.getLast().equals(legPoints.getFirst());
         points.addAll(continues ? legPoints.subList(1, legPoints.size()) : legPoints);
@@ -64,7 +65,7 @@ public class ValhallaTrailRouting implements TrailRouting {
         String costing = kind == TrailKind.HIKE ? sportWebProperties.hikeProfile() : sportWebProperties.rideProfile();
         String question = "{\"locations\":[" + locations + "],\"costing\":\"" + costing
                 + "\",\"costing_options\":{\"pedestrian\":{\"max_hiking_difficulty\":" + HARDEST_TRAILS
-                + "}},\"directions_type\":\"none\"}";
+                + "}},\"directions_type\":\"none\",\"elevation_interval\":" + HEIGHT_STEP_METRES + "}";
         String encoded = URLEncoder.encode(question, StandardCharsets.UTF_8);
         return URI.create(sportWebProperties.routingAddress() + "?json=" + encoded);
     }
