@@ -134,7 +134,9 @@ class SportBackupControllerTest {
     @Test
     void bringsCruisesBackWithTheirPointsLogbookAndTrash() throws Exception {
         String kept = api.addCruise("Bałtyk", "2026-07-04");
-        api.putJson("/cruises/" + kept + "/logbook/" + UUID.randomUUID(), api.logbookEntry("2026-07-04T08:00:00", "Wyjście"));
+        api.putJson(
+                "/cruises/" + kept + "/logbook/" + UUID.randomUUID(),
+                api.logbookEntry("2026-07-04T08:00:00", "Wyjście"));
         String trashed = api.addCruise("Chorwacja", "2026-09-12");
         api.putEmpty("/cruise-trash/" + trashed);
         List<String> before = List.of(readBody("/cruises"), readBody("/cruise-trash"));

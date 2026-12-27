@@ -14,4 +14,5 @@ public record SportBackupDocument(
         List<WorkoutBackupDocument> workouts,
         List<TrackBackupDocument> tracks,
         List<RouteBackupDocument> routes,
-        List<TripBackupDocument> trips) {}
+        List<TripBackupDocument> trips,
+        List<CruiseBackupDocument> cruises) {}

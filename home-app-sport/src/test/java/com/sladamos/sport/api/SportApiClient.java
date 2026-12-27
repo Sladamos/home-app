@@ -201,7 +201,7 @@ public class SportApiClient {
     }
 
     public String logbookEntry(String at, String text) {
-        return "{\"at\":\"" + at + "\",\"windForce\":4,\"windDirection\":\"W\",\"course\":95,"
-                + "\"text\":\"" + text + "\"}";
+        return "{\"at\":\"" + at + "\",\"windForce\":4,\"windDirection\":\"W\",\"course\":95," + "\"text\":\"" + text
+                + "\"}";
     }
 }

@@ -80,7 +80,8 @@ class SportMaintenanceSchedulerTest {
         sportMaintenanceScheduler.runMaintenance();
 
         assertThat(ids("sport.cruise")).containsExactly(waiting).doesNotContain(expired);
-        assertThat(jdbcTemplate.queryForList("SELECT CAST(cruise_id AS VARCHAR) FROM sport.logbook_entry", String.class))
+        assertThat(jdbcTemplate.queryForList(
+                        "SELECT CAST(cruise_id AS VARCHAR) FROM sport.logbook_entry", String.class))
                 .containsExactly(waiting);
     }
 
@@ -92,7 +93,7 @@ class SportMaintenanceSchedulerTest {
                 id,
                 day);
         jdbcTemplate.update(
-                "INSERT INTO sport.logbook_entry (id, cruise_id, written_at, wind_force, wind_direction, text)"
+                "INSERT INTO sport.logbook_entry (id, cruise_id, written_at, wind_force, wind_direction, entry_text)"
                         + " VALUES (CAST(? AS UUID), CAST(? AS UUID), TIMESTAMP '2026-07-04 08:00:00', 4, 'W', 'Wyjście')",
                 UUID.randomUUID().toString(),
                 id);

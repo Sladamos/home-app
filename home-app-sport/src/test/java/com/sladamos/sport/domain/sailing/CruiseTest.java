@@ -67,7 +67,8 @@ class CruiseTest {
                 .hasMessage("sport.validation.course");
         assertThatThrownBy(() -> new LogbookNote(at, wind, Optional.empty(), " "))
                 .hasMessage("sport.validation.logbookText");
-        assertThat(new LogbookNote(at, wind, Optional.of(0), "Wyjście").course()).contains(0);
+        assertThat(new LogbookNote(at, wind, Optional.of(0), "Wyjście").course())
+                .contains(0);
     }
 
     @Test
@@ -80,7 +81,8 @@ class CruiseTest {
                 .withEntry(entry(first, 8, "Wyjście"))
                 .withEntry(entry(second, 13, "Hel, zacumowani"));
 
-        assertThat(written.logbook()).extracting(entry -> entry.note().text())
+        assertThat(written.logbook())
+                .extracting(entry -> entry.note().text())
                 .containsExactly("Wyjście", "Hel, zacumowani");
         assertThat(written.withoutEntry(first).logbook()).hasSize(1);
         assertThatThrownBy(() -> written.withoutEntry(new LogbookEntryId(UUID.randomUUID())))
@@ -93,7 +95,8 @@ class CruiseTest {
 
         assertThatThrownBy(() -> trashed.withEntry(entry(new LogbookEntryId(UUID.randomUUID()), 8, "Wyjście")))
                 .isInstanceOf(SportRuleViolationException.class);
-        assertThat(trashed.restored().withEntry(entry(new LogbookEntryId(UUID.randomUUID()), 8, "Wyjście"))
+        assertThat(trashed.restored()
+                        .withEntry(entry(new LogbookEntryId(UUID.randomUUID()), 8, "Wyjście"))
                         .logbook())
                 .hasSize(1);
     }

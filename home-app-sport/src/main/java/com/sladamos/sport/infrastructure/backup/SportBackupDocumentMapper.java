@@ -12,6 +12,7 @@ import com.sladamos.sport.domain.health.Weight;
 import com.sladamos.sport.domain.health.WeightDetails;
 import com.sladamos.sport.domain.health.WeightId;
 import com.sladamos.sport.domain.health.WeightMeasurement;
+import com.sladamos.sport.domain.sailing.Cruise;
 import com.sladamos.sport.domain.swim.Swim;
 import com.sladamos.sport.domain.swim.SwimDetails;
 import com.sladamos.sport.domain.swim.SwimEffort;
@@ -28,11 +29,15 @@ public class SportBackupDocumentMapper {
 
     private final GymBackupDocumentMapper gymBackupDocumentMapper;
     private final TrailBackupDocumentMapper trailBackupDocumentMapper;
+    private final SailingBackupDocumentMapper sailingBackupDocumentMapper;
 
     public SportBackupDocumentMapper(
-            GymBackupDocumentMapper gymBackupDocumentMapper, TrailBackupDocumentMapper trailBackupDocumentMapper) {
+            GymBackupDocumentMapper gymBackupDocumentMapper,
+            TrailBackupDocumentMapper trailBackupDocumentMapper,
+            SailingBackupDocumentMapper sailingBackupDocumentMapper) {
         this.gymBackupDocumentMapper = gymBackupDocumentMapper;
         this.trailBackupDocumentMapper = trailBackupDocumentMapper;
+        this.sailingBackupDocumentMapper = sailingBackupDocumentMapper;
     }
 
     public static final int FORMAT_VERSION = 1;
@@ -59,7 +64,8 @@ public class SportBackupDocumentMapper {
                 gymBackupDocumentMapper.workoutDocuments(gym),
                 trailBackupDocumentMapper.trackDocuments(trails),
                 trailBackupDocumentMapper.routeDocuments(trails),
-                trailBackupDocumentMapper.tripDocuments(trails));
+                trailBackupDocumentMapper.tripDocuments(trails),
+                sailingBackupDocumentMapper.cruiseDocuments(contents.cruises()));
     }
 
     public SportBackup backupOf(SportBackupDocument document, List<TrackFile> trackFiles) {
@@ -70,7 +76,8 @@ public class SportBackupDocumentMapper {
                 document.bloodPressures().stream().map(this::bloodPressure).toList();
         GymContents gym = gymBackupDocumentMapper.gymOf(document);
         TrailContents trails = trailBackupDocumentMapper.trailsOf(document);
-        SportContents contents = new SportContents(swims, weights, bloodPressures, gym, trails);
+        List<Cruise> cruises = sailingBackupDocumentMapper.cruisesOf(document);
+        SportContents contents = new SportContents(swims, weights, bloodPressures, gym, trails, cruises);
         return new SportBackup(document.createdAt(), contents, trackFiles);
     }
 

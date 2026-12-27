@@ -109,7 +109,9 @@ class SportSailingControllerTest {
         String path = "/cruises/" + id + "/logbook/" + entry;
 
         api.putJson(path, api.logbookEntry("2026-07-04T12:30:00", "Hel")).andExpect(status().isCreated());
-        api.putJson("/cruises/" + id + "/logbook/" + UUID.randomUUID(), api.logbookEntry("2026-07-04T08:00:00", "Wyjście"))
+        api.putJson(
+                        "/cruises/" + id + "/logbook/" + UUID.randomUUID(),
+                        api.logbookEntry("2026-07-04T08:00:00", "Wyjście"))
                 .andExpect(status().isCreated());
         api.putJson(path, api.logbookEntry("2026-07-04T12:30:00", "Hel, zacumowani"))
                 .andExpect(status().isOk())
@@ -131,7 +133,9 @@ class SportSailingControllerTest {
 
         api.remove(path).andExpect(status().isOk()).andExpect(jsonPath("$.logbook", hasSize(1)));
         api.remove(path).andExpect(status().isNotFound());
-        api.putJson("/cruises/" + UUID.randomUUID() + "/logbook/" + entry, api.logbookEntry("2026-07-04T12:30:00", "Hel"))
+        api.putJson(
+                        "/cruises/" + UUID.randomUUID() + "/logbook/" + entry,
+                        api.logbookEntry("2026-07-04T12:30:00", "Hel"))
                 .andExpect(status().isNotFound());
     }
 
@@ -151,7 +155,8 @@ class SportSailingControllerTest {
     @Test
     void keepsDeletedCruisesWithTheirLogbookInTheTrashFor30Days() throws Exception {
         String id = api.addCruise("Bałtyk", "2026-07-04");
-        api.putJson("/cruises/" + id + "/logbook/" + UUID.randomUUID(), api.logbookEntry("2026-07-04T08:00:00", "Wyjście"));
+        api.putJson(
+                "/cruises/" + id + "/logbook/" + UUID.randomUUID(), api.logbookEntry("2026-07-04T08:00:00", "Wyjście"));
 
         api.putEmpty("/cruise-trash/" + id).andExpect(status().isNoContent());
 
@@ -160,7 +165,8 @@ class SportSailingControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Bałtyk"))
                 .andExpect(jsonPath("$[0].from").value("2026-07-04"))
                 .andExpect(jsonPath("$[0].trashedOn").value(LocalDate.now().toString()))
-                .andExpect(jsonPath("$[0].purgedOn").value(LocalDate.now().plusDays(30).toString()));
+                .andExpect(jsonPath("$[0].purgedOn")
+                        .value(LocalDate.now().plusDays(30).toString()));
         api.patchJson("/cruises/" + id, "{\"name\":\"Nic\"}")
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("sport.entry.inTrash"));
