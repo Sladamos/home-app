@@ -88,7 +88,8 @@ class SportWebAdaptersTest {
     void readsTheHeightsAlongTheLegFromTheSameAnswer() {
         routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\","
                 + "\"elevation_interval\":5000,\"elevation\":[1000,2000]}]}}";
-        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
 
         TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
 
@@ -103,7 +104,8 @@ class SportWebAdaptersTest {
     void keepsTheLastKnownHeightPastTheEndOfTheHeights() {
         routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\","
                 + "\"elevation_interval\":100,\"elevation\":[1000,1050]}]}}";
-        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
 
         TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
 
