@@ -15,4 +15,5 @@ public record SportBackupDocument(
         List<TrackBackupDocument> tracks,
         List<RouteBackupDocument> routes,
         List<TripBackupDocument> trips,
-        List<CruiseBackupDocument> cruises) {}
+        List<CruiseBackupDocument> cruises,
+        String chessLogin) {}

@@ -1,5 +1,7 @@
 package com.sladamos.sport.infrastructure.persistence;
 
+import com.sladamos.sport.domain.chess.ChessAccountRepository;
+import com.sladamos.sport.domain.chess.ChessLogin;
 import com.sladamos.sport.domain.contents.GymContents;
 import com.sladamos.sport.domain.contents.SportContents;
 import com.sladamos.sport.domain.contents.SportContentsRepository;
@@ -14,12 +16,14 @@ import com.sladamos.sport.domain.swim.Swim;
 import com.sladamos.sport.domain.swim.SwimRepository;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class JpaSportContentsRepository implements SportContentsRepository {
 
     private static final List<String> STATEMENTS_CLEARING_TABLES = List.of(
+            "DELETE FROM sport.setting",
             "DELETE FROM sport.logbook_entry",
             "DELETE FROM sport.cruise_waypoint",
             "DELETE FROM sport.cruise",
@@ -43,6 +47,7 @@ public class JpaSportContentsRepository implements SportContentsRepository {
     private final GymRepositories gymRepositories;
     private final TrailRepositories trailRepositories;
     private final CruiseRepository cruiseRepository;
+    private final ChessAccountRepository chessAccountRepository;
 
     public JpaSportContentsRepository(
             EntityManager entityManager,
@@ -51,7 +56,8 @@ public class JpaSportContentsRepository implements SportContentsRepository {
             BloodPressureRepository bloodPressureRepository,
             GymRepositories gymRepositories,
             TrailRepositories trailRepositories,
-            CruiseRepository cruiseRepository) {
+            CruiseRepository cruiseRepository,
+            ChessAccountRepository chessAccountRepository) {
         this.entityManager = entityManager;
         this.swimRepository = swimRepository;
         this.weightRepository = weightRepository;
@@ -59,6 +65,7 @@ public class JpaSportContentsRepository implements SportContentsRepository {
         this.gymRepositories = gymRepositories;
         this.trailRepositories = trailRepositories;
         this.cruiseRepository = cruiseRepository;
+        this.chessAccountRepository = chessAccountRepository;
     }
 
     @Override
@@ -69,7 +76,8 @@ public class JpaSportContentsRepository implements SportContentsRepository {
         GymContents gym = gymRepositories.current();
         TrailContents trails = trailRepositories.current();
         List<Cruise> cruises = cruiseRepository.all();
-        return new SportContents(swims, weights, bloodPressures, gym, trails, cruises);
+        Optional<ChessLogin> chessLogin = chessAccountRepository.login();
+        return new SportContents(swims, weights, bloodPressures, gym, trails, cruises, chessLogin);
     }
 
     @Override
@@ -84,5 +92,6 @@ public class JpaSportContentsRepository implements SportContentsRepository {
         gymRepositories.saveAll(contents.gym());
         trailRepositories.saveAll(contents.trails());
         contents.cruises().forEach(cruiseRepository::save);
+        contents.chessLogin().ifPresent(chessAccountRepository::save);
     }
 }

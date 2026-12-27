@@ -1,6 +1,7 @@
 package com.sladamos.sport.infrastructure.backup;
 
 import com.sladamos.sport.application.backup.SportBackup;
+import com.sladamos.sport.domain.chess.ChessLogin;
 import com.sladamos.sport.domain.contents.GymContents;
 import com.sladamos.sport.domain.contents.SportContents;
 import com.sladamos.sport.domain.contents.TrailContents;
@@ -65,7 +66,8 @@ public class SportBackupDocumentMapper {
                 trailBackupDocumentMapper.trackDocuments(trails),
                 trailBackupDocumentMapper.routeDocuments(trails),
                 trailBackupDocumentMapper.tripDocuments(trails),
-                sailingBackupDocumentMapper.cruiseDocuments(contents.cruises()));
+                sailingBackupDocumentMapper.cruiseDocuments(contents.cruises()),
+                contents.chessLogin().map(ChessLogin::value).orElse(null));
     }
 
     public SportBackup backupOf(SportBackupDocument document, List<TrackFile> trackFiles) {
@@ -77,7 +79,9 @@ public class SportBackupDocumentMapper {
         GymContents gym = gymBackupDocumentMapper.gymOf(document);
         TrailContents trails = trailBackupDocumentMapper.trailsOf(document);
         List<Cruise> cruises = sailingBackupDocumentMapper.cruisesOf(document);
-        SportContents contents = new SportContents(swims, weights, bloodPressures, gym, trails, cruises);
+        Optional<ChessLogin> chessLogin =
+                Optional.ofNullable(document.chessLogin()).map(ChessLogin::new);
+        SportContents contents = new SportContents(swims, weights, bloodPressures, gym, trails, cruises, chessLogin);
         return new SportBackup(document.createdAt(), contents, trackFiles);
     }
 

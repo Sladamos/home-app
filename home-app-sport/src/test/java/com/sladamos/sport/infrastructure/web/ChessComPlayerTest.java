@@ -53,7 +53,8 @@ class ChessComPlayerTest {
                 "trekking",
                 URI.create(base + "/elevation"),
                 URI.create(base + "/pub"));
-        SportWebClient client = new SportWebClient(properties, JsonMapper.builder().build());
+        SportWebClient client =
+                new SportWebClient(properties, JsonMapper.builder().build());
         chessComPlayer = new ChessComPlayer(properties, client, new ChessComNames());
         answers.put("/pub/player/ola/stats", STATS);
         answers.put(
@@ -79,7 +80,8 @@ class ChessComPlayerTest {
         ChessRecord record = chessComPlayer.read(new ChessLogin("Ola"), YearMonth.of(2026, 7));
 
         assertThat(record.ratings())
-                .extracting(rating -> rating.timeClass() + ":" + rating.current() + ":" + rating.best().orElse(0))
+                .extracting(rating -> rating.timeClass() + ":" + rating.current() + ":"
+                        + rating.best().orElse(0))
                 .containsExactly("RAPID:1180:1250", "BLITZ:950:0");
         assertThat(record.tacticsHighest()).contains(1740);
         assertThat(record.games()).hasSize(3);
@@ -93,7 +95,8 @@ class ChessComPlayerTest {
         assertThat(first.timeClass()).isEqualTo(ChessTimeClass.RAPID);
         assertThat(first.opening().name()).isEqualTo("Italian Game Two");
         assertThat(first.address()).isEqualTo("https://www.chess.com/game/live/1764500000");
-        assertThat(record.games()).extracting(ChessGame::result)
+        assertThat(record.games())
+                .extracting(ChessGame::result)
                 .containsExactly(ChessResult.WIN, ChessResult.LOSS, ChessResult.DRAW);
         assertThat(questions).doesNotContain("/pub/player/ola/games/2026/05");
     }

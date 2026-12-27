@@ -33,12 +33,15 @@ class SportChessControllerTest {
 
     @Test
     void keepsOneChessComLoginAndForgetsIt() throws Exception {
-        api.read("/chess-account").andExpect(status().isOk()).andExpect(jsonPath("$.login").value(nullValue()));
+        api.read("/chess-account")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.login").value(nullValue()));
 
         api.putJson("/chess-account", "{\"login\":\" Ola_K \"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.login").value("Ola_K"));
-        api.putJson("/chess-account", "{\"login\":\"Hikaru\"}").andExpect(jsonPath("$.login").value("Hikaru"));
+        api.putJson("/chess-account", "{\"login\":\"Hikaru\"}")
+                .andExpect(jsonPath("$.login").value("Hikaru"));
         api.read("/chess-account").andExpect(jsonPath("$.login").value("Hikaru"));
 
         api.remove("/chess-account").andExpect(status().isNoContent());
@@ -50,8 +53,7 @@ class SportChessControllerTest {
         api.putJson("/chess-account", "{\"login\":\"a b\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("sport.validation.chessLogin"));
-        api.putJson("/chess-account", "{}")
-                .andExpect(jsonPath("$.messageKey").value("sport.validation.chessLogin"));
+        api.putJson("/chess-account", "{}").andExpect(jsonPath("$.messageKey").value("sport.validation.chessLogin"));
     }
 
     @Test
