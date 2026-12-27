@@ -2349,6 +2349,11 @@ button.proof:hover {
 .table-card tr.chosen td {
   background: color-mix(in srgb, var(--accent-strong) 12%, transparent);
 }
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .trail-route-bar {
   display: flex;
   flex-wrap: wrap;
