@@ -32,6 +32,7 @@ class SportWebAdaptersTest {
     private HttpServer server;
     private String routingAnswer;
     private int answerStatus;
+    private boolean unknownHeights;
     private SportWebProperties sportWebProperties;
     private SportWebClient sportWebClient;
 
@@ -39,7 +40,7 @@ class SportWebAdaptersTest {
     void startServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/valhalla/route", exchange -> answer(exchange, routingAnswer));
-        server.createContext("/elevation", exchange -> answer(exchange, heightsFor(exchange)));
+        server.createContext("/valhalla/height", exchange -> answer(exchange, heightsFor(exchange)));
         server.start();
         String base = "http://127.0.0.1:" + server.getAddress().getPort();
         answerStatus = 200;
@@ -48,7 +49,7 @@ class SportWebAdaptersTest {
                 URI.create(base + "/valhalla/route"),
                 "pedestrian",
                 "bicycle",
-                URI.create(base + "/elevation"),
+                URI.create(base + "/valhalla/height"),
                 URI.create(base + "/pub"));
         sportWebClient =
                 new SportWebClient(sportWebProperties, JsonMapper.builder().build());
@@ -108,14 +109,16 @@ class SportWebAdaptersTest {
     }
 
     @Test
-    void fillsOnlyTheMissingHeightsAskingFor100PointsAtOnce() {
-        List<TrackPoint> points = new ArrayList<>(waypoints(250).points());
+    void fillsOnlyTheMissingHeightsAskingFor200PointsAtOnce() {
+        List<TrackPoint> points = new ArrayList<>(waypoints(450).points());
         points.set(0, points.getFirst().atHeight(Optional.of(5.0)));
-        OpenMeteoTrackHeights heights = new OpenMeteoTrackHeights(sportWebProperties, sportWebClient);
+        ValhallaTrackHeights heights = new ValhallaTrackHeights(sportWebProperties, sportWebClient);
 
         TrackLine filled = heights.filled(new TrackLine(points));
 
         assertThat(questions).hasSize(3);
+        assertThat(URLDecoder.decode(questions.get(0), StandardCharsets.UTF_8))
+                .contains("\"shape\":[{\"lat\":49.000000,\"lon\":19.900000},");
         assertThat(filled.points().getFirst().elevation()).contains(5.0);
         assertThat(filled.points().get(1).elevation()).contains(1001.0);
         assertThat(filled.points().getLast().elevation()).contains(1049.0);
@@ -123,8 +126,19 @@ class SportWebAdaptersTest {
     }
 
     @Test
+    void leavesAPointWithoutAHeightWhenNoneIsKnownThere() {
+        ValhallaTrackHeights heights = new ValhallaTrackHeights(sportWebProperties, sportWebClient);
+        unknownHeights = true;
+
+        TrackLine filled = heights.filled(waypoints(2));
+
+        assertThat(filled.points().getFirst().elevation()).contains(1000.0);
+        assertThat(filled.points().getLast().elevation()).isEmpty();
+    }
+
+    @Test
     void tellsWhenTheHeightsCannotBeRead() {
-        OpenMeteoTrackHeights heights = new OpenMeteoTrackHeights(sportWebProperties, sportWebClient);
+        ValhallaTrackHeights heights = new ValhallaTrackHeights(sportWebProperties, sportWebClient);
         answerStatus = 503;
 
         assertThatThrownBy(() -> heights.filled(waypoints(2)))
@@ -140,13 +154,12 @@ class SportWebAdaptersTest {
     }
 
     private String heightsFor(HttpExchange exchange) {
-        String query = exchange.getRequestURI().getQuery();
-        String latitudes = query.substring("latitude=".length(), query.indexOf('&'));
-        int count = latitudes.split(",").length;
+        String question = URLDecoder.decode(exchange.getRequestURI().getRawQuery(), StandardCharsets.UTF_8);
+        int count = question.split("\"lat\"").length - 1;
         String heights = IntStream.range(0, count)
-                .mapToObj(index -> String.valueOf(1000 + index))
+                .mapToObj(index -> unknownHeights && index == count - 1 ? "null" : String.valueOf(1000 + index % 200))
                 .collect(Collectors.joining(","));
-        return "{\"elevation\":[" + heights + "]}";
+        return "{\"height\":[" + heights + "]}";
     }
 
     private void answer(HttpExchange exchange, String body) throws IOException {

@@ -117,8 +117,8 @@ function routeAnswer(url) {
 }
 
 function heightsAnswer(url) {
-  const count = (url.searchParams.get('latitude') ?? '').split(',').length;
-  return { elevation: Array.from({ length: count }, (_, index) => 1000 + index * 50) };
+  const { shape } = JSON.parse(url.searchParams.get('json') ?? '{}');
+  return { height: shape.map((_, index) => 1000 + index * 50) };
 }
 
 const DAY_SECONDS = 86_400;
@@ -185,7 +185,7 @@ function sportAnswer(url) {
   if (url.pathname.startsWith('/valhalla/route')) {
     return routeAnswer(url);
   }
-  if (url.pathname.startsWith('/elevation')) {
+  if (url.pathname.startsWith('/valhalla/height')) {
     return heightsAnswer(url);
   }
   return undefined;
