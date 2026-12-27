@@ -102,7 +102,11 @@ function heightsAnswer(url) {
 }
 
 const DAY_SECONDS = 86_400;
-const CHESS_OPENINGS = ['Italian-Game-Two-Knights', 'Sicilian-Defense-Najdorf', 'Caro-Kann-Defense'];
+const CHESS_OPENINGS = [
+  'Italian-Game-Two-Knights',
+  'Sicilian-Defense-Najdorf',
+  'Caro-Kann-Defense',
+];
 const CHESS_RESULTS = {
   'Italian-Game-Two-Knights': ['win', 'win', 'agreed', 'win'],
   'Sicilian-Defense-Najdorf': ['checkmated', 'resigned', 'win', 'timeout'],
@@ -112,7 +116,11 @@ const CHESS_RESULTS = {
 function chessGames() {
   const now = Math.floor(Date.now() / 1000);
   const games = CHESS_OPENINGS.flatMap((opening, openingIndex) =>
-    CHESS_RESULTS[opening].map((result, index) => ({ opening, result, order: openingIndex * 4 + index })),
+    CHESS_RESULTS[opening].map((result, index) => ({
+      opening,
+      result,
+      order: openingIndex * 4 + index,
+    })),
   );
   return games.map(({ opening, result, order }) => {
     const white = order % 2 === 0;

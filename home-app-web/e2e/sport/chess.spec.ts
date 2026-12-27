@@ -61,7 +61,9 @@ test('an unknown player and a silent chess.com are told apart', async ({ page, j
 
   await page.getByTestId('chess-login').fill('nobody');
   await page.getByTestId('chess-connect').click();
-  await expect(page.getByTestId('chess-failed')).toContainText('Nie ma takiego gracza na chess.com');
+  await expect(page.getByTestId('chess-failed')).toContainText(
+    'Nie ma takiego gracza na chess.com',
+  );
 
   await page.getByTestId('chess-login').fill('silent');
   await page.getByTestId('chess-connect').click();
