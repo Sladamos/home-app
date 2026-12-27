@@ -48,7 +48,8 @@
       "sailing": "Żeglarstwo",
       "chess": "Szachy",
       "chessGames": "Ranking i partie",
-      "openings": "Debiuty"
+      "openings": "Debiuty",
+      "overview": "Przegląd"
     },
     "range": {
       "title": "Okres",
@@ -758,6 +759,53 @@
         "many": "Pobrano {{count}} partii z ostatnich 6 miesięcy",
         "other": "Pobrano {{count}} partii z ostatnich 6 miesięcy"
       }
+    },
+    "overview": {
+      "swimMonth": "Pływanie w tym miesiącu",
+      "swimVisits": {
+        "one": "{{count}} wyjście na basen",
+        "few": "{{count}} wyjścia na basen",
+        "many": "{{count}} wyjść na basen",
+        "other": "{{count}} wyjścia na basen"
+      },
+      "gymMonth": "Siłownia w tym miesiącu",
+      "workouts": {
+        "one": "trening",
+        "few": "treningi",
+        "many": "treningów",
+        "other": "treningu"
+      },
+      "weightChange": "{{weight}} kg przez 30 dni",
+      "hikeYear": "Góry w {{year}}",
+      "metres": "{{metres}} m",
+      "hikeUp": {
+        "one": "w górę · {{count}} wyjście",
+        "few": "w górę · {{count}} wyjścia",
+        "many": "w górę · {{count}} wyjść",
+        "other": "w górę · {{count}} wyjścia"
+      },
+      "rideMonth": "Rower w tym miesiącu",
+      "rides": {
+        "one": "{{count}} przejazd łącznie",
+        "few": "{{count}} przejazdy łącznie",
+        "many": "{{count}} przejazdów łącznie",
+        "other": "{{count}} przejazdu łącznie"
+      },
+      "sailed": "Przepłynięte",
+      "nextCruise": "następny {{day}}",
+      "chess": "Szachy, {{timeClass}}",
+      "heat": "Aktywność w ostatnich 18 tygodniach",
+      "weeks": "Treningi w tygodniu",
+      "recent": "Ostatnio",
+      "empty": "Brak aktywności",
+      "swimTitle": "{{metres}} m · {{style}}",
+      "workoutMeta": {
+        "one": "{{count}} ćwiczenie · {{volume}} kg objętości",
+        "few": "{{count}} ćwiczenia · {{volume}} kg objętości",
+        "many": "{{count}} ćwiczeń · {{volume}} kg objętości",
+        "other": "{{count}} ćwiczenia · {{volume}} kg objętości"
+      },
+      "climb": "↑ {{metres}} m"
     }
   }
 }

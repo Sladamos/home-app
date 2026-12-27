@@ -2244,6 +2244,12 @@ button.proof:hover {
   gap: 12px;
   min-width: 0;
 }
+.trail-editor > .d-footer {
+  grid-column: 1 / -1;
+}
+.trail-editor .trail-map-frame {
+  height: min(560px, 62vh);
+}
 .trail-tools {
   display: flex;
   flex-wrap: wrap;
@@ -2283,11 +2289,15 @@ button.proof:hover {
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
+  pointer-events: none;
 }
 .trail-line {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.trail-line.pending {
+  stroke-dasharray: 2 10;
 }
 .trail-line.hike,
 .trail-start.hike {
@@ -2687,4 +2697,120 @@ button.proof:hover {
 
 .chess-split .loss {
   background: var(--danger);
+}
+
+.overview-top h2 {
+  margin-right: 0;
+}
+
+.overview-month {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.overview-tile {
+  border-top: 3px solid var(--c);
+}
+
+.heat {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 4px;
+  max-width: 560px;
+}
+
+.heat i {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.heat i.on {
+  background: var(--c);
+  opacity: 0.8;
+}
+
+.heat i.many {
+  opacity: 1;
+}
+
+.heat i.future {
+  visibility: hidden;
+}
+
+.heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.heat-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+
+.feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed li + li {
+  border-top: 1px solid var(--soft-line);
+}
+
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  text-align: left;
+}
+
+.feed-item:hover {
+  background: var(--btn-hover);
+}
+
+.feed-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.feed-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.feed-meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.tip-line {
+  display: block;
+}
+
+.tip-line + .tip-line {
+  color: var(--muted);
 }

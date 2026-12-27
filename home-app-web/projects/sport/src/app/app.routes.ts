@@ -6,7 +6,12 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./sport/sport-layout').then((module) => module.SportLayout),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'swimming' },
+      { path: '', pathMatch: 'full', redirectTo: 'overview' },
+      {
+        path: 'overview',
+        loadComponent: () =>
+          import('./sport/overview/overview-page').then((module) => module.OverviewPage),
+      },
       {
         path: 'swimming',
         loadComponent: () => import('./sport/swim/swim-page').then((module) => module.SwimPage),

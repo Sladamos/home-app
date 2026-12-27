@@ -48,7 +48,8 @@
       "sailing": "Sailing",
       "chess": "Chess",
       "chessGames": "Ratings and games",
-      "openings": "Openings"
+      "openings": "Openings",
+      "overview": "Overview"
     },
     "range": {
       "title": "Period",
@@ -758,6 +759,53 @@
         "many": "Read {{count}} games from the last 6 months",
         "other": "Read {{count}} games from the last 6 months"
       }
+    },
+    "overview": {
+      "swimMonth": "Swimming this month",
+      "swimVisits": {
+        "one": "{{count}} pool visit",
+        "few": "{{count}} pool visits",
+        "many": "{{count}} pool visits",
+        "other": "{{count}} pool visits"
+      },
+      "gymMonth": "Gym this month",
+      "workouts": {
+        "one": "workout",
+        "few": "workouts",
+        "many": "workouts",
+        "other": "workouts"
+      },
+      "weightChange": "{{weight}} kg over 30 days",
+      "hikeYear": "Mountains in {{year}}",
+      "metres": "{{metres}} m",
+      "hikeUp": {
+        "one": "climbed · {{count}} trip",
+        "few": "climbed · {{count}} trips",
+        "many": "climbed · {{count}} trips",
+        "other": "climbed · {{count}} trips"
+      },
+      "rideMonth": "Bike this month",
+      "rides": {
+        "one": "{{count}} ride in all",
+        "few": "{{count}} rides in all",
+        "many": "{{count}} rides in all",
+        "other": "{{count}} rides in all"
+      },
+      "sailed": "Sailed",
+      "nextCruise": "next {{day}}",
+      "chess": "Chess, {{timeClass}}",
+      "heat": "Activity in the last 18 weeks",
+      "weeks": "Sessions per week",
+      "recent": "Lately",
+      "empty": "No activity yet",
+      "swimTitle": "{{metres}} m · {{style}}",
+      "workoutMeta": {
+        "one": "{{count}} exercise · {{volume}} kg volume",
+        "few": "{{count}} exercises · {{volume}} kg volume",
+        "many": "{{count}} exercises · {{volume}} kg volume",
+        "other": "{{count}} exercises · {{volume}} kg volume"
+      },
+      "climb": "↑ {{metres}} m"
     }
   }
 }

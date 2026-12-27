@@ -71,20 +71,27 @@ export class TrailForm implements OnInit {
   private readonly saved = signal<TrailDraft>(this.draft());
   private readonly loadedTrack = signal<{ id: string; points: readonly TrackPoint[] } | null>(null);
   protected readonly loading = signal(false);
-  protected readonly routing = signal(false);
   protected readonly following = signal(true);
   private readonly submitted = signal(false);
 
   protected readonly points = computed(() => this.trailDraftService.pointsOf(this.draft()));
+  protected readonly routing = computed(
+    () => this.trailDraftService.pendingCount(this.draft()) > 0,
+  );
   protected readonly changed = computed(
     () => JSON.stringify(this.draft()) !== JSON.stringify(this.saved()),
   );
   protected readonly errors = computed<TrailDraftErrors>(() =>
     this.submitted() ? this.trailDraftService.errorsOf(this.draft(), this.mode()) : {},
   );
-  protected readonly lines = computed<readonly TrailMapLine[]>(() =>
-    this.points().length ? [{ id: 'drawn', name: '', points: this.points(), chosen: true }] : [],
-  );
+  protected readonly lines = computed<readonly TrailMapLine[]>(() => {
+    const segments = this.draft().segments;
+    return segments.map((segment, index) => {
+      const before = segments[index - 1]?.points.at(-1);
+      const points = before ? [before, ...segment.points] : segment.points;
+      return { id: segment.key, name: '', points, chosen: true, pending: segment.pending };
+    });
+  });
   protected readonly measures = computed(() => this.trailGeometryService.measures(this.points()));
   protected readonly speed = computed(() => {
     const seconds = this.trailDraftService.secondsOf(this.draft());
@@ -164,7 +171,7 @@ export class TrailForm implements OnInit {
   }
 
   protected pick(pick: MapPick): void {
-    if (this.routing() || this.loading()) {
+    if (this.loading()) {
       return;
     }
     const picked: TrackPoint = { ...pick, elevation: null };
@@ -173,12 +180,16 @@ export class TrailForm implements OnInit {
       this.draft.update((draft) => this.trailDraftService.withSegment(draft, [picked]));
       return;
     }
-    this.routing.set(true);
+    const key = crypto.randomUUID();
+    this.draft.update((draft) =>
+      this.trailDraftService.withPendingSegment(draft, { key, points: [picked] }),
+    );
     const segment = this.following() ? this.routed(last, picked) : this.straight(last, picked);
-    segment.subscribe((points) => {
-      this.routing.set(false);
-      this.draft.update((draft) => this.trailDraftService.withSegment(draft, points));
-    });
+    segment.subscribe((points) =>
+      this.draft.update((draft) =>
+        this.trailDraftService.withRoutedSegment(draft, { key, points }),
+      ),
+    );
   }
 
   protected undo(): void {
@@ -248,7 +259,7 @@ export class TrailForm implements OnInit {
   protected save(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
-    if (Object.keys(this.errors()).length) {
+    if (this.routing() || Object.keys(this.errors()).length) {
       return;
     }
     const id = this.entryId() ?? this.newId;

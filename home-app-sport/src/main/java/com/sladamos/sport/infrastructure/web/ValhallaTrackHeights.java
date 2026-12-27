@@ -5,6 +5,8 @@ import com.sladamos.sport.domain.trail.TrackHeights;
 import com.sladamos.sport.domain.trail.TrackLine;
 import com.sladamos.sport.domain.trail.TrackPoint;
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -14,15 +16,15 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 @Component
-public class OpenMeteoTrackHeights implements TrackHeights {
+public class ValhallaTrackHeights implements TrackHeights {
 
     private static final String UNAVAILABLE = "sport.heights.unavailable";
-    private static final int POINTS_PER_QUESTION = 100;
+    private static final int POINTS_PER_QUESTION = 200;
 
     private final SportWebProperties sportWebProperties;
     private final SportWebClient sportWebClient;
 
-    public OpenMeteoTrackHeights(SportWebProperties sportWebProperties, SportWebClient sportWebClient) {
+    public ValhallaTrackHeights(SportWebProperties sportWebProperties, SportWebClient sportWebClient) {
         this.sportWebProperties = sportWebProperties;
         this.sportWebClient = sportWebClient;
     }
@@ -41,7 +43,7 @@ public class OpenMeteoTrackHeights implements TrackHeights {
     private List<TrackPoint> filledPart(List<TrackPoint> part) {
         URI address = addressOf(part);
         JsonNode answer = sportWebClient.json(address, UNAVAILABLE);
-        JsonNode heights = answer.path("elevation");
+        JsonNode heights = answer.path("height");
         if (!heights.isArray() || heights.size() != part.size()) {
             throw new SportServiceUnavailableException(UNAVAILABLE, null);
         }
@@ -60,12 +62,12 @@ public class OpenMeteoTrackHeights implements TrackHeights {
     }
 
     private URI addressOf(List<TrackPoint> part) {
-        String latitudes = part.stream()
-                .map(point -> String.format(Locale.ROOT, "%.6f", point.latitude()))
+        String shape = part.stream()
+                .map(point ->
+                        String.format(Locale.ROOT, "{\"lat\":%.6f,\"lon\":%.6f}", point.latitude(), point.longitude()))
                 .collect(Collectors.joining(","));
-        String longitudes = part.stream()
-                .map(point -> String.format(Locale.ROOT, "%.6f", point.longitude()))
-                .collect(Collectors.joining(","));
-        return URI.create(sportWebProperties.heightsAddress() + "?latitude=" + latitudes + "&longitude=" + longitudes);
+        String question = "{\"shape\":[" + shape + "]}";
+        String encoded = URLEncoder.encode(question, StandardCharsets.UTF_8);
+        return URI.create(sportWebProperties.heightsAddress() + "?json=" + encoded);
     }
 }

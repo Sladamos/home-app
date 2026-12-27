@@ -22,7 +22,7 @@
             type="button"
             class="btn small"
             data-testid="trail-undo"
-            [disabled]="!draft().segments.length || routing()"
+            [disabled]="!draft().segments.length"
             (click)="undo()"
           >
             {{ t('sport.trail.undo') }}
@@ -31,7 +31,7 @@
             type="button"
             class="btn small"
             data-testid="trail-clear"
-            [disabled]="!draft().segments.length || routing()"
+            [disabled]="!draft().segments.length"
             (click)="askToClear()"
           >
             {{ t('sport.trail.clearIt') }}
@@ -40,7 +40,7 @@
             type="button"
             class="btn small"
             data-testid="trail-import"
-            [disabled]="loading() || routing()"
+            [disabled]="loading()"
             (click)="gpxFile.click()"
           >
             {{ t('sport.trail.importGpx') }}
@@ -67,29 +67,20 @@
               [lines]="lines()"
               [ends]="true"
               [follow]="false"
-              [dimmed]="routing() || loading()"
+              [dimmed]="loading()"
               (picked)="pick($event)"
             />
-            @if (routing() || loading()) {
-              <div class="trail-map-busy" role="status">
-                {{ routing() ? t('sport.trail.routing') : t('sport.loading') }}
+            @if (loading()) {
+              <div class="trail-map-busy" role="status">{{ t('sport.loading') }}</div>
+            } @else if (routing()) {
+              <div class="trail-map-busy" role="status" data-testid="trail-routing">
+                {{ t('sport.trail.routing') }}
               </div>
             }
           </div>
         }
         @if (errors().track; as problem) {
           <span class="msg" role="alert">{{ t(problem) }}</span>
-        }
-        @if (profile().length) {
-          <section class="chart-card trail-profile">
-            <h3>{{ t('sport.trail.profile') }}</h3>
-            <app-line-chart
-              [title]="t('sport.trail.profile')"
-              [series]="profile()"
-              [yLabel]="heightLabel"
-              [xLabel]="distanceLabel"
-            />
-          </section>
         }
       </div>
       <div class="trail-editor-fields">
@@ -232,33 +223,44 @@
             </div>
           }
         </dl>
-        <div class="d-footer" [class.dirty]="changed()">
-          @if (entryId()) {
-            <button
-              type="button"
-              class="btn danger left"
-              data-testid="move-to-trash"
-              [disabled]="sportSavingService.saving()"
-              (click)="moveToTrash()"
-            >
-              {{ t('sport.trash.moveTo') }}
-            </button>
-          }
-          @if (changed()) {
-            <span class="note">{{ t('sport.form.unsaved') }}</span>
-          }
-          <button type="button" class="btn" data-testid="cancel" (click)="leave()">
-            {{ t('app.cancel') }}
-          </button>
+        @if (profile().length) {
+          <section class="chart-card trail-profile">
+            <h3>{{ t('sport.trail.profile') }}</h3>
+            <app-line-chart
+              [title]="t('sport.trail.profile')"
+              [series]="profile()"
+              [yLabel]="heightLabel"
+              [xLabel]="distanceLabel"
+            />
+          </section>
+        }
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (entryId()) {
           <button
-            type="submit"
-            class="btn primary"
-            data-testid="save"
-            [disabled]="sportSavingService.saving() || routing() || loading()"
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="sportSavingService.saving()"
+            (click)="moveToTrash()"
           >
-            {{ entryId() ? t('sport.save') : t('sport.add') }}
+            {{ t('sport.trash.moveTo') }}
           </button>
-        </div>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('sport.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="sportSavingService.saving() || routing() || loading()"
+        >
+          {{ entryId() ? t('sport.save') : t('sport.add') }}
+        </button>
       </div>
     </form>
   </app-sport-modal>
