@@ -297,6 +297,14 @@ export type PutSportLogbookEntryRequest = {
   text: string;
 };
 
+export type PutSportChessAccountRequest = {
+  login: string;
+};
+
+export type SportChessAccountView = {
+  login: string;
+};
+
 export type PutSportBloodPressureRequest = {
   measuredAt?: string;
   reading?: SportBloodPressureReadingRequest;
@@ -488,6 +496,32 @@ export type SportTrashedCruiseView = {
   to: string;
   trashedOn: string;
   purgedOn: string;
+};
+
+export type SportChessGameView = {
+  playedAt: string;
+  timeClass: 'RAPID' | 'BLITZ' | 'BULLET' | 'DAILY';
+  colour: 'WHITE' | 'BLACK';
+  opponent: string;
+  opponentRating: number;
+  rating: number;
+  result: 'WIN' | 'DRAW' | 'LOSS';
+  opening: string;
+  address: string;
+};
+
+export type SportChessRatingView = {
+  timeClass: 'RAPID' | 'BLITZ' | 'BULLET' | 'DAILY';
+  current: number;
+  best: number;
+};
+
+export type SportChessView = {
+  login: string;
+  readAt: string;
+  ratings: Array<SportChessRatingView>;
+  tacticsHighest: number;
+  games: Array<SportChessGameView>;
 };
 
 export type SportTrashedBloodPressureView = {
@@ -1895,6 +1929,122 @@ export type PutSportCruiseInTrashResponses = {
 export type PutSportCruiseInTrashResponse =
   PutSportCruiseInTrashResponses[keyof PutSportCruiseInTrashResponses];
 
+export type ForgetSportChessAccountData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/chess-account';
+};
+
+export type ForgetSportChessAccountErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type ForgetSportChessAccountError =
+  ForgetSportChessAccountErrors[keyof ForgetSportChessAccountErrors];
+
+export type ForgetSportChessAccountResponses = {
+  /**
+   * The chess.com login is forgotten
+   */
+  204: void;
+};
+
+export type ForgetSportChessAccountResponse =
+  ForgetSportChessAccountResponses[keyof ForgetSportChessAccountResponses];
+
+export type SportChessAccountData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/chess-account';
+};
+
+export type SportChessAccountErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportChessAccountError = SportChessAccountErrors[keyof SportChessAccountErrors];
+
+export type SportChessAccountResponses = {
+  /**
+   * OK
+   */
+  200: SportChessAccountView;
+};
+
+export type SportChessAccountResponse =
+  SportChessAccountResponses[keyof SportChessAccountResponses];
+
+export type PutSportChessAccountData = {
+  body: PutSportChessAccountRequest;
+  path?: never;
+  query?: never;
+  url: '/api/sport/chess-account';
+};
+
+export type PutSportChessAccountErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportChessAccountError =
+  PutSportChessAccountErrors[keyof PutSportChessAccountErrors];
+
+export type PutSportChessAccountResponses = {
+  /**
+   * The chess.com login is kept
+   */
+  200: SportChessAccountView;
+};
+
+export type PutSportChessAccountResponse =
+  PutSportChessAccountResponses[keyof PutSportChessAccountResponses];
+
 export type PatchSportBloodPressureData = {
   body: PatchSportBloodPressureRequest;
   path: {
@@ -3153,6 +3303,43 @@ export type SportCruiseTrashResponses = {
 };
 
 export type SportCruiseTrashResponse = SportCruiseTrashResponses[keyof SportCruiseTrashResponses];
+
+export type SportChessData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/chess';
+};
+
+export type SportChessErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportChessError = SportChessErrors[keyof SportChessErrors];
+
+export type SportChessResponses = {
+  /**
+   * Ratings and the games of the last 6 months from chess.com
+   */
+  200: SportChessView;
+};
+
+export type SportChessResponse = SportChessResponses[keyof SportChessResponses];
 
 export type SportBloodPressuresData = {
   body?: never;

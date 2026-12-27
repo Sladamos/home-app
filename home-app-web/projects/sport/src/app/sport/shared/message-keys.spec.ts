@@ -1,7 +1,7 @@
 import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/sport-backup.service';
-import { EXERCISE_KINDS, SWIM_STYLES, WEEKDAYS } from '../data/sport-models';
+import { CHESS_TIME_CLASSES, EXERCISE_KINDS, SWIM_STYLES, WEEKDAYS } from '../data/sport-models';
 import { HEALTH_RANGES } from '../health/health-range.service';
 import { SIDE_PAGES, SIDE_SECTIONS } from '../sport-layout';
 
@@ -28,6 +28,16 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'sport.sailing.roles': ['CREW', 'WATCH_OFFICER', 'HELMSMAN', 'SKIPPER'],
   'sport.sailing.directions': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
   'sport.sailing.count': PLURALS,
+  'sport.chess.timeClasses': CHESS_TIME_CLASSES,
+  'sport.chess.colours': ['ALL', 'WHITE', 'BLACK'],
+  'sport.chess.played': ['WHITE', 'BLACK'],
+  'sport.chess.results': ['WIN', 'DRAW', 'LOSS'],
+  'sport.chess.streak.WIN': PLURALS,
+  'sport.chess.streak.DRAW': PLURALS,
+  'sport.chess.streak.LOSS': PLURALS,
+  'sport.chess.gamesInTime': PLURALS,
+  'sport.chess.games': PLURALS,
+  'sport.chess.read': PLURALS,
   'sport.sailing.daysAhead': PLURALS,
   'sport.trail.hike': TRAIL_TEXTS,
   'sport.trail.ride': TRAIL_TEXTS,

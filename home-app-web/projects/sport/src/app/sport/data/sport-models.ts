@@ -265,3 +265,34 @@ export interface TrashedCruise {
   readonly from: string;
   readonly to: string;
 }
+
+export const CHESS_TIME_CLASSES = ['RAPID', 'BLITZ', 'BULLET', 'DAILY'] as const;
+export type ChessTimeClass = (typeof CHESS_TIME_CLASSES)[number];
+export type ChessColour = 'WHITE' | 'BLACK';
+export type ChessResult = 'WIN' | 'DRAW' | 'LOSS';
+
+export interface ChessRating {
+  readonly timeClass: ChessTimeClass;
+  readonly current: number;
+  readonly best: number | null;
+}
+
+export interface ChessGame {
+  readonly playedAt: string;
+  readonly timeClass: ChessTimeClass;
+  readonly colour: ChessColour;
+  readonly opponent: string;
+  readonly opponentRating: number;
+  readonly rating: number;
+  readonly result: ChessResult;
+  readonly opening: string;
+  readonly address: string;
+}
+
+export interface ChessRecord {
+  readonly login: string;
+  readonly readAt: string;
+  readonly ratings: readonly ChessRating[];
+  readonly tacticsHighest: number | null;
+  readonly games: readonly ChessGame[];
+}

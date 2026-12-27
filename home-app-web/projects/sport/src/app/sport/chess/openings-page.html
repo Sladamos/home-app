@@ -1,0 +1,54 @@
+<ng-container *transloco="let t">
+  <app-chess-top [heading]="t('sport.side.openings')" />
+  <app-chess-state />
+  @if (chessService.timeClasses().length) {
+    @if (openings().length) {
+      <section class="table-card">
+        <h3>{{ t('sport.chess.worstOpenings') }}</h3>
+        <table data-testid="chess-openings">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('sport.chess.opening') }}</th>
+              <th scope="col" class="num">{{ t('sport.chess.gamesShort') }}</th>
+              <th scope="col" class="chess-split-head">{{ t('sport.chess.split') }}</th>
+              <th scope="col" class="num">{{ t('sport.chess.score') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (opening of openings(); track opening.name) {
+              <tr data-testid="chess-opening">
+                <td>{{ opening.name }}</td>
+                <td class="num">{{ opening.games }}</td>
+                <td>
+                  <span
+                    class="chess-split"
+                    role="img"
+                    [attr.aria-label]="
+                      t('sport.chess.splitOf', {
+                        wins: opening.wins,
+                        draws: opening.draws,
+                        losses: opening.losses,
+                      })
+                    "
+                  >
+                    <i class="win" [style.width.%]="shareOf(opening.wins, opening)"></i>
+                    <i class="draw" [style.width.%]="shareOf(opening.draws, opening)"></i>
+                    <i class="loss" [style.width.%]="shareOf(opening.losses, opening)"></i>
+                  </span>
+                </td>
+                <td class="num" [class]="scoreClassOf(opening)">
+                  {{ localFormatService.number(opening.score) }}%
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    } @else {
+      <div class="empty" data-testid="chess-few-games">{{ t('sport.chess.fewGames') }}</div>
+    }
+    @if (newest().length) {
+      <app-chess-games [heading]="t('sport.chess.gamesList')" [games]="newest()" />
+    }
+  }
+</ng-container>

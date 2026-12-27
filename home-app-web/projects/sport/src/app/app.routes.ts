@@ -51,6 +51,15 @@ export const routes: Routes = [
           import('./sport/health/blood-pressure-page').then((module) => module.BloodPressurePage),
       },
       {
+        path: 'chess',
+        loadComponent: () => import('./sport/chess/chess-page').then((module) => module.ChessPage),
+      },
+      {
+        path: 'openings',
+        loadComponent: () =>
+          import('./sport/chess/openings-page').then((module) => module.OpeningsPage),
+      },
+      {
         path: 'trash',
         loadComponent: () => import('./sport/trash/trash-page').then((module) => module.TrashPage),
       },

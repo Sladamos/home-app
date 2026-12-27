@@ -45,7 +45,10 @@
       "terrain": "Teren",
       "mountains": "Góry",
       "bike": "Rower",
-      "sailing": "Żeglarstwo"
+      "sailing": "Żeglarstwo",
+      "chess": "Szachy",
+      "chessGames": "Ranking i partie",
+      "openings": "Debiuty"
     },
     "range": {
       "title": "Okres",
@@ -184,7 +187,7 @@
       "format": "To nie jest kopia Sportu",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, rejsy z dziennikiem, wycieczki, gotowe trasy, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, rejsy z dziennikiem, wycieczki, gotowe trasy, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, oraz login chess.com zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -254,7 +257,8 @@
       "logbookTime": "Podaj dzień i godzinę, np. 14:30",
       "course": "Kurs od 0 do 359°",
       "logbookText": "Opisz wpis",
-      "logbook": "Dziennik może mieć najwyżej 1000 wpisów"
+      "logbook": "Dziennik może mieć najwyżej 1000 wpisów",
+      "chessLogin": "Login chess.com ma od 3 do 25 liter, cyfr, - lub _"
     },
     "gym": {
       "kinds": {
@@ -657,6 +661,102 @@
           "text": "Wpis zniknie z dziennika na zawsze.",
           "ok": "Usuń wpis"
         }
+      }
+    },
+    "chess": {
+      "account": "chess.com: {{login}}",
+      "readAt": "odczyt {{at}}",
+      "refresh": "Odśwież",
+      "connect": "Połącz",
+      "reading": "Pobieram partie z chess.com…",
+      "login": "Login na chess.com",
+      "typeLogin": "Wpisz login z chess.com",
+      "forget": "Odłącz konto",
+      "noAccount": "Brak połączonego konta chess.com",
+      "noGames": "Brak partii z ostatnich 6 miesięcy",
+      "noneChosen": "Brak partii tym kolorem",
+      "fewGames": "Za mało partii",
+      "noPlayer": "Nie ma takiego gracza na chess.com",
+      "unavailable": "chess.com nie odpowiada",
+      "noLogin": "Najpierw połącz konto chess.com",
+      "timeClass": "Tempo",
+      "colour": "Kolor",
+      "timeClasses": {
+        "RAPID": "Rapid",
+        "BLITZ": "Blitz",
+        "BULLET": "Bullet",
+        "DAILY": "Codzienne"
+      },
+      "colours": {
+        "ALL": "Oba kolory",
+        "WHITE": "Białymi",
+        "BLACK": "Czarnymi"
+      },
+      "played": {
+        "WHITE": "○ białe",
+        "BLACK": "● czarne"
+      },
+      "results": {
+        "WIN": "wygrana",
+        "DRAW": "remis",
+        "LOSS": "porażka"
+      },
+      "ratingOf": "Ranking {{timeClass}}",
+      "highest": "najwyżej {{rating}}",
+      "change": "Zmiana przez 30 dni",
+      "gamesInTime": {
+        "one": "{{count}} partia w tym czasie",
+        "few": "{{count}} partie w tym czasie",
+        "many": "{{count}} partii w tym czasie",
+        "other": "{{count}} partii w tym czasie"
+      },
+      "games": {
+        "one": "{{count}} partia",
+        "few": "{{count}} partie",
+        "many": "{{count}} partii",
+        "other": "{{count}} partii"
+      },
+      "streak": {
+        "WIN": {
+          "one": "{{count}} wygrana z rzędu",
+          "few": "{{count}} wygrane z rzędu",
+          "many": "{{count}} wygranych z rzędu",
+          "other": "{{count}} wygranej z rzędu"
+        },
+        "DRAW": {
+          "one": "{{count}} remis z rzędu",
+          "few": "{{count}} remisy z rzędu",
+          "many": "{{count}} remisów z rzędu",
+          "other": "{{count}} remisu z rzędu"
+        },
+        "LOSS": {
+          "one": "{{count}} porażka z rzędu",
+          "few": "{{count}} porażki z rzędu",
+          "many": "{{count}} porażek z rzędu",
+          "other": "{{count}} porażki z rzędu"
+        }
+      },
+      "wins": "Wygrane",
+      "tactics": "Zadania taktyczne",
+      "tacticsHighest": "najwyżej",
+      "rating": "Ranking",
+      "newest": "Ostatnie partie",
+      "gamesList": "Partie",
+      "opponent": "Przeciwnik",
+      "opening": "Debiut",
+      "result": "Wynik",
+      "unknownOpening": "Nieznany",
+      "openGame": "Otwórz partię z {{opponent}} na chess.com",
+      "worstOpenings": "Debiuty, w których przegrywam",
+      "gamesShort": "Partie",
+      "split": "Wygrane · remisy · porażki",
+      "splitOf": "{{wins}} wygranych, {{draws}} remisów, {{losses}} porażek",
+      "score": "Wynik",
+      "read": {
+        "one": "Pobrano {{count}} partię z ostatnich 6 miesięcy",
+        "few": "Pobrano {{count}} partie z ostatnich 6 miesięcy",
+        "many": "Pobrano {{count}} partii z ostatnich 6 miesięcy",
+        "other": "Pobrano {{count}} partii z ostatnich 6 miesięcy"
       }
     }
   }

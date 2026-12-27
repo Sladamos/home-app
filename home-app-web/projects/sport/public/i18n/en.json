@@ -45,7 +45,10 @@
       "terrain": "Terrain",
       "mountains": "Mountains",
       "bike": "Bike",
-      "sailing": "Sailing"
+      "sailing": "Sailing",
+      "chess": "Chess",
+      "chessGames": "Ratings and games",
+      "openings": "Openings"
     },
     "range": {
       "title": "Period",
@@ -184,7 +187,7 @@
       "format": "This is not a Sport backup",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, cruises with their logbook, trips, ready routes, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, will be replaced with the ones from the backup.",
+        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, cruises with their logbook, trips, ready routes, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, and the chess.com login will be replaced with the ones from the backup.",
         "ok": "Load the backup"
       },
       "working": {
@@ -254,7 +257,8 @@
       "logbookTime": "Give the day and the time, e.g. 14:30",
       "course": "Course from 0 to 359°",
       "logbookText": "Describe the entry",
-      "logbook": "A logbook can have at most 1000 entries"
+      "logbook": "A logbook can have at most 1000 entries",
+      "chessLogin": "A chess.com login has 3 to 25 letters, digits, - or _"
     },
     "gym": {
       "kinds": {
@@ -657,6 +661,102 @@
           "text": "The entry will be gone from the logbook for good.",
           "ok": "Remove entry"
         }
+      }
+    },
+    "chess": {
+      "account": "chess.com: {{login}}",
+      "readAt": "read {{at}}",
+      "refresh": "Refresh",
+      "connect": "Connect",
+      "reading": "Reading games from chess.com…",
+      "login": "chess.com login",
+      "typeLogin": "Type your chess.com login",
+      "forget": "Disconnect the account",
+      "noAccount": "No chess.com account connected",
+      "noGames": "No games in the last 6 months",
+      "noneChosen": "No games with this colour",
+      "fewGames": "Too few games",
+      "noPlayer": "There is no such player on chess.com",
+      "unavailable": "chess.com does not answer",
+      "noLogin": "Connect a chess.com account first",
+      "timeClass": "Time control",
+      "colour": "Colour",
+      "timeClasses": {
+        "RAPID": "Rapid",
+        "BLITZ": "Blitz",
+        "BULLET": "Bullet",
+        "DAILY": "Daily"
+      },
+      "colours": {
+        "ALL": "Both colours",
+        "WHITE": "As white",
+        "BLACK": "As black"
+      },
+      "played": {
+        "WHITE": "○ white",
+        "BLACK": "● black"
+      },
+      "results": {
+        "WIN": "win",
+        "DRAW": "draw",
+        "LOSS": "loss"
+      },
+      "ratingOf": "{{timeClass}} rating",
+      "highest": "highest {{rating}}",
+      "change": "Change over 30 days",
+      "gamesInTime": {
+        "one": "{{count}} game in that time",
+        "few": "{{count}} games in that time",
+        "many": "{{count}} games in that time",
+        "other": "{{count}} games in that time"
+      },
+      "games": {
+        "one": "{{count}} game",
+        "few": "{{count}} games",
+        "many": "{{count}} games",
+        "other": "{{count}} games"
+      },
+      "streak": {
+        "WIN": {
+          "one": "{{count}} win in a row",
+          "few": "{{count}} wins in a row",
+          "many": "{{count}} wins in a row",
+          "other": "{{count}} wins in a row"
+        },
+        "DRAW": {
+          "one": "{{count}} draw in a row",
+          "few": "{{count}} draws in a row",
+          "many": "{{count}} draws in a row",
+          "other": "{{count}} draws in a row"
+        },
+        "LOSS": {
+          "one": "{{count}} loss in a row",
+          "few": "{{count}} losses in a row",
+          "many": "{{count}} losses in a row",
+          "other": "{{count}} losses in a row"
+        }
+      },
+      "wins": "Wins",
+      "tactics": "Puzzles",
+      "tacticsHighest": "highest",
+      "rating": "Rating",
+      "newest": "Latest games",
+      "gamesList": "Games",
+      "opponent": "Opponent",
+      "opening": "Opening",
+      "result": "Result",
+      "unknownOpening": "Unknown",
+      "openGame": "Open the game with {{opponent}} on chess.com",
+      "worstOpenings": "Openings I lose in",
+      "gamesShort": "Games",
+      "split": "Wins · draws · losses",
+      "splitOf": "{{wins}} wins, {{draws}} draws, {{losses}} losses",
+      "score": "Score",
+      "read": {
+        "one": "Read {{count}} game from the last 6 months",
+        "few": "Read {{count}} games from the last 6 months",
+        "many": "Read {{count}} games from the last 6 months",
+        "other": "Read {{count}} games from the last 6 months"
       }
     }
   }

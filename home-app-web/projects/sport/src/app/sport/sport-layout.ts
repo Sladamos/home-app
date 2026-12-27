@@ -5,6 +5,8 @@ import { AppIcon } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, map } from 'rxjs/operators';
 import { SportBackupService } from './backup/sport-backup.service';
+import { ChessStatsService } from './chess/chess-stats.service';
+import { ChessService } from './chess/chess.service';
 import { SportLoadingService } from './data/sport-loading.service';
 import { ExerciseForm } from './gym/exercise-form';
 import { GymService } from './gym/gym.service';
@@ -33,9 +35,11 @@ export const SIDE_PAGES = [
   'exercises',
   'weight',
   'bloodPressure',
+  'chessGames',
+  'openings',
   'trash',
 ] as const;
-export const SIDE_SECTIONS = ['water', 'terrain', 'gym', 'health', 'tidying'] as const;
+export const SIDE_SECTIONS = ['water', 'terrain', 'gym', 'health', 'chess', 'tidying'] as const;
 type SidePage = (typeof SIDE_PAGES)[number];
 
 interface SideSection {
@@ -79,6 +83,8 @@ export class SportLayout {
   private readonly gymService = inject(GymService);
   private readonly trailService = inject(TrailService);
   private readonly sailingService = inject(SailingService);
+  private readonly chessService = inject(ChessService);
+  private readonly chessStatsService = inject(ChessStatsService);
   private readonly router = inject(Router);
   protected readonly sportLoadingService = inject(SportLoadingService);
   protected readonly sportDialogService = inject(SportDialogService);
@@ -132,6 +138,17 @@ export class SportLayout {
             'bloodPressure',
             '/blood-pressure',
             this.bloodPressureService.bloodPressures().length,
+          ),
+        ],
+      },
+      {
+        name: 'chess',
+        pages: [
+          this.page('chessGames', '/chess', this.chessService.games().length),
+          this.page(
+            'openings',
+            '/openings',
+            this.chessStatsService.openingsOf(this.chessService.games()).length,
           ),
         ],
       },

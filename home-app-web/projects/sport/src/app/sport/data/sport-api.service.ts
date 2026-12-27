@@ -4,6 +4,8 @@ import { Observable, map } from 'rxjs';
 import {
   SportBackupSummaryView,
   SportBloodPressureView,
+  SportChessAccountView,
+  SportChessView,
   SportCruiseView,
   SportTrashedCruiseView,
   SportExerciseView,
@@ -28,6 +30,7 @@ import {
   BackupSummary,
   BloodPressure,
   BloodPressurePlan,
+  ChessRecord,
   Cruise,
   CruisePlan,
   LogbookPlan,
@@ -324,6 +327,30 @@ export class SportApiService {
 
   removeLogbookEntry(cruiseId: string, entryId: string): Observable<unknown> {
     return this.httpClient.delete(`${API}/cruises/${cruiseId}/logbook/${entryId}`);
+  }
+
+  chessLogin(): Observable<string | null> {
+    const account = this.httpClient.get<SportChessAccountView>(`${API}/chess-account`);
+    return account.pipe(map((view) => view.login ?? null));
+  }
+
+  connectChess(login: string): Observable<unknown> {
+    return this.httpClient.put(`${API}/chess-account`, { login });
+  }
+
+  forgetChess(): Observable<unknown> {
+    return this.httpClient.delete(`${API}/chess-account`);
+  }
+
+  chess(): Observable<ChessRecord> {
+    const view = this.httpClient.get<SportChessView>(`${API}/chess`);
+    return view.pipe(
+      map((record) => ({
+        ...record,
+        tacticsHighest: record.tacticsHighest ?? null,
+        ratings: record.ratings.map((rating) => ({ ...rating, best: rating.best ?? null })),
+      })),
+    );
   }
 
   mapSettings(): Observable<MapSettings> {

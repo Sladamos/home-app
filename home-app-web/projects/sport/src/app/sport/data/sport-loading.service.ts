@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
+import { ChessService } from '../chess/chess.service';
 import { GymService } from '../gym/gym.service';
 import { BloodPressureService } from '../health/blood-pressure.service';
 import { WeightService } from '../health/weight.service';
@@ -17,6 +18,7 @@ export class SportLoadingService {
   private readonly gymService = inject(GymService);
   private readonly trailService = inject(TrailService);
   private readonly sailingService = inject(SailingService);
+  private readonly chessService = inject(ChessService);
   private readonly state = signal<SportLoading>('LOADING');
 
   readonly loading = this.state.asReadonly();
@@ -31,6 +33,7 @@ export class SportLoadingService {
       this.gymService.refresh(),
       this.trailService.refresh(),
       this.sailingService.refresh(),
+      this.chessService.refreshLogin(),
     ]);
     everything.subscribe({
       next: () => this.state.set('READY'),
