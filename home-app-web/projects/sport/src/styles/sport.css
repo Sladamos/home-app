@@ -2244,6 +2244,12 @@ button.proof:hover {
   gap: 12px;
   min-width: 0;
 }
+.trail-editor > .d-footer {
+  grid-column: 1 / -1;
+}
+.trail-editor .trail-map-frame {
+  height: min(560px, 62vh);
+}
 .trail-tools {
   display: flex;
   flex-wrap: wrap;
@@ -2283,11 +2289,15 @@ button.proof:hover {
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
+  pointer-events: none;
 }
 .trail-line {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.trail-line.pending {
+  stroke-dasharray: 2 10;
 }
 .trail-line.hike,
 .trail-start.hike {
