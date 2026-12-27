@@ -101,7 +101,59 @@ function heightsAnswer(url) {
   return { elevation: Array.from({ length: count }, (_, index) => 900 + index) };
 }
 
+const DAY_SECONDS = 86_400;
+const CHESS_OPENINGS = ['Italian-Game-Two-Knights', 'Sicilian-Defense-Najdorf', 'Caro-Kann-Defense'];
+const CHESS_RESULTS = {
+  'Italian-Game-Two-Knights': ['win', 'win', 'agreed', 'win'],
+  'Sicilian-Defense-Najdorf': ['checkmated', 'resigned', 'win', 'timeout'],
+  'Caro-Kann-Defense': ['win', 'repetition'],
+};
+
+function chessGames() {
+  const now = Math.floor(Date.now() / 1000);
+  const games = CHESS_OPENINGS.flatMap((opening, openingIndex) =>
+    CHESS_RESULTS[opening].map((result, index) => ({ opening, result, order: openingIndex * 4 + index })),
+  );
+  return games.map(({ opening, result, order }) => {
+    const white = order % 2 === 0;
+    const own = { username: 'Ola_K', rating: 1100 + order * 10, result };
+    const other = { username: `rival${order}`, rating: 1150 + order, result: 'win' };
+    return {
+      url: `https://www.chess.com/game/live/${1000 + order}`,
+      end_time: now - (40 - order * 3) * DAY_SECONDS,
+      rules: 'chess',
+      time_class: order === 9 ? 'blitz' : 'rapid',
+      eco: `https://www.chess.com/openings/${opening}-3.Bc4`,
+      white: white ? own : other,
+      black: white ? other : own,
+    };
+  });
+}
+
+function chessAnswer(url) {
+  const login = url.pathname.split('/')[3];
+  if (login !== 'ola_k') {
+    return undefined;
+  }
+  const base = url.pathname.split('/games')[0];
+  if (url.pathname.endsWith('/stats')) {
+    return {
+      chess_rapid: { last: { rating: 1210 }, best: { rating: 1260 } },
+      chess_blitz: { last: { rating: 980 } },
+      tactics: { highest: { rating: 1740 } },
+    };
+  }
+  if (url.pathname.endsWith('/games/archives')) {
+    const month = new Date().toISOString().slice(0, 7).replace('-', '/');
+    return { archives: [`http://localhost${base}/games/${month}`] };
+  }
+  return { games: chessGames() };
+}
+
 function sportAnswer(url) {
+  if (url.pathname.startsWith('/pub/player/')) {
+    return chessAnswer(url);
+  }
   if (url.pathname.startsWith('/brouter')) {
     return routeAnswer(url);
   }
@@ -114,6 +166,10 @@ function sportAnswer(url) {
 export function startLookupStub(port) {
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', `http://localhost:${port}`);
+    if (url.pathname.startsWith('/pub/player/silent/')) {
+      response.writeHead(503).end();
+      return;
+    }
     const answer = sportAnswer(url);
     if (answer !== undefined) {
       response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(answer));

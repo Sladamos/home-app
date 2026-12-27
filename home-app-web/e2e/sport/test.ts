@@ -39,6 +39,8 @@ async function startOver(request: APIRequestContext) {
   }
   await removeAll(request, 'plans');
   await removeAll(request, 'exercises');
+  const forgotten = await request.delete(`${API}/chess-account`);
+  expect(forgotten.ok()).toBe(true);
 }
 
 export const test = base.extend<{ journal: SportJournal }>({

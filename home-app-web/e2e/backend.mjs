@@ -107,6 +107,7 @@ function lookupArguments(lookupUrl) {
     '--books.lookup.allow-local-links=true',
     `--home-app.sport.web.routing-address=${lookupUrl}/brouter`,
     `--home-app.sport.web.heights-address=${lookupUrl}/elevation`,
+    `--home-app.sport.web.chess-address=${lookupUrl}/pub`,
     `--home-app.sport.maps.wind-address=${lookupUrl}/wind/{latitude}/{longitude}`,
     ...['street', 'topographic', 'hiking-trails', 'cycling-trails', 'sea-marks'].map(
       (layer) =>
