@@ -83,22 +83,42 @@ function contentTypeOf(path) {
   return path.endsWith('.xml') ? 'application/xml' : 'application/json';
 }
 
+function shapeOf(points) {
+  let latitude = 0;
+  let longitude = 0;
+  const written = (value) => {
+    let rest = value < 0 ? ~(value << 1) : value << 1;
+    let text = '';
+    while (rest >= 0x20) {
+      text += String.fromCharCode((0x20 | (rest & 0x1f)) + 63);
+      rest >>= 5;
+    }
+    return text + String.fromCharCode(rest + 63);
+  };
+  return points
+    .map(([pointLatitude, pointLongitude]) => {
+      const nextLatitude = Math.round(pointLatitude * 1e6);
+      const nextLongitude = Math.round(pointLongitude * 1e6);
+      const text = written(nextLatitude - latitude) + written(nextLongitude - longitude);
+      latitude = nextLatitude;
+      longitude = nextLongitude;
+      return text;
+    })
+    .join('');
+}
+
 function routeAnswer(url) {
-  const lonlats = (url.searchParams.get('lonlats') ?? '')
-    .split('|')
-    .map((pair) => pair.split(',').map(Number));
-  const [[fromLongitude, fromLatitude], [toLongitude, toLatitude]] = lonlats;
-  const coordinates = [0, 1, 2, 3, 4].map((step) => [
-    fromLongitude + ((toLongitude - fromLongitude) * step) / 4,
-    fromLatitude + ((toLatitude - fromLatitude) * step) / 4,
-    1000 + step * 50,
+  const [from, to] = JSON.parse(url.searchParams.get('json') ?? '{}').locations;
+  const points = [0, 1, 2, 3, 4].map((step) => [
+    from.lat + ((to.lat - from.lat) * step) / 4,
+    from.lon + ((to.lon - from.lon) * step) / 4,
   ]);
-  return { features: [{ geometry: { coordinates } }] };
+  return { trip: { legs: [{ shape: shapeOf(points) }] } };
 }
 
 function heightsAnswer(url) {
   const count = (url.searchParams.get('latitude') ?? '').split(',').length;
-  return { elevation: Array.from({ length: count }, (_, index) => 900 + index) };
+  return { elevation: Array.from({ length: count }, (_, index) => 1000 + index * 50) };
 }
 
 const DAY_SECONDS = 86_400;
@@ -162,7 +182,7 @@ function sportAnswer(url) {
   if (url.pathname.startsWith('/pub/player/')) {
     return chessAnswer(url);
   }
-  if (url.pathname.startsWith('/brouter')) {
+  if (url.pathname.startsWith('/valhalla/route')) {
     return routeAnswer(url);
   }
   if (url.pathname.startsWith('/elevation')) {

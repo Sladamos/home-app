@@ -3,6 +3,7 @@ package com.sladamos.sport.infrastructure.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sladamos.sport.domain.exception.InvalidSportValueException;
 import com.sladamos.sport.domain.exception.SportServiceUnavailableException;
 import com.sladamos.sport.domain.trail.TrackLine;
 import com.sladamos.sport.domain.trail.TrackPoint;
@@ -12,6 +13,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -36,16 +38,16 @@ class SportWebAdaptersTest {
     @BeforeEach
     void startServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/brouter", exchange -> answer(exchange, routingAnswer));
+        server.createContext("/valhalla/route", exchange -> answer(exchange, routingAnswer));
         server.createContext("/elevation", exchange -> answer(exchange, heightsFor(exchange)));
         server.start();
         String base = "http://127.0.0.1:" + server.getAddress().getPort();
         answerStatus = 200;
         sportWebProperties = new SportWebProperties(
                 Duration.ofSeconds(2),
-                URI.create(base + "/brouter"),
-                "hiking-beta",
-                "trekking",
+                URI.create(base + "/valhalla/route"),
+                "pedestrian",
+                "bicycle",
                 URI.create(base + "/elevation"),
                 URI.create(base + "/pub"));
         sportWebClient =
@@ -58,33 +60,48 @@ class SportWebAdaptersTest {
     }
 
     @Test
-    void routesAlongTrailsWithTheProfileOfTheKind() {
-        routingAnswer = "{\"features\":[{\"geometry\":{\"coordinates\":"
-                + "[[19.98,49.27,1010],[19.95,49.26,1400],[19.93,49.25,1894]]}}]}";
-        BRouterTrailRouting routing = new BRouterTrailRouting(sportWebProperties, sportWebClient);
+    void routesAlongPathsWithTheCostingOfTheKindJoiningTheLegs() {
+        routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\"},"
+                + "{\"shape\":\"_}q}|A_zs`e@~oR~`f@\"}]}}";
+        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
 
-        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
+        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(3));
         routing.along(TrailKind.RIDE, waypoints(2));
 
         assertThat(hike.points())
                 .containsExactly(
-                        new TrackPoint(49.27, 19.98, Optional.of(1010.0)),
-                        new TrackPoint(49.26, 19.95, Optional.of(1400.0)),
-                        new TrackPoint(49.25, 19.93, Optional.of(1894.0)));
-        assertThat(questions.get(0)).contains("profile=hiking-beta").contains("lonlats=19.900000,49.000000%7C");
-        assertThat(questions.get(1)).contains("profile=trekking");
+                        new TrackPoint(49.27, 19.98, Optional.empty()),
+                        new TrackPoint(49.26, 19.95, Optional.empty()),
+                        new TrackPoint(49.25, 19.93, Optional.empty()));
+        String hikeQuestion = URLDecoder.decode(questions.get(0), StandardCharsets.UTF_8);
+        assertThat(hikeQuestion)
+                .contains("\"costing\":\"pedestrian\"")
+                .contains("\"max_hiking_difficulty\":6")
+                .contains("{\"lat\":49.000000,\"lon\":19.900000}");
+        assertThat(URLDecoder.decode(questions.get(1), StandardCharsets.UTF_8)).contains("\"costing\":\"bicycle\"");
     }
 
     @Test
     void tellsWhenTheRoutingCannotHelp() {
-        BRouterTrailRouting routing = new BRouterTrailRouting(sportWebProperties, sportWebClient);
-        routingAnswer = "{\"features\":[]}";
+        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+        routingAnswer = "{\"trip\":{\"legs\":[]}}";
 
         assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(2)))
                 .isInstanceOf(SportServiceUnavailableException.class)
                 .hasMessage("sport.routing.unavailable");
-        answerStatus = 500;
+        routingAnswer = "{\"error_code\":171,\"error\":\"No suitable edges near location\"}";
+        answerStatus = 400;
         assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(2))).hasMessage("sport.routing.unavailable");
+    }
+
+    @Test
+    void refusesTooManyWaypoints() {
+        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+
+        assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(51)))
+                .isInstanceOf(InvalidSportValueException.class)
+                .hasMessage("sport.validation.waypoints");
+        assertThat(questions).isEmpty();
     }
 
     @Test
