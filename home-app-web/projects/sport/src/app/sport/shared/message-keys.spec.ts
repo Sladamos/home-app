@@ -7,13 +7,30 @@ import { SIDE_PAGES, SIDE_SECTIONS } from '../sport-layout';
 
 const LANGUAGES = { pl, en };
 const PLURALS = ['one', 'few', 'many', 'other'];
+const TRAIL_TEXTS = [
+  'new',
+  'edit',
+  'added',
+  'trashed',
+  'trips',
+  'follow',
+  'speed',
+  'doneIt',
+  'empty',
+];
 
 const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'sport.side': [...SIDE_PAGES, ...SIDE_SECTIONS],
   'sport.swim.styles': SWIM_STYLES,
   'sport.range': HEALTH_RANGES,
   'sport.backup.working': BACKUP_WORKS,
-  'sport.trash.kinds': ['swim', 'workout', 'weight', 'bloodPressure'],
+  'sport.trash.kinds': ['swim', 'workout', 'weight', 'bloodPressure', 'trip', 'route'],
+  'sport.trail.hike': TRAIL_TEXTS,
+  'sport.trail.ride': TRAIL_TEXTS,
+  'sport.trail.hike.count': PLURALS,
+  'sport.trail.ride.count': PLURALS,
+  'sport.trail.counts.trips': PLURALS,
+  'sport.trail.counts.routes': PLURALS,
   'sport.gym.kinds': EXERCISE_KINDS,
   'sport.gym.weekdays': WEEKDAYS,
   'sport.gym.weekdaysShort': WEEKDAYS,

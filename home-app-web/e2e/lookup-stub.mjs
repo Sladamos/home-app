@@ -83,8 +83,48 @@ function contentTypeOf(path) {
   return path.endsWith('.xml') ? 'application/xml' : 'application/json';
 }
 
+function routeAnswer(url) {
+  const lonlats = (url.searchParams.get('lonlats') ?? '')
+    .split('|')
+    .map((pair) => pair.split(',').map(Number));
+  const [[fromLongitude, fromLatitude], [toLongitude, toLatitude]] = lonlats;
+  const coordinates = [0, 1, 2, 3, 4].map((step) => [
+    fromLongitude + ((toLongitude - fromLongitude) * step) / 4,
+    fromLatitude + ((toLatitude - fromLatitude) * step) / 4,
+    1000 + step * 50,
+  ]);
+  return { features: [{ geometry: { coordinates } }] };
+}
+
+function heightsAnswer(url) {
+  const count = (url.searchParams.get('latitude') ?? '').split(',').length;
+  return { elevation: Array.from({ length: count }, (_, index) => 900 + index) };
+}
+
+function sportAnswer(url) {
+  if (url.pathname.startsWith('/brouter')) {
+    return routeAnswer(url);
+  }
+  if (url.pathname.startsWith('/elevation')) {
+    return heightsAnswer(url);
+  }
+  return undefined;
+}
+
 export function startLookupStub(port) {
   const server = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', `http://localhost:${port}`);
+    const answer = sportAnswer(url);
+    if (answer !== undefined) {
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(answer));
+      return;
+    }
+    if (url.pathname.startsWith('/tiles/')) {
+      response
+        .writeHead(200, { 'Content-Type': 'image/png' })
+        .end(readFileSync(join(fixtures, 'cover.png')));
+      return;
+    }
     const file = fileFor(new URL(request.url ?? '/', `http://localhost:${port}`));
     if (!file) {
       response.writeHead(404).end();
