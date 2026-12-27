@@ -32,18 +32,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -62,8 +52,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -117,18 +117,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -147,8 +137,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -184,18 +184,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -214,8 +204,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -242,18 +242,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -272,8 +262,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -312,18 +312,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Another weight was already measured that day",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -342,8 +332,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Another weight was already measured that day",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -397,18 +397,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Another weight was already measured that day",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -427,8 +417,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Another weight was already measured that day",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -464,18 +464,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -494,8 +484,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -522,18 +522,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Another weight was measured that day in the meantime",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -552,8 +542,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Another weight was measured that day in the meantime",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -592,18 +592,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -622,8 +612,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -677,18 +677,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -707,8 +697,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -744,18 +744,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -774,8 +764,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -802,18 +802,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -832,8 +822,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -862,18 +862,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -892,8 +882,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -937,18 +937,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -967,8 +957,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1024,18 +1024,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1054,8 +1044,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1109,18 +1109,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1139,8 +1129,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1176,18 +1176,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1206,8 +1196,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1234,18 +1234,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1264,8 +1254,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1304,18 +1304,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1334,8 +1324,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1389,18 +1389,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1419,8 +1409,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1456,18 +1456,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1486,8 +1476,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1514,18 +1514,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1544,8 +1534,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1584,18 +1584,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1614,8 +1604,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1659,18 +1659,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1689,8 +1679,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1727,18 +1727,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1757,8 +1747,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1804,18 +1804,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1834,8 +1824,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1879,18 +1879,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1909,8 +1899,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1947,18 +1947,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1977,8 +1967,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1996,6 +1996,454 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/sport/cruises/{id}" : {
+      "put" : {
+        "tags" : [ "Sport cruises" ],
+        "operationId" : "putSportCruise",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutSportCruiseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Cruise added",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportCruiseView"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Cruise replaced, its logbook kept",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportCruiseView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Sport cruises" ],
+        "operationId" : "patchSportCruise",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PatchSportCruiseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The sent parts replaced, the rest kept",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportCruiseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/cruises/{id}/logbook/{entryId}" : {
+      "put" : {
+        "tags" : [ "Sport cruises" ],
+        "operationId" : "putSportLogbookEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "entryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutSportLogbookEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Logbook entry added",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportCruiseView"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Logbook entry replaced",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportCruiseView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Sport cruises" ],
+        "operationId" : "removeSportLogbookEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "entryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Logbook entry removed for good",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportCruiseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/cruise-trash/{id}" : {
+      "put" : {
+        "tags" : [ "Sport cruise trash" ],
+        "operationId" : "putSportCruiseInTrash",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The cruise waits with its logbook in the trash for 30 days"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Sport cruise trash" ],
+        "operationId" : "restoreSportCruiseFromTrash",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The cruise is back"
           }
         }
       }
@@ -2024,18 +2472,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2054,8 +2492,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2109,18 +2557,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2139,8 +2577,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2176,18 +2624,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2206,8 +2644,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2234,18 +2682,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2264,8 +2702,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2285,18 +2733,8 @@
         "tags" : [ "Sport backup" ],
         "operationId" : "downloadSportBackup",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2315,8 +2753,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2353,18 +2801,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The file is not a backup of sport",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2383,8 +2821,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup of sport",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2415,18 +2863,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2445,8 +2883,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2483,18 +2931,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2513,8 +2951,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2554,18 +3002,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2584,8 +3022,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2626,18 +3074,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "The file is not a backup of sport",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2656,8 +3094,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "The file is not a backup of sport",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2684,18 +3132,8 @@
         "tags" : [ "Sport workouts" ],
         "operationId" : "sportWorkouts",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2714,8 +3152,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2745,18 +3193,8 @@
         "tags" : [ "Sport workout trash" ],
         "operationId" : "sportWorkoutTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2775,8 +3213,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2804,18 +3252,8 @@
         "tags" : [ "Sport workout trash" ],
         "operationId" : "emptySportWorkoutTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2834,8 +3272,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2855,18 +3303,8 @@
         "tags" : [ "Sport weights" ],
         "operationId" : "sportWeights",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2885,8 +3323,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2916,18 +3364,8 @@
         "tags" : [ "Sport weight trash" ],
         "operationId" : "sportWeightTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2946,8 +3384,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2975,18 +3423,8 @@
         "tags" : [ "Sport weight trash" ],
         "operationId" : "emptySportWeightTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3005,8 +3443,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3026,18 +3474,8 @@
         "tags" : [ "Sport trips" ],
         "operationId" : "sportTrips",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3056,8 +3494,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3087,18 +3535,8 @@
         "tags" : [ "Sport trip trash" ],
         "operationId" : "sportTripTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3117,8 +3555,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3146,18 +3594,8 @@
         "tags" : [ "Sport trip trash" ],
         "operationId" : "emptySportTripTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3176,8 +3614,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3206,18 +3654,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3236,8 +3674,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3276,18 +3724,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3306,8 +3744,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3335,18 +3783,8 @@
         "tags" : [ "Sport swims" ],
         "operationId" : "sportSwims",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3365,8 +3803,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3396,18 +3844,8 @@
         "tags" : [ "Sport swim trash" ],
         "operationId" : "sportSwimTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3426,8 +3864,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3455,18 +3903,8 @@
         "tags" : [ "Sport swim trash" ],
         "operationId" : "emptySportSwimTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3485,8 +3923,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3506,18 +3954,8 @@
         "tags" : [ "Sport routes" ],
         "operationId" : "sportRoutes",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3536,8 +3974,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3567,18 +4015,8 @@
         "tags" : [ "Sport route trash" ],
         "operationId" : "sportRouteTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3597,8 +4035,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3626,18 +4074,8 @@
         "tags" : [ "Sport route trash" ],
         "operationId" : "emptySportRouteTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3656,8 +4094,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3677,18 +4125,8 @@
         "tags" : [ "Sport training plans" ],
         "operationId" : "sportPlans",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3707,8 +4145,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3738,18 +4186,8 @@
         "tags" : [ "Sport track tools" ],
         "operationId" : "sportMapSettings",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3768,8 +4206,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3796,18 +4244,8 @@
         "tags" : [ "Sport exercises" ],
         "operationId" : "sportExercises",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3826,8 +4264,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3852,23 +4300,13 @@
         }
       }
     },
-    "/api/sport/blood-pressures" : {
+    "/api/sport/cruises" : {
       "get" : {
-        "tags" : [ "Sport blood pressures" ],
-        "operationId" : "sportBloodPressures",
+        "tags" : [ "Sport cruises" ],
+        "operationId" : "sportCruises",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3887,8 +4325,189 @@
               }
             }
           },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SportCruiseView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/cruise-trash" : {
+      "get" : {
+        "tags" : [ "Sport cruise trash" ],
+        "operationId" : "sportCruiseTrash",
+        "responses" : {
           "422" : {
             "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SportTrashedCruiseView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Sport cruise trash" ],
+        "operationId" : "emptySportCruiseTrash",
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Cruises from the trash do not exist any more"
+          }
+        }
+      }
+    },
+    "/api/sport/blood-pressures" : {
+      "get" : {
+        "tags" : [ "Sport blood pressures" ],
+        "operationId" : "sportBloodPressures",
+        "responses" : {
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3918,18 +4537,8 @@
         "tags" : [ "Sport blood pressure trash" ],
         "operationId" : "sportBloodPressureTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3948,8 +4557,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3977,18 +4596,8 @@
         "tags" : [ "Sport blood pressure trash" ],
         "operationId" : "emptySportBloodPressureTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "400" : {
-            "description" : "Bad Request",
+          "422" : {
+            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4007,8 +4616,18 @@
               }
             }
           },
-          "422" : {
-            "description" : "Unprocessable Content",
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4671,6 +5290,209 @@
         },
         "required" : [ "id", "kind", "name" ]
       },
+      "PutSportCruiseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "board" : {
+            "$ref" : "#/components/schemas/SportCruiseBoardRequest"
+          },
+          "sailing" : {
+            "$ref" : "#/components/schemas/SportSailingHoursRequest"
+          },
+          "waypoints" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportWaypointRequest"
+            }
+          }
+        },
+        "required" : [ "board", "from", "name", "to" ]
+      },
+      "SportCruiseBoardRequest" : {
+        "type" : "object",
+        "properties" : {
+          "yacht" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "CREW", "WATCH_OFFICER", "HELMSMAN", "SKIPPER" ]
+          },
+          "skipper" : {
+            "type" : "string"
+          },
+          "crew" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "role" ]
+      },
+      "SportSailingHoursRequest" : {
+        "type" : "object",
+        "properties" : {
+          "hours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nightHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SportWaypointRequest" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "latitude", "longitude" ]
+      },
+      "SportCruiseView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "yacht" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "CREW", "WATCH_OFFICER", "HELMSMAN", "SKIPPER" ]
+          },
+          "skipper" : {
+            "type" : "string"
+          },
+          "crew" : {
+            "type" : "string"
+          },
+          "hours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nightHours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "waypoints" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportWaypointView"
+            }
+          },
+          "logbook" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLogbookEntryView"
+            }
+          }
+        },
+        "required" : [ "crew", "from", "hours", "id", "logbook", "name", "nightHours", "role", "skipper", "to", "waypoints", "yacht" ]
+      },
+      "SportLogbookEntryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "windForce" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "windDirection" : {
+            "type" : "string",
+            "enum" : [ "N", "NE", "E", "SE", "S", "SW", "W", "NW" ]
+          },
+          "course" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "course", "id", "text", "windDirection", "windForce" ]
+      },
+      "SportWaypointView" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "latitude", "longitude", "name" ]
+      },
+      "PutSportLogbookEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "windForce" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "windDirection" : {
+            "type" : "string",
+            "enum" : [ "N", "NE", "E", "SE", "S", "SW", "W", "NW" ]
+          },
+          "course" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "text", "windDirection", "windForce" ]
+      },
       "PutSportBloodPressureRequest" : {
         "type" : "object",
         "properties" : {
@@ -4830,9 +5652,13 @@
           "trips" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "cruises" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         },
-        "required" : [ "bloodPressures", "createdAt", "exercises", "plans", "routes", "swims", "trips", "weights", "workouts" ]
+        "required" : [ "bloodPressures", "createdAt", "cruises", "exercises", "plans", "routes", "swims", "trips", "weights", "workouts" ]
       },
       "PatchSportWorkoutRequest" : {
         "type" : "object",
@@ -4967,6 +5793,34 @@
           "kind" : {
             "type" : "string",
             "enum" : [ "WEIGHTED", "BODYWEIGHT", "TIMED" ]
+          }
+        }
+      },
+      "PatchSportCruiseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "board" : {
+            "$ref" : "#/components/schemas/SportCruiseBoardRequest"
+          },
+          "sailing" : {
+            "$ref" : "#/components/schemas/SportSailingHoursRequest"
+          },
+          "waypoints" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportWaypointRequest"
+            }
           }
         }
       },
@@ -5166,9 +6020,44 @@
           },
           "cyclingTrails" : {
             "$ref" : "#/components/schemas/SportMapLayerView"
+          },
+          "seaMarks" : {
+            "$ref" : "#/components/schemas/SportMapLayerView"
+          },
+          "windAddress" : {
+            "type" : "string"
           }
         },
-        "required" : [ "cyclingTrails", "hikingTrails", "street", "topographic" ]
+        "required" : [ "cyclingTrails", "hikingTrails", "seaMarks", "street", "topographic", "windAddress" ]
+      },
+      "SportTrashedCruiseView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "trashedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "purgedOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "from", "id", "name", "purgedOn", "to", "trashedOn" ]
       },
       "SportTrashedBloodPressureView" : {
         "type" : "object",

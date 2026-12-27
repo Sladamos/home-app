@@ -12,6 +12,7 @@ import { SportKind } from '../data/sport-api.service';
 import { GymService } from '../gym/gym.service';
 import { BloodPressureService } from '../health/blood-pressure.service';
 import { WeightService } from '../health/weight.service';
+import { SailingService } from '../sailing/sailing.service';
 import { SportDayService } from '../shared/sport-day.service';
 import { SportSavingService } from '../shared/sport-saving.service';
 import { SportTextService } from '../shared/sport-text.service';
@@ -88,6 +89,7 @@ export class TrashPage {
   private readonly bloodPressureService = inject(BloodPressureService);
   private readonly gymService = inject(GymService);
   private readonly trailService = inject(TrailService);
+  private readonly sailingService = inject(SailingService);
   private readonly sportTextService = inject(SportTextService);
   private readonly sportDayService = inject(SportDayService);
   private readonly clockService = inject(ClockService);
@@ -148,7 +150,23 @@ export class TrashPage {
       trashedOn,
       purgedOn,
     }));
-    const entries = [...swims, ...trips, ...routes, ...workouts, ...weights, ...readings];
+    const cruises = this.sailingService.trash().map(({ entry, trashedOn, purgedOn }) => ({
+      kind: 'cruise' as const,
+      id: entry.id,
+      title: entry.name,
+      when: this.localFormatService.shortDate(entry.from),
+      trashedOn,
+      purgedOn,
+    }));
+    const entries = [
+      ...swims,
+      ...cruises,
+      ...trips,
+      ...routes,
+      ...workouts,
+      ...weights,
+      ...readings,
+    ];
     return entries.sort((first, second) => second.trashedOn.localeCompare(first.trashedOn));
   });
 
@@ -191,6 +209,7 @@ export class TrashPage {
       this.bloodPressureService.emptyTrash(),
       this.gymService.emptyTrash(),
       this.trailService.emptyTrash(),
+      this.sailingService.emptyTrash(),
     );
     this.sportSavingService.save(emptying, () =>
       this.toastService.show({ messageKey: 'sport.trash.emptied' }),
@@ -205,6 +224,8 @@ export class TrashPage {
         return this.weightService.restore(entry.id);
       case 'workout':
         return this.gymService.restore(entry.id);
+      case 'cruise':
+        return this.sailingService.restore(entry.id);
       case 'route':
       case 'trip':
         return this.trailService.restore(entry.kind, entry.id);

@@ -232,6 +232,71 @@ export type SportExerciseView = {
   kind: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
 };
 
+export type PutSportCruiseRequest = {
+  name: string;
+  from: string;
+  to: string;
+  board: SportCruiseBoardRequest;
+  sailing?: SportSailingHoursRequest;
+  waypoints?: Array<SportWaypointRequest>;
+};
+
+export type SportCruiseBoardRequest = {
+  yacht?: string;
+  role: 'CREW' | 'WATCH_OFFICER' | 'HELMSMAN' | 'SKIPPER';
+  skipper?: string;
+  crew?: string;
+};
+
+export type SportSailingHoursRequest = {
+  hours?: number;
+  nightHours?: number;
+};
+
+export type SportWaypointRequest = {
+  latitude: number;
+  longitude: number;
+  name?: string;
+};
+
+export type SportCruiseView = {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
+  yacht: string;
+  role: 'CREW' | 'WATCH_OFFICER' | 'HELMSMAN' | 'SKIPPER';
+  skipper: string;
+  crew: string;
+  hours: number;
+  nightHours: number;
+  waypoints: Array<SportWaypointView>;
+  logbook: Array<SportLogbookEntryView>;
+};
+
+export type SportLogbookEntryView = {
+  id: string;
+  at: string;
+  windForce: number;
+  windDirection: 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+  course: number;
+  text: string;
+};
+
+export type SportWaypointView = {
+  latitude: number;
+  longitude: number;
+  name: string;
+};
+
+export type PutSportLogbookEntryRequest = {
+  at: string;
+  windForce: number;
+  windDirection: 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+  course?: number;
+  text: string;
+};
+
 export type PutSportBloodPressureRequest = {
   measuredAt?: string;
   reading?: SportBloodPressureReadingRequest;
@@ -283,6 +348,7 @@ export type SportBackupSummaryView = {
   workouts: number;
   routes: number;
   trips: number;
+  cruises: number;
 };
 
 /**
@@ -337,6 +403,15 @@ export type PatchSportTrainingPlanRequest = {
 export type PatchSportExerciseRequest = {
   name?: string;
   kind?: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
+};
+
+export type PatchSportCruiseRequest = {
+  name?: string;
+  from?: string;
+  to?: string;
+  board?: SportCruiseBoardRequest;
+  sailing?: SportSailingHoursRequest;
+  waypoints?: Array<SportWaypointRequest>;
 };
 
 export type PatchSportBloodPressureRequest = {
@@ -402,6 +477,17 @@ export type SportMapSettingsView = {
   topographic: SportMapLayerView;
   hikingTrails: SportMapLayerView;
   cyclingTrails: SportMapLayerView;
+  seaMarks: SportMapLayerView;
+  windAddress: string;
+};
+
+export type SportTrashedCruiseView = {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
+  trashedOn: string;
+  purgedOn: string;
 };
 
 export type SportTrashedBloodPressureView = {
@@ -1557,6 +1643,258 @@ export type PutSportExerciseResponses = {
 
 export type PutSportExerciseResponse = PutSportExerciseResponses[keyof PutSportExerciseResponses];
 
+export type PatchSportCruiseData = {
+  body: PatchSportCruiseRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/cruises/{id}';
+};
+
+export type PatchSportCruiseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PatchSportCruiseError = PatchSportCruiseErrors[keyof PatchSportCruiseErrors];
+
+export type PatchSportCruiseResponses = {
+  /**
+   * The sent parts replaced, the rest kept
+   */
+  200: SportCruiseView;
+};
+
+export type PatchSportCruiseResponse = PatchSportCruiseResponses[keyof PatchSportCruiseResponses];
+
+export type PutSportCruiseData = {
+  body: PutSportCruiseRequest;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/cruises/{id}';
+};
+
+export type PutSportCruiseErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportCruiseError = PutSportCruiseErrors[keyof PutSportCruiseErrors];
+
+export type PutSportCruiseResponses = {
+  /**
+   * Cruise replaced, its logbook kept
+   */
+  200: SportCruiseView;
+  /**
+   * Cruise added
+   */
+  201: SportCruiseView;
+};
+
+export type PutSportCruiseResponse = PutSportCruiseResponses[keyof PutSportCruiseResponses];
+
+export type RemoveSportLogbookEntryData = {
+  body?: never;
+  path: {
+    id: string;
+    entryId: string;
+  };
+  query?: never;
+  url: '/api/sport/cruises/{id}/logbook/{entryId}';
+};
+
+export type RemoveSportLogbookEntryErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RemoveSportLogbookEntryError =
+  RemoveSportLogbookEntryErrors[keyof RemoveSportLogbookEntryErrors];
+
+export type RemoveSportLogbookEntryResponses = {
+  /**
+   * Logbook entry removed for good
+   */
+  200: SportCruiseView;
+};
+
+export type RemoveSportLogbookEntryResponse =
+  RemoveSportLogbookEntryResponses[keyof RemoveSportLogbookEntryResponses];
+
+export type PutSportLogbookEntryData = {
+  body: PutSportLogbookEntryRequest;
+  path: {
+    id: string;
+    entryId: string;
+  };
+  query?: never;
+  url: '/api/sport/cruises/{id}/logbook/{entryId}';
+};
+
+export type PutSportLogbookEntryErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportLogbookEntryError =
+  PutSportLogbookEntryErrors[keyof PutSportLogbookEntryErrors];
+
+export type PutSportLogbookEntryResponses = {
+  /**
+   * Logbook entry replaced
+   */
+  200: SportCruiseView;
+  /**
+   * Logbook entry added
+   */
+  201: SportCruiseView;
+};
+
+export type PutSportLogbookEntryResponse =
+  PutSportLogbookEntryResponses[keyof PutSportLogbookEntryResponses];
+
+export type RestoreSportCruiseFromTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/cruise-trash/{id}';
+};
+
+export type RestoreSportCruiseFromTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type RestoreSportCruiseFromTrashError =
+  RestoreSportCruiseFromTrashErrors[keyof RestoreSportCruiseFromTrashErrors];
+
+export type RestoreSportCruiseFromTrashResponses = {
+  /**
+   * The cruise is back
+   */
+  204: void;
+};
+
+export type RestoreSportCruiseFromTrashResponse =
+  RestoreSportCruiseFromTrashResponses[keyof RestoreSportCruiseFromTrashResponses];
+
+export type PutSportCruiseInTrashData = {
+  body?: never;
+  path: {
+    id: string;
+  };
+  query?: never;
+  url: '/api/sport/cruise-trash/{id}';
+};
+
+export type PutSportCruiseInTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportCruiseInTrashError =
+  PutSportCruiseInTrashErrors[keyof PutSportCruiseInTrashErrors];
+
+export type PutSportCruiseInTrashResponses = {
+  /**
+   * The cruise waits with its logbook in the trash for 30 days
+   */
+  204: void;
+};
+
+export type PutSportCruiseInTrashResponse =
+  PutSportCruiseInTrashResponses[keyof PutSportCruiseInTrashResponses];
+
 export type PatchSportBloodPressureData = {
   body: PatchSportBloodPressureRequest;
   path: {
@@ -2702,6 +3040,119 @@ export type SportExercisesResponses = {
 };
 
 export type SportExercisesResponse = SportExercisesResponses[keyof SportExercisesResponses];
+
+export type SportCruisesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/cruises';
+};
+
+export type SportCruisesErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportCruisesError = SportCruisesErrors[keyof SportCruisesErrors];
+
+export type SportCruisesResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportCruiseView>;
+};
+
+export type SportCruisesResponse = SportCruisesResponses[keyof SportCruisesResponses];
+
+export type EmptySportCruiseTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/cruise-trash';
+};
+
+export type EmptySportCruiseTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type EmptySportCruiseTrashError =
+  EmptySportCruiseTrashErrors[keyof EmptySportCruiseTrashErrors];
+
+export type EmptySportCruiseTrashResponses = {
+  /**
+   * Cruises from the trash do not exist any more
+   */
+  204: void;
+};
+
+export type EmptySportCruiseTrashResponse =
+  EmptySportCruiseTrashResponses[keyof EmptySportCruiseTrashResponses];
+
+export type SportCruiseTrashData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/cruise-trash';
+};
+
+export type SportCruiseTrashErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportCruiseTrashError = SportCruiseTrashErrors[keyof SportCruiseTrashErrors];
+
+export type SportCruiseTrashResponses = {
+  /**
+   * OK
+   */
+  200: Array<SportTrashedCruiseView>;
+};
+
+export type SportCruiseTrashResponse = SportCruiseTrashResponses[keyof SportCruiseTrashResponses];
 
 export type SportBloodPressuresData = {
   body?: never;

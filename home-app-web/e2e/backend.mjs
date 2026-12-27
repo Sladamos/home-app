@@ -107,7 +107,8 @@ function lookupArguments(lookupUrl) {
     '--books.lookup.allow-local-links=true',
     `--home-app.sport.web.routing-address=${lookupUrl}/brouter`,
     `--home-app.sport.web.heights-address=${lookupUrl}/elevation`,
-    ...['street', 'topographic', 'hiking-trails', 'cycling-trails'].map(
+    `--home-app.sport.maps.wind-address=${lookupUrl}/wind/{latitude}/{longitude}`,
+    ...['street', 'topographic', 'hiking-trails', 'cycling-trails', 'sea-marks'].map(
       (layer) =>
         `--home-app.sport.maps.${layer}.address=${lookupUrl}/tiles/${layer}/{z}/{x}/{y}.png`,
     ),

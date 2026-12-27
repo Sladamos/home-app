@@ -13,6 +13,7 @@
   --gym: #f2994a;
   --hike: #6cc35a;
   --ride: #e9b52a;
+  --sail: #3fc1d6;
   --series-1: #338ced;
   --series-2: #e76624;
 }
@@ -32,6 +33,7 @@
   --gym: #c4620f;
   --hike: #3f8f2f;
   --ride: #a87800;
+  --sail: #0e7c8e;
   --series-1: #257de0;
   --series-2: #f47230;
 }
@@ -2438,5 +2440,161 @@ button.proof:hover {
   }
   .trail-map-frame.tall {
     height: 420px;
+  }
+}
+
+.cruise-chips {
+  margin: 14px 0 12px;
+}
+.cruise-card,
+.cruise-logbook {
+  display: grid;
+  gap: 12px;
+}
+.cruise-logbook {
+  margin-top: 14px;
+}
+.cruise-card h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cruise-card h3 .pill {
+  padding: 2px 10px;
+  border-color: var(--sail);
+  color: var(--sail);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.cruise-card h3 .pill.done {
+  border-color: var(--line);
+  color: var(--muted);
+}
+.cruise-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.trail-map-frame.sea {
+  height: 460px;
+}
+.cruise-map-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cruise-map-bar a.btn {
+  text-decoration: none;
+}
+.cruise-side {
+  display: grid;
+  gap: 10px;
+}
+.cruise-side h4 {
+  margin: 0;
+}
+.cruise-legs,
+.cruise-log {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cruise-legs th,
+.cruise-log th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--soft-line);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+}
+.cruise-legs td,
+.cruise-log td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--soft-line);
+  vertical-align: top;
+}
+.cruise-legs .num,
+.cruise-log .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cruise-legs tr.total td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+.cruise-log .row-open {
+  padding: 0;
+}
+.cruise-log .log-text {
+  white-space: pre-line;
+}
+.wind-cell {
+  white-space: nowrap;
+}
+.wind-arrow {
+  display: inline-block;
+  color: var(--sail);
+  font-weight: 700;
+}
+.cruise-points {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cruise-points li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cruise-points .in {
+  flex: 1;
+  min-width: 0;
+}
+.cruise-point-number {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sail);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.sea-line {
+  fill: none;
+  stroke: var(--sail);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sea-line.planned {
+  stroke-dasharray: 8 8;
+}
+.sea-point {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--sail);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px #0006;
+}
+.sea-point.last {
+  border-color: var(--sail);
+  background: #fff;
+  color: var(--sail);
+}
+@media (max-width: 1080px) {
+  .cruise-split {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

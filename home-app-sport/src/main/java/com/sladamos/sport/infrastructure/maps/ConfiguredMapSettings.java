@@ -20,7 +20,9 @@ public class ConfiguredMapSettings implements MapSettingsSource {
                 viewOf(sportMapProperties.street()),
                 viewOf(sportMapProperties.topographic()),
                 viewOf(sportMapProperties.hikingTrails()),
-                viewOf(sportMapProperties.cyclingTrails()));
+                viewOf(sportMapProperties.cyclingTrails()),
+                viewOf(sportMapProperties.seaMarks()),
+                sportMapProperties.windAddress());
     }
 
     private MapLayerView viewOf(SportMapLayer layer) {

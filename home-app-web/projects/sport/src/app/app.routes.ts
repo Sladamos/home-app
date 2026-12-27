@@ -12,6 +12,11 @@ export const routes: Routes = [
         loadComponent: () => import('./sport/swim/swim-page').then((module) => module.SwimPage),
       },
       {
+        path: 'sailing',
+        loadComponent: () =>
+          import('./sport/sailing/sailing-page').then((module) => module.SailingPage),
+      },
+      {
         path: 'mountains',
         data: { trailKind: 'HIKE' },
         loadComponent: () => import('./sport/trail/trail-page').then((module) => module.TrailPage),

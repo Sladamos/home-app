@@ -3,6 +3,7 @@ package com.sladamos.sport.domain.contents;
 import com.sladamos.sport.domain.exception.InvalidSportValueException;
 import com.sladamos.sport.domain.health.BloodPressureMeasurement;
 import com.sladamos.sport.domain.health.WeightMeasurement;
+import com.sladamos.sport.domain.sailing.Cruise;
 import com.sladamos.sport.domain.swim.Swim;
 import java.util.List;
 
@@ -11,7 +12,8 @@ public record SportContents(
         List<WeightMeasurement> weights,
         List<BloodPressureMeasurement> bloodPressures,
         GymContents gym,
-        TrailContents trails) {
+        TrailContents trails,
+        List<Cruise> cruises) {
 
     public SportContents {
         swims = List.copyOf(swims);
@@ -19,6 +21,7 @@ public record SportContents(
         bloodPressures = List.copyOf(bloodPressures);
         gym = gym == null ? new GymContents(List.of(), List.of(), List.of()) : gym;
         trails = trails == null ? new TrailContents(List.of(), List.of(), List.of()) : trails;
+        cruises = cruises == null ? List.of() : List.copyOf(cruises);
         if (twoWeightsOnOneDay(weights)) {
             throw new InvalidSportValueException("sport.validation.contents");
         }

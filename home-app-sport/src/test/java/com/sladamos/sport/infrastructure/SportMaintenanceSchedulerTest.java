@@ -25,6 +25,9 @@ class SportMaintenanceSchedulerTest {
 
     @BeforeEach
     void startEmpty() {
+        jdbcTemplate.update("DELETE FROM sport.logbook_entry");
+        jdbcTemplate.update("DELETE FROM sport.cruise_waypoint");
+        jdbcTemplate.update("DELETE FROM sport.cruise");
         jdbcTemplate.update("DELETE FROM sport.trip");
         jdbcTemplate.update("DELETE FROM sport.route");
         jdbcTemplate.update("DELETE FROM sport.swim");
@@ -66,6 +69,35 @@ class SportMaintenanceSchedulerTest {
         assertThat(ids("sport.track")).contains(used, fresh).doesNotContain(forgotten, ofExpiredRoute);
         assertThat(Files.exists(trackFile(forgotten))).isFalse();
         assertThat(Files.exists(trackFile(used))).isTrue();
+    }
+
+    @Test
+    void removesCruisesWithTheirLogbookAfter30DaysInTheTrash() {
+        LocalDate today = LocalDate.now();
+        String expired = cruiseTrashedOn(today.minusDays(30));
+        String waiting = cruiseTrashedOn(today.minusDays(29));
+
+        sportMaintenanceScheduler.runMaintenance();
+
+        assertThat(ids("sport.cruise")).containsExactly(waiting).doesNotContain(expired);
+        assertThat(jdbcTemplate.queryForList(
+                        "SELECT CAST(cruise_id AS VARCHAR) FROM sport.logbook_entry", String.class))
+                .containsExactly(waiting);
+    }
+
+    private String cruiseTrashedOn(LocalDate day) {
+        String id = UUID.randomUUID().toString();
+        jdbcTemplate.update(
+                "INSERT INTO sport.cruise (id, name, starts_on, ends_on, yacht, crew_role, skipper, crew, trashed_on)"
+                        + " VALUES (CAST(? AS UUID), 'Bałtyk', DATE '2026-07-04', DATE '2026-07-10', '', 'CREW', '', '', ?)",
+                id,
+                day);
+        jdbcTemplate.update(
+                "INSERT INTO sport.logbook_entry (id, cruise_id, written_at, wind_force, wind_direction, entry_text)"
+                        + " VALUES (CAST(? AS UUID), CAST(? AS UUID), TIMESTAMP '2026-07-04 08:00:00', 4, 'W', 'Wyjście')",
+                UUID.randomUUID().toString(),
+                id);
+        return id;
     }
 
     private Path trackFile(String id) {

@@ -57,6 +57,7 @@ export interface BackupSummary {
   readonly workouts: number;
   readonly routes: number;
   readonly trips: number;
+  readonly cruises: number;
 }
 
 export interface SportBackupFile {
@@ -212,4 +213,55 @@ export interface MapSettings {
   readonly topographic: MapLayer;
   readonly hikingTrails: MapLayer;
   readonly cyclingTrails: MapLayer;
+  readonly seaMarks: MapLayer;
+  readonly windAddress: string;
+}
+
+export const CREW_ROLES = ['CREW', 'WATCH_OFFICER', 'HELMSMAN', 'SKIPPER'] as const;
+export type CrewRole = (typeof CREW_ROLES)[number];
+
+export const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
+export type WindDirection = (typeof WIND_DIRECTIONS)[number];
+
+export interface Waypoint {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly name: string;
+}
+
+export interface LogbookPlan {
+  readonly at: string;
+  readonly windForce: number;
+  readonly windDirection: WindDirection;
+  readonly course: number | null;
+  readonly text: string;
+}
+
+export interface LogbookEntry extends LogbookPlan {
+  readonly id: string;
+}
+
+export interface CruisePlan {
+  readonly name: string;
+  readonly from: string;
+  readonly to: string;
+  readonly yacht: string;
+  readonly role: CrewRole;
+  readonly skipper: string;
+  readonly crew: string;
+  readonly hours: number | null;
+  readonly nightHours: number | null;
+}
+
+export interface Cruise extends CruisePlan {
+  readonly id: string;
+  readonly waypoints: readonly Waypoint[];
+  readonly logbook: readonly LogbookEntry[];
+}
+
+export interface TrashedCruise {
+  readonly id: string;
+  readonly name: string;
+  readonly from: string;
+  readonly to: string;
 }
