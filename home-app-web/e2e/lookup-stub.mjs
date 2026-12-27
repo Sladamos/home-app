@@ -113,7 +113,9 @@ function routeAnswer(url) {
     from.lat + ((to.lat - from.lat) * step) / 4,
     from.lon + ((to.lon - from.lon) * step) / 4,
   ]);
-  return { trip: { legs: [{ shape: shapeOf(points), elevation_interval: 10, elevation: [1000, 1150] }] } };
+  return {
+    trip: { legs: [{ shape: shapeOf(points), elevation_interval: 10, elevation: [1000, 1150] }] },
+  };
 }
 
 function heightsAnswer(url) {
