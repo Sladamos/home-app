@@ -184,4 +184,24 @@ public class SportApiClient {
         putJson("/trips/" + id, trip(kind, day, addTrack())).andExpect(status().isCreated());
         return id;
     }
+
+    public String cruise(String name, String from) {
+        String to = java.time.LocalDate.parse(from).plusDays(6).toString();
+        return "{\"name\":\"" + name + "\",\"from\":\"" + from + "\",\"to\":\"" + to + "\","
+                + "\"yacht\":\"Zawisza Czarny\",\"role\":\"WATCH_OFFICER\",\"skipper\":\"Marek\","
+                + "\"crew\":\"Ania, Kuba\",\"hours\":62,\"nightHours\":14,\"waypoints\":["
+                + "{\"latitude\":54.52,\"longitude\":18.55,\"name\":\"Gdynia\"},"
+                + "{\"latitude\":54.60,\"longitude\":18.80,\"name\":\"Hel\"}]}";
+    }
+
+    public String addCruise(String name, String from) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/cruises/" + id, cruise(name, from)).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String logbookEntry(String at, String text) {
+        return "{\"at\":\"" + at + "\",\"windForce\":4,\"windDirection\":\"W\",\"course\":95,"
+                + "\"text\":\"" + text + "\"}";
+    }
 }

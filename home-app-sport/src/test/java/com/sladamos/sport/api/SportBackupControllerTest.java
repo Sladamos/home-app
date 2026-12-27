@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -48,6 +49,9 @@ class SportBackupControllerTest {
     @BeforeEach
     void startEmpty() {
         List.of(
+                        "logbook_entry",
+                        "cruise_waypoint",
+                        "cruise",
                         "trip",
                         "route",
                         "workout_set",
@@ -124,6 +128,24 @@ class SportBackupControllerTest {
 
         List<String> after =
                 List.of(readBody("/exercises"), readBody("/plans"), readBody("/workouts"), readBody("/workout-trash"));
+        assertThat(after).isEqualTo(before);
+    }
+
+    @Test
+    void bringsCruisesBackWithTheirPointsLogbookAndTrash() throws Exception {
+        String kept = api.addCruise("Bałtyk", "2026-07-04");
+        api.putJson("/cruises/" + kept + "/logbook/" + UUID.randomUUID(), api.logbookEntry("2026-07-04T08:00:00", "Wyjście"));
+        String trashed = api.addCruise("Chorwacja", "2026-09-12");
+        api.putEmpty("/cruise-trash/" + trashed);
+        List<String> before = List.of(readBody("/cruises"), readBody("/cruise-trash"));
+        byte[] backup = api.download();
+        api.remove("/cruise-trash");
+        api.addCruise("Mazury", "2027-05-01");
+
+        api.inspect(backup).andExpect(jsonPath("$.cruises").value(2));
+        api.restore(backup).andExpect(status().isNoContent());
+
+        List<String> after = List.of(readBody("/cruises"), readBody("/cruise-trash"));
         assertThat(after).isEqualTo(before);
     }
 

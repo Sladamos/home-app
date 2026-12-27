@@ -62,7 +62,10 @@ class SportModuleTest {
                         "workout_set",
                         "track",
                         "route",
-                        "trip");
+                        "trip",
+                        "cruise",
+                        "cruise_waypoint",
+                        "logbook_entry");
     }
 
     @Test
