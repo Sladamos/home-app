@@ -333,9 +333,11 @@
             "styles": [
               "@angular/cdk/overlay-prebuilt.css",
               "projects/shell/src/styles/base.css",
+              "node_modules/leaflet/dist/leaflet.css",
               "projects/sport/src/styles/sport.css"
             ],
             "outputPath": "dist/sport",
+            "allowedCommonJsDependencies": ["leaflet"],
             "baseHref": "/sport/"
           },
           "configurations": {

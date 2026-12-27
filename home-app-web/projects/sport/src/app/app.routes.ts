@@ -6,10 +6,30 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./sport/sport-layout').then((module) => module.SportLayout),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'swimming' },
+      { path: '', pathMatch: 'full', redirectTo: 'overview' },
+      {
+        path: 'overview',
+        loadComponent: () =>
+          import('./sport/overview/overview-page').then((module) => module.OverviewPage),
+      },
       {
         path: 'swimming',
         loadComponent: () => import('./sport/swim/swim-page').then((module) => module.SwimPage),
+      },
+      {
+        path: 'sailing',
+        loadComponent: () =>
+          import('./sport/sailing/sailing-page').then((module) => module.SailingPage),
+      },
+      {
+        path: 'mountains',
+        data: { trailKind: 'HIKE' },
+        loadComponent: () => import('./sport/trail/trail-page').then((module) => module.TrailPage),
+      },
+      {
+        path: 'bike',
+        data: { trailKind: 'RIDE' },
+        loadComponent: () => import('./sport/trail/trail-page').then((module) => module.TrailPage),
       },
       {
         path: 'plan',
@@ -34,6 +54,15 @@ export const routes: Routes = [
         path: 'blood-pressure',
         loadComponent: () =>
           import('./sport/health/blood-pressure-page').then((module) => module.BloodPressurePage),
+      },
+      {
+        path: 'chess',
+        loadComponent: () => import('./sport/chess/chess-page').then((module) => module.ChessPage),
+      },
+      {
+        path: 'openings',
+        loadComponent: () =>
+          import('./sport/chess/openings-page').then((module) => module.OpeningsPage),
       },
       {
         path: 'trash',

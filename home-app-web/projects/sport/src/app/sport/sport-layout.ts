@@ -5,6 +5,8 @@ import { AppIcon } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, map } from 'rxjs/operators';
 import { SportBackupService } from './backup/sport-backup.service';
+import { ChessStatsService } from './chess/chess-stats.service';
+import { ChessService } from './chess/chess.service';
 import { SportLoadingService } from './data/sport-loading.service';
 import { ExerciseForm } from './gym/exercise-form';
 import { GymService } from './gym/gym.service';
@@ -14,20 +16,30 @@ import { BloodPressureForm } from './health/blood-pressure-form';
 import { BloodPressureService } from './health/blood-pressure.service';
 import { WeightForm } from './health/weight-form';
 import { WeightService } from './health/weight.service';
+import { CruiseForm } from './sailing/cruise-form';
+import { LogbookForm } from './sailing/logbook-form';
+import { SailingService } from './sailing/sailing.service';
 import { SportDialogService } from './shared/sport-dialog.service';
 import { SwimForm } from './swim/swim-form';
 import { SwimService } from './swim/swim.service';
+import { TrailForm } from './trail/trail-form';
+import { TrailService } from './trail/trail.service';
 
 export const SIDE_PAGES = [
   'swimming',
+  'sailing',
+  'mountains',
+  'bike',
   'plan',
   'workouts',
   'exercises',
   'weight',
   'bloodPressure',
+  'chessGames',
+  'openings',
   'trash',
 ] as const;
-export const SIDE_SECTIONS = ['water', 'gym', 'health', 'tidying'] as const;
+export const SIDE_SECTIONS = ['water', 'terrain', 'gym', 'health', 'chess', 'tidying'] as const;
 type SidePage = (typeof SIDE_PAGES)[number];
 
 interface SideSection {
@@ -45,10 +57,13 @@ interface SideSection {
   imports: [
     AppIcon,
     BloodPressureForm,
+    CruiseForm,
     ExerciseForm,
+    LogbookForm,
     PlanForm,
     RouterOutlet,
     SwimForm,
+    TrailForm,
     TranslocoDirective,
     WeightForm,
     WorkoutForm,
@@ -66,6 +81,10 @@ export class SportLayout {
   private readonly weightService = inject(WeightService);
   private readonly bloodPressureService = inject(BloodPressureService);
   private readonly gymService = inject(GymService);
+  private readonly trailService = inject(TrailService);
+  private readonly sailingService = inject(SailingService);
+  private readonly chessService = inject(ChessService);
+  private readonly chessStatsService = inject(ChessStatsService);
   private readonly router = inject(Router);
   protected readonly sportLoadingService = inject(SportLoadingService);
   protected readonly sportDialogService = inject(SportDialogService);
@@ -79,16 +98,31 @@ export class SportLayout {
     { initialValue: this.router.url },
   );
 
+  protected readonly overviewOpen = computed(() => this.url().startsWith('/overview'));
+
   protected readonly sections = computed<readonly SideSection[]>(() => {
     const trashCount =
       this.swimService.trash().length +
       this.weightService.trash().length +
       this.bloodPressureService.trash().length +
-      this.gymService.trash().length;
+      this.gymService.trash().length +
+      this.trailService.routeTrash().length +
+      this.trailService.tripTrash().length +
+      this.sailingService.trash().length;
     return [
       {
         name: 'water',
-        pages: [this.page('swimming', '/swimming', this.swimService.swims().length)],
+        pages: [
+          this.page('swimming', '/swimming', this.swimService.swims().length),
+          this.page('sailing', '/sailing', this.sailingService.cruises().length),
+        ],
+      },
+      {
+        name: 'terrain',
+        pages: [
+          this.page('mountains', '/mountains', this.trailService.tripsOf('HIKE').length),
+          this.page('bike', '/bike', this.trailService.tripsOf('RIDE').length),
+        ],
       },
       {
         name: 'gym',
@@ -106,6 +140,17 @@ export class SportLayout {
             'bloodPressure',
             '/blood-pressure',
             this.bloodPressureService.bloodPressures().length,
+          ),
+        ],
+      },
+      {
+        name: 'chess',
+        pages: [
+          this.page('chessGames', '/chess', this.chessService.games().length),
+          this.page(
+            'openings',
+            '/openings',
+            this.chessStatsService.openingsOf(this.chessService.games()).length,
           ),
         ],
       },

@@ -5,6 +5,14 @@
     [class.unloaded]="!sportLoadingService.ready()"
     [attr.aria-label]="t('module.name')"
   >
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="overviewOpen()"
+      (click)="open('/overview')"
+    >
+      {{ t('sport.side.overview') }}
+    </button>
     @for (section of sections(); track section.name) {
       @for (page of section.pages; track page.name) {
         <button
@@ -46,6 +54,14 @@
   <div class="body" [class.unloaded]="!sportLoadingService.ready()">
     <aside class="side">
       <div class="side-menu">
+        <button
+          type="button"
+          data-testid="open-overview"
+          [attr.aria-pressed]="overviewOpen()"
+          (click)="open('/overview')"
+        >
+          {{ t('sport.side.overview') }}
+        </button>
         @for (section of sections(); track section.name) {
           <h3>{{ t('sport.side.' + section.name) }}</h3>
           @for (page of section.pages; track page.name) {
@@ -125,6 +141,20 @@
       }
       @case ('plan') {
         <app-plan-form [planId]="opened.id" />
+      }
+      @case ('trail') {
+        <app-trail-form
+          [mode]="opened.mode"
+          [trailKind]="opened.trailKind"
+          [entryId]="opened.id"
+          [alongRouteId]="opened.alongRouteId"
+        />
+      }
+      @case ('cruise') {
+        <app-cruise-form [cruiseId]="opened.id" />
+      }
+      @case ('logbook') {
+        <app-logbook-form [cruiseId]="opened.cruiseId" [entryId]="opened.id" />
       }
       @case ('workout') {
         <app-workout-form [workoutId]="opened.id" [start]="opened.start" />

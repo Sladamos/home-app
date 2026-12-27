@@ -11,6 +11,10 @@
   --swim: #4aa3ff;
   --weight: #b07ef5;
   --gym: #f2994a;
+  --hike: #6cc35a;
+  --ride: #e9b52a;
+  --sail: #3fc1d6;
+  --chess: #c9c1ad;
   --series-1: #338ced;
   --series-2: #e76624;
 }
@@ -28,6 +32,10 @@
   --swim: #1f7fe0;
   --weight: #9b5de5;
   --gym: #c4620f;
+  --hike: #3f8f2f;
+  --ride: #a87800;
+  --sail: #0e7c8e;
+  --chess: #6e6757;
   --series-1: #257de0;
   --series-2: #f47230;
 }
@@ -1893,7 +1901,8 @@ button.proof:hover {
 .table-card {
   margin-top: 14px;
 }
-.chart-card h3 {
+.chart-card h3,
+.table-card h3 {
   margin: 0 0 10px;
   font-family: var(--display);
   font-size: 1.1rem;
@@ -2218,4 +2227,590 @@ button.proof:hover {
 .chart-host {
   display: block;
   min-width: 0;
+}
+
+.dialog.wide:has(.trail-editor) {
+  width: min(1240px, 100%);
+}
+.trail-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.trail-editor-map,
+.trail-editor-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.trail-editor > .d-footer {
+  grid-column: 1 / -1;
+}
+.trail-editor .trail-map-frame {
+  height: min(560px, 62vh);
+}
+.trail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.trail-tools .check {
+  margin-right: auto;
+}
+.trail-map-frame {
+  position: relative;
+  isolation: isolate;
+  height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--soft-line);
+  border-radius: var(--r);
+}
+.trail-map-frame.tall {
+  height: 560px;
+}
+.trail-map,
+.trail-map-area {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trail-map.dimmed .trail-map-area {
+  opacity: 0.55;
+}
+.trail-map-busy {
+  position: absolute;
+  inset: auto 50% 16px auto;
+  z-index: 500;
+  transform: translateX(50%);
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  pointer-events: none;
+}
+.trail-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trail-line.pending {
+  stroke-dasharray: 2 10;
+}
+.trail-line.hike,
+.trail-start.hike {
+  stroke: var(--hike);
+  fill: var(--hike);
+}
+.trail-line.ride,
+.trail-start.ride {
+  stroke: var(--ride);
+  fill: var(--ride);
+}
+.trail-line.hike,
+.trail-line.ride {
+  fill: none;
+}
+.trail-line.chosen {
+  stroke-opacity: 1;
+}
+.trail-start {
+  fill-opacity: 1;
+  stroke-width: 2;
+}
+.trail-finish {
+  fill: #fff;
+  fill-opacity: 1;
+  stroke-width: 3;
+}
+.trail-finish.hike {
+  stroke: var(--hike);
+}
+.trail-finish.ride {
+  stroke: var(--ride);
+}
+.trail-tabs {
+  width: max-content;
+  margin: 4px 0 14px;
+}
+.trail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 14px;
+}
+.trail-columns > .table-card {
+  margin-top: 0;
+}
+.trail-chosen {
+  display: grid;
+  gap: 12px;
+}
+.trail-chosen-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trail-chosen-top h3 {
+  margin: 0;
+}
+.trail-note {
+  margin: 0;
+  white-space: pre-line;
+}
+.table-card tr.chosen td {
+  background: color-mix(in srgb, var(--accent-strong) 12%, transparent);
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trail-route-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trail-overview {
+  position: sticky;
+  top: 14px;
+  padding: 0;
+  overflow: hidden;
+}
+.trail-overview .trail-map-frame {
+  border: 0;
+  border-radius: 0;
+}
+.trail-cards {
+  display: grid;
+  gap: 10px;
+}
+.trail-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--soft-line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.trail-card-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.trail-card-name {
+  justify-self: start;
+  font-weight: 700;
+}
+.trail-card .meta,
+.trail-chosen .meta,
+.trail-route-bar .meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.trail-card .meta.done {
+  color: var(--accent-strong);
+}
+.trail-shape {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.trail-shape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trail-shape path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hike .trail-shape path {
+  stroke: var(--hike);
+}
+.ride .trail-shape path {
+  stroke: var(--ride);
+}
+@media (max-width: 1080px) {
+  .trail-editor,
+  .trail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trail-overview {
+    position: static;
+  }
+  .trail-map-frame.tall {
+    height: 420px;
+  }
+}
+
+.cruise-chips {
+  margin: 14px 0 12px;
+}
+.cruise-card,
+.cruise-logbook {
+  display: grid;
+  gap: 12px;
+}
+.cruise-logbook {
+  margin-top: 14px;
+}
+.cruise-card h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cruise-card h3 .pill {
+  padding: 2px 10px;
+  border-color: var(--sail);
+  color: var(--sail);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.cruise-card h3 .pill.done {
+  border-color: var(--line);
+  color: var(--muted);
+}
+.cruise-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.trail-map-frame.sea {
+  height: 460px;
+}
+.cruise-map-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cruise-map-bar a.btn {
+  text-decoration: none;
+}
+.cruise-side {
+  display: grid;
+  gap: 10px;
+}
+.cruise-side h4 {
+  margin: 0;
+}
+.cruise-legs,
+.cruise-log {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cruise-legs th,
+.cruise-log th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--soft-line);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+}
+.cruise-legs td,
+.cruise-log td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--soft-line);
+  vertical-align: top;
+}
+.cruise-legs .num,
+.cruise-log .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cruise-legs tr.total td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+.cruise-log .row-open {
+  padding: 0;
+}
+.cruise-log .log-text {
+  white-space: pre-line;
+}
+.wind-cell {
+  white-space: nowrap;
+}
+.wind-arrow {
+  display: inline-block;
+  color: var(--sail);
+  font-weight: 700;
+}
+.cruise-points {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cruise-points li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cruise-points .in {
+  flex: 1;
+  min-width: 0;
+}
+.cruise-point-number {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sail);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.sea-line {
+  fill: none;
+  stroke: var(--sail);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sea-line.planned {
+  stroke-dasharray: 8 8;
+}
+.sea-point {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--sail);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px #0006;
+}
+.sea-point.last {
+  border-color: var(--sail);
+  background: #fff;
+  color: var(--sail);
+}
+@media (max-width: 1080px) {
+  .cruise-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.chess-account {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.chess-read,
+.chess-rating {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.chess-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chess-login .in {
+  width: 220px;
+}
+
+.chess-setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chess-setting {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.chess-games td {
+  white-space: nowrap;
+}
+
+.chess-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.chess-WIN {
+  color: var(--ok);
+}
+
+.chess-LOSS {
+  color: var(--danger);
+}
+
+.chess-split-head {
+  width: 34%;
+}
+
+.chess-split {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.chess-split .win {
+  background: var(--ok);
+}
+
+.chess-split .draw {
+  background: var(--muted);
+}
+
+.chess-split .loss {
+  background: var(--danger);
+}
+
+.overview-top h2 {
+  margin-right: 0;
+}
+
+.overview-month {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.overview-tile {
+  border-top: 3px solid var(--c);
+}
+
+.heat {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 4px;
+  max-width: 560px;
+}
+
+.heat i {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.heat i.on {
+  background: var(--c);
+  opacity: 0.8;
+}
+
+.heat i.many {
+  opacity: 1;
+}
+
+.heat i.future {
+  visibility: hidden;
+}
+
+.heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.heat-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+
+.feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feed li + li {
+  border-top: 1px solid var(--soft-line);
+}
+
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  text-align: left;
+}
+
+.feed-item:hover {
+  background: var(--btn-hover);
+}
+
+.feed-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.feed-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.feed-meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.tip-line {
+  display: block;
+}
+
+.tip-line + .tip-line {
+  color: var(--muted);
 }

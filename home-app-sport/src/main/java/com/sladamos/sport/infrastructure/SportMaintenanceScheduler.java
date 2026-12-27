@@ -4,7 +4,9 @@ import com.sladamos.sport.application.backup.SportBackupService;
 import com.sladamos.sport.application.gym.SportWorkoutTrashService;
 import com.sladamos.sport.application.health.SportBloodPressureTrashService;
 import com.sladamos.sport.application.health.SportWeightTrashService;
+import com.sladamos.sport.application.sailing.SportCruiseTrashService;
 import com.sladamos.sport.application.swim.SportSwimTrashService;
+import com.sladamos.sport.application.trail.SportTrailMaintenanceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -22,18 +24,24 @@ public class SportMaintenanceScheduler {
     private final SportWeightTrashService sportWeightTrashService;
     private final SportBloodPressureTrashService sportBloodPressureTrashService;
     private final SportWorkoutTrashService sportWorkoutTrashService;
+    private final SportTrailMaintenanceService sportTrailMaintenanceService;
+    private final SportCruiseTrashService sportCruiseTrashService;
 
     public SportMaintenanceScheduler(
             SportBackupService sportBackupService,
             SportSwimTrashService sportSwimTrashService,
             SportWeightTrashService sportWeightTrashService,
             SportBloodPressureTrashService sportBloodPressureTrashService,
-            SportWorkoutTrashService sportWorkoutTrashService) {
+            SportWorkoutTrashService sportWorkoutTrashService,
+            SportTrailMaintenanceService sportTrailMaintenanceService,
+            SportCruiseTrashService sportCruiseTrashService) {
         this.sportBackupService = sportBackupService;
         this.sportSwimTrashService = sportSwimTrashService;
         this.sportWeightTrashService = sportWeightTrashService;
         this.sportBloodPressureTrashService = sportBloodPressureTrashService;
         this.sportWorkoutTrashService = sportWorkoutTrashService;
+        this.sportTrailMaintenanceService = sportTrailMaintenanceService;
+        this.sportCruiseTrashService = sportCruiseTrashService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -49,5 +57,7 @@ public class SportMaintenanceScheduler {
         sportWeightTrashService.purgeExpired();
         sportBloodPressureTrashService.purgeExpired();
         sportWorkoutTrashService.purgeExpired();
+        sportTrailMaintenanceService.tidy();
+        sportCruiseTrashService.purgeExpired();
     }
 }

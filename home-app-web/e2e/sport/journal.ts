@@ -55,7 +55,19 @@ export class SportJournal {
     await this.noDialog();
   }
 
-  row(kind: 'swim' | 'weight' | 'pressure' | 'workout' | 'exercise', text: string): Locator {
+  async drawTrail(clicks: readonly (readonly [number, number])[]): Promise<void> {
+    const map = this.page.getByTestId('trail-editor-map');
+    await expect(map.locator('.leaflet-tile-loaded').first()).toBeVisible();
+    for (const [x, y] of clicks) {
+      await map.click({ position: { x, y } });
+      await expect(this.page.getByTestId('trail-routing')).toHaveCount(0);
+    }
+  }
+
+  row(
+    kind: 'swim' | 'weight' | 'pressure' | 'workout' | 'exercise' | 'trip',
+    text: string,
+  ): Locator {
     return this.page.getByTestId(`${kind}-row`).filter({ hasText: text });
   }
 

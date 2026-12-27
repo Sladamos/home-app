@@ -41,7 +41,15 @@
       "gym": "Gym",
       "plan": "Training plan",
       "workouts": "Workouts",
-      "exercises": "Exercises and records"
+      "exercises": "Exercises and records",
+      "terrain": "Terrain",
+      "mountains": "Mountains",
+      "bike": "Bike",
+      "sailing": "Sailing",
+      "chess": "Chess",
+      "chessGames": "Ratings and games",
+      "openings": "Openings",
+      "overview": "Overview"
     },
     "range": {
       "title": "Period",
@@ -161,11 +169,14 @@
         "swim": "Swim",
         "weight": "Weight",
         "bloodPressure": "Blood pressure",
-        "workout": "Workout"
+        "workout": "Workout",
+        "trip": "Trip",
+        "route": "Ready route",
+        "cruise": "Cruise"
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Everything in the trash will be gone for good: swims, workouts and weight and blood pressure readings.",
+        "text": "Everything in the trash will be gone for good: swims, cruises, trips, ready routes, workouts and weight and blood pressure readings.",
         "ok": "Empty"
       }
     },
@@ -177,7 +188,7 @@
       "format": "This is not a Sport backup",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, will be replaced by those from the backup.",
+        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, cruises with their logbook, trips, ready routes, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, and the chess.com login will be replaced with the ones from the backup.",
         "ok": "Load the backup"
       },
       "working": {
@@ -222,7 +233,33 @@
       "workoutNote": "The note can have at most 1000 characters",
       "workoutExercises": "Add at least one exercise, at most 30",
       "workoutSets": "An exercise can have 1 to 50 sets",
-      "workoutSet": "Every set needs 1 to 3600 reps and a weight up to 1000 kg"
+      "workoutSet": "Every set needs 1 to 3600 reps and a weight up to 1000 kg",
+      "trackPoint": "A point of the route lies outside the world map",
+      "trackPoints": "A route needs at least two points",
+      "track": "Draw the route on the map or load a GPX file",
+      "trailName": "Give a name, at most 100 characters",
+      "trailNote": "A note can have at most 1000 characters",
+      "trailDuration": "Type the time as h:mm, e.g. 3:15",
+      "trailKind": "Choose the kind of route",
+      "routeRegion": "A region can have at most 100 characters",
+      "tripDay": "Give the date",
+      "gpx": "This is not a GPX file with a route",
+      "waypoints": "A cruise can have at most 200 points",
+      "cruiseName": "Give the cruise a name",
+      "cruisePeriod": "Give the start of the cruise; a cruise lasts a year at most",
+      "cruiseYacht": "The yacht name can have at most 100 characters",
+      "cruiseRole": "Choose your role on board",
+      "cruiseCrew": "The skipper can have at most 100 characters and the crew 500",
+      "cruiseHours": "Type whole hours",
+      "cruiseNightHours": "No more hours at night than in all",
+      "waypoint": "The point lies outside the world map",
+      "waypointName": "A point name can have at most 60 characters",
+      "wind": "Wind from 0 to 9 Bft and one of the directions",
+      "logbookTime": "Give the day and the time, e.g. 14:30",
+      "course": "Course from 0 to 359°",
+      "logbookText": "Describe the entry",
+      "logbook": "A logbook can have at most 1000 entries",
+      "chessLogin": "A chess.com login has 3 to 25 letters, digits, - or _"
     },
     "gym": {
       "kinds": {
@@ -386,6 +423,389 @@
       "nameTaken": "There is already an exercise with this name",
       "used": "A plan or a workout uses this exercise, also in the trash",
       "unknown": "There is no such exercise"
+    },
+    "track": {
+      "notFound": "This route is gone",
+      "unknown": "There is no such route on the map. Draw it again.",
+      "storage": "The route file could not be saved. Try again.",
+      "fileMissing": "The file of one of the routes is missing, so no backup can be made"
+    },
+    "route": {
+      "unknown": "This ready route is gone"
+    },
+    "routing": {
+      "unavailable": "The route could not follow the trails"
+    },
+    "heights": {
+      "unavailable": "The heights could not be read"
+    },
+    "trail": {
+      "hike": {
+        "new": "New hike",
+        "edit": "Hike",
+        "added": "Hike added",
+        "trashed": "The hike {{name}} is in the trash",
+        "trips": "Hikes",
+        "count": {
+          "one": "{{count}} hike",
+          "few": "{{count}} hikes",
+          "many": "{{count}} hikes",
+          "other": "{{count}} hikes"
+        },
+        "follow": "Follow the trails",
+        "speed": "Pace",
+        "doneIt": "I walked it",
+        "empty": "There are no hikes yet. Pick a ready route or draw your own."
+      },
+      "ride": {
+        "new": "New ride",
+        "edit": "Ride",
+        "added": "Ride added",
+        "trashed": "The ride {{name}} is in the trash",
+        "trips": "Rides",
+        "count": {
+          "one": "{{count}} ride",
+          "few": "{{count}} rides",
+          "many": "{{count}} rides",
+          "other": "{{count}} rides"
+        },
+        "follow": "Follow cycle roads",
+        "speed": "Average",
+        "doneIt": "I rode it",
+        "empty": "There are no rides yet. Pick a ready route or draw your own."
+      },
+      "routes": "Ready routes",
+      "newRoute": "New route",
+      "editRoute": "Ready route",
+      "routeAdded": "Route added",
+      "routeTrashed": "The route {{name}} is in the trash. Its trips stay.",
+      "routesEmpty": "There are no ready routes yet. Draw the first one or load a GPX file.",
+      "tools": "Drawing the route",
+      "undo": "Undo point",
+      "clearIt": "Clear",
+      "importGpx": "Load GPX",
+      "exportGpx": "Download GPX",
+      "clear": {
+        "title": "Clear the whole route?",
+        "text": "The drawn line will be gone from the map.",
+        "ok": "Clear"
+      },
+      "routing": "Finding the way…",
+      "routingFailed": "The route could not follow the trails, joining with a straight line.",
+      "drawFirst": "Draw the route first",
+      "fileName": "route",
+      "name": "Name",
+      "time": "Time",
+      "timeTyped": "h:mm",
+      "estimate": "Estimated time",
+      "region": "Region",
+      "note": "Note",
+      "distance": "Distance",
+      "climb": "Up",
+      "descent": "Down",
+      "highest": "Highest",
+      "profile": "Height profile",
+      "metres": "{{count}} m",
+      "aboveSea": "{{count}} m above sea",
+      "kilometres": "{{distance}} km",
+      "kilometresPerHour": "{{speed}} km/h",
+      "inYear": "In {{year}}",
+      "climbInYear": "Up in {{year}}",
+      "timeInYear": "Time in {{year}}",
+      "everest": "{{share}}% of Mount Everest",
+      "averageSpeed": "{{speed}} km/h on average",
+      "highestEver": "Highest",
+      "longestEver": "Longest",
+      "edit": "Edit",
+      "trail": "Route",
+      "kilometresShort": "km",
+      "climbShort": "↑ m",
+      "speedShort": "km/h",
+      "allRegions": "All",
+      "doneOf": "done {{done}} of {{all}}",
+      "doneTimes": "✓ done {{count}}× · last {{day}}",
+      "notYet": "not yet",
+      "about": "about {{time}}",
+      "map": {
+        "street": "Map",
+        "topographic": "Topographic",
+        "hikingTrails": "Hiking trails",
+        "cyclingTrails": "Cycling trails"
+      },
+      "errors": {
+        "name": "Give a name",
+        "day": "Give the date",
+        "time": "Type the time as h:mm, e.g. 3:15",
+        "track": "Draw the route on the map or load a GPX file"
+      },
+      "counts": {
+        "trips": {
+          "one": "{{count}} trip",
+          "few": "{{count}} trips",
+          "many": "{{count}} trips",
+          "other": "{{count}} trips"
+        },
+        "routes": {
+          "one": "{{count}} ready route",
+          "few": "{{count}} ready routes",
+          "many": "{{count}} ready routes",
+          "other": "{{count}} ready routes"
+        }
+      }
+    },
+    "logbook": {
+      "elsewhere": "This entry already belongs to another cruise"
+    },
+    "sailing": {
+      "new": "New cruise",
+      "edit": "Cruise details",
+      "added": "Cruise added",
+      "trashed": "Cruise moved to the trash",
+      "name": "Name",
+      "from": "From",
+      "to": "To",
+      "yacht": "Yacht",
+      "role": "My role",
+      "roleShort": "Role",
+      "skipper": "Skipper",
+      "crew": "Crew",
+      "hours": "Hours under sail",
+      "hoursShort": "Hours",
+      "nightHours": "Of them at night",
+      "route": "Route",
+      "roles": {
+        "CREW": "Crew",
+        "WATCH_OFFICER": "Watch officer",
+        "HELMSMAN": "Helmsman",
+        "SKIPPER": "Skipper"
+      },
+      "directions": {
+        "N": "N",
+        "NE": "NE",
+        "E": "E",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SW",
+        "W": "W",
+        "NW": "NW"
+      },
+      "count": {
+        "one": "{{count}} cruise",
+        "few": "{{count}} cruises",
+        "many": "{{count}} cruises",
+        "other": "{{count}} cruises"
+      },
+      "daysAhead": {
+        "one": "in {{count}} day",
+        "few": "in {{count}} days",
+        "many": "in {{count}} days",
+        "other": "in {{count}} days"
+      },
+      "state": {
+        "done": "done",
+        "underWay": "under way"
+      },
+      "tiles": {
+        "miles": "Sailed in all",
+        "hours": "Hours under sail",
+        "atNight": "of them at night {{hours}} h",
+        "days": "Days on the water",
+        "forOpinions": "for cruise references",
+        "ports": "Ports",
+        "visited": "visited"
+      },
+      "inMiles": "{{miles}} NM",
+      "inHours": "{{hours}} h",
+      "cruises": "Cruises",
+      "empty": "No cruises yet",
+      "seaMarks": "Sea marks",
+      "removeLast": "Remove the last point",
+      "wind": "Wind on Windy ↗",
+      "legs": "Legs",
+      "legFrom": "From",
+      "legTo": "To",
+      "milesShort": "NM",
+      "courseShort": "Course",
+      "degrees": "{{degrees}}°",
+      "total": "Total",
+      "knots": "{{speed}} kn",
+      "point": "point {{number}}",
+      "pointName": "Name of point {{number}}",
+      "points": "Ports and points",
+      "legsEmpty": "Click the map to lay out the route",
+      "removePoint": {
+        "title": "Remove the point?",
+        "text": "Point {{number}} will be gone from the route of the cruise.",
+        "ok": "Remove point"
+      },
+      "errors": {
+        "endBeforeStart": "The end is before the start"
+      },
+      "logbook": {
+        "title": "Yacht logbook",
+        "new": "New entry",
+        "edit": "Logbook entry",
+        "added": "Entry added",
+        "removed": "Entry removed",
+        "when": "When",
+        "wind": "Wind",
+        "entry": "Entry",
+        "force": "Wind",
+        "beaufort": "{{force}} Bft",
+        "direction": "Wind direction",
+        "course": "Course (°)",
+        "text": "What happened",
+        "windShort": "{{direction}} {{force}} Bft",
+        "empty": "No entries",
+        "remove": {
+          "title": "Remove the entry?",
+          "text": "The entry will be gone from the logbook for good.",
+          "ok": "Remove entry"
+        }
+      }
+    },
+    "chess": {
+      "account": "chess.com: {{login}}",
+      "readAt": "read {{at}}",
+      "refresh": "Refresh",
+      "connect": "Connect",
+      "reading": "Reading games from chess.com…",
+      "login": "chess.com login",
+      "typeLogin": "Type your chess.com login",
+      "forget": "Disconnect the account",
+      "noAccount": "No chess.com account connected",
+      "noGames": "No games in the last 6 months",
+      "noneChosen": "No games with this colour",
+      "fewGames": "Too few games",
+      "noPlayer": "There is no such player on chess.com",
+      "unavailable": "chess.com does not answer",
+      "noLogin": "Connect a chess.com account first",
+      "timeClass": "Time control",
+      "colour": "Colour",
+      "timeClasses": {
+        "RAPID": "Rapid",
+        "BLITZ": "Blitz",
+        "BULLET": "Bullet",
+        "DAILY": "Daily"
+      },
+      "colours": {
+        "ALL": "Both colours",
+        "WHITE": "As white",
+        "BLACK": "As black"
+      },
+      "played": {
+        "WHITE": "○ white",
+        "BLACK": "● black"
+      },
+      "results": {
+        "WIN": "win",
+        "DRAW": "draw",
+        "LOSS": "loss"
+      },
+      "ratingOf": "{{timeClass}} rating",
+      "highest": "highest {{rating}}",
+      "change": "Change over 30 days",
+      "gamesInTime": {
+        "one": "{{count}} game in that time",
+        "few": "{{count}} games in that time",
+        "many": "{{count}} games in that time",
+        "other": "{{count}} games in that time"
+      },
+      "games": {
+        "one": "{{count}} game",
+        "few": "{{count}} games",
+        "many": "{{count}} games",
+        "other": "{{count}} games"
+      },
+      "streak": {
+        "WIN": {
+          "one": "{{count}} win in a row",
+          "few": "{{count}} wins in a row",
+          "many": "{{count}} wins in a row",
+          "other": "{{count}} wins in a row"
+        },
+        "DRAW": {
+          "one": "{{count}} draw in a row",
+          "few": "{{count}} draws in a row",
+          "many": "{{count}} draws in a row",
+          "other": "{{count}} draws in a row"
+        },
+        "LOSS": {
+          "one": "{{count}} loss in a row",
+          "few": "{{count}} losses in a row",
+          "many": "{{count}} losses in a row",
+          "other": "{{count}} losses in a row"
+        }
+      },
+      "wins": "Wins",
+      "tactics": "Puzzles",
+      "tacticsHighest": "highest",
+      "rating": "Rating",
+      "newest": "Latest games",
+      "gamesList": "Games",
+      "opponent": "Opponent",
+      "opening": "Opening",
+      "result": "Result",
+      "unknownOpening": "Unknown",
+      "openGame": "Open the game with {{opponent}} on chess.com",
+      "worstOpenings": "Openings I lose in",
+      "gamesShort": "Games",
+      "split": "Wins · draws · losses",
+      "splitOf": "{{wins}} wins, {{draws}} draws, {{losses}} losses",
+      "score": "Score",
+      "read": {
+        "one": "Read {{count}} game from the last 6 months",
+        "few": "Read {{count}} games from the last 6 months",
+        "many": "Read {{count}} games from the last 6 months",
+        "other": "Read {{count}} games from the last 6 months"
+      }
+    },
+    "overview": {
+      "swimMonth": "Swimming this month",
+      "swimVisits": {
+        "one": "{{count}} pool visit",
+        "few": "{{count}} pool visits",
+        "many": "{{count}} pool visits",
+        "other": "{{count}} pool visits"
+      },
+      "gymMonth": "Gym this month",
+      "workouts": {
+        "one": "workout",
+        "few": "workouts",
+        "many": "workouts",
+        "other": "workouts"
+      },
+      "weightChange": "{{weight}} kg over 30 days",
+      "hikeYear": "Mountains in {{year}}",
+      "metres": "{{metres}} m",
+      "hikeUp": {
+        "one": "climbed · {{count}} trip",
+        "few": "climbed · {{count}} trips",
+        "many": "climbed · {{count}} trips",
+        "other": "climbed · {{count}} trips"
+      },
+      "rideMonth": "Bike this month",
+      "rides": {
+        "one": "{{count}} ride in all",
+        "few": "{{count}} rides in all",
+        "many": "{{count}} rides in all",
+        "other": "{{count}} rides in all"
+      },
+      "sailed": "Sailed",
+      "nextCruise": "next {{day}}",
+      "chess": "Chess, {{timeClass}}",
+      "heat": "Activity in the last 18 weeks",
+      "weeks": "Sessions per week",
+      "recent": "Lately",
+      "empty": "No activity yet",
+      "swimTitle": "{{metres}} m · {{style}}",
+      "workoutMeta": {
+        "one": "{{count}} exercise · {{volume}} kg volume",
+        "few": "{{count}} exercises · {{volume}} kg volume",
+        "many": "{{count}} exercises · {{volume}} kg volume",
+        "other": "{{count}} exercises · {{volume}} kg volume"
+      },
+      "climb": "↑ {{metres}} m"
     }
   }
 }

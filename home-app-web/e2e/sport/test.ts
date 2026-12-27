@@ -4,6 +4,9 @@ import { SportJournal } from './journal';
 
 const API = '/api/sport';
 const KINDS = [
+  { list: 'cruises', trash: 'cruise-trash' },
+  { list: 'trips', trash: 'trip-trash' },
+  { list: 'routes', trash: 'route-trash' },
   { list: 'swims', trash: 'swim-trash' },
   { list: 'weights', trash: 'weight-trash' },
   { list: 'blood-pressures', trash: 'blood-pressure-trash' },
@@ -36,6 +39,8 @@ async function startOver(request: APIRequestContext) {
   }
   await removeAll(request, 'plans');
   await removeAll(request, 'exercises');
+  const forgotten = await request.delete(`${API}/chess-account`);
+  expect(forgotten.ok()).toBe(true);
 }
 
 export const test = base.extend<{ journal: SportJournal }>({

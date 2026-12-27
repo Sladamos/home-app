@@ -1,0 +1,171 @@
+<ng-container *transloco="let t">
+  <div class="page-top overview-top">
+    <h2>{{ t('sport.side.overview') }}</h2>
+    <span class="overview-month" data-testid="overview-month">{{
+      localFormatService.monthTitle(month())
+    }}</span>
+  </div>
+  @if (anything() || chessService.login()) {
+    <div class="tiles">
+      @if (swimService.swims().length) {
+        <div class="tile overview-tile" data-testid="overview-swim" [style.--c]="kindColours.SWIM">
+          <span class="tile-label">{{ t('sport.overview.swimMonth') }}</span>
+          <strong>{{
+            t('sport.swim.kilometres', {
+              distance: sportTextService.kilometres(swimStatsService.metres(swims())),
+            })
+          }}</strong>
+          <span class="tile-sub">{{
+            t(localFormatService.pluralKey('sport.overview.swimVisits', swims().length), {
+              count: swims().length,
+            })
+          }}</span>
+        </div>
+      }
+      @if (gymService.workouts().length) {
+        <div class="tile overview-tile" data-testid="overview-gym" [style.--c]="kindColours.GYM">
+          <span class="tile-label">{{ t('sport.overview.gymMonth') }}</span>
+          <strong>{{ workouts().length }}</strong>
+          <span class="tile-sub">{{
+            t(localFormatService.pluralKey('sport.overview.workouts', workouts().length))
+          }}</span>
+        </div>
+      }
+      @if (lastWeight(); as weight) {
+        <div class="tile overview-tile" data-testid="overview-weight" style="--c: var(--weight)">
+          <span class="tile-label">{{ t('sport.side.weight') }}</span>
+          <strong>{{
+            t('sport.weight.inKilograms', { weight: sportTextService.kilograms(weight.grams) })
+          }}</strong>
+          @let change = weightChange();
+          @if (change !== null) {
+            <span class="tile-sub">{{
+              t('sport.overview.weightChange', { weight: signedKilograms(change) })
+            }}</span>
+          }
+        </div>
+      }
+      @if (trailService.tripsOf('HIKE').length) {
+        <div class="tile overview-tile" data-testid="overview-hike" [style.--c]="kindColours.HIKE">
+          <span class="tile-label">{{
+            t('sport.overview.hikeYear', { year: today().slice(0, 4) })
+          }}</span>
+          <strong>{{
+            t('sport.overview.metres', { metres: sportTextService.whole(hikeClimb()) })
+          }}</strong>
+          <span class="tile-sub">{{
+            t(localFormatService.pluralKey('sport.overview.hikeUp', hikes().length), {
+              count: hikes().length,
+            })
+          }}</span>
+        </div>
+      }
+      @if (rides().length) {
+        <div class="tile overview-tile" data-testid="overview-ride" [style.--c]="kindColours.RIDE">
+          <span class="tile-label">{{ t('sport.overview.rideMonth') }}</span>
+          <strong>{{
+            t('sport.trail.kilometres', { distance: sportTextService.kilometres(rideMetres()) })
+          }}</strong>
+          <span class="tile-sub">{{
+            t(localFormatService.pluralKey('sport.overview.rides', rides().length), {
+              count: rides().length,
+            })
+          }}</span>
+        </div>
+      }
+      @if (sailingService.cruises().length) {
+        <div class="tile overview-tile" data-testid="overview-sail" [style.--c]="kindColours.SAIL">
+          <span class="tile-label">{{ t('sport.overview.sailed') }}</span>
+          <strong>{{
+            t('sport.sailing.inMiles', { miles: localFormatService.number(sailed().miles, 1) })
+          }}</strong>
+          <span class="tile-sub"
+            >{{
+              t(localFormatService.pluralKey('sport.sailing.count', sailed().cruises), {
+                count: sailed().cruises,
+              })
+            }}
+            @if (nextCruise(); as next) {
+              ·
+              {{
+                t('sport.overview.nextCruise', { day: localFormatService.dayAndMonth(next.from) })
+              }}
+            }
+          </span>
+        </div>
+      }
+      @if (chessService.login()) {
+        <div class="tile overview-tile" data-testid="overview-chess" style="--c: var(--chess)">
+          <span class="tile-label">{{
+            t('sport.overview.chess', {
+              timeClass: t('sport.chess.timeClasses.' + (chessRating()?.timeClass ?? 'RAPID')),
+            })
+          }}</span>
+          <strong>{{ chessRating()?.current ?? '—' }}</strong>
+          @if (chessRating()?.best; as best) {
+            <span class="tile-sub">{{ t('sport.chess.highest', { rating: best }) }}</span>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (anything()) {
+    <div class="chart-cards">
+      <section class="chart-card">
+        <h3>{{ t('sport.overview.heat') }}</h3>
+        <div class="heat" role="img" [attr.aria-label]="t('sport.overview.heat')">
+          @for (day of heat(); track day.day) {
+            <i
+              [class.on]="day.kinds.length > 0"
+              [class.many]="day.kinds.length > 1"
+              [class.future]="day.future"
+              [style.--c]="day.kinds.length ? kindColours[day.kinds[0]] : null"
+              [attr.title]="heatTitle(day)"
+            ></i>
+          }
+        </div>
+        <div class="heat-legend">
+          @for (kind of legend; track kind) {
+            <span [style.--c]="kindColours[kind]">{{ t(kindNames[kind]) }}</span>
+          }
+        </div>
+      </section>
+      <section class="chart-card">
+        <h3>{{ t('sport.overview.weeks') }}</h3>
+        <app-stacked-bar-chart
+          [title]="t('sport.overview.weeks')"
+          [stacks]="weeks()"
+          [yLabel]="countLabel"
+        />
+      </section>
+    </div>
+    @if (recent().length) {
+      <section class="chart-card wide">
+        <h3>{{ t('sport.overview.recent') }}</h3>
+        <ul class="feed" data-testid="overview-recent">
+          @for (item of recent(); track item.activity.kind + item.activity.id) {
+            <li>
+              <button
+                type="button"
+                class="feed-item"
+                data-testid="overview-activity"
+                (click)="open(item.activity)"
+              >
+                <span class="feed-icon" [style.color]="kindColours[item.activity.kind]">
+                  <app-activity-icon [kind]="item.activity.kind" />
+                </span>
+                <span class="feed-text">
+                  <span>{{ item.title }}</span>
+                  <span class="feed-meta">{{ item.meta }}</span>
+                </span>
+                <span class="feed-meta">{{ localFormatService.shortDate(item.activity.day) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (!chessService.login()) {
+    <div class="empty" data-testid="overview-empty">{{ t('sport.overview.empty') }}</div>
+  }
+</ng-container>

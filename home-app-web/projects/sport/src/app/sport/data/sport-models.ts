@@ -55,6 +55,9 @@ export interface BackupSummary {
   readonly exercises: number;
   readonly plans: number;
   readonly workouts: number;
+  readonly routes: number;
+  readonly trips: number;
+  readonly cruises: number;
 }
 
 export interface SportBackupFile {
@@ -130,4 +133,166 @@ export interface WorkoutPlan {
 
 export interface Workout extends WorkoutPlan {
   readonly id: string;
+}
+
+export const TRAIL_KINDS = ['HIKE', 'RIDE'] as const;
+export type TrailKind = (typeof TRAIL_KINDS)[number];
+
+export interface TrackPoint {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly elevation: number | null;
+}
+
+export interface TrackBounds {
+  readonly south: number;
+  readonly west: number;
+  readonly north: number;
+  readonly east: number;
+}
+
+export interface Track {
+  readonly id: string;
+  readonly distance: number;
+  readonly climb: number;
+  readonly descent: number;
+  readonly highest: number | null;
+  readonly bounds: TrackBounds;
+}
+
+export interface RoutePlan {
+  readonly kind: TrailKind;
+  readonly name: string;
+  readonly region: string;
+  readonly estimatedSeconds: number | null;
+  readonly note: string;
+}
+
+export interface Route extends RoutePlan {
+  readonly id: string;
+  readonly track: Track;
+}
+
+export interface TripPlan {
+  readonly kind: TrailKind;
+  readonly name: string;
+  readonly day: string;
+  readonly durationSeconds: number | null;
+  readonly note: string;
+  readonly routeId: string | null;
+}
+
+export interface Trip extends TripPlan {
+  readonly id: string;
+  readonly track: Track;
+}
+
+export interface TrashedTrail {
+  readonly id: string;
+  readonly kind: TrailKind;
+  readonly name: string;
+  readonly when: string;
+  readonly distance: number;
+}
+
+export interface ImportedTrack {
+  readonly points: readonly TrackPoint[];
+  readonly name: string | null;
+  readonly day: string | null;
+  readonly durationSeconds: number | null;
+}
+
+export interface MapLayer {
+  readonly address: string;
+  readonly attribution: string;
+  readonly maxZoom: number;
+}
+
+export interface MapSettings {
+  readonly street: MapLayer;
+  readonly topographic: MapLayer;
+  readonly hikingTrails: MapLayer;
+  readonly cyclingTrails: MapLayer;
+  readonly seaMarks: MapLayer;
+  readonly windAddress: string;
+}
+
+export const CREW_ROLES = ['CREW', 'WATCH_OFFICER', 'HELMSMAN', 'SKIPPER'] as const;
+export type CrewRole = (typeof CREW_ROLES)[number];
+
+export const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
+export type WindDirection = (typeof WIND_DIRECTIONS)[number];
+
+export interface Waypoint {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly name: string;
+}
+
+export interface LogbookPlan {
+  readonly at: string;
+  readonly windForce: number;
+  readonly windDirection: WindDirection;
+  readonly course: number | null;
+  readonly text: string;
+}
+
+export interface LogbookEntry extends LogbookPlan {
+  readonly id: string;
+}
+
+export interface CruisePlan {
+  readonly name: string;
+  readonly from: string;
+  readonly to: string;
+  readonly yacht: string;
+  readonly role: CrewRole;
+  readonly skipper: string;
+  readonly crew: string;
+  readonly hours: number | null;
+  readonly nightHours: number | null;
+}
+
+export interface Cruise extends CruisePlan {
+  readonly id: string;
+  readonly waypoints: readonly Waypoint[];
+  readonly logbook: readonly LogbookEntry[];
+}
+
+export interface TrashedCruise {
+  readonly id: string;
+  readonly name: string;
+  readonly from: string;
+  readonly to: string;
+}
+
+export const CHESS_TIME_CLASSES = ['RAPID', 'BLITZ', 'BULLET', 'DAILY'] as const;
+export type ChessTimeClass = (typeof CHESS_TIME_CLASSES)[number];
+export type ChessColour = 'WHITE' | 'BLACK';
+export type ChessResult = 'WIN' | 'DRAW' | 'LOSS';
+
+export interface ChessRating {
+  readonly timeClass: ChessTimeClass;
+  readonly current: number;
+  readonly best: number | null;
+}
+
+export interface ChessGame {
+  readonly playedAt: string;
+  readonly timeClass: ChessTimeClass;
+  readonly colour: ChessColour;
+  readonly opponent: string;
+  readonly opponentRating: number;
+  readonly rating: number;
+  readonly result: ChessResult;
+  readonly opening: string;
+  readonly address: string;
+}
+
+export interface ChessRecord {
+  readonly login: string;
+  readonly readAt: string;
+  readonly ratings: readonly ChessRating[];
+  readonly tacticsHighest: number | null;
+  readonly games: readonly ChessGame[];
 }

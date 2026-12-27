@@ -36,6 +36,11 @@ public class SportApiClient {
                 patch(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
+    public ResultActions postJson(String path, String json) throws Exception {
+        return mockMvc.perform(
+                post(API + path).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
     public ResultActions putEmpty(String path) throws Exception {
         return mockMvc.perform(put(API + path));
     }
@@ -144,5 +149,59 @@ public class SportApiClient {
         String id = UUID.randomUUID().toString();
         putJson("/workouts/" + id, workout(day, name, exercises)).andExpect(status().isCreated());
         return id;
+    }
+
+    public String trackPoints() {
+        return "{\"points\":[{\"latitude\":49.2320,\"longitude\":19.9817,\"elevation\":1000},"
+                + "{\"latitude\":49.2410,\"longitude\":19.9817,\"elevation\":1150},"
+                + "{\"latitude\":49.2500,\"longitude\":19.9817,\"elevation\":1100}]}";
+    }
+
+    public String addTrack() throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/tracks/" + id, trackPoints()).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String route(String kind, String name, String trackId) {
+        return "{\"kind\":\"" + kind + "\",\"name\":\"" + name + "\",\"region\":\"Tatry\","
+                + "\"estimatedSeconds\":14400,\"note\":\"\",\"trackId\":\"" + trackId + "\"}";
+    }
+
+    public String addRoute(String kind, String name) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/routes/" + id, route(kind, name, addTrack())).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String trip(String kind, String day, String trackId) {
+        return "{\"kind\":\"" + kind + "\",\"name\":\"Giewont\",\"day\":\"" + day + "\","
+                + "\"durationSeconds\":18000,\"note\":\"\",\"trackId\":\"" + trackId + "\",\"routeId\":null}";
+    }
+
+    public String addTrip(String kind, String day) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/trips/" + id, trip(kind, day, addTrack())).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String cruise(String name, String from) {
+        String to = java.time.LocalDate.parse(from).plusDays(6).toString();
+        return "{\"name\":\"" + name + "\",\"from\":\"" + from + "\",\"to\":\"" + to + "\","
+                + "\"board\":{\"yacht\":\"Zawisza Czarny\",\"role\":\"WATCH_OFFICER\",\"skipper\":\"Marek\","
+                + "\"crew\":\"Ania, Kuba\"},\"sailing\":{\"hours\":62,\"nightHours\":14},\"waypoints\":["
+                + "{\"latitude\":54.52,\"longitude\":18.55,\"name\":\"Gdynia\"},"
+                + "{\"latitude\":54.60,\"longitude\":18.80,\"name\":\"Hel\"}]}";
+    }
+
+    public String addCruise(String name, String from) throws Exception {
+        String id = UUID.randomUUID().toString();
+        putJson("/cruises/" + id, cruise(name, from)).andExpect(status().isCreated());
+        return id;
+    }
+
+    public String logbookEntry(String at, String text) {
+        return "{\"at\":\"" + at + "\",\"windForce\":4,\"windDirection\":\"W\",\"course\":95," + "\"text\":\"" + text
+                + "\"}";
     }
 }
