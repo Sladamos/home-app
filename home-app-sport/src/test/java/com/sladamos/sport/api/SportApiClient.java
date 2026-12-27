@@ -188,8 +188,8 @@ public class SportApiClient {
     public String cruise(String name, String from) {
         String to = java.time.LocalDate.parse(from).plusDays(6).toString();
         return "{\"name\":\"" + name + "\",\"from\":\"" + from + "\",\"to\":\"" + to + "\","
-                + "\"yacht\":\"Zawisza Czarny\",\"role\":\"WATCH_OFFICER\",\"skipper\":\"Marek\","
-                + "\"crew\":\"Ania, Kuba\",\"hours\":62,\"nightHours\":14,\"waypoints\":["
+                + "\"board\":{\"yacht\":\"Zawisza Czarny\",\"role\":\"WATCH_OFFICER\",\"skipper\":\"Marek\","
+                + "\"crew\":\"Ania, Kuba\"},\"sailing\":{\"hours\":62,\"nightHours\":14},\"waypoints\":["
                 + "{\"latitude\":54.52,\"longitude\":18.55,\"name\":\"Gdynia\"},"
                 + "{\"latitude\":54.60,\"longitude\":18.80,\"name\":\"Hel\"}]}";
     }

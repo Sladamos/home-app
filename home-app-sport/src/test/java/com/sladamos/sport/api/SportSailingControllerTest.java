@@ -89,10 +89,16 @@ class SportSailingControllerTest {
                 .andExpect(jsonPath("$.waypoints", hasSize(1)))
                 .andExpect(jsonPath("$.waypoints[0].name").value(""))
                 .andExpect(jsonPath("$.name").value("Bałtyk"));
-        api.patchJson("/cruises/" + id, "{\"hours\":null,\"nightHours\":null,\"skipper\":\"Ola\"}")
+        api.patchJson("/cruises/" + id, "{\"sailing\":{\"hours\":null,\"nightHours\":null}}")
                 .andExpect(jsonPath("$.hours").value(nullValue()))
-                .andExpect(jsonPath("$.skipper").value("Ola"))
+                .andExpect(jsonPath("$.nightHours").value(nullValue()))
                 .andExpect(jsonPath("$.yacht").value("Zawisza Czarny"));
+        api.patchJson("/cruises/" + id, "{\"board\":{\"yacht\":\"Zawisza Czarny\",\"role\":\"SKIPPER\"}}")
+                .andExpect(jsonPath("$.role").value("SKIPPER"))
+                .andExpect(jsonPath("$.skipper").value(""));
+        api.patchJson("/cruises/" + id, "{\"to\":\"2026-07-01\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("sport.validation.cruisePeriod"));
         api.patchJson("/cruises/" + UUID.randomUUID(), "{\"name\":\"Nic\"}").andExpect(status().isNotFound());
     }
 
@@ -114,10 +120,9 @@ class SportSailingControllerTest {
                 .andExpect(jsonPath("$.logbook[1].windDirection").value("W"))
                 .andExpect(jsonPath("$.logbook[1].course").value(95));
 
-        api.patchJson(path, "{\"course\":null,\"windForce\":6}")
-                .andExpect(jsonPath("$.logbook[1].course").value(nullValue()))
-                .andExpect(jsonPath("$.logbook[1].windForce").value(6))
-                .andExpect(jsonPath("$.logbook[1].text").value("Hel, zacumowani"));
+        api.putJson(path, api.logbookEntry("2026-07-04T12:30:00", "Hel").replace("\"course\":95", "\"course\":null"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.logbook[1].course").value(nullValue()));
         api.putJson(path, api.logbookEntry("2026-07-04T12:30:00", ""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("sport.validation.logbookText"));
