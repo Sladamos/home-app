@@ -134,6 +134,12 @@
           [alongRouteId]="opened.alongRouteId"
         />
       }
+      @case ('cruise') {
+        <app-cruise-form [cruiseId]="opened.id" />
+      }
+      @case ('logbook') {
+        <app-logbook-form [cruiseId]="opened.cruiseId" [entryId]="opened.id" />
+      }
       @case ('workout') {
         <app-workout-form [workoutId]="opened.id" [start]="opened.start" />
       }

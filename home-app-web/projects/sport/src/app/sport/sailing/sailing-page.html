@@ -1,0 +1,315 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.sailing') }}</h2>
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-cruise"
+      (click)="sportDialogService.openCruise(null)"
+    >
+      {{ t('sport.sailing.new') }}
+    </button>
+  </div>
+
+  @if (cruises().length) {
+    <div class="tiles">
+      <div class="tile" data-testid="sailing-miles">
+        <span class="tile-label">{{ t('sport.sailing.tiles.miles') }}</span>
+        <strong>{{ t('sport.sailing.inMiles', { miles: oneDecimal(summary().miles) }) }}</strong>
+        <span class="tile-sub">{{
+          t(localFormatService.pluralKey('sport.sailing.count', summary().cruises), {
+            count: summary().cruises,
+          })
+        }}</span>
+      </div>
+      <div class="tile" data-testid="sailing-hours">
+        <span class="tile-label">{{ t('sport.sailing.tiles.hours') }}</span>
+        <strong>{{ t('sport.sailing.inHours', { hours: summary().hours }) }}</strong>
+        <span class="tile-sub">{{
+          t('sport.sailing.tiles.atNight', { hours: summary().nightHours })
+        }}</span>
+      </div>
+      <div class="tile" data-testid="sailing-days">
+        <span class="tile-label">{{ t('sport.sailing.tiles.days') }}</span>
+        <strong>{{ summary().days }}</strong>
+        <span class="tile-sub">{{ t('sport.sailing.tiles.forOpinions') }}</span>
+      </div>
+      <div class="tile" data-testid="sailing-ports">
+        <span class="tile-label">{{ t('sport.sailing.tiles.ports') }}</span>
+        <strong>{{ summary().ports }}</strong>
+        <span class="tile-sub">{{ t('sport.sailing.tiles.visited') }}</span>
+      </div>
+    </div>
+
+    <div class="filter-chips cruise-chips" role="group" [attr.aria-label]="t('sport.sailing.cruises')">
+      @for (cruise of cruises(); track cruise.id) {
+        <button
+          type="button"
+          class="chip"
+          data-testid="cruise-chip"
+          [class.on]="cruise.id === chosen()?.id"
+          [attr.aria-pressed]="cruise.id === chosen()?.id"
+          (click)="choose(cruise.id)"
+        >
+          {{ cruise.name }}
+        </button>
+      }
+    </div>
+
+    @if (chosen(); as cruise) {
+      <section class="chart-card cruise-card" data-testid="cruise-chosen">
+        <div class="trail-chosen-top">
+          <div>
+            <h3>
+              {{ cruise.name }}
+              @if (state(); as shown) {
+                <span class="pill" [class.done]="shown.kind === 'done'" data-testid="cruise-state">
+                  @switch (shown.kind) {
+                    @case ('done') {
+                      {{ t('sport.sailing.state.done') }}
+                    }
+                    @case ('underWay') {
+                      {{ t('sport.sailing.state.underWay') }}
+                    }
+                    @default {
+                      {{
+                        t(
+                          localFormatService.pluralKey('sport.sailing.daysAhead', shown.daysAhead),
+                          {
+                            count: shown.daysAhead,
+                          }
+                        )
+                      }}
+                    }
+                  }
+                </span>
+              }
+            </h3>
+            <span class="meta">{{ period(cruise) }}</span>
+          </div>
+          <button
+            type="button"
+            class="btn small"
+            data-testid="edit-cruise"
+            (click)="sportDialogService.openCruise(cruise.id)"
+          >
+            {{ t('sport.sailing.edit') }}
+          </button>
+        </div>
+        <dl class="live cruise-facts" data-testid="cruise-facts">
+          <div>
+            <dt>{{ t('sport.sailing.yacht') }}</dt>
+            <dd>{{ cruise.yacht || '–' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.sailing.roleShort') }}</dt>
+            <dd>{{ t('sport.sailing.roles.' + cruise.role) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.sailing.skipper') }}</dt>
+            <dd>{{ cruise.skipper || '–' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.sailing.crew') }}</dt>
+            <dd>{{ cruise.crew || '–' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.sailing.route') }}</dt>
+            <dd data-testid="cruise-miles">
+              {{ t('sport.sailing.inMiles', { miles: oneDecimal(miles()) }) }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ t('sport.sailing.hoursShort') }}</dt>
+            <dd>
+              {{
+                cruise.hours === null ? '–' : t('sport.sailing.inHours', { hours: cruise.hours })
+              }}
+            </dd>
+          </div>
+        </dl>
+        <div class="cruise-split">
+          <div>
+            @if (settings(); as mapSettings) {
+              <div class="trail-map-frame sea">
+                <app-sea-map
+                  [settings]="mapSettings"
+                  [cruiseId]="cruise.id"
+                  [waypoints]="cruise.waypoints"
+                  [planned]="!isDone(cruise)"
+                  (picked)="addPoint(cruise, $event)"
+                  (moved)="movePoint(cruise, $event)"
+                />
+              </div>
+            }
+            <div class="cruise-map-bar">
+              <button
+                type="button"
+                class="btn small"
+                data-testid="remove-last-point"
+                [disabled]="!cruise.waypoints.length || sportSavingService.saving()"
+                (click)="askToRemovePoint(cruise, cruise.waypoints.length - 1)"
+              >
+                {{ t('sport.sailing.removeLast') }}
+              </button>
+              <a
+                class="btn small"
+                target="_blank"
+                rel="noopener"
+                data-testid="wind-link"
+                [href]="windAddress()"
+                >{{ t('sport.sailing.wind') }}</a
+              >
+            </div>
+          </div>
+          <div class="cruise-side">
+            <h4>{{ t('sport.sailing.legs') }}</h4>
+            @if (legs().length) {
+              <table class="cruise-legs" data-testid="cruise-legs">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t('sport.sailing.legFrom') }}</th>
+                    <th scope="col">{{ t('sport.sailing.legTo') }}</th>
+                    <th scope="col" class="num">{{ t('sport.sailing.milesShort') }}</th>
+                    <th scope="col" class="num">{{ t('sport.sailing.courseShort') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (leg of legs(); track leg.from) {
+                    <tr data-testid="cruise-leg">
+                      <td>
+                        {{
+                          cruise.waypoints[leg.from].name ||
+                            t('sport.sailing.point', { number: leg.from + 1 })
+                        }}
+                      </td>
+                      <td>
+                        {{
+                          cruise.waypoints[leg.to].name ||
+                            t('sport.sailing.point', { number: leg.to + 1 })
+                        }}
+                      </td>
+                      <td class="num">{{ oneDecimal(leg.miles) }}</td>
+                      <td class="num">{{ t('sport.sailing.degrees', { degrees: leg.course }) }}</td>
+                    </tr>
+                  }
+                  <tr class="total">
+                    <td colspan="2">{{ t('sport.sailing.total') }}</td>
+                    <td class="num">{{ oneDecimal(miles()) }}</td>
+                    <td class="num">
+                      @if (knots(); as speed) {
+                        {{ t('sport.sailing.knots', { speed: oneDecimal(speed) }) }}
+                      }
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            } @else {
+              <div class="empty" data-testid="legs-empty">{{ t('sport.sailing.legsEmpty') }}</div>
+            }
+            @if (cruise.waypoints.length) {
+              <h4>{{ t('sport.sailing.points') }}</h4>
+              <ol class="cruise-points">
+                @for (point of cruise.waypoints; track $index) {
+                  <li data-testid="cruise-point">
+                    <span class="cruise-point-number">{{ $index + 1 }}</span>
+                    <input
+                      class="in"
+                      maxlength="60"
+                      autocomplete="off"
+                      data-testid="point-name"
+                      [attr.aria-label]="t('sport.sailing.pointName', { number: $index + 1 })"
+                      [placeholder]="t('sport.sailing.point', { number: $index + 1 })"
+                      [value]="point.name"
+                      (change)="renamePoint(cruise, $index, $event)"
+                    />
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      data-testid="remove-point"
+                      [attr.aria-label]="t('sport.sailing.removePoint.ok')"
+                      [attr.title]="t('sport.sailing.removePoint.ok')"
+                      [disabled]="sportSavingService.saving()"
+                      (click)="askToRemovePoint(cruise, $index)"
+                    >
+                      ✕
+                    </button>
+                  </li>
+                }
+              </ol>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="chart-card cruise-logbook" data-testid="logbook">
+        <div class="trail-chosen-top">
+          <h3>{{ t('sport.sailing.logbook.title') }}</h3>
+          <button
+            type="button"
+            class="btn small"
+            data-testid="add-entry"
+            (click)="sportDialogService.openLogbookEntry(cruise.id, null)"
+          >
+            {{ t('sport.sailing.logbook.new') }}
+          </button>
+        </div>
+        @if (cruise.logbook.length) {
+          <table class="cruise-log">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('sport.sailing.logbook.when') }}</th>
+                <th scope="col">{{ t('sport.sailing.logbook.wind') }}</th>
+                <th scope="col" class="num">{{ t('sport.sailing.courseShort') }}</th>
+                <th scope="col">{{ t('sport.sailing.logbook.entry') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of cruise.logbook; track entry.id) {
+                <tr data-testid="logbook-row">
+                  <td>
+                    <button
+                      type="button"
+                      class="row-open"
+                      (click)="sportDialogService.openLogbookEntry(cruise.id, entry.id)"
+                    >
+                      {{ entryTime(entry.at) }}
+                    </button>
+                  </td>
+                  <td class="wind-cell">
+                    <span
+                      class="wind-arrow"
+                      aria-hidden="true"
+                      [style.transform]="arrowOf(entry.windDirection)"
+                      >↑</span
+                    >
+                    {{
+                      t('sport.sailing.logbook.windShort', {
+                        direction: entry.windDirection,
+                        force: entry.windForce,
+                      })
+                    }}
+                  </td>
+                  <td class="num">
+                    {{
+                      entry.course === null
+                        ? '–'
+                        : t('sport.sailing.degrees', { degrees: entry.course })
+                    }}
+                  </td>
+                  <td class="log-text">{{ entry.text }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <div class="empty" data-testid="logbook-empty">
+            {{ t('sport.sailing.logbook.empty') }}
+          </div>
+        }
+      </section>
+    }
+  } @else {
+    <div class="empty" data-testid="cruise-empty">{{ t('sport.sailing.empty') }}</div>
+  }
+</ng-container>

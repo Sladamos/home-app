@@ -8,6 +8,8 @@ export type OpenSportDialog =
   | { readonly kind: 'bloodPressure'; readonly id: string | null }
   | { readonly kind: 'exercise'; readonly id: string | null }
   | { readonly kind: 'plan'; readonly id: string | null }
+  | { readonly kind: 'cruise'; readonly id: string | null }
+  | { readonly kind: 'logbook'; readonly cruiseId: string; readonly id: string | null }
   | {
       readonly kind: 'trail';
       readonly mode: TrailMode;
@@ -65,6 +67,14 @@ export class SportDialogService {
 
   openRoute(trailKind: TrailKind, id: string | null): void {
     this.opened.set({ kind: 'trail', mode: 'route', trailKind, id, alongRouteId: null });
+  }
+
+  openCruise(id: string | null): void {
+    this.opened.set({ kind: 'cruise', id });
+  }
+
+  openLogbookEntry(cruiseId: string, id: string | null): void {
+    this.opened.set({ kind: 'logbook', cruiseId, id });
   }
 
   close(): void {

@@ -44,7 +44,8 @@
       "exercises": "Ćwiczenia i rekordy",
       "terrain": "Teren",
       "mountains": "Góry",
-      "bike": "Rower"
+      "bike": "Rower",
+      "sailing": "Żeglarstwo"
     },
     "range": {
       "title": "Okres",
@@ -166,11 +167,12 @@
         "bloodPressure": "Ciśnienie",
         "workout": "Trening",
         "trip": "Wycieczka",
-        "route": "Gotowa trasa"
+        "route": "Gotowa trasa",
+        "cruise": "Rejs"
       },
       "confirm": {
         "title": "Opróżnić kosz?",
-        "text": "Wszystko z kosza zniknie na zawsze: pływania, wycieczki, gotowe trasy, treningi i pomiary wagi oraz ciśnienia.",
+        "text": "Wszystko z kosza zniknie na zawsze: pływania, rejsy, wycieczki, gotowe trasy, treningi i pomiary wagi oraz ciśnienia.",
         "ok": "Opróżnij"
       }
     },
@@ -182,7 +184,7 @@
       "format": "To nie jest kopia Sportu",
       "confirm": {
         "title": "Wczytać kopię zapasową?",
-        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, wycieczki, gotowe trasy, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, zostaną zastąpione tymi z kopii.",
+        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, rejsy z dziennikiem, wycieczki, gotowe trasy, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, zostaną zastąpione tymi z kopii.",
         "ok": "Wczytaj kopię"
       },
       "working": {
@@ -238,7 +240,21 @@
       "routeRegion": "Rejon może mieć najwyżej 100 znaków",
       "tripDay": "Podaj datę",
       "gpx": "To nie jest plik GPX z trasą",
-      "waypoints": "Za dużo punktów naraz"
+      "waypoints": "Rejs może mieć najwyżej 200 punktów",
+      "cruiseName": "Podaj nazwę rejsu",
+      "cruisePeriod": "Podaj początek rejsu; rejs trwa najwyżej rok",
+      "cruiseYacht": "Nazwa jachtu może mieć najwyżej 100 znaków",
+      "cruiseRole": "Wybierz swoją funkcję na jachcie",
+      "cruiseCrew": "Kapitan może mieć najwyżej 100 znaków, a załoga 500",
+      "cruiseHours": "Wpisz pełne godziny",
+      "cruiseNightHours": "Nocą nie więcej godzin niż w ogóle",
+      "waypoint": "Punkt trasy leży poza mapą świata",
+      "waypointName": "Nazwa punktu może mieć najwyżej 60 znaków",
+      "wind": "Wiatr od 0 do 9°B i jeden z kierunków",
+      "logbookTime": "Podaj dzień i godzinę, np. 14:30",
+      "course": "Kurs od 0 do 359°",
+      "logbookText": "Opisz wpis",
+      "logbook": "Dziennik może mieć najwyżej 1000 wpisów"
     },
     "gym": {
       "kinds": {
@@ -529,6 +545,117 @@
           "few": "{{count}} gotowe trasy",
           "many": "{{count}} gotowych tras",
           "other": "{{count}} gotowej trasy"
+        }
+      }
+    },
+    "logbook": {
+      "elsewhere": "Ten wpis należy już do innego rejsu"
+    },
+    "sailing": {
+      "new": "Nowy rejs",
+      "edit": "Dane rejsu",
+      "added": "Dodano rejs",
+      "trashed": "Rejs przeniesiony do kosza",
+      "name": "Nazwa",
+      "from": "Od",
+      "to": "Do",
+      "yacht": "Jacht",
+      "role": "Moja funkcja",
+      "roleShort": "Funkcja",
+      "skipper": "Kapitan",
+      "crew": "Załoga",
+      "hours": "Godziny żeglugi",
+      "hoursShort": "Godziny",
+      "nightHours": "W tym nocą",
+      "route": "Trasa",
+      "roles": {
+        "CREW": "Załogant",
+        "WATCH_OFFICER": "Oficer wachtowy",
+        "HELMSMAN": "Sternik",
+        "SKIPPER": "Kapitan"
+      },
+      "directions": {
+        "N": "N",
+        "NE": "NE",
+        "E": "E",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SW",
+        "W": "W",
+        "NW": "NW"
+      },
+      "count": {
+        "one": "{{count}} rejs",
+        "few": "{{count}} rejsy",
+        "many": "{{count}} rejsów",
+        "other": "{{count}} rejsu"
+      },
+      "daysAhead": {
+        "one": "za {{count}} dzień",
+        "few": "za {{count}} dni",
+        "many": "za {{count}} dni",
+        "other": "za {{count}} dnia"
+      },
+      "state": {
+        "done": "odbyty",
+        "underWay": "w trakcie"
+      },
+      "tiles": {
+        "miles": "Przepłynięte łącznie",
+        "hours": "Godziny żeglugi",
+        "atNight": "w tym nocą {{hours}} h",
+        "days": "Dni na wodzie",
+        "forOpinions": "do opinii z rejsów",
+        "ports": "Porty",
+        "visited": "odwiedzone"
+      },
+      "inMiles": "{{miles}} Mm",
+      "inHours": "{{hours}} h",
+      "cruises": "Rejsy",
+      "empty": "Nie ma jeszcze rejsów",
+      "seaMarks": "Znaki nawigacyjne",
+      "removeLast": "Usuń ostatni punkt",
+      "wind": "Wiatr na Windy ↗",
+      "legs": "Odcinki",
+      "legFrom": "Z",
+      "legTo": "Do",
+      "milesShort": "Mm",
+      "courseShort": "Kurs",
+      "degrees": "{{degrees}}°",
+      "total": "Razem",
+      "knots": "{{speed}} w",
+      "point": "punkt {{number}}",
+      "pointName": "Nazwa punktu {{number}}",
+      "points": "Porty i punkty",
+      "legsEmpty": "Kliknij mapę, żeby wyznaczyć trasę",
+      "removePoint": {
+        "title": "Usunąć punkt?",
+        "text": "Punkt {{number}} zniknie z trasy rejsu.",
+        "ok": "Usuń punkt"
+      },
+      "errors": {
+        "endBeforeStart": "Koniec jest przed początkiem"
+      },
+      "logbook": {
+        "title": "Dziennik jachtowy",
+        "new": "Nowy wpis",
+        "edit": "Wpis w dzienniku",
+        "added": "Dodano wpis",
+        "removed": "Usunięto wpis",
+        "when": "Kiedy",
+        "wind": "Wiatr",
+        "entry": "Wpis",
+        "force": "Wiatr",
+        "beaufort": "{{force}}°B",
+        "direction": "Kierunek wiatru",
+        "course": "Kurs (°)",
+        "text": "Co się działo",
+        "windShort": "{{direction}} {{force}}°B",
+        "empty": "Brak wpisów",
+        "remove": {
+          "title": "Usunąć wpis?",
+          "text": "Wpis zniknie z dziennika na zawsze.",
+          "ok": "Usuń wpis"
         }
       }
     }

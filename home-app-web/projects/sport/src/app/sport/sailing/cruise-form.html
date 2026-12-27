@@ -1,0 +1,173 @@
+<ng-container *transloco="let t">
+  <app-sport-modal
+    testId="cruise-form"
+    [heading]="cruiseId() ? t('sport.sailing.edit') : t('sport.sailing.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="cruise-name">{{ t('sport.sailing.name') }}</label>
+        <input
+          class="in"
+          id="cruise-name"
+          autocomplete="off"
+          maxlength="100"
+          cdkFocusInitial
+          data-testid="cruise-name"
+          [value]="draft().name"
+          [attr.aria-invalid]="!!errors().name"
+          (input)="changeText('name', $event)"
+        />
+        @if (errors().name; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <span class="label" id="cruise-from-label">{{ t('sport.sailing.from') }}</span>
+          <app-date-field
+            testId="cruise-from"
+            labelledBy="cruise-from-label"
+            [allowFuture]="true"
+            [value]="draft().from"
+            (valueChange)="change({ from: $event })"
+          />
+          @if (errors().from; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <span class="label" id="cruise-to-label">{{ t('sport.sailing.to') }}</span>
+          <app-date-field
+            testId="cruise-to"
+            labelledBy="cruise-to-label"
+            [allowFuture]="true"
+            [allowEmpty]="true"
+            [value]="draft().to"
+            (valueChange)="change({ to: $event })"
+          />
+          @if (errors().to; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="cruise-yacht">{{ t('sport.sailing.yacht') }}</label>
+          <input
+            class="in"
+            id="cruise-yacht"
+            autocomplete="off"
+            maxlength="100"
+            data-testid="cruise-yacht"
+            [value]="draft().yacht"
+            (input)="changeText('yacht', $event)"
+          />
+        </div>
+        <div class="labelled">
+          <label class="label" for="cruise-role">{{ t('sport.sailing.role') }}</label>
+          <select
+            class="in"
+            id="cruise-role"
+            data-testid="cruise-role"
+            (change)="changeRole($event)"
+          >
+            @for (role of roles; track role) {
+              <option [value]="role" [selected]="draft().role === role">
+                {{ t('sport.sailing.roles.' + role) }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="cruise-skipper">{{ t('sport.sailing.skipper') }}</label>
+          <input
+            class="in"
+            id="cruise-skipper"
+            autocomplete="off"
+            maxlength="100"
+            data-testid="cruise-skipper"
+            [value]="draft().skipper"
+            (input)="changeText('skipper', $event)"
+          />
+        </div>
+        <div class="labelled">
+          <label class="label" for="cruise-crew">{{ t('sport.sailing.crew') }}</label>
+          <input
+            class="in"
+            id="cruise-crew"
+            autocomplete="off"
+            maxlength="500"
+            data-testid="cruise-crew"
+            [value]="draft().crew"
+            (input)="changeText('crew', $event)"
+          />
+        </div>
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="cruise-hours">{{ t('sport.sailing.hours') }}</label>
+          <input
+            class="in"
+            id="cruise-hours"
+            inputmode="numeric"
+            autocomplete="off"
+            data-testid="cruise-hours"
+            [value]="draft().hours"
+            [attr.aria-invalid]="!!errors().hours"
+            (input)="changeText('hours', $event)"
+          />
+          @if (errors().hours; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="cruise-night-hours">{{ t('sport.sailing.nightHours') }}</label>
+          <input
+            class="in"
+            id="cruise-night-hours"
+            inputmode="numeric"
+            autocomplete="off"
+            data-testid="cruise-night-hours"
+            [value]="draft().nightHours"
+            [attr.aria-invalid]="!!errors().nightHours"
+            (input)="changeText('nightHours', $event)"
+          />
+          @if (errors().nightHours; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (cruiseId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="sportSavingService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('sport.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('sport.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="sportSavingService.saving()"
+        >
+          {{ cruiseId() ? t('sport.save') : t('sport.add') }}
+        </button>
+      </div>
+    </form>
+  </app-sport-modal>
+</ng-container>
