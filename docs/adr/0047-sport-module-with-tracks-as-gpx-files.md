@@ -36,7 +36,7 @@ Option 3.
 - Deleted entries wait 30 days in the trash. A track file stays while its entry is in the trash.
 - Exercises have a kind: with a weight, with the body weight, or timed.
 - Cruises have no packing list: modules do not connect, not even through the core.
-- Map tiles, routing along trails (BRouter), heights (Open-Meteo) and chess.com are ports with adapters; their addresses come from the configuration.
+- Map tiles, routing along trails (Valhalla), heights (Open-Meteo) and chess.com are ports with adapters; their addresses come from the configuration.
 - The chess.com login is a setting of the module. Games are not stored; chess.com keeps them.
 - The backup of the module is a ZIP with `contents.json` and the track files in `tracks/`.
 - There is no phone part for now.

@@ -14,8 +14,7 @@ class ValhallaShapesTest {
     void readsAShapeWrittenWithSixDecimalPlaces() {
         assertThat(valhallaShapes.pointsOf("_ne~|A_mnbe@~oR~qy@"))
                 .containsExactly(
-                        new TrackPoint(49.27, 19.98, Optional.empty()),
-                        new TrackPoint(49.26, 19.95, Optional.empty()));
+                        new TrackPoint(49.27, 19.98, Optional.empty()), new TrackPoint(49.26, 19.95, Optional.empty()));
     }
 
     @Test

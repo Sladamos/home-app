@@ -61,9 +61,10 @@ class SportWebAdaptersTest {
 
     @Test
     void routesAlongPathsWithTheCostingOfTheKindJoiningTheLegs() {
-        routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\"},"
-                + "{\"shape\":\"_}q}|A_zs`e@~oR~`f@\"}]}}";
-        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+        routingAnswer =
+                "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\"}," + "{\"shape\":\"_}q}|A_zs`e@~oR~`f@\"}]}}";
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
 
         TrackLine hike = routing.along(TrailKind.HIKE, waypoints(3));
         routing.along(TrailKind.RIDE, waypoints(2));
@@ -83,7 +84,8 @@ class SportWebAdaptersTest {
 
     @Test
     void tellsWhenTheRoutingCannotHelp() {
-        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
         routingAnswer = "{\"trip\":{\"legs\":[]}}";
 
         assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(2)))
@@ -96,7 +98,8 @@ class SportWebAdaptersTest {
 
     @Test
     void refusesTooManyWaypoints() {
-        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
 
         assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(51)))
                 .isInstanceOf(InvalidSportValueException.class)
