@@ -105,8 +105,8 @@ function lookupArguments(lookupUrl) {
     `--books.lookup.internet-archive-url=${lookupUrl}/ia`,
     '--books.lookup.gap-between-calls=0s',
     '--books.lookup.allow-local-links=true',
-    `--home-app.sport.web.routing-address=${lookupUrl}/brouter`,
-    `--home-app.sport.web.heights-address=${lookupUrl}/elevation`,
+    `--home-app.sport.web.routing-address=${lookupUrl}/valhalla/route`,
+    `--home-app.sport.web.heights-address=${lookupUrl}/valhalla/height`,
     `--home-app.sport.web.chess-address=${lookupUrl}/pub`,
     `--home-app.sport.maps.wind-address=${lookupUrl}/wind/{latitude}/{longitude}`,
     ...['street', 'topographic', 'hiking-trails', 'cycling-trails', 'sea-marks'].map(

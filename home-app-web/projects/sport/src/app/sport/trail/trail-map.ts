@@ -35,6 +35,7 @@ export interface TrailMapLine {
   readonly name: string;
   readonly points: readonly TrackPoint[];
   readonly chosen: boolean;
+  readonly pending?: boolean;
 }
 
 export interface MapPick {
@@ -130,13 +131,11 @@ export class TrailMap {
     }
     this.drawn.clearLayers();
     const kindClass = this.look().texts;
-    lines.forEach((line) => {
-      const path = this.pathOf(line, kindClass);
-      path.addTo(this.drawn);
-      if (this.ends() && line.points.length) {
-        this.endsOf(line, kindClass).forEach((end) => end.addTo(this.drawn));
-      }
-    });
+    lines.forEach((line) => this.pathOf(line, kindClass).addTo(this.drawn));
+    const points = lines.flatMap((line) => line.points);
+    if (this.ends() && points.length) {
+      this.endsOf(points, kindClass).forEach((end) => end.addTo(this.drawn));
+    }
     this.fit(shown, lines, bounds);
   }
 
@@ -144,7 +143,7 @@ export class TrailMap {
     const path = polyline(
       line.points.map((point) => [point.latitude, point.longitude]),
       {
-        className: `trail-line ${kindClass}${line.chosen ? ' chosen' : ''}`,
+        className: `trail-line ${kindClass}${line.chosen ? ' chosen' : ''}${line.pending ? ' pending' : ''}`,
         weight: line.chosen ? 5 : 4,
         bubblingMouseEvents: false,
       },
@@ -156,9 +155,9 @@ export class TrailMap {
     return path;
   }
 
-  private endsOf(line: TrailMapLine, kindClass: string): readonly CircleMarker[] {
-    const first = line.points[0];
-    const final = line.points[line.points.length - 1];
+  private endsOf(points: readonly TrackPoint[], kindClass: string): readonly CircleMarker[] {
+    const first = points[0];
+    const final = points[points.length - 1];
     const start = circleMarker([first.latitude, first.longitude], {
       radius: 7,
       className: `trail-start ${kindClass}`,
@@ -169,7 +168,7 @@ export class TrailMap {
       className: `trail-finish ${kindClass}`,
       interactive: false,
     });
-    return line.points.length > 1 ? [start, finish] : [start];
+    return points.length > 1 ? [start, finish] : [start];
   }
 
   private fit(shown: LeafletMap, lines: readonly TrailMapLine[], bounds: TrackBounds | null): void {

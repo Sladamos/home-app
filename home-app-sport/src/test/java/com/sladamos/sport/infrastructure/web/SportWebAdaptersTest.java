@@ -2,7 +2,9 @@ package com.sladamos.sport.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
+import com.sladamos.sport.domain.exception.InvalidSportValueException;
 import com.sladamos.sport.domain.exception.SportServiceUnavailableException;
 import com.sladamos.sport.domain.trail.TrackLine;
 import com.sladamos.sport.domain.trail.TrackPoint;
@@ -12,6 +14,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -30,23 +33,24 @@ class SportWebAdaptersTest {
     private HttpServer server;
     private String routingAnswer;
     private int answerStatus;
+    private boolean unknownHeights;
     private SportWebProperties sportWebProperties;
     private SportWebClient sportWebClient;
 
     @BeforeEach
     void startServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/brouter", exchange -> answer(exchange, routingAnswer));
-        server.createContext("/elevation", exchange -> answer(exchange, heightsFor(exchange)));
+        server.createContext("/valhalla/route", exchange -> answer(exchange, routingAnswer));
+        server.createContext("/valhalla/height", exchange -> answer(exchange, heightsFor(exchange)));
         server.start();
         String base = "http://127.0.0.1:" + server.getAddress().getPort();
         answerStatus = 200;
         sportWebProperties = new SportWebProperties(
                 Duration.ofSeconds(2),
-                URI.create(base + "/brouter"),
-                "hiking-beta",
-                "trekking",
-                URI.create(base + "/elevation"),
+                URI.create(base + "/valhalla/route"),
+                "pedestrian",
+                "bicycle",
+                URI.create(base + "/valhalla/height"),
                 URI.create(base + "/pub"));
         sportWebClient =
                 new SportWebClient(sportWebProperties, JsonMapper.builder().build());
@@ -58,44 +62,92 @@ class SportWebAdaptersTest {
     }
 
     @Test
-    void routesAlongTrailsWithTheProfileOfTheKind() {
-        routingAnswer = "{\"features\":[{\"geometry\":{\"coordinates\":"
-                + "[[19.98,49.27,1010],[19.95,49.26,1400],[19.93,49.25,1894]]}}]}";
-        BRouterTrailRouting routing = new BRouterTrailRouting(sportWebProperties, sportWebClient);
+    void routesAlongPathsWithTheCostingOfTheKindJoiningTheLegs() {
+        routingAnswer =
+                "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\"}," + "{\"shape\":\"_}q}|A_zs`e@~oR~`f@\"}]}}";
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
 
-        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
+        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(3));
         routing.along(TrailKind.RIDE, waypoints(2));
 
         assertThat(hike.points())
                 .containsExactly(
-                        new TrackPoint(49.27, 19.98, Optional.of(1010.0)),
-                        new TrackPoint(49.26, 19.95, Optional.of(1400.0)),
-                        new TrackPoint(49.25, 19.93, Optional.of(1894.0)));
-        assertThat(questions.get(0)).contains("profile=hiking-beta").contains("lonlats=19.900000,49.000000%7C");
-        assertThat(questions.get(1)).contains("profile=trekking");
+                        new TrackPoint(49.27, 19.98, Optional.empty()),
+                        new TrackPoint(49.26, 19.95, Optional.empty()),
+                        new TrackPoint(49.25, 19.93, Optional.empty()));
+        String hikeQuestion = URLDecoder.decode(questions.get(0), StandardCharsets.UTF_8);
+        assertThat(hikeQuestion)
+                .contains("\"costing\":\"pedestrian\"")
+                .contains("\"max_hiking_difficulty\":6")
+                .contains("{\"lat\":49.000000,\"lon\":19.900000}");
+        assertThat(URLDecoder.decode(questions.get(1), StandardCharsets.UTF_8)).contains("\"costing\":\"bicycle\"");
+    }
+
+    @Test
+    void readsTheHeightsAlongTheLegFromTheSameAnswer() {
+        routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\","
+                + "\"elevation_interval\":5000,\"elevation\":[1000,2000]}]}}";
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+
+        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
+
+        TrackPoint start = new TrackPoint(49.27, 19.98, Optional.empty());
+        double walked = start.metresTo(new TrackPoint(49.26, 19.95, Optional.empty()));
+        assertThat(hike.points().getFirst().elevation()).contains(1000.0);
+        assertThat(hike.points().getLast().elevation().orElseThrow()).isCloseTo(1000 + walked / 5, within(0.01));
+        assertThat(URLDecoder.decode(questions.get(0), StandardCharsets.UTF_8)).contains("\"elevation_interval\":");
+    }
+
+    @Test
+    void keepsTheLastKnownHeightPastTheEndOfTheHeights() {
+        routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\","
+                + "\"elevation_interval\":100,\"elevation\":[1000,1050]}]}}";
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+
+        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
+
+        assertThat(hike.points().getLast().elevation()).contains(1050.0);
     }
 
     @Test
     void tellsWhenTheRoutingCannotHelp() {
-        BRouterTrailRouting routing = new BRouterTrailRouting(sportWebProperties, sportWebClient);
-        routingAnswer = "{\"features\":[]}";
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+        routingAnswer = "{\"trip\":{\"legs\":[]}}";
 
         assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(2)))
                 .isInstanceOf(SportServiceUnavailableException.class)
                 .hasMessage("sport.routing.unavailable");
-        answerStatus = 500;
+        routingAnswer = "{\"error_code\":171,\"error\":\"No suitable edges near location\"}";
+        answerStatus = 400;
         assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(2))).hasMessage("sport.routing.unavailable");
     }
 
     @Test
-    void fillsOnlyTheMissingHeightsAskingFor100PointsAtOnce() {
-        List<TrackPoint> points = new ArrayList<>(waypoints(250).points());
+    void refusesTooManyWaypoints() {
+        ValhallaTrailRouting routing =
+                new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+
+        assertThatThrownBy(() -> routing.along(TrailKind.HIKE, waypoints(51)))
+                .isInstanceOf(InvalidSportValueException.class)
+                .hasMessage("sport.validation.waypoints");
+        assertThat(questions).isEmpty();
+    }
+
+    @Test
+    void fillsOnlyTheMissingHeightsAskingFor200PointsAtOnce() {
+        List<TrackPoint> points = new ArrayList<>(waypoints(450).points());
         points.set(0, points.getFirst().atHeight(Optional.of(5.0)));
-        OpenMeteoTrackHeights heights = new OpenMeteoTrackHeights(sportWebProperties, sportWebClient);
+        ValhallaTrackHeights heights = new ValhallaTrackHeights(sportWebProperties, sportWebClient);
 
         TrackLine filled = heights.filled(new TrackLine(points));
 
         assertThat(questions).hasSize(3);
+        assertThat(URLDecoder.decode(questions.get(0), StandardCharsets.UTF_8))
+                .contains("\"shape\":[{\"lat\":49.000000,\"lon\":19.900000},");
         assertThat(filled.points().getFirst().elevation()).contains(5.0);
         assertThat(filled.points().get(1).elevation()).contains(1001.0);
         assertThat(filled.points().getLast().elevation()).contains(1049.0);
@@ -103,8 +155,19 @@ class SportWebAdaptersTest {
     }
 
     @Test
+    void leavesAPointWithoutAHeightWhenNoneIsKnownThere() {
+        ValhallaTrackHeights heights = new ValhallaTrackHeights(sportWebProperties, sportWebClient);
+        unknownHeights = true;
+
+        TrackLine filled = heights.filled(waypoints(2));
+
+        assertThat(filled.points().getFirst().elevation()).contains(1000.0);
+        assertThat(filled.points().getLast().elevation()).isEmpty();
+    }
+
+    @Test
     void tellsWhenTheHeightsCannotBeRead() {
-        OpenMeteoTrackHeights heights = new OpenMeteoTrackHeights(sportWebProperties, sportWebClient);
+        ValhallaTrackHeights heights = new ValhallaTrackHeights(sportWebProperties, sportWebClient);
         answerStatus = 503;
 
         assertThatThrownBy(() -> heights.filled(waypoints(2)))
@@ -120,13 +183,12 @@ class SportWebAdaptersTest {
     }
 
     private String heightsFor(HttpExchange exchange) {
-        String query = exchange.getRequestURI().getQuery();
-        String latitudes = query.substring("latitude=".length(), query.indexOf('&'));
-        int count = latitudes.split(",").length;
+        String question = URLDecoder.decode(exchange.getRequestURI().getRawQuery(), StandardCharsets.UTF_8);
+        int count = question.split("\"lat\"").length - 1;
         String heights = IntStream.range(0, count)
-                .mapToObj(index -> String.valueOf(1000 + index))
+                .mapToObj(index -> unknownHeights && index == count - 1 ? "null" : String.valueOf(1000 + index % 200))
                 .collect(Collectors.joining(","));
-        return "{\"elevation\":[" + heights + "]}";
+        return "{\"height\":[" + heights + "]}";
     }
 
     private void answer(HttpExchange exchange, String body) throws IOException {

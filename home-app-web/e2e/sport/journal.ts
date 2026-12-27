@@ -60,7 +60,7 @@ export class SportJournal {
     await expect(map.locator('.leaflet-tile-loaded').first()).toBeVisible();
     for (const [x, y] of clicks) {
       await map.click({ position: { x, y } });
-      await expect(this.page.getByText('Wyznaczam trasę…')).toHaveCount(0);
+      await expect(this.page.getByTestId('trail-routing')).toHaveCount(0);
     }
   }
 

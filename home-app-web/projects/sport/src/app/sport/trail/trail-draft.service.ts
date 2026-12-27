@@ -9,6 +9,19 @@ const LONGEST_SECONDS = 14 * 24 * HOUR;
 
 export type TrailMode = 'trip' | 'route';
 
+export interface TrailSegment {
+  readonly key: string;
+  readonly points: readonly TrackPoint[];
+  readonly pending: boolean;
+}
+
+export interface TrailPart {
+  readonly key: string;
+  readonly points: readonly TrackPoint[];
+}
+
+const LOADED = 'loaded';
+
 export interface TrailDraft {
   readonly name: string;
   readonly day: string;
@@ -16,7 +29,7 @@ export interface TrailDraft {
   readonly region: string;
   readonly note: string;
   readonly routeId: string | null;
-  readonly segments: readonly (readonly TrackPoint[])[];
+  readonly segments: readonly TrailSegment[];
 }
 
 export interface TrailDraftErrors {
@@ -40,7 +53,7 @@ export class TrailDraftService {
       region: '',
       note: trip.note,
       routeId: trip.routeId,
-      segments: points.length ? [points] : [],
+      segments: points.length ? [{ key: LOADED, points, pending: false }] : [],
     };
   }
 
@@ -52,7 +65,7 @@ export class TrailDraftService {
       region: route.region,
       note: route.note,
       routeId: null,
-      segments: points.length ? [points] : [],
+      segments: points.length ? [{ key: LOADED, points, pending: false }] : [],
     };
   }
 
@@ -62,20 +75,37 @@ export class TrailDraftService {
       name: route.name,
       time: this.hours(route.estimatedSeconds),
       routeId: route.id,
-      segments: [points],
+      segments: [{ key: LOADED, points, pending: false }],
     };
   }
 
   pointsOf(draft: TrailDraft): readonly TrackPoint[] {
-    return draft.segments.flat();
+    return draft.segments.flatMap((segment) => segment.points);
+  }
+
+  pendingCount(draft: TrailDraft): number {
+    return draft.segments.filter((segment) => segment.pending).length;
   }
 
   lastPoint(draft: TrailDraft): TrackPoint | null {
     return this.pointsOf(draft).at(-1) ?? null;
   }
 
-  withSegment(draft: TrailDraft, segment: readonly TrackPoint[]): TrailDraft {
+  withSegment(draft: TrailDraft, points: readonly TrackPoint[]): TrailDraft {
+    const segment = { key: crypto.randomUUID(), points, pending: false };
     return { ...draft, segments: [...draft.segments, segment], routeId: null };
+  }
+
+  withPendingSegment(draft: TrailDraft, part: TrailPart): TrailDraft {
+    const segment = { ...part, pending: true };
+    return { ...draft, segments: [...draft.segments, segment], routeId: null };
+  }
+
+  withRoutedSegment(draft: TrailDraft, part: TrailPart): TrailDraft {
+    const segments = draft.segments.map((segment) =>
+      segment.key === part.key ? { ...part, pending: false } : segment,
+    );
+    return { ...draft, segments };
   }
 
   withoutLastSegment(draft: TrailDraft): TrailDraft {
