@@ -20,7 +20,7 @@ const TRAIL_TEXTS = [
 ];
 
 const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
-  'sport.side': [...SIDE_PAGES, ...SIDE_SECTIONS],
+  'sport.side': [...SIDE_PAGES, ...SIDE_SECTIONS, 'overview'],
   'sport.swim.styles': SWIM_STYLES,
   'sport.range': HEALTH_RANGES,
   'sport.backup.working': BACKUP_WORKS,
@@ -38,6 +38,11 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'sport.chess.gamesInTime': PLURALS,
   'sport.chess.games': PLURALS,
   'sport.chess.read': PLURALS,
+  'sport.overview.swimVisits': PLURALS,
+  'sport.overview.workouts': PLURALS,
+  'sport.overview.hikeUp': PLURALS,
+  'sport.overview.rides': PLURALS,
+  'sport.overview.workoutMeta': PLURALS,
   'sport.sailing.daysAhead': PLURALS,
   'sport.trail.hike': TRAIL_TEXTS,
   'sport.trail.ride': TRAIL_TEXTS,

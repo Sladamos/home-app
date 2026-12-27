@@ -98,6 +98,8 @@ export class SportLayout {
     { initialValue: this.router.url },
   );
 
+  protected readonly overviewOpen = computed(() => this.url().startsWith('/overview'));
+
   protected readonly sections = computed<readonly SideSection[]>(() => {
     const trashCount =
       this.swimService.trash().length +

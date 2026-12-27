@@ -22,3 +22,14 @@ export interface ChartTick {
   readonly position: number;
   readonly label: string;
 }
+
+export interface ChartPart {
+  readonly value: number;
+  readonly colour: string;
+}
+
+export interface ChartStack {
+  readonly label: string;
+  readonly lines: readonly string[];
+  readonly parts: readonly ChartPart[];
+}
