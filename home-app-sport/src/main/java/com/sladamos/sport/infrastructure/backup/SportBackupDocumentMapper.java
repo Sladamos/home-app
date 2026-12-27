@@ -3,6 +3,7 @@ package com.sladamos.sport.infrastructure.backup;
 import com.sladamos.sport.application.backup.SportBackup;
 import com.sladamos.sport.domain.contents.GymContents;
 import com.sladamos.sport.domain.contents.SportContents;
+import com.sladamos.sport.domain.contents.TrailContents;
 import com.sladamos.sport.domain.health.BloodPressureDetails;
 import com.sladamos.sport.domain.health.BloodPressureId;
 import com.sladamos.sport.domain.health.BloodPressureMeasurement;
@@ -16,6 +17,7 @@ import com.sladamos.sport.domain.swim.SwimDetails;
 import com.sladamos.sport.domain.swim.SwimEffort;
 import com.sladamos.sport.domain.swim.SwimId;
 import com.sladamos.sport.domain.swim.SwimPlace;
+import com.sladamos.sport.domain.trail.TrackFile;
 import com.sladamos.sport.domain.trash.TrashMark;
 import java.util.List;
 import java.util.Optional;
@@ -25,9 +27,12 @@ import org.springframework.stereotype.Component;
 public class SportBackupDocumentMapper {
 
     private final GymBackupDocumentMapper gymBackupDocumentMapper;
+    private final TrailBackupDocumentMapper trailBackupDocumentMapper;
 
-    public SportBackupDocumentMapper(GymBackupDocumentMapper gymBackupDocumentMapper) {
+    public SportBackupDocumentMapper(
+            GymBackupDocumentMapper gymBackupDocumentMapper, TrailBackupDocumentMapper trailBackupDocumentMapper) {
         this.gymBackupDocumentMapper = gymBackupDocumentMapper;
+        this.trailBackupDocumentMapper = trailBackupDocumentMapper;
     }
 
     public static final int FORMAT_VERSION = 1;
@@ -42,6 +47,7 @@ public class SportBackupDocumentMapper {
                 .map(this::bloodPressureDocument)
                 .toList();
         GymContents gym = contents.gym();
+        TrailContents trails = contents.trails();
         return new SportBackupDocument(
                 FORMAT_VERSION,
                 backup.createdAt(),
@@ -50,18 +56,22 @@ public class SportBackupDocumentMapper {
                 bloodPressures,
                 gymBackupDocumentMapper.exerciseDocuments(gym),
                 gymBackupDocumentMapper.planDocuments(gym),
-                gymBackupDocumentMapper.workoutDocuments(gym));
+                gymBackupDocumentMapper.workoutDocuments(gym),
+                trailBackupDocumentMapper.trackDocuments(trails),
+                trailBackupDocumentMapper.routeDocuments(trails),
+                trailBackupDocumentMapper.tripDocuments(trails));
     }
 
-    public SportBackup backupOf(SportBackupDocument document) {
+    public SportBackup backupOf(SportBackupDocument document, List<TrackFile> trackFiles) {
         List<Swim> swims = document.swims().stream().map(this::swim).toList();
         List<WeightMeasurement> weights =
                 document.weights().stream().map(this::weight).toList();
         List<BloodPressureMeasurement> bloodPressures =
                 document.bloodPressures().stream().map(this::bloodPressure).toList();
         GymContents gym = gymBackupDocumentMapper.gymOf(document);
-        SportContents contents = new SportContents(swims, weights, bloodPressures, gym);
-        return new SportBackup(document.createdAt(), contents);
+        TrailContents trails = trailBackupDocumentMapper.trailsOf(document);
+        SportContents contents = new SportContents(swims, weights, bloodPressures, gym, trails);
+        return new SportBackup(document.createdAt(), contents, trackFiles);
     }
 
     private SwimBackupDocument swimDocument(Swim swim) {

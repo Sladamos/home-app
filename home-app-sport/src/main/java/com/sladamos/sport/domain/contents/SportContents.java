@@ -10,13 +10,15 @@ public record SportContents(
         List<Swim> swims,
         List<WeightMeasurement> weights,
         List<BloodPressureMeasurement> bloodPressures,
-        GymContents gym) {
+        GymContents gym,
+        TrailContents trails) {
 
     public SportContents {
         swims = List.copyOf(swims);
         weights = List.copyOf(weights);
         bloodPressures = List.copyOf(bloodPressures);
         gym = gym == null ? new GymContents(List.of(), List.of(), List.of()) : gym;
+        trails = trails == null ? new TrailContents(List.of(), List.of(), List.of()) : trails;
         if (twoWeightsOnOneDay(weights)) {
             throw new InvalidSportValueException("sport.validation.contents");
         }

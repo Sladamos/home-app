@@ -11,4 +11,7 @@ public record SportBackupDocument(
         List<BloodPressureBackupDocument> bloodPressures,
         List<ExerciseBackupDocument> exercises,
         List<TrainingPlanBackupDocument> plans,
-        List<WorkoutBackupDocument> workouts) {}
+        List<WorkoutBackupDocument> workouts,
+        List<TrackBackupDocument> tracks,
+        List<RouteBackupDocument> routes,
+        List<TripBackupDocument> trips) {}

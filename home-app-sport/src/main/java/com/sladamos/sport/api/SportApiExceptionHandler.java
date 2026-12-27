@@ -3,6 +3,7 @@ package com.sladamos.sport.api;
 import com.sladamos.sport.domain.exception.InvalidSportValueException;
 import com.sladamos.sport.domain.exception.SportNotFoundException;
 import com.sladamos.sport.domain.exception.SportRuleViolationException;
+import com.sladamos.sport.domain.exception.SportServiceUnavailableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -31,6 +32,12 @@ public class SportApiExceptionHandler {
     @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
     public ProblemDetail sportRuleViolation(SportRuleViolationException exception) {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, exception.messageKey());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ProblemDetail sportServiceUnavailable(SportServiceUnavailableException exception) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, exception.messageKey());
     }
 
     @ExceptionHandler
