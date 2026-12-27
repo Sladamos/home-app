@@ -54,7 +54,7 @@ class ChessComPlayerTest {
                 URI.create(base + "/elevation"),
                 URI.create(base + "/pub"));
         SportWebClient client = new SportWebClient(properties, JsonMapper.builder().build());
-        chessComPlayer = new ChessComPlayer(properties, client);
+        chessComPlayer = new ChessComPlayer(properties, client, new ChessComNames());
         answers.put("/pub/player/ola/stats", STATS);
         answers.put(
                 "/pub/player/ola/games/archives",
