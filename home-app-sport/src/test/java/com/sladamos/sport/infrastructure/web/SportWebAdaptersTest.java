@@ -2,6 +2,7 @@ package com.sladamos.sport.infrastructure.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import com.sladamos.sport.domain.exception.InvalidSportValueException;
 import com.sladamos.sport.domain.exception.SportServiceUnavailableException;
@@ -81,6 +82,32 @@ class SportWebAdaptersTest {
                 .contains("\"max_hiking_difficulty\":6")
                 .contains("{\"lat\":49.000000,\"lon\":19.900000}");
         assertThat(URLDecoder.decode(questions.get(1), StandardCharsets.UTF_8)).contains("\"costing\":\"bicycle\"");
+    }
+
+    @Test
+    void readsTheHeightsAlongTheLegFromTheSameAnswer() {
+        routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\","
+                + "\"elevation_interval\":5000,\"elevation\":[1000,2000]}]}}";
+        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+
+        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
+
+        TrackPoint start = new TrackPoint(49.27, 19.98, Optional.empty());
+        double walked = start.metresTo(new TrackPoint(49.26, 19.95, Optional.empty()));
+        assertThat(hike.points().getFirst().elevation()).contains(1000.0);
+        assertThat(hike.points().getLast().elevation().orElseThrow()).isCloseTo(1000 + walked / 5, within(0.01));
+        assertThat(URLDecoder.decode(questions.get(0), StandardCharsets.UTF_8)).contains("\"elevation_interval\":");
+    }
+
+    @Test
+    void keepsTheLastKnownHeightPastTheEndOfTheHeights() {
+        routingAnswer = "{\"trip\":{\"legs\":[{\"shape\":\"_ne~|A_mnbe@~oR~qy@\","
+                + "\"elevation_interval\":100,\"elevation\":[1000,1050]}]}}";
+        ValhallaTrailRouting routing = new ValhallaTrailRouting(sportWebProperties, sportWebClient, new ValhallaShapes());
+
+        TrackLine hike = routing.along(TrailKind.HIKE, waypoints(2));
+
+        assertThat(hike.points().getLast().elevation()).contains(1050.0);
     }
 
     @Test
