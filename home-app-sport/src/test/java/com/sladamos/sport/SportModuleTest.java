@@ -65,7 +65,8 @@ class SportModuleTest {
                         "trip",
                         "cruise",
                         "cruise_waypoint",
-                        "logbook_entry");
+                        "logbook_entry",
+                        "setting");
     }
 
     @Test

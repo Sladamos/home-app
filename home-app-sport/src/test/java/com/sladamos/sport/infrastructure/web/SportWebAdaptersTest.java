@@ -46,7 +46,8 @@ class SportWebAdaptersTest {
                 URI.create(base + "/brouter"),
                 "hiking-beta",
                 "trekking",
-                URI.create(base + "/elevation"));
+                URI.create(base + "/elevation"),
+                URI.create(base + "/pub"));
         sportWebClient =
                 new SportWebClient(sportWebProperties, JsonMapper.builder().build());
     }

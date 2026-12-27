@@ -49,6 +49,7 @@ class SportBackupControllerTest {
     @BeforeEach
     void startEmpty() {
         List.of(
+                        "setting",
                         "logbook_entry",
                         "cruise_waypoint",
                         "cruise",
@@ -149,6 +150,17 @@ class SportBackupControllerTest {
 
         List<String> after = List.of(readBody("/cruises"), readBody("/cruise-trash"));
         assertThat(after).isEqualTo(before);
+    }
+
+    @Test
+    void bringsTheChessComLoginBack() throws Exception {
+        api.putJson("/chess-account", "{\"login\":\"Ola\"}");
+        byte[] backup = api.download();
+        api.remove("/chess-account");
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/chess-account").andExpect(jsonPath("$.login").value("Ola"));
     }
 
     @Test
