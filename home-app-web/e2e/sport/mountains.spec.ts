@@ -99,6 +99,31 @@ test('a GPX file brings its name, day and time and goes out again', async ({ pag
   await expect(page.getByTestId('trail-highest')).toContainText('2499 m n.p.m.');
 });
 
+test('ready routes can be narrowed to one region', async ({ page, journal }) => {
+  await page.getByTestId('tab-routes').click();
+  for (const [name, region] of [
+    ['Kasprowy', 'Tatry'],
+    ['Turbacz', 'Gorce'],
+  ]) {
+    await page.getByTestId('add-route').click();
+    await journal.drawTrail([
+      [200, 200],
+      [360, 280],
+    ]);
+    await page.getByTestId('trail-name').fill(name);
+    await page.getByTestId('trail-region').fill(region);
+    await page.getByTestId('save').click();
+    await journal.noDialog();
+  }
+  await expect(page.getByTestId('route-card')).toHaveCount(2);
+
+  await page.getByTestId('region').filter({ hasText: 'Gorce' }).click();
+  await expect(page.getByTestId('route-card')).toHaveCount(1);
+  await expect(page.getByTestId('route-card')).toContainText('Turbacz');
+  await page.getByTestId('region-all').click();
+  await expect(page.getByTestId('route-card')).toHaveCount(2);
+});
+
 test('a ready route can be walked and counts as done', async ({ page, journal }) => {
   await page.getByTestId('tab-routes').click();
   await expect(page.getByTestId('route-empty')).toBeVisible();
