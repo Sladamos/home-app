@@ -2250,6 +2250,7 @@ button.proof:hover {
 }
 .trail-map-frame {
   position: relative;
+  isolation: isolate;
   height: 420px;
   overflow: hidden;
   border: 1px solid var(--soft-line);
