@@ -64,6 +64,35 @@ test('when the trails cannot be followed the points are joined straight', async 
   await expect(page.getByTestId('trail-live-distance')).not.toHaveText('0,0 km');
 });
 
+test('the next points can be clicked while the trail is still being routed', async ({ page }) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((done) => (release = done));
+  await page.route('**/api/sport/routing', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByTestId('add-trip').click();
+  const map = page.getByTestId('trail-editor-map');
+  await expect(map.locator('.leaflet-tile-loaded').first()).toBeVisible();
+
+  for (const [x, y] of [
+    [220, 220],
+    [380, 300],
+    [300, 380],
+  ]) {
+    await map.click({ position: { x, y } });
+  }
+
+  await expect(page.getByTestId('trail-routing')).toBeVisible();
+  await expect(page.getByTestId('trail-live-distance')).not.toHaveText('0,0 km');
+  await expect(page.getByTestId('save')).toBeDisabled();
+  release();
+  await expect(page.getByTestId('trail-routing')).toBeHidden();
+  await page.getByTestId('trail-name').fill('Giewont');
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('toast')).toContainText('Dodano wyjście');
+});
+
 test('undo takes back the whole last part and leaving asks first', async ({ page, journal }) => {
   await page.getByTestId('add-trip').click();
   await journal.drawTrail([

@@ -48,6 +48,49 @@ describe('TrailDraftService', () => {
     expect(trailDraftService.lastPoint(trailDraftService.cleared(drawn))).toBeNull();
   });
 
+  it('draws a part straight at once and puts the routed line in its place later', () => {
+    const started = trailDraftService.withSegment(trailDraftService.empty('2026-08-14'), [A]);
+
+    const waiting = trailDraftService.withPendingSegment(started, { key: 'p1', points: [C] });
+    const routed = trailDraftService.withRoutedSegment(waiting, { key: 'p1', points: [B, C] });
+
+    expect(trailDraftService.pointsOf(waiting)).toEqual([A, C]);
+    expect(trailDraftService.pendingCount(waiting)).toBe(1);
+    expect(trailDraftService.lastPoint(waiting)).toEqual(C);
+    expect(trailDraftService.pointsOf(routed)).toEqual([A, B, C]);
+    expect(trailDraftService.pendingCount(routed)).toBe(0);
+  });
+
+  it('keeps later parts in order when an earlier one is routed last', () => {
+    const started = trailDraftService.withSegment(trailDraftService.empty('2026-08-14'), [A]);
+    const first = trailDraftService.withPendingSegment(started, { key: 'p1', points: [B] });
+    const second = trailDraftService.withPendingSegment(first, { key: 'p2', points: [C] });
+
+    const secondRouted = trailDraftService.withRoutedSegment(second, { key: 'p2', points: [B, C] });
+    const bothRouted = trailDraftService.withRoutedSegment(secondRouted, {
+      key: 'p1',
+      points: [A, B],
+    });
+
+    expect(trailDraftService.pendingCount(secondRouted)).toBe(1);
+    expect(trailDraftService.pointsOf(bothRouted)).toEqual([A, A, B, B, C]);
+  });
+
+  it('drops a routed line whose part was already taken back or cleared', () => {
+    const started = trailDraftService.withSegment(trailDraftService.empty('2026-08-14'), [A]);
+    const waiting = trailDraftService.withPendingSegment(started, { key: 'p1', points: [C] });
+
+    const undone = trailDraftService.withoutLastSegment(waiting);
+    const late = trailDraftService.withRoutedSegment(undone, { key: 'p1', points: [B, C] });
+    const lateAfterClear = trailDraftService.withRoutedSegment(trailDraftService.cleared(waiting), {
+      key: 'p1',
+      points: [B, C],
+    });
+
+    expect(late).toEqual(undone);
+    expect(trailDraftService.pointsOf(lateAfterClear)).toEqual([]);
+  });
+
   it('needs a name, a day for a trip, a readable time and a line', () => {
     const empty = trailDraftService.empty('2026-08-14');
 
@@ -58,13 +101,24 @@ describe('TrailDraftService', () => {
       track: 'sport.trail.errors.track',
     });
     expect(
-      trailDraftService.errorsOf({ ...empty, day: '', name: 'Rysy', segments: [[A, B]] }, 'route'),
+      trailDraftService.errorsOf(
+        {
+          ...empty,
+          day: '',
+          name: 'Rysy',
+          segments: [{ key: 'k', points: [A, B], pending: false }],
+        },
+        'route',
+      ),
     ).toEqual({});
-    expect(trailDraftService.errorsOf({ ...empty, name: 'Rysy', segments: [[A]] }, 'trip')).toEqual(
-      {
-        track: 'sport.trail.errors.track',
-      },
-    );
+    expect(
+      trailDraftService.errorsOf(
+        { ...empty, name: 'Rysy', segments: [{ key: 'k', points: [A], pending: false }] },
+        'trip',
+      ),
+    ).toEqual({
+      track: 'sport.trail.errors.track',
+    });
   });
 
   it('turns the draft into what the server takes', () => {
@@ -74,7 +128,7 @@ describe('TrailDraftService', () => {
       time: '9:30',
       region: ' Tatry ',
       note: ' mgła ',
-      segments: [[A, B]],
+      segments: [{ key: 'k', points: [A, B], pending: false }],
     };
 
     expect(trailDraftService.tripPlanOf(draft, 'HIKE')).toEqual({
