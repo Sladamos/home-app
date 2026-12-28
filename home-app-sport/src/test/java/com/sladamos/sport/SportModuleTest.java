@@ -63,9 +63,6 @@ class SportModuleTest {
                         "track",
                         "route",
                         "trip",
-                        "cruise",
-                        "cruise_waypoint",
-                        "logbook_entry",
                         "setting");
     }
 

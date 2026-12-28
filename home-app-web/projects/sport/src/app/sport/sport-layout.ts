@@ -16,9 +16,6 @@ import { BloodPressureForm } from './health/blood-pressure-form';
 import { BloodPressureService } from './health/blood-pressure.service';
 import { WeightForm } from './health/weight-form';
 import { WeightService } from './health/weight.service';
-import { CruiseForm } from './sailing/cruise-form';
-import { LogbookForm } from './sailing/logbook-form';
-import { SailingService } from './sailing/sailing.service';
 import { SportDialogService } from './shared/sport-dialog.service';
 import { SwimForm } from './swim/swim-form';
 import { SwimService } from './swim/swim.service';
@@ -27,7 +24,6 @@ import { TrailService } from './trail/trail.service';
 
 export const SIDE_PAGES = [
   'swimming',
-  'sailing',
   'mountains',
   'bike',
   'plan',
@@ -57,9 +53,7 @@ interface SideSection {
   imports: [
     AppIcon,
     BloodPressureForm,
-    CruiseForm,
     ExerciseForm,
-    LogbookForm,
     PlanForm,
     RouterOutlet,
     SwimForm,
@@ -82,7 +76,6 @@ export class SportLayout {
   private readonly bloodPressureService = inject(BloodPressureService);
   private readonly gymService = inject(GymService);
   private readonly trailService = inject(TrailService);
-  private readonly sailingService = inject(SailingService);
   private readonly chessService = inject(ChessService);
   private readonly chessStatsService = inject(ChessStatsService);
   private readonly router = inject(Router);
@@ -107,15 +100,11 @@ export class SportLayout {
       this.bloodPressureService.trash().length +
       this.gymService.trash().length +
       this.trailService.routeTrash().length +
-      this.trailService.tripTrash().length +
-      this.sailingService.trash().length;
+      this.trailService.tripTrash().length;
     return [
       {
         name: 'water',
-        pages: [
-          this.page('swimming', '/swimming', this.swimService.swims().length),
-          this.page('sailing', '/sailing', this.sailingService.cruises().length),
-        ],
+        pages: [this.page('swimming', '/swimming', this.swimService.swims().length)],
       },
       {
         name: 'terrain',

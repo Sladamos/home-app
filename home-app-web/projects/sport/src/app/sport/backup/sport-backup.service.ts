@@ -9,7 +9,6 @@ import { BloodPressureService } from '../health/blood-pressure.service';
 import { WeightService } from '../health/weight.service';
 import { messageKeyOf } from '../shared/problem-message';
 import { SwimService } from '../swim/swim.service';
-import { SailingService } from '../sailing/sailing.service';
 import { TrailService } from '../trail/trail.service';
 
 export const BACKUP_WORKS = ['downloading', 'checking', 'restoring'] as const;
@@ -24,7 +23,6 @@ export class SportBackupService {
   private readonly bloodPressureService = inject(BloodPressureService);
   private readonly gymService = inject(GymService);
   private readonly trailService = inject(TrailService);
-  private readonly sailingService = inject(SailingService);
   private readonly confirmService = inject(ConfirmService);
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
@@ -74,7 +72,6 @@ export class SportBackupService {
           workouts: this.gymService.workouts().length,
           routes: this.trailService.routes().length,
           trips: this.trailService.trips().length,
-          cruises: this.sailingService.cruises().length,
         }),
       },
       cancelKey: 'app.cancel',
@@ -85,11 +82,9 @@ export class SportBackupService {
   }
 
   private counted(summary: Omit<BackupSummary, 'createdAt'>): string {
-    const { swims, weights, bloodPressures, exercises, plans, workouts, routes, trips, cruises } =
-      summary;
+    const { swims, weights, bloodPressures, exercises, plans, workouts, routes, trips } = summary;
     const counts: readonly [string, number][] = [
       ['sport.swim.count', swims],
-      ['sport.sailing.count', cruises],
       ['sport.trail.counts.trips', trips],
       ['sport.trail.counts.routes', routes],
       ['sport.gym.counts.workouts', workouts],

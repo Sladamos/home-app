@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Cruise, Swim, Trip, Workout } from '../data/sport-models';
+import { Swim, Trip, Workout } from '../data/sport-models';
 import { OverviewStatsService } from './overview-stats.service';
 
 const TODAY = '2026-12-27';
@@ -41,23 +41,6 @@ function trip(id: string, day: string, kind: Trip['kind']): Trip {
   };
 }
 
-function cruise(id: string, from: string, to: string): Cruise {
-  return {
-    id,
-    name: 'Zatoka',
-    from,
-    to,
-    yacht: '',
-    role: 'CREW',
-    skipper: '',
-    crew: '',
-    hours: null,
-    nightHours: null,
-    waypoints: [],
-    logbook: [],
-  };
-}
-
 describe('OverviewStatsService', () => {
   let overviewStatsService: OverviewStatsService;
 
@@ -65,54 +48,37 @@ describe('OverviewStatsService', () => {
     overviewStatsService = TestBed.inject(OverviewStatsService);
   });
 
-  it('lists every activity from the newest, with cruises only once they are over', () => {
-    const activities = overviewStatsService.activitiesOf(
-      {
-        swims: [swim('s1', '2026-12-20')],
-        workouts: [workout('w1', '2026-12-22')],
-        trips: [trip('h1', '2026-12-10', 'HIKE'), trip('r1', '2026-12-26', 'RIDE')],
-        cruises: [
-          cruise('c1', '2026-08-01', '2026-08-08'),
-          cruise('c2', '2027-06-19', '2027-06-26'),
-        ],
-      },
-      TODAY,
-    );
+  it('lists every activity from the newest', () => {
+    const activities = overviewStatsService.activitiesOf({
+      swims: [swim('s1', '2026-12-20')],
+      workouts: [workout('w1', '2026-12-22')],
+      trips: [trip('h1', '2026-12-10', 'HIKE'), trip('r1', '2026-12-26', 'RIDE')],
+    });
 
     expect(activities.map((activity) => `${activity.kind}:${activity.id}`)).toEqual([
       'RIDE:r1',
       'GYM:w1',
       'SWIM:s1',
       'HIKE:h1',
-      'SAIL:c1',
     ]);
-    expect(activities[4].day).toBe('2026-08-01');
   });
 
   it('keeps two activities of one day in the order they were given', () => {
-    const activities = overviewStatsService.activitiesOf(
-      {
-        swims: [swim('s1', TODAY)],
-        workouts: [workout('w1', TODAY)],
-        trips: [],
-        cruises: [],
-      },
-      TODAY,
-    );
+    const activities = overviewStatsService.activitiesOf({
+      swims: [swim('s1', TODAY)],
+      workouts: [workout('w1', TODAY)],
+      trips: [],
+    });
 
     expect(activities.map((activity) => activity.kind)).toEqual(['SWIM', 'GYM']);
   });
 
   it('lays 18 weeks from Monday to Sunday and hides the days still to come', () => {
-    const activities = overviewStatsService.activitiesOf(
-      {
-        swims: [swim('s1', TODAY), swim('s0', '2026-08-23')],
-        workouts: [workout('w1', TODAY)],
-        trips: [],
-        cruises: [],
-      },
-      TODAY,
-    );
+    const activities = overviewStatsService.activitiesOf({
+      swims: [swim('s1', TODAY), swim('s0', '2026-08-23')],
+      workouts: [workout('w1', TODAY)],
+      trips: [],
+    });
 
     const days = overviewStatsService.heatOf(activities, TODAY);
 
@@ -134,15 +100,11 @@ describe('OverviewStatsService', () => {
   });
 
   it('counts the sessions of each kind in the last 12 weeks', () => {
-    const activities = overviewStatsService.activitiesOf(
-      {
-        swims: [swim('s1', '2026-12-21'), swim('s2', '2026-12-27'), swim('s3', '2026-09-01')],
-        workouts: [workout('w1', '2026-12-14')],
-        trips: [trip('h1', '2026-12-22', 'HIKE'), trip('r1', '2026-12-23', 'RIDE')],
-        cruises: [],
-      },
-      TODAY,
-    );
+    const activities = overviewStatsService.activitiesOf({
+      swims: [swim('s1', '2026-12-21'), swim('s2', '2026-12-27'), swim('s3', '2026-09-01')],
+      workouts: [workout('w1', '2026-12-14')],
+      trips: [trip('h1', '2026-12-22', 'HIKE'), trip('r1', '2026-12-23', 'RIDE')],
+    });
 
     const weeks = overviewStatsService.weeksOf(activities, TODAY);
 

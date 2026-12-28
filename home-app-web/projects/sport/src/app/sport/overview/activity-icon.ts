@@ -31,9 +31,6 @@ import { ActivityKind } from './overview-stats.service';
           <circle cx="18.5" cy="17" r="3.5" />
           <path d="M5.5 17l4-8h5l4 8M9.5 9l3 8M14 6h2" />
         }
-        @case ('SAIL') {
-          <path d="M12 3v13M12 3l7 11h-7M12 6l-6 8h6M3 18c3 2.5 15 2.5 18 0" />
-        }
       }
     </svg>
   `,

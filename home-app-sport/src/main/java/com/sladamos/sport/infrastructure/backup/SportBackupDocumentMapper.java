@@ -13,7 +13,6 @@ import com.sladamos.sport.domain.health.Weight;
 import com.sladamos.sport.domain.health.WeightDetails;
 import com.sladamos.sport.domain.health.WeightId;
 import com.sladamos.sport.domain.health.WeightMeasurement;
-import com.sladamos.sport.domain.sailing.Cruise;
 import com.sladamos.sport.domain.swim.Swim;
 import com.sladamos.sport.domain.swim.SwimDetails;
 import com.sladamos.sport.domain.swim.SwimEffort;
@@ -30,15 +29,11 @@ public class SportBackupDocumentMapper {
 
     private final GymBackupDocumentMapper gymBackupDocumentMapper;
     private final TrailBackupDocumentMapper trailBackupDocumentMapper;
-    private final SailingBackupDocumentMapper sailingBackupDocumentMapper;
 
     public SportBackupDocumentMapper(
-            GymBackupDocumentMapper gymBackupDocumentMapper,
-            TrailBackupDocumentMapper trailBackupDocumentMapper,
-            SailingBackupDocumentMapper sailingBackupDocumentMapper) {
+            GymBackupDocumentMapper gymBackupDocumentMapper, TrailBackupDocumentMapper trailBackupDocumentMapper) {
         this.gymBackupDocumentMapper = gymBackupDocumentMapper;
         this.trailBackupDocumentMapper = trailBackupDocumentMapper;
-        this.sailingBackupDocumentMapper = sailingBackupDocumentMapper;
     }
 
     public static final int FORMAT_VERSION = 1;
@@ -66,7 +61,6 @@ public class SportBackupDocumentMapper {
                 trailBackupDocumentMapper.trackDocuments(trails),
                 trailBackupDocumentMapper.routeDocuments(trails),
                 trailBackupDocumentMapper.tripDocuments(trails),
-                sailingBackupDocumentMapper.cruiseDocuments(contents.cruises()),
                 contents.chessLogin().map(ChessLogin::value).orElse(null));
     }
 
@@ -78,10 +72,9 @@ public class SportBackupDocumentMapper {
                 document.bloodPressures().stream().map(this::bloodPressure).toList();
         GymContents gym = gymBackupDocumentMapper.gymOf(document);
         TrailContents trails = trailBackupDocumentMapper.trailsOf(document);
-        List<Cruise> cruises = sailingBackupDocumentMapper.cruisesOf(document);
         Optional<ChessLogin> chessLogin =
                 Optional.ofNullable(document.chessLogin()).map(ChessLogin::new);
-        SportContents contents = new SportContents(swims, weights, bloodPressures, gym, trails, cruises, chessLogin);
+        SportContents contents = new SportContents(swims, weights, bloodPressures, gym, trails, chessLogin);
         return new SportBackup(document.createdAt(), contents, trackFiles);
     }
 

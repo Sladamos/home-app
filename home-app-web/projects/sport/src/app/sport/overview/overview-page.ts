@@ -6,9 +6,6 @@ import { ChessService } from '../chess/chess.service';
 import { GymStatsService } from '../gym/gym-stats.service';
 import { GymService } from '../gym/gym.service';
 import { WeightService } from '../health/weight.service';
-import { CruiseStatsService } from '../sailing/cruise-stats.service';
-import { SailingGeometryService } from '../sailing/sailing-geometry.service';
-import { SailingService } from '../sailing/sailing.service';
 import { ChartStack } from '../shared/chart-models';
 import { SportDayService } from '../shared/sport-day.service';
 import { SportDialogService } from '../shared/sport-dialog.service';
@@ -34,14 +31,12 @@ const KIND_COLOURS: Readonly<Record<ActivityKind, string>> = {
   GYM: 'var(--gym)',
   HIKE: 'var(--hike)',
   RIDE: 'var(--ride)',
-  SAIL: 'var(--sail)',
 };
 const KIND_NAMES = {
   SWIM: 'sport.side.swimming',
   GYM: 'sport.side.gym',
   HIKE: 'sport.side.mountains',
   RIDE: 'sport.side.bike',
-  SAIL: 'sport.side.sailing',
 } as const;
 
 interface RecentActivity {
@@ -64,9 +59,6 @@ export class OverviewPage implements OnInit {
   private readonly weightService = inject(WeightService);
   protected readonly trailService = inject(TrailService);
   private readonly trailStatsService = inject(TrailStatsService);
-  protected readonly sailingService = inject(SailingService);
-  private readonly sailingGeometryService = inject(SailingGeometryService);
-  private readonly cruiseStatsService = inject(CruiseStatsService);
   private readonly overviewStatsService = inject(OverviewStatsService);
   private readonly sportDayService = inject(SportDayService);
   private readonly sportDialogService = inject(SportDialogService);
@@ -79,7 +71,7 @@ export class OverviewPage implements OnInit {
 
   protected readonly kindColours = KIND_COLOURS;
   protected readonly kindNames = KIND_NAMES;
-  protected readonly legend = ['SWIM', 'GYM', 'HIKE', 'RIDE', 'SAIL'] as const;
+  protected readonly legend = ['SWIM', 'GYM', 'HIKE', 'RIDE'] as const;
   protected readonly today = computed(() => this.clockService.today());
   protected readonly month = computed(() => this.today().slice(0, 7));
 
@@ -109,31 +101,17 @@ export class OverviewPage implements OnInit {
     const before = this.weightService.weights().find((weight) => weight.day <= since);
     return last && before ? last.grams - before.grams : null;
   });
-  protected readonly sailed = computed(() =>
-    this.cruiseStatsService.summaryOf(this.sailingService.cruises(), this.today()),
-  );
-  protected readonly nextCruise = computed(
-    () =>
-      this.sailingService
-        .cruises()
-        .filter((cruise) => cruise.from > this.today())
-        .sort((first, second) => first.from.localeCompare(second.from))[0],
-  );
   protected readonly chessRating = computed(() => {
     const record = this.chessService.record();
     return record?.ratings.find((rating) => rating.timeClass === 'RAPID') ?? record?.ratings[0];
   });
 
   private readonly activities = computed(() =>
-    this.overviewStatsService.activitiesOf(
-      {
-        swims: this.swimService.swims(),
-        workouts: this.gymService.workouts(),
-        trips: [...this.trailService.tripsOf('HIKE'), ...this.trailService.tripsOf('RIDE')],
-        cruises: this.sailingService.cruises(),
-      },
-      this.today(),
-    ),
+    this.overviewStatsService.activitiesOf({
+      swims: this.swimService.swims(),
+      workouts: this.gymService.workouts(),
+      trips: [...this.trailService.tripsOf('HIKE'), ...this.trailService.tripsOf('RIDE')],
+    }),
   );
   protected readonly anything = computed(
     () => this.activities().length > 0 || this.weightService.weights().length > 0,
@@ -187,9 +165,6 @@ export class OverviewPage implements OnInit {
       case 'RIDE':
         this.sportDialogService.openTrip(activity.kind, activity.id);
         return;
-      case 'SAIL':
-        this.sailingService.choose(activity.id);
-        void this.router.navigateByUrl('/sailing');
     }
   }
 
@@ -257,21 +232,6 @@ export class OverviewPage implements OnInit {
                   speed: this.localFormatService.number(speed, 1),
                 });
         return { activity, title: trip.name, meta: [distance, second].filter(Boolean).join(' · ') };
-      }
-      case 'SAIL': {
-        const cruise = this.sailingService.cruises().find((one) => one.id === activity.id);
-        if (!cruise) {
-          return { activity, title: '', meta: '' };
-        }
-        const miles = translate('sport.sailing.inMiles', {
-          miles: this.localFormatService.number(
-            this.sailingGeometryService.miles(cruise.waypoints),
-            1,
-          ),
-        });
-        const hours =
-          cruise.hours === null ? '' : translate('sport.sailing.inHours', { hours: cruise.hours });
-        return { activity, title: cruise.name, meta: [miles, hours].filter(Boolean).join(' · ') };
       }
     }
   }

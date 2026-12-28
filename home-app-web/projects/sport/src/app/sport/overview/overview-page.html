@@ -73,27 +73,6 @@
           }}</span>
         </div>
       }
-      @if (sailingService.cruises().length) {
-        <div class="tile overview-tile" data-testid="overview-sail" [style.--c]="kindColours.SAIL">
-          <span class="tile-label">{{ t('sport.overview.sailed') }}</span>
-          <strong>{{
-            t('sport.sailing.inMiles', { miles: localFormatService.number(sailed().miles, 1) })
-          }}</strong>
-          <span class="tile-sub"
-            >{{
-              t(localFormatService.pluralKey('sport.sailing.count', sailed().cruises), {
-                count: sailed().cruises,
-              })
-            }}
-            @if (nextCruise(); as next) {
-              ·
-              {{
-                t('sport.overview.nextCruise', { day: localFormatService.dayAndMonth(next.from) })
-              }}
-            }
-          </span>
-        </div>
-      }
       @if (chessService.login()) {
         <div class="tile overview-tile" data-testid="overview-chess" style="--c: var(--chess)">
           <span class="tile-label">{{

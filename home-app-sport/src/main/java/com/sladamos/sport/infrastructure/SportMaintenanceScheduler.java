@@ -4,7 +4,6 @@ import com.sladamos.sport.application.backup.SportBackupService;
 import com.sladamos.sport.application.gym.SportWorkoutTrashService;
 import com.sladamos.sport.application.health.SportBloodPressureTrashService;
 import com.sladamos.sport.application.health.SportWeightTrashService;
-import com.sladamos.sport.application.sailing.SportCruiseTrashService;
 import com.sladamos.sport.application.swim.SportSwimTrashService;
 import com.sladamos.sport.application.trail.SportTrailMaintenanceService;
 import org.slf4j.Logger;
@@ -25,7 +24,6 @@ public class SportMaintenanceScheduler {
     private final SportBloodPressureTrashService sportBloodPressureTrashService;
     private final SportWorkoutTrashService sportWorkoutTrashService;
     private final SportTrailMaintenanceService sportTrailMaintenanceService;
-    private final SportCruiseTrashService sportCruiseTrashService;
 
     public SportMaintenanceScheduler(
             SportBackupService sportBackupService,
@@ -33,15 +31,13 @@ public class SportMaintenanceScheduler {
             SportWeightTrashService sportWeightTrashService,
             SportBloodPressureTrashService sportBloodPressureTrashService,
             SportWorkoutTrashService sportWorkoutTrashService,
-            SportTrailMaintenanceService sportTrailMaintenanceService,
-            SportCruiseTrashService sportCruiseTrashService) {
+            SportTrailMaintenanceService sportTrailMaintenanceService) {
         this.sportBackupService = sportBackupService;
         this.sportSwimTrashService = sportSwimTrashService;
         this.sportWeightTrashService = sportWeightTrashService;
         this.sportBloodPressureTrashService = sportBloodPressureTrashService;
         this.sportWorkoutTrashService = sportWorkoutTrashService;
         this.sportTrailMaintenanceService = sportTrailMaintenanceService;
-        this.sportCruiseTrashService = sportCruiseTrashService;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -58,6 +54,5 @@ public class SportMaintenanceScheduler {
         sportBloodPressureTrashService.purgeExpired();
         sportWorkoutTrashService.purgeExpired();
         sportTrailMaintenanceService.tidy();
-        sportCruiseTrashService.purgeExpired();
     }
 }

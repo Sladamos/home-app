@@ -40,7 +40,6 @@ describe('SportBackupService', () => {
       workouts: 2,
       routes: 0,
       trips: 0,
-      cruises: 0,
     });
   }
 
@@ -57,13 +56,12 @@ describe('SportBackupService', () => {
       workouts: 2,
       routes: 1,
       trips: 3,
-      cruises: 2,
     });
 
     const question = confirmService.current();
     expect(question?.params?.['date']).toBe('11 grudnia 2026, 12:30');
     expect(question?.params?.['contents']).toBe(
-      '3 pływania, 2 rejsy, 3 wycieczki, 1 gotowa trasa, 2 treningi, 4 ćwiczenia, 1 pomiar wagi, 12 pomiarów ciśnienia',
+      '3 pływania, 3 wycieczki, 1 gotowa trasa, 2 treningi, 4 ćwiczenia, 1 pomiar wagi, 12 pomiarów ciśnienia',
     );
     expect(question?.params?.['current']).toBe('nic');
     expect(sportBackupService.busy()).toBe(false);
