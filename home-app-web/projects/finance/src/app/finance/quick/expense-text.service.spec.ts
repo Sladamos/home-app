@@ -156,7 +156,14 @@ describe('ExpenseTextService', () => {
     expectUnderstood('yesterday 20', { amount: '20', date: '2026-02-28' });
   });
 
-  it('reads a written date and takes a day without a year as the last one that has passed', () => {
+  it('takes a day without a year in the nearest year, also tomorrow', () => {
+    expectUnderstood('kino 35 2.03', { title: 'Kino', amount: '35', date: '2026-03-02' });
+    expectUnderstood('kino 35 2 marca', { title: 'Kino', amount: '35', date: '2026-03-02' });
+    expectUnderstood('kino 35 20.08', { title: 'Kino', amount: '35', date: '2026-08-20' });
+    expectUnderstood('kino 35 20.09', { title: 'Kino', amount: '35', date: '2025-09-20' });
+  });
+
+  it('reads a written date and takes a day without a year in the nearest year', () => {
     expectUnderstood('lidl 80 12 lutego', { shop: 'Lidl', amount: '80', date: '2026-02-12' });
     expectUnderstood('14.02 kino 35', { title: 'Kino', amount: '35', date: '2026-02-14' });
     expectUnderstood('kino 35 1.03', { title: 'Kino', amount: '35', date: '2026-03-01' });
@@ -267,6 +274,14 @@ describe('ExpenseTextService', () => {
       purpose: 'WANT',
     });
     expect(expenseTextService.writtenIn('orlen')).toEqual({});
+  });
+
+  it('keeps tomorrow at the end of a year in the same year', () => {
+    expect(expenseTextService.writtenIn('słuchawki 404 29.12', '2026-12-28').date).toBe(
+      '2026-12-29',
+    );
+    expect(expenseTextService.writtenIn('prezent 50 2.01', '2026-12-28').date).toBe('2027-01-02');
+    expect(expenseTextService.writtenIn('prezent 50 30.12', '2027-01-02').date).toBe('2026-12-30');
   });
 
   it('does not take a longer word for a known name', () => {
