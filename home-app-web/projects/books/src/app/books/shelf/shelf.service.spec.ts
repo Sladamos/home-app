@@ -96,6 +96,32 @@ describe('ShelfService', () => {
     expect(shelfService.readingChosen('FINISHED')).toBe(false);
   });
 
+  it('shows the wishlist and drops the other filters', () => {
+    shelfService.changeFilters({ color: 'BLUE' });
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    shelfService.chooseWishlist();
+
+    const request = http.expectOne((candidate) => candidate.url === '/api/books');
+    expect(request.request.params.toString()).toBe(
+      'shelf=WISHLIST&search=&sort=TITLE&page=0&size=12',
+    );
+    request.flush(page(booksNamed('Ulisses'), 0, 1));
+    expect(shelfService.wishlistChosen()).toBe(true);
+    expect(shelfService.filters()).toEqual(NO_SHELF_FILTERS);
+    expect(shelfService.titleKey()).toBe('books.shelf.WISHLIST');
+  });
+
+  it('stops showing the wishlist once all books are chosen', () => {
+    shelfService.chooseWishlist();
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    shelfService.showAllBooks();
+    http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));
+
+    expect(shelfService.wishlistChosen()).toBe(false);
+  });
+
   it('stops showing a reading choice once another shelf is chosen', () => {
     shelfService.chooseReading('FINISHED');
     http.expectOne((candidate) => candidate.url === '/api/books').flush(page([], 0, 0));

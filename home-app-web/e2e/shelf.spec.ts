@@ -105,6 +105,29 @@ test.describe('shelf', () => {
     await expect(library.card(prefix)).toHaveCount(4);
   });
 
+  test('shows the wishlist from the side menu', async ({ page, request }) => {
+    const library = new LibraryPage(page);
+    const wishlist = page.getByTestId('shelf-WISHLIST');
+    await library.open();
+    const wishedBefore = Number(await wishlist.locator('b').textContent());
+    const prefix = uniqueTitle('Marzenie');
+    await seedBook(request, { title: `${prefix} wymarzona`, copy: 'WISHLIST' });
+    await seedBook(request, { title: `${prefix} na półce` });
+
+    await library.open();
+
+    await expect(wishlist.locator('b')).toHaveText(String(wishedBefore + 1));
+    await wishlist.click();
+    await expect(wishlist).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('shelf-ALL')).toHaveAttribute('aria-pressed', 'false');
+    await library.search(prefix);
+    await expect(library.card(prefix)).toHaveCount(1);
+    await expect(library.card(`${prefix} wymarzona`)).toBeVisible();
+    await page.getByTestId('shelf-ALL').click();
+    await expect(wishlist).toHaveAttribute('aria-pressed', 'false');
+    await expect(library.card(prefix)).toHaveCount(2);
+  });
+
   test('filters by a cover colour together with its shades', async ({ page, request }) => {
     const library = new LibraryPage(page);
     const prefix = uniqueTitle('Kolory');
