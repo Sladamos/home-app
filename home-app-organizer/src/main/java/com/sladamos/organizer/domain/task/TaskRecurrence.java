@@ -16,6 +16,14 @@ public record TaskRecurrence(RecurrenceKind kind, Optional<Interval> interval) {
     }
 
     public boolean keepsSchedule() {
-        return kind == RecurrenceKind.FIXED;
+        return kind == RecurrenceKind.FIXED && !countsHours();
+    }
+
+    public boolean keepsHours() {
+        return kind == RecurrenceKind.FIXED && countsHours();
+    }
+
+    public boolean countsHours() {
+        return interval.filter(Interval::countsHours).isPresent();
     }
 }

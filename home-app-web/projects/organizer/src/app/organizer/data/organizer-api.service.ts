@@ -169,6 +169,7 @@ export class OrganizerApiService {
       reminder: this.reminderOf(view),
       schedule: this.scheduleOf(view),
       nextDateIfDoneToday: view.nextDateIfDoneToday ?? null,
+      nextTimeIfDoneNow: view.nextTimeIfDoneNow ? this.hourAndMinute(view.nextTimeIfDoneNow) : null,
       finished,
     };
   }

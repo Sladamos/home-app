@@ -10,6 +10,8 @@ import com.sladamos.organizer.domain.task.TaskCompletionRepository;
 import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -56,7 +58,8 @@ public class OrganizerCompletionService {
         }
         CompletionTime time = new CompletionTime(command.doneOn(), clock.instant());
         TaskCompletion completion = task.completion(key.completionId(), time);
-        Task completed = task.completed(command.doneOn(), command.next());
+        LocalDateTime doneAt = command.doneOn().atTime(LocalTime.now(clock));
+        Task completed = task.completed(doneAt, command.next());
         taskRepository.save(completed);
         taskCompletionRepository.save(completion);
         return PutOutcome.CREATED;

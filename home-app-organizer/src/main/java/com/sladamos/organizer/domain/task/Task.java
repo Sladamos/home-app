@@ -83,14 +83,14 @@ public record Task(TaskId id, TaskDetails details, TaskTiming timing, TaskState 
         return new Task(id, details, timing.withDue(Optional.of(due)), state.withSchedule(schedule));
     }
 
-    public Optional<LocalDate> proposedNextDate(LocalDate doneOn) {
+    public Optional<TaskDue> proposedNextDue(LocalDateTime doneAt) {
         if (!timing.recurrence().repeats()) {
             return Optional.empty();
         }
-        return scheduledPlace(doneOn).due().map(TaskDue::date);
+        return scheduledPlace(doneAt).due();
     }
 
-    public Task completed(LocalDate doneOn, NextDue next) {
+    public Task completed(LocalDateTime doneAt, NextDue next) {
         requireOutsideTrash();
         if (state.finished()) {
             throw new OrganizerRuleViolationException("organizer.task.finished");
@@ -99,8 +99,8 @@ public record Task(TaskId id, TaskDetails details, TaskTiming timing, TaskState 
             return new Task(id, details, timing, new TaskState(state.schedule(), true));
         }
         return switch (next.choice()) {
-            case SCHEDULE -> withPlace(scheduledPlace(doneOn));
-            case CHOSEN -> withChosenDue(doneOn, next.due().orElseThrow());
+            case SCHEDULE -> withPlace(scheduledPlace(doneAt));
+            case CHOSEN -> withChosenDue(doneAt, next.due().orElseThrow());
             case UNDATED -> withPlace(new TaskPlace(Optional.empty(), Optional.empty()));
         };
     }
@@ -132,8 +132,8 @@ public record Task(TaskId id, TaskDetails details, TaskTiming timing, TaskState 
         }
     }
 
-    private Task withChosenDue(LocalDate doneOn, TaskDue chosen) {
-        TaskPlace scheduled = scheduledPlace(doneOn);
+    private Task withChosenDue(LocalDateTime doneAt, TaskDue chosen) {
+        TaskPlace scheduled = scheduledPlace(doneAt);
         Optional<TaskSchedule> schedule =
                 scheduled.schedule().isPresent() ? scheduled.schedule() : Optional.of(new TaskSchedule(chosen.date()));
         return withPlace(new TaskPlace(Optional.of(chosen), schedule));
@@ -144,8 +144,12 @@ public record Task(TaskId id, TaskDetails details, TaskTiming timing, TaskState 
         return new Task(id, details, nextTiming, new TaskState(place.schedule(), false));
     }
 
-    private TaskPlace scheduledPlace(LocalDate doneOn) {
+    private TaskPlace scheduledPlace(LocalDateTime doneAt) {
         Interval interval = timing.recurrence().interval().orElseThrow();
+        if (interval.countsHours()) {
+            return placeHoursAfter(doneAt, interval);
+        }
+        LocalDate doneOn = doneAt.toLocalDate();
         Optional<TaskSchedule> schedule = state.schedule();
         if (timing.recurrence().keepsSchedule() && schedule.isPresent()) {
             LocalDate currentDue = timing.due().map(TaskDue::date).orElse(doneOn);
@@ -156,6 +160,15 @@ public record Task(TaskId id, TaskDetails details, TaskTiming timing, TaskState 
         Optional<TaskSchedule> started =
                 timing.recurrence().keepsSchedule() ? Optional.of(new TaskSchedule(nextDate)) : Optional.empty();
         return place(nextDate, started);
+    }
+
+    private TaskPlace placeHoursAfter(LocalDateTime doneAt, Interval interval) {
+        LocalDateTime start = timing.due()
+                .flatMap(TaskDue::moment)
+                .filter(due -> timing.recurrence().keepsHours())
+                .orElse(doneAt);
+        LocalDateTime next = interval.hoursAfter(start);
+        return new TaskPlace(Optional.of(new TaskDue(next)), Optional.empty());
     }
 
     private TaskPlace place(LocalDate date, Optional<TaskSchedule> schedule) {

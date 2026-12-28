@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { AppIcon, DateField, LocalFormatService, ToastService } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { PERIOD_UNITS, REPEAT_UNITS, RepeatUnit, SPAN_UNITS } from '../data/organizer-models';
+import { RECURRENCE_UNITS, REPEAT_UNITS, RepeatUnit, SPAN_UNITS } from '../data/organizer-models';
 import { OrganizerService } from '../data/organizer.service';
 import { TodayService } from '../dates/today.service';
 import { PhoneTaskService } from '../phone/phone-task.service';
@@ -62,7 +62,7 @@ export class TaskForm implements OnInit {
   private readonly newTaskId = crypto.randomUUID();
 
   protected readonly reminders = DRAFT_REMINDERS;
-  protected readonly periodUnits = PERIOD_UNITS;
+  protected readonly recurrenceUnits = RECURRENCE_UNITS;
   protected readonly spanUnits = SPAN_UNITS;
   protected readonly repeatUnits = REPEAT_UNITS;
   protected readonly draft = signal<TaskDraft>(this.taskDraftService.empty());

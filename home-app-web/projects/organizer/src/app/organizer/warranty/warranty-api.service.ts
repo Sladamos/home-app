@@ -6,6 +6,7 @@ import {
   OrganizerWarrantyView,
   PutOrganizerWarrantyRequest,
 } from '../../api/organizer';
+import { PeriodUnit } from '../data/organizer-models';
 import { TrashedWarranty, Warranty, WarrantyPlan, WarrantyReminder } from './warranty-models';
 
 const WARRANTIES = '/api/organizer/warranties';
@@ -78,7 +79,10 @@ export class WarrantyApiService {
 
   private reminderOf({ reminder }: OrganizerWarrantyView): WarrantyReminder | null {
     return reminder
-      ? { before: { count: reminder.beforeCount, unit: reminder.beforeUnit }, day: reminder.day }
+      ? {
+          before: { count: reminder.beforeCount, unit: reminder.beforeUnit as PeriodUnit },
+          day: reminder.day,
+        }
       : null;
   }
 

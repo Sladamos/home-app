@@ -7,6 +7,9 @@ export type ClockUnit = (typeof CLOCK_UNITS)[number];
 export const SPAN_UNITS = [...CLOCK_UNITS, ...PERIOD_UNITS] as const;
 export type SpanUnit = (typeof SPAN_UNITS)[number];
 
+export const RECURRENCE_UNITS = ['HOUR', ...PERIOD_UNITS] as const;
+export type RecurrenceUnit = (typeof RECURRENCE_UNITS)[number];
+
 export const REPEAT_UNITS = [...CLOCK_UNITS, 'DAY'] as const;
 export type RepeatUnit = (typeof REPEAT_UNITS)[number];
 
@@ -28,7 +31,7 @@ export interface TaskDue {
 
 export interface Recurrence {
   readonly kind: RecurrenceKind;
-  readonly every: Interval;
+  readonly every: Span<RecurrenceUnit>;
 }
 
 export interface Reminder {
@@ -60,6 +63,7 @@ export interface ScheduledTiming extends TaskTiming {
 export interface Task extends TaskPlan {
   readonly schedule: TaskSchedule | null;
   readonly nextDateIfDoneToday: string | null;
+  readonly nextTimeIfDoneNow: string | null;
   readonly finished: boolean;
 }
 

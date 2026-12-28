@@ -411,6 +411,7 @@
       "pageDocument": "Wrong content of the note.",
       "pageSize": "This note is too long. Split it into subpages.",
       "reminderHourOfTask": "Give the hour of the task or choose days.",
+      "recurrenceHourOfTask": "Give the hour of the task or choose days.",
       "quietHours": "Give the start and the end of quiet hours.",
       "forgotten": "Incorrect data.",
       "drawing": "Incorrect drawing.",

@@ -7,7 +7,7 @@ import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import java.time.Clock;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -36,17 +36,17 @@ public class OrganizerTaskService {
 
     @Transactional(readOnly = true)
     public List<TaskView> all() {
-        LocalDate today = LocalDate.now(clock);
+        LocalDateTime now = LocalDateTime.now(clock);
         return taskRepository.active().stream()
-                .map(task -> taskViewMapper.viewOf(task, today))
+                .map(task -> taskViewMapper.viewOf(task, now))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public TaskView task(TaskId id) {
         Task task = taskRepository.get(id);
-        LocalDate today = LocalDate.now(clock);
-        return taskViewMapper.viewOf(task, today);
+        LocalDateTime now = LocalDateTime.now(clock);
+        return taskViewMapper.viewOf(task, now);
     }
 
     public PutOutcome put(PutTaskCommand command) {

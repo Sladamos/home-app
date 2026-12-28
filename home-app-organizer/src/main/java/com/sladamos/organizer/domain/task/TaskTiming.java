@@ -32,6 +32,13 @@ public record TaskTiming(Optional<TaskDue> due, TaskRecurrence recurrence, Optio
         }
     }
 
+    public void requireHourForHours() {
+        boolean hasNoHour = due.filter(known -> known.time().isEmpty()).isPresent();
+        if (recurrence.countsHours() && hasNoHour) {
+            throw new InvalidOrganizerValueException("organizer.validation.recurrenceHourOfTask");
+        }
+    }
+
     public boolean plansTheSameDays(TaskTiming other) {
         return day().equals(other.day()) && recurrence.equals(other.recurrence);
     }

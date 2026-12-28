@@ -108,7 +108,7 @@
                 <span>{{ t('organizer.task.every') }}</span>
                 <app-interval-field
                   testId="fixed"
-                  [units]="periodUnits"
+                  [units]="recurrenceUnits"
                   [value]="draft().fixedEvery"
                   (valueChange)="change({ fixedEvery: $event })"
                 />
@@ -132,7 +132,7 @@
                 <span>{{ t('organizer.task.every') }}</span>
                 <app-interval-field
                   testId="after-done"
-                  [units]="periodUnits"
+                  [units]="recurrenceUnits"
                   [value]="draft().afterDoneEvery"
                   (valueChange)="change({ afterDoneEvery: $event })"
                 />

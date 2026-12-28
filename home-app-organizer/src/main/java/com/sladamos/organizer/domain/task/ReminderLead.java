@@ -8,7 +8,7 @@ public record ReminderLead(int count, PeriodUnit unit) {
     public static final int MAX_COUNT = 999;
 
     public ReminderLead {
-        if (unit == null || count < 0 || count > MAX_COUNT) {
+        if (unit == null || unit.countsHours() || count < 0 || count > MAX_COUNT) {
             throw new InvalidOrganizerValueException("organizer.validation.reminder");
         }
     }
