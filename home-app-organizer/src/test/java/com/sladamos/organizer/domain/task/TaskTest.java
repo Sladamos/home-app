@@ -9,6 +9,7 @@ import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,6 +24,7 @@ class TaskTest {
     private static final Interval TEN_DAYS = new Interval(10, PeriodUnit.DAY);
     private static final LocalDate DECEMBER_15 = LocalDate.of(2026, 12, 15);
     private static final LocalDate DECEMBER_17 = LocalDate.of(2026, 12, 17);
+    private static final LocalDateTime DECEMBER_17_NOON = DECEMBER_17.atTime(12, 0);
     private static final Instant NOW = Instant.parse("2026-12-17T10:00:00Z");
 
     @Test
@@ -40,7 +42,7 @@ class TaskTest {
     void finishesAOneOffTask() {
         Task task = task(due(DECEMBER_15), once());
 
-        Task done = task.completed(DECEMBER_17, scheduled());
+        Task done = task.completed(DECEMBER_17_NOON, scheduled());
 
         assertThat(done.finished()).isTrue();
         assertThat(done.timing().due()).isEqualTo(task.timing().due());
@@ -82,10 +84,11 @@ class TaskTest {
 
     @Test
     void refusesToFinishATaskTwice() {
-        Task done = task(due(DECEMBER_15), once()).completed(DECEMBER_17, scheduled());
+        Task done = task(due(DECEMBER_15), once()).completed(DECEMBER_17_NOON, scheduled());
         NextDue next = scheduled();
 
-        assertThatThrownBy(() -> done.completed(DECEMBER_17, next)).isInstanceOf(OrganizerRuleViolationException.class);
+        assertThatThrownBy(() -> done.completed(DECEMBER_17_NOON, next))
+                .isInstanceOf(OrganizerRuleViolationException.class);
     }
 
     @Test
@@ -93,7 +96,7 @@ class TaskTest {
         TaskDue dueWithHour = new TaskDue(DECEMBER_15, Optional.of(LocalTime.of(18, 0)));
         Task task = task(Optional.of(dueWithHour), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
 
-        Task next = task.completed(DECEMBER_17, scheduled());
+        Task next = task.completed(DECEMBER_17_NOON, scheduled());
 
         assertThat(next.finished()).isFalse();
         assertThat(next.timing().due())
@@ -105,7 +108,7 @@ class TaskTest {
     void countsTheNextDateFromTheDayItWasDone() {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.AFTER_DONE, Optional.of(TEN_DAYS)));
 
-        Task next = task.completed(DECEMBER_17, scheduled());
+        Task next = task.completed(DECEMBER_17_NOON, scheduled());
 
         assertThat(next.timing().due().map(TaskDue::date)).contains(LocalDate.of(2026, 12, 27));
     }
@@ -115,8 +118,8 @@ class TaskTest {
         Task fixed = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
         Task oneOff = task(due(DECEMBER_15), once());
 
-        assertThat(fixed.proposedNextDate(DECEMBER_17)).contains(LocalDate.of(2027, 2, 15));
-        assertThat(oneOff.proposedNextDate(DECEMBER_17)).isEmpty();
+        assertThat(fixed.proposedNextDue(DECEMBER_17_NOON).map(TaskDue::date)).contains(LocalDate.of(2027, 2, 15));
+        assertThat(oneOff.proposedNextDue(DECEMBER_17_NOON).map(TaskDue::date)).isEmpty();
     }
 
     @Test
@@ -124,7 +127,7 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
 
         Task moved = task.movedOnce(new TaskDue(LocalDate.of(2026, 12, 20), Optional.empty()));
-        Task next = moved.completed(DECEMBER_17, scheduled());
+        Task next = moved.completed(DECEMBER_17_NOON, scheduled());
 
         assertThat(moved.timing().due().map(TaskDue::date)).contains(LocalDate.of(2026, 12, 20));
         assertThat(moved.schedule()).contains(new TaskSchedule(DECEMBER_15, 15));
@@ -136,7 +139,7 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
 
         Task moved = task.movedOnce(new TaskDue(LocalDate.of(2027, 3, 1), Optional.empty()));
-        Task next = moved.completed(LocalDate.of(2027, 3, 1), scheduled());
+        Task next = moved.completed(LocalDate.of(2027, 3, 1).atTime(12, 0), scheduled());
 
         assertThat(next.timing().due().map(TaskDue::date)).contains(LocalDate.of(2027, 4, 15));
     }
@@ -146,7 +149,7 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
 
         Task moved = task.movedWithSchedule(new TaskDue(LocalDate.of(2026, 12, 18), Optional.empty()));
-        Task next = moved.completed(DECEMBER_17, scheduled());
+        Task next = moved.completed(DECEMBER_17_NOON, scheduled());
 
         assertThat(moved.schedule()).contains(new TaskSchedule(LocalDate.of(2026, 12, 18), 18));
         assertThat(next.timing().due().map(TaskDue::date)).contains(LocalDate.of(2027, 2, 18));
@@ -157,7 +160,7 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.AFTER_DONE, Optional.of(TEN_DAYS)));
         TaskDue chosen = new TaskDue(LocalDate.of(2027, 1, 10), Optional.of(LocalTime.of(9, 30)));
 
-        Task next = task.completed(DECEMBER_17, new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
+        Task next = task.completed(DECEMBER_17_NOON, new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
 
         assertThat(next.timing().due()).contains(chosen);
     }
@@ -167,7 +170,7 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
         TaskDue chosen = new TaskDue(LocalDate.of(2027, 2, 20), Optional.empty());
 
-        Task next = task.completed(DECEMBER_17, new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
+        Task next = task.completed(DECEMBER_17_NOON, new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
 
         assertThat(next.timing().due()).contains(chosen);
         assertThat(next.schedule()).contains(new TaskSchedule(LocalDate.of(2027, 2, 15), 15));
@@ -177,7 +180,7 @@ class TaskTest {
     void leavesTheNextDateOpenWhenItIsNotKnownYet() {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
 
-        Task next = task.completed(DECEMBER_17, new NextDue(NextDueChoice.UNDATED, Optional.empty()));
+        Task next = task.completed(DECEMBER_17_NOON, new NextDue(NextDueChoice.UNDATED, Optional.empty()));
 
         assertThat(next.finished()).isFalse();
         assertThat(next.timing().due()).isEmpty();
@@ -188,7 +191,7 @@ class TaskTest {
     void startsAFixedScheduleFromTheDayItWasDoneWhenItHadNoDate() {
         Task undated = task(Optional.empty(), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
 
-        Task next = undated.completed(DECEMBER_17, scheduled());
+        Task next = undated.completed(DECEMBER_17_NOON, scheduled());
 
         assertThat(next.timing().due().map(TaskDue::date)).contains(LocalDate.of(2027, 2, 17));
         assertThat(next.schedule()).contains(new TaskSchedule(LocalDate.of(2027, 2, 17), 17));
@@ -206,7 +209,7 @@ class TaskTest {
                 .movedOnce(new TaskDue(LocalDate.of(2026, 12, 16), Optional.of(LocalTime.of(7, 0))));
         TaskCompletion completion =
                 task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
-        Task next = task.completed(DECEMBER_17, scheduled());
+        Task next = task.completed(DECEMBER_17_NOON, scheduled());
 
         Task undone = next.undone(completion);
 
@@ -218,7 +221,7 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), once());
         TaskCompletion completion =
                 task.completion(new CompletionId(UUID.randomUUID()), new CompletionTime(DECEMBER_17, NOW));
-        Task done = task.completed(DECEMBER_17, scheduled());
+        Task done = task.completed(DECEMBER_17_NOON, scheduled());
 
         assertThat(done.undone(completion)).isEqualTo(task);
     }
@@ -279,7 +282,7 @@ class TaskTest {
         TaskReminder reminder = new TaskReminder(new ReminderLead(2, PeriodUnit.DAY), Optional.empty());
         Task task = new Task(ID, DETAILS, new TaskTiming(due(DECEMBER_17), once(), Optional.of(reminder)));
         Task undated = new Task(ID, DETAILS, new TaskTiming(Optional.empty(), once(), Optional.of(reminder)));
-        Task done = task.completed(DECEMBER_17, scheduled());
+        Task done = task.completed(DECEMBER_17_NOON, scheduled());
         ReminderSettings settings = new ReminderSettings(LocalTime.of(8, 0), true);
         ReminderMoment noon = new ReminderMoment(DECEMBER_17.atTime(12, 0), settings);
 

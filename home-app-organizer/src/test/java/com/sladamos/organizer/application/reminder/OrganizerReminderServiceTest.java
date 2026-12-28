@@ -116,7 +116,7 @@ class OrganizerReminderServiceTest {
     @Test
     void forgetsFinishedTasks() {
         Task task = taskDueIn(2, Optional.empty());
-        tasks.save(task.completed(TODAY, new NextDue(NextDueChoice.SCHEDULE, Optional.empty())));
+        tasks.save(task.completed(TODAY.atTime(12, 0), new NextDue(NextDueChoice.SCHEDULE, Optional.empty())));
 
         serviceAt(TODAY.atTime(9, 0)).remindNow();
 

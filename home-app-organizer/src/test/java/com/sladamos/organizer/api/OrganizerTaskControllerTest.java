@@ -124,6 +124,41 @@ class OrganizerTaskControllerTest {
     }
 
     @Test
+    void comesBackTwelveHoursLater() throws Exception {
+        String json = "{\"title\":\"Leki\",\"due\":{\"date\":\"2026-12-18\",\"time\":\"20:00\"},"
+                + "\"recurrence\":{\"kind\":\"FIXED\",\"everyCount\":12,\"everyUnit\":\"HOUR\"}}";
+        String id = api.addTask(json);
+
+        api.complete(id, api.completion("2026-12-18", "SCHEDULE")).andExpect(status().isCreated());
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].recurrence.everyUnit").value("HOUR"))
+                .andExpect(jsonPath("$[0].due.date").value("2026-12-19"))
+                .andExpect(jsonPath("$[0].due.time").value("08:00:00"))
+                .andExpect(jsonPath("$[0].nextDateIfDoneToday").value("2026-12-19"))
+                .andExpect(jsonPath("$[0].nextTimeIfDoneNow").value("20:00:00"));
+    }
+
+    @Test
+    void refusesHoursForADayWithoutAnHour() throws Exception {
+        String every = "\"everyCount\":12,\"everyUnit\":\"HOUR\"";
+
+        api.putJson("/tasks/" + UUID.randomUUID(), api.recurring("Leki", "2026-12-18", "AFTER_DONE", every))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.recurrenceHourOfTask"));
+    }
+
+    @Test
+    void refusesToRemindHoursEarlierAsALead() throws Exception {
+        String due = "{\"date\":\"2026-12-18\",\"time\":\"16:00\"}";
+        String reminder = "{\"beforeCount\":2,\"beforeUnit\":\"HOUR\"}";
+
+        api.putJson("/tasks/" + UUID.randomUUID(), api.reminded(due, reminder))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.reminder"));
+    }
+
+    @Test
     void movesOnlyThisOnce() throws Exception {
         String id = api.addTask(api.recurring("Prąd", "2026-12-15", "FIXED", EVERY_TWO_MONTHS));
 
