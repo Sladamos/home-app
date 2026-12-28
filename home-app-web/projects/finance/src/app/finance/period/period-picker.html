@@ -13,7 +13,7 @@
     <button
       type="button"
       data-testid="next-period"
-      [disabled]="!periodService.hasNext()"
+      [disabled]="!hasNext()"
       [attr.aria-label]="t('finance.period.next')"
       [attr.title]="t('finance.period.next')"
       (click)="periodService.shift(1)"

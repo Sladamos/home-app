@@ -133,6 +133,7 @@
         <app-date-field
           labelledBy="date-label"
           testId="date"
+          [allowFuture]="true"
           [value]="draft().date"
           (valueChange)="change({ date: $event })"
         />
@@ -163,6 +164,7 @@
         <app-date-field
           labelledBy="date-label"
           testId="date"
+          [allowFuture]="true"
           [value]="draft().date"
           (valueChange)="change({ date: $event })"
         />

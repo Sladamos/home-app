@@ -104,3 +104,18 @@ test('each day shows what was spent from every account', async ({ page, budget }
   await expect(spent).toContainText('−20,00 zł');
   await expect(spent).not.toContainText('Konto');
 });
+
+test('an operation can be dated in the future', async ({ page, budget }) => {
+  await budget.open();
+  await budget.startExpense('Słuchawki', '404', 'Konto');
+  await page.getByTestId('date').click();
+  await page.getByRole('button', { name: 'Następny miesiąc' }).click();
+
+  await expect(page.locator('.cal-day:disabled')).toHaveCount(0);
+  await page.locator('.cal-day').first().click();
+  await budget.save();
+  await expect(page.getByTestId('operation')).toHaveCount(0);
+  await page.getByTestId('next-period').click();
+  await expect(budget.operation('Słuchawki')).toBeVisible();
+  await expect(page.getByTestId('next-period')).toBeDisabled();
+});

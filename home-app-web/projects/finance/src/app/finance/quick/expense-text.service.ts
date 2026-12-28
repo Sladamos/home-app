@@ -394,11 +394,18 @@ export class ExpenseTextService {
   }
 
   private dateOf({ day, month, year }: WrittenDay, writtenOn: string): string | undefined {
-    const thisYear = this.existingDate(year ?? Number(writtenOn.slice(0, 4)), month, day);
-    if (year !== undefined || !thisYear || thisYear <= writtenOn) {
-      return thisYear;
+    if (year !== undefined) {
+      return this.existingDate(year, month, day);
     }
-    return this.existingDate(Number(writtenOn.slice(0, 4)) - 1, month, day);
+    const writtenYear = Number(writtenOn.slice(0, 4));
+    const dates = [writtenYear - 1, writtenYear, writtenYear + 1]
+      .map((nearYear) => this.existingDate(nearYear, month, day))
+      .filter((date) => date !== undefined);
+    const distance = (date: string) => Math.abs(Date.parse(date) - Date.parse(writtenOn));
+    return dates.reduce<string | undefined>(
+      (nearest, date) => (nearest && distance(nearest) <= distance(date) ? nearest : date),
+      undefined,
+    );
   }
 
   private existingDate(year: number, month: number, day: number): string | undefined {

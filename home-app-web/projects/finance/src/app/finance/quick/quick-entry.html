@@ -234,6 +234,7 @@
           <app-date-field
             labelledBy="quick-date-label"
             testId="quick-date"
+            [allowFuture]="true"
             [value]="expense.date"
             (valueChange)="quickEntryService.correct({ date: $event })"
           />
