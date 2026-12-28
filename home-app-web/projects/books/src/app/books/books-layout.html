@@ -15,7 +15,9 @@
         <button
           type="button"
           class="chip"
-          [attr.aria-pressed]="onShelfPage() && !shelfService.inReading()"
+          [attr.aria-pressed]="
+            onShelfPage() && !shelfService.inReading() && !shelfService.wishlistChosen()
+          "
           (click)="showAllBooks()"
         >
           {{ t('books.shelf.' + shelf) }} <b>{{ shelfService.countOf(shelf) }}</b>
@@ -31,6 +33,14 @@
           {{ t('books.side.reading.' + reading) }} <b>{{ shelfService.readingCountOf(reading) }}</b>
         </button>
       }
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="onShelfPage() && shelfService.wishlistChosen()"
+        (click)="chooseWishlist()"
+      >
+        {{ t('books.shelf.WISHLIST') }} <b>{{ shelfService.countOf('WISHLIST') }}</b>
+      </button>
       <a
         class="chip"
         routerLink="/statistics"
@@ -85,7 +95,9 @@
           @for (shelf of sideShelves; track shelf) {
             <button
               type="button"
-              [attr.aria-pressed]="onShelfPage() && !shelfService.inReading()"
+              [attr.aria-pressed]="
+                onShelfPage() && !shelfService.inReading() && !shelfService.wishlistChosen()
+              "
               [attr.data-testid]="'shelf-' + shelf"
               (click)="showAllBooks()"
             >
@@ -103,6 +115,15 @@
               <b>{{ shelfService.readingCountOf(reading) }}</b>
             </button>
           }
+          <button
+            type="button"
+            data-testid="shelf-WISHLIST"
+            [attr.aria-pressed]="onShelfPage() && shelfService.wishlistChosen()"
+            (click)="chooseWishlist()"
+          >
+            {{ t('books.shelf.WISHLIST') }}
+            <b>{{ shelfService.countOf('WISHLIST') }}</b>
+          </button>
           <button
             type="button"
             data-testid="shelf-statistics"

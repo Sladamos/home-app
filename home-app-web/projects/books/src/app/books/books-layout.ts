@@ -125,6 +125,13 @@ export class BooksLayout implements OnInit {
     void this.router.navigateByUrl('/');
   }
 
+  protected chooseWishlist(): void {
+    if (this.onShelfPage() || !this.shelfService.wishlistChosen()) {
+      this.shelfService.chooseWishlist();
+    }
+    void this.router.navigateByUrl('/');
+  }
+
   protected openTrash(): void {
     void this.router.navigateByUrl('/trash');
   }
