@@ -1,0 +1,129 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.exercises') }}</h2>
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-exercise"
+      (click)="sportDialogService.openExercise(null)"
+    >
+      {{ t('sport.gym.addExercise') }}
+    </button>
+  </div>
+  @if (gymService.exercises().length) {
+    @if (chosen(); as shown) {
+      <div class="seg exercise-chips" role="group" [attr.aria-label]="t('sport.gym.stats.chart')">
+        @for (exercise of trained(); track exercise.id) {
+          <button
+            type="button"
+            data-testid="exercise-chip"
+            [attr.aria-pressed]="exercise.id === shown.id"
+            (click)="choose(exercise)"
+          >
+            {{ exercise.name }}
+          </button>
+        }
+      </div>
+      <div class="chart-cards">
+        @if (progress().length) {
+          <section class="chart-card" data-testid="exercise-progress">
+            <h3>
+              {{
+                t(weighted() ? 'sport.gym.stats.oneRepMax' : 'sport.gym.stats.bestCount', {
+                  name: shown.name,
+                })
+              }}
+            </h3>
+            <app-line-chart
+              [title]="
+                t(weighted() ? 'sport.gym.stats.oneRepMax' : 'sport.gym.stats.bestCount', {
+                  name: shown.name,
+                })
+              "
+              [series]="progress()"
+              [yLabel]="wholeLabel"
+              [xLabel]="dayLabel"
+            />
+          </section>
+        }
+        @if (weighted()) {
+          <section class="chart-card">
+            <h3>{{ t('sport.gym.stats.perWorkout', { name: shown.name }) }}</h3>
+            <app-bar-chart
+              colour="var(--gym)"
+              [title]="t('sport.gym.stats.perWorkout', { name: shown.name })"
+              [bars]="volumes()"
+              [yLabel]="wholeLabel"
+            />
+          </section>
+        }
+      </div>
+    }
+    <div class="table-card">
+      <table data-testid="exercise-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ t('sport.gym.plan.exercise') }}</th>
+            <th scope="col">{{ t('sport.gym.exerciseKind') }}</th>
+            <th scope="col" class="num">{{ t('sport.gym.stats.best') }}</th>
+            <th scope="col" class="num">{{ t('sport.gym.stats.estimated') }}</th>
+            <th scope="col" class="num">{{ t('sport.gym.stats.heaviest') }}</th>
+            <th scope="col" class="num">{{ t('sport.gym.stats.setsTotal') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of records(); track row.exercise.id) {
+            <tr data-testid="exercise-row">
+              <td>
+                <button
+                  type="button"
+                  class="row-open"
+                  (click)="sportDialogService.openExercise(row.exercise.id)"
+                >
+                  {{ row.exercise.name }}
+                </button>
+              </td>
+              <td>{{ t('sport.gym.kinds.' + row.exercise.kind) }}</td>
+              @if (row.record; as record) {
+                <td class="num" data-testid="record-best">
+                  {{ gymTextService.set(record.best, row.exercise.kind) }}
+                  <span class="meta">{{ localFormatService.dayAndMonth(record.best.day) }}</span>
+                </td>
+                <td class="num" data-testid="record-estimate">
+                  @if (record.best.weightGrams) {
+                    {{
+                      t('sport.gym.kilograms', {
+                        weight: oneRepMax(estimate(record.best.weightGrams, record.best.count)),
+                      })
+                    }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="num">
+                  @if (record.heaviestGrams) {
+                    {{
+                      t('sport.gym.kilograms', {
+                        weight: gymTextService.kilograms(record.heaviestGrams),
+                      })
+                    }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="num">{{ record.sets }}</td>
+              } @else {
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">0</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty" data-testid="exercises-empty">{{ t('sport.gym.exercise.empty') }}</div>
+  }
+</ng-container>

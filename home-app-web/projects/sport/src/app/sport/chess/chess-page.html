@@ -1,0 +1,73 @@
+<ng-container *transloco="let t">
+  <app-chess-top [heading]="t('sport.side.chess')" />
+  <app-chess-state />
+  @if (chessService.timeClasses().length) {
+    <div class="tiles">
+      <div class="tile" data-testid="chess-rating">
+        <span class="tile-label">{{
+          t('sport.chess.ratingOf', {
+            timeClass: t('sport.chess.timeClasses.' + chessService.timeClass()),
+          })
+        }}</span>
+        <strong>{{ rating()?.current ?? '—' }}</strong>
+        @if (rating()?.best; as best) {
+          <span class="tile-sub">{{ t('sport.chess.highest', { rating: best }) }}</span>
+        }
+      </div>
+      <div class="tile" data-testid="chess-change">
+        <span class="tile-label">{{ t('sport.chess.change') }}</span>
+        @let changed = change();
+        <strong
+          [class.chess-WIN]="(changed.change ?? 0) > 0"
+          [class.chess-LOSS]="(changed.change ?? 0) < 0"
+          >{{ changed.change === null ? '—' : signed(changed.change) }}</strong
+        >
+        <span class="tile-sub">{{
+          t(localFormatService.pluralKey('sport.chess.gamesInTime', changed.games), {
+            count: changed.games,
+          })
+        }}</span>
+      </div>
+      <div class="tile" data-testid="chess-wins">
+        <span class="tile-label">{{ t('sport.chess.wins') }}</span>
+        <strong>{{ wins().share }}%</strong>
+        <span class="tile-sub"
+          >{{
+            t(localFormatService.pluralKey('sport.chess.games', wins().games), {
+              count: wins().games,
+            })
+          }}
+          @if (wins().streak; as streak) {
+            ·
+            {{
+              t(localFormatService.pluralKey(streakKeys[streak.result], streak.count), {
+                count: streak.count,
+              })
+            }}
+          }
+        </span>
+      </div>
+      <div class="tile" data-testid="chess-tactics">
+        <span class="tile-label">{{ t('sport.chess.tactics') }}</span>
+        <strong>{{ chessService.record()?.tacticsHighest ?? '—' }}</strong>
+        <span class="tile-sub">{{ t('sport.chess.tacticsHighest') }}</span>
+      </div>
+    </div>
+    @if (series().length) {
+      <section class="chart-card wide">
+        <h3>{{ t('sport.chess.rating') }}</h3>
+        <app-line-chart
+          [title]="t('sport.chess.rating')"
+          [series]="series()"
+          [yLabel]="ratingLabel"
+          [xLabel]="dayLabel"
+        />
+      </section>
+    }
+    @if (newest().length) {
+      <app-chess-games [heading]="t('sport.chess.newest')" [games]="newest()" />
+    } @else {
+      <div class="empty" data-testid="chess-none-chosen">{{ t('sport.chess.noneChosen') }}</div>
+    }
+  }
+</ng-container>

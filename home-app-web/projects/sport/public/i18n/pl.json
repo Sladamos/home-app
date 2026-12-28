@@ -1,0 +1,811 @@
+{
+  "module": {
+    "name": "Sport"
+  },
+  "sport": {
+    "loading": "Wczytuję…",
+    "retry": "Spróbuj ponownie",
+    "save": "Zapisz",
+    "add": "Dodaj",
+    "error": {
+      "load": "Nie udało się wczytać Sportu",
+      "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
+      "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa."
+    },
+    "form": {
+      "unsaved": "Niezapisane zmiany"
+    },
+    "discard": {
+      "title": "Porzucić zmiany?",
+      "text": "Jeśli teraz wyjdziesz, niezapisane zmiany przepadną.",
+      "back": "Wróć do edycji",
+      "ok": "Porzuć zmiany"
+    },
+    "toast": {
+      "saved": "Zapisano"
+    },
+    "field": {
+      "day": "Data",
+      "time": "Godzina",
+      "timeTyped": "gg:mm"
+    },
+    "side": {
+      "water": "Woda",
+      "health": "Zdrowie",
+      "tidying": "Porządki",
+      "swimming": "Pływanie",
+      "weight": "Waga",
+      "bloodPressure": "Ciśnienie",
+      "trash": "Kosz",
+      "backup": "Kopia zapasowa",
+      "gym": "Siłownia",
+      "plan": "Plan treningowy",
+      "workouts": "Treningi",
+      "exercises": "Ćwiczenia i rekordy",
+      "terrain": "Teren",
+      "mountains": "Góry",
+      "bike": "Rower",
+      "sailing": "Żeglarstwo",
+      "chess": "Szachy",
+      "chessGames": "Ranking i partie",
+      "openings": "Debiuty",
+      "overview": "Przegląd"
+    },
+    "range": {
+      "title": "Okres",
+      "month": "30 dni",
+      "quarter": "3 miesiące",
+      "year": "Rok",
+      "all": "Wszystko",
+      "nothing": "W tym okresie nie ma pomiarów"
+    },
+    "swim": {
+      "add": "Dodaj pływanie",
+      "new": "Nowe pływanie",
+      "edit": "Pływanie",
+      "added": "Dodano pływanie",
+      "trashed": "Pływanie jest w koszu",
+      "place": "Miejsce",
+      "distance": "Dystans (m)",
+      "distanceShort": "Dystans",
+      "time": "Czas",
+      "timeTyped": "mm:ss",
+      "style": "Styl",
+      "styles": {
+        "FRONT_CRAWL": "Kraul",
+        "BREASTSTROKE": "Żabka",
+        "BACKSTROKE": "Grzbiet",
+        "BUTTERFLY": "Motylek",
+        "MIXED": "Mieszany"
+      },
+      "pool": "Basen",
+      "metres": "{{count}} m",
+      "openWater": "Wody otwarte",
+      "note": "Notatka",
+      "pace": "Tempo",
+      "perHundred": "{{pace}} / 100 m",
+      "lengths": "Długości",
+      "speed": "Prędkość",
+      "kilometresPerHour": "{{speed}} km/h",
+      "inYear": "W {{year}}",
+      "kilometres": "{{distance}} km",
+      "count": {
+        "one": "{{count}} pływanie",
+        "few": "{{count}} pływania",
+        "many": "{{count}} pływań",
+        "other": "{{count}} pływania"
+      },
+      "fastest": "Najszybsze tempo",
+      "longest": "Najdłuższe",
+      "average": "Średnio na wyjście",
+      "weekly": "Metry w tygodniu",
+      "crawlPace": "Tempo kraulem",
+      "empty": "Nie ma jeszcze żadnego pływania"
+    },
+    "weight": {
+      "add": "Dodaj pomiar",
+      "new": "Nowy pomiar wagi",
+      "edit": "Pomiar wagi",
+      "added": "Dodano pomiar wagi",
+      "trashed": "Pomiar wagi jest w koszu",
+      "kilograms": "Waga (kg)",
+      "inKilograms": "{{weight}} kg",
+      "now": "Teraz",
+      "change": "Zmiana w okresie",
+      "changeShort": "Zmiana",
+      "since": "od {{day}}",
+      "lightest": "Najmniej",
+      "heaviest": "Najwięcej",
+      "measured": "Pomiary",
+      "weekAverage": "Średnia z 7 dni",
+      "averageOf": "Średnia z 7 dni: {{weight}}",
+      "count": {
+        "one": "{{count}} pomiar wagi",
+        "few": "{{count}} pomiary wagi",
+        "many": "{{count}} pomiarów wagi",
+        "other": "{{count}} pomiaru wagi"
+      },
+      "empty": "Nie ma jeszcze pomiarów wagi",
+      "dayTaken": "Tego dnia jest już pomiar wagi"
+    },
+    "bloodPressure": {
+      "add": "Dodaj pomiar",
+      "new": "Nowy pomiar ciśnienia",
+      "edit": "Pomiar ciśnienia",
+      "added": "Dodano pomiar ciśnienia",
+      "trashed": "Pomiar ciśnienia jest w koszu",
+      "systolic": "Skurczowe",
+      "diastolic": "Rozkurczowe",
+      "pulse": "Puls",
+      "title": "Ciśnienie",
+      "when": "Kiedy",
+      "reading": "{{systolic}}/{{diastolic}}",
+      "pulseOf": "puls {{pulse}}",
+      "last": "Ostatni pomiar",
+      "average": "Średnio w okresie",
+      "highest": "Najwyższe w okresie",
+      "count": {
+        "one": "{{count}} pomiar ciśnienia",
+        "few": "{{count}} pomiary ciśnienia",
+        "many": "{{count}} pomiarów ciśnienia",
+        "other": "{{count}} pomiaru ciśnienia"
+      },
+      "empty": "Nie ma jeszcze pomiarów ciśnienia"
+    },
+    "trash": {
+      "moveTo": "Do kosza",
+      "emptyIt": "Opróżnij kosz",
+      "restore": "Przywróć",
+      "restored": "Przywrócono: {{title}}",
+      "emptied": "Opróżniono kosz",
+      "empty": "Kosz jest pusty",
+      "left": {
+        "one": "zniknie za {{count}} dzień",
+        "few": "zniknie za {{count}} dni",
+        "many": "zniknie za {{count}} dni",
+        "other": "zniknie za {{count}} dni"
+      },
+      "kinds": {
+        "swim": "Pływanie",
+        "weight": "Waga",
+        "bloodPressure": "Ciśnienie",
+        "workout": "Trening",
+        "trip": "Wycieczka",
+        "route": "Gotowa trasa",
+        "cruise": "Rejs"
+      },
+      "confirm": {
+        "title": "Opróżnić kosz?",
+        "text": "Wszystko z kosza zniknie na zawsze: pływania, rejsy, wycieczki, gotowe trasy, treningi i pomiary wagi oraz ciśnienia.",
+        "ok": "Opróżnij"
+      }
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano kopię.",
+      "format": "To nie jest kopia Sportu",
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Kopia z {{date}}: {{contents}}.\nTeraz w Sporcie: {{current}}.\n\nPływania, rejsy z dziennikiem, wycieczki, gotowe trasy, treningi, plany, ćwiczenia i pomiary wagi oraz ciśnienia, także te w koszu, oraz login chess.com zostaną zastąpione tymi z kopii.",
+        "ok": "Wczytaj kopię"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "checking": "Sprawdzam plik…",
+        "restoring": "Wczytuję kopię…"
+      },
+      "nothing": "nic"
+    },
+    "entry": {
+      "inTrash": "Ten wpis jest w koszu. Przywróć go, żeby zmienić.",
+      "notFound": "Tego wpisu już nie ma"
+    },
+    "validation": {
+      "bloodPressureTime": "Podaj dzień i godzinę, np. 7:30",
+      "contents": "W kopii są sprzeczne wpisy",
+      "diastolic": "Rozkurczowe od 30 do 200 i niższe niż skurczowe",
+      "id": "Niepoprawny identyfikator",
+      "poolLength": "Basen od 10 do 100 m",
+      "pulse": "Puls od 25 do 250",
+      "request": "Nie udało się odczytać danych",
+      "swimDay": "Podaj dzień",
+      "swimDistance": "Podaj dystans w metrach, od 1 do 30 000",
+      "swimDuration": "Podaj czas, np. 32:30",
+      "swimNote": "Notatka może mieć najwyżej 1000 znaków",
+      "swimPlace": "Miejsce może mieć najwyżej 100 znaków",
+      "swimStyle": "Wybierz styl",
+      "systolic": "Skurczowe od 50 do 300",
+      "weight": "Podaj wagę od 20 do 400 kg",
+      "weightDay": "Podaj dzień",
+      "exerciseName": "Podaj nazwę ćwiczenia, najwyżej 100 znaków",
+      "exerciseKind": "Wybierz rodzaj ćwiczenia",
+      "planName": "Podaj nazwę planu, najwyżej 100 znaków",
+      "planDays": "Plan potrzebuje od 1 do 7 dni o różnych nazwach",
+      "planDayName": "Każdy dzień potrzebuje nazwy, najwyżej 60 znaków",
+      "planWeekday": "Wybierz dzień tygodnia",
+      "planExercises": "Dzień może mieć najwyżej 30 ćwiczeń",
+      "planTarget": "Sprawdź serie i powtórzenia: od 1 do 20 serii, „od” nie większe niż „do”, podany krok",
+      "workoutDay": "Podaj dzień",
+      "workoutName": "Podaj nazwę treningu, najwyżej 60 znaków",
+      "workoutDuration": "Czas od 1 do 1440 minut",
+      "workoutNote": "Notatka może mieć najwyżej 1000 znaków",
+      "workoutExercises": "Dodaj choć jedno ćwiczenie, najwyżej 30",
+      "workoutSets": "Ćwiczenie może mieć od 1 do 50 serii",
+      "workoutSet": "Każda seria potrzebuje powtórzeń od 1 do 3600 i ciężaru do 1000 kg",
+      "trackPoint": "Punkt trasy leży poza mapą świata",
+      "trackPoints": "Trasa potrzebuje co najmniej dwóch punktów",
+      "track": "Narysuj trasę na mapie albo wczytaj GPX",
+      "trailName": "Podaj nazwę, najwyżej 100 znaków",
+      "trailNote": "Notatka może mieć najwyżej 1000 znaków",
+      "trailDuration": "Wpisz czas jako g:mm, np. 3:15",
+      "trailKind": "Wybierz rodzaj trasy",
+      "routeRegion": "Rejon może mieć najwyżej 100 znaków",
+      "tripDay": "Podaj datę",
+      "gpx": "To nie jest plik GPX z trasą",
+      "waypoints": "Rejs może mieć najwyżej 200 punktów",
+      "cruiseName": "Podaj nazwę rejsu",
+      "cruisePeriod": "Podaj początek rejsu; rejs trwa najwyżej rok",
+      "cruiseYacht": "Nazwa jachtu może mieć najwyżej 100 znaków",
+      "cruiseRole": "Wybierz swoją funkcję na jachcie",
+      "cruiseCrew": "Kapitan może mieć najwyżej 100 znaków, a załoga 500",
+      "cruiseHours": "Wpisz pełne godziny",
+      "cruiseNightHours": "Nocą nie więcej godzin niż w ogóle",
+      "waypoint": "Punkt trasy leży poza mapą świata",
+      "waypointName": "Nazwa punktu może mieć najwyżej 60 znaków",
+      "wind": "Wiatr od 0 do 9°B i jeden z kierunków",
+      "logbookTime": "Podaj dzień i godzinę, np. 14:30",
+      "course": "Kurs od 0 do 359°",
+      "logbookText": "Opisz wpis",
+      "logbook": "Dziennik może mieć najwyżej 1000 wpisów",
+      "chessLogin": "Login chess.com ma od 3 do 25 liter, cyfr, - lub _"
+    },
+    "gym": {
+      "kinds": {
+        "WEIGHTED": "Z ciężarem",
+        "BODYWEIGHT": "Masa ciała",
+        "TIMED": "Na czas"
+      },
+      "weekdays": {
+        "MONDAY": "poniedziałek",
+        "TUESDAY": "wtorek",
+        "WEDNESDAY": "środa",
+        "THURSDAY": "czwartek",
+        "FRIDAY": "piątek",
+        "SATURDAY": "sobota",
+        "SUNDAY": "niedziela"
+      },
+      "weekdaysShort": {
+        "MONDAY": "pon",
+        "TUESDAY": "wt",
+        "WEDNESDAY": "śr",
+        "THURSDAY": "czw",
+        "FRIDAY": "pt",
+        "SATURDAY": "sob",
+        "SUNDAY": "nd"
+      },
+      "addExercise": "Dodaj ćwiczenie",
+      "newExercise": "Nowe ćwiczenie…",
+      "exerciseName": "Nazwa ćwiczenia",
+      "exerciseKind": "Rodzaj",
+      "kilograms": "{{weight}} kg",
+      "tonnes": "{{value}} t",
+      "minutes": "{{count}} min",
+      "exercise": {
+        "new": "Nowe ćwiczenie",
+        "edit": "Ćwiczenie",
+        "added": "Dodano ćwiczenie",
+        "removed": "Usunięto ćwiczenie",
+        "remove": "Usuń",
+        "empty": "Nie ma jeszcze ćwiczeń"
+      },
+      "workout": {
+        "add": "Dodaj trening",
+        "new": "Nowy trening",
+        "edit": "Trening",
+        "added": "Dodano trening",
+        "trashed": "Trening jest w koszu",
+        "name": "Nazwa",
+        "minutes": "Czas (min)",
+        "note": "Notatka",
+        "count": "Powtórzenia",
+        "seconds": "Sekundy",
+        "weight": "Ciężar (kg)",
+        "countOf": "{{exercise}}, seria {{number}}: powtórzenia",
+        "secondsOf": "{{exercise}}, seria {{number}}: sekundy",
+        "weightOf": "{{exercise}}, seria {{number}}: ciężar w kg",
+        "addSet": "+ Seria",
+        "removeSet": "Usuń serię {{number}}",
+        "removeExercise": "Usuń",
+        "lastTime": "ostatnio {{sets}}",
+        "newRecord": "nowy rekord",
+        "sets": "Serie",
+        "empty": "Nie ma jeszcze treningów"
+      },
+      "plan": {
+        "add": "Dodaj plan",
+        "new": "Nowy plan treningowy",
+        "edit": "Plan treningowy",
+        "editIt": "Edytuj plan",
+        "added": "Dodano plan",
+        "name": "Nazwa planu",
+        "day": "Dzień",
+        "weekday": "Kiedy",
+        "addDay": "+ Dzień",
+        "removeDay": "Usuń dzień",
+        "exercise": "Ćwiczenie",
+        "sets": "Serie",
+        "from": "Od",
+        "to": "Do",
+        "step": "Krok",
+        "setsOf": "{{exercise}}: serie",
+        "fromOf": "{{exercise}}: powtórzenia od",
+        "toOf": "{{exercise}}: powtórzenia do",
+        "stepOf": "{{exercise}}: o ile więcej",
+        "stepKilogramsOf": "{{exercise}}: o ile kg więcej",
+        "removeExercise": "Usuń {{exercise}} z dnia",
+        "activate": "Ustaw jako aktywny",
+        "activated": "Aktywny plan: {{name}}",
+        "activeMark": "aktywny",
+        "empty": "Nie ma jeszcze planu treningowego",
+        "rest": "odpoczynek",
+        "start": "Zacznij",
+        "startNamed": "Zacznij: {{name}}",
+        "next": "Następny trening",
+        "late": "zaległy",
+        "thisWeek": "W tym tygodniu",
+        "ofDays": "{{done}} z {{all}}",
+        "streak": "Pełne tygodnie z rzędu",
+        "ups": "Do podbicia",
+        "done": "zrobione {{day}}",
+        "nextPill": "następny",
+        "last": "Ostatnio",
+        "nextTime": "Następnym razem",
+        "up": "+{{weight}} kg",
+        "upCount": "więcej",
+        "targetCount": "cel {{count}}",
+        "noExercises": "Ten dzień nie ma ćwiczeń",
+        "remove": "Usuń plan",
+        "removed": "Usunięto plan",
+        "removeConfirm": {
+          "title": "Usunąć plan?",
+          "text": "Plan {{name}} zniknie. Zrobione treningi zostaną.",
+          "ok": "Usuń plan"
+        }
+      },
+      "stats": {
+        "weekly": "Objętość w tygodniu (t)",
+        "byName": "Według dnia planu",
+        "times": {
+          "one": "{{count}} raz",
+          "few": "{{count}} razy",
+          "many": "{{count}} razy",
+          "other": "{{count}} razy"
+        },
+        "lastOn": "ostatnio {{day}}",
+        "repeat": "Powtórz",
+        "workout": "Trening",
+        "exercises": "Ćwiczenia",
+        "volume": "Objętość",
+        "time": "Czas",
+        "chart": "Wykresy ćwiczenia",
+        "oneRepMax": "{{name}}: szacowany max na 1 powtórzenie (kg)",
+        "bestCount": "{{name}}: najlepsza seria",
+        "perWorkout": "{{name}}: objętość na trening (kg)",
+        "best": "Najlepsza seria",
+        "estimated": "Szac. max",
+        "heaviest": "Najcięższe",
+        "setsTotal": "Serii łącznie"
+      },
+      "counts": {
+        "workouts": {
+          "one": "{{count}} trening",
+          "few": "{{count}} treningi",
+          "many": "{{count}} treningów",
+          "other": "{{count}} treningu"
+        },
+        "plans": {
+          "one": "{{count}} plan",
+          "few": "{{count}} plany",
+          "many": "{{count}} planów",
+          "other": "{{count}} planu"
+        },
+        "exercises": {
+          "one": "{{count}} ćwiczenie",
+          "few": "{{count}} ćwiczenia",
+          "many": "{{count}} ćwiczeń",
+          "other": "{{count}} ćwiczenia"
+        }
+      }
+    },
+    "exercise": {
+      "nameTaken": "Jest już ćwiczenie o tej nazwie",
+      "used": "Tego ćwiczenia używa plan albo trening, także w koszu",
+      "unknown": "Nie ma takiego ćwiczenia"
+    },
+    "track": {
+      "notFound": "Tej trasy już nie ma",
+      "unknown": "Nie ma takiej trasy na mapie. Narysuj ją jeszcze raz.",
+      "storage": "Nie udało się zapisać pliku trasy. Spróbuj ponownie.",
+      "fileMissing": "Brakuje pliku jednej z tras, więc kopii nie da się zrobić"
+    },
+    "route": {
+      "unknown": "Tej gotowej trasy już nie ma"
+    },
+    "routing": {
+      "unavailable": "Nie udało się poprowadzić po szlaku"
+    },
+    "heights": {
+      "unavailable": "Nie udało się odczytać wysokości"
+    },
+    "trail": {
+      "hike": {
+        "new": "Nowe wyjście",
+        "edit": "Wyjście",
+        "added": "Dodano wyjście",
+        "trashed": "Wyjście {{name}} jest w koszu",
+        "trips": "Przejścia",
+        "count": {
+          "one": "{{count}} wyjście",
+          "few": "{{count}} wyjścia",
+          "many": "{{count}} wyjść",
+          "other": "{{count}} wyjścia"
+        },
+        "follow": "Prowadź po szlakach",
+        "speed": "Tempo",
+        "doneIt": "Przeszedłem",
+        "empty": "Nie ma jeszcze żadnych wyjść. Wybierz gotową trasę albo narysuj własną."
+      },
+      "ride": {
+        "new": "Nowy przejazd",
+        "edit": "Przejazd",
+        "added": "Dodano przejazd",
+        "trashed": "Przejazd {{name}} jest w koszu",
+        "trips": "Przejazdy",
+        "count": {
+          "one": "{{count}} przejazd",
+          "few": "{{count}} przejazdy",
+          "many": "{{count}} przejazdów",
+          "other": "{{count}} przejazdu"
+        },
+        "follow": "Prowadź drogami dla rowerów",
+        "speed": "Średnio",
+        "doneIt": "Przejechałem",
+        "empty": "Nie ma jeszcze żadnych przejazdów. Wybierz gotową trasę albo narysuj własną."
+      },
+      "routes": "Gotowe trasy",
+      "newRoute": "Nowa trasa",
+      "editRoute": "Gotowa trasa",
+      "routeAdded": "Dodano trasę",
+      "routeTrashed": "Trasa {{name}} jest w koszu. Przejścia zostają.",
+      "routesEmpty": "Nie ma jeszcze gotowych tras. Narysuj pierwszą albo wczytaj GPX.",
+      "tools": "Rysowanie trasy",
+      "undo": "Cofnij punkt",
+      "clearIt": "Wyczyść",
+      "importGpx": "Wczytaj GPX",
+      "exportGpx": "Pobierz GPX",
+      "clear": {
+        "title": "Wyczyścić całą trasę?",
+        "text": "Narysowana linia zniknie z mapy.",
+        "ok": "Wyczyść"
+      },
+      "routing": "Wyznaczam trasę…",
+      "routingFailed": "Nie udało się poprowadzić po szlaku, łączę prostą linią.",
+      "drawFirst": "Najpierw narysuj trasę",
+      "fileName": "trasa",
+      "name": "Nazwa",
+      "time": "Czas",
+      "timeTyped": "g:mm",
+      "estimate": "Szacowany czas",
+      "region": "Rejon",
+      "note": "Notatka",
+      "distance": "Dystans",
+      "climb": "W górę",
+      "descent": "W dół",
+      "highest": "Najwyżej",
+      "profile": "Profil wysokości",
+      "metres": "{{count}} m",
+      "aboveSea": "{{count}} m n.p.m.",
+      "kilometres": "{{distance}} km",
+      "kilometresPerHour": "{{speed}} km/h",
+      "inYear": "W {{year}}",
+      "climbInYear": "W górę w {{year}}",
+      "timeInYear": "Czas w {{year}}",
+      "everest": "{{share}}% Mount Everestu",
+      "averageSpeed": "średnio {{speed}} km/h",
+      "highestEver": "Najwyżej",
+      "longestEver": "Najdłuższy",
+      "edit": "Edytuj",
+      "trail": "Trasa",
+      "kilometresShort": "km",
+      "climbShort": "↑ m",
+      "speedShort": "km/h",
+      "allRegions": "Wszystkie",
+      "doneOf": "zrobione {{done}} z {{all}}",
+      "doneTimes": "✓ zrobione {{count}}× · ostatnio {{day}}",
+      "notYet": "jeszcze nie",
+      "about": "ok. {{time}}",
+      "map": {
+        "street": "Mapa",
+        "topographic": "Topograficzna",
+        "hikingTrails": "Szlaki piesze",
+        "cyclingTrails": "Szlaki rowerowe"
+      },
+      "errors": {
+        "name": "Podaj nazwę",
+        "day": "Podaj datę",
+        "time": "Wpisz czas jako g:mm, np. 3:15",
+        "track": "Narysuj trasę na mapie albo wczytaj GPX"
+      },
+      "counts": {
+        "trips": {
+          "one": "{{count}} wycieczka",
+          "few": "{{count}} wycieczki",
+          "many": "{{count}} wycieczek",
+          "other": "{{count}} wycieczki"
+        },
+        "routes": {
+          "one": "{{count}} gotowa trasa",
+          "few": "{{count}} gotowe trasy",
+          "many": "{{count}} gotowych tras",
+          "other": "{{count}} gotowej trasy"
+        }
+      }
+    },
+    "logbook": {
+      "elsewhere": "Ten wpis należy już do innego rejsu"
+    },
+    "sailing": {
+      "new": "Nowy rejs",
+      "edit": "Dane rejsu",
+      "added": "Dodano rejs",
+      "trashed": "Rejs przeniesiony do kosza",
+      "name": "Nazwa",
+      "from": "Od",
+      "to": "Do",
+      "yacht": "Jacht",
+      "role": "Moja funkcja",
+      "roleShort": "Funkcja",
+      "skipper": "Kapitan",
+      "crew": "Załoga",
+      "hours": "Godziny żeglugi",
+      "hoursShort": "Godziny",
+      "nightHours": "W tym nocą",
+      "route": "Trasa",
+      "roles": {
+        "CREW": "Załogant",
+        "WATCH_OFFICER": "Oficer wachtowy",
+        "HELMSMAN": "Sternik",
+        "SKIPPER": "Kapitan"
+      },
+      "directions": {
+        "N": "N",
+        "NE": "NE",
+        "E": "E",
+        "SE": "SE",
+        "S": "S",
+        "SW": "SW",
+        "W": "W",
+        "NW": "NW"
+      },
+      "count": {
+        "one": "{{count}} rejs",
+        "few": "{{count}} rejsy",
+        "many": "{{count}} rejsów",
+        "other": "{{count}} rejsu"
+      },
+      "daysAhead": {
+        "one": "za {{count}} dzień",
+        "few": "za {{count}} dni",
+        "many": "za {{count}} dni",
+        "other": "za {{count}} dnia"
+      },
+      "state": {
+        "done": "odbyty",
+        "underWay": "w trakcie"
+      },
+      "tiles": {
+        "miles": "Przepłynięte łącznie",
+        "hours": "Godziny żeglugi",
+        "atNight": "w tym nocą {{hours}} h",
+        "days": "Dni na wodzie",
+        "forOpinions": "do opinii z rejsów",
+        "ports": "Porty",
+        "visited": "odwiedzone"
+      },
+      "inMiles": "{{miles}} Mm",
+      "inHours": "{{hours}} h",
+      "cruises": "Rejsy",
+      "empty": "Nie ma jeszcze rejsów",
+      "seaMarks": "Znaki nawigacyjne",
+      "removeLast": "Usuń ostatni punkt",
+      "wind": "Wiatr na Windy ↗",
+      "legs": "Odcinki",
+      "legFrom": "Z",
+      "legTo": "Do",
+      "milesShort": "Mm",
+      "courseShort": "Kurs",
+      "degrees": "{{degrees}}°",
+      "total": "Razem",
+      "knots": "{{speed}} w",
+      "point": "punkt {{number}}",
+      "pointName": "Nazwa punktu {{number}}",
+      "points": "Porty i punkty",
+      "legsEmpty": "Kliknij mapę, żeby wyznaczyć trasę",
+      "removePoint": {
+        "title": "Usunąć punkt?",
+        "text": "Punkt {{number}} zniknie z trasy rejsu.",
+        "ok": "Usuń punkt"
+      },
+      "errors": {
+        "endBeforeStart": "Koniec jest przed początkiem"
+      },
+      "logbook": {
+        "title": "Dziennik jachtowy",
+        "new": "Nowy wpis",
+        "edit": "Wpis w dzienniku",
+        "added": "Dodano wpis",
+        "removed": "Usunięto wpis",
+        "when": "Kiedy",
+        "wind": "Wiatr",
+        "entry": "Wpis",
+        "force": "Wiatr",
+        "beaufort": "{{force}}°B",
+        "direction": "Kierunek wiatru",
+        "course": "Kurs (°)",
+        "text": "Co się działo",
+        "windShort": "{{direction}} {{force}}°B",
+        "empty": "Brak wpisów",
+        "remove": {
+          "title": "Usunąć wpis?",
+          "text": "Wpis zniknie z dziennika na zawsze.",
+          "ok": "Usuń wpis"
+        }
+      }
+    },
+    "chess": {
+      "account": "chess.com: {{login}}",
+      "readAt": "odczyt {{at}}",
+      "refresh": "Odśwież",
+      "connect": "Połącz",
+      "reading": "Pobieram partie z chess.com…",
+      "login": "Login na chess.com",
+      "typeLogin": "Wpisz login z chess.com",
+      "forget": "Odłącz konto",
+      "noAccount": "Brak połączonego konta chess.com",
+      "noGames": "Brak partii z ostatnich 6 miesięcy",
+      "noneChosen": "Brak partii tym kolorem",
+      "fewGames": "Za mało partii",
+      "noPlayer": "Nie ma takiego gracza na chess.com",
+      "unavailable": "chess.com nie odpowiada",
+      "noLogin": "Najpierw połącz konto chess.com",
+      "timeClass": "Tempo",
+      "colour": "Kolor",
+      "timeClasses": {
+        "RAPID": "Rapid",
+        "BLITZ": "Blitz",
+        "BULLET": "Bullet",
+        "DAILY": "Codzienne"
+      },
+      "colours": {
+        "ALL": "Oba kolory",
+        "WHITE": "Białymi",
+        "BLACK": "Czarnymi"
+      },
+      "played": {
+        "WHITE": "○ białe",
+        "BLACK": "● czarne"
+      },
+      "results": {
+        "WIN": "wygrana",
+        "DRAW": "remis",
+        "LOSS": "porażka"
+      },
+      "ratingOf": "Ranking {{timeClass}}",
+      "highest": "najwyżej {{rating}}",
+      "change": "Zmiana przez 30 dni",
+      "gamesInTime": {
+        "one": "{{count}} partia w tym czasie",
+        "few": "{{count}} partie w tym czasie",
+        "many": "{{count}} partii w tym czasie",
+        "other": "{{count}} partii w tym czasie"
+      },
+      "games": {
+        "one": "{{count}} partia",
+        "few": "{{count}} partie",
+        "many": "{{count}} partii",
+        "other": "{{count}} partii"
+      },
+      "streak": {
+        "WIN": {
+          "one": "{{count}} wygrana z rzędu",
+          "few": "{{count}} wygrane z rzędu",
+          "many": "{{count}} wygranych z rzędu",
+          "other": "{{count}} wygranej z rzędu"
+        },
+        "DRAW": {
+          "one": "{{count}} remis z rzędu",
+          "few": "{{count}} remisy z rzędu",
+          "many": "{{count}} remisów z rzędu",
+          "other": "{{count}} remisu z rzędu"
+        },
+        "LOSS": {
+          "one": "{{count}} porażka z rzędu",
+          "few": "{{count}} porażki z rzędu",
+          "many": "{{count}} porażek z rzędu",
+          "other": "{{count}} porażki z rzędu"
+        }
+      },
+      "wins": "Wygrane",
+      "tactics": "Zadania taktyczne",
+      "tacticsHighest": "najwyżej",
+      "rating": "Ranking",
+      "newest": "Ostatnie partie",
+      "gamesList": "Partie",
+      "opponent": "Przeciwnik",
+      "opening": "Debiut",
+      "result": "Wynik",
+      "unknownOpening": "Nieznany",
+      "openGame": "Otwórz partię z {{opponent}} na chess.com",
+      "worstOpenings": "Debiuty, w których przegrywam",
+      "gamesShort": "Partie",
+      "split": "Wygrane · remisy · porażki",
+      "splitOf": "{{wins}} wygranych, {{draws}} remisów, {{losses}} porażek",
+      "score": "Wynik",
+      "read": {
+        "one": "Pobrano {{count}} partię z ostatnich 6 miesięcy",
+        "few": "Pobrano {{count}} partie z ostatnich 6 miesięcy",
+        "many": "Pobrano {{count}} partii z ostatnich 6 miesięcy",
+        "other": "Pobrano {{count}} partii z ostatnich 6 miesięcy"
+      }
+    },
+    "overview": {
+      "swimMonth": "Pływanie w tym miesiącu",
+      "swimVisits": {
+        "one": "{{count}} wyjście na basen",
+        "few": "{{count}} wyjścia na basen",
+        "many": "{{count}} wyjść na basen",
+        "other": "{{count}} wyjścia na basen"
+      },
+      "gymMonth": "Siłownia w tym miesiącu",
+      "workouts": {
+        "one": "trening",
+        "few": "treningi",
+        "many": "treningów",
+        "other": "treningu"
+      },
+      "weightChange": "{{weight}} kg przez 30 dni",
+      "hikeYear": "Góry w {{year}}",
+      "metres": "{{metres}} m",
+      "hikeUp": {
+        "one": "w górę · {{count}} wyjście",
+        "few": "w górę · {{count}} wyjścia",
+        "many": "w górę · {{count}} wyjść",
+        "other": "w górę · {{count}} wyjścia"
+      },
+      "rideMonth": "Rower w tym miesiącu",
+      "rides": {
+        "one": "{{count}} przejazd łącznie",
+        "few": "{{count}} przejazdy łącznie",
+        "many": "{{count}} przejazdów łącznie",
+        "other": "{{count}} przejazdu łącznie"
+      },
+      "sailed": "Przepłynięte",
+      "nextCruise": "następny {{day}}",
+      "chess": "Szachy, {{timeClass}}",
+      "heat": "Aktywność w ostatnich 18 tygodniach",
+      "weeks": "Treningi w tygodniu",
+      "recent": "Ostatnio",
+      "empty": "Brak aktywności",
+      "swimTitle": "{{metres}} m · {{style}}",
+      "workoutMeta": {
+        "one": "{{count}} ćwiczenie · {{volume}} kg objętości",
+        "few": "{{count}} ćwiczenia · {{volume}} kg objętości",
+        "many": "{{count}} ćwiczeń · {{volume}} kg objętości",
+        "other": "{{count}} ćwiczenia · {{volume}} kg objętości"
+      },
+      "climb": "↑ {{metres}} m"
+    }
+  }
+}

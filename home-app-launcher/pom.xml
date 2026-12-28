@@ -30,6 +30,7 @@
 		<books.module.directory>${project.basedir}/../home-app-books/target/module</books.module.directory>
 		<finance.module.directory>${project.basedir}/../home-app-finance/target/module</finance.module.directory>
 		<organizer.module.directory>${project.basedir}/../home-app-organizer/target/module</organizer.module.directory>
+		<sport.module.directory>${project.basedir}/../home-app-sport/target/module</sport.module.directory>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 		<maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
 		<desktop.installer.skip>true</desktop.installer.skip>
@@ -82,6 +83,12 @@
 		<dependency>
 			<groupId>com.sladamos</groupId>
 			<artifactId>home-app-organizer</artifactId>
+			<version>${project.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.sladamos</groupId>
+			<artifactId>home-app-sport</artifactId>
 			<version>${project.version}</version>
 			<scope>test</scope>
 		</dependency>
@@ -226,6 +233,29 @@
 								</copy>
 								<copy todir="${modules.directory}/organizer/web/organizer">
 									<fileset dir="${web.directory}/dist/organizer/browser" erroronmissingdir="false" />
+								</copy>
+							</target>
+						</configuration>
+					</execution>
+					<execution>
+						<id>assemble-sport-module</id>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<phase>package</phase>
+						<configuration>
+							<target>
+								<delete dir="${modules.directory}/sport" />
+								<copy todir="${modules.directory}/sport">
+									<fileset dir="${sport.module.directory}" excludes="lib/**" />
+								</copy>
+								<copy todir="${modules.directory}/sport/lib">
+									<fileset dir="${sport.module.directory}/lib">
+										<present present="srconly" targetdir="${core.libraries}" />
+									</fileset>
+								</copy>
+								<copy todir="${modules.directory}/sport/web/sport">
+									<fileset dir="${web.directory}/dist/sport/browser" erroronmissingdir="false" />
 								</copy>
 							</target>
 						</configuration>

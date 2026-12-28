@@ -306,6 +306,92 @@
           }
         }
       }
+    },
+    "sport": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "projects/sport",
+      "sourceRoot": "projects/sport/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/sport/src/main.ts",
+            "tsConfig": "projects/sport/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/sport/public"
+              },
+              {
+                "glob": "*.json",
+                "input": "projects/shell/i18n",
+                "output": "i18n/shell"
+              }
+            ],
+            "styles": [
+              "@angular/cdk/overlay-prebuilt.css",
+              "projects/shell/src/styles/base.css",
+              "node_modules/leaflet/dist/leaflet.css",
+              "projects/sport/src/styles/sport.css"
+            ],
+            "outputPath": "dist/sport",
+            "allowedCommonJsDependencies": ["leaflet"],
+            "baseHref": "/sport/"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "sport:build:production"
+            },
+            "development": {
+              "buildTarget": "sport:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/sport/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/sport/src/**/*.ts", "projects/sport/src/**/*.html"]
+          }
+        }
+      }
     }
   }
 }

@@ -106,6 +106,7 @@
 				<module>home-app-books</module>
 				<module>home-app-finance</module>
 				<module>home-app-organizer</module>
+				<module>home-app-sport</module>
 				<module>home-app-launcher</module>
 			</modules>
 		</profile>
@@ -122,6 +123,7 @@
 				<module>home-app-books</module>
 				<module>home-app-finance</module>
 				<module>home-app-organizer</module>
+				<module>home-app-sport</module>
 				<module>home-app-activity</module>
 				<module>home-app-backend</module>
 				<module>home-app-launcher</module>

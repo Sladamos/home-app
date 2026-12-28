@@ -1,0 +1,44 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ heading() }}</h2>
+    @if (chessService.login(); as login) {
+      <span class="chess-account" data-testid="chess-account">
+        {{ t('sport.chess.account', { login }) }}
+        @if (chessService.record(); as record) {
+          <span class="chess-read">{{
+            t('sport.chess.readAt', { at: localFormatService.dateAndTime(record.readAt) })
+          }}</span>
+        }
+      </span>
+    }
+    <app-chess-login-field />
+  </div>
+  @if (chessService.timeClasses().length) {
+    <div class="chess-filters">
+      <div class="seg" role="group" [attr.aria-label]="t('sport.chess.timeClass')">
+        @for (timeClass of chessService.timeClasses(); track timeClass) {
+          <button
+            type="button"
+            [attr.data-testid]="'chess-' + timeClass"
+            [attr.aria-pressed]="chessService.timeClass() === timeClass"
+            (click)="chessService.chooseTimeClass(timeClass)"
+          >
+            {{ t('sport.chess.timeClasses.' + timeClass) }}
+          </button>
+        }
+      </div>
+      <div class="seg" role="group" [attr.aria-label]="t('sport.chess.colour')">
+        @for (colour of colours; track colour) {
+          <button
+            type="button"
+            [attr.data-testid]="'chess-colour-' + colour"
+            [attr.aria-pressed]="chessService.colour() === colour"
+            (click)="chessService.colour.set(colour)"
+          >
+            {{ t('sport.chess.colours.' + colour) }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</ng-container>

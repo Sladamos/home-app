@@ -1,0 +1,2 @@
+pl: Nowy moduł Sport: pływanie z tempem i wykresami oraz zdrowie, czyli waga raz dziennie i ciśnienie z tętnem nawet kilka razy dziennie. Wpisy trafiają do kosza na 30 dni, a moduł ma własną kopię zapasową.
+en: New Sport module: swimming with pace and charts, and health, that is weight once a day and blood pressure with pulse even several times a day. Entries go to the trash for 30 days and the module has its own backup.

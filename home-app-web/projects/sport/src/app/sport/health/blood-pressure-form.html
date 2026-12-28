@@ -1,0 +1,123 @@
+<ng-container *transloco="let t">
+  <app-sport-modal
+    testId="blood-pressure-form"
+    [heading]="bloodPressureId() ? t('sport.bloodPressure.edit') : t('sport.bloodPressure.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="two-fields">
+        <div class="labelled">
+          <span class="label" id="pressure-day-label">{{ t('sport.field.day') }}</span>
+          <app-date-field
+            testId="pressure-day"
+            labelledBy="pressure-day-label"
+            [value]="draft().day"
+            (valueChange)="change({ day: $event })"
+          />
+          @if (errors().day; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="pressure-time">{{ t('sport.field.time') }}</label>
+          <input
+            class="in"
+            id="pressure-time"
+            autocomplete="off"
+            data-testid="pressure-time"
+            [placeholder]="t('sport.field.timeTyped')"
+            [value]="draft().time"
+            [attr.aria-invalid]="!!errors().time"
+            (input)="changeText('time', $event)"
+          />
+          @if (errors().time; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="three-fields">
+        <div class="labelled">
+          <label class="label" for="pressure-systolic">{{
+            t('sport.bloodPressure.systolic')
+          }}</label>
+          <input
+            class="in"
+            id="pressure-systolic"
+            inputmode="numeric"
+            autocomplete="off"
+            cdkFocusInitial
+            data-testid="pressure-systolic"
+            [value]="draft().systolic"
+            [attr.aria-invalid]="!!errors().systolic"
+            (input)="changeText('systolic', $event)"
+          />
+          @if (errors().systolic; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="pressure-diastolic">{{
+            t('sport.bloodPressure.diastolic')
+          }}</label>
+          <input
+            class="in"
+            id="pressure-diastolic"
+            inputmode="numeric"
+            autocomplete="off"
+            data-testid="pressure-diastolic"
+            [value]="draft().diastolic"
+            [attr.aria-invalid]="!!errors().diastolic"
+            (input)="changeText('diastolic', $event)"
+          />
+          @if (errors().diastolic; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="pressure-pulse">{{ t('sport.bloodPressure.pulse') }}</label>
+          <input
+            class="in"
+            id="pressure-pulse"
+            inputmode="numeric"
+            autocomplete="off"
+            data-testid="pressure-pulse"
+            [value]="draft().pulse"
+            [attr.aria-invalid]="!!errors().pulse"
+            (input)="changeText('pulse', $event)"
+          />
+          @if (errors().pulse; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (bloodPressureId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="sportSavingService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('sport.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('sport.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="sportSavingService.saving()"
+        >
+          {{ bloodPressureId() ? t('sport.save') : t('sport.add') }}
+        </button>
+      </div>
+    </form>
+  </app-sport-modal>
+</ng-container>

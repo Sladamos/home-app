@@ -1,0 +1,179 @@
+<ng-container *transloco="let t">
+  <div class="page-top">
+    <h2>{{ t('sport.side.plan') }}</h2>
+    @if (plan(); as shown) {
+      @if (!shown.active) {
+        <button
+          type="button"
+          class="btn"
+          data-testid="activate-plan"
+          [disabled]="sportSavingService.saving()"
+          (click)="activate(shown)"
+        >
+          {{ t('sport.gym.plan.activate') }}
+        </button>
+      }
+      <button
+        type="button"
+        class="btn"
+        data-testid="edit-plan"
+        (click)="sportDialogService.openPlan(shown.id)"
+      >
+        {{ t('sport.gym.plan.editIt') }}
+      </button>
+    }
+    <button
+      type="button"
+      class="btn"
+      [class.primary]="!plan()"
+      data-testid="add-plan"
+      (click)="sportDialogService.openPlan(null)"
+    >
+      {{ t('sport.gym.plan.add') }}
+    </button>
+    @if (next(); as coming) {
+      <button
+        type="button"
+        class="btn primary"
+        data-testid="start-next"
+        (click)="start(coming.day)"
+      >
+        {{ t('sport.gym.plan.startNamed', { name: coming.day.name }) }}
+      </button>
+    }
+  </div>
+  @if (gymService.plans().length > 1) {
+    <div class="seg plan-tabs" role="group" [attr.aria-label]="t('sport.side.plan')">
+      @for (each of gymService.plans(); track each.id) {
+        <button
+          type="button"
+          data-testid="plan-tab"
+          [attr.aria-pressed]="each.id === plan()?.id"
+          (click)="choose(each)"
+        >
+          {{ each.name }}
+          @if (each.active) {
+            <span class="pill">{{ t('sport.gym.plan.activeMark') }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+  @if (plan(); as shown) {
+    @if (shown.active) {
+      <div class="tiles">
+        <div class="tile" data-testid="plan-next">
+          <span class="tile-label">{{ t('sport.gym.plan.next') }}</span>
+          <strong>{{ next()?.day?.name ?? '—' }}</strong>
+          @if (next(); as coming) {
+            <span class="tile-sub"
+              >{{ localFormatService.weekday(coming.date) }},
+              {{ localFormatService.dayAndMonth(coming.date) }}
+              @if (coming.late) {
+                · {{ t('sport.gym.plan.late') }}
+              }
+            </span>
+          }
+        </div>
+        <div class="tile" data-testid="plan-this-week">
+          <span class="tile-label">{{ t('sport.gym.plan.thisWeek') }}</span>
+          <strong>{{
+            t('sport.gym.plan.ofDays', { done: doneCount(), all: shown.days.length })
+          }}</strong>
+        </div>
+        <div class="tile" data-testid="plan-streak">
+          <span class="tile-label">{{ t('sport.gym.plan.streak') }}</span>
+          <strong>{{ streak() }}</strong>
+        </div>
+        <div class="tile" data-testid="plan-ups">
+          <span class="tile-label">{{ t('sport.gym.plan.ups') }}</span>
+          <strong>{{ ups() }}</strong>
+        </div>
+      </div>
+    }
+    <ol class="gym-week" [attr.aria-label]="t('sport.gym.plan.thisWeek')">
+      @for (cell of week(); track cell.weekday) {
+        <li
+          [class.today]="cell.today"
+          [class.done]="cell.done"
+          [class.rest]="!cell.day"
+          [attr.aria-current]="cell.today ? 'date' : null"
+        >
+          <span>{{ t('sport.gym.weekdaysShort.' + cell.weekday) }} {{ +cell.date.slice(8) }}</span>
+          <b>{{ cell.day?.name ?? t('sport.gym.plan.rest') }}</b>
+        </li>
+      }
+    </ol>
+    <div class="plan-days">
+      @for (entry of days(); track entry.day.name) {
+        <section class="table-card" data-testid="plan-day-card">
+          <div class="plan-day-head">
+            <h3>{{ entry.day.name }}</h3>
+            <span class="meta">{{ t('sport.gym.weekdays.' + entry.day.weekday) }}</span>
+            @if (entry.done; as done) {
+              <span class="pill" data-testid="day-done">{{
+                t('sport.gym.plan.done', { day: localFormatService.dayAndMonth(done.day) })
+              }}</span>
+            } @else if (entry.next) {
+              <span class="pill">{{ t('sport.gym.plan.nextPill') }}</span>
+            }
+            <button
+              type="button"
+              class="btn small"
+              [class.primary]="entry.next"
+              data-testid="start-day"
+              (click)="start(entry.day)"
+            >
+              {{ t('sport.gym.plan.start') }}
+            </button>
+          </div>
+          @if (entry.rows.length) {
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('sport.gym.plan.exercise') }}</th>
+                  <th scope="col">{{ t('sport.gym.plan.sets') }}</th>
+                  <th scope="col" class="wide-only">{{ t('sport.gym.plan.last') }}</th>
+                  <th scope="col" class="num">{{ t('sport.gym.plan.nextTime') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of entry.rows; track $index) {
+                  <tr data-testid="plan-row">
+                    <td>{{ row.name }}</td>
+                    <td class="nowrap">{{ row.target }}</td>
+                    <td class="meta wide-only">{{ row.last ?? '—' }}</td>
+                    <td class="num" data-testid="next-time">
+                      @if (row.nextTime; as nextTime) {
+                        @if (nextTime.weight) {
+                          {{ t('sport.gym.kilograms', { weight: nextTime.weight }) }}
+                        } @else {
+                          {{ t('sport.gym.plan.targetCount', { count: nextTime.count }) }}
+                        }
+                      } @else {
+                        —
+                      }
+                      @if (row.up) {
+                        <span class="pill" data-testid="go-up">
+                          @if (row.upWeight) {
+                            {{ t('sport.gym.plan.up', { weight: row.upWeight }) }}
+                          } @else {
+                            {{ t('sport.gym.plan.upCount') }}
+                          }
+                        </span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <div class="empty">{{ t('sport.gym.plan.noExercises') }}</div>
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="empty" data-testid="plan-empty">{{ t('sport.gym.plan.empty') }}</div>
+  }
+</ng-container>

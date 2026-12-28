@@ -1,0 +1,70 @@
+<ng-container *transloco="let t">
+  <app-sport-modal
+    testId="weight-form"
+    [heading]="weightId() ? t('sport.weight.edit') : t('sport.weight.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="two-fields">
+        <div class="labelled">
+          <span class="label" id="weight-day-label">{{ t('sport.field.day') }}</span>
+          <app-date-field
+            testId="weight-day"
+            labelledBy="weight-day-label"
+            [value]="draft().day"
+            (valueChange)="change({ day: $event })"
+          />
+          @if (errors().day; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="weight-kilograms">{{ t('sport.weight.kilograms') }}</label>
+          <input
+            class="in"
+            id="weight-kilograms"
+            inputmode="decimal"
+            autocomplete="off"
+            cdkFocusInitial
+            data-testid="weight-kilograms"
+            [placeholder]="lastKilograms()"
+            [value]="draft().kilograms"
+            [attr.aria-invalid]="!!errors().kilograms"
+            (input)="changeKilograms($event)"
+          />
+          @if (errors().kilograms; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (weightId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="sportSavingService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('sport.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('sport.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="sportSavingService.saving()"
+        >
+          {{ weightId() ? t('sport.save') : t('sport.add') }}
+        </button>
+      </div>
+    </form>
+  </app-sport-modal>
+</ng-container>

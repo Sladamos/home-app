@@ -83,8 +83,134 @@ function contentTypeOf(path) {
   return path.endsWith('.xml') ? 'application/xml' : 'application/json';
 }
 
+function shapeOf(points) {
+  let latitude = 0;
+  let longitude = 0;
+  const written = (value) => {
+    let rest = value < 0 ? ~(value << 1) : value << 1;
+    let text = '';
+    while (rest >= 0x20) {
+      text += String.fromCharCode((0x20 | (rest & 0x1f)) + 63);
+      rest >>= 5;
+    }
+    return text + String.fromCharCode(rest + 63);
+  };
+  return points
+    .map(([pointLatitude, pointLongitude]) => {
+      const nextLatitude = Math.round(pointLatitude * 1e6);
+      const nextLongitude = Math.round(pointLongitude * 1e6);
+      const text = written(nextLatitude - latitude) + written(nextLongitude - longitude);
+      latitude = nextLatitude;
+      longitude = nextLongitude;
+      return text;
+    })
+    .join('');
+}
+
+function routeAnswer(url) {
+  const [from, to] = JSON.parse(url.searchParams.get('json') ?? '{}').locations;
+  const points = [0, 1, 2, 3, 4].map((step) => [
+    from.lat + ((to.lat - from.lat) * step) / 4,
+    from.lon + ((to.lon - from.lon) * step) / 4,
+  ]);
+  return {
+    trip: { legs: [{ shape: shapeOf(points), elevation_interval: 10, elevation: [1000, 1150] }] },
+  };
+}
+
+function heightsAnswer(url) {
+  const { shape } = JSON.parse(url.searchParams.get('json') ?? '{}');
+  return { height: shape.map((_, index) => 1000 + index * 50) };
+}
+
+const DAY_SECONDS = 86_400;
+const CHESS_OPENINGS = [
+  'Italian-Game-Two-Knights',
+  'Sicilian-Defense-Najdorf',
+  'Caro-Kann-Defense',
+];
+const CHESS_RESULTS = {
+  'Italian-Game-Two-Knights': ['win', 'win', 'agreed', 'win'],
+  'Sicilian-Defense-Najdorf': ['checkmated', 'resigned', 'win', 'timeout'],
+  'Caro-Kann-Defense': ['win', 'repetition'],
+};
+
+function chessGames() {
+  const now = Math.floor(Date.now() / 1000);
+  const games = CHESS_OPENINGS.flatMap((opening, openingIndex) =>
+    CHESS_RESULTS[opening].map((result, index) => ({
+      opening,
+      result,
+      order: openingIndex * 4 + index,
+    })),
+  );
+  return games.map(({ opening, result, order }) => {
+    const white = order % 2 === 0;
+    const own = { username: 'Ola_K', rating: 1100 + order * 10, result };
+    const other = { username: `rival${order}`, rating: 1150 + order, result: 'win' };
+    return {
+      url: `https://www.chess.com/game/live/${1000 + order}`,
+      end_time: now - (40 - order * 3) * DAY_SECONDS,
+      rules: 'chess',
+      time_class: order === 9 ? 'blitz' : 'rapid',
+      eco: `https://www.chess.com/openings/${opening}-3.Bc4`,
+      white: white ? own : other,
+      black: white ? other : own,
+    };
+  });
+}
+
+function chessAnswer(url) {
+  const login = url.pathname.split('/')[3];
+  if (login !== 'ola_k') {
+    return undefined;
+  }
+  const base = url.pathname.split('/games')[0];
+  if (url.pathname.endsWith('/stats')) {
+    return {
+      chess_rapid: { last: { rating: 1210 }, best: { rating: 1260 } },
+      chess_blitz: { last: { rating: 980 } },
+      tactics: { highest: { rating: 1740 } },
+    };
+  }
+  if (url.pathname.endsWith('/games/archives')) {
+    const month = new Date().toISOString().slice(0, 7).replace('-', '/');
+    return { archives: [`http://localhost${base}/games/${month}`] };
+  }
+  return { games: chessGames() };
+}
+
+function sportAnswer(url) {
+  if (url.pathname.startsWith('/pub/player/')) {
+    return chessAnswer(url);
+  }
+  if (url.pathname.startsWith('/valhalla/route')) {
+    return routeAnswer(url);
+  }
+  if (url.pathname.startsWith('/valhalla/height')) {
+    return heightsAnswer(url);
+  }
+  return undefined;
+}
+
 export function startLookupStub(port) {
   const server = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', `http://localhost:${port}`);
+    if (url.pathname.startsWith('/pub/player/silent/')) {
+      response.writeHead(503).end();
+      return;
+    }
+    const answer = sportAnswer(url);
+    if (answer !== undefined) {
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(answer));
+      return;
+    }
+    if (url.pathname.startsWith('/tiles/')) {
+      response
+        .writeHead(200, { 'Content-Type': 'image/png' })
+        .end(readFileSync(join(fixtures, 'cover.png')));
+      return;
+    }
     const file = fileFor(new URL(request.url ?? '/', `http://localhost:${port}`));
     if (!file) {
       response.writeHead(404).end();

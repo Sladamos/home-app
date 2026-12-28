@@ -1,0 +1,180 @@
+<ng-container *transloco="let t">
+  <app-sport-modal
+    size="narrow"
+    testId="swim-form"
+    [heading]="swimId() ? t('sport.swim.edit') : t('sport.swim.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="two-fields">
+        <div class="labelled">
+          <span class="label" id="swim-day-label">{{ t('sport.field.day') }}</span>
+          <app-date-field
+            testId="swim-day"
+            labelledBy="swim-day-label"
+            [value]="draft().day"
+            (valueChange)="change({ day: $event })"
+          />
+          @if (errors().day; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="swim-place">{{ t('sport.swim.place') }}</label>
+          <input
+            class="in"
+            id="swim-place"
+            maxlength="100"
+            autocomplete="off"
+            list="swim-places"
+            data-testid="swim-place"
+            [value]="draft().place"
+            (input)="changeText('place', $event)"
+          />
+          <datalist id="swim-places">
+            @for (place of places(); track place) {
+              <option [value]="place"></option>
+            }
+          </datalist>
+        </div>
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="swim-distance">{{ t('sport.swim.distance') }}</label>
+          <input
+            class="in"
+            id="swim-distance"
+            inputmode="numeric"
+            autocomplete="off"
+            cdkFocusInitial
+            data-testid="swim-distance"
+            [value]="draft().distance"
+            [attr.aria-invalid]="!!errors().distance"
+            (input)="changeText('distance', $event)"
+          />
+          @if (errors().distance; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="swim-time">{{ t('sport.swim.time') }}</label>
+          <input
+            class="in"
+            id="swim-time"
+            autocomplete="off"
+            data-testid="swim-time"
+            [placeholder]="t('sport.swim.timeTyped')"
+            [value]="draft().time"
+            [attr.aria-invalid]="!!errors().time"
+            (input)="changeText('time', $event)"
+          />
+          @if (errors().time; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="labelled">
+        <span class="label" id="swim-style-label">{{ t('sport.swim.style') }}</span>
+        <div class="seg" role="group" aria-labelledby="swim-style-label">
+          @for (style of styles; track style) {
+            <button
+              type="button"
+              [attr.data-testid]="'swim-style-' + style"
+              [attr.aria-pressed]="draft().style === style"
+              (click)="change({ style })"
+            >
+              {{ t('sport.swim.styles.' + style) }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="labelled">
+        <span class="label" id="swim-pool-label">{{ t('sport.swim.pool') }}</span>
+        <div class="seg" role="group" aria-labelledby="swim-pool-label">
+          @for (length of pools(); track length) {
+            <button
+              type="button"
+              [attr.data-testid]="'swim-pool-' + length"
+              [attr.aria-pressed]="draft().poolLength === length"
+              (click)="change({ poolLength: length })"
+            >
+              {{ t('sport.swim.metres', { count: length }) }}
+            </button>
+          }
+          <button
+            type="button"
+            data-testid="swim-pool-open"
+            [attr.aria-pressed]="draft().poolLength === null"
+            (click)="change({ poolLength: null })"
+          >
+            {{ t('sport.swim.openWater') }}
+          </button>
+        </div>
+      </div>
+      <div class="labelled">
+        <label class="label" for="swim-note">{{ t('sport.swim.note') }}</label>
+        <textarea
+          class="in"
+          id="swim-note"
+          rows="2"
+          maxlength="1000"
+          data-testid="swim-note"
+          [value]="draft().note"
+          (input)="changeText('note', $event)"
+        ></textarea>
+      </div>
+      @if (live(); as shown) {
+        <dl class="live" data-testid="swim-live">
+          <div>
+            <dt>{{ t('sport.swim.pace') }}</dt>
+            <dd>{{ t('sport.swim.perHundred', { pace: sportTextService.clock(shown.pace) }) }}</dd>
+          </div>
+          @if (shown.lengths !== null) {
+            <div>
+              <dt>{{ t('sport.swim.lengths') }}</dt>
+              <dd>{{ shown.lengths }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ t('sport.swim.speed') }}</dt>
+            <dd>
+              {{
+                t('sport.swim.kilometresPerHour', {
+                  speed: sportTextService.kilometres(shown.speed * 1000),
+                })
+              }}
+            </dd>
+          </div>
+        </dl>
+      }
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (swimId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="sportSavingService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('sport.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('sport.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="sportSavingService.saving()"
+        >
+          {{ swimId() ? t('sport.save') : t('sport.add') }}
+        </button>
+      </div>
+    </form>
+  </app-sport-modal>
+</ng-container>

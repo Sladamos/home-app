@@ -62,6 +62,7 @@ released separately, each with its own version:
 | `books-pc` – the library module | `books-pc-vX.Y.Z` | `HomeApp-books-X.Y.Z.zip` and its signature |
 | `finance-pc` – the finance module | `finance-pc-vX.Y.Z` | `HomeApp-finance-X.Y.Z.zip` and its signature |
 | `organizer-pc` – the organizer module | `organizer-pc-vX.Y.Z` | `HomeApp-organizer-X.Y.Z.zip` and its signature |
+| `sport-pc` – the sport module | `sport-pc-vX.Y.Z` | `HomeApp-sport-X.Y.Z.zip` and its signature |
 | `phone` – HomeApp on the phone (formerly `books-mobile`) | `phone-vX.Y.Z` | `HomeApp-Android-X.Y.Z.apk` |
 | `both` | `vX.Y.Z` | all of the above |
 
