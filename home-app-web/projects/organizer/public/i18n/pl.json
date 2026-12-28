@@ -411,6 +411,7 @@
       "pageDocument": "Nieprawidłowa treść notatki.",
       "pageSize": "Ta notatka jest za długa. Podziel ją na podstrony.",
       "reminderHourOfTask": "Podaj godzinę zadania albo wybierz dni.",
+      "recurrenceHourOfTask": "Podaj godzinę zadania albo wybierz dni.",
       "quietHours": "Podaj początek i koniec ciszy nocnej.",
       "forgotten": "Nieprawidłowe dane.",
       "drawing": "Nieprawidłowy rysunek.",

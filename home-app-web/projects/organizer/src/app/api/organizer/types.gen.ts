@@ -17,7 +17,7 @@ export type ProblemDetail = {
 
 export type OrganizerWarrantyReminderRequest = {
   beforeCount?: number;
-  beforeUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  beforeUnit?: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
 };
 
 export type PutOrganizerWarrantyRequest = {
@@ -38,7 +38,7 @@ export type OrganizerWarrantyProofView = {
 
 export type OrganizerWarrantyReminderView = {
   beforeCount: number;
-  beforeUnit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  beforeUnit: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
   day: string;
 };
 
@@ -73,12 +73,12 @@ export type OrganizerDueView = {
 export type OrganizerRecurrenceView = {
   kind: 'NONE' | 'FIXED' | 'AFTER_DONE';
   everyCount?: number;
-  everyUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  everyUnit?: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
 };
 
 export type OrganizerReminderView = {
   beforeCount: number;
-  beforeUnit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  beforeUnit: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
   beforeMinutes?: number;
   repeatEveryDays?: number;
   repeatEveryMinutes?: number;
@@ -94,18 +94,19 @@ export type OrganizerTaskView = {
   scheduledOn?: string;
   scheduledDayOfMonth?: number;
   nextDateIfDoneToday?: string;
+  nextTimeIfDoneNow?: string;
   finished: boolean;
 };
 
 export type OrganizerRecurrenceRequest = {
   kind?: 'NONE' | 'FIXED' | 'AFTER_DONE';
   everyCount?: number;
-  everyUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  everyUnit?: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
 };
 
 export type OrganizerReminderRequest = {
   beforeCount?: number;
-  beforeUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  beforeUnit?: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
   beforeMinutes?: number;
   repeatEveryDays?: number;
   repeatEveryMinutes?: number;

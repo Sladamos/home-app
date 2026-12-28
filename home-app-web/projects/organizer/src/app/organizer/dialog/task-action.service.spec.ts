@@ -16,6 +16,7 @@ const ONE_OFF: Task = {
   reminder: null,
   schedule: null,
   nextDateIfDoneToday: null,
+  nextTimeIfDoneNow: null,
   finished: false,
 };
 

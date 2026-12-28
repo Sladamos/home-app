@@ -8,19 +8,23 @@ import com.sladamos.organizer.domain.task.TaskRecurrence;
 import com.sladamos.organizer.domain.task.TaskReminder;
 import com.sladamos.organizer.domain.task.TaskSchedule;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
 public class TaskViewMapper {
 
-    public TaskView viewOf(Task task, LocalDate today) {
+    public TaskView viewOf(Task task, LocalDateTime now) {
         DueView due = task.timing().due().map(this::dueView).orElse(null);
         RecurrenceView recurrence = recurrenceView(task.timing().recurrence());
         ReminderView reminder = task.timing().reminder().map(this::reminderView).orElse(null);
         LocalDate scheduledOn = task.schedule().map(TaskSchedule::scheduledOn).orElse(null);
         Integer dayOfMonth = task.schedule().map(TaskSchedule::dayOfMonth).orElse(null);
-        LocalDate nextDate = task.proposedNextDate(today).orElse(null);
+        Optional<TaskDue> nextDue = task.proposedNextDue(now);
+        LocalDate nextDate = nextDue.map(TaskDue::date).orElse(null);
+        LocalTime nextTime = nextDue.flatMap(TaskDue::time).orElse(null);
         return new TaskView(
                 task.id().value(),
                 task.details().title().value(),
@@ -31,6 +35,7 @@ public class TaskViewMapper {
                 scheduledOn,
                 dayOfMonth,
                 nextDate,
+                nextTime,
                 task.finished());
     }
 

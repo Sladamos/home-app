@@ -2,6 +2,7 @@ package com.sladamos.organizer.domain.task;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record Interval(int count, PeriodUnit unit) {
 
@@ -15,5 +16,13 @@ public record Interval(int count, PeriodUnit unit) {
 
     public LocalDate after(LocalDate date) {
         return unit.plus(date, count);
+    }
+
+    public LocalDateTime hoursAfter(LocalDateTime moment) {
+        return moment.plusHours(count);
+    }
+
+    public boolean countsHours() {
+        return unit.countsHours();
     }
 }

@@ -101,6 +101,12 @@ describe('TaskDraftService', () => {
     ],
     [{ recurrence: 'NONE', fixedEvery: { count: '', unit: 'MONTH' } }, {}],
     [
+      { recurrence: 'AFTER_DONE', afterDoneEvery: { count: '12', unit: 'HOUR' } },
+      { recurrence: 'organizer.error.hourOfTask' },
+    ],
+    [{ recurrence: 'FIXED', fixedEvery: { count: '12', unit: 'HOUR' }, time: '08:00' }, {}],
+    [{ recurrence: 'AFTER_DONE', afterDoneEvery: { count: '12', unit: 'HOUR' }, dated: false }, {}],
+    [
       { reminder: 'EARLIER', before: { count: '1000', unit: 'DAY' } },
       { reminder: 'organizer.error.count' },
     ],

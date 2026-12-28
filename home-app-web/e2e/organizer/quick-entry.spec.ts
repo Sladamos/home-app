@@ -97,3 +97,12 @@ test('a reminder hours before asks for the hour of the task', async ({ page, age
   await (await agenda.taskOn('Odebrać paczkę', agenda.dayAfter(1))).click();
   await expect(page.getByTestId('details-reminder')).toContainText('jutro o 15:00');
 });
+
+test('medicine every 12 hours is typed in one sentence', async ({ page, agenda }) => {
+  await agenda.open();
+  await agenda.add('dziś leki co 12 godzin o 23:55');
+
+  await (await agenda.taskOn('Leki', agenda.dayAfter(0))).click();
+  await expect(page.getByTestId('details-due')).toContainText('23:55');
+  await expect(page.getByTestId('details-recurrence')).toContainText('co 12 godzin');
+});

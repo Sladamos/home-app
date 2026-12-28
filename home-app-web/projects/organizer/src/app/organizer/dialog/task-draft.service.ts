@@ -3,6 +3,7 @@ import {
   PeriodUnit,
   Recurrence,
   RecurrenceKind,
+  RecurrenceUnit,
   Reminder,
   RepeatUnit,
   Span,
@@ -29,8 +30,8 @@ export interface TaskDraft {
   readonly date: string;
   readonly time: string;
   readonly recurrence: DraftRecurrence;
-  readonly fixedEvery: DraftInterval;
-  readonly afterDoneEvery: DraftInterval;
+  readonly fixedEvery: DraftInterval<RecurrenceUnit>;
+  readonly afterDoneEvery: DraftInterval<RecurrenceUnit>;
   readonly reminder: DraftReminder;
   readonly before: DraftInterval<SpanUnit>;
   readonly repeated: boolean;
@@ -115,11 +116,14 @@ export class TaskDraftService {
   errorsOf(draft: TaskDraft): TaskDraftErrors {
     const every = draft.recurrence === 'FIXED' ? draft.fixedEvery : draft.afterDoneEvery;
     const badInterval = draft.recurrence !== 'NONE' && !this.isInterval(every);
+    const hoursWithoutHour =
+      draft.recurrence !== 'NONE' && every.unit === 'HOUR' && draft.dated && !draft.time;
+    const recurrence = badInterval ? 'organizer.error.count' : 'organizer.error.hourOfTask';
     const reminder = this.reminderError(draft);
     return {
       ...(!draft.title.trim() && { title: 'organizer.error.title' }),
       ...(draft.dated && !draft.date && { due: 'organizer.error.date' }),
-      ...(badInterval && { recurrence: 'organizer.error.count' }),
+      ...((badInterval || hoursWithoutHour) && { recurrence }),
       ...(reminder && { reminder }),
     };
   }

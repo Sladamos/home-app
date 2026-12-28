@@ -51,12 +51,17 @@ class AgendaReader {
             json.getString("id"),
             json.getString("title"),
             json.getString("description"),
-            dateIn(json, "date")?.let { date -> TaskDue(date, timeIn(json)) },
-            json.optJSONObject("recurrence")?.let { recurrence -> recurrenceOf(recurrence, scheduleOf(json)) },
+            dateIn(json, "date")?.let { date -> TaskDue(date, timeIn(json, "time")) },
+            recurrenceIn(json)?.let { recurrence -> recurrenceOf(recurrence, scheduleOf(json)) },
             json.optJSONObject("reminder")?.let { reminder -> reminderOf(reminder) },
             dateIn(json, "nextDate"),
             dateIn(json, "lastDoneOn"),
+            timeIn(json, "nextTime"),
         )
+    }
+
+    private fun recurrenceIn(json: JSONObject): JSONObject? {
+        return json.optJSONObject("recurrence") ?: json.optJSONObject("hourlyRecurrence")
     }
 
     private fun doneTaskOf(json: JSONObject): DoneTask {
@@ -98,8 +103,8 @@ class AgendaReader {
         return if (json.isNull(name)) null else LocalDate.parse(json.getString(name))
     }
 
-    private fun timeIn(json: JSONObject): LocalTime? {
-        return if (json.isNull("time")) null else LocalTime.parse(json.getString("time"))
+    private fun timeIn(json: JSONObject, name: String): LocalTime? {
+        return if (!json.has(name) || json.isNull(name)) null else LocalTime.parse(json.getString(name))
     }
 
     private fun objectsIn(array: JSONArray): List<JSONObject> {

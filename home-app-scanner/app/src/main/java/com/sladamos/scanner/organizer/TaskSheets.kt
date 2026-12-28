@@ -141,7 +141,8 @@ class TaskSheets(private val organizerController: OrganizerController, private v
         bottomSheet.Content(leave) {
             organizerParts.SheetTitle(agendaTask.title)
             Column {
-                val shown = agendaText.capital(agendaText.fullDay(date))
+                val time = if (date == calculated) agendaTask.nextTime else agendaTask.due?.time
+                val shown = agendaText.capital(agendaText.dayWithTime(date, time))
                 organizerParts.DateBlock(stringResource(R.string.organizer_next_due), shown)
                 agendaTask.recurrence?.let { recurrence ->
                     organizerParts.Label(agendaText.capital(agendaText.recurrence(agendaTask, recurrence)))

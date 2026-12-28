@@ -143,3 +143,29 @@ test('the whole history can be cleared, an old one only when there is any', asyn
   await expect(page.getByTestId('history-empty')).toBeVisible();
   await expect(page.getByTestId('clear-history')).toHaveCount(0);
 });
+
+test('medicine every 12 hours comes back the same evening', async ({ page, agenda }) => {
+  const today = agenda.dayAfter(0);
+  await agenda.open();
+  await page.getByTestId('new-task').click();
+  await page.getByTestId('title').fill('Leki');
+  await page.getByTestId('recurrence-FIXED').click();
+  await page.getByTestId('fixed-count').fill('12');
+  await page.getByTestId('fixed-unit').selectOption('HOUR');
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('task-form')).toContainText('Podaj godzinę zadania');
+  await page.getByTestId('due-time').click();
+  await page.getByTestId('hour-08').click();
+  await page.getByTestId('minute-00').click();
+  await page.getByTestId('save').click();
+  await agenda.noDialog();
+
+  await (await agenda.taskOn('Leki', today)).click();
+  await expect(page.getByTestId('details-recurrence')).toContainText('co 12 godzin');
+  await page.getByTestId('done').click();
+  await page.getByTestId('next-ok').click();
+
+  await agenda.noDialog();
+  await (await agenda.taskOn('Leki', today)).click();
+  await expect(page.getByTestId('details-due')).toContainText('20:00');
+});

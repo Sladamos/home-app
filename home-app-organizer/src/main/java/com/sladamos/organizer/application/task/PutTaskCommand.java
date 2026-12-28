@@ -8,5 +8,6 @@ public record PutTaskCommand(TaskId id, TaskDetails details, TaskTiming timing) 
 
     public PutTaskCommand {
         timing.requireHourForReminder();
+        timing.requireHourForHours();
     }
 }

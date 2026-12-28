@@ -34,7 +34,7 @@ export class CompletionForm {
   protected readonly changed = computed(() => this.choosing() && !!this.date());
   protected readonly proposed = computed(() => ({
     date: this.task()?.nextDateIfDoneToday ?? '',
-    time: this.task()?.due?.time ?? '',
+    time: this.task()?.nextTimeIfDoneNow ?? this.task()?.due?.time ?? '',
   }));
 
   protected accept(task: Task): void {

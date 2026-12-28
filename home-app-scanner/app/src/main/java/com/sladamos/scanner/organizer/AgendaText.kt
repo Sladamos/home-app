@@ -44,7 +44,7 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
         }
         val day = taskRecurrence.schedule?.day ?: agendaTask.due?.date ?: return every
         return when (taskRecurrence.every.unit) {
-            PeriodUnit.DAY -> every
+            PeriodUnit.HOUR, PeriodUnit.DAY -> every
             PeriodUnit.WEEK -> onDay(every, day.format(formatter("EEEE")))
             PeriodUnit.MONTH -> {
                 val dayOfMonth = taskRecurrence.schedule?.dayOfMonth ?: day.dayOfMonth
@@ -97,6 +97,7 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
 
     private fun every(taskInterval: TaskInterval): String {
         val plural = when (taskInterval.unit) {
+            PeriodUnit.HOUR -> R.plurals.organizer_every_hours
             PeriodUnit.DAY -> R.plurals.organizer_every_days
             PeriodUnit.WEEK -> R.plurals.organizer_every_weeks
             PeriodUnit.MONTH -> R.plurals.organizer_every_months
@@ -107,6 +108,7 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
 
     private fun count(taskInterval: TaskInterval): String {
         val plural = when (taskInterval.unit) {
+            PeriodUnit.HOUR -> R.plurals.organizer_count_hours
             PeriodUnit.DAY -> R.plurals.organizer_count_days
             PeriodUnit.WEEK -> R.plurals.organizer_count_weeks
             PeriodUnit.MONTH -> R.plurals.organizer_count_months
@@ -118,6 +120,8 @@ class AgendaText(private val resources: Resources, private val today: LocalDate)
     private fun onDay(every: String, day: String): String {
         return resources.getString(R.string.organizer_on_weekday, every, day)
     }
+
+    fun dayWithTime(date: LocalDate, time: LocalTime?): String = withTime(fullDay(date), time)
 
     private fun withTime(day: String, time: LocalTime?): String {
         return if (time == null) day else resources.getString(R.string.organizer_day_and_time, day, time(time))

@@ -87,6 +87,7 @@ export class TaskTextService {
   private fixed({ every }: Recurrence, date: string, day: number): string {
     const interval = this.every(every);
     switch (every.unit) {
+      case 'HOUR':
       case 'DAY':
         return interval;
       case 'WEEK':
