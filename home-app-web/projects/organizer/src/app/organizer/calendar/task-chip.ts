@@ -11,6 +11,7 @@ import { ShownTaskService } from './shown-task.service';
       draggable="true"
       data-testid="task-chip"
       [class.late]="late()"
+      [class.repeated]="repeated()"
       [attr.title]="task().title"
       (click)="opened.emit()"
       (dragstart)="drag($event)"
@@ -36,6 +37,7 @@ export class TaskChip {
   readonly opened = output();
 
   protected readonly late = computed(() => this.shownTaskService.isLate(this.task()));
+  protected readonly repeated = computed(() => !!this.task().recurrence && !this.late());
 
   protected drag(event: DragEvent): void {
     event.dataTransfer?.setData('text/plain', this.task().id);
