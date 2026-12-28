@@ -71,7 +71,8 @@ test('a task is dragged to another day and can come back', async ({ page, agenda
   await agenda.open();
   await agenda.add('naprawić kran');
   const today = agenda.dayAfter(0);
-  await agenda.undated('Naprawić kran').dragTo(await agenda.showDay(today));
+  const cell = await agenda.showDay(today);
+  await agenda.undated('Naprawić kran').dragTo(cell, { targetPosition: { x: 40, y: 40 } });
   await expect(await agenda.taskOn('Naprawić kran', today)).toBeVisible();
 
   await page.getByTestId('toast').getByRole('button', { name: 'Cofnij' }).click();
