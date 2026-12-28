@@ -16,6 +16,7 @@ function task(title: string, due: TaskDue | null): Task {
     reminder: null,
     schedule: null,
     nextDateIfDoneToday: null,
+    nextTimeIfDoneNow: null,
     finished: false,
   };
 }

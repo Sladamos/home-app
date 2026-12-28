@@ -57,6 +57,8 @@ describe('TaskTextService', () => {
     [repeated('FIXED', 1, 'YEAR'), 'co rok, 18 grudnia'],
     [repeated('AFTER_DONE', 1, 'DAY'), 'codziennie od zrobienia'],
     [repeated('AFTER_DONE', 5, 'WEEK'), 'co 5 tygodni od zrobienia'],
+    [repeated('FIXED', 12, 'HOUR'), 'co 12 godzin'],
+    [repeated('AFTER_DONE', 12, 'HOUR'), 'co 12 godzin od zrobienia'],
     [UNDATED, 'jednorazowe'],
   ])('describes how often %#', (timing, expected) => {
     expect(taskTextService.recurrence(timing)).toBe(expected);

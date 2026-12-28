@@ -17,6 +17,7 @@ function view(title: string, finished = false): OrganizerTaskView {
     scheduledOn: '2026-12-15',
     scheduledDayOfMonth: 15,
     nextDateIfDoneToday: '2027-01-15',
+    nextTimeIfDoneNow: '18:00:00',
     finished,
   };
 }
@@ -72,6 +73,7 @@ describe('OrganizerService', () => {
         reminder: { before: { count: 0, unit: 'DAY' }, every: null },
         schedule: { date: '2026-12-15', dayOfMonth: 15 },
         nextDateIfDoneToday: '2027-01-15',
+        nextTimeIfDoneNow: '18:00',
         finished: false,
       },
     ]);

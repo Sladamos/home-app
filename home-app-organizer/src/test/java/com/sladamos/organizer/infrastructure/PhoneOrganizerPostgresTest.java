@@ -746,6 +746,17 @@ class PhoneOrganizerPostgresTest {
     }
 
     @Test
+    void comesBackTwelveHoursLaterWhenDoneOnThePhone() throws SQLException {
+        keepTask("Leki", dueAtSix(today), "'FIXED', 12, 'HOUR', NULL, NULL");
+
+        assertThat(agenda("$.tasks[*].recurrence")).isEqualTo("[null]");
+        assertThat(agenda("$.tasks[*].nextDate")).isEqualTo("[\"" + today.plusDays(1) + "\"]");
+        assertThat(complete(today)).isEqualTo("done");
+
+        assertThat(place()).isEqualTo(today.plusDays(1) + " 06:00 - - false");
+    }
+
+    @Test
     void takesTheDateChosenForTheNextTime() throws SQLException {
         LocalDate chosen = today.plusDays(20);
         keepTask("Czynsz", dueOn(today), monthlyFromToday);
