@@ -166,7 +166,11 @@ BEGIN
                                 'repeatEveryDays', t.remind_every_days,
                                 'beforeMinutes', t.remind_before_minutes,
                                 'repeatEveryMinutes', t.remind_every_minutes) END,
+                            'hourlyRecurrence', CASE WHEN t.every_unit = 'HOUR' THEN jsonb_build_object(
+                                'kind', t.recurrence, 'count', t.every_count, 'unit', t.every_unit) END,
                             'nextDate', next_day_of(t, today),
+                            'nextTime', CASE WHEN t.every_unit = 'HOUR'
+                                THEN to_char(next_moment_of(t, today), 'HH24:MI') END,
                             'lastDoneOn', (SELECT max(c.done_on) FROM task_completion c WHERE c.task_id = t.id))
                         ORDER BY t.due_date NULLS LAST, t.due_time NULLS LAST, t.entry_number)
                 FROM task t

@@ -3,6 +3,7 @@ import {
   Interval,
   PeriodUnit,
   Recurrence,
+  RecurrenceUnit,
   Reminder,
   RepeatUnit,
   Span,
@@ -66,6 +67,7 @@ const CLOCK_UNITS: readonly (readonly [RepeatUnit, string])[] = [
   ['MINUTE', 'minute|minuty|minut|minutes?|min'],
   ['HOUR', 'godzine|godziny|godzin|godz|hours?|h'],
 ];
+const HOURS = CLOCK_UNITS[1][1];
 const HALF_AN_HOUR = 'pol godziny|half an hour';
 const NUMBERS: Readonly<Record<string, number>> = {
   a: 1,
@@ -173,8 +175,11 @@ export class TaskSentenceService {
     const repeated = this.takeRecurrence(reminder.rest);
     const day = this.takeDay(repeated.rest, now.day);
     const hour = this.takeHour(day.rest);
-    const time = hour.value || day.value?.hour || repeated.value?.hour || '';
-    const date = day.value?.day ?? this.startOf(repeated.value, now) ?? this.dayOfHour(time, now);
+    const hourly = repeated.value?.every.unit === 'HOUR';
+    const time = hour.value || day.value?.hour || repeated.value?.hour || (hourly ? now.time : '');
+    const nextHour = hourly && hour.value ? this.dayOfHour(time, now) : undefined;
+    const date =
+      day.value?.day ?? nextHour ?? this.startOf(repeated.value, now) ?? this.dayOfHour(time, now);
     return {
       title: this.titleOf(hour.rest),
       due: date ? { date, time } : null,
@@ -239,7 +244,19 @@ export class TaskSentenceService {
     if (onMonthDay.value) {
       return onMonthDay;
     }
-    return this.takeInterval(words);
+    const hourly = this.takeHourly(words);
+    return hourly.value ? hourly : this.takeInterval(words);
+  }
+
+  private takeHourly(words: readonly Word[]): Taken<FoundRecurrence | null> {
+    const pattern = new RegExp(` (?:co|every) (?:(${NUMBER}) ?)?(${HOURS})${AFTER_DONE} `);
+    const { value: match, rest } = this.take(words, pattern);
+    if (!match) {
+      return { value: null, rest: words };
+    }
+    const [, count, , afterDone] = match;
+    const every = { count: this.countOf(count), unit: 'HOUR' as const };
+    return { value: this.repeated(afterDone ? 'AFTER_DONE' : 'FIXED', every), rest };
   }
 
   private takeRecurringWeekday(words: readonly Word[]): Taken<FoundRecurrence | null> {
@@ -335,7 +352,7 @@ export class TaskSentenceService {
     return { kind: withoutDay ? 'AFTER_DONE' : kind, every };
   }
 
-  private repeated(kind: Recurrence['kind'], every: Interval): FoundRecurrence {
+  private repeated(kind: Recurrence['kind'], every: Span<RecurrenceUnit>): FoundRecurrence {
     return { kind, every, fixedOnlyWithDay: false, dayOfMonth: null, weekday: null, hour: '' };
   }
 
