@@ -56,6 +56,11 @@ export class PeriodPicker {
   private readonly firstDate = computed(
     () => this.financeService.operations().at(-1)?.date ?? this.periodService.today,
   );
+  private readonly lastDate = computed(() => {
+    const newest = this.financeService.operations().at(0)?.date ?? '';
+    return newest > this.periodService.today ? newest : this.periodService.today;
+  });
+  protected readonly hasNext = computed(() => this.periodService.current().to < this.lastDate());
   private readonly firstYear = computed(() => Number(this.firstDate().slice(0, 4)));
   protected readonly hasPrevious = computed(
     () => this.firstDate() < this.periodService.current().from,
