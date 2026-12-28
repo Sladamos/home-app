@@ -84,6 +84,7 @@ export class ShelfService {
     () => COPY_STATUSES.find((status) => status === this.shelf()) ?? null,
   );
   readonly inReading = computed(() => this.shelf() === 'EXCEPT_WISHLIST');
+  readonly wishlistChosen = computed(() => this.shelf() === 'WISHLIST');
   readonly titleKey = computed(() => {
     const reading = this.filters().reading;
     return reading && !this.copyStatus()
@@ -118,6 +119,14 @@ export class ShelfService {
     return this.afterLeavingSeries(() => {
       this.shelf.set('EXCEPT_WISHLIST');
       this.filters.set({ ...NO_SHELF_FILTERS, reading });
+      this.startFromTop();
+    });
+  }
+
+  chooseWishlist(): Promise<boolean> {
+    return this.afterLeavingSeries(() => {
+      this.shelf.set('WISHLIST');
+      this.filters.set(NO_SHELF_FILTERS);
       this.startFromTop();
     });
   }
