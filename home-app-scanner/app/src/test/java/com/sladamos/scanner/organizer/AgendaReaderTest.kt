@@ -58,6 +58,22 @@ class AgendaReaderTest {
     }
 
     @Test
+    fun readsATaskRepeatedEveryFewHoursWithItsNextHour() {
+        val medicine = """
+            {"id": "pills", "title": "Leki", "description": "", "date": "2026-12-28", "time": "20:00",
+             "recurrence": null, "hourlyRecurrence": {"kind": "FIXED", "count": 12, "unit": "HOUR"},
+             "scheduledOn": null, "scheduledDayOfMonth": null, "reminder": null,
+             "nextDate": "2026-12-29", "nextTime": "08:00", "lastDoneOn": "2026-12-28"}
+        """
+
+        val task = answer(200, agendaOf(medicine)).agenda?.tasks?.single()
+
+        assertThat(task?.recurrence).isEqualTo(TaskRecurrence(RecurrenceKind.FIXED, TaskInterval(12, PeriodUnit.HOUR), null))
+        assertThat(task?.nextDate).isEqualTo(LocalDate.of(2026, 12, 29))
+        assertThat(task?.nextTime).isEqualTo(LocalTime.of(8, 0))
+    }
+
+    @Test
     fun tellsWhyThereIsNoAgenda() {
         assertThat(answer(200, """{"status": "disconnected"}""").status).isEqualTo(AgendaStatus.DISCONNECTED)
         assertThat(answer(404, "").status).isEqualTo(AgendaStatus.OLD_ORGANIZER)

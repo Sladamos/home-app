@@ -751,6 +751,8 @@ class PhoneOrganizerPostgresTest {
 
         assertThat(agenda("$.tasks[*].recurrence")).isEqualTo("[null]");
         assertThat(agenda("$.tasks[*].nextDate")).isEqualTo("[\"" + today.plusDays(1) + "\"]");
+        assertThat(agenda("$.tasks[*].nextTime")).isEqualTo("[\"06:00\"]");
+        assertThat(agenda("$.tasks[*].hourlyRecurrence.count")).isEqualTo("[12]");
         assertThat(complete(today)).isEqualTo("done");
 
         assertThat(place()).isEqualTo(today.plusDays(1) + " 06:00 - - false");

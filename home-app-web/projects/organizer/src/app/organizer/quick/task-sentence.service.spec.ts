@@ -154,8 +154,27 @@ describe('TaskSentenceService', () => {
   });
 
   it('does not take the hours of the title for a reminder', () => {
-    expect(summaryOf('jutro brać lek co 8 godzin')).toBe('Brać lek co 8 godzin | 2026-12-18');
     expect(summaryOf('wyjść na 2 godziny')).toBe('Wyjść na 2 godziny | none');
+    expect(read('jutro brać lek co 8 godzin').reminder).toEqual(ON_THE_DAY);
+  });
+
+  it.each([
+    ['leki co 12 godzin', 'FIXED', 12, 'Leki | 2026-12-17 10:00'],
+    ['leki co 12 godzin o 20', 'FIXED', 12, 'Leki | 2026-12-17 20:00'],
+    ['leki co 12 godzin o 8', 'FIXED', 12, 'Leki | 2026-12-18 08:00'],
+    ['jutro brać lek co 8 godzin', 'FIXED', 8, 'Brać lek | 2026-12-18 10:00'],
+    ['leki co 8 h od zrobienia', 'AFTER_DONE', 8, 'Leki | 2026-12-17 10:00'],
+    ['pills every 6 hours', 'FIXED', 6, 'Pills | 2026-12-17 10:00'],
+  ])('repeats every few hours in "%s"', (text, kind, count, summary) => {
+    expect(read(text).recurrence).toEqual({ kind, every: { count, unit: 'HOUR' } });
+    expect(summaryOf(text)).toBe(summary);
+  });
+
+  it('keeps reminding every few hours apart from repeating', () => {
+    const { recurrence, reminder } = read('jutro 18 dentysta przypominaj co 2 godziny');
+
+    expect(recurrence).toBeNull();
+    expect(reminder?.every).toEqual({ count: 2, unit: 'HOUR' });
   });
 
   it('keeps the recurrence next to a reminder by the clock', () => {
