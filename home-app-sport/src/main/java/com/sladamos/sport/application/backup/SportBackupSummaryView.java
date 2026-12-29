@@ -13,8 +13,7 @@ import java.time.Instant;
             "plans",
             "workouts",
             "routes",
-            "trips",
-            "cruises"
+            "trips"
         })
 public record SportBackupSummaryView(
         Instant createdAt,
@@ -25,5 +24,4 @@ public record SportBackupSummaryView(
         int plans,
         int workouts,
         int routes,
-        int trips,
-        int cruises) {}
+        int trips) {}

@@ -1,13 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Cruise, Swim, Trip, Workout } from '../data/sport-models';
-import { CruiseStatsService } from '../sailing/cruise-stats.service';
+import { Swim, Trip, Workout } from '../data/sport-models';
 import { SportDayService } from '../shared/sport-day.service';
 
 const HEAT_WEEKS = 18;
 const COUNTED_WEEKS = 12;
 const WEEK_DAYS = 7;
 
-export type ActivityKind = 'SWIM' | 'GYM' | 'HIKE' | 'RIDE' | 'SAIL';
+export type ActivityKind = 'SWIM' | 'GYM' | 'HIKE' | 'RIDE';
 export const WEEKLY_KINDS = ['SWIM', 'GYM', 'HIKE', 'RIDE'] as const;
 export type WeeklyKind = (typeof WEEKLY_KINDS)[number];
 
@@ -15,7 +14,6 @@ export interface SportRecords {
   readonly swims: readonly Swim[];
   readonly workouts: readonly Workout[];
   readonly trips: readonly Trip[];
-  readonly cruises: readonly Cruise[];
 }
 
 export interface Activity {
@@ -35,12 +33,8 @@ export type WeekSessions = { readonly start: string } & Readonly<Record<WeeklyKi
 @Injectable({ providedIn: 'root' })
 export class OverviewStatsService {
   private readonly sportDayService = inject(SportDayService);
-  private readonly cruiseStatsService = inject(CruiseStatsService);
 
-  activitiesOf(records: SportRecords, today: string): readonly Activity[] {
-    const finished = records.cruises.filter(
-      (cruise) => this.cruiseStatsService.stateOf(cruise, today).kind === 'done',
-    );
+  activitiesOf(records: SportRecords): readonly Activity[] {
     const activities: Activity[] = [
       ...records.swims.map((swim) => ({ kind: 'SWIM' as const, id: swim.id, day: swim.day })),
       ...records.workouts.map((workout) => ({
@@ -49,7 +43,6 @@ export class OverviewStatsService {
         day: workout.day,
       })),
       ...records.trips.map((trip) => ({ kind: trip.kind, id: trip.id, day: trip.day })),
-      ...finished.map((cruise) => ({ kind: 'SAIL' as const, id: cruise.id, day: cruise.from })),
     ];
     return activities.sort((first, second) => second.day.localeCompare(first.day));
   }

@@ -45,7 +45,6 @@
       "terrain": "Terrain",
       "mountains": "Mountains",
       "bike": "Bike",
-      "sailing": "Sailing",
       "chess": "Chess",
       "chessGames": "Ratings and games",
       "openings": "Openings",
@@ -171,12 +170,11 @@
         "bloodPressure": "Blood pressure",
         "workout": "Workout",
         "trip": "Trip",
-        "route": "Ready route",
-        "cruise": "Cruise"
+        "route": "Ready route"
       },
       "confirm": {
         "title": "Empty the trash?",
-        "text": "Everything in the trash will be gone for good: swims, cruises, trips, ready routes, workouts and weight and blood pressure readings.",
+        "text": "Everything in the trash will be gone for good: swims, trips, ready routes, workouts and weight and blood pressure readings.",
         "ok": "Empty"
       }
     },
@@ -188,7 +186,7 @@
       "format": "This is not a Sport backup",
       "confirm": {
         "title": "Load the backup?",
-        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, cruises with their logbook, trips, ready routes, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, and the chess.com login will be replaced with the ones from the backup.",
+        "text": "Backup from {{date}}: {{contents}}.\nNow in Sport: {{current}}.\n\nSwims, trips, ready routes, workouts, plans, exercises and weight and blood pressure readings, also those in the trash, and the chess.com login will be replaced with the ones from the backup.",
         "ok": "Load the backup"
       },
       "working": {
@@ -244,21 +242,11 @@
       "routeRegion": "A region can have at most 100 characters",
       "tripDay": "Give the date",
       "gpx": "This is not a GPX file with a route",
-      "waypoints": "A cruise can have at most 200 points",
-      "cruiseName": "Give the cruise a name",
-      "cruisePeriod": "Give the start of the cruise; a cruise lasts a year at most",
-      "cruiseYacht": "The yacht name can have at most 100 characters",
-      "cruiseRole": "Choose your role on board",
-      "cruiseCrew": "The skipper can have at most 100 characters and the crew 500",
-      "cruiseHours": "Type whole hours",
-      "cruiseNightHours": "No more hours at night than in all",
+      "waypoints": "A route can be drawn through at most 50 points",
       "waypoint": "The point lies outside the world map",
       "waypointName": "A point name can have at most 60 characters",
       "wind": "Wind from 0 to 9 Bft and one of the directions",
-      "logbookTime": "Give the day and the time, e.g. 14:30",
       "course": "Course from 0 to 359°",
-      "logbookText": "Describe the entry",
-      "logbook": "A logbook can have at most 1000 entries",
       "chessLogin": "A chess.com login has 3 to 25 letters, digits, - or _"
     },
     "gym": {
@@ -553,117 +541,6 @@
         }
       }
     },
-    "logbook": {
-      "elsewhere": "This entry already belongs to another cruise"
-    },
-    "sailing": {
-      "new": "New cruise",
-      "edit": "Cruise details",
-      "added": "Cruise added",
-      "trashed": "Cruise moved to the trash",
-      "name": "Name",
-      "from": "From",
-      "to": "To",
-      "yacht": "Yacht",
-      "role": "My role",
-      "roleShort": "Role",
-      "skipper": "Skipper",
-      "crew": "Crew",
-      "hours": "Hours under sail",
-      "hoursShort": "Hours",
-      "nightHours": "Of them at night",
-      "route": "Route",
-      "roles": {
-        "CREW": "Crew",
-        "WATCH_OFFICER": "Watch officer",
-        "HELMSMAN": "Helmsman",
-        "SKIPPER": "Skipper"
-      },
-      "directions": {
-        "N": "N",
-        "NE": "NE",
-        "E": "E",
-        "SE": "SE",
-        "S": "S",
-        "SW": "SW",
-        "W": "W",
-        "NW": "NW"
-      },
-      "count": {
-        "one": "{{count}} cruise",
-        "few": "{{count}} cruises",
-        "many": "{{count}} cruises",
-        "other": "{{count}} cruises"
-      },
-      "daysAhead": {
-        "one": "in {{count}} day",
-        "few": "in {{count}} days",
-        "many": "in {{count}} days",
-        "other": "in {{count}} days"
-      },
-      "state": {
-        "done": "done",
-        "underWay": "under way"
-      },
-      "tiles": {
-        "miles": "Sailed in all",
-        "hours": "Hours under sail",
-        "atNight": "of them at night {{hours}} h",
-        "days": "Days on the water",
-        "forOpinions": "for cruise references",
-        "ports": "Ports",
-        "visited": "visited"
-      },
-      "inMiles": "{{miles}} NM",
-      "inHours": "{{hours}} h",
-      "cruises": "Cruises",
-      "empty": "No cruises yet",
-      "seaMarks": "Sea marks",
-      "removeLast": "Remove the last point",
-      "wind": "Wind on Windy ↗",
-      "legs": "Legs",
-      "legFrom": "From",
-      "legTo": "To",
-      "milesShort": "NM",
-      "courseShort": "Course",
-      "degrees": "{{degrees}}°",
-      "total": "Total",
-      "knots": "{{speed}} kn",
-      "point": "point {{number}}",
-      "pointName": "Name of point {{number}}",
-      "points": "Ports and points",
-      "legsEmpty": "Click the map to lay out the route",
-      "removePoint": {
-        "title": "Remove the point?",
-        "text": "Point {{number}} will be gone from the route of the cruise.",
-        "ok": "Remove point"
-      },
-      "errors": {
-        "endBeforeStart": "The end is before the start"
-      },
-      "logbook": {
-        "title": "Yacht logbook",
-        "new": "New entry",
-        "edit": "Logbook entry",
-        "added": "Entry added",
-        "removed": "Entry removed",
-        "when": "When",
-        "wind": "Wind",
-        "entry": "Entry",
-        "force": "Wind",
-        "beaufort": "{{force}} Bft",
-        "direction": "Wind direction",
-        "course": "Course (°)",
-        "text": "What happened",
-        "windShort": "{{direction}} {{force}} Bft",
-        "empty": "No entries",
-        "remove": {
-          "title": "Remove the entry?",
-          "text": "The entry will be gone from the logbook for good.",
-          "ok": "Remove entry"
-        }
-      }
-    },
     "chess": {
       "account": "chess.com: {{login}}",
       "readAt": "read {{at}}",
@@ -791,8 +668,6 @@
         "many": "{{count}} rides in all",
         "other": "{{count}} rides in all"
       },
-      "sailed": "Sailed",
-      "nextCruise": "next {{day}}",
       "chess": "Chess, {{timeClass}}",
       "heat": "Activity in the last 18 weeks",
       "weeks": "Sessions per week",

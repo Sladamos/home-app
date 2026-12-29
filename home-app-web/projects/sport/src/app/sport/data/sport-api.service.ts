@@ -6,8 +6,6 @@ import {
   SportBloodPressureView,
   SportChessAccountView,
   SportChessView,
-  SportCruiseView,
-  SportTrashedCruiseView,
   SportExerciseView,
   SportImportedTrackView,
   SportMapSettingsView,
@@ -31,11 +29,6 @@ import {
   BloodPressure,
   BloodPressurePlan,
   ChessRecord,
-  Cruise,
-  CruisePlan,
-  LogbookPlan,
-  TrashedCruise,
-  Waypoint,
   Exercise,
   ExercisePlan,
   ImportedTrack,
@@ -63,8 +56,7 @@ import {
 const API = '/api/sport';
 const BINARY = new HttpHeaders({ 'Content-Type': 'application/octet-stream' });
 
-export type SportKind =
-  'swim' | 'weight' | 'bloodPressure' | 'workout' | 'route' | 'trip' | 'cruise';
+export type SportKind = 'swim' | 'weight' | 'bloodPressure' | 'workout' | 'route' | 'trip';
 
 const TRASH_ADDRESSES: Readonly<Record<SportKind, string>> = {
   swim: `${API}/swim-trash`,
@@ -73,7 +65,6 @@ const TRASH_ADDRESSES: Readonly<Record<SportKind, string>> = {
   workout: `${API}/workout-trash`,
   route: `${API}/route-trash`,
   trip: `${API}/trip-trash`,
-  cruise: `${API}/cruise-trash`,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -299,36 +290,6 @@ export class SportApiService {
     return filled.pipe(map((list) => list.map((point) => this.pointOf(point))));
   }
 
-  cruises(): Observable<readonly Cruise[]> {
-    const views = this.httpClient.get<SportCruiseView[]>(`${API}/cruises`);
-    return views.pipe(map((list) => list.map((view) => this.cruiseOf(view))));
-  }
-
-  cruiseTrash(): Observable<readonly InTrash<TrashedCruise>[]> {
-    const views = this.httpClient.get<SportTrashedCruiseView[]>(TRASH_ADDRESSES.cruise);
-    return views.pipe(
-      map((list) =>
-        list.map(({ trashedOn, purgedOn, ...entry }) => ({ entry, trashedOn, purgedOn })),
-      ),
-    );
-  }
-
-  putCruise(id: string, plan: CruisePlan, waypoints: readonly Waypoint[]): Observable<unknown> {
-    return this.httpClient.put(`${API}/cruises/${id}`, this.cruiseRequestOf(plan, waypoints));
-  }
-
-  changeWaypoints(id: string, waypoints: readonly Waypoint[]): Observable<unknown> {
-    return this.httpClient.patch(`${API}/cruises/${id}`, { waypoints });
-  }
-
-  putLogbookEntry(cruiseId: string, entryId: string, plan: LogbookPlan): Observable<unknown> {
-    return this.httpClient.put(`${API}/cruises/${cruiseId}/logbook/${entryId}`, plan);
-  }
-
-  removeLogbookEntry(cruiseId: string, entryId: string): Observable<unknown> {
-    return this.httpClient.delete(`${API}/cruises/${cruiseId}/logbook/${entryId}`);
-  }
-
   chessLogin(): Observable<string | null> {
     const account = this.httpClient.get<SportChessAccountView>(`${API}/chess-account`);
     return account.pipe(map((view) => view.login ?? null));
@@ -387,32 +348,6 @@ export class SportApiService {
 
   restoreBackup(file: Blob): Observable<unknown> {
     return this.httpClient.put(`${API}/backup`, file, { headers: BINARY });
-  }
-
-  private cruiseOf(view: SportCruiseView): Cruise {
-    return {
-      ...view,
-      hours: view.hours ?? null,
-      nightHours: view.nightHours ?? null,
-      waypoints: view.waypoints.map(({ latitude, longitude, name }) => ({
-        latitude,
-        longitude,
-        name,
-      })),
-      logbook: view.logbook.map((entry) => ({ ...entry, course: entry.course ?? null })),
-    };
-  }
-
-  private cruiseRequestOf(plan: CruisePlan, waypoints: readonly Waypoint[]): object {
-    const { name, from, to, yacht, role, skipper, crew, hours, nightHours } = plan;
-    return {
-      name,
-      from,
-      to,
-      board: { yacht, role, skipper, crew },
-      sailing: { hours, nightHours },
-      waypoints,
-    };
   }
 
   private swimOf(view: SportSwimView): Swim {

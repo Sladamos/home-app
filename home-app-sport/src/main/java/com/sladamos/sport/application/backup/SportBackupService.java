@@ -74,8 +74,7 @@ public class SportBackupService {
                 contents.gym().plans().size(),
                 contents.gym().workouts().size(),
                 contents.trails().routes().size(),
-                contents.trails().trips().size(),
-                contents.cruises().size());
+                contents.trails().trips().size());
     }
 
     public void restore(byte[] file) {

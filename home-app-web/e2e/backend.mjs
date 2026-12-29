@@ -108,8 +108,7 @@ function lookupArguments(lookupUrl) {
     `--home-app.sport.web.routing-address=${lookupUrl}/valhalla/route`,
     `--home-app.sport.web.heights-address=${lookupUrl}/valhalla/height`,
     `--home-app.sport.web.chess-address=${lookupUrl}/pub`,
-    `--home-app.sport.maps.wind-address=${lookupUrl}/wind/{latitude}/{longitude}`,
-    ...['street', 'topographic', 'hiking-trails', 'cycling-trails', 'sea-marks'].map(
+    ...['street', 'topographic', 'hiking-trails', 'cycling-trails'].map(
       (layer) =>
         `--home-app.sport.maps.${layer}.address=${lookupUrl}/tiles/${layer}/{z}/{x}/{y}.png`,
     ),

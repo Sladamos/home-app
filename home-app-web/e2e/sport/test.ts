@@ -4,7 +4,6 @@ import { SportJournal } from './journal';
 
 const API = '/api/sport';
 const KINDS = [
-  { list: 'cruises', trash: 'cruise-trash' },
   { list: 'trips', trash: 'trip-trash' },
   { list: 'routes', trash: 'route-trash' },
   { list: 'swims', trash: 'swim-trash' },
