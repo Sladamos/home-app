@@ -26,8 +26,8 @@ export const SIDE_PAGES = [
   'swimming',
   'mountains',
   'bike',
-  'plan',
   'workouts',
+  'plan',
   'exercises',
   'weight',
   'bloodPressure',
@@ -35,17 +35,22 @@ export const SIDE_PAGES = [
   'openings',
   'trash',
 ] as const;
-export const SIDE_SECTIONS = ['water', 'terrain', 'gym', 'health', 'chess', 'tidying'] as const;
+export const SIDE_GROUPS = ['gym', 'health', 'chess'] as const;
 type SidePage = (typeof SIDE_PAGES)[number];
 
-interface SideSection {
-  readonly name: (typeof SIDE_SECTIONS)[number];
-  readonly pages: readonly {
-    readonly name: SidePage;
-    readonly address: string;
-    readonly count: number;
-    readonly open: boolean;
-  }[];
+interface PageLink {
+  readonly name: SidePage;
+  readonly address: string;
+  readonly count: number;
+  readonly open: boolean;
+}
+
+interface SidePlace {
+  readonly name: SidePage | (typeof SIDE_GROUPS)[number];
+  readonly address: string;
+  readonly count: number | null;
+  readonly open: boolean;
+  readonly tabs: readonly PageLink[];
 }
 
 @Component({
@@ -93,7 +98,7 @@ export class SportLayout {
 
   protected readonly overviewOpen = computed(() => this.url().startsWith('/overview'));
 
-  protected readonly sections = computed<readonly SideSection[]>(() => {
+  protected readonly places = computed<readonly SidePlace[]>(() => {
     const trashCount =
       this.swimService.trash().length +
       this.weightService.trash().length +
@@ -102,50 +107,36 @@ export class SportLayout {
       this.trailService.routeTrash().length +
       this.trailService.tripTrash().length;
     return [
-      {
-        name: 'water',
-        pages: [this.page('swimming', '/swimming', this.swimService.swims().length)],
-      },
-      {
-        name: 'terrain',
-        pages: [
-          this.page('mountains', '/mountains', this.trailService.tripsOf('HIKE').length),
-          this.page('bike', '/bike', this.trailService.tripsOf('RIDE').length),
-        ],
-      },
-      {
-        name: 'gym',
-        pages: [
-          this.page('plan', '/plan', this.gymService.plans().length),
-          this.page('workouts', '/workouts', this.gymService.workouts().length),
-          this.page('exercises', '/exercises', this.gymService.exercises().length),
-        ],
-      },
-      {
-        name: 'health',
-        pages: [
-          this.page('weight', '/weight', this.weightService.weights().length),
-          this.page(
-            'bloodPressure',
-            '/blood-pressure',
-            this.bloodPressureService.bloodPressures().length,
-          ),
-        ],
-      },
-      {
-        name: 'chess',
-        pages: [
-          this.page('chessGames', '/chess', this.chessService.games().length),
-          this.page(
-            'openings',
-            '/openings',
-            this.chessStatsService.openingsOf(this.chessService.games()).length,
-          ),
-        ],
-      },
-      { name: 'tidying', pages: [this.page('trash', '/trash', trashCount)] },
+      this.single(this.page('swimming', '/swimming', this.swimService.swims().length)),
+      this.single(this.page('mountains', '/mountains', this.trailService.tripsOf('HIKE').length)),
+      this.single(this.page('bike', '/bike', this.trailService.tripsOf('RIDE').length)),
+      this.group('gym', [
+        this.page('workouts', '/workouts', this.gymService.workouts().length),
+        this.page('plan', '/plan', this.gymService.plans().length),
+        this.page('exercises', '/exercises', this.gymService.exercises().length),
+      ]),
+      this.group('health', [
+        this.page('weight', '/weight', this.weightService.weights().length),
+        this.page(
+          'bloodPressure',
+          '/blood-pressure',
+          this.bloodPressureService.bloodPressures().length,
+        ),
+      ]),
+      this.group('chess', [
+        this.page('chessGames', '/chess', this.chessService.games().length),
+        this.page(
+          'openings',
+          '/openings',
+          this.chessStatsService.openingsOf(this.chessService.games()).length,
+        ),
+      ]),
+      this.single(this.page('trash', '/trash', trashCount)),
     ];
   });
+  protected readonly tabs = computed(
+    () => this.places().find((place) => place.open && place.tabs.length)?.tabs ?? [],
+  );
 
   constructor() {
     this.sportLoadingService.load();
@@ -164,7 +155,16 @@ export class SportLayout {
     void this.router.navigateByUrl(address);
   }
 
-  private page(name: SidePage, address: string, count: number) {
+  private page(name: SidePage, address: string, count: number): PageLink {
     return { name, address, count, open: this.url().startsWith(address) };
+  }
+
+  private single({ name, address, count, open }: PageLink): SidePlace {
+    return { name, address, count, open, tabs: [] };
+  }
+
+  private group(name: (typeof SIDE_GROUPS)[number], tabs: readonly PageLink[]): SidePlace {
+    const open = tabs.some((tab) => tab.open);
+    return { name, address: tabs[0].address, count: null, open, tabs };
   }
 }

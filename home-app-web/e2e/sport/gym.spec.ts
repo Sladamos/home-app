@@ -196,7 +196,7 @@ test('a workout goes to the trash and comes back', async ({ page, journal, reque
   await expect(trashed).toContainText('Trening: Push');
   await trashed.getByTestId('restore').click();
   await expect(page.getByTestId('trash-empty')).toBeVisible();
-  await page.getByTestId('open-workouts').click();
+  await page.getByTestId('open-gym').click();
   await expect(page.getByTestId('workout-row')).toHaveCount(1);
 });
 

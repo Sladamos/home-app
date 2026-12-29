@@ -13,17 +13,18 @@
     >
       {{ t('sport.side.overview') }}
     </button>
-    @for (section of sections(); track section.name) {
-      @for (page of section.pages; track page.name) {
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="page.open"
-          (click)="open(page.address)"
-        >
-          {{ t('sport.side.' + page.name) }} <b>{{ page.count }}</b>
-        </button>
-      }
+    @for (place of places(); track place.name) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="place.open"
+        (click)="open(place.address)"
+      >
+        {{ t('sport.side.' + place.name) }}
+        @if (place.count !== null) {
+          <b>{{ place.count }}</b>
+        }
+      </button>
     }
     <button
       type="button"
@@ -62,18 +63,18 @@
         >
           {{ t('sport.side.overview') }}
         </button>
-        @for (section of sections(); track section.name) {
-          <h3>{{ t('sport.side.' + section.name) }}</h3>
-          @for (page of section.pages; track page.name) {
-            <button
-              type="button"
-              [attr.data-testid]="'open-' + page.name"
-              [attr.aria-pressed]="page.open"
-              (click)="open(page.address)"
-            >
-              {{ t('sport.side.' + page.name) }} <b>{{ page.count }}</b>
-            </button>
-          }
+        @for (place of places(); track place.name) {
+          <button
+            type="button"
+            [attr.data-testid]="'open-' + place.name"
+            [attr.aria-pressed]="place.open"
+            (click)="open(place.address)"
+          >
+            {{ t('sport.side.' + place.name) }}
+            @if (place.count !== null) {
+              <b>{{ place.count }}</b>
+            }
+          </button>
         }
         <h3>{{ t('sport.side.backup') }}</h3>
         <button
@@ -99,6 +100,22 @@
     <div class="main" id="main" data-testid="sport-page">
       @switch (sportLoadingService.loading()) {
         @case ('READY') {
+          @if (tabs().length) {
+            <div class="seg page-tabs" role="tablist">
+              @for (tab of tabs(); track tab.name) {
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.data-testid]="'open-' + tab.name"
+                  [attr.aria-selected]="tab.open"
+                  [attr.aria-pressed]="tab.open"
+                  (click)="open(tab.address)"
+                >
+                  {{ t('sport.side.' + tab.name) }} <b>{{ tab.count }}</b>
+                </button>
+              }
+            </div>
+          }
           <router-outlet />
         }
         @case ('FAILED') {

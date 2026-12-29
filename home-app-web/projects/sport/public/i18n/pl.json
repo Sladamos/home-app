@@ -30,9 +30,7 @@
       "timeTyped": "gg:mm"
     },
     "side": {
-      "water": "Woda",
       "health": "Zdrowie",
-      "tidying": "Porządki",
       "swimming": "Pływanie",
       "weight": "Waga",
       "bloodPressure": "Ciśnienie",
@@ -42,7 +40,6 @@
       "plan": "Plan treningowy",
       "workouts": "Treningi",
       "exercises": "Ćwiczenia i rekordy",
-      "terrain": "Teren",
       "mountains": "Góry",
       "bike": "Rower",
       "chess": "Szachy",

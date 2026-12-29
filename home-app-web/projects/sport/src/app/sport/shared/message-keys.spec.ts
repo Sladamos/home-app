@@ -3,7 +3,7 @@ import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/sport-backup.service';
 import { CHESS_TIME_CLASSES, EXERCISE_KINDS, SWIM_STYLES, WEEKDAYS } from '../data/sport-models';
 import { HEALTH_RANGES } from '../health/health-range.service';
-import { SIDE_PAGES, SIDE_SECTIONS } from '../sport-layout';
+import { SIDE_GROUPS, SIDE_PAGES } from '../sport-layout';
 
 const LANGUAGES = { pl, en };
 const PLURALS = ['one', 'few', 'many', 'other'];
@@ -20,7 +20,7 @@ const TRAIL_TEXTS = [
 ];
 
 const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
-  'sport.side': [...SIDE_PAGES, ...SIDE_SECTIONS, 'overview'],
+  'sport.side': [...SIDE_PAGES, ...SIDE_GROUPS, 'overview'],
   'sport.swim.styles': SWIM_STYLES,
   'sport.range': HEALTH_RANGES,
   'sport.backup.working': BACKUP_WORKS,
