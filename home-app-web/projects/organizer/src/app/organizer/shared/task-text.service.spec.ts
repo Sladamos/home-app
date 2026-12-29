@@ -64,6 +64,13 @@ describe('TaskTextService', () => {
     expect(taskTextService.recurrence(timing)).toBe(expected);
   });
 
+  it('says that a task repeated by the hour waits out the night', () => {
+    const night = repeated('FIXED', 3, 'HOUR');
+    const quiet = { ...night, recurrence: { ...night.recurrence!, quietAtNight: true } };
+
+    expect(taskTextService.recurrence(quiet)).toBe('co 3 godziny, nie w nocy');
+  });
+
   it('names the day of the schedule and not of a task moved once', () => {
     const moved = {
       ...repeated('FIXED', 1, 'MONTH'),

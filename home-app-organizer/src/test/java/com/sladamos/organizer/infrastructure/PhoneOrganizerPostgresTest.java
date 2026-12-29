@@ -759,6 +759,31 @@ class PhoneOrganizerPostgresTest {
     }
 
     @Test
+    void comesBackInTheMorningWhenDoneOnThePhoneAndQuietAtNight() throws SQLException {
+        keepTask("Krople do oczu", "'" + today + "', '20:00'", "'FIXED', 3, 'HOUR', NULL, NULL");
+        executeAsSuperuser("UPDATE organizer.task SET quiet_at_night = TRUE");
+
+        assertThat(agenda("$.tasks[*].quietAtNight")).isEqualTo("[true]");
+        assertThat(agenda("$.tasks[*].nextDate")).isEqualTo("[\"" + today.plusDays(1) + "\"]");
+        assertThat(agenda("$.tasks[*].nextTime")).isEqualTo("[\"08:00\"]");
+        assertThat(complete(today)).isEqualTo("done");
+
+        assertThat(place()).isEqualTo(today.plusDays(1) + " 08:00 - - false");
+    }
+
+    @Test
+    void comesBackAtNightOnThePhoneWhenTheNightIsOff() throws SQLException {
+        keepTask("Krople do oczu", "'" + today + "', '20:00'", "'FIXED', 3, 'HOUR', NULL, NULL");
+        executeAsSuperuser("UPDATE organizer.task SET quiet_at_night = TRUE");
+        executeAsSuperuser("UPDATE organizer.reminder_setting SET quiet = FALSE");
+
+        assertThat(complete(today)).isEqualTo("done");
+        executeAsSuperuser("UPDATE organizer.reminder_setting SET quiet = TRUE");
+
+        assertThat(place()).isEqualTo(today + " 23:00 - - false");
+    }
+
+    @Test
     void takesTheDateChosenForTheNextTime() throws SQLException {
         LocalDate chosen = today.plusDays(20);
         keepTask("Czynsz", dueOn(today), monthlyFromToday);

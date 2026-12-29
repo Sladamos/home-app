@@ -140,6 +140,44 @@ class OrganizerTaskControllerTest {
     }
 
     @Test
+    void comesBackInTheMorningInsteadOfAtNight() throws Exception {
+        String json = "{\"title\":\"Krople do oczu\",\"due\":{\"date\":\"2026-12-18\",\"time\":\"20:00\"},"
+                + "\"recurrence\":{\"kind\":\"FIXED\",\"everyCount\":3,\"everyUnit\":\"HOUR\","
+                + "\"quietAtNight\":true}}";
+        String id = api.addTask(json);
+
+        api.complete(id, api.completion("2026-12-18", "SCHEDULE")).andExpect(status().isCreated());
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].recurrence.quietAtNight").value(true))
+                .andExpect(jsonPath("$[0].due.date").value("2026-12-19"))
+                .andExpect(jsonPath("$[0].due.time").value("08:00:00"))
+                .andExpect(jsonPath("$[0].nextTimeIfDoneNow").value("11:00:00"));
+    }
+
+    @Test
+    void leavesTheNightOutOfTasksWithoutTheSwitch() throws Exception {
+        String json = "{\"title\":\"Leki\",\"due\":{\"date\":\"2026-12-18\",\"time\":\"20:00\"},"
+                + "\"recurrence\":{\"kind\":\"FIXED\",\"everyCount\":3,\"everyUnit\":\"HOUR\"}}";
+        String id = api.addTask(json);
+
+        api.complete(id, api.completion("2026-12-18", "SCHEDULE")).andExpect(status().isCreated());
+
+        api.read("/tasks")
+                .andExpect(jsonPath("$[0].recurrence.quietAtNight").value(false))
+                .andExpect(jsonPath("$[0].due.time").value("23:00:00"));
+    }
+
+    @Test
+    void refusesTheNightForTasksNotRepeatedByTheHour() throws Exception {
+        String every = "\"everyCount\":1,\"everyUnit\":\"DAY\",\"quietAtNight\":true";
+
+        api.putJson("/tasks/" + UUID.randomUUID(), api.recurring("Kwiaty", "2026-12-18", "FIXED", every))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.messageKey").value("organizer.validation.quietAtNight"));
+    }
+
+    @Test
     void refusesHoursForADayWithoutAnHour() throws Exception {
         String every = "\"everyCount\":12,\"everyUnit\":\"HOUR\"";
 

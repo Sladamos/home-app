@@ -31,6 +31,8 @@ import com.sladamos.organizer.domain.warranty.WarrantyName;
 import com.sladamos.organizer.domain.warranty.WarrantyPurchase;
 import com.sladamos.organizer.domain.warranty.WarrantyRepository;
 import com.sladamos.organizer.domain.warranty.WarrantyTerm;
+import com.sladamos.organizer.domain.reminder.QuietHours;
+import com.sladamos.organizer.domain.task.DoneMoment;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -47,6 +49,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class OrganizerReminderServiceTest {
+
+    private static final QuietHours NIGHT = new QuietHours();
 
     private static final ZoneId ZONE = ZoneOffset.UTC;
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 17);
@@ -116,7 +120,7 @@ class OrganizerReminderServiceTest {
     @Test
     void forgetsFinishedTasks() {
         Task task = taskDueIn(2, Optional.empty());
-        tasks.save(task.completed(TODAY.atTime(12, 0), new NextDue(NextDueChoice.SCHEDULE, Optional.empty())));
+        tasks.save(task.completed(new DoneMoment(TODAY.atTime(12, 0), NIGHT), new NextDue(NextDueChoice.SCHEDULE, Optional.empty())));
 
         serviceAt(TODAY.atTime(9, 0)).remindNow();
 
