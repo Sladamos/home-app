@@ -32,6 +32,7 @@ export interface TaskDraft {
   readonly recurrence: DraftRecurrence;
   readonly fixedEvery: DraftInterval<RecurrenceUnit>;
   readonly afterDoneEvery: DraftInterval<RecurrenceUnit>;
+  readonly quietAtNight: boolean;
   readonly reminder: DraftReminder;
   readonly before: DraftInterval<SpanUnit>;
   readonly repeated: boolean;
@@ -65,6 +66,7 @@ export class TaskDraftService {
       recurrence: 'NONE',
       fixedEvery: { count: '1', unit: 'MONTH' },
       afterDoneEvery: { count: '14', unit: 'DAY' },
+      quietAtNight: false,
       reminder: 'ON_THE_DAY',
       before: { count: '2', unit: 'DAY' },
       repeated: false,
@@ -86,6 +88,7 @@ export class TaskDraftService {
       recurrence: recurrence?.kind ?? 'NONE',
       ...(every && recurrence.kind === 'FIXED' && { fixedEvery: every }),
       ...(every && recurrence.kind === 'AFTER_DONE' && { afterDoneEvery: every }),
+      quietAtNight: !!recurrence?.quietAtNight,
       reminder: this.reminderChoice(reminder, !!due || !!recurrence),
       ...(before && { before }),
       repeated: !!reminder?.every,
@@ -114,7 +117,7 @@ export class TaskDraftService {
   }
 
   errorsOf(draft: TaskDraft): TaskDraftErrors {
-    const every = draft.recurrence === 'FIXED' ? draft.fixedEvery : draft.afterDoneEvery;
+    const every = this.chosenEvery(draft);
     const badInterval = draft.recurrence !== 'NONE' && !this.isInterval(every);
     const hoursWithoutHour =
       draft.recurrence !== 'NONE' && every.unit === 'HOUR' && draft.dated && !draft.time;
@@ -164,15 +167,21 @@ export class TaskDraftService {
     return dated && date ? { date, time } : null;
   }
 
-  private recurrenceOf({ recurrence, fixedEvery, afterDoneEvery }: TaskDraft): Recurrence | null {
-    switch (recurrence) {
-      case 'NONE':
-        return null;
-      case 'FIXED':
-        return { kind: 'FIXED', every: this.intervalOf(fixedEvery) };
-      case 'AFTER_DONE':
-        return { kind: 'AFTER_DONE', every: this.intervalOf(afterDoneEvery) };
+  private recurrenceOf(draft: TaskDraft): Recurrence | null {
+    if (draft.recurrence === 'NONE') {
+      return null;
     }
+    const every = this.intervalOf(this.chosenEvery(draft));
+    const quiet = draft.quietAtNight && every.unit === 'HOUR' && { quietAtNight: true };
+    return { kind: draft.recurrence, every, ...quiet };
+  }
+
+  chosenEvery({
+    recurrence,
+    fixedEvery,
+    afterDoneEvery,
+  }: TaskDraft): DraftInterval<RecurrenceUnit> {
+    return recurrence === 'FIXED' ? fixedEvery : afterDoneEvery;
   }
 
   private reminderOf({ reminder, before, repeated, repeat }: TaskDraft): Reminder | null {

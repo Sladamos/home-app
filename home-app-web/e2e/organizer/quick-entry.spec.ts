@@ -106,3 +106,15 @@ test('medicine every 12 hours is typed in one sentence', async ({ page, agenda }
   await expect(page.getByTestId('details-due')).toContainText('23:55');
   await expect(page.getByTestId('details-recurrence')).toContainText('co 12 godzin');
 });
+
+test('eye drops every 3 hours are typed to wait out the night', async ({ page, agenda }) => {
+  await agenda.open();
+  await agenda.add('dziś krople do oczu co 3 godziny o 23:50 nie w nocy');
+
+  await (await agenda.taskOn('Krople do oczu', agenda.dayAfter(0))).click();
+  await expect(page.getByTestId('details-recurrence')).toContainText('co 3 godziny, nie w nocy');
+  await page.getByTestId('edit').click();
+  await expect(page.getByTestId('quiet-at-night')).toBeChecked();
+  await page.getByTestId('fixed-unit').selectOption('DAY');
+  await expect(page.getByTestId('quiet-at-night')).toHaveCount(0);
+});

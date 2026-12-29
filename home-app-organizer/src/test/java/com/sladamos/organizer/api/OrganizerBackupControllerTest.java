@@ -272,6 +272,20 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackTheNightSwitchOfATask() throws Exception {
+        String json = "{\"title\":\"Krople do oczu\",\"due\":{\"date\":\"2026-12-18\",\"time\":\"08:00\"},"
+                + "\"recurrence\":{\"kind\":\"FIXED\",\"everyCount\":3,\"everyUnit\":\"HOUR\","
+                + "\"quietAtNight\":true}}";
+        String id = api.addTask(json);
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trash(id);
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/tasks").andExpect(jsonPath("$[0].recurrence.quietAtNight").value(true));
+    }
+
+    @Test
     void readsABackupFromBeforeWarranties() throws Exception {
         byte[] backup =
                 """

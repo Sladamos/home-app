@@ -140,6 +140,25 @@
               </div>
             }
           }
+          @if (hourly()) {
+            <div class="line">
+              <label class="check">
+                <input
+                  type="checkbox"
+                  data-testid="quiet-at-night"
+                  [checked]="draft().quietAtNight"
+                  (change)="changeQuietAtNight($event)"
+                />
+                @if (organizerService.settings().quietHours; as night) {
+                  @if (night.on) {
+                    {{ t('organizer.task.quietAtNight', night) }}
+                  } @else {
+                    {{ t('organizer.task.quietAtNightOff') }}
+                  }
+                }
+              </label>
+            </div>
+          }
           @if (errors().recurrence; as problem) {
             <span class="msg" role="alert">{{ t(problem) }}</span>
           }

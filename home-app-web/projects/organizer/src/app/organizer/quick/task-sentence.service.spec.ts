@@ -170,6 +170,25 @@ describe('TaskSentenceService', () => {
     expect(summaryOf(text)).toBe(summary);
   });
 
+  it.each([
+    ['krople do oczu co 3 godziny nie w nocy', 'Krople do oczu | 2026-12-17 10:00'],
+    ['krople do oczu nie w nocy co 3 godziny', 'Krople do oczu | 2026-12-17 10:00'],
+    ['krople co 3 godziny bez nocy', 'Krople | 2026-12-17 10:00'],
+    ['eye drops every 3 hours not at night', 'Eye drops | 2026-12-17 10:00'],
+  ])('waits out the night in "%s"', (text, summary) => {
+    expect(read(text).recurrence).toEqual({
+      kind: 'FIXED',
+      every: { count: 3, unit: 'HOUR' },
+      quietAtNight: true,
+    });
+    expect(summaryOf(text)).toBe(summary);
+  });
+
+  it('keeps the night in the title of a task not repeated by the hour', () => {
+    expect(summaryOf('jutro spać nie w nocy')).toBe('Spać nie w nocy | 2026-12-18');
+    expect(read('podlać kwiaty co tydzień nie w nocy').recurrence?.quietAtNight).toBeUndefined();
+  });
+
   it('keeps reminding every few hours apart from repeating', () => {
     const { recurrence, reminder } = read('jutro 18 dentysta przypominaj co 2 godziny');
 

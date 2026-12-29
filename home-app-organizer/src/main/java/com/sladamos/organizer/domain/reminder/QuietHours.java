@@ -1,6 +1,8 @@
 package com.sladamos.organizer.domain.reminder;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 public record QuietHours(boolean on, LocalTime from, LocalTime to) {
@@ -27,5 +29,14 @@ public record QuietHours(boolean on, LocalTime from, LocalTime to) {
         boolean started = !time.isBefore(from);
         boolean notFinished = time.isBefore(to);
         return from.isAfter(to) ? started || notFinished : started && notFinished;
+    }
+
+    public LocalDateTime awakeAt(LocalDateTime time) {
+        if (!cover(time.toLocalTime())) {
+            return time;
+        }
+        LocalDate day = time.toLocalDate();
+        LocalDate morning = time.toLocalTime().isBefore(to) ? day : day.plusDays(1);
+        return morning.atTime(to);
     }
 }

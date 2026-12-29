@@ -3,6 +3,9 @@ package com.sladamos.organizer.application.task;
 import com.sladamos.organizer.application.PutOutcome;
 import com.sladamos.organizer.domain.phone.PhoneTaskId;
 import com.sladamos.organizer.domain.phone.PhoneTaskRepository;
+import com.sladamos.organizer.domain.reminder.QuietHours;
+import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
+import com.sladamos.organizer.domain.task.DoneMoment;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRepository;
@@ -21,22 +24,25 @@ public class OrganizerTaskService {
     private final TaskRepository taskRepository;
     private final PhoneTaskRepository phoneTaskRepository;
     private final TaskViewMapper taskViewMapper;
+    private final ReminderSettingsRepository reminderSettingsRepository;
     private final Clock clock;
 
     public OrganizerTaskService(
             TaskRepository taskRepository,
             PhoneTaskRepository phoneTaskRepository,
             TaskViewMapper taskViewMapper,
+            ReminderSettingsRepository reminderSettingsRepository,
             @Qualifier("organizerClock") Clock clock) {
         this.taskRepository = taskRepository;
         this.phoneTaskRepository = phoneTaskRepository;
         this.taskViewMapper = taskViewMapper;
+        this.reminderSettingsRepository = reminderSettingsRepository;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public List<TaskView> all() {
-        LocalDateTime now = LocalDateTime.now(clock);
+        DoneMoment now = doneNow();
         return taskRepository.active().stream()
                 .map(task -> taskViewMapper.viewOf(task, now))
                 .toList();
@@ -45,8 +51,14 @@ public class OrganizerTaskService {
     @Transactional(readOnly = true)
     public TaskView task(TaskId id) {
         Task task = taskRepository.get(id);
-        LocalDateTime now = LocalDateTime.now(clock);
+        DoneMoment now = doneNow();
         return taskViewMapper.viewOf(task, now);
+    }
+
+    private DoneMoment doneNow() {
+        QuietHours night = reminderSettingsRepository.current().quietHours();
+        LocalDateTime now = LocalDateTime.now(clock);
+        return new DoneMoment(now, night);
     }
 
     public PutOutcome put(PutTaskCommand command) {

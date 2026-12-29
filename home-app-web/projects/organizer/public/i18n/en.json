@@ -142,7 +142,8 @@
       "afterDone": "{{every}} after it is done",
       "onWeekday": "{{every}}, {{weekday}}",
       "onMonthDay": "{{every}}, day {{day}}",
-      "onDate": "{{every}}, {{date}}"
+      "onDate": "{{every}}, {{date}}",
+      "quietAtNight": "{{often}}, not at night"
     },
     "reminder": {
       "none": "no reminder",
@@ -193,7 +194,9 @@
         "NONE": "None",
         "ON_THE_DAY": "On the due day",
         "EARLIER": "Earlier"
-      }
+      },
+      "quietAtNight": "Do not remind at night ({{from}}–{{to}})",
+      "quietAtNightOff": "Do not remind at night (quiet hours are off in Settings)"
     },
     "form": {
       "unsaved": "Unsaved changes"
@@ -421,7 +424,8 @@
       "checklistName": "The name needs 1 to 100 characters.",
       "checklistKind": "Wrong kind of the list.",
       "checklistItem": "An item needs 1 to 200 characters.",
-      "checklistItems": "A list can have up to 200 items."
+      "checklistItems": "A list can have up to 200 items.",
+      "quietAtNight": "Quiet at night works only with a repeat every few hours."
     },
     "phone": {
       "none": "Nothing waits to be checked",

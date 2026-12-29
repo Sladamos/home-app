@@ -6,5 +6,5 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(
         name = "OrganizerRecurrenceView",
-        requiredProperties = {"kind"})
-public record RecurrenceView(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit) {}
+        requiredProperties = {"kind", "quietAtNight"})
+public record RecurrenceView(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit, boolean quietAtNight) {}

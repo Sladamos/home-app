@@ -5,4 +5,4 @@ import com.sladamos.organizer.domain.task.RecurrenceKind;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(name = "OrganizerRecurrenceRequest")
-public record RecurrenceRequest(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit) {}
+public record RecurrenceRequest(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit, Boolean quietAtNight) {}

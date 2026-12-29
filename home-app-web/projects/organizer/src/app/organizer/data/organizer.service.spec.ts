@@ -12,7 +12,7 @@ function view(title: string, finished = false): OrganizerTaskView {
     title,
     description: '',
     due: { date: '2026-12-18', time: '18:00:00' },
-    recurrence: { kind: 'FIXED', everyCount: 1, everyUnit: 'MONTH' },
+    recurrence: { kind: 'FIXED', everyCount: 1, everyUnit: 'MONTH', quietAtNight: false },
     reminder: { beforeCount: 0, beforeUnit: 'DAY' },
     scheduledOn: '2026-12-15',
     scheduledDayOfMonth: 15,
@@ -124,6 +124,46 @@ describe('OrganizerService', () => {
 
     expect(saved).toHaveBeenCalledOnce();
     expect(organizerService.waitingTasks()).toHaveLength(1);
+  });
+
+  it('sends and reads a task that waits out the night', () => {
+    organizerService
+      .saveTask({
+        id: 'krople',
+        title: 'Krople do oczu',
+        description: '',
+        due: { date: '2026-12-18', time: '08:00' },
+        recurrence: { kind: 'FIXED', every: { count: 3, unit: 'HOUR' }, quietAtNight: true },
+        reminder: null,
+      })
+      .subscribe();
+
+    const saving = backend.expectOne(`${API}/tasks/krople`);
+    expect(saving.request.body.recurrence).toEqual({
+      kind: 'FIXED',
+      everyCount: 3,
+      everyUnit: 'HOUR',
+      quietAtNight: true,
+    });
+    saving.flush(null);
+    const hourly = view('Krople do oczu');
+    answerContents([
+      {
+        ...hourly,
+        recurrence: { kind: 'FIXED', everyCount: 3, everyUnit: 'HOUR', quietAtNight: true },
+      },
+      { ...view('Prąd'), recurrence: { ...hourly.recurrence, quietAtNight: false } },
+    ]);
+
+    expect(organizerService.taskOf('Krople do oczu')?.recurrence).toEqual({
+      kind: 'FIXED',
+      every: { count: 3, unit: 'HOUR' },
+      quietAtNight: true,
+    });
+    expect(organizerService.taskOf('Prąd')?.recurrence).toEqual({
+      kind: 'FIXED',
+      every: { count: 1, unit: 'MONTH' },
+    });
   });
 
   it('does not let an older slower read bring back what has changed', () => {

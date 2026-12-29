@@ -74,6 +74,7 @@ export type OrganizerRecurrenceView = {
   kind: 'NONE' | 'FIXED' | 'AFTER_DONE';
   everyCount?: number;
   everyUnit?: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  quietAtNight: boolean;
 };
 
 export type OrganizerReminderView = {
@@ -102,6 +103,7 @@ export type OrganizerRecurrenceRequest = {
   kind?: 'NONE' | 'FIXED' | 'AFTER_DONE';
   everyCount?: number;
   everyUnit?: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+  quietAtNight?: boolean;
 };
 
 export type OrganizerReminderRequest = {

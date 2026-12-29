@@ -63,7 +63,8 @@ public class OrganizerTaskRequestMapper {
             throw new InvalidOrganizerValueException("organizer.validation.interval");
         }
         Interval interval = new Interval(request.everyCount(), request.everyUnit());
-        return new TaskRecurrence(request.kind(), Optional.of(interval));
+        boolean quietAtNight = Boolean.TRUE.equals(request.quietAtNight());
+        return new TaskRecurrence(request.kind(), Optional.of(interval), quietAtNight);
     }
 
     private TaskReminder reminder(ReminderRequest request) {

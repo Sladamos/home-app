@@ -175,9 +175,13 @@ export class OrganizerApiService {
   }
 
   private recurrenceOf({ recurrence }: OrganizerTaskView): Recurrence | null {
-    const { kind, everyCount, everyUnit } = recurrence;
+    const { kind, everyCount, everyUnit, quietAtNight } = recurrence;
     return kind !== 'NONE' && everyCount && everyUnit
-      ? { kind, every: { count: everyCount, unit: everyUnit } }
+      ? {
+          kind,
+          every: { count: everyCount, unit: everyUnit },
+          ...(quietAtNight && { quietAtNight }),
+        }
       : null;
   }
 
@@ -236,7 +240,8 @@ export class OrganizerApiService {
       return { kind: 'NONE' };
     }
     const { count, unit } = recurrence.every;
-    return { kind: recurrence.kind, everyCount: count, everyUnit: unit };
+    const quiet = recurrence.quietAtNight && { quietAtNight: true };
+    return { kind: recurrence.kind, everyCount: count, everyUnit: unit, ...quiet };
   }
 
   private reminderRequest({ before, every }: Reminder): ReminderRequest {

@@ -32,7 +32,7 @@ public class TaskPersistenceMapper {
                 .map(date -> new TaskDue(date, Optional.ofNullable(entity.getDueTime())));
         Optional<Interval> interval =
                 Optional.ofNullable(entity.getEveryCount()).map(count -> new Interval(count, entity.getEveryUnit()));
-        TaskRecurrence recurrence = new TaskRecurrence(entity.getRecurrence(), interval);
+        TaskRecurrence recurrence = new TaskRecurrence(entity.getRecurrence(), interval, entity.isQuietAtNight());
         Optional<TaskReminder> reminder = taskReminderPersistenceMapper.toReminder(entity);
         Optional<TaskSchedule> schedule = Optional.ofNullable(entity.getScheduledOn())
                 .map(scheduledOn -> new TaskSchedule(scheduledOn, entity.getFixedDay()));
@@ -51,6 +51,7 @@ public class TaskPersistenceMapper {
         entity.setRecurrence(recurrence.kind());
         entity.setEveryCount(recurrence.interval().map(Interval::count).orElse(null));
         entity.setEveryUnit(recurrence.interval().map(Interval::unit).orElse(null));
+        entity.setQuietAtNight(recurrence.quietAtNight());
         Optional<TaskReminder> reminder = task.timing().reminder();
         taskReminderPersistenceMapper.copy(reminder, entity);
         entity.setScheduledOn(task.schedule().map(TaskSchedule::scheduledOn).orElse(null));

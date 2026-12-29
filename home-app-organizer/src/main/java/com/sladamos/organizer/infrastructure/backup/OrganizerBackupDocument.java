@@ -35,7 +35,8 @@ public record OrganizerBackupDocument(
 
     public record DueDocument(LocalDate date, LocalTime time) {}
 
-    public record RecurrenceDocument(RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit) {}
+    public record RecurrenceDocument(
+            RecurrenceKind kind, Integer everyCount, PeriodUnit everyUnit, Boolean quietAtNight) {}
 
     public record ReminderDocument(
             int beforeCount,

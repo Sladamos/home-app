@@ -53,6 +53,12 @@ describe('TaskDraftService', () => {
     { ...UNDATED, recurrence: { kind: 'AFTER_DONE', every: { count: 3, unit: 'MONTH' } } },
     {
       ...UNDATED,
+      due: { date: '2026-12-20', time: '08:00' },
+      recurrence: { kind: 'FIXED', every: { count: 3, unit: 'HOUR' }, quietAtNight: true },
+      reminder: ON_THE_DAY,
+    },
+    {
+      ...UNDATED,
       recurrence: { kind: 'FIXED', every: { count: 1, unit: 'YEAR' } },
       reminder: ON_THE_DAY,
     },
@@ -75,6 +81,20 @@ describe('TaskDraftService', () => {
 
     expect(due).toBeNull();
     expect(reminder).toBeNull();
+  });
+
+  it('waits out the night only with a repeat by the hour', () => {
+    const hourly = draft({
+      time: '08:00',
+      recurrence: 'FIXED',
+      fixedEvery: { count: '3', unit: 'HOUR' },
+      quietAtNight: true,
+    });
+    const daily = { ...hourly, fixedEvery: { count: '1', unit: 'DAY' as const } };
+
+    expect(taskDraftService.startOf(hourly).recurrence?.quietAtNight).toBe(true);
+    expect(taskDraftService.startOf(daily).recurrence?.quietAtNight).toBeUndefined();
+    expect(taskDraftService.empty().quietAtNight).toBe(false);
   });
 
   it('cuts spaces around what was written', () => {

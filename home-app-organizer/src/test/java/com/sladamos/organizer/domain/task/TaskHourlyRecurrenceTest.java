@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import com.sladamos.organizer.domain.reminder.QuietHours;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -13,6 +14,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class TaskHourlyRecurrenceTest {
+
+    private static final QuietHours NIGHT = new QuietHours();
 
     private static final TaskId ID = new TaskId(UUID.randomUUID());
     private static final TaskDetails DETAILS = new TaskDetails(new TaskTitle("Leki"), new TaskDescription(""));
@@ -24,7 +27,7 @@ class TaskHourlyRecurrenceTest {
     void comesBackTwelveHoursAfterItWasDone() {
         Task task = task(dueAt(8, 0), RecurrenceKind.AFTER_DONE);
 
-        Task next = task.completed(DONE_AT, scheduled());
+        Task next = task.completed(new DoneMoment(DONE_AT, NIGHT), scheduled());
 
         assertThat(next.timing().due()).contains(new TaskDue(DECEMBER_17, Optional.of(LocalTime.of(21, 30))));
         assertThat(next.finished()).isFalse();
@@ -34,7 +37,7 @@ class TaskHourlyRecurrenceTest {
     void keepsTheHoursOfAFixedRecurrenceAcrossMidnight() {
         Task task = task(dueAt(20, 0), RecurrenceKind.FIXED);
 
-        Task next = task.completed(DECEMBER_17.atTime(20, 40), scheduled());
+        Task next = task.completed(new DoneMoment(DECEMBER_17.atTime(20, 40), NIGHT), scheduled());
 
         assertThat(next.timing().due())
                 .contains(new TaskDue(LocalDate.of(2026, 12, 18), Optional.of(LocalTime.of(8, 0))));
@@ -45,7 +48,7 @@ class TaskHourlyRecurrenceTest {
     void takesTheNextFixedHoursFromTheDueEvenWhenDoneLate() {
         Task task = task(dueAt(8, 0), RecurrenceKind.FIXED);
 
-        Task next = task.completed(DECEMBER_17.atTime(23, 0), scheduled());
+        Task next = task.completed(new DoneMoment(DECEMBER_17.atTime(23, 0), NIGHT), scheduled());
 
         assertThat(next.timing().due()).contains(new TaskDue(DECEMBER_17, Optional.of(LocalTime.of(20, 0))));
     }
@@ -54,7 +57,7 @@ class TaskHourlyRecurrenceTest {
     void startsCountingFromWhenItWasDoneWithoutADue() {
         Task task = task(Optional.empty(), RecurrenceKind.FIXED);
 
-        Task next = task.completed(DONE_AT, scheduled());
+        Task next = task.completed(new DoneMoment(DONE_AT, NIGHT), scheduled());
 
         assertThat(next.timing().due()).contains(new TaskDue(DECEMBER_17, Optional.of(LocalTime.of(21, 30))));
     }
@@ -63,7 +66,7 @@ class TaskHourlyRecurrenceTest {
     void proposesTheNextDayAndHour() {
         Task task = task(dueAt(8, 0), RecurrenceKind.AFTER_DONE);
 
-        assertThat(task.proposedNextDue(DECEMBER_17.atTime(18, 0)))
+        assertThat(task.proposedNextDue(new DoneMoment(DECEMBER_17.atTime(18, 0), NIGHT)))
                 .contains(new TaskDue(LocalDate.of(2026, 12, 18), Optional.of(LocalTime.of(6, 0))));
     }
 

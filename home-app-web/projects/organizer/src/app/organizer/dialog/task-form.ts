@@ -45,7 +45,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskForm implements OnInit {
-  private readonly organizerService = inject(OrganizerService);
+  protected readonly organizerService = inject(OrganizerService);
   private readonly organizerDialogService = inject(OrganizerDialogService);
   private readonly taskDraftService = inject(TaskDraftService);
   private readonly unsavedChangesService = inject(UnsavedChangesService);
@@ -74,6 +74,10 @@ export class TaskForm implements OnInit {
   protected readonly errors = computed<TaskDraftErrors>(() =>
     this.submitted() ? this.taskDraftService.errorsOf(this.draft()) : {},
   );
+  protected readonly hourly = computed(() => {
+    const draft = this.draft();
+    return draft.recurrence !== 'NONE' && this.taskDraftService.chosenEvery(draft).unit === 'HOUR';
+  });
   protected readonly recurrences = computed<readonly { kind: DraftRecurrence; allowed: boolean }[]>(
     () => [
       { kind: 'NONE', allowed: true },
@@ -123,6 +127,10 @@ export class TaskForm implements OnInit {
   protected changeText(field: 'title' | 'description', event: Event): void {
     const { value } = event.target as HTMLInputElement | HTMLTextAreaElement;
     this.change({ [field]: value });
+  }
+
+  protected changeQuietAtNight(event: Event): void {
+    this.change({ quietAtNight: (event.target as HTMLInputElement).checked });
   }
 
   protected changeRepeated(event: Event): void {

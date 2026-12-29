@@ -2,8 +2,11 @@ package com.sladamos.organizer.application.task;
 
 import com.sladamos.organizer.application.PutOutcome;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
+import com.sladamos.organizer.domain.reminder.QuietHours;
+import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
 import com.sladamos.organizer.domain.task.CompletionId;
 import com.sladamos.organizer.domain.task.CompletionTime;
+import com.sladamos.organizer.domain.task.DoneMoment;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskCompletion;
 import com.sladamos.organizer.domain.task.TaskCompletionRepository;
@@ -27,16 +30,19 @@ public class OrganizerCompletionService {
     private final TaskRepository taskRepository;
     private final TaskCompletionRepository taskCompletionRepository;
     private final TaskViewMapper taskViewMapper;
+    private final ReminderSettingsRepository reminderSettingsRepository;
     private final Clock clock;
 
     public OrganizerCompletionService(
             TaskRepository taskRepository,
             TaskCompletionRepository taskCompletionRepository,
             TaskViewMapper taskViewMapper,
+            ReminderSettingsRepository reminderSettingsRepository,
             @Qualifier("organizerClock") Clock clock) {
         this.taskRepository = taskRepository;
         this.taskCompletionRepository = taskCompletionRepository;
         this.taskViewMapper = taskViewMapper;
+        this.reminderSettingsRepository = reminderSettingsRepository;
         this.clock = clock;
     }
 
@@ -59,7 +65,8 @@ public class OrganizerCompletionService {
         CompletionTime time = new CompletionTime(command.doneOn(), clock.instant());
         TaskCompletion completion = task.completion(key.completionId(), time);
         LocalDateTime doneAt = command.doneOn().atTime(LocalTime.now(clock));
-        Task completed = task.completed(doneAt, command.next());
+        QuietHours night = reminderSettingsRepository.current().quietHours();
+        Task completed = task.completed(new DoneMoment(doneAt, night), command.next());
         taskRepository.save(completed);
         taskCompletionRepository.save(completion);
         return PutOutcome.CREATED;

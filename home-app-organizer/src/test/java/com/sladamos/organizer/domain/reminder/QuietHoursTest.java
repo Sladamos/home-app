@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 
@@ -48,5 +50,34 @@ class QuietHoursTest {
     void needBothEnds() {
         assertThatThrownBy(() -> new QuietHours(true, null, EIGHT)).isInstanceOf(InvalidOrganizerValueException.class);
         assertThatThrownBy(() -> new QuietHours(true, EIGHT, null)).isInstanceOf(InvalidOrganizerValueException.class);
+    }
+
+    @Test
+    void wakeAtTheEndOfTheNight() {
+        QuietHours night = new QuietHours(true, TEN_IN_THE_EVENING, EIGHT);
+        LocalDate day = LocalDate.of(2026, 12, 29);
+
+        assertThat(night.awakeAt(day.atTime(23, 0))).isEqualTo(day.plusDays(1).atTime(EIGHT));
+        assertThat(night.awakeAt(day.atTime(2, 0))).isEqualTo(day.atTime(EIGHT));
+        assertThat(night.awakeAt(day.atTime(TEN_IN_THE_EVENING)))
+                .isEqualTo(day.plusDays(1).atTime(EIGHT));
+        assertThat(night.awakeAt(day.atTime(21, 59))).isEqualTo(day.atTime(21, 59));
+        assertThat(night.awakeAt(day.atTime(EIGHT))).isEqualTo(day.atTime(EIGHT));
+    }
+
+    @Test
+    void wakeTheSameDayFromANightAfterMidnight() {
+        QuietHours night = new QuietHours(true, LocalTime.of(1, 0), LocalTime.of(6, 0));
+        LocalDateTime atThree = LocalDate.of(2026, 12, 29).atTime(3, 0);
+
+        assertThat(night.awakeAt(atThree)).isEqualTo(LocalDate.of(2026, 12, 29).atTime(6, 0));
+    }
+
+    @Test
+    void leaveEveryTimeAloneWhenOff() {
+        QuietHours off = new QuietHours(false, TEN_IN_THE_EVENING, EIGHT);
+        LocalDateTime lateEvening = LocalDate.of(2026, 12, 29).atTime(23, 0);
+
+        assertThat(off.awakeAt(lateEvening)).isEqualTo(lateEvening);
     }
 }

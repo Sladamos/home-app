@@ -1,5 +1,6 @@
 package com.sladamos.organizer.application.task;
 
+import com.sladamos.organizer.domain.task.DoneMoment;
 import com.sladamos.organizer.domain.task.Interval;
 import com.sladamos.organizer.domain.task.Task;
 import com.sladamos.organizer.domain.task.TaskCompletion;
@@ -8,7 +9,6 @@ import com.sladamos.organizer.domain.task.TaskRecurrence;
 import com.sladamos.organizer.domain.task.TaskReminder;
 import com.sladamos.organizer.domain.task.TaskSchedule;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class TaskViewMapper {
 
-    public TaskView viewOf(Task task, LocalDateTime now) {
+    public TaskView viewOf(Task task, DoneMoment now) {
         DueView due = task.timing().due().map(this::dueView).orElse(null);
         RecurrenceView recurrence = recurrenceView(task.timing().recurrence());
         ReminderView reminder = task.timing().reminder().map(this::reminderView).orElse(null);
@@ -64,7 +64,7 @@ public class TaskViewMapper {
         Optional<Interval> interval = recurrence.interval();
         Integer count = interval.map(Interval::count).orElse(null);
         return new RecurrenceView(
-                recurrence.kind(), count, interval.map(Interval::unit).orElse(null));
+                recurrence.kind(), count, interval.map(Interval::unit).orElse(null), recurrence.quietAtNight());
     }
 
     private ReminderView reminderView(TaskReminder reminder) {
