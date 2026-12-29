@@ -100,70 +100,78 @@
           </option>
         }
       </select>
-      <select
-        data-testid="filter-copy"
-        [disabled]="shelfService.inSeries()"
-        [class.active]="!!shelfService.copyStatus()"
-        [attr.aria-label]="t('books.filter.copy')"
-        (change)="filterByCopy($event)"
-      >
-        <option value="" [selected]="!shelfService.copyStatus()">
-          {{ t('books.filter.anyCopy') }}
-        </option>
-        @for (status of copyStatuses(); track status) {
-          <option [value]="status" [selected]="shelfService.copyStatus() === status">
-            {{ t('books.shelf.' + status) }}
+      @if (copyStatuses().length) {
+        <select
+          data-testid="filter-copy"
+          [disabled]="shelfService.inSeries()"
+          [class.active]="!!shelfService.copyStatus()"
+          [attr.aria-label]="t('books.filter.copy')"
+          (change)="filterByCopy($event)"
+        >
+          <option value="" [selected]="!shelfService.copyStatus()">
+            {{ t('books.filter.anyCopy') }}
           </option>
-        }
-      </select>
-      <select
-        data-testid="filter-color"
-        [disabled]="shelfService.inSeries()"
-        [class.active]="!!shelfService.filters().color"
-        [attr.aria-label]="t('books.filter.color')"
-        (change)="filterByColor($event)"
-      >
-        <option value="" [selected]="!shelfService.filters().color">
-          {{ t('books.filter.anyColor') }}
-        </option>
-        @for (color of coverColors(); track color) {
-          <option [value]="color" [selected]="shelfService.filters().color === color">
-            {{ t('books.color.' + color) }}
+          @for (status of copyStatuses(); track status) {
+            <option [value]="status" [selected]="shelfService.copyStatus() === status">
+              {{ t('books.shelf.' + status) }}
+            </option>
+          }
+        </select>
+      }
+      @if (coverColors().length) {
+        <select
+          data-testid="filter-color"
+          [disabled]="shelfService.inSeries()"
+          [class.active]="!!shelfService.filters().color"
+          [attr.aria-label]="t('books.filter.color')"
+          (change)="filterByColor($event)"
+        >
+          <option value="" [selected]="!shelfService.filters().color">
+            {{ t('books.filter.anyColor') }}
           </option>
-        }
-      </select>
-      <select
-        data-testid="filter-binding"
-        [disabled]="shelfService.inSeries()"
-        [class.active]="!!shelfService.filters().binding"
-        [attr.aria-label]="t('books.filter.binding')"
-        (change)="filterByBinding($event)"
-      >
-        <option value="" [selected]="!shelfService.filters().binding">
-          {{ t('books.filter.anyBinding') }}
-        </option>
-        @for (binding of bindings(); track binding) {
-          <option [value]="binding" [selected]="shelfService.filters().binding === binding">
-            {{ t('books.binding.' + binding) }}
+          @for (color of coverColors(); track color) {
+            <option [value]="color" [selected]="shelfService.filters().color === color">
+              {{ t('books.color.' + color) }}
+            </option>
+          }
+        </select>
+      }
+      @if (bindings().length) {
+        <select
+          data-testid="filter-binding"
+          [disabled]="shelfService.inSeries()"
+          [class.active]="!!shelfService.filters().binding"
+          [attr.aria-label]="t('books.filter.binding')"
+          (change)="filterByBinding($event)"
+        >
+          <option value="" [selected]="!shelfService.filters().binding">
+            {{ t('books.filter.anyBinding') }}
           </option>
-        }
-      </select>
-      <select
-        data-testid="filter-language"
-        [disabled]="shelfService.inSeries()"
-        [class.active]="!!shelfService.filters().language"
-        [attr.aria-label]="t('books.filter.language')"
-        (change)="filterByLanguage($event)"
-      >
-        <option value="" [selected]="!shelfService.filters().language">
-          {{ t('books.filter.anyLanguage') }}
-        </option>
-        @for (language of languages(); track language) {
-          <option [value]="language" [selected]="shelfService.filters().language === language">
-            {{ localFormatService.languageName(language) }}
+          @for (binding of bindings(); track binding) {
+            <option [value]="binding" [selected]="shelfService.filters().binding === binding">
+              {{ t('books.binding.' + binding) }}
+            </option>
+          }
+        </select>
+      }
+      @if (languages().length) {
+        <select
+          data-testid="filter-language"
+          [disabled]="shelfService.inSeries()"
+          [class.active]="!!shelfService.filters().language"
+          [attr.aria-label]="t('books.filter.language')"
+          (change)="filterByLanguage($event)"
+        >
+          <option value="" [selected]="!shelfService.filters().language">
+            {{ t('books.filter.anyLanguage') }}
           </option>
-        }
-      </select>
+          @for (language of languages(); track language) {
+            <option [value]="language" [selected]="shelfService.filters().language === language">
+              {{ localFormatService.languageName(language) }}
+            </option>
+          }
+        </select>
+      }
       @if (bookSeriesService.series().length) {
         <select
           data-testid="filter-series"

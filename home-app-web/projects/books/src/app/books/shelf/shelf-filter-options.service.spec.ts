@@ -34,6 +34,26 @@ describe('ShelfFilterOptionsService', () => {
     expect(shelfFilterOptionsService.withChosen(['RED'], null)).toEqual(['RED']);
   });
 
+  it('offers no choice between fewer than two values, unless one is chosen', () => {
+    expect(shelfFilterOptionsService.choiceOf(['ON_SHELF'], null)).toEqual([]);
+    expect(shelfFilterOptionsService.choiceOf([], null)).toEqual([]);
+    expect(shelfFilterOptionsService.choiceOf(['ON_SHELF', 'WISHLIST'], null)).toEqual([
+      'ON_SHELF',
+      'WISHLIST',
+    ]);
+    expect(shelfFilterOptionsService.choiceOf(['ON_SHELF'], 'ON_SHELF')).toEqual(['ON_SHELF']);
+    expect(shelfFilterOptionsService.choiceOf([], 'WISHLIST')).toEqual(['WISHLIST']);
+  });
+
+  it('offers the reading shelves without the one that repeats the unread books', () => {
+    expect(shelfFilterOptionsService.readingShelves).toEqual([
+      'READING',
+      'FINISHED',
+      'NOT_FINISHED',
+      'FAVORITE',
+    ]);
+  });
+
   it('offers nothing when the options cannot be loaded', () => {
     shelfFilterOptionsService.load();
     http

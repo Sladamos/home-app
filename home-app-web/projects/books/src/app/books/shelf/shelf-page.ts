@@ -72,26 +72,27 @@ export class ShelfPage implements OnDestroy {
   protected readonly sorts = SHELF_SORTS;
   private readonly shelfFilterOptionsService = inject(ShelfFilterOptionsService);
   protected readonly coverColors = computed(() =>
-    this.shelfFilterOptionsService.withChosen(
+    this.shelfFilterOptionsService.choiceOf(
       this.shelfFilterOptionsService.colors(),
       this.shelfService.filters().color,
     ),
   );
-  protected readonly readingShelves = READING_SHELVES;
-  protected readonly copyStatuses = computed(() =>
-    COPY_STATUSES.filter(
-      (status) =>
-        this.shelfService.countOf(status) > 0 || status === this.shelfService.copyStatus(),
-    ),
-  );
+  protected readonly readingShelves = this.shelfFilterOptionsService.readingShelves;
+  protected readonly copyStatuses = computed(() => {
+    const chosen = this.shelfService.copyStatus();
+    const stocked = COPY_STATUSES.filter(
+      (status) => this.shelfService.countOf(status) > 0 || status === chosen,
+    );
+    return this.shelfFilterOptionsService.choiceOf(stocked, chosen);
+  });
   protected readonly bindings = computed(() =>
-    this.shelfFilterOptionsService.withChosen(
+    this.shelfFilterOptionsService.choiceOf(
       this.shelfFilterOptionsService.bindings(),
       this.shelfService.filters().binding,
     ),
   );
   protected readonly languages = computed(() =>
-    this.shelfFilterOptionsService.withChosen(
+    this.shelfFilterOptionsService.choiceOf(
       this.shelfFilterOptionsService.languages(),
       this.shelfService.filters().language,
     ),
