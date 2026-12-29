@@ -2333,6 +2333,10 @@ button.proof:hover {
   width: max-content;
   margin: 4px 0 14px;
 }
+.page-tabs {
+  width: max-content;
+  margin: 0 0 16px;
+}
 .trail-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);

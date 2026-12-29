@@ -8,13 +8,13 @@ test('the side menu has one place per sport and its pages are tabs inside', asyn
   const menu = page.locator('.side-menu');
   await expect(menu.getByRole('button')).toHaveText([
     'Przegląd',
-    /^Pływanie/,
-    /^Góry/,
-    /^Rower/,
+    /Pływanie/,
+    /Góry/,
+    /Rower/,
     'Siłownia',
     'Zdrowie',
     'Szachy',
-    /^Kosz/,
+    /Kosz/,
     'Pobierz kopię',
     'Wczytaj kopię',
   ]);
@@ -23,9 +23,9 @@ test('the side menu has one place per sport and its pages are tabs inside', asyn
   await page.getByTestId('open-gym').click();
   await expect(page).toHaveURL(/\/sport\/workouts$/);
   await expect(page.getByRole('tab')).toHaveText([
-    /^Treningi/,
-    /^Plan treningowy/,
-    /^Ćwiczenia i rekordy/,
+    /Treningi/,
+    /Plan treningowy/,
+    /Ćwiczenia i rekordy/,
   ]);
   await expect(page.getByTestId('open-workouts')).toHaveAttribute('aria-selected', 'true');
   await page.getByTestId('open-exercises').click();

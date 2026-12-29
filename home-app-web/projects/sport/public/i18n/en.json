@@ -30,9 +30,7 @@
       "timeTyped": "hh:mm"
     },
     "side": {
-      "water": "Water",
       "health": "Health",
-      "tidying": "Tidying",
       "swimming": "Swimming",
       "weight": "Weight",
       "bloodPressure": "Blood pressure",
@@ -42,7 +40,6 @@
       "plan": "Training plan",
       "workouts": "Workouts",
       "exercises": "Exercises and records",
-      "terrain": "Terrain",
       "mountains": "Mountains",
       "bike": "Bike",
       "chess": "Chess",
