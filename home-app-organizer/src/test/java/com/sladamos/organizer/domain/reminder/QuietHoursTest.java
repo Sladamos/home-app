@@ -59,7 +59,8 @@ class QuietHoursTest {
 
         assertThat(night.awakeAt(day.atTime(23, 0))).isEqualTo(day.plusDays(1).atTime(EIGHT));
         assertThat(night.awakeAt(day.atTime(2, 0))).isEqualTo(day.atTime(EIGHT));
-        assertThat(night.awakeAt(day.atTime(TEN_IN_THE_EVENING))).isEqualTo(day.plusDays(1).atTime(EIGHT));
+        assertThat(night.awakeAt(day.atTime(TEN_IN_THE_EVENING)))
+                .isEqualTo(day.plusDays(1).atTime(EIGHT));
         assertThat(night.awakeAt(day.atTime(21, 59))).isEqualTo(day.atTime(21, 59));
         assertThat(night.awakeAt(day.atTime(EIGHT))).isEqualTo(day.atTime(EIGHT));
     }

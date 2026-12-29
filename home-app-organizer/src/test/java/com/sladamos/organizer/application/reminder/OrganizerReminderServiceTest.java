@@ -2,9 +2,11 @@ package com.sladamos.organizer.application.reminder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
 import com.sladamos.organizer.domain.reminder.ShownReminderRepository;
+import com.sladamos.organizer.domain.task.DoneMoment;
 import com.sladamos.organizer.domain.task.NextDue;
 import com.sladamos.organizer.domain.task.NextDueChoice;
 import com.sladamos.organizer.domain.task.PeriodUnit;
@@ -31,8 +33,6 @@ import com.sladamos.organizer.domain.warranty.WarrantyName;
 import com.sladamos.organizer.domain.warranty.WarrantyPurchase;
 import com.sladamos.organizer.domain.warranty.WarrantyRepository;
 import com.sladamos.organizer.domain.warranty.WarrantyTerm;
-import com.sladamos.organizer.domain.reminder.QuietHours;
-import com.sladamos.organizer.domain.task.DoneMoment;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -120,7 +120,8 @@ class OrganizerReminderServiceTest {
     @Test
     void forgetsFinishedTasks() {
         Task task = taskDueIn(2, Optional.empty());
-        tasks.save(task.completed(new DoneMoment(TODAY.atTime(12, 0), NIGHT), new NextDue(NextDueChoice.SCHEDULE, Optional.empty())));
+        tasks.save(task.completed(
+                new DoneMoment(TODAY.atTime(12, 0), NIGHT), new NextDue(NextDueChoice.SCHEDULE, Optional.empty())));
 
         serviceAt(TODAY.atTime(9, 0)).remindNow();
 

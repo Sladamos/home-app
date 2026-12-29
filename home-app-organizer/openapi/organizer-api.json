@@ -5188,9 +5188,12 @@
           "everyUnit" : {
             "type" : "string",
             "enum" : [ "HOUR", "DAY", "WEEK", "MONTH", "YEAR" ]
+          },
+          "quietAtNight" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "kind" ]
+        "required" : [ "kind", "quietAtNight" ]
       },
       "OrganizerReminderView" : {
         "type" : "object",
@@ -5276,6 +5279,9 @@
           "everyUnit" : {
             "type" : "string",
             "enum" : [ "HOUR", "DAY", "WEEK", "MONTH", "YEAR" ]
+          },
+          "quietAtNight" : {
+            "type" : "boolean"
           }
         }
       },

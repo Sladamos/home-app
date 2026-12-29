@@ -126,6 +126,7 @@ const MONTH = MONTHS.join('|');
 const HOUR = '[01]?\\d|2[0-3]';
 const PART_OF_DAY = '(?: (rano|wieczorem|po poludniu|am|pm))?';
 const AFTER_DONE = '(?: (od zrobienia|od wykonania|after done))?';
+const QUIET_AT_NIGHT = / (?:nie w nocy|bez nocy|not at night) /;
 const PREPOSITION = '(?:(?:w|we|na|do|on|by) )?';
 const LONGEST_MONTH = 31;
 const LONGEST_TITLE = 200;
@@ -256,7 +257,12 @@ export class TaskSentenceService {
     }
     const [, count, , afterDone] = match;
     const every = { count: this.countOf(count), unit: 'HOUR' as const };
-    return { value: this.repeated(afterDone ? 'AFTER_DONE' : 'FIXED', every), rest };
+    const repeated = this.repeated(afterDone ? 'AFTER_DONE' : 'FIXED', every);
+    const quiet = this.take(rest, QUIET_AT_NIGHT);
+    if (!quiet.value) {
+      return { value: repeated, rest };
+    }
+    return { value: { ...repeated, quietAtNight: true }, rest: quiet.rest };
   }
 
   private takeRecurringWeekday(words: readonly Word[]): Taken<FoundRecurrence | null> {
@@ -347,9 +353,9 @@ export class TaskSentenceService {
     if (!repeated) {
       return null;
     }
-    const { kind, every, fixedOnlyWithDay } = repeated;
+    const { kind, every, fixedOnlyWithDay, quietAtNight } = repeated;
     const withoutDay = fixedOnlyWithDay && !day?.byCalendar;
-    return { kind: withoutDay ? 'AFTER_DONE' : kind, every };
+    return { kind: withoutDay ? 'AFTER_DONE' : kind, every, ...(quietAtNight && { quietAtNight }) };
   }
 
   private repeated(kind: Recurrence['kind'], every: Span<RecurrenceUnit>): FoundRecurrence {

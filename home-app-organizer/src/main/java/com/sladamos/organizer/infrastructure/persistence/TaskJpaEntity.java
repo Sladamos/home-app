@@ -45,6 +45,9 @@ public class TaskJpaEntity {
     @Column(name = "every_unit", length = 6)
     private PeriodUnit everyUnit;
 
+    @Column(name = "quiet_at_night", nullable = false)
+    private boolean quietAtNight;
+
     @Column(name = "scheduled_on")
     private LocalDate scheduledOn;
 
@@ -137,6 +140,14 @@ public class TaskJpaEntity {
 
     public void setEveryUnit(PeriodUnit everyUnit) {
         this.everyUnit = everyUnit;
+    }
+
+    public boolean isQuietAtNight() {
+        return quietAtNight;
+    }
+
+    public void setQuietAtNight(boolean quietAtNight) {
+        this.quietAtNight = quietAtNight;
     }
 
     public LocalDate getScheduledOn() {

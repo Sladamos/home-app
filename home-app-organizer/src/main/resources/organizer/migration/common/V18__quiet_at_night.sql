@@ -1,0 +1,1 @@
+ALTER TABLE organizer.task ADD COLUMN quiet_at_night BOOLEAN DEFAULT FALSE NOT NULL;

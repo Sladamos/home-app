@@ -138,7 +138,8 @@ public class OrganizerBackupDocumentMapper {
         RecurrenceDocument recurrence = new RecurrenceDocument(
                 timing.recurrence().kind(),
                 interval.map(Interval::count).orElse(null),
-                interval.map(Interval::unit).orElse(null));
+                interval.map(Interval::unit).orElse(null),
+                timing.recurrence().quietAtNight());
         ReminderDocument reminder = timing.reminder()
                 .map(known -> new ReminderDocument(
                         known.start().lead().count(),
@@ -181,7 +182,8 @@ public class OrganizerBackupDocumentMapper {
                 .orElseThrow(() -> new InvalidOrganizerValueException("organizer.validation.recurrence"));
         Optional<Interval> interval = Optional.ofNullable(recurrenceDocument.everyCount())
                 .map(count -> new Interval(count, recurrenceDocument.everyUnit()));
-        TaskRecurrence recurrence = new TaskRecurrence(recurrenceDocument.kind(), interval);
+        boolean quietAtNight = Boolean.TRUE.equals(recurrenceDocument.quietAtNight());
+        TaskRecurrence recurrence = new TaskRecurrence(recurrenceDocument.kind(), interval, quietAtNight);
         Optional<TaskReminder> reminder =
                 Optional.ofNullable(document.reminder()).map(this::reminder);
         TaskTiming timing = new TaskTiming(due(document.due()), recurrence, reminder);

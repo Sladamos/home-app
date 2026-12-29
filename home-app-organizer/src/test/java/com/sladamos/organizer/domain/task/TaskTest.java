@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.organizer.domain.exception.InvalidOrganizerValueException;
 import com.sladamos.organizer.domain.exception.OrganizerRuleViolationException;
+import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
-import com.sladamos.organizer.domain.reminder.QuietHours;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -121,8 +121,12 @@ class TaskTest {
         Task fixed = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
         Task oneOff = task(due(DECEMBER_15), once());
 
-        assertThat(fixed.proposedNextDue(new DoneMoment(DECEMBER_17_NOON, NIGHT)).map(TaskDue::date)).contains(LocalDate.of(2027, 2, 15));
-        assertThat(oneOff.proposedNextDue(new DoneMoment(DECEMBER_17_NOON, NIGHT)).map(TaskDue::date)).isEmpty();
+        assertThat(fixed.proposedNextDue(new DoneMoment(DECEMBER_17_NOON, NIGHT))
+                        .map(TaskDue::date))
+                .contains(LocalDate.of(2027, 2, 15));
+        assertThat(oneOff.proposedNextDue(new DoneMoment(DECEMBER_17_NOON, NIGHT))
+                        .map(TaskDue::date))
+                .isEmpty();
     }
 
     @Test
@@ -163,7 +167,8 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.AFTER_DONE, Optional.of(TEN_DAYS)));
         TaskDue chosen = new TaskDue(LocalDate.of(2027, 1, 10), Optional.of(LocalTime.of(9, 30)));
 
-        Task next = task.completed(new DoneMoment(DECEMBER_17_NOON, NIGHT), new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
+        Task next = task.completed(
+                new DoneMoment(DECEMBER_17_NOON, NIGHT), new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
 
         assertThat(next.timing().due()).contains(chosen);
     }
@@ -173,7 +178,8 @@ class TaskTest {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
         TaskDue chosen = new TaskDue(LocalDate.of(2027, 2, 20), Optional.empty());
 
-        Task next = task.completed(new DoneMoment(DECEMBER_17_NOON, NIGHT), new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
+        Task next = task.completed(
+                new DoneMoment(DECEMBER_17_NOON, NIGHT), new NextDue(NextDueChoice.CHOSEN, Optional.of(chosen)));
 
         assertThat(next.timing().due()).contains(chosen);
         assertThat(next.schedule()).contains(new TaskSchedule(LocalDate.of(2027, 2, 15), 15));
@@ -183,7 +189,8 @@ class TaskTest {
     void leavesTheNextDateOpenWhenItIsNotKnownYet() {
         Task task = task(due(DECEMBER_15), new TaskRecurrence(RecurrenceKind.FIXED, Optional.of(TWO_MONTHS)));
 
-        Task next = task.completed(new DoneMoment(DECEMBER_17_NOON, NIGHT), new NextDue(NextDueChoice.UNDATED, Optional.empty()));
+        Task next = task.completed(
+                new DoneMoment(DECEMBER_17_NOON, NIGHT), new NextDue(NextDueChoice.UNDATED, Optional.empty()));
 
         assertThat(next.finished()).isFalse();
         assertThat(next.timing().due()).isEmpty();

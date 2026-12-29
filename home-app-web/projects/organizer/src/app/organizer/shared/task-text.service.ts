@@ -60,6 +60,16 @@ export class TaskTextService {
     if (!recurrence) {
       return this.text('organizer.recurrence.once');
     }
+    const often = this.often(recurrence, { due, schedule });
+    return recurrence.quietAtNight
+      ? this.text('organizer.recurrence.quietAtNight', { often })
+      : often;
+  }
+
+  private often(
+    recurrence: Recurrence,
+    { due, schedule }: Pick<ScheduledTiming, 'due' | 'schedule'>,
+  ): string {
     if (recurrence.kind === 'AFTER_DONE') {
       return this.text('organizer.recurrence.afterDone', { every: this.every(recurrence.every) });
     }

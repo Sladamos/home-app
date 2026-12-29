@@ -32,6 +32,7 @@ export interface TaskDue {
 export interface Recurrence {
   readonly kind: RecurrenceKind;
   readonly every: Span<RecurrenceUnit>;
+  readonly quietAtNight?: boolean;
 }
 
 export interface Reminder {

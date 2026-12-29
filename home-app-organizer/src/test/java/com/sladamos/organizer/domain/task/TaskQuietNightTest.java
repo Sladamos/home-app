@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 class TaskQuietNightTest {
 
     private static final TaskId ID = new TaskId(UUID.randomUUID());
-    private static final TaskDetails DETAILS = new TaskDetails(new TaskTitle("Krople do oczu"), new TaskDescription(""));
+    private static final TaskDetails DETAILS =
+            new TaskDetails(new TaskTitle("Krople do oczu"), new TaskDescription(""));
     private static final Interval THREE_HOURS = new Interval(3, PeriodUnit.HOUR);
     private static final LocalDate DECEMBER_29 = LocalDate.of(2026, 12, 29);
     private static final QuietHours NIGHT = new QuietHours(true, LocalTime.of(21, 0), LocalTime.of(8, 0));

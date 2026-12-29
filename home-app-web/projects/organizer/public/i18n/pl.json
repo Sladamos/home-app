@@ -142,7 +142,8 @@
       "afterDone": "{{every}} od zrobienia",
       "onWeekday": "{{every}}, {{weekday}}",
       "onMonthDay": "{{every}}, {{day}}. dnia",
-      "onDate": "{{every}}, {{date}}"
+      "onDate": "{{every}}, {{date}}",
+      "quietAtNight": "{{often}}, nie w nocy"
     },
     "reminder": {
       "none": "bez przypomnienia",
@@ -193,7 +194,9 @@
         "NONE": "Bez",
         "ON_THE_DAY": "W dniu terminu",
         "EARLIER": "Wcześniej"
-      }
+      },
+      "quietAtNight": "Nie przypominaj w nocy ({{from}}–{{to}})",
+      "quietAtNightOff": "Nie przypominaj w nocy (cisza nocna jest wyłączona w Ustawieniach)"
     },
     "form": {
       "unsaved": "Niezapisane zmiany"
@@ -421,7 +424,8 @@
       "checklistName": "Nazwa musi mieć od 1 do 100 znaków.",
       "checklistKind": "Nieprawidłowy rodzaj listy.",
       "checklistItem": "Pozycja musi mieć od 1 do 200 znaków.",
-      "checklistItems": "Lista może mieć najwyżej 200 pozycji."
+      "checklistItems": "Lista może mieć najwyżej 200 pozycji.",
+      "quietAtNight": "Ciszę nocną można włączyć tylko przy powtarzaniu co kilka godzin."
     },
     "phone": {
       "none": "Nic nie czeka na sprawdzenie",

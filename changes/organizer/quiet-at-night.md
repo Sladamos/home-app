@@ -1,0 +1,2 @@
+pl: Zadanie powtarzane co kilka godzin może nie przypominać w nocy: kolejny raz wypadający w ciszy nocnej z Ustawień przechodzi na jej koniec, także po zrobieniu na telefonie, a godzina wpisana ręcznie zostaje. Zdaniem: „krople co 3 godziny nie w nocy”.
+en: A task repeated every few hours can stay quiet at night: a next time inside the quiet hours from Settings moves to their end, also when done on the phone, and a time typed by hand stays. In a sentence: "drops every 3 hours not at night".
