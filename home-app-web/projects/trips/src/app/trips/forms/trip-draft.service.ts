@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PatchTripRequest, PutTripRequest } from '../../api/trips';
 import { Trip } from '../data/trips-models';
+import { OpenedDraft } from './opened-draft';
 
 export interface TripDraft {
   readonly place: string;
@@ -61,10 +62,11 @@ export class TripDraftService {
     };
   }
 
-  patchOf(draft: TripDraft, trip: Trip): PatchTripRequest {
-    const saved = this.draftOf(trip);
+  /** Only what was typed since the form opened, so a change made meanwhile by somebody else stays. */
+  patchOf(draft: TripDraft, opened: OpenedDraft<TripDraft>): PatchTripRequest {
+    const saved = opened.draft;
     const request: { -readonly [K in keyof PatchTripRequest]: PatchTripRequest[K] } = {
-      version: trip.version,
+      version: opened.version,
     };
     if (draft.place.trim() !== saved.place) {
       request.place = draft.place.trim();

@@ -77,7 +77,13 @@ export class StayForm implements OnInit {
     }
     const stay = this.stay();
     const saving = stay
-      ? this.tripsApiService.patchStay(stay.id, this.stayDraftService.patchOf(this.draft(), stay))
+      ? this.tripsApiService.patchStay(
+          stay.id,
+          this.stayDraftService.patchOf(this.draft(), {
+            draft: this.saved(),
+            version: stay.version,
+          }),
+        )
       : this.tripsApiService.putStay(
           crypto.randomUUID(),
           this.stayDraftService.putOf(this.draft(), trip.id),

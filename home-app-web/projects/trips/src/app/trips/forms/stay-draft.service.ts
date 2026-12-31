@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { PatchTripStayRequest, PutTripStayRequest } from '../../api/trips';
 import { Stay } from '../data/trips-models';
 import { TripsTextService } from '../shared/trips-text.service';
+import { OpenedDraft } from './opened-draft';
 
 export interface StayDraft {
   readonly name: string;
@@ -96,10 +97,11 @@ export class StayDraftService {
     };
   }
 
-  patchOf(draft: StayDraft, stay: Stay): PatchTripStayRequest {
-    const saved = this.draftOf(stay);
+  /** Only what was typed since the form opened, so a change made meanwhile by somebody else stays. */
+  patchOf(draft: StayDraft, opened: OpenedDraft<StayDraft>): PatchTripStayRequest {
+    const saved = opened.draft;
     const request: { -readonly [K in keyof PatchTripStayRequest]: PatchTripStayRequest[K] } = {
-      version: stay.version,
+      version: opened.version,
     };
     const texts = ['name', 'address', 'link', 'note'] as const;
     for (const field of texts) {
@@ -113,7 +115,7 @@ export class StayDraftService {
     if (this.checkInOf(draft) !== saved.checkIn) {
       request.checkIn = this.checkInOf(draft);
     }
-    if (this.groszeOf(draft) !== stay.priceGrosze) {
+    if (this.groszeOf(draft) !== this.groszeOf(saved)) {
       request.price = { grosze: this.groszeOf(draft) };
     }
     if (draft.booked !== saved.booked) {

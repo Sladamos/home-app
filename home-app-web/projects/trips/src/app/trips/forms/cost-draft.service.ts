@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { PatchTripCostRequest, PutTripCostRequest } from '../../api/trips';
 import { Cost } from '../data/trips-models';
 import { TripsTextService } from '../shared/trips-text.service';
+import { OpenedDraft } from './opened-draft';
 
 export interface CostDraft {
   readonly name: string;
@@ -86,23 +87,24 @@ export class CostDraftService {
     };
   }
 
-  patchOf(draft: CostDraft, cost: Cost): PatchTripCostRequest {
-    const saved = this.draftOf(cost);
+  /** Only what was typed since the form opened, so a change made meanwhile by somebody else stays. */
+  patchOf(draft: CostDraft, opened: OpenedDraft<CostDraft>): PatchTripCostRequest {
+    const saved = opened.draft;
     const request: { -readonly [K in keyof PatchTripCostRequest]: PatchTripCostRequest[K] } = {
-      version: cost.version,
+      version: opened.version,
     };
     if (draft.name.trim() !== saved.name) {
       request.name = draft.name.trim();
     }
     const amount = this.tripsTextService.typedHundredths(draft.amount) ?? 0;
-    if (amount !== cost.amount) {
+    if (amount !== (this.tripsTextService.typedHundredths(saved.amount) ?? 0)) {
       request.amount = amount;
     }
-    if (this.currencyOf(draft) !== cost.currency) {
+    if (this.currencyOf(draft) !== this.currencyOf(saved)) {
       request.currency = this.currencyOf(draft);
     }
     const rate = this.rateOf(draft);
-    if (rate !== undefined && rate !== cost.rate) {
+    if (rate !== undefined && draft.rate.trim() !== saved.rate.trim()) {
       request.rate = rate;
     }
     if (draft.paidBy !== saved.paidBy) {
