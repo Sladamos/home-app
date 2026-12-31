@@ -78,7 +78,13 @@ export class TripForm implements OnInit {
     const trip = this.trip();
     const id = trip?.id ?? crypto.randomUUID();
     const saving = trip
-      ? this.tripsApiService.patchTrip(id, this.tripDraftService.patchOf(this.draft(), trip))
+      ? this.tripsApiService.patchTrip(
+          id,
+          this.tripDraftService.patchOf(this.draft(), {
+            draft: this.saved(),
+            version: trip.version,
+          }),
+        )
       : this.tripsApiService.putTrip(id, this.tripDraftService.putOf(this.draft()));
     this.tripsService.save(saving, () => {
       this.tripsDialogService.close();

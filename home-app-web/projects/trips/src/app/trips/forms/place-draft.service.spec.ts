@@ -36,6 +36,8 @@ describe('PlaceDraftService', () => {
     service = TestBed.inject(PlaceDraftService);
   });
 
+  const openedAt = (shown: Place) => ({ draft: service.draftOf(shown), version: shown.version });
+
   it('asks for a name', () => {
     expect(service.errorsOf(service.empty()).name).toBe('trips.validation.name');
   });
@@ -68,10 +70,16 @@ describe('PlaceDraftService', () => {
   it('clears the time with an empty text', () => {
     const draft = { ...service.draftOf(PLACE), time: '' };
 
-    expect(service.patchOf(draft, PLACE)).toEqual({ version: 3, time: '' });
+    expect(service.patchOf(draft, openedAt(PLACE))).toEqual({ version: 3, time: '' });
   });
 
   it('sends nothing but the version when nothing changed', () => {
-    expect(service.patchOf(service.draftOf(PLACE), PLACE)).toEqual({ version: 3 });
+    expect(service.patchOf(service.draftOf(PLACE), openedAt(PLACE))).toEqual({ version: 3 });
+  });
+  it('sends only what was typed, against the newest version, when somebody changed the place meanwhile', () => {
+    const opened = { draft: service.draftOf({ ...PLACE, time: undefined }), version: 7 };
+    const draft = { ...opened.draft, name: 'Wawel i katedra' };
+
+    expect(service.patchOf(draft, opened)).toEqual({ version: 7, name: 'Wawel i katedra' });
   });
 });

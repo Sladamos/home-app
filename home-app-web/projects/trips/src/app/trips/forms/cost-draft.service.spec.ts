@@ -23,6 +23,8 @@ describe('CostDraftService', () => {
     service = TestBed.inject(CostDraftService);
   });
 
+  const openedAt = (shown: Cost) => ({ draft: service.draftOf(shown), version: shown.version });
+
   it('starts in złoty paid by nobody yet', () => {
     expect(service.empty()).toEqual({
       name: '',
@@ -76,10 +78,26 @@ describe('CostDraftService', () => {
   it('clears the payer and keeps the rate when only the name changes', () => {
     const draft = { ...service.draftOf(COST), name: 'Bilety do muzeum', paidBy: '' };
 
-    expect(service.patchOf(draft, COST)).toEqual({
+    expect(service.patchOf(draft, openedAt(COST))).toEqual({
       version: 5,
       name: 'Bilety do muzeum',
       paidBy: '',
     });
+  });
+  it('sends only what was typed, against the newest version, when somebody changed the cost meanwhile', () => {
+    const opened = {
+      draft: service.draftOf({ ...COST, amount: 9_000, currency: 'USD' }),
+      version: 8,
+    };
+    const draft = { ...opened.draft, name: 'Bilety do muzeum' };
+
+    expect(service.patchOf(draft, opened)).toEqual({ version: 8, name: 'Bilety do muzeum' });
+  });
+
+  it('sends a typed rate even when it equals the one saved before', () => {
+    const opened = { draft: service.draftOf(COST), version: 5 };
+    const draft = { ...opened.draft, rate: '4,25' };
+
+    expect(service.patchOf(draft, opened)).toEqual({ version: 5, rate: 4.25 });
   });
 });

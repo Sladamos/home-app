@@ -27,6 +27,8 @@ export async function postgresDatabase() {
   };
 }
 
+const guestUrlTemplate = 'jdbc:postgresql://{host}:{port}/{database}';
+
 export function startBackend({
   module = 'books',
   port,
@@ -65,6 +67,7 @@ export function startBackend({
       `--trips.backup.directory=${dataFolder}/backup`,
       '--trips.backup.cron=-',
       '--trips.people.cron=-',
+      ...(database.driver ? [`--home-app.guests.url-template=${guestUrlTemplate}`] : []),
       `--home-app.organizer.manuals.directory=${dataFolder}/manuals`,
       '--home-app.organizer.manuals.allow-local-links=true',
       `--logging.file.name=${dataFolder}/${module}.log`,

@@ -129,7 +129,13 @@ export class CostForm implements OnInit {
     }
     const cost = this.cost();
     const saving = cost
-      ? this.tripsApiService.patchCost(cost.id, this.costDraftService.patchOf(this.draft(), cost))
+      ? this.tripsApiService.patchCost(
+          cost.id,
+          this.costDraftService.patchOf(this.draft(), {
+            draft: this.saved(),
+            version: cost.version,
+          }),
+        )
       : this.tripsApiService.putCost(
           crypto.randomUUID(),
           this.costDraftService.putOf(this.draft(), trip.id),

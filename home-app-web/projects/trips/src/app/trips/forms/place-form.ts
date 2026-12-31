@@ -125,13 +125,16 @@ export class PlaceForm implements OnInit {
   }
 
   private changing(place: Place): Observable<Trip | null> {
-    const patch = this.placeDraftService.patchOf(this.draft(), place);
+    const patch = this.placeDraftService.patchOf(this.draft(), {
+      draft: this.saved(),
+      version: place.version,
+    });
     const patching =
       Object.keys(patch).length > 1
         ? this.tripsApiService.patchPlace(place.id, patch)
         : of<Trip | null>(null);
     const day = this.draft().day;
-    if (day === (place.day ?? '')) {
+    if (day === this.saved().day) {
       return patching;
     }
     return patching.pipe(switchMap((changed) => this.moving(place, { changed, day })));
