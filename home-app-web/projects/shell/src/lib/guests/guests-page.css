@@ -1,0 +1,113 @@
+:host {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+p {
+  margin: 0;
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.line {
+  display: flex;
+  gap: 8px;
+}
+
+.line input {
+  flex: 1;
+  min-width: 0;
+}
+
+input:not([type='checkbox']),
+textarea {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+textarea {
+  resize: vertical;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+label.row {
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.guests {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guest,
+.adding,
+.code-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--soft-line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--warn);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.code-box code {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--field);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.error,
+.warn {
+  color: var(--danger);
+  font-weight: 600;
+}

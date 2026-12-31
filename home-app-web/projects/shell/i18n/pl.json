@@ -107,5 +107,66 @@
       "outdated": "Kopia nie powstała: najpierw zaktualizuj moduł {{module}}.",
       "offline": "Nie udało się pobrać kopii. Spróbuj ponownie."
     }
+  },
+  "guests": {
+    "title": "Goście",
+    "unavailable": "Goście działają z bazą w chmurze.",
+    "hostName": "Twoje imię, które widzą goście",
+    "save": "Zapisz",
+    "add": "Dodaj gościa",
+    "name": "Imię gościa",
+    "blocked": "Zablokowany",
+    "block": "Zablokuj",
+    "unblock": "Odblokuj",
+    "code": {
+      "title": "Kod dla: {{name}}",
+      "once": "Ten kod widzisz tylko teraz. Nowy kod unieważnia poprzedni.",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "done": "Gotowe"
+    },
+    "newCode": {
+      "action": "Nowy kod",
+      "title": "Dać nowy kod?",
+      "text": "Stary kod przestanie działać. {{name}} wklei nowy u siebie.",
+      "ok": "Nowy kod"
+    },
+    "remove": {
+      "action": "Usuń",
+      "title": "Usunąć gościa?",
+      "text": "{{name}} straci dostęp do wszystkiego, co mu udostępniasz.",
+      "ok": "Usuń"
+    },
+    "discard": {
+      "title": "Odrzucić gościa?",
+      "text": "Masz niezapisane zmiany.",
+      "stay": "Zostań",
+      "ok": "Odrzuć"
+    },
+    "host": {
+      "title": "Dołącz kodem",
+      "code": "Kod od osoby, która Ci udostępnia",
+      "connect": "Połącz",
+      "connected": "Połączono z: {{name}}",
+      "unreachable": "Baza {{name}} nie odpowiada",
+      "disconnect": {
+        "action": "Odłącz",
+        "title": "Odłączyć?",
+        "text": "Przestaniesz widzieć to, co udostępnia {{name}}. Twoje dane zostają.",
+        "ok": "Odłącz"
+      }
+    },
+    "errors": {
+      "failed": "Nie udało się. Spróbuj jeszcze raz.",
+      "unavailable": "Goście działają z bazą w chmurze.",
+      "hostName": "Najpierw wpisz swoje imię.",
+      "name": "Wpisz imię do 40 znaków.",
+      "module": "Tego modułu nie da się udostępnić.",
+      "code": "To nie jest kod HomeApp.",
+      "unreachable": "Baza z tego kodu nie odpowiada. Kod mógł zostać zablokowany albo zmieniony.",
+      "notFound": "Tego gościa już nie ma.",
+      "login": "Nie udało się. Spróbuj jeszcze raz.",
+      "request": "Nie udało się. Spróbuj jeszcze raz."
+    }
   }
 }

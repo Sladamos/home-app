@@ -7,6 +7,7 @@ import { LocalFormatService } from '../core/i18n/local-format.service';
 import { LanguageService } from '../core/i18n/language.service';
 import { AppTheme } from '../core/theme/app-theme';
 import { ThemeService } from '../core/theme/theme.service';
+import { GuestsPage } from '../guests/guests-page';
 import { PhonesPage } from '../phones/phones-page';
 import { DesktopShortcutService } from './desktop-shortcut.service';
 import { ModuleChoiceService, OfferedModule } from './module-choice.service';
@@ -20,7 +21,7 @@ const THEMES: readonly AppTheme[] = ['light', 'dark'];
 
 @Component({
   selector: 'app-settings-page',
-  imports: [AppIcon, NgComponentOutlet, PhonesPage, SettingsBox, TranslocoDirective],
+  imports: [AppIcon, GuestsPage, NgComponentOutlet, PhonesPage, SettingsBox, TranslocoDirective],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

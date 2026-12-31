@@ -11,6 +11,9 @@
 	</parent>
 
 	<artifactId>home-app-core</artifactId>
+	<properties>
+		<jna.version>5.19.1</jna.version>
+	</properties>
 
 	<dependencies>
 		<dependency>
@@ -56,6 +59,11 @@
 		<dependency>
 			<groupId>com.google.zxing</groupId>
 			<artifactId>core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.java.dev.jna</groupId>
+			<artifactId>jna-platform</artifactId>
+			<version>${jna.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.postgresql</groupId>

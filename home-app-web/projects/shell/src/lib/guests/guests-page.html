@@ -1,0 +1,211 @@
+<ng-container *transloco="let t">
+  <app-settings-box data-testid="settings-guests" [heading]="t('guests.title')">
+    @if (!guestsService.available()) {
+      <p class="quiet" data-testid="guests-unavailable">{{ t('guests.unavailable') }}</p>
+    } @else {
+      <label class="field">
+        <span>{{ t('guests.hostName') }}</span>
+        <span class="line">
+          <input
+            data-testid="host-name"
+            maxlength="40"
+            autocomplete="off"
+            [value]="hostNameShown()"
+            (input)="typeHostName($event)"
+            (keydown.enter)="saveHostName()"
+          />
+          @if (hostNameChanged()) {
+            <button
+              type="button"
+              class="btn primary"
+              data-testid="host-name-save"
+              (click)="saveHostName()"
+            >
+              {{ t('guests.save') }}
+            </button>
+          }
+        </span>
+      </label>
+
+      @if (guestsService.shownCode(); as shown) {
+        <div class="code-box" data-testid="guest-code-box">
+          <strong>{{ t('guests.code.title', { name: shown.guestName }) }}</strong>
+          <code data-testid="guest-code">{{ shown.code }}</code>
+          <p class="quiet">{{ t('guests.code.once') }}</p>
+          <div class="actions">
+            <button
+              type="button"
+              class="btn"
+              data-testid="guest-code-copy"
+              (click)="copyCode(shown.code)"
+            >
+              <app-icon name="copy" />{{ t(copied() ? 'guests.code.copied' : 'guests.code.copy') }}
+            </button>
+            <button
+              type="button"
+              class="btn primary"
+              data-testid="guest-code-done"
+              (click)="hideCode()"
+            >
+              {{ t('guests.code.done') }}
+            </button>
+          </div>
+        </div>
+      }
+
+      <ul class="guests">
+        @for (guest of guestsService.guests(); track guest.id) {
+          <li class="guest" data-testid="guest">
+            <div class="head">
+              <strong>{{ guest.name }}</strong>
+              @if (guest.blocked) {
+                <span class="pill" data-testid="guest-blocked">{{ t('guests.blocked') }}</span>
+              }
+            </div>
+            @for (module of guestsService.modules(); track module.id) {
+              <label class="row">
+                <span>{{ module.names[languageService.current()] }}</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  [attr.data-testid]="'guest-' + guest.id + '-' + module.id"
+                  [checked]="guest.modules.includes(module.id)"
+                  (change)="changeShare(guest, module.id, $event)"
+                />
+              </label>
+            }
+            <div class="actions">
+              <button
+                type="button"
+                class="btn"
+                data-testid="guest-new-code"
+                [disabled]="guestsService.working()"
+                (click)="guestsService.newCode(guest)"
+              >
+                {{ t('guests.newCode.action') }}
+              </button>
+              <button
+                type="button"
+                class="btn"
+                data-testid="guest-block"
+                (click)="guestsService.block(guest)"
+              >
+                {{ t(guest.blocked ? 'guests.unblock' : 'guests.block') }}
+              </button>
+              <button
+                type="button"
+                class="btn danger"
+                data-testid="guest-remove"
+                (click)="guestsService.remove(guest)"
+              >
+                {{ t('guests.remove.action') }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (adding()) {
+        <form class="adding" (submit)="$event.preventDefault(); saveGuest()">
+          <label class="field">
+            <span>{{ t('guests.name') }}</span>
+            <input
+              data-testid="guest-name"
+              maxlength="40"
+              autocomplete="off"
+              [value]="newName()"
+              (input)="typeName($event)"
+            />
+          </label>
+          @for (module of guestsService.modules(); track module.id) {
+            <label class="row">
+              <span>{{ module.names[languageService.current()] }}</span>
+              <input
+                type="checkbox"
+                role="switch"
+                [attr.data-testid]="'guest-module-' + module.id"
+                [checked]="newModules().includes(module.id)"
+                (change)="toggleNewModule(module.id)"
+              />
+            </label>
+          }
+          <div class="actions">
+            <button type="button" class="btn" data-testid="guest-cancel" (click)="cancelAdding()">
+              {{ t('app.cancel') }}
+            </button>
+            <button
+              type="submit"
+              class="btn primary"
+              data-testid="guest-save"
+              [disabled]="!newName().trim() || guestsService.working()"
+            >
+              {{ t('guests.add') }}
+            </button>
+          </div>
+        </form>
+      } @else if (guestsService.hostName()) {
+        <div class="actions">
+          <button type="button" class="btn" data-testid="guest-add" (click)="startAdding()">
+            <app-icon name="plus" />{{ t('guests.add') }}
+          </button>
+        </div>
+      }
+    }
+  </app-settings-box>
+
+  <app-settings-box data-testid="settings-host" [heading]="t('guests.host.title')">
+    @switch (guestsService.host().state) {
+      @case ('NONE') {
+        <label class="field">
+          <span>{{ t('guests.host.code') }}</span>
+          <textarea
+            rows="3"
+            data-testid="host-code"
+            spellcheck="false"
+            [value]="hostCode()"
+            (input)="typeCode($event)"
+          ></textarea>
+        </label>
+        @if (guestsService.hostError(); as error) {
+          <p class="error" role="alert" data-testid="host-error">{{ t(error) }}</p>
+        }
+        <div class="actions">
+          <button
+            type="button"
+            class="btn primary"
+            data-testid="host-connect"
+            [disabled]="!hostCode().trim() || guestsService.working()"
+            (click)="connect()"
+          >
+            {{ t('guests.host.connect') }}
+          </button>
+        </div>
+      }
+      @default {
+        <div class="row">
+          <span
+            data-testid="host-state"
+            [class.warn]="guestsService.host().state === 'UNREACHABLE'"
+          >
+            {{
+              t(
+                guestsService.host().state === 'CONNECTED'
+                  ? 'guests.host.connected'
+                  : 'guests.host.unreachable',
+                { name: guestsService.host().hostName }
+              )
+            }}
+          </span>
+          <button
+            type="button"
+            class="btn danger"
+            data-testid="host-disconnect"
+            (click)="guestsService.disconnect()"
+          >
+            {{ t('guests.host.disconnect.action') }}
+          </button>
+        </div>
+      }
+    }
+  </app-settings-box>
+</ng-container>
