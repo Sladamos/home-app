@@ -25,6 +25,8 @@ describe('StayDraftService', () => {
     service = TestBed.inject(StayDraftService);
   });
 
+  const openedAt = (shown: Stay) => ({ draft: service.draftOf(shown), version: shown.version });
+
   it('starts with the dates of the trip', () => {
     const draft = service.empty({ startsOn: '2027-05-01', endsOn: '2027-05-03' });
 
@@ -50,10 +52,16 @@ describe('StayDraftService', () => {
   it('clears the price and the check-in when they are emptied', () => {
     const draft = { ...service.draftOf(STAY), price: '', checkIn: '' };
 
-    expect(service.patchOf(draft, STAY)).toEqual({ version: 2, price: {}, checkIn: '' });
+    expect(service.patchOf(draft, openedAt(STAY))).toEqual({ version: 2, price: {}, checkIn: '' });
   });
 
   it('sends nothing but the version when nothing changed', () => {
-    expect(service.patchOf(service.draftOf(STAY), STAY)).toEqual({ version: 2 });
+    expect(service.patchOf(service.draftOf(STAY), openedAt(STAY))).toEqual({ version: 2 });
+  });
+  it('sends only what was typed, against the newest version, when somebody changed the stay meanwhile', () => {
+    const opened = { draft: service.draftOf({ ...STAY, priceGrosze: undefined }), version: 6 };
+    const draft = { ...opened.draft, note: 'Klucze u sąsiadki' };
+
+    expect(service.patchOf(draft, opened)).toEqual({ version: 6, note: 'Klucze u sąsiadki' });
   });
 });

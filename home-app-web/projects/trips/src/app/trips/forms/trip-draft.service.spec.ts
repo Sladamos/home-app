@@ -24,6 +24,8 @@ describe('TripDraftService', () => {
     service = TestBed.inject(TripDraftService);
   });
 
+  const openedAt = (shown: Trip) => ({ draft: service.draftOf(shown), version: shown.version });
+
   it('asks for a place and for the first day of a dated trip', () => {
     const errors = service.errorsOf(service.empty(true));
 
@@ -66,7 +68,7 @@ describe('TripDraftService', () => {
   it('sends only what changed, and the dates as a whole', () => {
     const draft = { ...service.draftOf(TRIP), endsOn: '2027-05-04' };
 
-    expect(service.patchOf(draft, TRIP)).toEqual({
+    expect(service.patchOf(draft, openedAt(TRIP))).toEqual({
       version: 4,
       dates: { startsOn: '2027-05-01', endsOn: '2027-05-04' },
     });
@@ -75,10 +77,16 @@ describe('TripDraftService', () => {
   it('clears the dates when a planned trip becomes an idea', () => {
     const draft = { ...service.draftOf(TRIP), dated: false };
 
-    expect(service.patchOf(draft, TRIP)).toEqual({ version: 4, dates: {} });
+    expect(service.patchOf(draft, openedAt(TRIP))).toEqual({ version: 4, dates: {} });
   });
 
   it('sends nothing but the version when nothing changed', () => {
-    expect(service.patchOf(service.draftOf(TRIP), TRIP)).toEqual({ version: 4 });
+    expect(service.patchOf(service.draftOf(TRIP), openedAt(TRIP))).toEqual({ version: 4 });
+  });
+  it('sends only what was typed, against the newest version, when somebody changed the trip meanwhile', () => {
+    const opened = { draft: service.draftOf({ ...TRIP, note: '' }), version: 9 };
+    const draft = { ...opened.draft, place: 'Kraków i Wieliczka' };
+
+    expect(service.patchOf(draft, opened)).toEqual({ version: 9, place: 'Kraków i Wieliczka' });
   });
 });
