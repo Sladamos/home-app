@@ -2,13 +2,13 @@ name: Release
 
 on:
   push:
-    tags: ['core-pc-v*.*.*', 'books-pc-v*.*.*', 'finance-pc-v*.*.*', 'organizer-pc-v*.*.*', 'sport-pc-v*.*.*', 'phone-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
+    tags: ['core-pc-v*.*.*', 'books-pc-v*.*.*', 'finance-pc-v*.*.*', 'organizer-pc-v*.*.*', 'sport-pc-v*.*.*', 'trips-pc-v*.*.*', 'phone-v*.*.*', 'books-mobile-v*.*.*', 'v*.*.*']
   workflow_dispatch:
     inputs:
       app:
-        description: 'What changed: core-pc (HomeApp on the computer), books-pc (the library module), finance-pc (the finance module), organizer-pc (the organizer module), sport-pc (the sport module), phone (HomeApp on the phone; books-mobile is its old name) or both apps'
+        description: 'What changed: core-pc (HomeApp on the computer), books-pc (the library module), finance-pc (the finance module), organizer-pc (the organizer module), sport-pc (the sport module), trips-pc (the trips module), phone (HomeApp on the phone; books-mobile is its old name) or both apps'
         type: choice
-        options: [core-pc, books-pc, finance-pc, organizer-pc, sport-pc, phone, books-mobile, both]
+        options: [core-pc, books-pc, finance-pc, organizer-pc, sport-pc, trips-pc, phone, books-mobile, both]
         default: core-pc
       version:
         description: 'Version to release from main, e.g. 1.2.0 (leave empty for a test build without a release)'
@@ -57,6 +57,7 @@ jobs:
               finance-pc-v*) app=finance-pc ;;
               organizer-pc-v*) app=organizer-pc ;;
               sport-pc-v*) app=sport-pc ;;
+              trips-pc-v*) app=trips-pc ;;
               phone-v*) app=phone ;;
               books-mobile-v*) app=books-mobile ;;
               *) app=both ;;
@@ -105,7 +106,7 @@ jobs:
             if [[ "$app" == "phone" || "$app" == "books-mobile" ]]; then
               previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/phone-v*' 'refs/tags/books-mobile-v*' 'refs/tags/v*' | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             fi
-            if [[ "$app" == "books-pc" || "$app" == "finance-pc" || "$app" == "organizer-pc" || "$app" == "sport-pc" ]]; then
+            if [[ "$app" == "books-pc" || "$app" == "finance-pc" || "$app" == "organizer-pc" || "$app" == "sport-pc" || "$app" == "trips-pc" ]]; then
               previous=$(git for-each-ref --sort=-creatordate --format='%(refname:short)' "refs/tags/$app-v*" | awk '!/(^|-)v0[.]0[.]/ && !found { print; found = 1 }')
             fi
             shared_web=(home-app-web/projects/shell home-app-web/package.json home-app-web/package-lock.json home-app-web/angular.json)
@@ -119,6 +120,8 @@ jobs:
               app_files=(home-app-organizer home-app-web/projects/organizer "${shared_web[@]}" changes/organizer)
             elif [[ "$app" == "sport-pc" ]]; then
               app_files=(home-app-sport home-app-web/projects/sport "${shared_web[@]}" changes/sport)
+            elif [[ "$app" == "trips-pc" ]]; then
+              app_files=(home-app-trips home-app-web/projects/trips "${shared_web[@]}" changes/trips)
             else
               app_files=(. ':!home-app-scanner')
             fi
@@ -344,7 +347,7 @@ jobs:
 
   module:
     needs: version
-    if: needs.version.outputs.app == 'books-pc' || needs.version.outputs.app == 'finance-pc' || needs.version.outputs.app == 'organizer-pc' || needs.version.outputs.app == 'sport-pc'
+    if: needs.version.outputs.app == 'books-pc' || needs.version.outputs.app == 'finance-pc' || needs.version.outputs.app == 'organizer-pc' || needs.version.outputs.app == 'sport-pc' || needs.version.outputs.app == 'trips-pc'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.version.outputs.number }}
@@ -466,6 +469,7 @@ jobs:
             finance-pc) echo "title=Finanse (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             organizer-pc) echo "title=Organizer (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             sport-pc) echo "title=Sport (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
+            trips-pc) echo "title=Wycieczki (moduł HomeApp) $VERSION" >> "$GITHUB_OUTPUT" ;;
             *) echo "title=HomeApp $VERSION (komputer i telefon)" >> "$GITHUB_OUTPUT" ;;
           esac
           mkdir release-files
