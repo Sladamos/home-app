@@ -155,4 +155,25 @@ describe('TripsService', () => {
     answerEverything();
     backend.expectOne('/api/trips/trips/trip-1').flush(TRIP);
   });
+
+  it('names the owner of the visited trips by the name from the code', () => {
+    start();
+    service.load();
+    backend
+      .expectOne('/api/trips/seat')
+      .flush({ side: 'GUEST', me: 'homeapp_guest_1', hostName: 'Adam' });
+    backend.expectOne('/api/trips/people').flush([
+      { id: 'owner', name: '', owner: true, me: false, active: true },
+      { id: 'homeapp_guest_1', name: 'Ola', owner: false, me: true, active: true },
+      { id: 'homeapp_guest_2', name: 'Kasia', owner: false, me: false, active: true },
+    ]);
+    backend.expectOne('/api/trips/trips').flush([]);
+    backend.expectOne('/api/trips/trash').flush([]);
+    const names = { me: 'Ja', owner: 'Właściciel' };
+
+    expect(service.personName('owner', names)).toBe('Adam');
+    expect(service.personName('homeapp_guest_1', names)).toBe('Ja');
+    expect(service.personName('homeapp_guest_2', names)).toBe('Kasia');
+    expect(service.personName('homeapp_guest_9', names)).toBe('?');
+  });
 });
