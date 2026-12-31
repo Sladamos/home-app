@@ -48,8 +48,8 @@ public class PostgresGuestLogins implements GuestLogins {
     public String open(String login) {
         String role = checked(login);
         String password = randomPassword();
-        Integer existing = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM pg_roles WHERE rolname = ?", Integer.class, role);
+        Integer existing =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM pg_roles WHERE rolname = ?", Integer.class, role);
         String command = existing != null && existing > 0 ? "ALTER" : "CREATE";
         jdbcTemplate.execute(command + " ROLE " + role + " LOGIN INHERIT NOCREATEDB NOCREATEROLE CONNECTION LIMIT "
                 + MOST_CONNECTIONS + " PASSWORD '" + password + "'");

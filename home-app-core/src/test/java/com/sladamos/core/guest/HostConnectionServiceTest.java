@@ -15,7 +15,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 class HostConnectionServiceTest {
 
-    private final EncodedGuestCodes guestCodes = new EncodedGuestCodes(JsonMapper.builder().build());
+    private final EncodedGuestCodes guestCodes =
+            new EncodedGuestCodes(JsonMapper.builder().build());
 
     private final RememberedHostCode hostCodeStore = new RememberedHostCode();
 

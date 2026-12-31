@@ -37,12 +37,15 @@ class GuestServiceTest {
 
     private final RememberedGuests guestRepository = new RememberedGuests();
 
-    private final EncodedGuestCodes guestCodes = new EncodedGuestCodes(JsonMapper.builder().build());
+    private final EncodedGuestCodes guestCodes =
+            new EncodedGuestCodes(JsonMapper.builder().build());
 
     private final List<ShareableModule> shareableModules = List.of(shared("trips"), shared("flat"));
 
-    private final List<HomeAppModule> homeAppModules =
-            List.of(module("trips", "Wycieczki", "Trips"), module("flat", "Mieszkanie", "Flat"), module("books", "Książki", "Books"));
+    private final List<HomeAppModule> homeAppModules = List.of(
+            module("trips", "Wycieczki", "Trips"),
+            module("flat", "Mieszkanie", "Flat"),
+            module("books", "Książki", "Books"));
 
     private final GuestService guestService =
             new GuestService(guestRepository, guestLogins, guestCodes, shareableModules, homeAppModules);
@@ -129,7 +132,8 @@ class GuestServiceTest {
     void blockingKeepsTheCodeAndUnblockingLetsItInAgain() {
         guestService.nameHost(new GuestName("Adam"));
         guestService.put(olaWith("trips"));
-        String password = guestCodes.read(guestService.newCode(OLA).code()).address().password();
+        String password =
+                guestCodes.read(guestService.newCode(OLA).code()).address().password();
 
         GuestsView blocked = guestService.change(blocking(true));
         boolean whileBlocked = guestLogins.canLogIn(OLA_LOGIN);
@@ -169,8 +173,8 @@ class GuestServiceTest {
         guestService.nameHost(new GuestName("Adam"));
         guestService.put(olaWith("trips"));
 
-        GuestsView view = guestService.change(
-                new ChangeGuestCommand(OLA, Optional.of(new GuestName("Aleksandra")), Optional.empty(), Optional.empty()));
+        GuestsView view = guestService.change(new ChangeGuestCommand(
+                OLA, Optional.of(new GuestName("Aleksandra")), Optional.empty(), Optional.empty()));
 
         assertThat(view.guests()).extracting(GuestView::name).containsExactly("Aleksandra");
         assertThat(guestLogins.canLogIn(OLA_LOGIN)).isTrue();
@@ -213,8 +217,7 @@ class GuestServiceTest {
 
     @Test
     void aModuleOfALocalDatabaseHasNoGuests() {
-        SharedGuestService sharedGuestService =
-                new SharedGuestService(guestRepository, new RecordedGuestLogins(false));
+        SharedGuestService sharedGuestService = new SharedGuestService(guestRepository, new RecordedGuestLogins(false));
 
         assertThat(sharedGuestService.guestsOf("trips")).isEmpty();
         assertThat(sharedGuestService.hostName()).isEmpty();

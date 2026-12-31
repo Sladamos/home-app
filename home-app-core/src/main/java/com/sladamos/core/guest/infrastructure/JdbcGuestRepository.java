@@ -78,7 +78,10 @@ public class JdbcGuestRepository implements GuestRepository {
 
     @Override
     public void remove(UUID guestId) {
-        jdbcClient.sql("DELETE FROM home_app.guest WHERE id = :id").param("id", guestId).update();
+        jdbcClient
+                .sql("DELETE FROM home_app.guest WHERE id = :id")
+                .param("id", guestId)
+                .update();
     }
 
     @Override
@@ -111,6 +114,7 @@ public class JdbcGuestRepository implements GuestRepository {
                 .list()
                 .stream()
                 .collect(Collectors.groupingBy(
-                        Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toCollection(HashSet::new))));
+                        Map.Entry::getKey,
+                        Collectors.mapping(Map.Entry::getValue, Collectors.toCollection(HashSet::new))));
     }
 }

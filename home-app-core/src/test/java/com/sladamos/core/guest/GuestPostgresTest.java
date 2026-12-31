@@ -55,7 +55,8 @@ class GuestPostgresTest {
 
     private static final UUID OLA = UUID.randomUUID();
 
-    private final EncodedGuestCodes guestCodes = new EncodedGuestCodes(JsonMapper.builder().build());
+    private final EncodedGuestCodes guestCodes =
+            new EncodedGuestCodes(JsonMapper.builder().build());
 
     private GuestService guestService;
 
@@ -107,19 +108,16 @@ class GuestPostgresTest {
                 .hasMessageContaining("permission denied");
         assertThatThrownBy(() -> asGuest.execute("CREATE TABLE trips.mine (id INTEGER)"))
                 .hasMessageContaining("permission denied");
-        assertThatThrownBy(() -> asGuest.execute("DELETE FROM trips.trip"))
-                .hasMessageContaining("permission denied");
+        assertThatThrownBy(() -> asGuest.execute("DELETE FROM trips.trip")).hasMessageContaining("permission denied");
     }
 
     @Test
     void blockingShutsTheDoorAndUnblockingOpensItForTheSameCode() {
         GuestCode code = invitedOla();
 
-        guestService.change(new ChangeGuestCommand(
-                OLA, Optional.empty(), Optional.empty(), Optional.of(true)));
+        guestService.change(new ChangeGuestCommand(OLA, Optional.empty(), Optional.empty(), Optional.of(true)));
         boolean whileBlocked = answers(code);
-        guestService.change(new ChangeGuestCommand(
-                OLA, Optional.empty(), Optional.empty(), Optional.of(false)));
+        guestService.change(new ChangeGuestCommand(OLA, Optional.empty(), Optional.empty(), Optional.of(false)));
 
         assertThat(whileBlocked).isFalse();
         assertThat(answers(code)).isTrue();
@@ -139,8 +137,7 @@ class GuestPostgresTest {
     void takingTheModuleBackTakesTheRights() {
         GuestCode code = invitedOla();
 
-        guestService.change(new ChangeGuestCommand(
-                OLA, Optional.empty(), Optional.of(Set.of()), Optional.empty()));
+        guestService.change(new ChangeGuestCommand(OLA, Optional.empty(), Optional.of(Set.of()), Optional.empty()));
 
         assertThatThrownBy(() -> new JdbcTemplate(guestDataSource(code)).queryForList("SELECT * FROM trips.trip"))
                 .hasMessageContaining("permission denied");
@@ -180,9 +177,8 @@ class GuestPostgresTest {
     void theModuleLearnsTheLoginOfItsGuest() {
         invitedOla();
 
-        assertThat(sharedGuestService.guestsOf("trips"))
-                .singleElement()
-                .satisfies(guest -> assertThat(guest.login()).startsWith("homeapp_guest_"));
+        assertThat(sharedGuestService.guestsOf("trips")).singleElement().satisfies(guest -> assertThat(guest.login())
+                .startsWith("homeapp_guest_"));
     }
 
     private GuestCode invitedOla() {
@@ -190,7 +186,11 @@ class GuestPostgresTest {
         GuestCode written = guestCodes.read(guestService.newCode(OLA).code());
         GuestAddress address = written.address();
         GuestAddress reachable = new GuestAddress(
-                POSTGRES.getHost(), POSTGRES.getMappedPort(5432), address.database(), address.user(), address.password());
+                POSTGRES.getHost(),
+                POSTGRES.getMappedPort(5432),
+                address.database(),
+                address.user(),
+                address.password());
         return new GuestCode(reachable, written.hostName());
     }
 
@@ -214,7 +214,9 @@ class GuestPostgresTest {
     }
 
     private static void executeAsSuperuser(String... statements) throws SQLException {
-        execute(DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()), statements);
+        execute(
+                DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()),
+                statements);
     }
 
     private static void executeAsOwner(String... statements) throws SQLException {
@@ -222,7 +224,8 @@ class GuestPostgresTest {
     }
 
     private static void execute(Connection connection, String... statements) throws SQLException {
-        try (connection; Statement statement = connection.createStatement()) {
+        try (connection;
+                Statement statement = connection.createStatement()) {
             for (String sql : statements) {
                 statement.execute(sql);
             }

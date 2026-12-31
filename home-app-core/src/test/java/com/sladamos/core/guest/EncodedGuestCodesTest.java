@@ -14,7 +14,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 class EncodedGuestCodesTest {
 
-    private final EncodedGuestCodes guestCodes = new EncodedGuestCodes(JsonMapper.builder().build());
+    private final EncodedGuestCodes guestCodes =
+            new EncodedGuestCodes(JsonMapper.builder().build());
 
     @Test
     void readsWhatItWrote() {

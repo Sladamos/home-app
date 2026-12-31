@@ -9,15 +9,30 @@ import org.springframework.stereotype.Service;
 @Service
 public class SharedGuestService implements GuestDirectory {
 
-    public SharedGuestService(GuestRepository guestRepository, GuestLogins guestLogins) {}
+    private final GuestRepository guestRepository;
+    private final GuestLogins guestLogins;
+
+    public SharedGuestService(GuestRepository guestRepository, GuestLogins guestLogins) {
+        this.guestRepository = guestRepository;
+        this.guestLogins = guestLogins;
+    }
 
     @Override
     public Optional<String> hostName() {
-        throw new UnsupportedOperationException();
+        if (!guestLogins.isAvailable()) {
+            return Optional.empty();
+        }
+        return guestRepository.hostName().map(GuestName::value);
     }
 
     @Override
     public List<SharedGuest> guestsOf(String moduleId) {
-        throw new UnsupportedOperationException();
+        if (!guestLogins.isAvailable()) {
+            return List.of();
+        }
+        return guestRepository.all().stream()
+                .filter(guest -> guest.modules().contains(moduleId))
+                .map(guest -> new SharedGuest(guest.id(), guest.name().value(), guest.login()))
+                .toList();
     }
 }
