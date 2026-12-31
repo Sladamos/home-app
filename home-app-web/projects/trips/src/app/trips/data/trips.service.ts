@@ -103,7 +103,10 @@ export class TripsService {
     if (!person) {
       return '?';
     }
-    return person.name || (person.owner ? names.owner : '?');
+    if (person.name) {
+      return person.name;
+    }
+    return person.owner ? (this.seat()?.hostName ?? names.owner) : '?';
   }
 
   /** Runs a change of the trips; the answer is the whole changed trip, or nothing for the trash. */
