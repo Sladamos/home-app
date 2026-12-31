@@ -1,0 +1,118 @@
+<ng-container *transloco="let t">
+  <div
+    class="chips"
+    role="toolbar"
+    [class.unloaded]="!tripsService.ready()"
+    [attr.aria-label]="t('module.name')"
+  >
+    @for (place of places(); track place.name) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="place.open"
+        (click)="open(place.address)"
+      >
+        {{ t('trips.side.' + place.name) }} <b>{{ place.count }}</b>
+      </button>
+    }
+  </div>
+  <input
+    #backupFile
+    type="file"
+    accept=".zip"
+    hidden
+    data-testid="backup-file"
+    [attr.aria-label]="t('trips.backup.restore')"
+    (change)="restoreBackup($event)"
+  />
+  <div class="body" [class.unloaded]="!tripsService.ready()">
+    <aside class="side">
+      <div class="side-menu">
+        @for (place of places(); track place.name) {
+          @if (place.name === 'trash') {
+            <h3>{{ t('trips.side.cleaning') }}</h3>
+          }
+          <button
+            type="button"
+            [attr.data-testid]="'open-' + place.name"
+            [attr.aria-pressed]="place.open"
+            (click)="open(place.address)"
+          >
+            {{ t('trips.side.' + place.name) }} <b>{{ place.count }}</b>
+          </button>
+        }
+        @if (!tripsService.isGuest()) {
+          <h3>{{ t('trips.side.backup') }}</h3>
+          <button
+            type="button"
+            class="side-action"
+            data-testid="backup-download"
+            [disabled]="tripsBackupService.busy() || tripsService.readOnly()"
+            (click)="tripsBackupService.download()"
+          >
+            {{ t('trips.backup.download') }} <app-icon name="download" />
+          </button>
+          <button
+            type="button"
+            class="side-action"
+            data-testid="backup-restore"
+            [disabled]="tripsBackupService.busy() || tripsService.readOnly()"
+            (click)="backupFile.click()"
+          >
+            {{ t('trips.backup.restore') }} <app-icon name="upload" />
+          </button>
+        }
+      </div>
+    </aside>
+    <div class="main" id="main" data-testid="trips-page">
+      @switch (tripsService.loading()) {
+        @case ('READY') {
+          @if (tripsService.readOnly()) {
+            <p class="offline" role="status" data-testid="read-only">
+              @if (tripsService.seat()?.hostName; as host) {
+                {{ t('trips.offlineAt', { host }) }}
+              } @else {
+                {{ t('trips.offlineHere') }}
+              }
+            </p>
+          } @else if (tripsService.seat()?.hostName; as host) {
+            <p class="visiting" data-testid="visiting">{{ t('trips.visiting', { host }) }}</p>
+          }
+          <router-outlet />
+        }
+        @case ('FAILED') {
+          <div class="empty" data-testid="load-failed">
+            <strong>{{ t('trips.error.load') }}</strong>
+            <button type="button" class="btn" data-testid="retry" (click)="tripsService.load()">
+              {{ t('trips.retry') }}
+            </button>
+          </div>
+        }
+        @default {
+          <p class="count" role="status">{{ t('trips.loading') }}</p>
+        }
+      }
+    </div>
+  </div>
+  @if (tripsBackupService.work(); as work) {
+    <div class="toast" role="status" data-testid="backup-working">
+      {{ t('trips.backup.working.' + work) }}
+    </div>
+  }
+  @if (tripsDialogService.current(); as opened) {
+    @switch (opened.kind) {
+      @case ('trip') {
+        <app-trip-form [tripId]="opened.id" [idea]="opened.idea" />
+      }
+      @case ('place') {
+        <app-place-form [placeId]="opened.id" />
+      }
+      @case ('stay') {
+        <app-stay-form [stayId]="opened.id" />
+      }
+      @case ('cost') {
+        <app-cost-form [costId]="opened.id" />
+      }
+    }
+  }
+</ng-container>

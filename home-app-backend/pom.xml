@@ -78,6 +78,11 @@
             <artifactId>home-app-sport</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.sladamos</groupId>
+            <artifactId>home-app-trips</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>

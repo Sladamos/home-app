@@ -1,0 +1,144 @@
+<ng-container *transloco="let t">
+  <app-trips-modal
+    testId="cost-form"
+    [heading]="costId() ? t('trips.cost.edit') : t('trips.cost.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="cost-name">{{ t('trips.field.name') }}</label>
+        <input
+          class="in"
+          id="cost-name"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="cost-name-field"
+          [value]="draft().name"
+          [attr.aria-invalid]="!!errors().name"
+          (input)="typed('name', $event)"
+        />
+        @if (errors().name; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="cost-amount">{{ t('trips.cost.amount') }}</label>
+          <input
+            class="in"
+            id="cost-amount"
+            inputmode="decimal"
+            autocomplete="off"
+            data-testid="cost-amount-field"
+            [value]="draft().amount"
+            [attr.aria-invalid]="!!errors().amount"
+            (input)="typed('amount', $event)"
+          />
+          @if (errors().amount; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="cost-currency">{{ t('trips.cost.currency') }}</label>
+          <input
+            class="in"
+            id="cost-currency"
+            list="cost-currencies"
+            maxlength="3"
+            autocomplete="off"
+            data-testid="cost-currency-field"
+            [value]="draft().currency"
+            [attr.aria-invalid]="!!errors().currency"
+            (input)="typed('currency', $event)"
+          />
+          <datalist id="cost-currencies">
+            @for (currency of currencies; track currency) {
+              <option [value]="currency"></option>
+            }
+          </datalist>
+          @if (errors().currency; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      @if (foreign()) {
+        <div class="labelled">
+          <label class="label" for="cost-rate">{{ t('trips.cost.rate') }}</label>
+          <input
+            class="in"
+            id="cost-rate"
+            inputmode="decimal"
+            autocomplete="off"
+            data-testid="cost-rate-field"
+            [placeholder]="rate() !== null ? tripsTextService.rate(rate()!) : ''"
+            [value]="draft().rate"
+            [attr.aria-invalid]="!!errors().rate"
+            (input)="typed('rate', $event)"
+          />
+          @if (errors().rate; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          } @else if (lookup() === 'unknown') {
+            <span class="msg" role="alert">{{ t('trips.rates.unknown') }}</span>
+          } @else if (lookup() === 'unavailable' && rate() === null) {
+            <span class="hint">{{ t('trips.rates.unavailable') }}</span>
+          } @else if (zloty()) {
+            <span class="hint" data-testid="cost-in-zloty">≈ {{ zloty() }}</span>
+          }
+        </div>
+      }
+      <div class="labelled">
+        <span class="label" id="cost-paid-label">{{ t('trips.cost.whoPaid') }}</span>
+        <div class="pick-chips" role="group" aria-labelledby="cost-paid-label">
+          <button
+            type="button"
+            class="chip"
+            data-testid="cost-nobody"
+            [attr.aria-pressed]="!draft().paidBy"
+            (click)="change({ paidBy: '' })"
+          >
+            {{ t('trips.cost.nobodyYet') }}
+          </button>
+          @for (payer of payers(); track payer.id) {
+            <button
+              type="button"
+              class="chip"
+              data-testid="cost-payer"
+              [attr.aria-pressed]="draft().paidBy === payer.id"
+              (click)="change({ paidBy: payer.id })"
+            >
+              {{ payer.name }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (costId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="tripsService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('trips.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('trips.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="tripsService.saving()"
+        >
+          {{ costId() ? t('trips.save') : t('trips.add') }}
+        </button>
+      </div>
+    </form>
+  </app-trips-modal>
+</ng-container>

@@ -252,6 +252,11 @@ select:disabled {
   --logo-glow: 0 8px 24px #15803d59;
 }
 
+[data-accent='coral'] {
+  --logo-bg: linear-gradient(135deg, #ff9a8b, #d9483f);
+  --logo-glow: 0 8px 24px #d9483f59;
+}
+
 input[role='switch'] {
   appearance: none;
   position: relative;

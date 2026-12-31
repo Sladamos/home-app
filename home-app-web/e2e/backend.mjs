@@ -62,6 +62,9 @@ export function startBackend({
       '--sport.backup.cron=-',
       '--sport.files.storage=local',
       `--sport.files.directory=${dataFolder}/sport`,
+      `--trips.backup.directory=${dataFolder}/backup`,
+      '--trips.backup.cron=-',
+      '--trips.people.cron=-',
       `--home-app.organizer.manuals.directory=${dataFolder}/manuals`,
       '--home-app.organizer.manuals.allow-local-links=true',
       `--logging.file.name=${dataFolder}/${module}.log`,
@@ -108,6 +111,7 @@ function lookupArguments(lookupUrl) {
     `--home-app.sport.web.routing-address=${lookupUrl}/valhalla/route`,
     `--home-app.sport.web.heights-address=${lookupUrl}/valhalla/height`,
     `--home-app.sport.web.chess-address=${lookupUrl}/pub`,
+    `--trips.rates.address=${lookupUrl}/nbp`,
     ...['street', 'topographic', 'hiking-trails', 'cycling-trails'].map(
       (layer) =>
         `--home-app.sport.maps.${layer}.address=${lookupUrl}/tiles/${layer}/{z}/{x}/{y}.png`,

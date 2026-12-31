@@ -52,7 +52,8 @@ class ModulesTogetherTest {
                         "flyway_books_history",
                         "flyway_finance_history",
                         "flyway_organizer_history",
-                        "flyway_sport_history");
+                        "flyway_sport_history",
+                        "flyway_trips_history");
     }
 
     @Test
@@ -71,6 +72,13 @@ class ModulesTogetherTest {
     }
 
     @Test
+    void migratesTripsIntoItsOwnSchemaNextToTheOthers() {
+        Integer trips = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM trips.trip", Integer.class);
+
+        assertThat(trips).isZero();
+    }
+
+    @Test
     void backsUpEveryModuleIntoOneFile() throws IOException {
         ModuleBackupFile backup = wholeBackupService.create();
 
@@ -80,11 +88,12 @@ class ModulesTogetherTest {
                 names.add(entry.getName());
             }
         }
-        assertThat(names).hasSize(4);
+        assertThat(names).hasSize(5);
         assertThat(names.get(0)).matches("books-.*\\.zip");
         assertThat(names.get(1)).matches("finance-.*\\.json");
         assertThat(names.get(2)).matches("organizer-.*\\.zip");
         assertThat(names.get(3)).matches("sport-.*\\.zip");
+        assertThat(names.get(4)).matches("trips-.*\\.zip");
     }
 
     @Test

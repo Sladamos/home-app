@@ -11,4 +11,10 @@ function apiOf(module: string) {
   };
 }
 
-export default defineConfig([apiOf('books'), apiOf('finance'), apiOf('organizer'), apiOf('sport')]);
+export default defineConfig([
+  apiOf('books'),
+  apiOf('finance'),
+  apiOf('organizer'),
+  apiOf('sport'),
+  apiOf('trips'),
+]);

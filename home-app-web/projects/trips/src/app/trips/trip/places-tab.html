@@ -1,0 +1,130 @@
+<ng-container *transloco="let t">
+  <div class="toolbar">
+    <div class="filters" role="group" [attr.aria-label]="t('trips.place.filters')">
+      <button
+        type="button"
+        class="chip"
+        data-testid="only-wanted"
+        [attr.aria-pressed]="onlyWanted()"
+        (click)="onlyWanted.set(!onlyWanted())"
+      >
+        ♥ {{ t('trips.place.onlyWanted') }}
+      </button>
+      <button
+        type="button"
+        class="chip"
+        data-testid="only-not-visited"
+        [attr.aria-pressed]="onlyNotVisited()"
+        (click)="onlyNotVisited.set(!onlyNotVisited())"
+      >
+        ✓ {{ t('trips.place.onlyNotVisited') }}
+      </button>
+    </div>
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="add-place"
+      [disabled]="tripsService.readOnly()"
+      (click)="add()"
+    >
+      {{ t('trips.place.add') }}
+    </button>
+  </div>
+  @if (!trip().places.length) {
+    <div class="empty" data-testid="places-empty">{{ t('trips.place.empty') }}</div>
+  } @else if (!shown().length) {
+    <div class="empty" data-testid="places-filtered">{{ t('trips.place.nothingFits') }}</div>
+  } @else {
+    @for (group of groups(); track group.day) {
+      <section
+        class="day-zone"
+        [attr.data-testid]="'day-' + (group.day || 'none')"
+        [hidden]="!group.places.length && moving() === null"
+      >
+        @if (trip().days.length) {
+          <h3 class="day">{{ group.day ? group.title : t('trips.place.noDay') }}</h3>
+        }
+        <div
+          class="timeline drop-day"
+          [class.timed]="timed()"
+          [class.over]="over() === group.day"
+          (dragover)="dragOver(group.day, $event)"
+          (dragleave)="over.set(null)"
+          (drop)="drop(group.day, $event)"
+        >
+          @for (place of group.places; track place.id) {
+            <div
+              class="place"
+              data-testid="place"
+              [attr.data-place]="place.id"
+              [class.been]="mine(place).been"
+              [class.dragged]="moving() === place.id"
+              [class.drop-before]="before() === place.id && over() === group.day"
+              [attr.draggable]="!tripsService.readOnly()"
+              (dragstart)="startDrag(place, $event)"
+              (dragend)="endDrag()"
+            >
+              <span class="when" data-testid="place-time">{{
+                tripsTextService.time(place.time)
+              }}</span>
+              <button
+                type="button"
+                class="dot"
+                data-testid="toggle-visited"
+                [class.on]="mine(place).been"
+                [attr.aria-pressed]="mine(place).been"
+                [attr.aria-label]="t('trips.place.visited') + ': ' + place.name"
+                [attr.title]="t('trips.place.visited')"
+                [disabled]="tripsService.readOnly() || tripsService.saving()"
+                (click)="toggleBeen(place, $event)"
+              >
+                ✓
+              </button>
+              <button type="button" class="box" data-testid="open-place" (click)="edit(place)">
+                <span class="grow">
+                  <strong data-testid="place-name">{{ place.name }}</strong>
+                  @if (place.link) {
+                    <span class="meta"
+                      ><a
+                        class="link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [href]="place.link"
+                        (click)="$event.stopPropagation()"
+                        >{{ t('trips.place.link') }}</a
+                      ></span
+                    >
+                  }
+                  @if (place.note) {
+                    <span class="note">{{ place.note }}</span>
+                  }
+                </span>
+                <span class="wants">
+                  @for (other of others(place); track other.name) {
+                    <span class="mini" data-testid="other-mark"
+                      >{{ other.name
+                      }}<i>{{ other.wants ? '♥' : '' }}{{ other.been ? '✓' : '' }}</i></span
+                    >
+                  }
+                </span>
+              </button>
+              <button
+                type="button"
+                class="heart"
+                data-testid="toggle-wanted"
+                [class.on]="mine(place).wants"
+                [attr.aria-pressed]="mine(place).wants"
+                [attr.aria-label]="t('trips.place.wanted') + ': ' + place.name"
+                [attr.title]="t('trips.place.wanted')"
+                [disabled]="tripsService.readOnly() || tripsService.saving()"
+                (click)="toggleWants(place, $event)"
+              >
+                {{ mine(place).wants ? '♥' : '♡' }}
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+</ng-container>
