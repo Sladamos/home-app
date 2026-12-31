@@ -190,7 +190,15 @@ function sportAnswer(url) {
   if (url.pathname.startsWith('/valhalla/height')) {
     return heightsAnswer(url);
   }
-  return undefined;
+  return ratesAnswer(url);
+}
+
+const RATES = { EUR: 4.25, USD: 3.9, CZK: 0.17 };
+
+function ratesAnswer(url) {
+  const currency = url.pathname.match(/^\/nbp\/a\/([a-z]{3})\/$/i)?.[1]?.toUpperCase();
+  const mid = currency ? RATES[currency] : undefined;
+  return mid ? { code: currency, rates: [{ mid, effectiveDate: '2026-12-30' }] } : undefined;
 }
 
 export function startLookupStub(port) {
