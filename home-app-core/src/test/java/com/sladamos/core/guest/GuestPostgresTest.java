@@ -66,7 +66,8 @@ class GuestPostgresTest {
     static void prepareADatabaseWithASharedSchema() throws SQLException {
         executeAsSuperuser(
                 "CREATE ROLE " + OWNER + " LOGIN CREATEROLE PASSWORD '" + OWNER_PASSWORD + "'",
-                "GRANT CREATE ON DATABASE " + POSTGRES.getDatabaseName() + " TO " + OWNER);
+                "GRANT CREATE ON DATABASE " + POSTGRES.getDatabaseName() + " TO " + OWNER,
+                "GRANT ALL ON SCHEMA public TO " + OWNER);
         executeAsOwner(
                 "CREATE SCHEMA trips",
                 "CREATE TABLE trips.trip (id INTEGER PRIMARY KEY, place TEXT)",
