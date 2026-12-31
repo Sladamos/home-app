@@ -63,7 +63,9 @@ describe('GuestsPage', () => {
   it('says that guests need the cloud database', async () => {
     const page = await render(guests({ available: false, hostName: null }));
 
-    expect(byTestId(page, 'guests-unavailable').textContent).toContain('Goście działają z bazą w chmurze');
+    expect(byTestId(page, 'guests-unavailable').textContent).toContain(
+      'Goście działają z bazą w chmurze',
+    );
     expect(page.querySelector('[data-testid="guest-add"]')).toBeNull();
   });
 
@@ -91,7 +93,9 @@ describe('GuestsPage', () => {
     byTestId<HTMLInputElement>(page, 'guest-module-trips').click();
     await settle();
     byTestId(page, 'guest-save').click();
-    const put = http.expectOne((request) => request.method === 'PUT' && request.url.startsWith('/api/core/guests/'));
+    const put = http.expectOne(
+      (request) => request.method === 'PUT' && request.url.startsWith('/api/core/guests/'),
+    );
     expect(put.request.body).toEqual({ name: 'Ola', modules: ['trips'] });
     const guestId = put.request.url.split('/').pop();
     put.flush(guests({ guests: [{ ...OLA, id: guestId as string }] }));

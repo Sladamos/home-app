@@ -107,5 +107,66 @@
       "outdated": "No backup was made: update the module {{module}} first.",
       "offline": "Could not download the backup. Try again."
     }
+  },
+  "guests": {
+    "title": "Guests",
+    "unavailable": "Guests work with the cloud database.",
+    "hostName": "Your name, shown to guests",
+    "save": "Save",
+    "add": "Add a guest",
+    "name": "Guest's name",
+    "blocked": "Blocked",
+    "block": "Block",
+    "unblock": "Unblock",
+    "code": {
+      "title": "Code for: {{name}}",
+      "once": "You see this code only now. A new code ends the previous one.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "Done"
+    },
+    "newCode": {
+      "action": "New code",
+      "title": "Give a new code?",
+      "text": "The old code stops working. {{name}} pastes the new one.",
+      "ok": "New code"
+    },
+    "remove": {
+      "action": "Remove",
+      "title": "Remove the guest?",
+      "text": "{{name}} loses access to everything you share.",
+      "ok": "Remove"
+    },
+    "discard": {
+      "title": "Discard the guest?",
+      "text": "You have unsaved changes.",
+      "stay": "Stay",
+      "ok": "Discard"
+    },
+    "host": {
+      "title": "Join with a code",
+      "code": "Code from the person who shares",
+      "connect": "Connect",
+      "connected": "Connected to: {{name}}",
+      "unreachable": "{{name}}'s database does not answer",
+      "disconnect": {
+        "action": "Disconnect",
+        "title": "Disconnect?",
+        "text": "You will stop seeing what {{name}} shares. Your own data stay.",
+        "ok": "Disconnect"
+      }
+    },
+    "errors": {
+      "failed": "That did not work. Try again.",
+      "unavailable": "Guests work with the cloud database.",
+      "hostName": "Write your name first.",
+      "name": "Write a name of up to 40 characters.",
+      "module": "This module cannot be shared.",
+      "code": "This is not a HomeApp code.",
+      "unreachable": "The database of this code does not answer. The code may have been blocked or replaced.",
+      "notFound": "This guest is gone.",
+      "login": "That did not work. Try again.",
+      "request": "That did not work. Try again."
+    }
   }
 }
