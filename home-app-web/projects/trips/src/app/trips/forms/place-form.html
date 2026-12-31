@@ -1,0 +1,150 @@
+<ng-container *transloco="let t">
+  <app-trips-modal
+    testId="place-form"
+    [heading]="placeId() ? t('trips.place.edit') : t('trips.place.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="place-name">{{ t('trips.field.name') }}</label>
+        <input
+          class="in"
+          id="place-name"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="place-name-field"
+          [value]="draft().name"
+          [attr.aria-invalid]="!!errors().name"
+          (input)="typed('name', $event)"
+        />
+        @if (errors().name; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      @if (days().length) {
+        <div class="labelled">
+          <span class="label" id="place-day-label">{{ t('trips.place.day') }}</span>
+          <div class="pick-chips" role="group" aria-labelledby="place-day-label">
+            @for (day of days(); track day) {
+              <button
+                type="button"
+                class="chip"
+                data-testid="place-day"
+                [attr.aria-pressed]="draft().day === day"
+                (click)="change({ day })"
+              >
+                {{ tripsTextService.dayChip(day) }}
+              </button>
+            }
+            <button
+              type="button"
+              class="chip"
+              data-testid="place-no-day"
+              [attr.aria-pressed]="!draft().day"
+              (click)="change({ day: '' })"
+            >
+              {{ t('trips.place.noDay') }}
+            </button>
+          </div>
+        </div>
+      }
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="place-time">{{ t('trips.place.time') }}</label>
+          <input
+            class="in"
+            id="place-time"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="10:00"
+            data-testid="place-time-field"
+            [value]="draft().time"
+            [attr.aria-invalid]="!!errors().time"
+            (input)="typed('time', $event)"
+          />
+          @if (errors().time; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <span class="label" id="place-me-label">{{ t('trips.people.me') }}</span>
+          <div class="pick-chips" role="group" aria-labelledby="place-me-label">
+            <button
+              type="button"
+              class="chip"
+              data-testid="place-wanted"
+              [attr.aria-pressed]="marks().wants"
+              (click)="toggle('wants')"
+            >
+              ♥ {{ t('trips.place.wanted') }}
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-testid="place-visited"
+              [attr.aria-pressed]="marks().been"
+              (click)="toggle('been')"
+            >
+              ✓ {{ t('trips.place.visited') }}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="labelled">
+        <label class="label" for="place-link">{{ t('trips.field.link') }}</label>
+        <input
+          class="in"
+          id="place-link"
+          type="url"
+          autocomplete="off"
+          data-testid="place-link-field"
+          [value]="draft().link"
+          [attr.aria-invalid]="!!errors().link"
+          (input)="typed('link', $event)"
+        />
+        @if (errors().link; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      <div class="labelled">
+        <label class="label" for="place-note">{{ t('trips.field.note') }}</label>
+        <textarea
+          class="in"
+          id="place-note"
+          rows="3"
+          data-testid="place-note-field"
+          [value]="draft().note"
+          (input)="typed('note', $event)"
+        ></textarea>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (placeId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="tripsService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('trips.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('trips.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="tripsService.saving()"
+        >
+          {{ placeId() ? t('trips.save') : t('trips.add') }}
+        </button>
+      </div>
+    </form>
+  </app-trips-modal>
+</ng-container>

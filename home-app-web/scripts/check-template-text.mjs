@@ -3,7 +3,9 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PROJECTS = fileURLToPath(new URL('../projects/', import.meta.url));
-const SOURCE_ROOTS = ['books/src/app/', 'shell/src/lib/'].map((folder) => join(PROJECTS, folder));
+const SOURCE_ROOTS = ['books/src/app/', 'shell/src/lib/', 'trips/src/app/'].map((folder) =>
+  join(PROJECTS, folder),
+);
 const TRANSLATED_ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'alt'];
 const LETTER = /\p{L}/u;
 

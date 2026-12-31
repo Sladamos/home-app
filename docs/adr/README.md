@@ -70,3 +70,4 @@ frameworks and the client technology. Conventions and implementation details
 | [0046](0046-a-broken-module-does-not-stop-homeapp.md) | A broken module does not stop HomeApp | Accepted |
 | [0047](0047-sport-module-with-tracks-as-gpx-files.md) | Sport module with tracks kept as GPX files | Accepted |
 | [0048](0048-guests-of-chosen-modules.md) | Guests of chosen modules | Accepted |
+| [0049](0049-trips-in-the-owners-database.md) | Trips in the owner's database | Accepted |

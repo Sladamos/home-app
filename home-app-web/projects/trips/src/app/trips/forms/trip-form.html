@@ -1,0 +1,121 @@
+<ng-container *transloco="let t">
+  <app-trips-modal
+    testId="trip-form"
+    [heading]="
+      tripId()
+        ? t('trips.trip.edit')
+        : draft().dated
+          ? t('trips.trip.new')
+          : t('trips.trip.newIdea')
+    "
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="trip-place">{{ t('trips.trip.place') }}</label>
+        <input
+          class="in"
+          id="trip-place"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="trip-place-field"
+          [value]="draft().place"
+          [attr.aria-invalid]="!!errors().place"
+          (input)="typed('place', $event)"
+        />
+        @if (errors().place; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      <div class="seg" role="group" [attr.aria-label]="t('trips.trip.when')">
+        <button
+          type="button"
+          data-testid="trip-dated"
+          [attr.aria-pressed]="draft().dated"
+          (click)="change({ dated: true })"
+        >
+          {{ t('trips.trip.dated') }}
+        </button>
+        <button
+          type="button"
+          data-testid="trip-someday"
+          [attr.aria-pressed]="!draft().dated"
+          (click)="change({ dated: false })"
+        >
+          {{ t('trips.when.someday') }}
+        </button>
+      </div>
+      @if (draft().dated) {
+        <div class="two-fields">
+          <div class="labelled">
+            <span class="label" id="trip-starts-label">{{ t('trips.trip.startsOn') }}</span>
+            <app-date-field
+              testId="trip-starts"
+              labelledBy="trip-starts-label"
+              [allowFuture]="true"
+              [value]="draft().startsOn"
+              (valueChange)="change({ startsOn: $event })"
+            />
+            @if (errors().startsOn; as problem) {
+              <span class="msg" role="alert">{{ t(problem) }}</span>
+            }
+          </div>
+          <div class="labelled">
+            <span class="label" id="trip-ends-label">{{ t('trips.trip.endsOn') }}</span>
+            <app-date-field
+              testId="trip-ends"
+              labelledBy="trip-ends-label"
+              [allowFuture]="true"
+              [allowEmpty]="true"
+              [startMonth]="draft().startsOn ? draft().startsOn.slice(0, 7) : null"
+              [value]="draft().endsOn"
+              (valueChange)="change({ endsOn: $event })"
+            />
+            @if (errors().endsOn; as problem) {
+              <span class="msg" role="alert">{{ t(problem) }}</span>
+            }
+          </div>
+        </div>
+      }
+      <div class="labelled">
+        <label class="label" for="trip-note">{{ t('trips.field.note') }}</label>
+        <textarea
+          class="in"
+          id="trip-note"
+          rows="3"
+          data-testid="trip-note-field"
+          [value]="draft().note"
+          (input)="typed('note', $event)"
+        ></textarea>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (tripId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="tripsService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('trips.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('trips.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="tripsService.saving()"
+        >
+          {{ tripId() ? t('trips.save') : t('trips.add') }}
+        </button>
+      </div>
+    </form>
+  </app-trips-modal>
+</ng-container>

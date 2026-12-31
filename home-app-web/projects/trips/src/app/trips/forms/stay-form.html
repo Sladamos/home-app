@@ -1,0 +1,173 @@
+<ng-container *transloco="let t">
+  <app-trips-modal
+    testId="stay-form"
+    [heading]="stayId() ? t('trips.stay.edit') : t('trips.stay.new')"
+    [changed]="changed()"
+    (closed)="leave()"
+  >
+    <form class="task-form" novalidate (submit)="save($event)">
+      <div class="labelled">
+        <label class="label" for="stay-name">{{ t('trips.field.name') }}</label>
+        <input
+          class="in"
+          id="stay-name"
+          autocomplete="off"
+          cdkFocusInitial
+          data-testid="stay-name-field"
+          [value]="draft().name"
+          [attr.aria-invalid]="!!errors().name"
+          (input)="typed('name', $event)"
+        />
+        @if (errors().name; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <span class="label" id="stay-starts-label">{{ t('trips.stay.from') }}</span>
+          <app-date-field
+            testId="stay-starts"
+            labelledBy="stay-starts-label"
+            [allowFuture]="true"
+            [allowEmpty]="true"
+            [value]="draft().startsOn"
+            (valueChange)="change({ startsOn: $event })"
+          />
+        </div>
+        <div class="labelled">
+          <span class="label" id="stay-ends-label">{{ t('trips.stay.to') }}</span>
+          <app-date-field
+            testId="stay-ends"
+            labelledBy="stay-ends-label"
+            [allowFuture]="true"
+            [allowEmpty]="true"
+            [startMonth]="draft().startsOn ? draft().startsOn.slice(0, 7) : null"
+            [value]="draft().endsOn"
+            (valueChange)="change({ endsOn: $event })"
+          />
+          @if (errors().endsOn; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="two-fields">
+        <div class="labelled">
+          <label class="label" for="stay-check-in">{{ t('trips.stay.checkIn') }}</label>
+          <input
+            class="in"
+            id="stay-check-in"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="15:00"
+            data-testid="stay-check-in-field"
+            [value]="draft().checkIn"
+            [attr.aria-invalid]="!!errors().checkIn"
+            (input)="typed('checkIn', $event)"
+          />
+          @if (errors().checkIn; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+        <div class="labelled">
+          <label class="label" for="stay-price">{{ t('trips.stay.price') }}</label>
+          <input
+            class="in"
+            id="stay-price"
+            inputmode="decimal"
+            autocomplete="off"
+            data-testid="stay-price-field"
+            [value]="draft().price"
+            [attr.aria-invalid]="!!errors().price"
+            (input)="typed('price', $event)"
+          />
+          @if (errors().price; as problem) {
+            <span class="msg" role="alert">{{ t(problem) }}</span>
+          }
+        </div>
+      </div>
+      <div class="seg" role="group" [attr.aria-label]="t('trips.stay.booking')">
+        <button
+          type="button"
+          data-testid="stay-not-booked"
+          [attr.aria-pressed]="!draft().booked"
+          (click)="change({ booked: false })"
+        >
+          {{ t('trips.stay.notBooked') }}
+        </button>
+        <button
+          type="button"
+          data-testid="stay-booked-field"
+          [attr.aria-pressed]="draft().booked"
+          (click)="change({ booked: true })"
+        >
+          {{ t('trips.stay.booked') }}
+        </button>
+      </div>
+      <div class="labelled">
+        <label class="label" for="stay-address">{{ t('trips.stay.address') }}</label>
+        <input
+          class="in"
+          id="stay-address"
+          autocomplete="off"
+          data-testid="stay-address-field"
+          [value]="draft().address"
+          (input)="typed('address', $event)"
+        />
+      </div>
+      <div class="labelled">
+        <label class="label" for="stay-link">{{ t('trips.field.link') }}</label>
+        <input
+          class="in"
+          id="stay-link"
+          type="url"
+          autocomplete="off"
+          data-testid="stay-link-field"
+          [value]="draft().link"
+          [attr.aria-invalid]="!!errors().link"
+          (input)="typed('link', $event)"
+        />
+        @if (errors().link; as problem) {
+          <span class="msg" role="alert">{{ t(problem) }}</span>
+        }
+      </div>
+      <div class="labelled">
+        <label class="label" for="stay-note">{{ t('trips.field.note') }}</label>
+        <textarea
+          class="in"
+          id="stay-note"
+          rows="2"
+          data-testid="stay-note-field"
+          [value]="draft().note"
+          (input)="typed('note', $event)"
+        ></textarea>
+      </div>
+      <div class="d-footer" [class.dirty]="changed()">
+        @if (stayId()) {
+          <button
+            type="button"
+            class="btn danger left"
+            data-testid="move-to-trash"
+            [disabled]="tripsService.saving()"
+            (click)="moveToTrash()"
+          >
+            {{ t('trips.trash.moveTo') }}
+          </button>
+        }
+        @if (changed()) {
+          <span class="note">{{ t('trips.form.unsaved') }}</span>
+        }
+        <button type="button" class="btn" data-testid="cancel" (click)="leave()">
+          {{ t('app.cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="btn primary"
+          data-testid="save"
+          [disabled]="tripsService.saving()"
+        >
+          {{ stayId() ? t('trips.save') : t('trips.add') }}
+        </button>
+      </div>
+    </form>
+  </app-trips-modal>
+</ng-container>

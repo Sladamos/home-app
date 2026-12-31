@@ -1,0 +1,239 @@
+{
+  "module": {
+    "name": "Trips"
+  },
+  "trips": {
+    "loading": "Loading trips…",
+    "retry": "Try again",
+    "save": "Save",
+    "add": "Add",
+    "visiting": "Trips from the HomeApp of {{host}}",
+    "offlineAt": "No connection to the HomeApp of {{host}}. You see the trips loaded last, read only.",
+    "offlineHere": "No connection to the database. You see the trips loaded last, read only.",
+    "offline": "No connection to the trips database. Changes cannot be saved now.",
+    "conflict": "Someone changed this meanwhile. The newer version is loaded, try again.",
+    "notFound": "This is gone. It may be in the trash.",
+    "error": {
+      "load": "Could not load Trips",
+      "unexpected": "Something went wrong. Try again.",
+      "offline": "No connection to the app. Check that it is running."
+    },
+    "form": {
+      "unsaved": "Unsaved changes"
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "If you leave now, unsaved changes are lost.",
+      "back": "Back to editing",
+      "ok": "Discard changes"
+    },
+    "toast": {
+      "saved": "Saved"
+    },
+    "field": {
+      "name": "Name",
+      "note": "Note",
+      "link": "Link"
+    },
+    "side": {
+      "planned": "Planned",
+      "ideas": "Ideas",
+      "past": "Past",
+      "trash": "Trash",
+      "cleaning": "Cleaning up",
+      "backup": "Backup"
+    },
+    "lists": {
+      "PLANNED": "Planned",
+      "IDEA": "Ideas",
+      "PAST": "Past",
+      "empty": {
+        "PLANNED": "No planned trips",
+        "IDEA": "No trip ideas",
+        "PAST": "No past trips yet"
+      }
+    },
+    "when": {
+      "someday": "Someday",
+      "days": {
+        "one": "{{count}} day",
+        "other": "{{count}} days",
+        "few": "{{count}} days",
+        "many": "{{count}} days"
+      }
+    },
+    "money": {
+      "zloty": "{{amount}} zł"
+    },
+    "people": {
+      "me": "Me",
+      "you": "You",
+      "owner": "Owner"
+    },
+    "tabs": {
+      "places": "Places",
+      "stays": "Stay",
+      "costs": "Costs"
+    },
+    "trip": {
+      "new": "New trip",
+      "newIdea": "New idea",
+      "edit": "Edit trip",
+      "place": "Where to",
+      "when": "When",
+      "dated": "With dates",
+      "startsOn": "From",
+      "endsOn": "To",
+      "added": "Trip added",
+      "trashed": "The trip is in the trash",
+      "placesStat": {
+        "one": "place",
+        "few": "places",
+        "many": "places",
+        "other": "places"
+      },
+      "costsStat": "costs in total"
+    },
+    "place": {
+      "new": "New place",
+      "edit": "Edit place",
+      "add": "Add place",
+      "day": "Day",
+      "noDay": "No day",
+      "time": "Time",
+      "wanted": "Want",
+      "visited": "Visited",
+      "onlyWanted": "Want",
+      "onlyNotVisited": "Not visited",
+      "filters": "Show only",
+      "link": "Link",
+      "empty": "No places yet",
+      "nothingFits": "No place fits",
+      "none": "no places",
+      "added": "Place added",
+      "trashed": "The place is in the trash",
+      "count": {
+        "one": "{{count}} place",
+        "other": "{{count}} places",
+        "few": "{{count}} places",
+        "many": "{{count}} places"
+      }
+    },
+    "stay": {
+      "new": "New stay",
+      "edit": "Edit stay",
+      "add": "Add stay",
+      "from": "From",
+      "to": "To",
+      "checkIn": "Check-in",
+      "checkInAt": "check-in {{time}}",
+      "price": "Price (zł)",
+      "booking": "Booking",
+      "booked": "Booked",
+      "notBooked": "Not booked",
+      "address": "Address",
+      "empty": "No stay yet",
+      "added": "Stay added",
+      "trashed": "The stay is in the trash",
+      "nights": {
+        "one": "{{count}} night",
+        "other": "{{count}} nights",
+        "few": "{{count}} nights",
+        "many": "{{count}} nights"
+      }
+    },
+    "cost": {
+      "new": "New cost",
+      "edit": "Edit cost",
+      "add": "Add cost",
+      "amount": "Amount",
+      "currency": "Currency",
+      "rate": "Rate (zł for 1)",
+      "whoPaid": "Who paid",
+      "nobodyYet": "Nobody yet",
+      "paidBy": "paid by {{who}}",
+      "total": "Total",
+      "planned": "not paid yet: {{amount}}",
+      "empty": "No costs yet",
+      "added": "Cost added",
+      "trashed": "The cost is in the trash"
+    },
+    "settlement": {
+      "title": "Settlement",
+      "even": "even",
+      "more": "{{who}}: {{amount}} more",
+      "moreThan": "{{who}}: {{amount}} more than {{next}}"
+    },
+    "rates": {
+      "unknown": "The bank does not know this currency",
+      "unavailable": "Could not get the rate from the bank. Type the rate yourself."
+    },
+    "trash": {
+      "moveTo": "Move to trash",
+      "emptyIt": "Empty trash",
+      "restore": "Restore",
+      "empty": "The trash is empty",
+      "ownerOnly": "Only the owner of the trips empties the trash",
+      "left": {
+        "one": "gone in {{count}} day",
+        "other": "gone in {{count}} days",
+        "few": "gone in {{count}} days",
+        "many": "gone in {{count}} days"
+      },
+      "kinds": {
+        "TRIP": "Trip",
+        "PLACE": "Place",
+        "STAY": "Stay",
+        "COST": "Cost"
+      },
+      "confirm": {
+        "title": "Empty the trash?",
+        "text": "Trips, places, stays and costs in the trash are gone for good. In the trash: {{count}}.",
+        "ok": "Empty"
+      }
+    },
+    "backup": {
+      "download": "Download backup",
+      "restore": "Load backup",
+      "downloaded": "The backup is in your downloads.",
+      "restored": "Backup loaded.",
+      "format": "This is not a Trips backup",
+      "shared": "The owner of the trips loads backups at home",
+      "trips": {
+        "one": "{{count}} trip",
+        "other": "{{count}} trips",
+        "few": "{{count}} trips",
+        "many": "{{count}} trips"
+      },
+      "confirm": {
+        "title": "Load the backup?",
+        "text": "Backup from {{date}}: {{contents}}.\nNow: {{current}}.\n\nAll trips, also those in the trash, are replaced with the ones from the backup.",
+        "ok": "Load backup"
+      },
+      "working": {
+        "downloading": "Preparing the file…",
+        "checking": "Checking the file…",
+        "restoring": "Loading the backup…"
+      }
+    },
+    "validation": {
+      "place": "Type where you go",
+      "name": "Type a name",
+      "tooLong": "Too long",
+      "startsOn": "Pick the first day",
+      "dates": "The end must be after the start and at most a year later",
+      "day": "This day is not part of the trip",
+      "time": "Type a time like 9:30",
+      "link": "Type a link starting with https://",
+      "price": "Type a price like 420 or 420.50",
+      "amount": "Type an amount above zero",
+      "currency": "Type a three letter currency code, e.g. EUR",
+      "rate": "Type a rate above zero, e.g. 4.27",
+      "person": "No such person",
+      "position": "Unknown position",
+      "request": "Unreadable data",
+      "trip": "Unknown trip",
+      "version": "Missing version to compare"
+    }
+  }
+}

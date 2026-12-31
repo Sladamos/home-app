@@ -7,6 +7,7 @@ const MODULES = [
   { name: 'finance', backendPrefix: 'finance' },
   { name: 'organizer', backendPrefix: 'organizer' },
   { name: 'sport', backendPrefix: 'sport' },
+  { name: 'trips', backendPrefix: 'trips' },
 ].map(({ name, backendPrefix }) => ({
   name,
   backendSources: pathOf(`../../home-app-${name}/src/main/java/`),

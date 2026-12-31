@@ -22,7 +22,7 @@ public class ZipTripsBackupFormat implements TripsBackupFormat {
 
     private static final String MODULE = "trips";
 
-    private static final String DOCUMENT = "trips.json";
+    private static final String DOCUMENT = MODULE + ".json";
 
     private final JsonMapper jsonMapper;
 

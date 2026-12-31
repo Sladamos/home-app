@@ -1,0 +1,239 @@
+{
+  "module": {
+    "name": "Wycieczki"
+  },
+  "trips": {
+    "loading": "Wczytuję wycieczki…",
+    "retry": "Spróbuj ponownie",
+    "save": "Zapisz",
+    "add": "Dodaj",
+    "visiting": "Wycieczki z HomeApp: {{host}}",
+    "offlineAt": "Brak połączenia z HomeApp: {{host}}. Widzisz ostatnio wczytane wycieczki, bez zmian.",
+    "offlineHere": "Brak połączenia z bazą. Widzisz ostatnio wczytane wycieczki, bez zmian.",
+    "offline": "Brak połączenia z bazą wycieczek. Zmiany teraz nie zapiszą się.",
+    "conflict": "Ktoś w międzyczasie to zmienił. Wczytałem nowszą wersję, spróbuj jeszcze raz.",
+    "notFound": "Tego już nie ma. Może trafiło do kosza.",
+    "error": {
+      "load": "Nie udało się wczytać Wycieczek",
+      "unexpected": "Coś poszło nie tak. Spróbuj ponownie.",
+      "offline": "Brak połączenia z aplikacją. Sprawdź, czy działa."
+    },
+    "form": {
+      "unsaved": "Niezapisane zmiany"
+    },
+    "discard": {
+      "title": "Porzucić zmiany?",
+      "text": "Jeśli teraz wyjdziesz, niezapisane zmiany przepadną.",
+      "back": "Wróć do edycji",
+      "ok": "Porzuć zmiany"
+    },
+    "toast": {
+      "saved": "Zapisano"
+    },
+    "field": {
+      "name": "Nazwa",
+      "note": "Notatka",
+      "link": "Link"
+    },
+    "side": {
+      "planned": "Zaplanowane",
+      "ideas": "Pomysły",
+      "past": "Odbyte",
+      "trash": "Kosz",
+      "cleaning": "Porządki",
+      "backup": "Kopia zapasowa"
+    },
+    "lists": {
+      "PLANNED": "Zaplanowane",
+      "IDEA": "Pomysły",
+      "PAST": "Odbyte",
+      "empty": {
+        "PLANNED": "Nie ma zaplanowanych wycieczek",
+        "IDEA": "Nie ma pomysłów na wycieczki",
+        "PAST": "Nie ma jeszcze odbytych wycieczek"
+      }
+    },
+    "when": {
+      "someday": "Kiedyś",
+      "days": {
+        "one": "{{count}} dzień",
+        "few": "{{count}} dni",
+        "many": "{{count}} dni",
+        "other": "{{count}} dni"
+      }
+    },
+    "money": {
+      "zloty": "{{amount}} zł"
+    },
+    "people": {
+      "me": "Ja",
+      "you": "Ty",
+      "owner": "Właściciel"
+    },
+    "tabs": {
+      "places": "Miejsca",
+      "stays": "Nocleg",
+      "costs": "Koszty"
+    },
+    "trip": {
+      "new": "Nowa wycieczka",
+      "newIdea": "Nowy pomysł",
+      "edit": "Edytuj wycieczkę",
+      "place": "Dokąd",
+      "when": "Kiedy",
+      "dated": "Z datami",
+      "startsOn": "Od",
+      "endsOn": "Do",
+      "added": "Dodano wycieczkę",
+      "trashed": "Wycieczka jest w koszu",
+      "placesStat": {
+        "one": "miejsce",
+        "few": "miejsca",
+        "many": "miejsc",
+        "other": "miejsc"
+      },
+      "costsStat": "koszty razem"
+    },
+    "place": {
+      "new": "Nowe miejsce",
+      "edit": "Edytuj miejsce",
+      "add": "Dodaj miejsce",
+      "day": "Dzień",
+      "noDay": "Bez dnia",
+      "time": "Godzina",
+      "wanted": "Chcę",
+      "visited": "Odwiedzone",
+      "onlyWanted": "Chcę",
+      "onlyNotVisited": "Nieodwiedzone",
+      "filters": "Pokaż tylko",
+      "link": "Link",
+      "empty": "Nie ma jeszcze miejsc",
+      "nothingFits": "Żadne miejsce nie pasuje",
+      "none": "bez miejsc",
+      "added": "Dodano miejsce",
+      "trashed": "Miejsce jest w koszu",
+      "count": {
+        "one": "{{count}} miejsce",
+        "few": "{{count}} miejsca",
+        "many": "{{count}} miejsc",
+        "other": "{{count}} miejsc"
+      }
+    },
+    "stay": {
+      "new": "Nowy nocleg",
+      "edit": "Edytuj nocleg",
+      "add": "Dodaj nocleg",
+      "from": "Od",
+      "to": "Do",
+      "checkIn": "Zameldowanie",
+      "checkInAt": "zameldowanie {{time}}",
+      "price": "Cena (zł)",
+      "booking": "Rezerwacja",
+      "booked": "Zarezerwowany",
+      "notBooked": "Niezarezerwowany",
+      "address": "Adres",
+      "empty": "Nie ma jeszcze noclegu",
+      "added": "Dodano nocleg",
+      "trashed": "Nocleg jest w koszu",
+      "nights": {
+        "one": "{{count}} noc",
+        "few": "{{count}} noce",
+        "many": "{{count}} nocy",
+        "other": "{{count}} nocy"
+      }
+    },
+    "cost": {
+      "new": "Nowy koszt",
+      "edit": "Edytuj koszt",
+      "add": "Dodaj koszt",
+      "amount": "Kwota",
+      "currency": "Waluta",
+      "rate": "Kurs (zł za 1)",
+      "whoPaid": "Kto zapłacił",
+      "nobodyYet": "Jeszcze nikt",
+      "paidBy": "płaci: {{who}}",
+      "total": "Razem",
+      "planned": "jeszcze niezapłacone: {{amount}}",
+      "empty": "Nie ma jeszcze kosztów",
+      "added": "Dodano koszt",
+      "trashed": "Koszt jest w koszu"
+    },
+    "settlement": {
+      "title": "Rozliczenie",
+      "even": "po równo",
+      "more": "{{who}}: o {{amount}} więcej",
+      "moreThan": "{{who}}: o {{amount}} więcej niż {{next}}"
+    },
+    "rates": {
+      "unknown": "Bank nie zna tej waluty",
+      "unavailable": "Nie udało się pobrać kursu z banku. Wpisz kurs sam."
+    },
+    "trash": {
+      "moveTo": "Do kosza",
+      "emptyIt": "Opróżnij kosz",
+      "restore": "Przywróć",
+      "empty": "Kosz jest pusty",
+      "ownerOnly": "Kosz opróżnia tylko właściciel wycieczek",
+      "left": {
+        "one": "zniknie za {{count}} dzień",
+        "few": "zniknie za {{count}} dni",
+        "many": "zniknie za {{count}} dni",
+        "other": "zniknie za {{count}} dni"
+      },
+      "kinds": {
+        "TRIP": "Wycieczka",
+        "PLACE": "Miejsce",
+        "STAY": "Nocleg",
+        "COST": "Koszt"
+      },
+      "confirm": {
+        "title": "Opróżnić kosz?",
+        "text": "Wycieczki, miejsca, noclegi i koszty z kosza znikną na zawsze. W koszu: {{count}}.",
+        "ok": "Opróżnij"
+      }
+    },
+    "backup": {
+      "download": "Pobierz kopię",
+      "restore": "Wczytaj kopię",
+      "downloaded": "Kopia zapasowa jest w pobranych plikach.",
+      "restored": "Wczytano kopię.",
+      "format": "To nie jest kopia Wycieczek",
+      "shared": "Kopię wczytuje właściciel wycieczek u siebie",
+      "trips": {
+        "one": "{{count}} wycieczka",
+        "few": "{{count}} wycieczki",
+        "many": "{{count}} wycieczek",
+        "other": "{{count}} wycieczek"
+      },
+      "confirm": {
+        "title": "Wczytać kopię zapasową?",
+        "text": "Kopia z {{date}}: {{contents}}.\nTeraz: {{current}}.\n\nWszystkie wycieczki, także te w koszu, zostaną zastąpione tymi z kopii.",
+        "ok": "Wczytaj kopię"
+      },
+      "working": {
+        "downloading": "Przygotowuję plik…",
+        "checking": "Sprawdzam plik…",
+        "restoring": "Wczytuję kopię…"
+      }
+    },
+    "validation": {
+      "place": "Wpisz, dokąd jedziecie",
+      "name": "Wpisz nazwę",
+      "tooLong": "Za długie",
+      "startsOn": "Wybierz pierwszy dzień",
+      "dates": "Koniec musi być po początku i najwyżej rok później",
+      "day": "Ten dzień nie należy do wycieczki",
+      "time": "Wpisz godzinę jak 9:30",
+      "link": "Wpisz link zaczynający się od https://",
+      "price": "Wpisz cenę jak 420 albo 420,50",
+      "amount": "Wpisz kwotę większą od zera",
+      "currency": "Wpisz trzyliterowy kod waluty, np. EUR",
+      "rate": "Wpisz kurs większy od zera, np. 4,27",
+      "person": "Nie ma takiej osoby",
+      "position": "Nie wiadomo, gdzie to postawić",
+      "request": "Nieczytelne dane",
+      "trip": "Nie wiadomo, do której wycieczki",
+      "version": "Brak wersji do porównania"
+    }
+  }
+}

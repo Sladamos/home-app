@@ -19,10 +19,10 @@ import org.springframework.stereotype.Repository;
 public class JdbcTrashRepository implements TrashRepository {
 
     private static final Map<TrashKind, String> TABLES = Map.of(
-            TrashKind.TRIP, "trips.trip",
-            TrashKind.PLACE, "trips.place",
-            TrashKind.STAY, "trips.stay",
-            TrashKind.COST, "trips.cost");
+            TrashKind.TRIP, "trip",
+            TrashKind.PLACE, "place",
+            TrashKind.STAY, "stay",
+            TrashKind.COST, "cost");
 
     private static final List<TrashKind> PARTS = List.of(TrashKind.PLACE, TrashKind.STAY, TrashKind.COST);
 
@@ -50,7 +50,7 @@ public class JdbcTrashRepository implements TrashRepository {
                 .list());
         for (TrashKind kind : PARTS) {
             entries.addAll(jdbcClient
-                    .sql("SELECT x.id, x.name, x.trashed_on, t.id AS trip_id, t.place FROM " + TABLES.get(kind)
+                    .sql("SELECT x.id, x.name, x.trashed_on, t.id AS trip_id, t.place FROM trips." + TABLES.get(kind)
                             + " x JOIN trips.trip t ON t.id = x.trip_id"
                             + " WHERE x.trashed_on IS NOT NULL AND t.trashed_on IS NULL")
                     .query((row, number) -> new TrashedEntry(
@@ -77,7 +77,7 @@ public class JdbcTrashRepository implements TrashRepository {
     public void removeTrashedOnOrBefore(LocalDate day) {
         for (TrashKind kind : PARTS) {
             jdbcClient
-                    .sql("DELETE FROM " + TABLES.get(kind) + " WHERE trashed_on <= :day")
+                    .sql("DELETE FROM trips." + TABLES.get(kind) + " WHERE trashed_on <= :day")
                     .param("day", day)
                     .update();
         }
@@ -94,7 +94,7 @@ public class JdbcTrashRepository implements TrashRepository {
         parameters.put("id", item.id());
         parameters.put("trashedOn", toTrash ? change.on() : null);
         int updated = jdbcClient
-                .sql("UPDATE " + TABLES.get(item.kind()) + " SET trashed_on = CAST(:trashedOn AS DATE),"
+                .sql("UPDATE trips." + TABLES.get(item.kind()) + " SET trashed_on = CAST(:trashedOn AS DATE),"
                         + " version = version + 1, changed_by = :changedBy, changed_at = :changedAt"
                         + " WHERE id = :id AND " + condition)
                 .params(parameters)
