@@ -266,15 +266,19 @@ test('several expenses split by semicolons share the written day and join by acc
   page,
   budget,
 }) => {
-  await budget.open();
-  await write(
-    page,
-    'lidl 80 jedzenie gotówka 8.12; lidl 20 konto wycieczki; lidl 30 konto zakupy kondomy',
+  const firstOfMonth = new Date();
+  firstOfMonth.setDate(1);
+  const typedDay = `1.${firstOfMonth.getMonth() + 1}`;
+  const shownDay = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' }).format(
+    firstOfMonth,
   );
+  const sentence = `lidl 80 jedzenie gotówka ${typedDay}; lidl 20 konto wycieczki; lidl 30 konto zakupy kondomy`;
+  await budget.open();
+  await write(page, sentence);
   const items = page.getByTestId('quick-item');
   await expect(items).toHaveCount(2);
-  await expect(items.nth(0)).toContainText('Gotówka · 8 gru');
-  await expect(items.nth(1)).toContainText('Konto · 8 gru');
+  await expect(items.nth(0)).toContainText(`Gotówka · ${shownDay}`);
+  await expect(items.nth(1)).toContainText(`Konto · ${shownDay}`);
   await expect(items.nth(1).getByTestId('quick-item-parts')).toContainText('Kondomy 30,00 zł');
   await expect(page.getByTestId('quick-save')).toHaveText('Zapisz 2 wydatki');
 
@@ -285,10 +289,7 @@ test('several expenses split by semicolons share the written day and join by acc
   await items.nth(1).getByTestId('quick-item-remove').click();
   await expect(page.getByTestId('quick-save')).toBeEnabled();
 
-  await write(
-    page,
-    'lidl 80 jedzenie gotówka 8.12; lidl 20 konto wycieczki; lidl 30 konto zakupy kondomy',
-  );
+  await write(page, sentence);
   await saveQuick(page);
   await expect(page.getByTestId('operation')).toHaveCount(2);
   const joined = page.getByTestId('operation').filter({ hasText: 'Konto' });
