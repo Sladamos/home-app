@@ -172,6 +172,9 @@
     <string name="organizer_reminder_repeated">%1$s, then %2$s until it is done</string>
     <string name="organizer_remind_switch">Remind me about tasks</string>
     <string name="organizer_check_every">Check for new tasks every</string>
+    <string name="organizer_important_sound">Sound of important reminders</string>
+    <string name="organizer_important_sound_ringtone">Phone ringtone</string>
+    <string name="organizer_important_sound_choose">Choose from files</string>
     <string name="organizer_every_15_minutes">15 min</string>
     <string name="organizer_every_30_minutes">30 min</string>
     <string name="organizer_every_hour">1 h</string>

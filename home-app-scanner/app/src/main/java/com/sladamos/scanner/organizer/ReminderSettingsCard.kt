@@ -3,7 +3,9 @@ package com.sladamos.scanner.organizer
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -79,6 +81,7 @@ class ReminderSettingsCard(
             }
             if (on) {
                 Intervals()
+                ImportantSoundChoice()
                 if (!notificationsAllowed) {
                     homeAppLook.homeAppParts.SecondaryButton(stringResource(R.string.organizer_allow_notifications)) {
                         openNotificationSettings(context)
@@ -123,6 +126,28 @@ class ReminderSettingsCard(
                 }
             }
         }
+    }
+
+    @Composable
+    private fun ImportantSoundChoice() {
+        val context = LocalContext.current
+        val choosing = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { chosen ->
+            chosen?.let { uri -> reminderSettings.ringImportantWith(keptSound(context, uri)) }
+        }
+        organizerParts.Label(stringResource(R.string.organizer_important_sound))
+        val soundName = reminderSettings.choice.importantSound?.name
+            ?: stringResource(R.string.organizer_important_sound_ringtone)
+        Text(soundName, style = MaterialTheme.typography.bodyLarge, color = homeAppColors.text)
+        homeAppLook.homeAppParts.SecondaryButton(stringResource(R.string.organizer_important_sound_choose)) {
+            choosing.launch(arrayOf("audio/*"))
+        }
+    }
+
+    private fun keptSound(context: Context, uri: Uri): ImportantSound {
+        context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        return ImportantSound(uri.toString(), name ?: uri.lastPathSegment.orEmpty())
     }
 
     @Composable

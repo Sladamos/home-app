@@ -180,6 +180,9 @@
     <string name="organizer_reminder_repeated">%1$s, potem %2$s aż do zrobienia</string>
     <string name="organizer_remind_switch">Przypominaj o zadaniach</string>
     <string name="organizer_check_every">Sprawdzaj nowe zadania co</string>
+    <string name="organizer_important_sound">Dźwięk ważnych przypomnień</string>
+    <string name="organizer_important_sound_ringtone">Dzwonek telefonu</string>
+    <string name="organizer_important_sound_choose">Wybierz z plików</string>
     <string name="organizer_every_15_minutes">15 min</string>
     <string name="organizer_every_30_minutes">30 min</string>
     <string name="organizer_every_hour">1 godz.</string>
