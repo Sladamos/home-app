@@ -6,6 +6,7 @@ import { expect, test } from './test';
 
 const onPostgres = process.env['E2E_DATABASE'] === 'postgres';
 const cloudDatabase = new CloudDatabase('finance');
+const WRITTEN_ON = new Date().toLocaleDateString('sv-SE');
 const PHONE = "'7b0e9d52-4a1f-4c36-8f6d-2c5b8a9e1d70', 'e2e-phone-key'";
 
 function connectPhone(): void {
@@ -17,11 +18,13 @@ function connectPhone(): void {
 }
 
 function phoneSends(id: string, text: string): string {
-  return cloudDatabase.run(`SELECT add_phone_expense(${PHONE}, '${id}', '${text}', '2026-12-13')`);
+  return cloudDatabase.run(
+    `SELECT add_phone_expense(${PHONE}, '${id}', '${text}', '${WRITTEN_ON}')`,
+  );
 }
 
 async function receiveFromPhone(page: Page, ...texts: readonly string[]): Promise<void> {
-  const waiting = texts.map((text) => ({ id: randomUUID(), text, writtenOn: '2026-12-13' }));
+  const waiting = texts.map((text) => ({ id: randomUUID(), text, writtenOn: WRITTEN_ON }));
   await page.route('**/api/finance/phone-expenses', (route) => route.fulfill({ json: waiting }));
 }
 
@@ -108,7 +111,7 @@ test('expenses sent from the phone show up while the page stays open', async ({ 
   await budget.open();
   await expect(page.getByTestId('open-to-check').filter({ hasText: '1' })).toHaveCount(0);
 
-  waiting = [{ id: randomUUID(), text: 'lidl 80 jedzenie gotówką', writtenOn: '2026-12-13' }];
+  waiting = [{ id: randomUUID(), text: 'lidl 80 jedzenie gotówką', writtenOn: WRITTEN_ON }];
   await page.clock.fastForward(10_000);
 
   await expect(page.getByTestId('open-to-check')).toContainText('1');
