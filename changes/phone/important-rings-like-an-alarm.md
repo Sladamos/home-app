@@ -1,0 +1,2 @@
+pl: Ważne przypomnienie dzwoni naprawdę jak budzik: dźwiękiem budzika na głośności budzika, także przy wyciszonym telefonie, przez minutę albo do „Wycisz”, odhaczenia, odsunięcia lub otwarcia aplikacji. Ważne zadanie nie chowa się już w zbiorczym powiadomieniu o kilku czy zaległych zadaniach.
+en: An important reminder now really rings like an alarm clock: the alarm sound on the alarm volume, also with the phone silenced, for a minute or until "Silence", done, swiping it away or opening the app. An important task no longer hides in a notice about several or overdue tasks.

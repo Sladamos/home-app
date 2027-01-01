@@ -16,7 +16,7 @@ class OrganizerReminders(private val context: Context) : AgendaListener {
     private val reminderBook = ReminderBook(
         PreferencesReminderStore(context, reminderNoticesText),
         SystemReminderAlarms(context),
-        SystemReminderNotifications(context, reminderNoticesText),
+        ReminderSignals(SystemReminderNotifications(context, reminderNoticesText), SystemImportantRinging(context)),
     )
 
     override fun received(agenda: Agenda) {

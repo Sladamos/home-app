@@ -49,12 +49,15 @@ class ReminderPlanner {
     }
 
     private fun overdueOn(agenda: Agenda, day: LocalDate): List<ReminderNotice> {
-        val overdue = agenda.tasks
+        val moment = day.atTime(agenda.reminderHour)
+        val (important, ordinary) = agenda.tasks
             .filter { task -> task.isOverdue(day) && noticesOn(agenda, task, day).isEmpty() }
-            .mapNotNull { task -> task.due?.let { due -> NoticeTask(task.id, task.title, due) } }
+            .partition { task -> task.reminder?.important == true }
+        val alone = important.mapNotNull { task -> task.due?.let { due -> noticeOf(task, due, moment) } }
+        val overdue = ordinary.mapNotNull { task -> task.due?.let { due -> NoticeTask(task.id, task.title, due) } }
         if (overdue.isEmpty()) {
-            return emptyList()
+            return alone
         }
-        return listOf(ReminderNotice(NoticeKind.OVERDUE, day.atTime(agenda.reminderHour), overdue))
+        return alone + ReminderNotice(NoticeKind.OVERDUE, moment, overdue)
     }
 }
