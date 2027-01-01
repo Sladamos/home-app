@@ -23,13 +23,16 @@ public record GameKeys(Map<GameKey, String> values) {
         return values.keySet();
     }
 
+    public boolean accepts(String value) {
+        return value != null && ALLOWED.matcher(value.strip()).matches();
+    }
+
     public GameKeys with(GameKey key, String value) {
-        String stripped = value == null ? "" : value.strip();
-        if (!ALLOWED.matcher(stripped).matches()) {
+        if (!accepts(value)) {
             throw new InvalidSportValueException("sport.validation.gameKey");
         }
         Map<GameKey, String> changed = copy();
-        changed.put(key, stripped);
+        changed.put(key, value.strip());
         return new GameKeys(changed);
     }
 
