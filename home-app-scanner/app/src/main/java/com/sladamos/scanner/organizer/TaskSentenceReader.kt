@@ -114,10 +114,11 @@ class TaskSentenceReader {
     private val longestTitle = 200
     private val noon = 12
     private val afternoon = listOf("wieczorem", "po poludniu", "pm")
-    private val spaces = Regex("(?U)\\s+")
+    private val space = "\\s\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF"
+    private val spaces = Regex("[$space]+")
     private val diacritics = Regex("\\p{Mn}|[\\^`\u00A8\u00B4]")
     private val edges = Regex("^[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}]+$")
-    private val titleEdges = Regex("(?U)^[\\s,;\u2013-]+|[\\s,;\u2013-]+$")
+    private val titleEdges = Regex("^[$space,;\u2013-]+|[$space,;\u2013-]+$")
 
     private val dayReaders = listOf(
         relativeDay("pojutrze|the day after tomorrow", 2),
