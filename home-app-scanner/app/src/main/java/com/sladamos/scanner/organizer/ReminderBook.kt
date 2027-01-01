@@ -6,8 +6,11 @@ import java.time.LocalDateTime
 class ReminderBook(
     private val reminderStore: ReminderStore,
     private val reminderAlarms: ReminderAlarms,
-    private val reminderNotifications: ReminderNotifications,
+    reminderSignals: ReminderSignals,
 ) {
+
+    private val reminderNotifications = reminderSignals.reminderNotifications
+    private val importantRinging = reminderSignals.importantRinging
 
     private val reminderPlanner = ReminderPlanner()
     private val ringAgainAfter = Duration.ofMinutes(5)
@@ -31,12 +34,14 @@ class ReminderBook(
         reminderStore.together {
             replaceAlarms(reminderStore.readPlanned().mapNotNull { notice -> notice.without(taskId) })
             reminderNotifications.leaveOut(taskId)
+            importantRinging.stop()
         }
     }
 
     fun forget() {
         reminderStore.together {
             replaceAlarms(emptyList())
+            importantRinging.stop()
             reminderStore.saveShown(emptySet())
             reminderNotifications.keepOnly(emptyList())
         }
@@ -76,7 +81,11 @@ class ReminderBook(
 
     private fun show(reminderNotice: ReminderNotice, now: LocalDateTime) {
         reminderNotifications.show(reminderNotice)
-        if (!reminderNotice.ringsAgain() || reminderNotice.round >= mostRingsAgain) {
+        if (!reminderNotice.ringsAgain()) {
+            return
+        }
+        importantRinging.ring(reminderNotice.tasks.first())
+        if (reminderNotice.round >= mostRingsAgain) {
             return
         }
         val again = reminderNotice.copy(moment = now.plus(ringAgainAfter), round = reminderNotice.round + 1)
@@ -95,8 +104,14 @@ class ReminderBook(
             return
         }
         val newest = unseen.associateBy { notice -> notice.tasks }.values
-        val tasks = newest.flatMap { notice -> notice.tasks }.distinct()
-        val together = newest.singleOrNull() ?: ReminderNotice(NoticeKind.MANY, now, tasks)
+        val (important, ordinary) = newest.partition { notice -> notice.ringsAgain() }
+        important.distinctBy { notice -> notice.tasks }.forEach { notice -> show(notice, now) }
+        val importantTasks = important.flatMap { notice -> notice.tasks }.map { task -> task.id }.toSet()
+        val tasks = ordinary.flatMap { notice -> notice.tasks }.filter { task -> task.id !in importantTasks }.distinct()
+        if (tasks.isEmpty()) {
+            return
+        }
+        val together = ordinary.singleOrNull() ?: ReminderNotice(NoticeKind.MANY, now, tasks)
         show(together, now)
     }
 }

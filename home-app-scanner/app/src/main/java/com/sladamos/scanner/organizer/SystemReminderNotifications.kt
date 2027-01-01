@@ -6,8 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import android.net.Uri
 import androidx.core.app.NotificationCompat
 import com.sladamos.scanner.MainActivity
@@ -20,7 +18,8 @@ class SystemReminderNotifications(
 ) : ReminderNotifications {
 
     private val channelId = "organizer"
-    private val importantChannelId = "organizer-important"
+    private val importantChannelId = "organizer-important-vibrating"
+    private val ringingImportantChannelId = "organizer-important"
     private val notificationId = 3
     private val noticeExtra = "notice"
     private val scheme = "organizer-answer"
@@ -36,6 +35,7 @@ class SystemReminderNotifications(
                 NotificationManager.IMPORTANCE_HIGH,
             ),
         )
+        notificationManager.deleteNotificationChannel(ringingImportantChannelId)
         notificationManager.createNotificationChannel(importantChannel())
         notificationManager.notify(tagOf(reminderNotice), notificationId, notificationOf(reminderNotice, false))
     }
@@ -45,16 +45,12 @@ class SystemReminderNotifications(
     }
 
     private fun importantChannel(): NotificationChannel {
-        val ringing = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
         val channel = NotificationChannel(
             importantChannelId,
             context.getString(R.string.organizer_important_channel),
             NotificationManager.IMPORTANCE_HIGH,
         )
-        channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), ringing)
+        channel.setSound(null, null)
         channel.enableVibration(true)
         return channel
     }
@@ -93,6 +89,9 @@ class SystemReminderNotifications(
             .setSilent(silent)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(if (important) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
+        if (important) {
+            builder.setDeleteIntent(stoppingTheRinging())
+        }
         builder.extras.putString(noticeExtra, reminderNoticesText.textOf(listOf(reminderNotice)))
         val onlyTask = reminderNotice.tasks.singleOrNull()
         if (onlyTask == null) {
@@ -132,6 +131,11 @@ class SystemReminderNotifications(
             .setAction(noticeAnswer.name)
             .setData(Uri.fromParts(scheme, noticeTask.id, noticeTask.due.date.toString()))
         return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    private fun stoppingTheRinging(): PendingIntent {
+        val intent = Intent(context, ImportantRingService::class.java).setAction(ImportantRingService.STOP_ACTION)
+        return PendingIntent.getService(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
     private fun opening(): PendingIntent {

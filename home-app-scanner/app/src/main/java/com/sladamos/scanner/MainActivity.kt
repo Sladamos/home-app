@@ -46,6 +46,7 @@ import com.sladamos.scanner.organizer.PreferencesReminderChoiceStore
 import com.sladamos.scanner.organizer.QueuedOperationsText
 import com.sladamos.scanner.organizer.ReminderSettings
 import com.sladamos.scanner.organizer.ReminderSettingsCard
+import com.sladamos.scanner.organizer.SystemImportantRinging
 import com.sladamos.scanner.organizer.WrittenSentencesText
 import com.sladamos.scanner.organizer.checklist.ChecklistTools
 import com.sladamos.scanner.organizer.checklist.ChecklistsController
@@ -182,6 +183,11 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         phoneUpdates.findPrevious()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        SystemImportantRinging(this).stop()
     }
 
     override fun onNewIntent(intent: Intent) {
