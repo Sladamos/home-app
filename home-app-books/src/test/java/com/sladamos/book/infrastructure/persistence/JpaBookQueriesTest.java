@@ -60,7 +60,8 @@ import org.springframework.context.annotation.Import;
     AuthorAndGenreRegistry.class,
     BookPersistenceMapper.class,
     BookPersistenceConfiguration.class,
-    JpaBookQueriesTest.FixedClock.class
+    JpaBookQueriesTest.FixedClock.class,
+    KnownLibraryChanges.class
 })
 class JpaBookQueriesTest {
 
@@ -86,6 +87,9 @@ class JpaBookQueriesTest {
 
     @Autowired
     private TestEntityManager testEntityManager;
+
+    @Autowired
+    private KnownLibraryChanges knownLibraryChanges;
 
     private Book stored(String title) {
         Book book = new Book(
@@ -194,5 +198,70 @@ class JpaBookQueriesTest {
                         new AuthorsView(Authorship.NAMED, List.of("Neil Gaiman", "Terry Pratchett")),
                         new CoverView(coverId, "#1d2f6b", 2),
                         new TrashView(Instant.parse("2026-11-28T09:00:00Z"), Instant.parse("2026-12-05T09:00:00Z"))));
+    }
+
+    @Test
+    void keepsTheShelfUntilTheLibraryChanges() {
+        saveAll(stored("Dobry omen"));
+        knownLibraryChanges.changeTo(1);
+        jpaBookQueries.shelf();
+        saveAll(stored("Kolor magii"));
+
+        List<String> kept = titlesOf(jpaBookQueries.shelf());
+        knownLibraryChanges.changeTo(2);
+        List<String> changed = titlesOf(jpaBookQueries.shelf());
+
+        assertThat(kept).containsExactly("Dobry omen");
+        assertThat(changed).containsExactlyInAnyOrder("Dobry omen", "Kolor magii");
+    }
+
+    @Test
+    void keepsTheTrashUntilTheLibraryChanges() {
+        Book first = stored("Dobry omen");
+        first.moveToTrash(NOVEMBER_30.instant());
+        saveAll(first);
+        knownLibraryChanges.changeTo(1);
+        jpaBookQueries.trash();
+        Book second = stored("Kolor magii");
+        second.moveToTrash(NOVEMBER_30.instant());
+        saveAll(second);
+
+        int kept = jpaBookQueries.trash().size();
+        knownLibraryChanges.changeTo(2);
+        int changed = jpaBookQueries.trash().size();
+
+        assertThat(kept).isEqualTo(1);
+        assertThat(changed).isEqualTo(2);
+    }
+
+    @Test
+    void readsTheShelfEveryTimeWhenChangesAreNotTracked() {
+        saveAll(stored("Dobry omen"));
+        jpaBookQueries.shelf();
+        saveAll(stored("Kolor magii"));
+
+        List<String> titles = titlesOf(jpaBookQueries.shelf());
+
+        assertThat(titles).containsExactlyInAnyOrder("Dobry omen", "Kolor magii");
+    }
+
+    @Test
+    void readsAuthorsAndGenresOfManyBooksOnTheShelf() {
+        Book omens = stored("Dobry omen");
+        Book colour = stored("Kolor magii");
+        colour.changeGenres(Set.of(new Genre("Satyra")));
+        saveAll(omens, colour);
+
+        List<BookSummary> shelf = jpaBookQueries.shelf();
+
+        assertThat(shelf)
+                .extracting(book -> book.title() + ": " + book.authors().names() + " " + book.details().genres())
+                .containsExactlyInAnyOrder(
+                        "Dobry omen: [Neil Gaiman, Terry Pratchett] [Fantasy, Humor]",
+                        "Kolor magii: [Neil Gaiman, Terry Pratchett] [Satyra]");
+    }
+
+    private List<String> titlesOf(List<BookSummary> shelf) {
+        return shelf.stream().map(BookSummary::title).toList();
     }
 }
