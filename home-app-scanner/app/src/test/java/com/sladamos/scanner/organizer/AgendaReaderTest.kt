@@ -111,6 +111,16 @@ class AgendaReaderTest {
     }
 
     @Test
+    fun readsAnImportantReminderAndTakesOneFromAnOlderOrganizerAsOrdinary() {
+        val noReminder = """"reminder": null"""
+        val important = tap.replace(noReminder, """"reminder": {"count": 0, "unit": "DAY", "important": true}""")
+        val older = tap.replace(noReminder, """"reminder": {"count": 0, "unit": "DAY"}""")
+
+        assertThat(answer(200, agendaOf(important)).agenda?.tasks?.single()?.reminder?.important).isTrue()
+        assertThat(answer(200, agendaOf(older)).agenda?.tasks?.single()?.reminder?.important).isFalse()
+    }
+
+    @Test
     fun hasNoQuietHoursWhenTheyAreOffOrTheOrganizerIsOlder() {
         val off = agendaOf(tap).replace(""""tasks":""", """"quietHours": null, "tasks":""")
 

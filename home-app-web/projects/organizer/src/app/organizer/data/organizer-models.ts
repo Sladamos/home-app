@@ -38,6 +38,8 @@ export interface Recurrence {
 export interface Reminder {
   readonly before: Span;
   readonly every: Span<RepeatUnit> | null;
+  /** Rings on the phone and again every few minutes until answered. */
+  readonly important?: boolean;
 }
 
 export interface TaskTiming {

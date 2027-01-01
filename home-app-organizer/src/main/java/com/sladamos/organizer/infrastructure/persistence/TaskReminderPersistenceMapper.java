@@ -19,7 +19,7 @@ public class TaskReminderPersistenceMapper {
     public Optional<TaskReminder> toReminder(TaskJpaEntity entity) {
         return Optional.ofNullable(entity.getRemindBeforeCount())
                 .map(count -> new ReminderLead(count, entity.getRemindBeforeUnit()))
-                .map(lead -> new TaskReminder(startOf(lead, entity), repeatOf(entity)));
+                .map(lead -> new TaskReminder(startOf(lead, entity), repeatOf(entity), entity.isRemindImportant()));
     }
 
     public void copy(Optional<TaskReminder> reminder, TaskJpaEntity entity) {
@@ -34,6 +34,7 @@ public class TaskReminderPersistenceMapper {
                 everyMinutes.map(minutes -> EVERY_DAY).or(() -> repeat.flatMap(ReminderRepeat::everyDays));
         entity.setRemindEveryDays(everyDays.orElse(null));
         entity.setRemindEveryMinutes(everyMinutes.orElse(null));
+        entity.setRemindImportant(reminder.filter(TaskReminder::important).isPresent());
     }
 
     private ReminderStart startOf(ReminderLead lead, TaskJpaEntity entity) {

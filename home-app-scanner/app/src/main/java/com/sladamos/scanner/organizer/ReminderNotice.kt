@@ -2,9 +2,21 @@ package com.sladamos.scanner.organizer
 
 import java.time.LocalDateTime
 
-data class ReminderNotice(val kind: NoticeKind, val moment: LocalDateTime, val tasks: List<NoticeTask>) {
+/** A notice to show; a round above zero rings an important one again because nobody answered it. */
+data class ReminderNotice(
+    val kind: NoticeKind,
+    val moment: LocalDateTime,
+    val tasks: List<NoticeTask>,
+    val round: Int = 0,
+) {
 
-    val key = if (kind == NoticeKind.TASK) "${tasks.first().id}@$moment" else "$kind@${moment.toLocalDate()}"
+    val key = when {
+        kind != NoticeKind.TASK -> "$kind@${moment.toLocalDate()}"
+        round > 0 -> "${tasks.first().id}@$moment!$round"
+        else -> "${tasks.first().id}@$moment"
+    }
+
+    fun ringsAgain(): Boolean = kind == NoticeKind.TASK && tasks.singleOrNull()?.important == true
 
     fun only(waitingTasks: List<NoticeTask>): ReminderNotice? {
         val waiting = waitingTasks.map { task -> SeenTask(task.id, task.due.date) to task.due.time }

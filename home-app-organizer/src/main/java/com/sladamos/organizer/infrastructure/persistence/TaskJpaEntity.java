@@ -70,6 +70,9 @@ public class TaskJpaEntity {
     @Column(name = "remind_every_minutes")
     private Integer remindEveryMinutes;
 
+    @Column(name = "remind_important", nullable = false)
+    private boolean remindImportant;
+
     @Column(name = "finished", nullable = false)
     private boolean finished;
 
@@ -140,6 +143,14 @@ public class TaskJpaEntity {
 
     public void setEveryUnit(PeriodUnit everyUnit) {
         this.everyUnit = everyUnit;
+    }
+
+    public boolean isRemindImportant() {
+        return remindImportant;
+    }
+
+    public void setRemindImportant(boolean remindImportant) {
+        this.remindImportant = remindImportant;
     }
 
     public boolean isQuietAtNight() {

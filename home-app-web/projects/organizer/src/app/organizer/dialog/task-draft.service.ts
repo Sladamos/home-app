@@ -37,6 +37,7 @@ export interface TaskDraft {
   readonly before: DraftInterval<SpanUnit>;
   readonly repeated: boolean;
   readonly repeat: DraftInterval<RepeatUnit>;
+  readonly important: boolean;
 }
 
 export interface TaskDraftErrors {
@@ -71,6 +72,7 @@ export class TaskDraftService {
       before: { count: '2', unit: 'DAY' },
       repeated: false,
       repeat: { count: '1', unit: 'DAY' },
+      important: false,
     };
   }
 
@@ -93,6 +95,7 @@ export class TaskDraftService {
       ...(before && { before }),
       repeated: !!reminder?.every,
       ...(reminder?.every && { repeat: this.written(reminder.every) }),
+      important: !!reminder?.important,
     };
   }
 
@@ -184,13 +187,20 @@ export class TaskDraftService {
     return recurrence === 'FIXED' ? fixedEvery : afterDoneEvery;
   }
 
-  private reminderOf({ reminder, before, repeated, repeat }: TaskDraft): Reminder | null {
+  private reminderOf({
+    reminder,
+    before,
+    repeated,
+    repeat,
+    important,
+  }: TaskDraft): Reminder | null {
     if (reminder === 'NONE') {
       return null;
     }
     return {
       before: reminder === 'EARLIER' ? this.intervalOf(before) : { count: 0, unit: 'DAY' },
       every: repeated ? this.intervalOf(repeat) : null,
+      ...(important && { important }),
     };
   }
 

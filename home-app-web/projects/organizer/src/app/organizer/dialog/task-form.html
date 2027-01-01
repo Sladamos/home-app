@@ -212,6 +212,17 @@
                   {{ t('organizer.task.untilDone') }}
                 </span>
               </div>
+              <div class="line">
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    data-testid="important"
+                    [checked]="draft().important"
+                    (change)="changeImportant($event)"
+                  />
+                  {{ t('organizer.task.important') }}
+                </label>
+              </div>
             }
           </fieldset>
           @if (!draft().dated) {

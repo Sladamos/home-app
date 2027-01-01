@@ -35,7 +35,7 @@ class OrganizerReminders(private val context: Context) : AgendaListener {
 
     fun ring(key: String) {
         if (active()) {
-            reminderBook.ring(key)
+            reminderBook.ring(key, LocalDateTime.now())
         }
     }
 

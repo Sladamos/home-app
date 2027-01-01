@@ -75,6 +75,6 @@ public class OrganizerTaskRequestMapper {
         ReminderStart start = new ReminderStart(lead, Optional.ofNullable(request.beforeMinutes()));
         ReminderRepeat repeat = new ReminderRepeat(
                 Optional.ofNullable(request.repeatEveryDays()), Optional.ofNullable(request.repeatEveryMinutes()));
-        return new TaskReminder(start, repeat);
+        return new TaskReminder(start, repeat, Boolean.TRUE.equals(request.important()));
     }
 }

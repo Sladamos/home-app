@@ -18,6 +18,10 @@ class ReminderBookTest {
 
     private fun at(hour: Int): LocalDateTime = today.atTime(hour, 0)
 
+    private fun plannedAgain(): List<String> {
+        return reminderStore.planned.filter { notice -> notice.round > 0 }.map { notice -> notice.key }
+    }
+
     private fun shownTasks(): List<List<String>> {
         return reminderNotifications.shown.map { notice -> notice.tasks.map { task -> task.id } }
     }
@@ -38,8 +42,8 @@ class ReminderBookTest {
         val agenda = agendaSamples.agenda(parcel)
         reminderBook.follow(agenda, at(7))
 
-        reminderBook.ring("parcel@2026-12-18T08:00")
-        reminderBook.ring("parcel@2026-12-18T08:00")
+        reminderBook.ring("parcel@2026-12-18T08:00", at(8))
+        reminderBook.ring("parcel@2026-12-18T08:00", at(8))
         reminderBook.follow(agenda, at(9))
 
         assertThat(shownTasks()).containsExactly(listOf("parcel"))
@@ -119,7 +123,7 @@ class ReminderBookTest {
         assertThat(reminderAlarms.waiting).isEmpty()
         assertThat(reminderStore.planned).isEmpty()
         assertThat(reminderNotifications.kept).isEmpty()
-        reminderBook.ring("dentist@2026-12-19T08:00")
+        reminderBook.ring("dentist@2026-12-19T08:00", at(8).plusDays(1))
         assertThat(reminderNotifications.shown).hasSize(1)
     }
 
@@ -166,5 +170,74 @@ class ReminderBookTest {
         reminderBook.follow(agenda, at(9).plusDays(1))
 
         assertThat(shownTasks()).containsExactly(listOf("gift"))
+    }
+
+    @Test
+    fun ringsAnImportantReminderAgainEveryFiveMinutesAtMostThreeTimesWithoutAnAnswer() {
+        val pills = agendaSamples.important("pills", 0)
+        reminderBook.follow(agendaSamples.agenda(pills), at(7))
+
+        reminderBook.ring("pills@2026-12-18T08:00", at(8))
+        assertThat(reminderAlarms.waiting).contains("pills@2026-12-18T08:05!1")
+        reminderBook.ring("pills@2026-12-18T08:05!1", at(8).plusMinutes(5))
+        reminderBook.ring("pills@2026-12-18T08:10!2", at(8).plusMinutes(10))
+        reminderBook.ring("pills@2026-12-18T08:15!3", at(8).plusMinutes(15))
+
+        assertThat(shownTasks()).containsExactly(listOf("pills"), listOf("pills"), listOf("pills"), listOf("pills"))
+        assertThat(reminderNotifications.shown.map { notice -> notice.round }).containsExactly(0, 1, 2, 3)
+        assertThat(plannedAgain()).isEmpty()
+    }
+
+    @Test
+    fun doesNotRingAgainOnceTheImportantNoticeWasOpenedOrSwipedAway() {
+        reminderBook.follow(agendaSamples.agenda(agendaSamples.important("pills", 0)), at(7))
+        reminderBook.ring("pills@2026-12-18T08:00", at(8))
+
+        reminderNotifications.dismissed += "pills"
+        reminderBook.ring("pills@2026-12-18T08:05!1", at(8).plusMinutes(5))
+
+        assertThat(reminderNotifications.shown).hasSize(1)
+        assertThat(reminderAlarms.waiting).doesNotContain("pills@2026-12-18T08:10!2")
+    }
+
+    @Test
+    fun anAnswerInTheNotificationStopsTheImportantOneFromRingingAgain() {
+        reminderBook.follow(agendaSamples.agenda(agendaSamples.important("pills", 0)), at(7))
+        reminderBook.ring("pills@2026-12-18T08:00", at(8))
+
+        reminderBook.answered("pills")
+
+        assertThat(reminderAlarms.waiting).doesNotContain("pills@2026-12-18T08:05!1")
+    }
+
+    @Test
+    fun keepsRingingAgainAfterTheNextReadingButNotForAFinishedTask() {
+        val pills = agendaSamples.important("pills", 0)
+        reminderBook.follow(agendaSamples.agenda(pills), at(7))
+        reminderBook.ring("pills@2026-12-18T08:00", at(8))
+
+        reminderBook.follow(agendaSamples.agenda(pills), at(8).plusMinutes(2))
+        assertThat(reminderAlarms.waiting).contains("pills@2026-12-18T08:05!1")
+
+        reminderBook.follow(agendaSamples.agenda(), at(8).plusMinutes(3))
+        assertThat(plannedAgain()).isEmpty()
+        assertThat(reminderAlarms.waiting).doesNotContain("pills@2026-12-18T08:05!1")
+    }
+
+    @Test
+    fun ringsAgainAfterAMissedImportantReminderCountingFromWhenItWasShown() {
+        reminderBook.follow(agendaSamples.agenda(agendaSamples.important("pills", 0)), at(9))
+
+        assertThat(shownTasks()).containsExactly(listOf("pills"))
+        assertThat(reminderAlarms.waiting).contains("pills@2026-12-18T09:05!1")
+    }
+
+    @Test
+    fun doesNotRingAnOrdinaryReminderAgain() {
+        reminderBook.follow(agendaSamples.agenda(parcel), at(7))
+
+        reminderBook.ring("parcel@2026-12-18T08:00", at(8))
+
+        assertThat(plannedAgain()).isEmpty()
     }
 }

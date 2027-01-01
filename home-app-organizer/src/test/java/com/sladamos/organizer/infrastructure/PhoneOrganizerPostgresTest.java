@@ -598,6 +598,17 @@ class PhoneOrganizerPostgresTest {
     }
 
     @Test
+    void tellsThePhoneWhichRemindersAreImportant() throws SQLException {
+        keepTask("Tabletki", dueAtSix(today), ONE_OFF);
+        executeAsSuperuser("UPDATE organizer.task SET remind_before_count = 0, remind_before_unit = 'DAY'");
+        assertThat(agenda("$.tasks[*].reminder.important")).isEqualTo("[false]");
+
+        executeAsSuperuser("UPDATE organizer.task SET remind_important = TRUE");
+
+        assertThat(agenda("$.tasks[*].reminder.important")).isEqualTo("[true]");
+    }
+
+    @Test
     void tellsThePhoneAboutRemindersByTheClockAndQuietHours() throws SQLException {
         keepTask("Mechanik", dueAtSix(today), ONE_OFF);
         executeAsSuperuser("UPDATE organizer.task SET remind_before_count = 0, remind_before_unit = 'DAY',"

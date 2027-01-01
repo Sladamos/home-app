@@ -14,6 +14,10 @@ class AgendaSamples {
 
     fun reminded(id: String, days: Long): AgendaTask = task(id, days).copy(reminder = once(0, PeriodUnit.DAY))
 
+    fun important(id: String, days: Long): AgendaTask {
+        return task(id, days).copy(reminder = once(0, PeriodUnit.DAY).copy(important = true))
+    }
+
     fun monthly(id: String, days: Long): AgendaTask {
         val day = today.plusDays(days)
         val recurrence =

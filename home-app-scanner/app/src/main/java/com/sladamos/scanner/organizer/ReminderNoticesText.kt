@@ -32,6 +32,7 @@ class ReminderNoticesText {
             .put("kind", reminderNotice.kind.name)
             .put("moment", reminderNotice.moment.toString())
             .put("tasks", JSONArray(reminderNotice.tasks.map { task -> valuesOf(task) }))
+            .put("round", reminderNotice.round)
     }
 
     private fun valuesOf(noticeTask: NoticeTask): JSONObject {
@@ -40,6 +41,7 @@ class ReminderNoticesText {
             .put("title", noticeTask.title)
             .put("date", noticeTask.due.date.toString())
             .put("time", noticeTask.due.time?.toString() ?: JSONObject.NULL)
+            .put("important", noticeTask.important)
     }
 
     private fun noticeOf(values: JSONObject): ReminderNotice {
@@ -48,12 +50,13 @@ class ReminderNoticesText {
             NoticeKind.valueOf(values.getString("kind")),
             LocalDateTime.parse(values.getString("moment")),
             (0 until tasks.length()).map { index -> taskOf(tasks.getJSONObject(index)) },
+            values.optInt("round", 0),
         )
     }
 
     private fun taskOf(values: JSONObject): NoticeTask {
         val time = if (values.isNull("time")) null else LocalTime.parse(values.getString("time"))
         val due = TaskDue(LocalDate.parse(values.getString("date")), time)
-        return NoticeTask(values.getString("id"), values.getString("title"), due)
+        return NoticeTask(values.getString("id"), values.getString("title"), due, values.optBoolean("important", false))
     }
 }

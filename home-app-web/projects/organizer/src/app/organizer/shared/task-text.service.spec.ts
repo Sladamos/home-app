@@ -108,6 +108,19 @@ describe('TaskTextService', () => {
     ).toBe('jutro o 08:00, potem codziennie aż do zrobienia');
   });
 
+  it('tells that an important reminder rings on the phone', () => {
+    const due = { date: '2026-12-20', time: '18:00' };
+    const onTheDay = { count: 0, unit: 'DAY' } as const;
+
+    expect(
+      taskTextService.reminder({
+        ...UNDATED,
+        due,
+        reminder: { before: onTheDay, every: null, important: true },
+      }),
+    ).toBe('niedz., 20 grudnia o 18:00, ważne: telefon dzwoni');
+  });
+
   it('says that the reminder has passed unless it repeats', () => {
     const due = { date: '2026-12-15', time: '' };
     const before = { count: 0, unit: 'DAY' } as const;

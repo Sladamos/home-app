@@ -1,0 +1,1 @@
+ALTER TABLE organizer.task ADD COLUMN remind_important BOOLEAN DEFAULT FALSE NOT NULL;

@@ -1,0 +1,2 @@
+pl: Przypomnienie zadania można oznaczyć jako „Ważne”, np. tabletki. Telefon dzwoni wtedy dźwiękiem budzika, także przy włączonym „Nie przeszkadzać”, a bez reakcji przypomina jeszcze co 5 minut, najwyżej 3 razy.
+en: A task reminder can be marked "Important", e.g. pills. The phone then rings with the alarm sound, also with Do Not Disturb on, and without an answer reminds again every 5 minutes, at most 3 times.

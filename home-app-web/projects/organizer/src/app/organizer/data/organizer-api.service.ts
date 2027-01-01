@@ -192,6 +192,7 @@ export class OrganizerApiService {
             ? this.clockSpanService.spanOf(reminder.beforeMinutes)
             : { count: reminder.beforeCount, unit: reminder.beforeUnit },
           every: this.repeatOf(reminder),
+          ...(reminder.important && { important: true }),
         }
       : null;
   }
@@ -244,8 +245,12 @@ export class OrganizerApiService {
     return { kind: recurrence.kind, everyCount: count, everyUnit: unit, ...quiet };
   }
 
-  private reminderRequest({ before, every }: Reminder): ReminderRequest {
-    return { ...this.beforeRequest(before), ...(every && this.repeatRequest(every)) };
+  private reminderRequest({ before, every, important }: Reminder): ReminderRequest {
+    return {
+      ...this.beforeRequest(before),
+      ...(every && this.repeatRequest(every)),
+      ...(important && { important }),
+    };
   }
 
   private beforeRequest(before: Span): ReminderRequest {

@@ -188,6 +188,7 @@
     <string name="organizer_allow_notifications">Pozwól na powiadomienia</string>
     <string name="organizer_allow_alarms">Pozwól na alarmy o dokładnej godzinie</string>
     <string name="organizer_channel">Przypomnienia o zadaniach</string>
+    <string name="organizer_important_channel">Ważne przypomnienia o zadaniach</string>
     <string name="organizer_notice_tomorrow">Jutro</string>
     <string name="organizer_notice_late">po terminie od %s</string>
     <string name="organizer_notice_overdue">Po terminie: %d</string>

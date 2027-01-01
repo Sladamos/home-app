@@ -80,7 +80,7 @@ class AgendaReader {
         val everyMinutes = numberIn(json, "repeatEveryMinutes")
         val everyDays = if (everyMinutes == null) numberIn(json, "repeatEveryDays") else null
         val start = ReminderStart(intervalOf(json), numberIn(json, "beforeMinutes"))
-        return TaskReminder(start, ReminderRepeat(everyDays, everyMinutes))
+        return TaskReminder(start, ReminderRepeat(everyDays, everyMinutes), json.optBoolean("important", false))
     }
 
     private fun quietHoursOf(json: JSONObject): QuietHours {
