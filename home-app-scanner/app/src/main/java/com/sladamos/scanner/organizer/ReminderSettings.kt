@@ -17,6 +17,10 @@ class ReminderSettings(private val reminderChoiceStore: ReminderChoiceStore) {
         change(choice.copy(checkInterval = checkInterval))
     }
 
+    fun ringImportantWith(importantSound: ImportantSound) {
+        change(choice.copy(importantSound = importantSound))
+    }
+
     private fun change(reminderChoice: ReminderChoice) {
         choice = reminderChoice
         reminderChoiceStore.save(reminderChoice)

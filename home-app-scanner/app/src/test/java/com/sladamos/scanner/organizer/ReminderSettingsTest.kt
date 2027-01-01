@@ -27,4 +27,34 @@ class ReminderSettingsTest {
 
         assertThat(reminderSettings.choice.checkInterval).isEqualTo(CheckInterval.SIX_HOURS)
     }
+
+    @Test
+    fun remembersTheChosenSoundOfImportantReminders() {
+        val reminderSettings = ReminderSettings(reminderChoiceStore)
+        val chosen = ImportantSound("content://media/sounds/kogut.mp3", "kogut.mp3")
+
+        reminderSettings.ringImportantWith(chosen)
+
+        assertThat(reminderSettings.choice.importantSound).isEqualTo(chosen)
+        assertThat(ReminderSettings(reminderChoiceStore).choice.importantSound).isEqualTo(chosen)
+    }
+
+    @Test
+    fun hasNoChosenSoundAtFirst() {
+        val reminderSettings = ReminderSettings(reminderChoiceStore)
+
+        assertThat(reminderSettings.choice.importantSound).isNull()
+    }
+
+    @Test
+    fun keepsTheChosenSoundWhenTheIntervalChanges() {
+        val reminderSettings = ReminderSettings(reminderChoiceStore)
+        val chosen = ImportantSound("content://media/sounds/gong.ogg", "gong.ogg")
+        reminderSettings.ringImportantWith(chosen)
+
+        reminderSettings.checkEvery(CheckInterval.QUARTER)
+        reminderSettings.turn(false)
+
+        assertThat(reminderSettings.choice.importantSound).isEqualTo(chosen)
+    }
 }

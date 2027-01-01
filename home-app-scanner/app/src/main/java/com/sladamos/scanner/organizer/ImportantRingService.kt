@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -18,7 +19,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.sladamos.scanner.R
 
-/** Plays the alarm sound on the alarm volume for an important reminder, for at most a minute. */
+/** Plays the chosen sound, or the phone ringtone, on the alarm volume for an important reminder, for at most a minute. */
 class ImportantRingService : Service() {
 
     companion object {
@@ -46,7 +47,7 @@ class ImportantRingService : Service() {
             0
         }
         ServiceCompat.startForeground(this, notificationId, ringingNotification(title), type)
-        playAlarm()
+        playChosenSound()
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed({ stopSelf() }, longestRingMillis)
         return START_NOT_STICKY
@@ -59,21 +60,31 @@ class ImportantRingService : Service() {
         super.onDestroy()
     }
 
-    private fun playAlarm() {
+    private fun playChosenSound() {
         player?.release()
-        val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            ?: return
+        player = null
+        val chosen = PreferencesReminderChoiceStore(this).read().importantSound?.let { sound -> Uri.parse(sound.uri) }
+        val ringtone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        player = chosen?.let(::playerOf) ?: ringtone?.let(::playerOf)
+    }
+
+    private fun playerOf(sound: Uri): MediaPlayer? {
         val alarm = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
-        player = MediaPlayer().apply {
-            setAudioAttributes(alarm)
-            setDataSource(this@ImportantRingService, sound)
-            isLooping = true
-            prepare()
-            start()
+        val soundPlayer = MediaPlayer()
+        return try {
+            soundPlayer.setAudioAttributes(alarm)
+            soundPlayer.setDataSource(this, sound)
+            soundPlayer.isLooping = true
+            soundPlayer.prepare()
+            soundPlayer.start()
+            soundPlayer
+        } catch (unplayable: Exception) {
+            // The chosen file was moved, deleted or cannot be read any more; the ringtone plays instead.
+            soundPlayer.release()
+            null
         }
     }
 
