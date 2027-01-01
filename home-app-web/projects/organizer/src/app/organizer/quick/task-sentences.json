@@ -1,0 +1,2446 @@
+{
+  "about": "Task sentences and what they mean. The computer and the phone must read every one of them the same way.",
+  "cases": [
+    {
+      "text": "jutro 18 odebrać paczkę",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "oddać książkę",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Oddać książkę",
+        "due": null,
+        "recurrence": null,
+        "reminder": null
+      }
+    },
+    {
+      "text": "dziś kupić chleb",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Kupić chleb",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "kupić prezent na jutro",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Kupić prezent",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "pojutrze o 7:30 wynieść śmieci",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Wynieść śmieci",
+        "due": {
+          "date": "2026-12-19",
+          "time": "07:30"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "pt dentysta",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Dentysta",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "w piątek fryzjer 16:00",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Fryzjer",
+        "due": {
+          "date": "2026-12-18",
+          "time": "16:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "w czwartek basen",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Basen",
+        "due": {
+          "date": "2026-12-24",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "oddać raport do środy",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Oddać raport",
+        "due": {
+          "date": "2026-12-23",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "za 3 dni zadzwonić do Pauliny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Zadzwonić do Pauliny",
+        "due": {
+          "date": "2026-12-20",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "za tydzień przegląd auta",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Przegląd auta",
+        "due": {
+          "date": "2026-12-24",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "za dwa miesiące szczepienie",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Szczepienie",
+        "due": {
+          "date": "2027-02-17",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "24.12 wigilia",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Wigilia",
+        "due": {
+          "date": "2026-12-24",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "wigilia 24 grudnia 17",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Wigilia",
+        "due": {
+          "date": "2026-12-24",
+          "time": "17:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "3 stycznia zapisy",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Zapisy",
+        "due": {
+          "date": "2027-01-03",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "10.12 zeznanie",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Zeznanie",
+        "due": {
+          "date": "2027-12-10",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "29.02.2028 urodziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Urodziny",
+        "due": {
+          "date": "2028-02-29",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "2027-01-05 przegląd",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Przegląd",
+        "due": {
+          "date": "2027-01-05",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "dentysta 18.12 18.30",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Dentysta",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:30"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro o 6 wieczorem kino",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Kino",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "co drugi piątek 18 wynieść śmieci",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Wynieść śmieci",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 2,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "tomorrow at 6 pm pick up the parcel",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Pick up the parcel",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "dentist on friday 10:30",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Dentist",
+        "due": {
+          "date": "2026-12-18",
+          "time": "10:30"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "in 2 weeks return the book",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Return the book",
+        "due": {
+          "date": "2026-12-31",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "24 december call grandma",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Call grandma",
+        "due": {
+          "date": "2026-12-24",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "kupić 6 jajek",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Kupić 6 jajek",
+        "due": null,
+        "recurrence": null,
+        "reminder": null
+      }
+    },
+    {
+      "text": "jutro kupić 6 jajek",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Kupić 6 jajek",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "31.02 coś dziwnego",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "31.02 coś dziwnego",
+        "due": null,
+        "recurrence": null,
+        "reminder": null
+      }
+    },
+    {
+      "text": "   ",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": null
+      }
+    },
+    {
+      "text": "internet co miesiąc 10",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Internet",
+        "due": {
+          "date": "2027-01-10",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "MONTH"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "czynsz co miesiąc",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Czynsz",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "MONTH"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "prąd co 2 miesiące 15",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Prąd",
+        "due": {
+          "date": "2027-01-15",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 2,
+            "unit": "MONTH"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "pościel co 14 dni",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Pościel",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "AFTER_DONE",
+          "every": {
+            "count": 14,
+            "unit": "DAY"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "filtr co 2 miesiące",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Filtr",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "AFTER_DONE",
+          "every": {
+            "count": 2,
+            "unit": "MONTH"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro filtr co 2 miesiące",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Filtr",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "AFTER_DONE",
+          "every": {
+            "count": 2,
+            "unit": "MONTH"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "śmieci co 2 tygodnie w piątek",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Śmieci",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 2,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "podlać kwiaty co tydzień od zrobienia",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Podlać kwiaty",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "AFTER_DONE",
+          "every": {
+            "count": 1,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "śmieci co piątek",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Śmieci",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "śmieci co drugi piątek",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Śmieci",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 2,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "urodziny mamy co rok 3 marca",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Urodziny mamy",
+        "due": {
+          "date": "2027-03-03",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "YEAR"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "tabletki codziennie",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Tabletki",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "AFTER_DONE",
+          "every": {
+            "count": 1,
+            "unit": "DAY"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "rent every month",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Rent",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "MONTH"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij 3h wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij 3 h wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij godzinę wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 1,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij dwie godziny przed",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 2,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij 12 godzin przed terminem",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 12,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij pół godziny przed",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 30,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij 15 minut wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 15,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypomnij 45 min wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 45,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "przypominaj 3h wcześniej co godzinę",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 1,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "przypomnij 3h wcześniej, potem co 10 minut",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 10,
+            "unit": "MINUTE"
+          }
+        }
+      }
+    },
+    {
+      "text": "przypomnij 3h wcześniej i co pół godziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 30,
+            "unit": "MINUTE"
+          }
+        }
+      }
+    },
+    {
+      "text": "przypomnij 2 dni wcześniej codziennie",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 2,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 1,
+            "unit": "DAY"
+          }
+        }
+      }
+    },
+    {
+      "text": "przypominaj co 2 godziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 2,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "przypominaj codziennie",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 1,
+            "unit": "DAY"
+          }
+        }
+      }
+    },
+    {
+      "text": "przypomnij w dniu, potem co godzinę",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 1,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "remind me 3 hours before",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "remind me an hour before, then every 20 minutes",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 1,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 20,
+            "unit": "MINUTE"
+          }
+        }
+      }
+    },
+    {
+      "text": "remind me half an hour earlier",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 30,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "remind me every 2 hours",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "",
+        "due": null,
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 2,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "leki co 12 godzin",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Leki",
+        "due": {
+          "date": "2026-12-17",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 12,
+            "unit": "HOUR"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "leki co 12 godzin o 20",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Leki",
+        "due": {
+          "date": "2026-12-17",
+          "time": "20:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 12,
+            "unit": "HOUR"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "leki co 12 godzin o 8",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Leki",
+        "due": {
+          "date": "2026-12-18",
+          "time": "08:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 12,
+            "unit": "HOUR"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro brać lek co 8 godzin",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Brać lek",
+        "due": {
+          "date": "2026-12-18",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 8,
+            "unit": "HOUR"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "leki co 8 h od zrobienia",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Leki",
+        "due": {
+          "date": "2026-12-17",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "AFTER_DONE",
+          "every": {
+            "count": 8,
+            "unit": "HOUR"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "pills every 6 hours",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Pills",
+        "due": {
+          "date": "2026-12-17",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 6,
+            "unit": "HOUR"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "krople do oczu co 3 godziny nie w nocy",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Krople do oczu",
+        "due": {
+          "date": "2026-12-17",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "quietAtNight": true
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "krople do oczu nie w nocy co 3 godziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Krople do oczu",
+        "due": {
+          "date": "2026-12-17",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "quietAtNight": true
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "krople co 3 godziny bez nocy",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Krople",
+        "due": {
+          "date": "2026-12-17",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "quietAtNight": true
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "eye drops every 3 hours not at night",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Eye drops",
+        "due": {
+          "date": "2026-12-17",
+          "time": "10:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "quietAtNight": true
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "o 18 odebrać paczkę",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-17",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "o 9 zadzwonić",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Zadzwonić",
+        "due": {
+          "date": "2026-12-18",
+          "time": "09:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "pt dentysta przypomnij 2 dni wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Dentysta",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 2,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro basen przypomnij dzień wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Basen",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 1,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro dentysta",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Dentysta",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "Jutro zadzwonić do Łukasza, potem do PZU",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Zadzwonić do Łukasza, potem do PZU",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "dentysta, jutro",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Dentysta",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "mama – tata",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Mama – tata",
+        "due": null,
+        "recurrence": null,
+        "reminder": null
+      }
+    },
+    {
+      "text": "wyjść na 2 godziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Wyjść na 2 godziny",
+        "due": null,
+        "recurrence": null,
+        "reminder": null
+      }
+    },
+    {
+      "text": "jutro spać nie w nocy",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Spać nie w nocy",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "podlać kwiaty co tydzień nie w nocy",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Podlać kwiaty nie w nocy",
+        "due": {
+          "date": "2026-12-17",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 dentysta przypominaj co 2 godziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Dentysta",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 2,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "co piątek 18 śmieci przypomnij godzinę wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Śmieci",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 1,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro basen przypomnij dzień wcześniej co tydzień",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Basen",
+        "due": {
+          "date": "2026-12-18",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "WEEK"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 1,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 3h wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 3 h wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij godzinę wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 1,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij dwie godziny przed",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 2,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 12 godzin przed terminem",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 12,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij pół godziny przed",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 30,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 15 minut wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 15,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 45 min wcześniej",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 45,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypominaj 3h wcześniej co godzinę",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 1,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 3h wcześniej, potem co 10 minut",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 10,
+            "unit": "MINUTE"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 3h wcześniej i co pół godziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 30,
+            "unit": "MINUTE"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij 2 dni wcześniej codziennie",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 2,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 1,
+            "unit": "DAY"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypominaj co 2 godziny",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 2,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypominaj codziennie",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 1,
+            "unit": "DAY"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę przypomnij w dniu, potem co godzinę",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 1,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę remind me 3 hours before",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 3,
+            "unit": "HOUR"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę remind me an hour before, then every 20 minutes",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 1,
+            "unit": "HOUR"
+          },
+          "every": {
+            "count": 20,
+            "unit": "MINUTE"
+          }
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę remind me half an hour earlier",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 30,
+            "unit": "MINUTE"
+          },
+          "every": null
+        }
+      }
+    },
+    {
+      "text": "jutro 18 odebrać paczkę remind me every 2 hours",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Odebrać paczkę",
+        "due": {
+          "date": "2026-12-18",
+          "time": "18:00"
+        },
+        "recurrence": null,
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": {
+            "count": 2,
+            "unit": "HOUR"
+          }
+        }
+      }
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "now": {
+        "day": "2026-12-17",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "due": null,
+        "recurrence": null,
+        "reminder": null
+      }
+    },
+    {
+      "text": "czynsz co miesiąc 31",
+      "now": {
+        "day": "2027-02-01",
+        "time": "10:00"
+      },
+      "sentence": {
+        "title": "Czynsz",
+        "due": {
+          "date": "2027-03-31",
+          "time": ""
+        },
+        "recurrence": {
+          "kind": "FIXED",
+          "every": {
+            "count": 1,
+            "unit": "MONTH"
+          }
+        },
+        "reminder": {
+          "before": {
+            "count": 0,
+            "unit": "DAY"
+          },
+          "every": null
+        }
+      }
+    }
+  ]
+}
