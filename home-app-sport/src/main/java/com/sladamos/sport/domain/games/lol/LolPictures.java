@@ -2,11 +2,9 @@ package com.sladamos.sport.domain.games.lol;
 
 public interface LolPictures {
 
-    String champion(String champion);
-
-    String splash(String champion);
-
     String championOf(int championId);
+
+    String splashOf(int championId);
 
     String championNameOf(int championId);
 

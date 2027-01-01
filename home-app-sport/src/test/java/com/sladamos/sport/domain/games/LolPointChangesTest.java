@@ -77,7 +77,7 @@ class LolPointChangesTest {
 
     private LolGame game(String id, int seconds, LolQueue queue) {
         LolParticipant me = new LolParticipant(
-                ME, "Me#EUNE", 1, "Jinx", 100, true, "BOTTOM", new LolLine(1, 1, 1, 1, 1, 1), List.of(), List.of(), 0, 0);
+                ME, "Me#EUNE", 1, 222, 100, true, "BOTTOM", new LolLine(1, 1, 1, 1, 1, 1), List.of(), List.of(), 0, 0);
         return new LolGame(id, START.plusSeconds(seconds), queue, 1, List.of(me));
     }
 }
