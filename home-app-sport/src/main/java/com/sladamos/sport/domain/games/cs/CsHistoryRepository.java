@@ -4,7 +4,7 @@ import java.util.List;
 
 public interface CsHistoryRepository {
 
-    List<CsSnapshot> snapshots();
+    List<CsSnapshot> csSnapshots();
 
     void add(CsSnapshot snapshot);
 }

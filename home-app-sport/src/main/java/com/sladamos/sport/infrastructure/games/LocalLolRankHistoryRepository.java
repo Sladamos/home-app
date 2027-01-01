@@ -22,7 +22,7 @@ public class LocalLolRankHistoryRepository implements LolRankHistoryRepository {
     }
 
     @Override
-    public List<LolRankSnapshot> snapshots() {
+    public List<LolRankSnapshot> rankSnapshots() {
         return history.documents().stream()
                 .flatMap(document -> snapshotOf(document).stream())
                 .toList();

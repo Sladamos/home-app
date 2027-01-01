@@ -4,7 +4,7 @@ import java.util.List;
 
 public interface LolRankHistoryRepository {
 
-    List<LolRankSnapshot> snapshots();
+    List<LolRankSnapshot> rankSnapshots();
 
     void add(List<LolRankSnapshot> snapshots);
 }

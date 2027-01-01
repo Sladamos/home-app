@@ -17,7 +17,7 @@ public class LocalCsHistoryRepository implements CsHistoryRepository {
     }
 
     @Override
-    public List<CsSnapshot> snapshots() {
+    public List<CsSnapshot> csSnapshots() {
         return history.documents().stream()
                 .map(document -> new CsSnapshot(document.at(), document.kills(), document.deaths()))
                 .toList();

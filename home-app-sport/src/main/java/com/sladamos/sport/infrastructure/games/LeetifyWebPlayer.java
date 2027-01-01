@@ -39,7 +39,7 @@ public class LeetifyWebPlayer implements LeetifyPlayer {
     }
 
     @Override
-    public Optional<LeetifyRecord> read(SteamId steamId, String key) {
+    public Optional<LeetifyRecord> analysis(SteamId steamId, String key) {
         Optional<JsonNode> profile = json(new LeetifyQuestion("/v3/profile", steamId), key);
         if (profile.isEmpty()) {
             return Optional.empty();

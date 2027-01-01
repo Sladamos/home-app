@@ -4,5 +4,5 @@ import java.util.Optional;
 
 public interface LeetifyPlayer {
 
-    Optional<LeetifyRecord> read(SteamId steamId, String key);
+    Optional<LeetifyRecord> analysis(SteamId steamId, String key);
 }
