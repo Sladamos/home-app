@@ -83,6 +83,7 @@ export type OrganizerReminderView = {
   beforeMinutes?: number;
   repeatEveryDays?: number;
   repeatEveryMinutes?: number;
+  important: boolean;
 };
 
 export type OrganizerTaskView = {
@@ -112,6 +113,7 @@ export type OrganizerReminderRequest = {
   beforeMinutes?: number;
   repeatEveryDays?: number;
   repeatEveryMinutes?: number;
+  important?: boolean;
 };
 
 export type PutOrganizerTaskRequest = {

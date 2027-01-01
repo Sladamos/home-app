@@ -5217,9 +5217,12 @@
           "repeatEveryMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "important" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "beforeCount", "beforeUnit" ]
+        "required" : [ "beforeCount", "beforeUnit", "important" ]
       },
       "OrganizerTaskView" : {
         "type" : "object",
@@ -5307,6 +5310,9 @@
           "repeatEveryMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "important" : {
+            "type" : "boolean"
           }
         }
       },

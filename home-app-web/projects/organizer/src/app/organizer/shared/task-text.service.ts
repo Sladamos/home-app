@@ -82,6 +82,11 @@ export class TaskTextService {
     if (!reminder) {
       return this.text('organizer.reminder.none');
     }
+    const when = this.when(reminder, due);
+    return reminder.important ? this.text('organizer.reminder.important', { when }) : when;
+  }
+
+  private when(reminder: Reminder, due: TaskDue | null): string {
     const first = this.firstReminder(reminder, due);
     if (!reminder.every) {
       return first;

@@ -133,6 +133,10 @@ export class TaskForm implements OnInit {
     this.change({ quietAtNight: (event.target as HTMLInputElement).checked });
   }
 
+  protected changeImportant(event: Event): void {
+    this.change({ important: (event.target as HTMLInputElement).checked });
+  }
+
   protected changeRepeated(event: Event): void {
     this.change({ repeated: (event.target as HTMLInputElement).checked });
   }

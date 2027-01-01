@@ -146,7 +146,8 @@ public class OrganizerBackupDocumentMapper {
                         known.start().lead().unit(),
                         known.repeat().everyDays().orElse(null),
                         known.start().minutesBefore().orElse(null),
-                        known.repeat().everyMinutes().orElse(null)))
+                        known.repeat().everyMinutes().orElse(null),
+                        known.important()))
                 .orElse(null);
         ScheduleDocument schedule = task.schedule().map(this::scheduleDocument).orElse(null);
         return new TaskDocument(
@@ -197,7 +198,7 @@ public class OrganizerBackupDocumentMapper {
         ReminderStart start = new ReminderStart(lead, Optional.ofNullable(document.beforeMinutes()));
         ReminderRepeat repeat = new ReminderRepeat(
                 Optional.ofNullable(document.repeatEveryDays()), Optional.ofNullable(document.repeatEveryMinutes()));
-        return new TaskReminder(start, repeat);
+        return new TaskReminder(start, repeat, Boolean.TRUE.equals(document.important()));
     }
 
     private ReminderSettings reminderSettings(SettingsDocument document) {

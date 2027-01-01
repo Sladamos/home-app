@@ -43,7 +43,8 @@ public record OrganizerBackupDocument(
             PeriodUnit beforeUnit,
             Integer repeatEveryDays,
             Integer beforeMinutes,
-            Integer repeatEveryMinutes) {}
+            Integer repeatEveryMinutes,
+            Boolean important) {}
 
     public record ScheduleDocument(LocalDate scheduledOn, int dayOfMonth) {}
 

@@ -151,7 +151,8 @@
       "past": "{{when}} o {{time}} (już było)",
       "repeated": "{{first}}, potem {{every}} aż do zrobienia",
       "onTheDay": "w dniu terminu",
-      "before": "{{count}} {{unit}} przed terminem"
+      "before": "{{count}} {{unit}} przed terminem",
+      "important": "{{when}}, ważne: telefon dzwoni"
     },
     "task": {
       "new": "Nowe zadanie",
@@ -196,7 +197,8 @@
         "EARLIER": "Wcześniej"
       },
       "quietAtNight": "Nie przypominaj w nocy ({{from}}–{{to}})",
-      "quietAtNightOff": "Nie przypominaj w nocy (cisza nocna jest wyłączona w Ustawieniach)"
+      "quietAtNightOff": "Nie przypominaj w nocy (cisza nocna jest wyłączona w Ustawieniach)",
+      "important": "Ważne: telefon dzwoni i przypomina co 5 minut, najwyżej 3 razy"
     },
     "form": {
       "unsaved": "Niezapisane zmiany"

@@ -44,7 +44,8 @@ class ReminderPlanner {
     }
 
     private fun noticeOf(task: AgendaTask, due: TaskDue, moment: LocalDateTime): ReminderNotice {
-        return ReminderNotice(NoticeKind.TASK, moment, listOf(NoticeTask(task.id, task.title, due)))
+        val important = task.reminder?.important == true
+        return ReminderNotice(NoticeKind.TASK, moment, listOf(NoticeTask(task.id, task.title, due, important)))
     }
 
     private fun overdueOn(agenda: Agenda, day: LocalDate): List<ReminderNotice> {

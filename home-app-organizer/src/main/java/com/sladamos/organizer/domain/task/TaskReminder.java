@@ -5,12 +5,17 @@ import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-public record TaskReminder(ReminderStart start, ReminderRepeat repeat) {
+/** When to remind about a task; an important reminder rings on the phone again until it is answered. */
+public record TaskReminder(ReminderStart start, ReminderRepeat repeat, boolean important) {
 
     public TaskReminder {
         if (start == null || repeat == null) {
             throw new InvalidOrganizerValueException("organizer.validation.reminder");
         }
+    }
+
+    public TaskReminder(ReminderStart start, ReminderRepeat repeat) {
+        this(start, repeat, false);
     }
 
     public TaskReminder(ReminderLead lead, Optional<Integer> repeatEveryDays) {

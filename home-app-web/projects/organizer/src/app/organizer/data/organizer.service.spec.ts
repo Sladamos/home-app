@@ -13,7 +13,7 @@ function view(title: string, finished = false): OrganizerTaskView {
     description: '',
     due: { date: '2026-12-18', time: '18:00:00' },
     recurrence: { kind: 'FIXED', everyCount: 1, everyUnit: 'MONTH', quietAtNight: false },
-    reminder: { beforeCount: 0, beforeUnit: 'DAY' },
+    reminder: { beforeCount: 0, beforeUnit: 'DAY', important: false },
     scheduledOn: '2026-12-15',
     scheduledDayOfMonth: 15,
     nextDateIfDoneToday: '2027-01-15',

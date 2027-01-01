@@ -9,4 +9,5 @@ public record ReminderRequest(
         PeriodUnit beforeUnit,
         Integer beforeMinutes,
         Integer repeatEveryDays,
-        Integer repeatEveryMinutes) {}
+        Integer repeatEveryMinutes,
+        Boolean important) {}

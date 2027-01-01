@@ -180,6 +180,7 @@
     <string name="organizer_allow_notifications">Allow notifications</string>
     <string name="organizer_allow_alarms">Allow alarms at the exact time</string>
     <string name="organizer_channel">Task reminders</string>
+    <string name="organizer_important_channel">Important task reminders</string>
     <string name="organizer_notice_tomorrow">Tomorrow</string>
     <string name="organizer_notice_late">overdue since %s</string>
     <string name="organizer_notice_overdue">Overdue: %d</string>

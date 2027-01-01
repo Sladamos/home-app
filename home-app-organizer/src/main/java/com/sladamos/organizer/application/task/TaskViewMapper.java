@@ -73,6 +73,7 @@ public class TaskViewMapper {
                 reminder.start().lead().unit(),
                 reminder.start().minutesBefore().orElse(null),
                 reminder.repeat().everyDays().orElse(null),
-                reminder.repeat().everyMinutes().orElse(null));
+                reminder.repeat().everyMinutes().orElse(null),
+                reminder.important());
     }
 }

@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
 import androidx.core.app.NotificationCompat
 import com.sladamos.scanner.MainActivity
@@ -18,6 +20,7 @@ class SystemReminderNotifications(
 ) : ReminderNotifications {
 
     private val channelId = "organizer"
+    private val importantChannelId = "organizer-important"
     private val notificationId = 3
     private val noticeExtra = "notice"
     private val scheme = "organizer-answer"
@@ -33,7 +36,27 @@ class SystemReminderNotifications(
                 NotificationManager.IMPORTANCE_HIGH,
             ),
         )
+        notificationManager.createNotificationChannel(importantChannel())
         notificationManager.notify(tagOf(reminderNotice), notificationId, notificationOf(reminderNotice, false))
+    }
+
+    override fun showing(taskId: String): Boolean {
+        return notificationManager.activeNotifications.any { shown -> shown.id == notificationId && shown.tag == taskId }
+    }
+
+    private fun importantChannel(): NotificationChannel {
+        val ringing = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val channel = NotificationChannel(
+            importantChannelId,
+            context.getString(R.string.organizer_important_channel),
+            NotificationManager.IMPORTANCE_HIGH,
+        )
+        channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), ringing)
+        channel.enableVibration(true)
+        return channel
     }
 
     override fun leaveOut(taskId: String) {
@@ -62,13 +85,14 @@ class SystemReminderNotifications(
     }
 
     private fun notificationOf(reminderNotice: ReminderNotice, silent: Boolean): Notification {
-        val builder = NotificationCompat.Builder(context, channelId)
+        val important = reminderNotice.ringsAgain()
+        val builder = NotificationCompat.Builder(context, if (important) importantChannelId else channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(opening())
             .setAutoCancel(true)
             .setSilent(silent)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setCategory(if (important) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER)
         builder.extras.putString(noticeExtra, reminderNoticesText.textOf(listOf(reminderNotice)))
         val onlyTask = reminderNotice.tasks.singleOrNull()
         if (onlyTask == null) {

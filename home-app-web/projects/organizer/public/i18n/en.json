@@ -151,7 +151,8 @@
       "past": "{{when}} at {{time}} (already passed)",
       "repeated": "{{first}}, then {{every}} until it is done",
       "onTheDay": "on the due day",
-      "before": "{{count}} {{unit}} before the due day"
+      "before": "{{count}} {{unit}} before the due day",
+      "important": "{{when}}, important: the phone rings"
     },
     "task": {
       "new": "New task",
@@ -196,7 +197,8 @@
         "EARLIER": "Earlier"
       },
       "quietAtNight": "Do not remind at night ({{from}}–{{to}})",
-      "quietAtNightOff": "Do not remind at night (quiet hours are off in Settings)"
+      "quietAtNightOff": "Do not remind at night (quiet hours are off in Settings)",
+      "important": "Important: the phone rings and reminds every 5 minutes, at most 3 times"
     },
     "form": {
       "unsaved": "Unsaved changes"

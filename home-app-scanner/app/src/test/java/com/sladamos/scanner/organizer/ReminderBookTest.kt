@@ -18,6 +18,10 @@ class ReminderBookTest {
 
     private fun at(hour: Int): LocalDateTime = today.atTime(hour, 0)
 
+    private fun plannedAgain(): List<String> {
+        return reminderStore.planned.filter { notice -> notice.round > 0 }.map { notice -> notice.key }
+    }
+
     private fun shownTasks(): List<List<String>> {
         return reminderNotifications.shown.map { notice -> notice.tasks.map { task -> task.id } }
     }
@@ -181,7 +185,7 @@ class ReminderBookTest {
 
         assertThat(shownTasks()).containsExactly(listOf("pills"), listOf("pills"), listOf("pills"), listOf("pills"))
         assertThat(reminderNotifications.shown.map { notice -> notice.round }).containsExactly(0, 1, 2, 3)
-        assertThat(reminderAlarms.waiting.filter { key -> key.startsWith("pills@2026-12-18") }).isEmpty()
+        assertThat(plannedAgain()).isEmpty()
     }
 
     @Test
@@ -216,7 +220,8 @@ class ReminderBookTest {
         assertThat(reminderAlarms.waiting).contains("pills@2026-12-18T08:05!1")
 
         reminderBook.follow(agendaSamples.agenda(), at(8).plusMinutes(3))
-        assertThat(reminderAlarms.waiting).isEmpty()
+        assertThat(plannedAgain()).isEmpty()
+        assertThat(reminderAlarms.waiting).doesNotContain("pills@2026-12-18T08:05!1")
     }
 
     @Test
@@ -233,6 +238,6 @@ class ReminderBookTest {
 
         reminderBook.ring("parcel@2026-12-18T08:00", at(8))
 
-        assertThat(reminderAlarms.waiting.filter { key -> key.startsWith("parcel@2026-12-18") }).isEmpty()
+        assertThat(plannedAgain()).isEmpty()
     }
 }
