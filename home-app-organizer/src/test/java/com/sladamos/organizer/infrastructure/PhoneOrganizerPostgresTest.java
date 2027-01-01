@@ -150,6 +150,15 @@ class PhoneOrganizerPostgresTest {
         return answerTo("anon", call, PHONE_ID, phoneKey, taskId, text, writtenAt);
     }
 
+    private String plan(String text, String plan) throws SQLException {
+        return planAs(taskId, text, plan);
+    }
+
+    private String planAs(String id, String text, String plan) throws SQLException {
+        String call = "SELECT plan_phone_task(?::uuid, ?, ?::uuid, ?, ?, ?::timestamp, ?)";
+        return answerTo("anon", call, PHONE_ID, PHONE_KEY, id, text, "", WRITTEN_AT, plan);
+    }
+
     private String write(String text) throws SQLException {
         return writeWith(PHONE_KEY, text, WRITTEN_AT);
     }
@@ -511,6 +520,87 @@ class PhoneOrganizerPostgresTest {
         String archive = "SELECT archive_phone_checklist(?::uuid, ?, ?::uuid, true, current_date)";
         assertThat(answerTo("anon", archive, PHONE_ID, WRONG_KEY, list)).isEqualTo("disconnected");
         assertThat(lists(".name")).isEqualTo("[\"Zakupy\"]");
+    }
+
+    @Test
+    void plansATaskReadOnThePhoneAtOnce() throws SQLException {
+        String plan = "{\"title\": \"Prąd\", \"description\": \"Licznik 2\", \"dueDate\": \"2027-01-15\","
+                + " \"dueTime\": null, \"recurrence\": \"FIXED\", \"everyCount\": 2, \"everyUnit\": \"MONTH\","
+                + " \"quietAtNight\": false, \"reminder\": {\"beforeCount\": 2, \"beforeUnit\": \"DAY\","
+                + " \"beforeMinutes\": null, \"repeatEveryDays\": 1, \"repeatEveryMinutes\": null}}";
+
+        assertThat(plan("prąd co 2 miesiące 15", plan)).isEqualTo("added");
+        assertThat(plan("prąd co 2 miesiące 15", plan)).isEqualTo("added");
+
+        String stored =
+                "SELECT string_agg(concat_ws(' ', title, description, due_date, due_time, recurrence, every_count,"
+                        + " every_unit, scheduled_on, fixed_day, remind_before_count, remind_before_unit, remind_every_days,"
+                        + " finished), ',') FROM organizer.task";
+        assertThat(answerTo(OWNER, stored))
+                .isEqualTo("Prąd Licznik 2 2027-01-15 FIXED 2 MONTH 2027-01-15 15 2 DAY 1 f");
+        assertThat(answerTo(OWNER, "SELECT count(*) FROM organizer.phone_task")).isEqualTo("0");
+        assertThat(agenda("$.tasks[*].title")).isEqualTo("[\"Prąd\"]");
+        assertThat(agenda("$.waiting[*]")).isEqualTo("[]");
+    }
+
+    @Test
+    void plansRemindersByTheClockTheWayTheComputerKeepsThem() throws SQLException {
+        String plan = "{\"title\": \"Paczka\", \"description\": \"\", \"dueDate\": \"2026-12-19\","
+                + " \"dueTime\": \"18:00\", \"recurrence\": \"NONE\", \"everyCount\": null,"
+                + " \"everyUnit\": null, \"quietAtNight\": false, \"reminder\": {\"beforeCount\": 0,"
+                + " \"beforeUnit\": \"DAY\", \"beforeMinutes\": 180, \"repeatEveryDays\": null,"
+                + " \"repeatEveryMinutes\": 10}}";
+
+        assertThat(plan("jutro 18 paczka przypomnij 3h wcześniej, potem co 10 minut", plan))
+                .isEqualTo("added");
+
+        String stored =
+                "SELECT concat_ws(' ', due_time, remind_before_count, remind_before_unit, remind_before_minutes,"
+                        + " remind_every_days, remind_every_minutes, scheduled_on) FROM organizer.task";
+        assertThat(answerTo(OWNER, stored)).isEqualTo("18:00:00 0 DAY 180 1 10");
+    }
+
+    @Test
+    void plansATaskRepeatedEveryFewHoursQuietAtNight() throws SQLException {
+        String plan = "{\"title\": \"Krople\", \"description\": \"\", \"dueDate\": \"2026-12-18\","
+                + " \"dueTime\": \"10:00\", \"recurrence\": \"FIXED\", \"everyCount\": 3, \"everyUnit\": \"HOUR\","
+                + " \"quietAtNight\": true, \"reminder\": {\"beforeCount\": 0, \"beforeUnit\": \"DAY\"}}";
+
+        assertThat(plan("krople co 3 godziny nie w nocy", plan)).isEqualTo("added");
+
+        String stored = "SELECT concat_ws(' ', quiet_at_night, scheduled_on, fixed_day) FROM organizer.task";
+        assertThat(answerTo(OWNER, stored)).isEqualTo("t");
+    }
+
+    @Test
+    void leavesAPlanThatDoesNotFitToBeCheckedOnTheComputer() throws SQLException {
+        String hoursWithoutTime = "{\"title\": \"Leki\", \"description\": \"\", \"dueDate\": \"2026-12-18\","
+                + " \"dueTime\": null, \"recurrence\": \"FIXED\", \"everyCount\": 8, \"everyUnit\": \"HOUR\","
+                + " \"quietAtNight\": false, \"reminder\": null}";
+        String clockWithoutTime = "{\"title\": \"Basen\", \"description\": \"\", \"dueDate\": \"2026-12-18\","
+                + " \"dueTime\": null, \"recurrence\": \"NONE\", \"reminder\": {\"beforeCount\": 0,"
+                + " \"beforeUnit\": \"DAY\", \"beforeMinutes\": 60}}";
+        String untitled = "{\"title\": \" \", \"recurrence\": \"NONE\"}";
+
+        assertThat(plan("leki co 8 godzin", hoursWithoutTime)).isEqualTo("added");
+        assertThat(planAs(UUID.randomUUID().toString(), "basen", clockWithoutTime))
+                .isEqualTo("added");
+        assertThat(planAs(UUID.randomUUID().toString(), "coś", untitled)).isEqualTo("added");
+        assertThat(planAs(UUID.randomUUID().toString(), "coś innego", "not json"))
+                .isEqualTo("added");
+
+        assertThat(answerTo(OWNER, "SELECT count(*) FROM organizer.task")).isEqualTo("0");
+        assertThat(answerTo(OWNER, "SELECT count(*) FROM organizer.phone_task")).isEqualTo("4");
+    }
+
+    @Test
+    void refusesToPlanForAPhoneThatIsNotConnected() throws SQLException {
+        String call = "SELECT plan_phone_task(?::uuid, ?, ?::uuid, ?, ?, ?::timestamp, ?)";
+        String plan = "{\"title\": \"Paczka\", \"recurrence\": \"NONE\"}";
+
+        assertThat(answerTo("anon", call, PHONE_ID, WRONG_KEY, taskId, "paczka", "", WRITTEN_AT, plan))
+                .isEqualTo("disconnected");
+        assertThat(answerTo(OWNER, "SELECT count(*) FROM organizer.task")).isEqualTo("0");
     }
 
     @Test
@@ -935,6 +1025,7 @@ class PhoneOrganizerPostgresTest {
                 "move_phone_task(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::date, NULL::boolean)",
                 "undo_phone_move(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::date, NULL::date, NULL::integer)",
                 "write_phone_task(NULL::uuid, NULL, NULL::uuid, NULL, NULL, NULL::timestamp)",
+                "plan_phone_task(NULL::uuid, NULL, NULL::uuid, NULL, NULL, NULL::timestamp, NULL)",
                 "describe_phone_task(NULL::uuid, NULL, NULL::uuid, NULL, NULL)",
                 "reschedule_phone_task(NULL::uuid, NULL, NULL::uuid, NULL::date, NULL::time, NULL::date, NULL::time,"
                         + " NULL::boolean)",
