@@ -67,7 +67,7 @@ class LeetifyWebPlayerTest {
                 + match("comp-1", "de_inferno", "2026-12-31T18:00:00Z", "12,12") + ","
                 + match("wingman-1", "de_vertigo", "2026-12-30T18:00:00Z", "9,5") + "]");
 
-        LeetifyRecord record = leetifyWebPlayer.read(new SteamId(ME), KEY).orElseThrow();
+        LeetifyRecord record = leetifyWebPlayer.analysis(new SteamId(ME), KEY).orElseThrow();
 
         assertThat(record.premier()).contains(14862);
         assertThat(record.faceitLevel()).contains(6);
@@ -100,16 +100,16 @@ class LeetifyWebPlayerTest {
     void readsNothingForAPlayerLeetifyDoesNotKnow() {
         server.fail(PROFILE, 404);
 
-        assertThat(leetifyWebPlayer.read(new SteamId(ME), KEY)).isEmpty();
+        assertThat(leetifyWebPlayer.analysis(new SteamId(ME), KEY)).isEmpty();
     }
 
     @Test
     void tellsAboutAWrongKeyAndAnUnreachableLeetify() {
         server.fail(PROFILE, 401);
-        assertThatThrownBy(() -> leetifyWebPlayer.read(new SteamId(ME), KEY)).hasMessage("sport.games.leetifyKey");
+        assertThatThrownBy(() -> leetifyWebPlayer.analysis(new SteamId(ME), KEY)).hasMessage("sport.games.leetifyKey");
 
         server.fail(PROFILE, 500);
-        assertThatThrownBy(() -> leetifyWebPlayer.read(new SteamId(ME), KEY))
+        assertThatThrownBy(() -> leetifyWebPlayer.analysis(new SteamId(ME), KEY))
                 .hasMessage("sport.games.leetifyUnavailable");
     }
 
@@ -118,7 +118,7 @@ class LeetifyWebPlayerTest {
         server.answer(PROFILE, "{\"ranks\":{},\"recent_matches\":[]}");
         server.answer(MATCHES, "[" + match("old-1", "de_anubis", "2026-11-01T18:00:00Z", "13,3") + "]");
 
-        LeetifyRecord record = leetifyWebPlayer.read(new SteamId(ME), KEY).orElseThrow();
+        LeetifyRecord record = leetifyWebPlayer.analysis(new SteamId(ME), KEY).orElseThrow();
 
         assertThat(record.premier()).isEmpty();
         assertThat(record.skills()).isEmpty();

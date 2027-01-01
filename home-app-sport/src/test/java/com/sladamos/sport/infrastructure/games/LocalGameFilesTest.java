@@ -64,12 +64,12 @@ class LocalGameFilesTest {
     @Test
     void addsCsSnapshotsInOrder() {
         LocalCsHistoryRepository repository = new LocalCsHistoryRepository(properties, jsonMapper);
-        assertThat(repository.snapshots()).isEmpty();
+        assertThat(repository.csSnapshots()).isEmpty();
 
         repository.add(new CsSnapshot(AT, 100, 90));
         repository.add(new CsSnapshot(AT.plusSeconds(60), 120, 100));
 
-        assertThat(new LocalCsHistoryRepository(properties, jsonMapper).snapshots())
+        assertThat(new LocalCsHistoryRepository(properties, jsonMapper).csSnapshots())
                 .containsExactly(new CsSnapshot(AT, 100, 90), new CsSnapshot(AT.plusSeconds(60), 120, 100));
     }
 
@@ -85,7 +85,7 @@ class LocalGameFilesTest {
         repository.add(List.of(second));
         repository.add(List.of());
 
-        assertThat(new LocalLolRankHistoryRepository(properties, jsonMapper).snapshots())
+        assertThat(new LocalLolRankHistoryRepository(properties, jsonMapper).rankSnapshots())
                 .containsExactly(first, second);
     }
 
@@ -94,6 +94,6 @@ class LocalGameFilesTest {
         Files.createDirectories(directory.resolve("games"));
         Files.writeString(directory.resolve("games/cs-history.json"), "{not json");
 
-        assertThat(new LocalCsHistoryRepository(properties, jsonMapper).snapshots()).isEmpty();
+        assertThat(new LocalCsHistoryRepository(properties, jsonMapper).csSnapshots()).isEmpty();
     }
 }
