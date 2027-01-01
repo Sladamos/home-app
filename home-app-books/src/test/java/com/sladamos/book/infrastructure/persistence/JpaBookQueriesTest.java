@@ -45,6 +45,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -90,6 +91,11 @@ class JpaBookQueriesTest {
 
     @Autowired
     private KnownLibraryChanges knownLibraryChanges;
+
+    @AfterEach
+    void forgetTheVersion() {
+        knownLibraryChanges.forget();
+    }
 
     private Book stored(String title) {
         Book book = new Book(
@@ -255,7 +261,8 @@ class JpaBookQueriesTest {
         List<BookSummary> shelf = jpaBookQueries.shelf();
 
         assertThat(shelf)
-                .extracting(book -> book.title() + ": " + book.authors().names() + " " + book.details().genres())
+                .extracting(book -> book.title() + ": " + book.authors().names() + " "
+                        + book.details().genres())
                 .containsExactlyInAnyOrder(
                         "Dobry omen: [Neil Gaiman, Terry Pratchett] [Fantasy, Humor]",
                         "Kolor magii: [Neil Gaiman, Terry Pratchett] [Satyra]");

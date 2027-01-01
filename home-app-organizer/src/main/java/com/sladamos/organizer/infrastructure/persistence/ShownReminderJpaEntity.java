@@ -24,6 +24,10 @@ public class ShownReminderJpaEntity {
         this.taskId = taskId;
     }
 
+    public UUID getTaskId() {
+        return taskId;
+    }
+
     public LocalDateTime getShownAt() {
         return shownAt;
     }

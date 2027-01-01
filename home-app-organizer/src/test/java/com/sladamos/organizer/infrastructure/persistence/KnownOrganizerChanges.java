@@ -10,10 +10,6 @@ public class KnownOrganizerChanges implements OrganizerChanges {
         version = Optional.of(changedVersion);
     }
 
-    public void forget() {
-        version = Optional.empty();
-    }
-
     @Override
     public Optional<Long> version() {
         return version;

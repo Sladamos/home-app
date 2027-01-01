@@ -66,7 +66,10 @@ class LibraryChangesPostgresTest {
         long before = libraryChanges.version().orElseThrow();
 
         jpaBookRepository.all();
-        testEntityManager.getEntityManager().createNativeQuery("SELECT count(*) FROM book").getResultList();
+        testEntityManager
+                .getEntityManager()
+                .createNativeQuery("SELECT count(*) FROM book")
+                .getResultList();
 
         assertThat(libraryChanges.version()).contains(before);
     }

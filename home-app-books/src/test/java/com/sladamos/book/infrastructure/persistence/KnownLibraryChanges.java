@@ -10,6 +10,10 @@ public class KnownLibraryChanges implements LibraryChanges {
         version = Optional.of(changedVersion);
     }
 
+    public void forget() {
+        version = Optional.empty();
+    }
+
     @Override
     public Optional<Long> version() {
         return version;

@@ -14,11 +14,16 @@ public class JpaTaskRepository implements TaskRepository {
 
     private final TaskJpaEntityRepository taskJpaEntityRepository;
     private final TaskPersistenceMapper taskPersistenceMapper;
+    private final OrganizerChanges organizerChanges;
+    private final KeptRead<List<Task>> keptActive = new KeptRead<>();
 
     public JpaTaskRepository(
-            TaskJpaEntityRepository taskJpaEntityRepository, TaskPersistenceMapper taskPersistenceMapper) {
+            TaskJpaEntityRepository taskJpaEntityRepository,
+            TaskPersistenceMapper taskPersistenceMapper,
+            OrganizerChanges organizerChanges) {
         this.taskJpaEntityRepository = taskJpaEntityRepository;
         this.taskPersistenceMapper = taskPersistenceMapper;
+        this.organizerChanges = organizerChanges;
     }
 
     @Override
@@ -30,6 +35,11 @@ public class JpaTaskRepository implements TaskRepository {
 
     @Override
     public List<Task> active() {
+        Optional<Long> version = organizerChanges.version();
+        return keptActive.valueFor(version, this::readActive);
+    }
+
+    private List<Task> readActive() {
         return taskJpaEntityRepository.findAllByTrashedOnIsNullOrderByEntryNumber().stream()
                 .map(taskPersistenceMapper::toTask)
                 .toList();

@@ -6,6 +6,7 @@ import com.sladamos.organizer.domain.reminder.QuietHours;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
 import com.sladamos.organizer.domain.reminder.ShownReminderRepository;
+import com.sladamos.organizer.domain.reminder.ShownReminders;
 import com.sladamos.organizer.domain.task.DoneMoment;
 import com.sladamos.organizer.domain.task.NextDue;
 import com.sladamos.organizer.domain.task.NextDueChoice;
@@ -377,8 +378,8 @@ class OrganizerReminderServiceTest {
         private final Map<TaskId, LocalDateTime> shown = new HashMap<>();
 
         @Override
-        public Optional<LocalDateTime> shownAt(TaskId taskId) {
-            return Optional.ofNullable(shown.get(taskId));
+        public ShownReminders<TaskId> shown() {
+            return new ShownReminders<>(shown);
         }
 
         @Override
@@ -434,8 +435,8 @@ class OrganizerReminderServiceTest {
         private final Map<WarrantyId, LocalDateTime> shown = new HashMap<>();
 
         @Override
-        public Optional<LocalDateTime> shownAt(WarrantyId warrantyId) {
-            return Optional.ofNullable(shown.get(warrantyId));
+        public ShownReminders<WarrantyId> shown() {
+            return new ShownReminders<>(shown);
         }
 
         @Override

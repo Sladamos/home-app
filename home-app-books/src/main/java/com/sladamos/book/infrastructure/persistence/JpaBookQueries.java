@@ -21,8 +21,10 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -34,17 +36,20 @@ public class JpaBookQueries implements BookQueries {
 
     private final BookJpaEntityRepository bookJpaEntityRepository;
     private final Clock clock;
+    private final LibraryChanges libraryChanges;
+    private final KeptRead<List<BookSummary>> keptShelf = new KeptRead<>();
+    private final KeptRead<List<TrashedBook>> keptTrash = new KeptRead<>();
 
-    public JpaBookQueries(BookJpaEntityRepository bookJpaEntityRepository, Clock clock) {
+    public JpaBookQueries(BookJpaEntityRepository bookJpaEntityRepository, Clock clock, LibraryChanges libraryChanges) {
         this.bookJpaEntityRepository = bookJpaEntityRepository;
         this.clock = clock;
+        this.libraryChanges = libraryChanges;
     }
 
     @Override
     public List<BookSummary> shelf() {
-        return bookJpaEntityRepository.findAllByTrashedAtIsNull().stream()
-                .map(this::toSummary)
-                .toList();
+        Optional<Long> version = libraryChanges.version();
+        return keptShelf.valueFor(version, this::readShelf);
     }
 
     @Override
@@ -54,9 +59,8 @@ public class JpaBookQueries implements BookQueries {
 
     @Override
     public List<TrashedBook> trash() {
-        return bookJpaEntityRepository.findAllByTrashedAtIsNotNull().stream()
-                .map(this::toTrashedBook)
-                .toList();
+        Optional<Long> version = libraryChanges.version();
+        return keptTrash.valueFor(version, this::readTrash);
     }
 
     @Override
@@ -67,6 +71,30 @@ public class JpaBookQueries implements BookQueries {
                 .collect(Collectors.toSet());
     }
 
+    private List<BookSummary> readShelf() {
+        List<BookJpaEntity> books = bookJpaEntityRepository.findAllByTrashedAtIsNull();
+        List<BookNameRow> authorRows = bookJpaEntityRepository.findShelvedAuthorNames();
+        List<BookNameRow> genreRows = bookJpaEntityRepository.findShelvedGenreNames();
+        ShelfNames shelfNames = new ShelfNames(namesByBook(authorRows), namesByBook(genreRows));
+        return books.stream().map(book -> toSummary(book, shelfNames)).toList();
+    }
+
+    private List<TrashedBook> readTrash() {
+        return bookJpaEntityRepository.findAllByTrashedAtIsNotNull().stream()
+                .map(this::toTrashedBook)
+                .toList();
+    }
+
+    private Map<UUID, List<String>> namesByBook(List<BookNameRow> rows) {
+        return rows.stream()
+                .collect(Collectors.groupingBy(
+                        BookNameRow::getBookId,
+                        Collectors.collectingAndThen(
+                                Collectors.mapping(BookNameRow::getName, Collectors.toList()), names -> names.stream()
+                                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                                        .toList())));
+    }
+
     private TrashedBook toTrashedBook(BookJpaEntity book) {
         AuthorsView authors = authorsOf(book);
         CoverView cover = new CoverView(book.getCoverId(), book.getCoverColor(), book.getVolumeNumber());
@@ -74,9 +102,9 @@ public class JpaBookQueries implements BookQueries {
         return new TrashedBook(book.getId(), book.getTitle(), authors, cover, trash);
     }
 
-    private BookSummary toSummary(BookJpaEntity book) {
-        AuthorsView authors = authorsOf(book);
-        DetailsView details = detailsOf(book);
+    private BookSummary toSummary(BookJpaEntity book, ShelfNames shelfNames) {
+        AuthorsView authors = new AuthorsView(book.getAuthorship(), shelfNames.authorsOf(book.getId()));
+        DetailsView details = detailsOf(book, shelfNames.genresOf(book.getId()));
         CopyView copy = copyOf(book);
         ReadingView reading = readingOf(book);
         RecordTimes times = timesOf(book);
@@ -86,7 +114,7 @@ public class JpaBookQueries implements BookQueries {
 
     private BookView toView(BookJpaEntity book) {
         AuthorsView authors = authorsOf(book);
-        DetailsView details = detailsOf(book);
+        DetailsView details = detailsOf(book, sortedNames(book.getGenres(), GenreJpaEntity::getName));
         CopyView copy = copyOf(book);
         ReadingView reading = readingOf(book);
         TrashView trash = trashOf(book);
@@ -95,8 +123,7 @@ public class JpaBookQueries implements BookQueries {
                 book.getId(), book.getTitle(), authors, details, copy, reading, book.getCoverId(), trash, times);
     }
 
-    private DetailsView detailsOf(BookJpaEntity book) {
-        List<String> genres = sortedNames(book.getGenres(), GenreJpaEntity::getName);
+    private DetailsView detailsOf(BookJpaEntity book, List<String> genres) {
         EditionView edition = editionOf(book);
         SeriesPlacementView series = seriesOf(book);
         return new DetailsView(

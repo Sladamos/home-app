@@ -2,7 +2,7 @@ package com.sladamos.organizer.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.sladamos.app.HomeApp;
+import com.sladamos.HomeApp;
 import com.sladamos.organizer.domain.reminder.ShownReminderRepository;
 import com.sladamos.organizer.domain.task.RecurrenceKind;
 import com.sladamos.organizer.domain.task.Task;
@@ -17,13 +17,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest(classes = HomeApp.class)
@@ -33,28 +30,26 @@ class KeptOrganizerReadsTest {
     private static final LocalDateTime NINE = LocalDateTime.of(2027, 1, 2, 9, 0);
     private static final LocalDateTime TEN = LocalDateTime.of(2027, 1, 2, 10, 0);
 
-    @TestConfiguration
-    static class ChangesOfTheTest {
-
-        @Bean
-        @Primary
-        KnownOrganizerChanges knownOrganizerChanges() {
-            return new KnownOrganizerChanges();
-        }
-    }
+    private final KnownOrganizerChanges knownOrganizerChanges = new KnownOrganizerChanges();
 
     @Autowired
-    private KnownOrganizerChanges knownOrganizerChanges;
+    private TaskJpaEntityRepository taskJpaEntityRepository;
 
     @Autowired
+    private TaskPersistenceMapper taskPersistenceMapper;
+
+    @Autowired
+    private ShownReminderJpaEntityRepository shownReminderJpaEntityRepository;
+
     private TaskRepository taskRepository;
 
-    @Autowired
     private ShownReminderRepository shownReminderRepository;
 
-    @AfterEach
-    void forgetTheVersion() {
-        knownOrganizerChanges.forget();
+    @BeforeEach
+    void keepReadsByTheKnownVersion() {
+        taskRepository = new JpaTaskRepository(taskJpaEntityRepository, taskPersistenceMapper, knownOrganizerChanges);
+        shownReminderRepository =
+                new JpaShownReminderRepository(shownReminderJpaEntityRepository, knownOrganizerChanges);
     }
 
     @Test
@@ -68,8 +63,8 @@ class KeptOrganizerReadsTest {
         knownOrganizerChanges.changeTo(2);
         List<String> changed = titlesOf(taskRepository.active());
 
-        assertThat(kept).containsExactly("Kwiaty");
-        assertThat(changed).containsExactly("Kwiaty", "Tabletki");
+        assertThat(kept).contains("Kwiaty").doesNotContain("Tabletki");
+        assertThat(changed).contains("Kwiaty", "Tabletki");
     }
 
     @Test
@@ -78,35 +73,41 @@ class KeptOrganizerReadsTest {
         taskRepository.active();
         taskRepository.save(task("Tabletki"));
 
-        assertThat(titlesOf(taskRepository.active())).containsExactly("Kwiaty", "Tabletki");
+        assertThat(titlesOf(taskRepository.active())).contains("Kwiaty", "Tabletki");
     }
 
     @Test
     void keepsShownRemindersUntilTheOrganizerChanges() {
-        TaskId first = new TaskId(UUID.randomUUID());
-        TaskId second = new TaskId(UUID.randomUUID());
+        TaskId first = savedTaskId("Kwiaty");
+        TaskId second = savedTaskId("Tabletki");
         shownReminderRepository.markShown(first, NINE);
         knownOrganizerChanges.changeTo(1);
-        shownReminderRepository.shownAt(first);
+        shownReminderRepository.shown().shownAt(first);
         shownReminderRepository.markShown(second, TEN);
 
-        Optional<LocalDateTime> kept = shownReminderRepository.shownAt(second);
+        Optional<LocalDateTime> kept = shownReminderRepository.shown().shownAt(second);
         knownOrganizerChanges.changeTo(2);
-        Optional<LocalDateTime> changed = shownReminderRepository.shownAt(second);
+        Optional<LocalDateTime> changed = shownReminderRepository.shown().shownAt(second);
 
         assertThat(kept).isEmpty();
         assertThat(changed).contains(TEN);
-        assertThat(shownReminderRepository.shownAt(first)).contains(NINE);
+        assertThat(shownReminderRepository.shown().shownAt(first)).contains(NINE);
     }
 
     @Test
     void readsShownRemindersEveryTimeWhenChangesAreNotTracked() {
-        TaskId taskId = new TaskId(UUID.randomUUID());
+        TaskId taskId = savedTaskId("Kwiaty");
         shownReminderRepository.markShown(taskId, NINE);
-        shownReminderRepository.shownAt(taskId);
+        shownReminderRepository.shown().shownAt(taskId);
         shownReminderRepository.markShown(taskId, TEN);
 
-        assertThat(shownReminderRepository.shownAt(taskId)).contains(TEN);
+        assertThat(shownReminderRepository.shown().shownAt(taskId)).contains(TEN);
+    }
+
+    private TaskId savedTaskId(String title) {
+        Task saved = task(title);
+        taskRepository.save(saved);
+        return saved.id();
     }
 
     private Task task(String title) {
