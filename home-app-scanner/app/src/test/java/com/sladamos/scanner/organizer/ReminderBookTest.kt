@@ -14,7 +14,12 @@ class ReminderBookTest {
     private val reminderStore = InMemoryReminderStore()
     private val reminderAlarms = PlayedReminderAlarms()
     private val reminderNotifications = PlayedReminderNotifications()
-    private val reminderBook = ReminderBook(reminderStore, reminderAlarms, reminderNotifications)
+    private val importantRinging = PlayedImportantRinging()
+    private val reminderBook = ReminderBook(
+        reminderStore,
+        reminderAlarms,
+        ReminderSignals(reminderNotifications, importantRinging),
+    )
 
     private fun at(hour: Int): LocalDateTime = today.atTime(hour, 0)
 
@@ -239,5 +244,66 @@ class ReminderBookTest {
         reminderBook.ring("parcel@2026-12-18T08:00", at(8))
 
         assertThat(plannedAgain()).isEmpty()
+    }
+
+    @Test
+    fun showsAMissedImportantReminderOnItsOwnSoThatItRings() {
+        val night = QuietHours(LocalTime.of(22, 0), LocalTime.of(8, 0))
+        val everyHour = agendaSamples.byTheClock(null, 60).copy(important = true)
+        val food = agendaSamples.task("food", -1).copy(due = TaskDue(today.minusDays(1), LocalTime.of(20, 0)), reminder = everyHour)
+        val agenda = agendaSamples.agenda(food, parcel, dentist.copy(due = TaskDue(today, null))).copy(quietHours = night)
+
+        reminderBook.follow(agenda, at(9).plusMinutes(30))
+
+        val ringing = reminderNotifications.shown.filter { notice -> notice.ringsAgain() }
+        assertThat(ringing.map { notice -> notice.tasks.map { task -> task.id } }).containsExactly(listOf("food"))
+        assertThat(shownTasks().flatten()).containsExactlyInAnyOrder("food", "parcel", "dentist")
+        assertThat(reminderAlarms.waiting).contains("food@2026-12-18T09:35!1")
+    }
+
+    @Test
+    fun ringsAnOverdueImportantTaskOnItsOwnAtTheUsualHour() {
+        val pills = agendaSamples.task("pills", -2).copy(reminder = agendaSamples.once(3, PeriodUnit.DAY).copy(important = true))
+        val letter = agendaSamples.task("letter", -1)
+        val bills = agendaSamples.task("bills", -3)
+        reminderBook.follow(agendaSamples.agenda(pills, letter, bills), at(7))
+
+        reminderBook.ring("pills@2026-12-18T08:00", at(8))
+        reminderBook.ring("OVERDUE@2026-12-18", at(8))
+
+        assertThat(reminderNotifications.shown.filter { notice -> notice.ringsAgain() }.map { notice -> notice.tasks.map { task -> task.id } })
+            .containsExactly(listOf("pills"))
+        assertThat(reminderNotifications.shown.filter { notice -> notice.kind == NoticeKind.OVERDUE }.map { notice -> notice.tasks.map { task -> task.id } })
+            .containsExactly(listOf("letter", "bills"))
+    }
+
+    @Test
+    fun ringsTheAlarmSoundEveryTimeAnImportantReminderIsShown() {
+        reminderBook.follow(agendaSamples.agenda(agendaSamples.important("pills", 0), parcel), at(7))
+
+        reminderBook.ring("pills@2026-12-18T08:00", at(8))
+        reminderBook.ring("parcel@2026-12-18T08:00", at(8))
+        reminderBook.ring("pills@2026-12-18T08:05!1", at(8).plusMinutes(5))
+
+        assertThat(importantRinging.rung).containsExactly("pills", "pills")
+    }
+
+    @Test
+    fun stopsRingingWhenTheImportantReminderIsAnswered() {
+        reminderBook.follow(agendaSamples.agenda(agendaSamples.important("pills", 0)), at(7))
+        reminderBook.ring("pills@2026-12-18T08:00", at(8))
+
+        reminderBook.answered("pills")
+
+        assertThat(importantRinging.ringing).isFalse()
+    }
+
+    @Test
+    fun doesNotRingForAnOrdinaryReminder() {
+        reminderBook.follow(agendaSamples.agenda(parcel), at(7))
+
+        reminderBook.ring("parcel@2026-12-18T08:00", at(8))
+
+        assertThat(importantRinging.rung).isEmpty()
     }
 }
