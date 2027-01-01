@@ -8,7 +8,7 @@ import java.util.List;
 
 @Schema(
         name = "SportLolGameView",
-        requiredProperties = {"id", "riotId", "server", "playedAt", "queue", "seconds", "champion", "championPicture", "position", "win", "kills", "deaths", "assists", "minions", "points", "badge", "multikill", "mates"})
+        requiredProperties = {"id", "riotId", "server", "playedAt", "queue", "seconds", "champion", "championPicture", "splash", "position", "win", "kills", "deaths", "assists", "minions", "points", "badge", "multikill", "mates"})
 public record LolGameView(
         String id,
         String riotId,
@@ -18,6 +18,7 @@ public record LolGameView(
         int seconds,
         String champion,
         String championPicture,
+        String splash,
         String position,
         boolean win,
         int kills,

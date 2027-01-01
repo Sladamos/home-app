@@ -221,6 +221,30 @@ export type SportTrainingPlanView = {
   days: Array<SportPlanDayView>;
 };
 
+export type PutSportLolAccountsRequest = {
+  accounts: Array<SportLolAccountRequest>;
+};
+
+export type SportLolAccountRequest = {
+  riotId: string;
+  server: 'EUNE' | 'EUW';
+};
+
+export type SportGamesSettingsView = {
+  keys: Array<'STEAM' | 'LEETIFY' | 'RIOT'>;
+  steamId: string;
+  lolAccounts: Array<SportLolAccountView>;
+};
+
+export type SportLolAccountView = {
+  riotId: string;
+  server: 'EUNE' | 'EUW';
+};
+
+export type PutSportGameKeyRequest = {
+  value: string;
+};
+
 export type PutSportExerciseRequest = {
   name?: string;
   kind?: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
@@ -230,6 +254,10 @@ export type SportExerciseView = {
   id: string;
   name: string;
   kind: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
+};
+
+export type PutSportCsAccountRequest = {
+  profile: string;
 };
 
 export type PutSportChessAccountRequest = {
@@ -410,6 +438,258 @@ export type SportMapSettingsView = {
   topographic: SportMapLayerView;
   hikingTrails: SportMapLayerView;
   cyclingTrails: SportMapLayerView;
+};
+
+export type SportLolAccountStateView = {
+  riotId: string;
+  server: 'EUNE' | 'EUW';
+  icon: string;
+  level: number;
+  ranks: Array<SportLolRankView>;
+  live: SportLolLiveView;
+  problem: string;
+};
+
+export type SportLolGameView = {
+  id: string;
+  riotId: string;
+  server: 'EUNE' | 'EUW';
+  playedAt: string;
+  queue: 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
+  seconds: number;
+  champion: string;
+  championPicture: string;
+  splash: string;
+  position: string;
+  win: boolean;
+  kills: number;
+  deaths: number;
+  assists: number;
+  minions: number;
+  points: number;
+  badge: 'MVP' | 'ACE';
+  multikill: 'TRIPLE' | 'QUADRA' | 'PENTA';
+  mates: Array<SportLolMateView>;
+};
+
+export type SportLolLiveView = {
+  queue: 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
+  startedAt: string;
+  champion: string;
+  championPicture: string;
+};
+
+export type SportLolMasteryView = {
+  riotId: string;
+  champion: string;
+  picture: string;
+  level: number;
+  points: number;
+};
+
+export type SportLolMateView = {
+  riotId: string;
+  icon: string;
+};
+
+export type SportLolRankPointView = {
+  riotId: string;
+  queue: 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
+  at: string;
+  score: number;
+  tier:
+    | 'IRON'
+    | 'BRONZE'
+    | 'SILVER'
+    | 'GOLD'
+    | 'PLATINUM'
+    | 'EMERALD'
+    | 'DIAMOND'
+    | 'MASTER'
+    | 'GRANDMASTER'
+    | 'CHALLENGER';
+  division: string;
+  points: number;
+};
+
+export type SportLolRankView = {
+  queue: 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
+  tier:
+    | 'IRON'
+    | 'BRONZE'
+    | 'SILVER'
+    | 'GOLD'
+    | 'PLATINUM'
+    | 'EMERALD'
+    | 'DIAMOND'
+    | 'MASTER'
+    | 'GRANDMASTER'
+    | 'CHALLENGER';
+  division: string;
+  points: number;
+  wins: number;
+  losses: number;
+  crest: string;
+};
+
+export type SportLolView = {
+  readAt: string;
+  accounts: Array<SportLolAccountStateView>;
+  games: Array<SportLolGameView>;
+  masteries: Array<SportLolMasteryView>;
+  rankHistory: Array<SportLolRankPointView>;
+};
+
+export type SportLolLiveGameView = {
+  riotId: string;
+  queue: 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
+  startedAt: string;
+  players: Array<SportLolLivePlayerView>;
+};
+
+export type SportLolLivePlayerView = {
+  riotId: string;
+  icon: string;
+  team: number;
+  own: boolean;
+  champion: string;
+  championPicture: string;
+  rank: SportLolRankView;
+  winShare: number;
+};
+
+export type SportLolMatchPlayerView = {
+  riotId: string;
+  icon: string;
+  team: number;
+  win: boolean;
+  own: boolean;
+  champion: string;
+  championPicture: string;
+  items: Array<string>;
+  spells: Array<string>;
+  keystone: string;
+  kills: number;
+  deaths: number;
+  assists: number;
+  damage: number;
+  vision: number;
+  minions: number;
+  rank: SportLolRankView;
+};
+
+export type SportLolMatchView = {
+  id: string;
+  queue: 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
+  playedAt: string;
+  seconds: number;
+  splash: string;
+  players: Array<SportLolMatchPlayerView>;
+};
+
+export type SportCsLifetimeView = {
+  kills: number;
+  deaths: number;
+  headshotKills: number;
+  wins: number;
+  rounds: number;
+  mvps: number;
+  shotsFired: number;
+  shotsHit: number;
+  damage: number;
+  plantedBombs: number;
+  defusedBombs: number;
+};
+
+export type SportCsMatchView = {
+  id: string;
+  finishedAt: string;
+  source: 'PREMIER' | 'FACEIT' | 'COMPETITIVE' | 'WINGMAN' | 'OTHER';
+  map: string;
+  outcome: 'WIN' | 'LOSS' | 'TIE';
+  ownScore: number;
+  otherScore: number;
+  kills: number;
+  deaths: number;
+  assists: number;
+  damagePerRound: number;
+  headshotShare: number;
+  rank: number;
+  rankChange: number;
+  players: Array<SportCsPlayerView>;
+};
+
+export type SportCsMateView = {
+  steamId: string;
+  name: string;
+  avatar: string;
+  matches: number;
+  wins: number;
+  kills: number;
+  deaths: number;
+  lastAt: string;
+};
+
+export type SportCsMultikillsView = {
+  three: number;
+  four: number;
+  five: number;
+};
+
+export type SportCsPlayerView = {
+  steamId: string;
+  name: string;
+  avatar: string;
+  own: boolean;
+  ally: boolean;
+  mate: boolean;
+  kills: number;
+  deaths: number;
+  assists: number;
+  damagePerRound: number;
+  headshotShare: number;
+};
+
+export type SportCsProfileView = {
+  steamId: string;
+  name: string;
+  avatar: string;
+  hours: number;
+  hoursTwoWeeks: number;
+};
+
+export type SportCsRanksView = {
+  premier: number;
+  premierBest: number;
+  faceitLevel: number;
+  faceitElo: number;
+  skills: SportCsSkillsView;
+};
+
+export type SportCsSkillsView = {
+  aim: number;
+  positioning: number;
+  utility: number;
+  clutch: number;
+  opening: number;
+};
+
+export type SportCsView = {
+  readAt: string;
+  profile: SportCsProfileView;
+  lifetime: SportCsLifetimeView;
+  weapons: Array<SportCsWeaponView>;
+  killsPerDeathChange: number;
+  leetifyKnows: boolean;
+  ranks: SportCsRanksView;
+  matches: Array<SportCsMatchView>;
+  mates: Array<SportCsMateView>;
+  multikills: SportCsMultikillsView;
+};
+
+export type SportCsWeaponView = {
+  weapon: string;
+  kills: number;
 };
 
 export type SportChessGameView = {
@@ -1468,6 +1748,123 @@ export type PutSportPlanResponses = {
 
 export type PutSportPlanResponse = PutSportPlanResponses[keyof PutSportPlanResponses];
 
+export type PutSportLolAccountsData = {
+  body: PutSportLolAccountsRequest;
+  path?: never;
+  query?: never;
+  url: '/api/sport/lol-accounts';
+};
+
+export type PutSportLolAccountsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportLolAccountsError = PutSportLolAccountsErrors[keyof PutSportLolAccountsErrors];
+
+export type PutSportLolAccountsResponses = {
+  /**
+   * The League of Legends accounts are kept in this order
+   */
+  200: SportGamesSettingsView;
+};
+
+export type PutSportLolAccountsResponse =
+  PutSportLolAccountsResponses[keyof PutSportLolAccountsResponses];
+
+export type ForgetSportGameKeyData = {
+  body?: never;
+  path: {
+    key: 'STEAM' | 'LEETIFY' | 'RIOT';
+  };
+  query?: never;
+  url: '/api/sport/game-keys/{key}';
+};
+
+export type ForgetSportGameKeyErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type ForgetSportGameKeyError = ForgetSportGameKeyErrors[keyof ForgetSportGameKeyErrors];
+
+export type ForgetSportGameKeyResponses = {
+  /**
+   * The key is forgotten
+   */
+  200: SportGamesSettingsView;
+};
+
+export type ForgetSportGameKeyResponse =
+  ForgetSportGameKeyResponses[keyof ForgetSportGameKeyResponses];
+
+export type PutSportGameKeyData = {
+  body: PutSportGameKeyRequest;
+  path: {
+    key: 'STEAM' | 'LEETIFY' | 'RIOT';
+  };
+  query?: never;
+  url: '/api/sport/game-keys/{key}';
+};
+
+export type PutSportGameKeyErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportGameKeyError = PutSportGameKeyErrors[keyof PutSportGameKeyErrors];
+
+export type PutSportGameKeyResponses = {
+  /**
+   * The key is kept on this computer only
+   */
+  200: SportGamesSettingsView;
+};
+
+export type PutSportGameKeyResponse = PutSportGameKeyResponses[keyof PutSportGameKeyResponses];
+
 export type RemoveSportExerciseData = {
   body?: never;
   path: {
@@ -1590,6 +1987,83 @@ export type PutSportExerciseResponses = {
 };
 
 export type PutSportExerciseResponse = PutSportExerciseResponses[keyof PutSportExerciseResponses];
+
+export type ForgetSportCsAccountData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/cs-account';
+};
+
+export type ForgetSportCsAccountErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type ForgetSportCsAccountError =
+  ForgetSportCsAccountErrors[keyof ForgetSportCsAccountErrors];
+
+export type ForgetSportCsAccountResponses = {
+  /**
+   * The Steam profile is forgotten
+   */
+  204: void;
+};
+
+export type ForgetSportCsAccountResponse =
+  ForgetSportCsAccountResponses[keyof ForgetSportCsAccountResponses];
+
+export type PutSportCsAccountData = {
+  body: PutSportCsAccountRequest;
+  path?: never;
+  query?: never;
+  url: '/api/sport/cs-account';
+};
+
+export type PutSportCsAccountErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type PutSportCsAccountError = PutSportCsAccountErrors[keyof PutSportCsAccountErrors];
+
+export type PutSportCsAccountResponses = {
+  /**
+   * The Steam profile is kept
+   */
+  200: SportGamesSettingsView;
+};
+
+export type PutSportCsAccountResponse =
+  PutSportCsAccountResponses[keyof PutSportCsAccountResponses];
 
 export type ForgetSportChessAccountData = {
   body?: never;
@@ -2816,6 +3290,161 @@ export type SportMapSettingsResponses = {
 
 export type SportMapSettingsResponse = SportMapSettingsResponses[keyof SportMapSettingsResponses];
 
+export type SportLolData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/lol';
+};
+
+export type SportLolErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportLolError = SportLolErrors[keyof SportLolErrors];
+
+export type SportLolResponses = {
+  /**
+   * Ranks, recent games and masteries of every account
+   */
+  200: SportLolView;
+};
+
+export type SportLolResponse = SportLolResponses[keyof SportLolResponses];
+
+export type SportLolLiveData = {
+  body?: never;
+  path?: never;
+  query: {
+    riotId: string;
+  };
+  url: '/api/sport/lol-live';
+};
+
+export type SportLolLiveErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportLolLiveError = SportLolLiveErrors[keyof SportLolLiveErrors];
+
+export type SportLolLiveResponses = {
+  /**
+   * The game an account is playing now
+   */
+  200: SportLolLiveGameView;
+};
+
+export type SportLolLiveResponse = SportLolLiveResponses[keyof SportLolLiveResponses];
+
+export type SportLolGameData = {
+  body?: never;
+  path: {
+    gameId: string;
+  };
+  query: {
+    server: 'EUNE' | 'EUW';
+  };
+  url: '/api/sport/lol-games/{gameId}';
+};
+
+export type SportLolGameErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportLolGameError = SportLolGameErrors[keyof SportLolGameErrors];
+
+export type SportLolGameResponses = {
+  /**
+   * Both teams of one League of Legends game
+   */
+  200: SportLolMatchView;
+};
+
+export type SportLolGameResponse = SportLolGameResponses[keyof SportLolGameResponses];
+
+export type SportGamesSettingsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/games-settings';
+};
+
+export type SportGamesSettingsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportGamesSettingsError = SportGamesSettingsErrors[keyof SportGamesSettingsErrors];
+
+export type SportGamesSettingsResponses = {
+  /**
+   * Which keys this computer keeps and the game accounts
+   */
+  200: SportGamesSettingsView;
+};
+
+export type SportGamesSettingsResponse =
+  SportGamesSettingsResponses[keyof SportGamesSettingsResponses];
+
 export type SportExercisesData = {
   body?: never;
   path?: never;
@@ -2852,6 +3481,43 @@ export type SportExercisesResponses = {
 };
 
 export type SportExercisesResponse = SportExercisesResponses[keyof SportExercisesResponses];
+
+export type SportCsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/sport/cs';
+};
+
+export type SportCsErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetail;
+  /**
+   * Not Found
+   */
+  404: ProblemDetail;
+  /**
+   * Unprocessable Content
+   */
+  422: ProblemDetail;
+  /**
+   * Service Unavailable
+   */
+  503: ProblemDetail;
+};
+
+export type SportCsError = SportCsErrors[keyof SportCsErrors];
+
+export type SportCsResponses = {
+  /**
+   * Steam profile, lifetime statistics and Leetify matches
+   */
+  200: SportCsView;
+};
+
+export type SportCsResponse = SportCsResponses[keyof SportCsResponses];
 
 export type SportChessData = {
   body?: never;

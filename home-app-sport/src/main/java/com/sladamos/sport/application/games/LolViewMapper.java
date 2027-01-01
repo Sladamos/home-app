@@ -132,6 +132,7 @@ public class LolViewMapper {
                         game.seconds(),
                         lolPictures.championNameOf(own.championId()),
                         lolPictures.championOf(own.championId()),
+                        lolPictures.splashOf(own.championId()),
                         own.position(),
                         own.win(),
                         own.line().kills(),
