@@ -20,7 +20,7 @@ class TaskSentenceReaderTest {
             val moment = SentenceMoment(LocalDate.parse(now.getString("day")), now.getString("time"))
             val read = valuesOf(taskSentenceReader.read(example.getString("text"), moment))
             val expected = example.getJSONObject("sentence")
-            if (read.similar(expected)) null else "${example.getString("text")}: $read instead of $expected"
+            if (SameJson().same(read, expected)) null else "${example.getString("text")}: $read instead of $expected"
         }
 
         assertThat(cases.length()).isGreaterThan(100)

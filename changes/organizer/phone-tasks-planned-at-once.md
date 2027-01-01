@@ -1,0 +1,2 @@
+pl: Zadanie wpisane na telefonie od razu trafia do kalendarza z dniem, godziną, powtarzaniem i przypomnieniem, tak jak wpisane na komputerze. „Do sprawdzenia” zostaje tylko dla zdań, z których nie da się zrobić zadania.
+en: A task typed on the phone goes straight into the calendar with its day, hour, repeat and reminder, the same as typed on the computer. "To check" is left only for sentences that cannot become a task.

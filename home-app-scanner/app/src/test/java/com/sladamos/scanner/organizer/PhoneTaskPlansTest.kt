@@ -28,7 +28,7 @@ class PhoneTaskPlansTest {
     fun plansATaskWithItsDayHourAndAReminderByTheClock() {
         val plan = planOf("jutro 18 odebrać paczkę przypomnij 3h wcześniej, potem co 10 minut")
 
-        assertThat(plan.similar(JSONObject(
+        assertThat(SameJson().same(plan, JSONObject(
             """{"title": "Odebrać paczkę", "description": "", "dueDate": "2026-12-18", "dueTime": "18:00",
                 "recurrence": "NONE", "everyCount": null, "everyUnit": null, "quietAtNight": false,
                 "reminder": {"beforeCount": 0, "beforeUnit": "DAY", "beforeMinutes": 180,

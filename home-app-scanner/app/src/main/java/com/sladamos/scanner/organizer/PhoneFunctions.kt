@@ -7,11 +7,11 @@ import com.sladamos.scanner.connection.DatabaseReply
 import com.sladamos.scanner.connection.PhoneConnection
 import org.json.JSONObject
 
-class PhoneFunctions(private val databaseFunctions: DatabaseFunctions) {
+class PhoneFunctions(private val databaseFunctions: DatabaseFunctions) : OrganizerCalls {
 
     private val timeoutMillis = 10_000
 
-    fun replyOf(phoneConnection: PhoneConnection, taskOperation: TaskOperation): DatabaseReply? {
+    override fun replyOf(phoneConnection: PhoneConnection, taskOperation: TaskOperation): DatabaseReply? {
         val arguments = JSONObject()
             .put("phone_id", phoneConnection.phoneId)
             .put("phone_key", phoneConnection.phoneKey)
