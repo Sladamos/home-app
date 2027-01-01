@@ -32,8 +32,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -42,8 +42,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -62,8 +62,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -117,8 +117,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -127,8 +127,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -147,8 +147,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -184,8 +184,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -194,8 +194,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -214,8 +214,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -242,8 +242,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -252,8 +252,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -272,8 +272,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -312,8 +312,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -322,8 +322,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -342,8 +342,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -397,8 +397,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -407,8 +407,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -427,8 +427,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -464,8 +464,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -474,8 +474,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -494,8 +494,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -522,8 +522,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -532,8 +532,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -552,8 +552,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -592,8 +592,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -602,8 +602,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -622,8 +622,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -677,8 +677,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -687,8 +687,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -707,8 +707,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -744,8 +744,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -754,8 +754,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -774,8 +774,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -802,8 +802,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -812,8 +812,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -832,8 +832,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -862,8 +862,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -872,8 +872,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -892,8 +892,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -937,8 +937,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -947,8 +947,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -967,8 +967,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1024,8 +1024,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1034,8 +1034,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1054,8 +1054,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1109,8 +1109,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1119,8 +1119,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1139,8 +1139,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1176,8 +1176,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1186,8 +1186,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1206,8 +1206,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1234,8 +1234,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1244,8 +1244,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1264,8 +1264,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1304,8 +1304,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1314,8 +1314,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1334,8 +1334,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1389,8 +1389,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1399,8 +1399,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1419,8 +1419,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1456,8 +1456,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1466,8 +1466,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1486,8 +1486,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1514,8 +1514,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1524,8 +1524,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1544,8 +1544,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1584,8 +1584,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1594,8 +1594,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1614,8 +1614,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1659,8 +1659,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1669,8 +1669,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1689,8 +1689,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1727,28 +1727,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
           "400" : {
             "description" : "Bad Request",
-            "content" : {
-              "application/problem+json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "422" : {
-            "description" : "Unprocessable Content",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1767,12 +1747,242 @@
               }
             }
           },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "The sent parts replaced, the rest kept",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SportTrainingPlanView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/lol-accounts" : {
+      "put" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "putSportLolAccounts",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutSportLolAccountsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The League of Legends accounts are kept in this order",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportGamesSettingsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/game-keys/{key}" : {
+      "put" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "putSportGameKey",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "STEAM", "LEETIFY", "RIOT" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutSportGameKeyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The key is kept on this computer only",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportGamesSettingsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "forgetSportGameKey",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "STEAM", "LEETIFY", "RIOT" ]
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The key is forgotten",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportGamesSettingsView"
                 }
               }
             }
@@ -1804,8 +2014,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1814,8 +2024,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1834,8 +2044,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1879,8 +2089,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1889,8 +2099,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1909,8 +2119,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1947,8 +2157,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1957,8 +2167,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -1977,8 +2187,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2000,13 +2210,23 @@
         }
       }
     },
-    "/api/sport/chess-account" : {
-      "get" : {
-        "tags" : [ "Sport chess" ],
-        "operationId" : "sportChessAccount",
+    "/api/sport/cs-account" : {
+      "put" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "putSportCsAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PutSportCsAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2015,8 +2235,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2035,8 +2255,115 @@
               }
             }
           },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The Steam profile is kept",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportGamesSettingsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "forgetSportCsAccount",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "The Steam profile is forgotten"
+          }
+        }
+      }
+    },
+    "/api/sport/chess-account" : {
+      "get" : {
+        "tags" : [ "Sport chess" ],
+        "operationId" : "sportChessAccount",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2071,8 +2398,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2081,8 +2408,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2101,8 +2428,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2127,8 +2454,8 @@
         "tags" : [ "Sport chess" ],
         "operationId" : "forgetSportChessAccount",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2137,8 +2464,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2157,8 +2484,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2197,8 +2524,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2207,8 +2534,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2227,8 +2554,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2282,8 +2609,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2292,8 +2619,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2312,8 +2639,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2349,8 +2676,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2359,8 +2686,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2379,8 +2706,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2407,8 +2734,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2417,8 +2744,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2437,8 +2764,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2458,8 +2785,8 @@
         "tags" : [ "Sport backup" ],
         "operationId" : "downloadSportBackup",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2468,8 +2795,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2488,8 +2815,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2526,8 +2853,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2536,8 +2863,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2556,8 +2883,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2588,8 +2915,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2598,8 +2925,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2618,8 +2945,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2656,8 +2983,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2666,8 +2993,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2686,8 +3013,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2727,8 +3054,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2737,8 +3064,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2757,8 +3084,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2799,8 +3126,8 @@
           "required" : true
         },
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2809,8 +3136,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2829,8 +3156,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2857,8 +3184,8 @@
         "tags" : [ "Sport workouts" ],
         "operationId" : "sportWorkouts",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2867,8 +3194,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2887,8 +3214,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2918,8 +3245,8 @@
         "tags" : [ "Sport workout trash" ],
         "operationId" : "sportWorkoutTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2928,8 +3255,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2948,8 +3275,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2977,8 +3304,8 @@
         "tags" : [ "Sport workout trash" ],
         "operationId" : "emptySportWorkoutTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -2987,8 +3314,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3007,8 +3334,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3028,8 +3355,8 @@
         "tags" : [ "Sport weights" ],
         "operationId" : "sportWeights",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3038,8 +3365,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3058,8 +3385,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3089,8 +3416,8 @@
         "tags" : [ "Sport weight trash" ],
         "operationId" : "sportWeightTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3099,8 +3426,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3119,8 +3446,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3148,8 +3475,8 @@
         "tags" : [ "Sport weight trash" ],
         "operationId" : "emptySportWeightTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3158,8 +3485,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3178,8 +3505,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3199,8 +3526,8 @@
         "tags" : [ "Sport trips" ],
         "operationId" : "sportTrips",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3209,8 +3536,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3229,8 +3556,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3260,8 +3587,8 @@
         "tags" : [ "Sport trip trash" ],
         "operationId" : "sportTripTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3270,8 +3597,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3290,8 +3617,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3319,8 +3646,8 @@
         "tags" : [ "Sport trip trash" ],
         "operationId" : "emptySportTripTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3329,8 +3656,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3349,8 +3676,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3379,8 +3706,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3389,8 +3716,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3409,8 +3736,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3449,8 +3776,8 @@
           }
         } ],
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3459,8 +3786,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3479,8 +3806,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3508,8 +3835,8 @@
         "tags" : [ "Sport swims" ],
         "operationId" : "sportSwims",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3518,8 +3845,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3538,8 +3865,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3569,8 +3896,8 @@
         "tags" : [ "Sport swim trash" ],
         "operationId" : "sportSwimTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3579,8 +3906,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3599,8 +3926,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3628,8 +3955,8 @@
         "tags" : [ "Sport swim trash" ],
         "operationId" : "emptySportSwimTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3638,8 +3965,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3658,8 +3985,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3679,8 +4006,8 @@
         "tags" : [ "Sport routes" ],
         "operationId" : "sportRoutes",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3689,8 +4016,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3709,8 +4036,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3740,8 +4067,8 @@
         "tags" : [ "Sport route trash" ],
         "operationId" : "sportRouteTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3750,8 +4077,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3770,8 +4097,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3799,8 +4126,8 @@
         "tags" : [ "Sport route trash" ],
         "operationId" : "emptySportRouteTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3809,8 +4136,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3829,8 +4156,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3850,8 +4177,8 @@
         "tags" : [ "Sport training plans" ],
         "operationId" : "sportPlans",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3860,8 +4187,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3880,8 +4207,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3911,8 +4238,8 @@
         "tags" : [ "Sport track tools" ],
         "operationId" : "sportMapSettings",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3921,8 +4248,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3941,8 +4268,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3964,13 +4291,13 @@
         }
       }
     },
-    "/api/sport/exercises" : {
+    "/api/sport/lol" : {
       "get" : {
-        "tags" : [ "Sport exercises" ],
-        "operationId" : "sportExercises",
+        "tags" : [ "Sport games" ],
+        "operationId" : "sportLol",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3979,8 +4306,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -3999,8 +4326,264 @@
               }
             }
           },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Ranks, recent games and masteries of every account",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportLolView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/lol-live" : {
+      "get" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "sportLolLive",
+        "parameters" : [ {
+          "name" : "riotId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The game an account is playing now",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportLolLiveGameView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/lol-games/{gameId}" : {
+      "get" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "sportLolGame",
+        "parameters" : [ {
+          "name" : "gameId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "server",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EUNE", "EUW" ]
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Both teams of one League of Legends game",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportLolMatchView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/games-settings" : {
+      "get" : {
+        "tags" : [ "Sport games" ],
+        "operationId" : "sportGamesSettings",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Which keys this computer keeps and the game accounts",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportGamesSettingsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/exercises" : {
+      "get" : {
+        "tags" : [ "Sport exercises" ],
+        "operationId" : "sportExercises",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4025,13 +4608,13 @@
         }
       }
     },
-    "/api/sport/chess" : {
+    "/api/sport/cs" : {
       "get" : {
-        "tags" : [ "Sport chess" ],
-        "operationId" : "sportChess",
+        "tags" : [ "Sport games" ],
+        "operationId" : "sportCs",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4040,8 +4623,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4060,8 +4643,66 @@
               }
             }
           },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Steam profile, lifetime statistics and Leetify matches",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SportCsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sport/chess" : {
+      "get" : {
+        "tags" : [ "Sport chess" ],
+        "operationId" : "sportChess",
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Unprocessable Content",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4088,8 +4729,8 @@
         "tags" : [ "Sport blood pressures" ],
         "operationId" : "sportBloodPressures",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4098,8 +4739,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4118,8 +4759,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4149,8 +4790,8 @@
         "tags" : [ "Sport blood pressure trash" ],
         "operationId" : "sportBloodPressureTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4159,8 +4800,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4179,8 +4820,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4208,8 +4849,8 @@
         "tags" : [ "Sport blood pressure trash" ],
         "operationId" : "emptySportBloodPressureTrash",
         "responses" : {
-          "503" : {
-            "description" : "Service Unavailable",
+          "400" : {
+            "description" : "Bad Request",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4218,8 +4859,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Bad Request",
+          "404" : {
+            "description" : "Not Found",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4238,8 +4879,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Not Found",
+          "503" : {
+            "description" : "Service Unavailable",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -4873,6 +5514,75 @@
         },
         "required" : [ "active", "days", "id", "name" ]
       },
+      "PutSportLolAccountsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "accounts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolAccountRequest"
+            }
+          }
+        },
+        "required" : [ "accounts" ]
+      },
+      "SportLolAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "server" : {
+            "type" : "string",
+            "enum" : [ "EUNE", "EUW" ]
+          }
+        },
+        "required" : [ "riotId", "server" ]
+      },
+      "SportGamesSettingsView" : {
+        "type" : "object",
+        "properties" : {
+          "keys" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "STEAM", "LEETIFY", "RIOT" ]
+            }
+          },
+          "steamId" : {
+            "type" : "string"
+          },
+          "lolAccounts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolAccountView"
+            }
+          }
+        },
+        "required" : [ "keys", "lolAccounts", "steamId" ]
+      },
+      "SportLolAccountView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "server" : {
+            "type" : "string",
+            "enum" : [ "EUNE", "EUW" ]
+          }
+        },
+        "required" : [ "riotId", "server" ]
+      },
+      "PutSportGameKeyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "value" ]
+      },
       "PutSportExerciseRequest" : {
         "type" : "object",
         "properties" : {
@@ -4901,6 +5611,15 @@
           }
         },
         "required" : [ "id", "kind", "name" ]
+      },
+      "PutSportCsAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "profile" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "profile" ]
       },
       "PutSportChessAccountRequest" : {
         "type" : "object",
@@ -5418,6 +6137,767 @@
           }
         },
         "required" : [ "cyclingTrails", "hikingTrails", "street", "topographic" ]
+      },
+      "SportLolAccountStateView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "server" : {
+            "type" : "string",
+            "enum" : [ "EUNE", "EUW" ]
+          },
+          "icon" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ranks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolRankView"
+            }
+          },
+          "live" : {
+            "$ref" : "#/components/schemas/SportLolLiveView"
+          },
+          "problem" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "icon", "level", "live", "problem", "ranks", "riotId", "server" ]
+      },
+      "SportLolGameView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "riotId" : {
+            "type" : "string"
+          },
+          "server" : {
+            "type" : "string",
+            "enum" : [ "EUNE", "EUW" ]
+          },
+          "playedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "queue" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "FLEX", "ARAM", "NORMAL", "ARENA", "OTHER" ]
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "champion" : {
+            "type" : "string"
+          },
+          "championPicture" : {
+            "type" : "string"
+          },
+          "position" : {
+            "type" : "string"
+          },
+          "win" : {
+            "type" : "boolean"
+          },
+          "kills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deaths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "points" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "badge" : {
+            "type" : "string",
+            "enum" : [ "MVP", "ACE" ]
+          },
+          "multikill" : {
+            "type" : "string",
+            "enum" : [ "TRIPLE", "QUADRA", "PENTA" ]
+          },
+          "mates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolMateView"
+            }
+          }
+        },
+        "required" : [ "assists", "badge", "champion", "championPicture", "deaths", "id", "kills", "mates", "minions", "multikill", "playedAt", "points", "position", "queue", "riotId", "seconds", "server", "win" ]
+      },
+      "SportLolLiveView" : {
+        "type" : "object",
+        "properties" : {
+          "queue" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "FLEX", "ARAM", "NORMAL", "ARENA", "OTHER" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "champion" : {
+            "type" : "string"
+          },
+          "championPicture" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "champion", "championPicture", "queue", "startedAt" ]
+      },
+      "SportLolMasteryView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "champion" : {
+            "type" : "string"
+          },
+          "picture" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "points" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "champion", "level", "picture", "points", "riotId" ]
+      },
+      "SportLolMateView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "icon" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "icon", "riotId" ]
+      },
+      "SportLolRankPointView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "queue" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "FLEX", "ARAM", "NORMAL", "ARENA", "OTHER" ]
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tier" : {
+            "type" : "string",
+            "enum" : [ "IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER" ]
+          },
+          "division" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "at", "division", "points", "queue", "riotId", "score", "tier" ]
+      },
+      "SportLolRankView" : {
+        "type" : "object",
+        "properties" : {
+          "queue" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "FLEX", "ARAM", "NORMAL", "ARENA", "OTHER" ]
+          },
+          "tier" : {
+            "type" : "string",
+            "enum" : [ "IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER" ]
+          },
+          "division" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wins" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "losses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "crest" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "crest", "division", "losses", "points", "queue", "tier", "wins" ]
+      },
+      "SportLolView" : {
+        "type" : "object",
+        "properties" : {
+          "readAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "accounts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolAccountStateView"
+            }
+          },
+          "games" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolGameView"
+            }
+          },
+          "masteries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolMasteryView"
+            }
+          },
+          "rankHistory" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolRankPointView"
+            }
+          }
+        },
+        "required" : [ "accounts", "games", "masteries", "rankHistory", "readAt" ]
+      },
+      "SportLolLiveGameView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "queue" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "FLEX", "ARAM", "NORMAL", "ARENA", "OTHER" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "players" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolLivePlayerView"
+            }
+          }
+        },
+        "required" : [ "players", "queue", "riotId", "startedAt" ]
+      },
+      "SportLolLivePlayerView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "icon" : {
+            "type" : "string"
+          },
+          "team" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "own" : {
+            "type" : "boolean"
+          },
+          "champion" : {
+            "type" : "string"
+          },
+          "championPicture" : {
+            "type" : "string"
+          },
+          "rank" : {
+            "$ref" : "#/components/schemas/SportLolRankView"
+          },
+          "winShare" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "champion", "championPicture", "icon", "own", "rank", "riotId", "team", "winShare" ]
+      },
+      "SportLolMatchPlayerView" : {
+        "type" : "object",
+        "properties" : {
+          "riotId" : {
+            "type" : "string"
+          },
+          "icon" : {
+            "type" : "string"
+          },
+          "team" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "win" : {
+            "type" : "boolean"
+          },
+          "own" : {
+            "type" : "boolean"
+          },
+          "champion" : {
+            "type" : "string"
+          },
+          "championPicture" : {
+            "type" : "string"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "spells" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "keystone" : {
+            "type" : "string"
+          },
+          "kills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deaths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "damage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "vision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rank" : {
+            "$ref" : "#/components/schemas/SportLolRankView"
+          }
+        },
+        "required" : [ "assists", "champion", "championPicture", "damage", "deaths", "icon", "items", "keystone", "kills", "minions", "own", "rank", "riotId", "spells", "team", "vision", "win" ]
+      },
+      "SportLolMatchView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "queue" : {
+            "type" : "string",
+            "enum" : [ "SOLO", "FLEX", "ARAM", "NORMAL", "ARENA", "OTHER" ]
+          },
+          "playedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "splash" : {
+            "type" : "string"
+          },
+          "players" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportLolMatchPlayerView"
+            }
+          }
+        },
+        "required" : [ "id", "playedAt", "players", "queue", "seconds", "splash" ]
+      },
+      "SportCsLifetimeView" : {
+        "type" : "object",
+        "properties" : {
+          "kills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deaths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "headshotKills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wins" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rounds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mvps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "shotsFired" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "shotsHit" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "damage" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "plantedBombs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "defusedBombs" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "damage", "deaths", "defusedBombs", "headshotKills", "kills", "mvps", "plantedBombs", "rounds", "shotsFired", "shotsHit", "wins" ]
+      },
+      "SportCsMatchView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "finishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "PREMIER", "FACEIT", "COMPETITIVE", "WINGMAN", "OTHER" ]
+          },
+          "map" : {
+            "type" : "string"
+          },
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "WIN", "LOSS", "TIE" ]
+          },
+          "ownScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "otherScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deaths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "damagePerRound" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "headshotShare" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rankChange" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "players" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportCsPlayerView"
+            }
+          }
+        },
+        "required" : [ "assists", "damagePerRound", "deaths", "finishedAt", "headshotShare", "id", "kills", "map", "otherScore", "outcome", "ownScore", "players", "rank", "rankChange", "source" ]
+      },
+      "SportCsMateView" : {
+        "type" : "object",
+        "properties" : {
+          "steamId" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "avatar" : {
+            "type" : "string"
+          },
+          "matches" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wins" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deaths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lastAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "avatar", "deaths", "kills", "lastAt", "matches", "name", "steamId", "wins" ]
+      },
+      "SportCsMultikillsView" : {
+        "type" : "object",
+        "properties" : {
+          "three" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "four" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "five" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "five", "four", "three" ]
+      },
+      "SportCsPlayerView" : {
+        "type" : "object",
+        "properties" : {
+          "steamId" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "avatar" : {
+            "type" : "string"
+          },
+          "own" : {
+            "type" : "boolean"
+          },
+          "ally" : {
+            "type" : "boolean"
+          },
+          "mate" : {
+            "type" : "boolean"
+          },
+          "kills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deaths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assists" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "damagePerRound" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "headshotShare" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "ally", "assists", "avatar", "damagePerRound", "deaths", "headshotShare", "kills", "mate", "name", "own", "steamId" ]
+      },
+      "SportCsProfileView" : {
+        "type" : "object",
+        "properties" : {
+          "steamId" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "avatar" : {
+            "type" : "string"
+          },
+          "hours" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "hoursTwoWeeks" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "avatar", "hours", "hoursTwoWeeks", "name", "steamId" ]
+      },
+      "SportCsRanksView" : {
+        "type" : "object",
+        "properties" : {
+          "premier" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "premierBest" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "faceitLevel" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "faceitElo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skills" : {
+            "$ref" : "#/components/schemas/SportCsSkillsView"
+          }
+        },
+        "required" : [ "faceitElo", "faceitLevel", "premier", "premierBest", "skills" ]
+      },
+      "SportCsSkillsView" : {
+        "type" : "object",
+        "properties" : {
+          "aim" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "positioning" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "utility" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "clutch" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "opening" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "aim", "clutch", "opening", "positioning", "utility" ]
+      },
+      "SportCsView" : {
+        "type" : "object",
+        "properties" : {
+          "readAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "profile" : {
+            "$ref" : "#/components/schemas/SportCsProfileView"
+          },
+          "lifetime" : {
+            "$ref" : "#/components/schemas/SportCsLifetimeView"
+          },
+          "weapons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportCsWeaponView"
+            }
+          },
+          "killsPerDeathChange" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "leetifyKnows" : {
+            "type" : "boolean"
+          },
+          "ranks" : {
+            "$ref" : "#/components/schemas/SportCsRanksView"
+          },
+          "matches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportCsMatchView"
+            }
+          },
+          "mates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SportCsMateView"
+            }
+          },
+          "multikills" : {
+            "$ref" : "#/components/schemas/SportCsMultikillsView"
+          }
+        },
+        "required" : [ "killsPerDeathChange", "leetifyKnows", "lifetime", "matches", "mates", "multikills", "profile", "ranks", "readAt", "weapons" ]
+      },
+      "SportCsWeaponView" : {
+        "type" : "object",
+        "properties" : {
+          "weapon" : {
+            "type" : "string"
+          },
+          "kills" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "kills", "weapon" ]
       },
       "SportChessGameView" : {
         "type" : "object",

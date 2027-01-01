@@ -3,6 +3,7 @@ package com.sladamos.sport.api;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -164,7 +165,7 @@ class SportGamesControllerTest {
         api.read("/lol-games/nope?server=EUNE")
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.messageKey").value("sport.games.noLolGame"));
-        api.read("/lol-live?riotId=Nobody%23EUNE")
+        mockMvc.perform(get("/api/sport/lol-live").param("riotId", "Nobody#EUNE"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.messageKey").value("sport.games.noRiotAccount"));
         api.read("/lol-live?riotId=Nobody")
