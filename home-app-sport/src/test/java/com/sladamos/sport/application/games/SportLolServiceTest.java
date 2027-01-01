@@ -99,6 +99,7 @@ class SportLolServiceTest {
         assertThat(solo.points()).isEqualTo(21);
         assertThat(solo.champion()).isEqualTo("Champion 222");
         assertThat(solo.championPicture()).isEqualTo("champion/222");
+        assertThat(solo.splash()).isEqualTo("splash/222");
         assertThat(solo.kills()).isEqualTo(12);
         assertThat(solo.minions()).isEqualTo(231);
         assertThat(solo.badge()).isEqualTo(LolBadge.MVP);
