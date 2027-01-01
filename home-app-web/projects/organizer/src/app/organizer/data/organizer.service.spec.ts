@@ -166,6 +166,42 @@ describe('OrganizerService', () => {
     });
   });
 
+  it('sends and reads an important reminder', () => {
+    organizerService
+      .saveTask({
+        id: 'tabletki',
+        title: 'Tabletki',
+        description: '',
+        due: { date: '2026-12-18', time: '09:00' },
+        recurrence: null,
+        reminder: { before: { count: 0, unit: 'DAY' }, every: null, important: true },
+      })
+      .subscribe();
+
+    const saving = backend.expectOne(`${API}/tasks/tabletki`);
+    expect(saving.request.body.reminder).toEqual({
+      beforeCount: 0,
+      beforeUnit: 'DAY',
+      important: true,
+    });
+    saving.flush(null);
+    const pills = view('Tabletki');
+    answerContents([
+      { ...pills, reminder: { beforeCount: 0, beforeUnit: 'DAY', important: true } },
+      { ...view('Prąd'), reminder: { beforeCount: 0, beforeUnit: 'DAY', important: false } },
+    ]);
+
+    expect(organizerService.taskOf('Tabletki')?.reminder).toEqual({
+      before: { count: 0, unit: 'DAY' },
+      every: null,
+      important: true,
+    });
+    expect(organizerService.taskOf('Prąd')?.reminder).toEqual({
+      before: { count: 0, unit: 'DAY' },
+      every: null,
+    });
+  });
+
   it('does not let an older slower read bring back what has changed', () => {
     organizerService.reload();
     answerSettings();

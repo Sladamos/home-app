@@ -97,6 +97,16 @@ describe('TaskDraftService', () => {
     expect(taskDraftService.empty().quietAtNight).toBe(false);
   });
 
+  it('keeps a reminder important only while there is a reminder', () => {
+    const important = draft({ important: true });
+
+    expect(taskDraftService.startOf(important).reminder?.important).toBe(true);
+    expect(taskDraftService.startOf({ ...important, reminder: 'NONE' }).reminder).toBeNull();
+    expect(taskDraftService.startOf(draft({})).reminder?.important).toBeUndefined();
+    expect(taskDraftService.draftOf(taskDraftService.startOf(important)).important).toBe(true);
+    expect(taskDraftService.empty().important).toBe(false);
+  });
+
   it('cuts spaces around what was written', () => {
     const { title, description } = taskDraftService.startOf(
       draft({ title: '  Kran ', description: ' łazienka\n' }),

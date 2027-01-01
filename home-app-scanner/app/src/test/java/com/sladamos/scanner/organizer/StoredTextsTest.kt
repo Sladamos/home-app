@@ -46,10 +46,25 @@ class StoredTextsTest {
             NoticeTask("t1", "Paczka", TaskDue(day, LocalTime.of(18, 0))),
             NoticeTask("t2", "Kran", TaskDue(day, null)),
         )
-        val notices = listOf(ReminderNotice(NoticeKind.OVERDUE, writtenAt, tasks))
+        val pills = NoticeTask("t3", "Tabletki", TaskDue(day, LocalTime.of(9, 0)), important = true)
+        val notices = listOf(
+            ReminderNotice(NoticeKind.OVERDUE, writtenAt, tasks),
+            ReminderNotice(NoticeKind.TASK, writtenAt, listOf(pills), round = 2),
+        )
         val reminderNoticesText = ReminderNoticesText()
 
         assertThat(reminderNoticesText.read(reminderNoticesText.textOf(notices))).isEqualTo(notices)
         assertThat(unreadable.map { text -> reminderNoticesText.read(text) }).containsOnly(emptyList())
+    }
+
+    @Test
+    fun readsNoticesKeptByTheOlderVersionAsOrdinaryOnes() {
+        val task = """{"id":"t1","title":"Paczka","date":"2026-12-18","time":null}"""
+        val kept = """[{"kind":"TASK","moment":"$writtenAt","tasks":[$task]}]"""
+
+        val notice = ReminderNoticesText().read(kept).single()
+
+        assertThat(notice.round).isZero()
+        assertThat(notice.tasks.single().important).isFalse()
     }
 }

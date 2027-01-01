@@ -385,6 +385,20 @@ class OrganizerTaskControllerTest {
     }
 
     @Test
+    void marksAReminderImportantAndKeepsOthersOrdinary() throws Exception {
+        String due = "{\"date\":\"2026-12-18\",\"time\":\"09:00\"}";
+        String important = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"important\":true}";
+        String ordinary = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\"}";
+        String pills = api.addTask(api.reminded(due, important));
+
+        api.read("/tasks").andExpect(jsonPath("$[0].reminder.important").value(true));
+
+        api.putJson("/tasks/" + pills, api.reminded(due, ordinary))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reminder.important").value(false));
+    }
+
+    @Test
     void goesBackFromHoursToDays() throws Exception {
         String due = "{\"date\":\"2026-12-18\",\"time\":\"16:00\"}";
         String hours = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"beforeMinutes\":180,\"repeatEveryMinutes\":60}";

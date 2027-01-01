@@ -272,6 +272,18 @@ class OrganizerBackupControllerTest {
     }
 
     @Test
+    void bringsBackAnImportantReminder() throws Exception {
+        String reminder = "{\"beforeCount\":0,\"beforeUnit\":\"DAY\",\"important\":true}";
+        String id = api.addTask(api.reminded("{\"date\":\"2026-12-18\",\"time\":\"09:00\"}", reminder));
+        byte[] backup = api.read("/backup").andReturn().getResponse().getContentAsByteArray();
+        api.trash(id);
+
+        api.restore(backup).andExpect(status().isNoContent());
+
+        api.read("/tasks").andExpect(jsonPath("$[0].reminder.important").value(true));
+    }
+
+    @Test
     void bringsBackTheNightSwitchOfATask() throws Exception {
         String json = "{\"title\":\"Krople do oczu\",\"due\":{\"date\":\"2026-12-18\",\"time\":\"08:00\"},"
                 + "\"recurrence\":{\"kind\":\"FIXED\",\"everyCount\":3,\"everyUnit\":\"HOUR\","

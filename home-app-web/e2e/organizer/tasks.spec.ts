@@ -16,6 +16,7 @@ test('a task added in the form keeps everything that was set', async ({ page, ag
   await page.getByTestId('before-unit').selectOption('WEEK');
   await page.getByTestId('repeated').check();
   await page.getByTestId('repeat-count').fill('2');
+  await page.getByTestId('important').check();
   await page.getByTestId('description').fill('Zabrać kurtkę');
   await page.getByTestId('save').click();
   await agenda.noDialog();
@@ -24,13 +25,16 @@ test('a task added in the form keeps everything that was set', async ({ page, ag
   await (await agenda.taskOn('Rejs', day)).click();
   await expect(page.getByTestId('details-due')).toContainText('17:45');
   await expect(page.getByTestId('details-recurrence')).toContainText('co rok');
-  await expect(page.getByTestId('details-reminder')).toContainText('co 2 dni aż do zrobienia');
+  await expect(page.getByTestId('details-reminder')).toContainText(
+    'co 2 dni aż do zrobienia, ważne: telefon dzwoni',
+  );
   await expect(page.getByTestId('details-description')).toHaveText('Zabrać kurtkę');
 
   await page.getByTestId('edit').click();
   await expect(page.getByTestId('before-count')).toHaveValue('1');
   await expect(page.getByTestId('before-unit')).toHaveValue('WEEK');
   await expect(page.getByTestId('repeat-count')).toHaveValue('2');
+  await expect(page.getByTestId('important')).toBeChecked();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('task-details')).toBeVisible();
 });
