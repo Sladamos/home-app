@@ -4,13 +4,13 @@ import com.sladamos.organizer.domain.reminder.ReminderMoment;
 import com.sladamos.organizer.domain.reminder.ReminderSettings;
 import com.sladamos.organizer.domain.reminder.ReminderSettingsRepository;
 import com.sladamos.organizer.domain.reminder.ShownReminderRepository;
+import com.sladamos.organizer.domain.reminder.ShownReminders;
 import com.sladamos.organizer.domain.task.Task;
+import com.sladamos.organizer.domain.task.TaskId;
 import com.sladamos.organizer.domain.task.TaskRepository;
 import java.time.Clock;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Predicate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -44,15 +44,19 @@ public class OrganizerReminderService {
 
     public void remindNow() {
         ReminderMoment moment = currentMoment();
-        show(moment, task -> waitsForReminder(task, moment));
+        ShownReminders<TaskId> shown = shownReminderRepository.shown();
+        show(moment, task -> shown.waits(task.id(), task.waitingReminder(moment)));
     }
 
     public void remindAtStart() {
         ReminderMoment moment = currentMoment();
+        ShownReminders<TaskId> shown = shownReminderRepository.shown();
         show(
                 moment,
-                task -> waitsForReminder(task, moment)
-                        || moment.isAfterUsualHour() && isOverdueAndNotShownToday(task, moment.today()));
+                task -> shown.waits(task.id(), task.waitingReminder(moment))
+                        || moment.isAfterUsualHour()
+                                && task.isOverdue(moment.today())
+                                && !shown.shownOn(task.id(), moment.today()));
     }
 
     private ReminderMoment currentMoment() {
@@ -77,21 +81,6 @@ public class OrganizerReminderService {
         reminderNotices.show(waitingReminders);
         remindedTasks.stream().map(Task::id).forEach(id -> shownReminderRepository.markShown(id, moment.now()));
         warrantyReminderService.markShown(warrantyReminders, moment.now());
-    }
-
-    private boolean waitsForReminder(Task task, ReminderMoment moment) {
-        Optional<LocalDateTime> planned = task.waitingReminder(moment);
-        Optional<LocalDateTime> shownAt = shownReminderRepository.shownAt(task.id());
-        return planned.filter(
-                        time -> shownAt.filter(shown -> !shown.isBefore(time)).isEmpty())
-                .isPresent();
-    }
-
-    private boolean isOverdueAndNotShownToday(Task task, LocalDate today) {
-        Optional<LocalDateTime> shownAt = shownReminderRepository.shownAt(task.id());
-        boolean shownToday =
-                shownAt.filter(shown -> shown.toLocalDate().equals(today)).isPresent();
-        return task.isOverdue(today) && !shownToday;
     }
 
     private RemindedTask remindedTask(Task task) {

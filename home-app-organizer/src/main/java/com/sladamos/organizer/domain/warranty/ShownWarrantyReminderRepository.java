@@ -1,11 +1,11 @@
 package com.sladamos.organizer.domain.warranty;
 
+import com.sladamos.organizer.domain.reminder.ShownReminders;
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 public interface ShownWarrantyReminderRepository {
 
-    Optional<LocalDateTime> shownAt(WarrantyId warrantyId);
+    ShownReminders<WarrantyId> shown();
 
     void markShown(WarrantyId warrantyId, LocalDateTime time);
 }

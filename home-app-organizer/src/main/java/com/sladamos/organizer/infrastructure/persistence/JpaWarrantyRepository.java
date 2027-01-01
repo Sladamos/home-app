@@ -14,12 +14,16 @@ public class JpaWarrantyRepository implements WarrantyRepository {
 
     private final WarrantyJpaEntityRepository warrantyJpaEntityRepository;
     private final WarrantyPersistenceMapper warrantyPersistenceMapper;
+    private final OrganizerChanges organizerChanges;
+    private final KeptRead<List<Warranty>> keptActive = new KeptRead<>();
 
     public JpaWarrantyRepository(
             WarrantyJpaEntityRepository warrantyJpaEntityRepository,
-            WarrantyPersistenceMapper warrantyPersistenceMapper) {
+            WarrantyPersistenceMapper warrantyPersistenceMapper,
+            OrganizerChanges organizerChanges) {
         this.warrantyJpaEntityRepository = warrantyJpaEntityRepository;
         this.warrantyPersistenceMapper = warrantyPersistenceMapper;
+        this.organizerChanges = organizerChanges;
     }
 
     @Override
@@ -31,6 +35,11 @@ public class JpaWarrantyRepository implements WarrantyRepository {
 
     @Override
     public List<Warranty> active() {
+        Optional<Long> version = organizerChanges.version();
+        return keptActive.valueFor(version, this::readActive);
+    }
+
+    private List<Warranty> readActive() {
         return warrantyJpaEntityRepository.findAllByTrashedOnIsNullOrderByEntryNumber().stream()
                 .map(warrantyPersistenceMapper::toWarranty)
                 .toList();

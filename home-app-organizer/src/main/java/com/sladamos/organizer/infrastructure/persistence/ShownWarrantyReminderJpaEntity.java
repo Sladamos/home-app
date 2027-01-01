@@ -24,6 +24,10 @@ public class ShownWarrantyReminderJpaEntity {
         this.warrantyId = warrantyId;
     }
 
+    public UUID getWarrantyId() {
+        return warrantyId;
+    }
+
     public LocalDateTime getShownAt() {
         return shownAt;
     }

@@ -15,8 +15,14 @@ public interface BookJpaEntityRepository extends JpaRepository<BookJpaEntity, UU
     @EntityGraph(attributePaths = {"authors", "genres", "series"})
     List<BookJpaEntity> findAllBy();
 
-    @EntityGraph(attributePaths = {"authors", "genres", "series"})
+    @EntityGraph(attributePaths = {"series"})
     List<BookJpaEntity> findAllByTrashedAtIsNull();
+
+    @Query("SELECT b.id AS bookId, a.name AS name FROM BookJpaEntity b JOIN b.authors a WHERE b.trashedAt IS NULL")
+    List<BookNameRow> findShelvedAuthorNames();
+
+    @Query("SELECT b.id AS bookId, g.name AS name FROM BookJpaEntity b JOIN b.genres g WHERE b.trashedAt IS NULL")
+    List<BookNameRow> findShelvedGenreNames();
 
     @EntityGraph(attributePaths = {"authors", "genres", "series"})
     List<BookJpaEntity> findAllByTrashedAtIsNotNull();
