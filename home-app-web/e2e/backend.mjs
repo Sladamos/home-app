@@ -121,6 +121,9 @@ function lookupArguments(lookupUrl) {
     `--home-app.sport.games.riot-server-addresses.EUW=${lookupUrl}/riot-euw`,
     `--home-app.sport.games.riot-pictures-address=${lookupUrl}/ddragon`,
     `--home-app.sport.games.rank-crest-address=${lookupUrl}/crests/{tier}.svg`,
+    '--home-app.sport.games.keys.steam=steam-key-12345',
+    '--home-app.sport.games.keys.leetify=leetify-key-12345',
+    '--home-app.sport.games.keys.riot=RGAPI-e2e-key',
     `--trips.rates.address=${lookupUrl}/nbp`,
     ...['street', 'topographic', 'hiking-trails', 'cycling-trails'].map(
       (layer) =>

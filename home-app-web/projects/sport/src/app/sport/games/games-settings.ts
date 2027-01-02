@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   linkedSignal,
@@ -12,39 +13,19 @@ import { GameKey, LOL_SERVERS, LolServer } from '../data/games-models';
 import { GamesSettingsService } from './games-settings.service';
 
 @Component({
-  selector: 'app-game-key-field',
+  selector: 'app-game-key-state',
   imports: [TranslocoDirective],
   template: `
-    <form class="games-setting-row" *transloco="let t" (submit)="$event.preventDefault(); keep()">
+    <div class="games-setting-row" *transloco="let t" [attr.data-testid]="'game-key-' + key()">
       <span>{{ t('sport.games.keys.' + key()) }}</span>
-      <span class="chess-setting">
-        <input
-          class="in"
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          maxlength="200"
-          [attr.data-testid]="'game-key-' + key()"
-          [attr.aria-label]="t('sport.games.keys.' + key())"
-          [placeholder]="
-            t(gamesSettingsService.knows(key()) ? 'sport.games.keyKnown' : 'sport.games.keyMissing')
-          "
-          [value]="typed()"
-          (input)="typed.set($any($event.target).value)"
-          (change)="keep()"
-        />
-        @if (gamesSettingsService.knows(key())) {
-          <button
-            type="button"
-            class="btn"
-            [attr.data-testid]="'game-key-forget-' + key()"
-            (click)="gamesSettingsService.forgetKey(key())"
-          >
-            {{ t('sport.games.forgetKey') }}
-          </button>
-        }
-      </span>
-    </form>
+      @if (gamesSettingsService.knows(key())) {
+        <span class="meta">{{ t('sport.games.keyKnown') }}</span>
+      } @else {
+        <span class="meta">
+          {{ t('sport.games.keyMissing') }} <code>{{ property() }}</code>
+        </span>
+      }
+    </div>
   `,
   styles: `
     :host {
@@ -53,23 +34,17 @@ import { GamesSettingsService } from './games-settings.service';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GameKeyField {
+export class GameKeyState {
   protected readonly gamesSettingsService = inject(GamesSettingsService);
   readonly key = input.required<GameKey>();
-  protected readonly typed = signal('');
-
-  protected keep(): void {
-    const value = this.typed();
-    if (value.trim()) {
-      this.typed.set('');
-      this.gamesSettingsService.keepKey(this.key(), value);
-    }
-  }
+  protected readonly property = computed(
+    () => `home-app.sport.games.keys.${this.key().toLowerCase()}`,
+  );
 }
 
 @Component({
   selector: 'app-games-settings',
-  imports: [GameKeyField, SettingsBox, TranslocoDirective],
+  imports: [GameKeyState, SettingsBox, TranslocoDirective],
   template: `
     <app-settings-box
       *transloco="let t"
@@ -105,11 +80,11 @@ export class GameKeyField {
           }
         </span>
       </form>
-      <app-game-key-field key="STEAM" />
-      <app-game-key-field key="LEETIFY" />
+      <app-game-key-state key="STEAM" />
+      <app-game-key-state key="LEETIFY" />
 
       <h4 class="games-settings-part">{{ t('sport.side.lol') }}</h4>
-      <app-game-key-field key="RIOT" />
+      <app-game-key-state key="RIOT" />
       <ul class="games-accounts" data-testid="lol-accounts">
         @for (account of gamesSettingsService.settings()?.lolAccounts ?? []; track account.riotId) {
           <li data-testid="lol-account-row">

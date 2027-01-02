@@ -1,6 +1,5 @@
 package com.sladamos.sport.domain.games;
 
-import com.sladamos.sport.domain.exception.InvalidSportValueException;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
@@ -12,7 +11,15 @@ public record GameKeys(Map<GameKey, String> values) {
     private static final Pattern ALLOWED = Pattern.compile("[A-Za-z0-9._-]{8,200}");
 
     public GameKeys {
-        values = values == null || values.isEmpty() ? Map.of() : Map.copyOf(values);
+        Map<GameKey, String> accepted = new EnumMap<>(GameKey.class);
+        if (values != null) {
+            values.forEach((key, value) -> {
+                if (value != null && ALLOWED.matcher(value.strip()).matches()) {
+                    accepted.put(key, value.strip());
+                }
+            });
+        }
+        values = Map.copyOf(accepted);
     }
 
     public Optional<String> of(GameKey key) {
@@ -21,30 +28,5 @@ public record GameKeys(Map<GameKey, String> values) {
 
     public Set<GameKey> known() {
         return values.keySet();
-    }
-
-    public boolean accepts(String value) {
-        return value != null && ALLOWED.matcher(value.strip()).matches();
-    }
-
-    public GameKeys with(GameKey key, String value) {
-        if (!accepts(value)) {
-            throw new InvalidSportValueException("sport.validation.gameKey");
-        }
-        Map<GameKey, String> changed = copy();
-        changed.put(key, value.strip());
-        return new GameKeys(changed);
-    }
-
-    public GameKeys without(GameKey key) {
-        Map<GameKey, String> changed = copy();
-        changed.remove(key);
-        return new GameKeys(changed);
-    }
-
-    private Map<GameKey, String> copy() {
-        Map<GameKey, String> copy = new EnumMap<>(GameKey.class);
-        copy.putAll(values);
-        return copy;
     }
 }

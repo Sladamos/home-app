@@ -1,7 +1,6 @@
 package com.sladamos.sport.api;
 
 import com.sladamos.sport.api.request.PutCsAccountRequest;
-import com.sladamos.sport.api.request.PutGameKeyRequest;
 import com.sladamos.sport.api.request.PutLolAccountsRequest;
 import com.sladamos.sport.application.games.CsView;
 import com.sladamos.sport.application.games.GamesSettingsView;
@@ -11,7 +10,6 @@ import com.sladamos.sport.application.games.LolView;
 import com.sladamos.sport.application.games.SportCsService;
 import com.sladamos.sport.application.games.SportGamesSettingsService;
 import com.sladamos.sport.application.games.SportLolService;
-import com.sladamos.sport.domain.games.GameKey;
 import com.sladamos.sport.domain.games.cs.SteamProfileAddress;
 import com.sladamos.sport.domain.games.lol.LolAccount;
 import com.sladamos.sport.domain.games.lol.LolServer;
@@ -53,21 +51,9 @@ public class SportGamesController {
     }
 
     @GetMapping("/games-settings")
-    @ApiResponse(responseCode = "200", description = "Which keys this computer keeps and the game accounts")
+    @ApiResponse(responseCode = "200", description = "Which keys the configuration has and the game accounts")
     public GamesSettingsView sportGamesSettings() {
         return sportGamesSettingsService.settings();
-    }
-
-    @PutMapping("/game-keys/{key}")
-    @ApiResponse(responseCode = "200", description = "The key is kept on this computer only")
-    public GamesSettingsView putSportGameKey(@PathVariable GameKey key, @RequestBody PutGameKeyRequest request) {
-        return sportGamesSettingsService.keep(key, request.value());
-    }
-
-    @DeleteMapping("/game-keys/{key}")
-    @ApiResponse(responseCode = "200", description = "The key is forgotten")
-    public GamesSettingsView forgetSportGameKey(@PathVariable GameKey key) {
-        return sportGamesSettingsService.forget(key);
     }
 
     @PutMapping("/cs-account")

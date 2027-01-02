@@ -28,26 +28,6 @@ export class GamesSettingsService {
     return this.kept()?.keys.includes(key) ?? false;
   }
 
-  keepKey(key: GameKey, value: string): void {
-    const trimmed = value.trim();
-    if (!trimmed) {
-      return;
-    }
-    this.keep({
-      what: `key:${key}:${trimmed}`,
-      answer: this.gamesApiService.keepKey(key, trimmed),
-      doneKey: 'sport.games.keyKept',
-    });
-  }
-
-  forgetKey(key: GameKey): void {
-    this.keep({
-      what: `forget:${key}`,
-      answer: this.gamesApiService.forgetKey(key),
-      doneKey: 'sport.games.keyForgotten',
-    });
-  }
-
   connectSteam(profile: string): void {
     const trimmed = profile.trim();
     if (!trimmed) {

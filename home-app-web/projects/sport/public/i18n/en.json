@@ -248,7 +248,6 @@
       "wind": "Wind from 0 to 9 Bft and one of the directions",
       "course": "Course from 0 to 359°",
       "chessLogin": "A chess.com login has 3 to 25 letters, digits, - or _",
-      "gameKey": "The key looks incomplete, copy it again",
       "steamProfile": "Paste a Steam profile link or SteamID",
       "riotId": "A Riot ID is a name and a tag, e.g. Name#EUNE",
       "lolAccounts": "At most 10 accounts can be added",
@@ -694,10 +693,8 @@
         "LEETIFY": "Leetify key",
         "RIOT": "Riot API key"
       },
-      "keyKnown": "kept on this computer",
-      "keyMissing": "paste the key",
-      "keyKept": "The key is kept on this computer",
-      "keyForgotten": "The key is forgotten",
+      "keyKnown": "in the configuration",
+      "keyMissing": "missing, add to the configuration file:",
       "steamProfile": "Steam profile",
       "steamProfileHint": "profile link or SteamID",
       "steamKept": "The Steam profile is kept",
@@ -716,21 +713,20 @@
       "last": "Last",
       "withYou": "with you",
       "minutes": "{{minutes}} min",
-      "noSteamKey": "Enter the Steam key in Accounts and keys first",
+      "noSteamKey": "The configuration has no Steam key",
       "noCsAccount": "Enter the Steam profile in Accounts and keys first",
-      "noRiotKey": "Enter the Riot key in Accounts and keys first",
+      "noRiotKey": "The configuration has no Riot key",
       "steamUnavailable": "Steam does not answer now",
       "steamKey": "Steam refused the key",
       "noSteamProfile": "There is no such Steam profile",
       "leetifyKey": "Leetify refused the key",
       "leetifyUnavailable": "Leetify does not answer now",
-      "riotKey": "Riot refused the key. A development key expires after 24 h, paste a new one or a personal key",
+      "riotKey": "Riot refused the key. A development key expires after 24 h, write a new one in the configuration",
       "riotBusy": "Riot asks for a short break, try again in a minute",
       "riotUnavailable": "Riot does not answer now",
       "noRiotAccount": "There is no such Riot account",
       "noLolGame": "There is no such game",
       "notPlaying": "This account is not in a game any more",
-      "keysUnavailable": "The keys on this computer could not be read",
       "historyUnavailable": "The game history could not be kept",
       "cs": {
         "noAccount": "Enter your Steam profile in Accounts and keys",
@@ -884,8 +880,7 @@
           "many": "{{count}} games",
           "other": "{{count}} games"
         }
-      },
-      "forgetKey": "Remove the key"
+      }
     }
   }
 }

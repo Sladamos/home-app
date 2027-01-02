@@ -52,20 +52,6 @@ public class SportGamesSettingsService {
     }
 
     @Transactional
-    public GamesSettingsView keep(GameKey key, String value) {
-        GameKeys keys = gameKeyRepository.keys();
-        gameKeyRepository.save(keys.with(key, value));
-        return settings();
-    }
-
-    @Transactional
-    public GamesSettingsView forget(GameKey key) {
-        GameKeys keys = gameKeyRepository.keys();
-        gameKeyRepository.save(keys.without(key));
-        return settings();
-    }
-
-    @Transactional
     public GamesSettingsView connect(SteamProfileAddress address) {
         SteamId steamId = address.steamId().orElseGet(() -> resolved(address));
         csAccountRepository.save(steamId);

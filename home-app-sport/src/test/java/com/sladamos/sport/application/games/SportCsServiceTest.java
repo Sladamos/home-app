@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.sport.domain.games.GameKey;
+import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.cs.CsLifetime;
 import com.sladamos.sport.domain.games.cs.CsMatch;
 import com.sladamos.sport.domain.games.cs.CsMatchPlayer;
@@ -60,7 +61,7 @@ class SportCsServiceTest {
     @BeforeEach
     void connect() {
         fakeGames.steamId = Optional.of(ME);
-        fakeGames.keys = fakeGames.keys.with(GameKey.STEAM, "STEAM0123456789");
+        fakeGames.keys = new GameKeys(Map.of(GameKey.STEAM, "STEAM0123456789"));
         fakeGames.steamRecord =
                 new SteamRecord(new SteamPerson(ME, "Sladamos", "avatars/me.jpg"), 1864.0, 23.5, Optional.of(LIFETIME));
         fakeGames.people.add(new SteamPerson(ME, "Sladamos", "avatars/me.jpg"));
@@ -73,7 +74,7 @@ class SportCsServiceTest {
         assertThatThrownBy(sportCsService::read).hasMessage("sport.games.noCsAccount");
 
         fakeGames.steamId = Optional.of(ME);
-        fakeGames.keys = fakeGames.keys.without(GameKey.STEAM);
+        fakeGames.keys = new GameKeys(Map.of());
         assertThatThrownBy(sportCsService::read).hasMessage("sport.games.noSteamKey");
     }
 
@@ -93,7 +94,7 @@ class SportCsServiceTest {
 
     @Test
     void readsRanksAndMatchesNewestFirstWithEveryPlayer() {
-        fakeGames.keys = fakeGames.keys.with(GameKey.LEETIFY, "leetify-key-1");
+        fakeGames.keys = new GameKeys(Map.of(GameKey.STEAM, "STEAM0123456789", GameKey.LEETIFY, "leetify-key-1"));
         fakeGames.leetifyRecord = Optional.of(new LeetifyRecord(
                 Optional.of(15100),
                 Optional.of(6),

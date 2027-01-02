@@ -1,6 +1,7 @@
 package com.sladamos.sport.infrastructure;
 
 import com.sladamos.sport.infrastructure.files.SportS3Properties;
+import com.sladamos.sport.infrastructure.games.GameKeyProperties;
 import com.sladamos.sport.infrastructure.games.GameWebProperties;
 import com.sladamos.sport.infrastructure.maps.SportMapProperties;
 import com.sladamos.sport.infrastructure.web.SportWebProperties;
@@ -16,7 +17,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
     SportS3Properties.class,
     SportWebProperties.class,
     SportMapProperties.class,
-    GameWebProperties.class
+    GameWebProperties.class,
+    GameKeyProperties.class
 })
 public class SportApplicationConfiguration {
 

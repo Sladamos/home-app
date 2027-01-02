@@ -15,7 +15,6 @@ import {
 import {
   CsMatch,
   CsRecord,
-  GameKey,
   GamesSettings,
   LolAccount,
   LolAccountState,
@@ -39,16 +38,6 @@ export class GamesApiService {
 
   settings(): Observable<GamesSettings> {
     const view = this.httpClient.get<SportGamesSettingsView>(`${API}/games-settings`);
-    return view.pipe(map((settings) => this.settingsOf(settings)));
-  }
-
-  keepKey(key: GameKey, value: string): Observable<GamesSettings> {
-    const view = this.httpClient.put<SportGamesSettingsView>(`${API}/game-keys/${key}`, { value });
-    return view.pipe(map((settings) => this.settingsOf(settings)));
-  }
-
-  forgetKey(key: GameKey): Observable<GamesSettings> {
-    const view = this.httpClient.delete<SportGamesSettingsView>(`${API}/game-keys/${key}`);
     return view.pipe(map((settings) => this.settingsOf(settings)));
   }
 

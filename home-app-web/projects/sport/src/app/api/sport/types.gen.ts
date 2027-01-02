@@ -241,10 +241,6 @@ export type SportLolAccountView = {
   server: 'EUNE' | 'EUW';
 };
 
-export type PutSportGameKeyRequest = {
-  value: string;
-};
-
 export type PutSportExerciseRequest = {
   name?: string;
   kind?: 'WEIGHTED' | 'BODYWEIGHT' | 'TIMED';
@@ -1785,85 +1781,6 @@ export type PutSportLolAccountsResponses = {
 
 export type PutSportLolAccountsResponse =
   PutSportLolAccountsResponses[keyof PutSportLolAccountsResponses];
-
-export type ForgetSportGameKeyData = {
-  body?: never;
-  path: {
-    key: 'STEAM' | 'LEETIFY' | 'RIOT';
-  };
-  query?: never;
-  url: '/api/sport/game-keys/{key}';
-};
-
-export type ForgetSportGameKeyErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-  /**
-   * Service Unavailable
-   */
-  503: ProblemDetail;
-};
-
-export type ForgetSportGameKeyError = ForgetSportGameKeyErrors[keyof ForgetSportGameKeyErrors];
-
-export type ForgetSportGameKeyResponses = {
-  /**
-   * The key is forgotten
-   */
-  200: SportGamesSettingsView;
-};
-
-export type ForgetSportGameKeyResponse =
-  ForgetSportGameKeyResponses[keyof ForgetSportGameKeyResponses];
-
-export type PutSportGameKeyData = {
-  body: PutSportGameKeyRequest;
-  path: {
-    key: 'STEAM' | 'LEETIFY' | 'RIOT';
-  };
-  query?: never;
-  url: '/api/sport/game-keys/{key}';
-};
-
-export type PutSportGameKeyErrors = {
-  /**
-   * Bad Request
-   */
-  400: ProblemDetail;
-  /**
-   * Not Found
-   */
-  404: ProblemDetail;
-  /**
-   * Unprocessable Content
-   */
-  422: ProblemDetail;
-  /**
-   * Service Unavailable
-   */
-  503: ProblemDetail;
-};
-
-export type PutSportGameKeyError = PutSportGameKeyErrors[keyof PutSportGameKeyErrors];
-
-export type PutSportGameKeyResponses = {
-  /**
-   * The key is kept on this computer only
-   */
-  200: SportGamesSettingsView;
-};
-
-export type PutSportGameKeyResponse = PutSportGameKeyResponses[keyof PutSportGameKeyResponses];
 
 export type RemoveSportExerciseData = {
   body?: never;
@@ -3437,7 +3354,7 @@ export type SportGamesSettingsError = SportGamesSettingsErrors[keyof SportGamesS
 
 export type SportGamesSettingsResponses = {
   /**
-   * Which keys this computer keeps and the game accounts
+   * Which keys the configuration has and the game accounts
    */
   200: SportGamesSettingsView;
 };

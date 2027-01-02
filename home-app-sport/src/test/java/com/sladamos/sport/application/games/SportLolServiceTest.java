@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.sport.domain.games.GameKey;
+import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.lol.LolAccount;
 import com.sladamos.sport.domain.games.lol.LolGame;
 import com.sladamos.sport.domain.games.lol.LolLine;
@@ -24,6 +25,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +42,7 @@ class SportLolServiceTest {
 
     @BeforeEach
     void connect() {
-        fakeGames.keys = fakeGames.keys.with(GameKey.RIOT, "RGAPI-abc-12345");
+        fakeGames.keys = new GameKeys(Map.of(GameKey.RIOT, "RGAPI-abc-12345"));
         fakeGames.lolAccounts = new ArrayList<>(List.of(
                 new LolAccount(new RiotId("Sladamos#EUNE"), LolServer.EUNE),
                 new LolAccount(new RiotId("Chomik#2137"), LolServer.EUW),
@@ -52,7 +54,7 @@ class SportLolServiceTest {
 
     @Test
     void asksForTheRiotKeyFirst() {
-        fakeGames.keys = fakeGames.keys.without(GameKey.RIOT);
+        fakeGames.keys = new GameKeys(Map.of());
 
         assertThatThrownBy(sportLolService::read).hasMessage("sport.games.noRiotKey");
     }

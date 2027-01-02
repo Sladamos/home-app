@@ -248,7 +248,6 @@
       "wind": "Wiatr od 0 do 9°B i jeden z kierunków",
       "course": "Kurs od 0 do 359°",
       "chessLogin": "Login chess.com ma od 3 do 25 liter, cyfr, - lub _",
-      "gameKey": "Klucz wygląda na niepełny, skopiuj go jeszcze raz",
       "steamProfile": "Wklej link do profilu Steam albo SteamID",
       "riotId": "Riot ID to nick i tag, np. Nick#EUNE",
       "lolAccounts": "Można dodać najwyżej 10 kont",
@@ -694,10 +693,8 @@
         "LEETIFY": "Klucz Leetify",
         "RIOT": "Klucz Riot API"
       },
-      "keyKnown": "zapisany na tym komputerze",
-      "keyMissing": "wklej klucz",
-      "keyKept": "Klucz zapisany na tym komputerze",
-      "keyForgotten": "Klucz usunięty",
+      "keyKnown": "jest w konfiguracji",
+      "keyMissing": "brak, dopisz do pliku konfiguracji:",
       "steamProfile": "Profil Steam",
       "steamProfileHint": "link do profilu albo SteamID",
       "steamKept": "Profil Steam zapisany",
@@ -716,21 +713,20 @@
       "last": "Ostatnio",
       "withYou": "z Tobą",
       "minutes": "{{minutes}} min",
-      "noSteamKey": "Najpierw wpisz klucz Steam w Konta i klucze",
+      "noSteamKey": "Brak klucza Steam w konfiguracji",
       "noCsAccount": "Najpierw wpisz profil Steam w Konta i klucze",
-      "noRiotKey": "Najpierw wpisz klucz Riot w Konta i klucze",
+      "noRiotKey": "Brak klucza Riot w konfiguracji",
       "steamUnavailable": "Steam teraz nie odpowiada",
       "steamKey": "Steam nie przyjął klucza",
       "noSteamProfile": "Nie ma takiego profilu Steam",
       "leetifyKey": "Leetify nie przyjął klucza",
       "leetifyUnavailable": "Leetify teraz nie odpowiada",
-      "riotKey": "Riot nie przyjął klucza. Klucz deweloperski wygasa po 24 h, wklej nowy albo klucz osobisty",
+      "riotKey": "Riot nie przyjął klucza. Klucz deweloperski wygasa po 24 h, wpisz nowy w konfiguracji",
       "riotBusy": "Riot prosi o chwilę przerwy, spróbuj za minutę",
       "riotUnavailable": "Riot teraz nie odpowiada",
       "noRiotAccount": "Nie ma takiego konta Riot",
       "noLolGame": "Nie ma takiego meczu",
       "notPlaying": "To konto już nie jest w grze",
-      "keysUnavailable": "Nie udało się odczytać kluczy z tego komputera",
       "historyUnavailable": "Nie udało się zapisać historii gier",
       "cs": {
         "noAccount": "Wpisz profil Steam w Konta i klucze",
@@ -884,8 +880,7 @@
           "many": "{{count}} gier",
           "other": "{{count}} gry"
         }
-      },
-      "forgetKey": "Usuń klucz"
+      }
     }
   }
 }

@@ -393,7 +393,7 @@ export function gamesAnswer(url, key) {
     return leetifyAnswer(url, key);
   }
   if (url.pathname.startsWith('/riot-')) {
-    return key === 'refused-riot-key' ? { status: 403 } : riotAnswer(url);
+    return key === 'RGAPI-e2e-key' ? riotAnswer(url) : { status: 403 };
   }
   if (url.pathname.startsWith('/ddragon/')) {
     return picturesAnswer(url);

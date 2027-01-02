@@ -9,14 +9,9 @@ test('Counter-Strike shows the Steam profile, ranks, matches and players met twi
 
   await page.getByTestId('games-settings-link').click();
   const settings = page.getByTestId('games-settings');
-  await settings.getByTestId('game-key-STEAM').fill('steam-key-12345');
-  await settings.getByTestId('game-key-STEAM').press('Enter');
-  await expect(page.getByTestId('toast')).toContainText('Klucz zapisany na tym komputerze');
-  await expect(settings.getByTestId('game-key-STEAM')).toHaveValue('');
-  await expect(settings.getByTestId('game-key-forget-STEAM')).toBeVisible();
-  await settings.getByTestId('game-key-LEETIFY').fill('leetify-key-12345');
-  await settings.getByTestId('game-key-LEETIFY').press('Enter');
-  await expect(settings.getByTestId('game-key-forget-LEETIFY')).toBeVisible();
+  await expect(settings.getByTestId('game-key-STEAM')).toContainText('jest w konfiguracji');
+  await expect(settings.getByTestId('game-key-LEETIFY')).toContainText('jest w konfiguracji');
+  await expect(settings).not.toContainText('steam-key-12345');
   await settings.getByTestId('steam-profile').fill('https://steamcommunity.com/id/sladamos/');
   await settings.getByTestId('steam-profile').press('Enter');
   await expect(page.getByTestId('toast')).toContainText('Profil Steam zapisany');
@@ -61,9 +56,7 @@ test('League of Legends shows ranks, recent games, the scoreboard and a live gam
 
   await journal.open('settings');
   const settings = page.getByTestId('games-settings');
-  await settings.getByTestId('game-key-RIOT').fill('RGAPI-e2e-key');
-  await settings.getByTestId('game-key-RIOT').press('Enter');
-  await expect(settings.getByTestId('game-key-forget-RIOT')).toBeVisible();
+  await expect(settings.getByTestId('game-key-RIOT')).toContainText('jest w konfiguracji');
   await settings.getByTestId('lol-riot-id').fill('Sladamos#EUNE');
   await settings.getByTestId('lol-add-account').click();
   await expect(settings.getByTestId('lol-account-row')).toHaveCount(1);
@@ -122,7 +115,6 @@ test('the overview shows chess, LoL and CS tiles in one row that open their page
   journal,
   request,
 }) => {
-  await request.put('/api/sport/game-keys/RIOT', { data: { value: 'RGAPI-e2e-key' } });
   await request.put('/api/sport/lol-accounts', {
     data: { accounts: [{ riotId: 'Sladamos#EUNE', server: 'EUNE' }] },
   });
@@ -137,19 +129,7 @@ test('the overview shows chess, LoL and CS tiles in one row that open their page
   await expect(page).toHaveURL(/\/sport\/lol$/);
 });
 
-test('a refused key and an unknown account are told on the page', async ({
-  page,
-  journal,
-  request,
-}) => {
-  await request.put('/api/sport/game-keys/RIOT', { data: { value: 'refused-riot-key' } });
-  await request.put('/api/sport/lol-accounts', {
-    data: { accounts: [{ riotId: 'Sladamos#EUNE', server: 'EUNE' }] },
-  });
-  await journal.open('lol');
-  await expect(page.getByTestId('lol-failed')).toContainText('Riot nie przyjął klucza');
-
-  await request.put('/api/sport/game-keys/RIOT', { data: { value: 'RGAPI-e2e-key' } });
+test('an unknown account is told on the page', async ({ page, journal, request }) => {
   await request.put('/api/sport/lol-accounts', {
     data: { accounts: [{ riotId: 'Nikt#EUNE', server: 'EUNE' }] },
   });

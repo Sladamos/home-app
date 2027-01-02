@@ -48,10 +48,6 @@ async function forgetGames(request: APIRequestContext) {
   expect(steam.ok()).toBe(true);
   const accounts = await request.put(`${API}/lol-accounts`, { data: { accounts: [] } });
   expect(accounts.ok()).toBe(true);
-  for (const key of ['STEAM', 'LEETIFY', 'RIOT']) {
-    const keyForgotten = await request.delete(`${API}/game-keys/${key}`);
-    expect(keyForgotten.ok()).toBe(true);
-  }
 }
 
 export const test = base.extend<{ journal: SportJournal }>({
