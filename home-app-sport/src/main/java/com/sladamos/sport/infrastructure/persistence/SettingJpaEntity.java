@@ -22,6 +22,10 @@ public class SettingJpaEntity {
         this.name = name;
     }
 
+    public String getName() {
+        return name;
+    }
+
     public String getValue() {
         return value;
     }

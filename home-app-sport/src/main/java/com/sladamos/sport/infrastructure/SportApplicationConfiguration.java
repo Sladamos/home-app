@@ -1,6 +1,8 @@
 package com.sladamos.sport.infrastructure;
 
 import com.sladamos.sport.infrastructure.files.SportS3Properties;
+import com.sladamos.sport.infrastructure.games.GameKeyProperties;
+import com.sladamos.sport.infrastructure.games.GameWebProperties;
 import com.sladamos.sport.infrastructure.maps.SportMapProperties;
 import com.sladamos.sport.infrastructure.web.SportWebProperties;
 import java.time.Clock;
@@ -11,7 +13,13 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties({SportS3Properties.class, SportWebProperties.class, SportMapProperties.class})
+@EnableConfigurationProperties({
+    SportS3Properties.class,
+    SportWebProperties.class,
+    SportMapProperties.class,
+    GameWebProperties.class,
+    GameKeyProperties.class
+})
 public class SportApplicationConfiguration {
 
     @Bean(defaultCandidate = false)

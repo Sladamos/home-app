@@ -14,6 +14,7 @@ test('the side menu has one place per sport and its pages are tabs inside', asyn
     'Siłownia',
     'Zdrowie',
     'Szachy',
+    'Gry',
     /Kosz/,
     'Pobierz kopię',
     'Wczytaj kopię',
@@ -41,6 +42,12 @@ test('the side menu has one place per sport and its pages are tabs inside', asyn
   await expect(page).toHaveURL(/\/sport\/chess$/);
   await page.getByTestId('open-openings').click();
   await expect(page).toHaveURL(/\/sport\/openings$/);
+
+  await page.getByTestId('open-games').click();
+  await expect(page).toHaveURL(/\/sport\/cs$/);
+  await expect(page.getByRole('tab')).toHaveText([/Counter-Strike/, /League of Legends/]);
+  await page.getByTestId('open-lol').click();
+  await expect(page).toHaveURL(/\/sport\/lol$/);
 
   await page.getByTestId('open-swimming').click();
   await expect(page.getByRole('tab')).toHaveCount(0);

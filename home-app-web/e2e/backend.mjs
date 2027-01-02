@@ -114,6 +114,16 @@ function lookupArguments(lookupUrl) {
     `--home-app.sport.web.routing-address=${lookupUrl}/valhalla/route`,
     `--home-app.sport.web.heights-address=${lookupUrl}/valhalla/height`,
     `--home-app.sport.web.chess-address=${lookupUrl}/pub`,
+    `--home-app.sport.games.steam-address=${lookupUrl}/steam`,
+    `--home-app.sport.games.leetify-address=${lookupUrl}/leetify`,
+    `--home-app.sport.games.riot-region-address=${lookupUrl}/riot-europe`,
+    `--home-app.sport.games.riot-server-addresses.EUNE=${lookupUrl}/riot-eune`,
+    `--home-app.sport.games.riot-server-addresses.EUW=${lookupUrl}/riot-euw`,
+    `--home-app.sport.games.riot-pictures-address=${lookupUrl}/ddragon`,
+    `--home-app.sport.games.rank-crest-address=${lookupUrl}/crests/{tier}.svg`,
+    '--home-app.sport.games.keys.steam=steam-key-12345',
+    '--home-app.sport.games.keys.leetify=leetify-key-12345',
+    '--home-app.sport.games.keys.riot=RGAPI-e2e-key',
     `--trips.rates.address=${lookupUrl}/nbp`,
     ...['street', 'topographic', 'hiking-trails', 'cycling-trails'].map(
       (layer) =>

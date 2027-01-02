@@ -45,7 +45,10 @@
       "chess": "Szachy",
       "chessGames": "Ranking i partie",
       "openings": "Debiuty",
-      "overview": "Przegląd"
+      "overview": "Przegląd",
+      "games": "Gry",
+      "cs": "Counter-Strike",
+      "lol": "League of Legends"
     },
     "range": {
       "title": "Okres",
@@ -244,7 +247,11 @@
       "waypointName": "Nazwa punktu może mieć najwyżej 60 znaków",
       "wind": "Wiatr od 0 do 9°B i jeden z kierunków",
       "course": "Kurs od 0 do 359°",
-      "chessLogin": "Login chess.com ma od 3 do 25 liter, cyfr, - lub _"
+      "chessLogin": "Login chess.com ma od 3 do 25 liter, cyfr, - lub _",
+      "steamProfile": "Wklej link do profilu Steam albo SteamID",
+      "riotId": "Riot ID to nick i tag, np. Nick#EUNE",
+      "lolAccounts": "Można dodać najwyżej 10 kont",
+      "lolServer": "Wybierz serwer"
     },
     "gym": {
       "kinds": {
@@ -678,6 +685,202 @@
         "other": "{{count}} ćwiczenia · {{volume}} kg objętości"
       },
       "climb": "↑ {{metres}} m"
+    },
+    "games": {
+      "accountsAndKeys": "Konta i klucze",
+      "keys": {
+        "STEAM": "Klucz Steam Web API",
+        "LEETIFY": "Klucz Leetify",
+        "RIOT": "Klucz Riot API"
+      },
+      "keyKnown": "jest w konfiguracji",
+      "keyMissing": "brak, dopisz do pliku konfiguracji:",
+      "steamProfile": "Profil Steam",
+      "steamProfileHint": "link do profilu albo SteamID",
+      "steamKept": "Profil Steam zapisany",
+      "accountKept": "Konto dodane",
+      "accountRemoved": "Konto usunięte",
+      "accountTwice": "To konto już jest na liście",
+      "inMonth": "{{change}} przez 30 dni",
+      "score": "Wynik",
+      "rank": "Ranga",
+      "won": "Wygrana",
+      "lost": "Porażka",
+      "winShare": "Wygrane",
+      "winsAndLosses": "Wygrane · porażki",
+      "together": "Z kim grasz",
+      "player": "Gracz",
+      "last": "Ostatnio",
+      "withYou": "z Tobą",
+      "minutes": "{{minutes}} min",
+      "noSteamKey": "Brak klucza Steam w konfiguracji",
+      "noCsAccount": "Najpierw wpisz profil Steam w Konta i klucze",
+      "noRiotKey": "Brak klucza Riot w konfiguracji",
+      "steamUnavailable": "Steam teraz nie odpowiada",
+      "steamKey": "Steam nie przyjął klucza",
+      "noSteamProfile": "Nie ma takiego profilu Steam",
+      "leetifyKey": "Leetify nie przyjął klucza",
+      "leetifyUnavailable": "Leetify teraz nie odpowiada",
+      "riotKey": "Riot nie przyjął klucza. Klucz deweloperski wygasa po 24 h, wpisz nowy w konfiguracji",
+      "riotBusy": "Riot prosi o chwilę przerwy, spróbuj za minutę",
+      "riotUnavailable": "Riot teraz nie odpowiada",
+      "noRiotAccount": "Nie ma takiego konta Riot",
+      "noLolGame": "Nie ma takiego meczu",
+      "notPlaying": "To konto już nie jest w grze",
+      "historyUnavailable": "Nie udało się zapisać historii gier",
+      "cs": {
+        "noAccount": "Wpisz profil Steam w Konta i klucze",
+        "hours": "Steam · {{hours}} h w CS2 · {{recent}} h przez 2 tygodnie",
+        "recentHours": "{{hours}} h przez 2 tygodnie",
+        "elo": "ELO",
+        "faceitLevel": "FACEIT, poziom {{level}}",
+        "toNextLevel": "do poziomu {{level}}: {{elo}}",
+        "average": "Średnio w meczu",
+        "headshots": "{{share}}% headshotów",
+        "lifetime": "K/D z całej kariery",
+        "rankInTime": {
+          "PREMIER": "Premier w czasie",
+          "FACEIT": "ELO na FACEIT"
+        },
+        "matchesHeading": "Mecze",
+        "source": "Gdzie",
+        "sources": {
+          "ALL": "Wszystkie mecze",
+          "PREMIER": "Premier",
+          "FACEIT": "FACEIT",
+          "COMPETITIVE": "Rankingowe",
+          "WINGMAN": "Wingman",
+          "OTHER": "Inne"
+        },
+        "map": "Mapa",
+        "maps": "Mapy od najsłabszej",
+        "played": "Mecze",
+        "openMatch": "Pokaż mecz na mapie {{map}}",
+        "noneOfSource": "Brak meczów z tego miejsca",
+        "noMatches": "Mecze i rangi pokażą się po wpisaniu klucza Leetify",
+        "weapons": "Bronie",
+        "multikills": "Multikille",
+        "three": "3 zabójstwa w rundzie",
+        "four": "4 zabójstwa",
+        "ace": "Ace",
+        "skills": "Umiejętności według Leetify",
+        "skill": {
+          "aim": "Celowanie",
+          "positioning": "Ustawianie się",
+          "utility": "Granaty",
+          "clutch": "Clutche",
+          "opening": "Otwarcia"
+        },
+        "ownKd": "Twoje K/D z nim",
+        "matches": {
+          "one": "{{count}} mecz · {{kd}} K/D",
+          "few": "{{count}} mecze · {{kd}} K/D",
+          "many": "{{count}} meczów · {{kd}} K/D",
+          "other": "{{count}} meczu · {{kd}} K/D"
+        },
+        "heading": "Counter-Strike 2"
+      },
+      "lol": {
+        "noAccount": "Dodaj konto LoL w Konta i klucze",
+        "account": "Konto",
+        "allAccounts": "Wszystkie konta",
+        "queue": "Tryb",
+        "queues": {
+          "SOLO": "Solo/Duo",
+          "FLEX": "Flex",
+          "ARAM": "ARAM",
+          "NORMAL": "Normalne",
+          "ARENA": "Arena",
+          "OTHER": "Inne",
+          "ALL": "Wszystkie"
+        },
+        "tiers": {
+          "IRON": "Żelazo",
+          "BRONZE": "Brąz",
+          "SILVER": "Srebro",
+          "GOLD": "Złoto",
+          "PLATINUM": "Platyna",
+          "EMERALD": "Szmaragd",
+          "DIAMOND": "Diament",
+          "MASTER": "Mistrz",
+          "GRANDMASTER": "Arcymistrz",
+          "CHALLENGER": "Challenger"
+        },
+        "positions": {
+          "TOP": "Góra",
+          "JUNGLE": "Dżungla",
+          "MIDDLE": "Środek",
+          "BOTTOM": "Dół",
+          "UTILITY": "Wsparcie",
+          "NONE": "Bez roli"
+        },
+        "orders": {
+          "WORST": "Przegrywam",
+          "BEST": "Wygrywam"
+        },
+        "multikills": {
+          "TRIPLE": "Triple kill",
+          "QUADRA": "Quadrakill",
+          "PENTA": "Pentakill"
+        },
+        "unranked": "bez rangi",
+        "winsLosses": "{{wins}}W {{losses}}L",
+        "winsIn": "Wygrane, {{queue}}",
+        "lastGames": {
+          "one": "Ostatnia gra",
+          "few": "Ostatnie {{count}} gry",
+          "many": "Ostatnie {{count}} gier",
+          "other": "Ostatnie {{count}} gry"
+        },
+        "together": {
+          "one": "{{count}} gra razem",
+          "few": "{{count}} gry razem",
+          "many": "{{count}} gier razem",
+          "other": "{{count}} gry razem"
+        },
+        "noDuos": "Brak wspólnych gier w tym trybie",
+        "noGames": "Brak gier w tym trybie",
+        "fewGames": "Za mało gier",
+        "mastery": "Maestria",
+        "level": "poziom {{level}}",
+        "points": "{{points}} pkt",
+        "recent": "Ostatnie mecze",
+        "champion": "Champion",
+        "champions": "Championy",
+        "mostPlayed": "Najczęściej grane",
+        "minionsPerMinute": "CS/min",
+        "openGame": "Pokaż mecz na {{champion}}",
+        "rankInTime": "Ranga w czasie, {{riotId}}",
+        "playingNow": "{{riotId}} jest teraz w grze",
+        "showTeams": "Pokaż składy",
+        "liveHeading": "{{riotId}} w grze: {{queue}}",
+        "ownTeam": "Twoja drużyna",
+        "rivals": "Przeciwnicy",
+        "seasonWins": "Wygrane w sezonie",
+        "items": "Przedmioty",
+        "damage": "Obrażenia",
+        "vision": "Wizja",
+        "soloTile": "LoL, Solo/Duo",
+        "pointsInMonth": "{{change}} LP przez 30 dni",
+        "newAccount": "Nowe konto",
+        "riotId": "Riot ID",
+        "server": "Serwer",
+        "remove": "Usuń",
+        "removeAccount": "Usuń konto {{riotId}}",
+        "games": {
+          "one": "{{count}} gra · KDA {{kda}}",
+          "few": "{{count}} gry · KDA {{kda}}",
+          "many": "{{count}} gier · KDA {{kda}}",
+          "other": "{{count}} gry · KDA {{kda}}"
+        },
+        "heading": "League of Legends",
+        "played": {
+          "one": "{{count}} gra",
+          "few": "{{count}} gry",
+          "many": "{{count}} gier",
+          "other": "{{count}} gry"
+        }
+      }
     }
   }
 }

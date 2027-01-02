@@ -1,7 +1,9 @@
 import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/sport-backup.service';
+import { CS_SOURCES, GAME_KEYS, LOL_TIERS } from '../data/games-models';
 import { CHESS_TIME_CLASSES, EXERCISE_KINDS, SWIM_STYLES, WEEKDAYS } from '../data/sport-models';
+import { LOL_QUEUE_CHOICES } from '../games/lol.service';
 import { HEALTH_RANGES } from '../health/health-range.service';
 import { SIDE_GROUPS, SIDE_PAGES } from '../sport-layout';
 
@@ -35,6 +37,20 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'sport.chess.gamesInTime': PLURALS,
   'sport.chess.games': PLURALS,
   'sport.chess.read': PLURALS,
+  'sport.games.keys': GAME_KEYS,
+  'sport.games.cs.sources': ['ALL', ...CS_SOURCES],
+  'sport.games.cs.rankInTime': ['PREMIER', 'FACEIT'],
+  'sport.games.cs.skill': ['aim', 'positioning', 'utility', 'clutch', 'opening'],
+  'sport.games.cs.matches': PLURALS,
+  'sport.games.lol.queues': [...LOL_QUEUE_CHOICES, 'OTHER'],
+  'sport.games.lol.tiers': LOL_TIERS,
+  'sport.games.lol.positions': ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY', 'NONE'],
+  'sport.games.lol.orders': ['WORST', 'BEST'],
+  'sport.games.lol.multikills': ['TRIPLE', 'QUADRA', 'PENTA'],
+  'sport.games.lol.games': PLURALS,
+  'sport.games.lol.lastGames': PLURALS,
+  'sport.games.lol.together': PLURALS,
+  'sport.games.lol.played': PLURALS,
   'sport.overview.swimVisits': PLURALS,
   'sport.overview.workouts': PLURALS,
   'sport.overview.hikeUp': PLURALS,

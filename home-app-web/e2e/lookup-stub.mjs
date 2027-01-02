@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
+import { gamesAnswer, isGamePicture } from './games-stub.mjs';
 
 const samples = resolve('../home-app-books/src/test/resources/lookup');
 const sampleCover = 'cover-9788375780598.jpg';
@@ -208,12 +209,26 @@ export function startLookupStub(port) {
       response.writeHead(503).end();
       return;
     }
+    const game = gamesAnswer(
+      url,
+      request.headers['x-riot-token'] ?? request.headers['_leetify_key'],
+    );
+    if (game) {
+      if (game.status) {
+        response.writeHead(game.status).end();
+        return;
+      }
+      response
+        .writeHead(200, { 'Content-Type': 'application/json' })
+        .end(JSON.stringify(game.body));
+      return;
+    }
     const answer = sportAnswer(url);
     if (answer !== undefined) {
       response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(answer));
       return;
     }
-    if (url.pathname.startsWith('/tiles/')) {
+    if (url.pathname.startsWith('/tiles/') || isGamePicture(url)) {
       response
         .writeHead(200, { 'Content-Type': 'image/png' })
         .end(readFileSync(join(fixtures, 'cover.png')));

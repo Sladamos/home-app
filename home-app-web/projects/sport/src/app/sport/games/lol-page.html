@@ -1,0 +1,444 @@
+<ng-container *transloco="let t">
+  <app-games-top
+    [heading]="t('sport.games.lol.heading')"
+    [readAt]="record()?.readAt ?? null"
+    [state]="lolService.reading.state()"
+    [connected]="lolService.accounts().length > 0"
+    (refreshed)="lolService.refresh()"
+  />
+  @if (!lolService.accounts().length) {
+    <div class="empty" data-testid="lol-no-account">{{ t('sport.games.lol.noAccount') }}</div>
+  } @else if (lolService.reading.state() === 'FAILED') {
+    <div class="empty" data-testid="lol-failed">
+      <strong>{{ t(lolService.reading.problem() ?? 'sport.error.unexpected') }}</strong>
+      <button type="button" class="btn" data-testid="lol-retry" (click)="lolService.refresh()">
+        {{ t('sport.retry') }}
+      </button>
+    </div>
+  } @else if (!record()) {
+    <p class="count" role="status">{{ t('sport.chess.reading') }}</p>
+  }
+  @if (record(); as lol) {
+    <div class="games-filters">
+      <div class="games-chips" role="group" [attr.aria-label]="t('sport.games.lol.account')">
+        <button
+          type="button"
+          class="chip"
+          data-testid="lol-account-ALL"
+          [attr.aria-pressed]="lolService.choice().account === 'ALL'"
+          (click)="lolService.account.set('ALL')"
+        >
+          {{ t('sport.games.lol.allAccounts') }}
+        </button>
+        @for (account of lol.accounts; track account.riotId) {
+          <button
+            type="button"
+            class="chip"
+            data-testid="lol-account"
+            [attr.aria-pressed]="lolService.choice().account === account.riotId"
+            (click)="lolService.account.set(account.riotId)"
+          >
+            @if (account.icon) {
+              <img class="game-pic chip-pic" [src]="account.icon" alt="" />
+            }
+            {{ account.riotId }} · {{ account.server }}
+          </button>
+        }
+      </div>
+      <div class="seg" role="group" [attr.aria-label]="t('sport.games.lol.queue')">
+        @for (queue of queues; track queue) {
+          <button
+            type="button"
+            [attr.data-testid]="'lol-queue-' + queue"
+            [attr.aria-pressed]="lolService.queue() === queue"
+            (click)="lolService.queue.set(queue)"
+          >
+            {{ t('sport.games.lol.queues.' + queue) }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @for (account of problems(); track account.riotId) {
+      <div class="games-notice" data-testid="lol-account-problem">
+        <b>{{ account.riotId }}</b> {{ t(account.problem!) }}
+      </div>
+    }
+
+    @for (account of playing(); track account.riotId) {
+      <div class="games-live" data-testid="lol-live">
+        <span class="games-live-dot"></span>
+        @if (account.live!.championPicture) {
+          <img class="game-pic" [src]="account.live!.championPicture" alt="" />
+        }
+        <b>{{ t('sport.games.lol.playingNow', { riotId: account.riotId }) }}</b>
+        <span class="hint"
+          >{{ t('sport.games.lol.queues.' + account.live!.queue) }} ·
+          {{ t('sport.games.minutes', { minutes: liveMinutes(account.live!.startedAt) }) }}</span
+        >
+        <button
+          type="button"
+          class="btn"
+          data-testid="lol-live-open"
+          (click)="lolService.openLive(account.riotId)"
+        >
+          {{ t('sport.games.lol.showTeams') }}
+        </button>
+      </div>
+    }
+
+    <div class="tiles">
+      @for (account of lolService.shownAccounts(); track account.riotId) {
+        @let rank = rankOf(account, rankQueue());
+        @let other = rankOf(account, otherQueue());
+        <div class="tile" data-testid="lol-rank">
+          <span class="tile-label games-cell">
+            @if (account.icon) {
+              <img class="game-pic small" [src]="account.icon" alt="" />
+            }
+            {{ account.riotId }} · {{ account.server }}
+          </span>
+          <span class="games-rank">
+            @if (rank?.crest) {
+              <img class="games-crest" [src]="rank!.crest" alt="" />
+            }
+            <span>
+              <strong>
+                @if (rank) {
+                  {{ tierName(rank.tier) }} {{ rank.division }}
+                  <span class="games-lp">{{ rank.points }} LP</span>
+                } @else {
+                  {{ t('sport.games.lol.unranked') }}
+                }
+              </strong>
+              @if (rank) {
+                <span class="tile-sub">{{
+                  t('sport.games.lol.winsLosses', { wins: rank.wins, losses: rank.losses })
+                }}</span>
+              }
+            </span>
+          </span>
+          <span class="tile-sub"
+            >{{ t('sport.games.lol.queues.' + otherQueue()) }}
+            @if (other) {
+              {{ tierName(other.tier) }} {{ other.division }} {{ other.points }} LP
+            } @else {
+              —
+            }
+          </span>
+        </div>
+      }
+      <div class="tile" data-testid="lol-wins">
+        <span class="tile-label">{{
+          t('sport.games.lol.winsIn', { queue: t('sport.games.lol.queues.' + lolService.queue()) })
+        }}</span>
+        <strong>{{ wins().games ? wins().share + '%' : '—' }}</strong>
+        <span class="tile-sub">{{
+          t(localFormatService.pluralKey('sport.games.lol.games', wins().games), {
+            count: wins().games,
+            kda: localFormatService.number(wins().kda, 2),
+          })
+        }}</span>
+      </div>
+    </div>
+
+    <div class="games-split">
+      <div class="games-side">
+        <section class="chart-card" data-testid="lol-summary">
+          <h3>
+            {{
+              t(localFormatService.pluralKey('sport.games.lol.lastGames', summary().count), {
+                count: summary().count,
+              })
+            }}
+          </h3>
+          @if (summary().count) {
+            <div class="games-summary">
+              <svg
+                width="92"
+                height="92"
+                viewBox="0 0 92 92"
+                role="img"
+                [attr.aria-label]="donut().share + '%'"
+              >
+                <circle cx="46" cy="46" r="37" class="games-donut-lost" />
+                <circle
+                  cx="46"
+                  cy="46"
+                  r="37"
+                  class="games-donut-won"
+                  [attr.stroke-dasharray]="donut().dash"
+                />
+                <text x="46" y="52" text-anchor="middle">{{ donut().share }}%</text>
+              </svg>
+              <div>
+                <div class="games-kda">
+                  {{ localFormatService.number(summary().kills, 1) }} /
+                  <span class="down">{{ localFormatService.number(summary().deaths, 1) }}</span> /
+                  {{ localFormatService.number(summary().assists, 1) }}
+                </div>
+                <div class="hint">
+                  {{
+                    t('sport.games.lol.winsLosses', {
+                      wins: summary().wins,
+                      losses: summary().count - summary().wins,
+                    })
+                  }}
+                  · KDA {{ localFormatService.number(summary().kda, 2) }}
+                </div>
+              </div>
+            </div>
+            <div class="games-streak">
+              @for (won of summary().results; track $index) {
+                <i [class]="won ? 'won' : 'lost'"></i>
+              }
+            </div>
+            @for (position of summary().positions; track position.position) {
+              <div class="games-meter">
+                <span>{{ t('sport.games.lol.positions.' + (position.position || 'NONE')) }}</span>
+                <span class="games-bar"
+                  ><i class="games-fill" [style.width.%]="position.share"></i
+                ></span>
+                <span class="hint">{{ position.share }}%</span>
+              </div>
+            }
+          } @else {
+            <div class="meta">{{ t('sport.games.lol.noGames') }}</div>
+          }
+        </section>
+
+        <section class="chart-card" data-testid="lol-duos">
+          <h3>{{ t('sport.games.together') }}</h3>
+          @for (duo of duos(); track duo.riotId) {
+            <div class="games-person" data-testid="lol-duo">
+              @if (duo.icon) {
+                <img class="game-pic" [src]="duo.icon" alt="" />
+              }
+              <div>
+                <b>{{ duo.riotId }}</b>
+                <div class="hint">
+                  {{
+                    t(localFormatService.pluralKey('sport.games.lol.together', duo.games), {
+                      count: duo.games,
+                    })
+                  }}
+                  · KDA {{ localFormatService.number(duo.kda, 2) }} · {{ day(duo.lastAt) }}
+                </div>
+              </div>
+              <b [class]="shareClass(duo.winShare)">{{ duo.winShare }}%</b>
+            </div>
+          } @empty {
+            <div class="meta">{{ t('sport.games.lol.noDuos') }}</div>
+          }
+        </section>
+
+        @if (masteries().length) {
+          <section class="chart-card" data-testid="lol-masteries">
+            <h3>{{ t('sport.games.lol.mastery') }}</h3>
+            @for (mastery of masteries(); track mastery.riotId + mastery.champion) {
+              <div class="games-person">
+                @if (mastery.picture) {
+                  <img class="game-pic" [src]="mastery.picture" alt="" />
+                }
+                <b>{{ mastery.champion }}</b>
+                <span class="pill">{{ t('sport.games.lol.level', { level: mastery.level }) }}</span>
+                <span class="hint">{{
+                  t('sport.games.lol.points', { points: localFormatService.number(mastery.points) })
+                }}</span>
+              </div>
+            }
+          </section>
+        }
+      </div>
+
+      <section class="table-card games-main">
+        <h3>{{ t('sport.games.lol.recent') }}</h3>
+        @if (shown().length) {
+          <table data-testid="lol-games">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('sport.field.day') }}</th>
+                <th scope="col">{{ t('sport.games.lol.champion') }}</th>
+                @if (lolService.queue() === 'ALL') {
+                  <th scope="col">{{ t('sport.games.lol.queue') }}</th>
+                }
+                @if (lolService.choice().account === 'ALL') {
+                  <th scope="col">{{ t('sport.games.lol.account') }}</th>
+                }
+                <th scope="col" class="num">K/D/A</th>
+                <th scope="col" class="num">CS</th>
+                <th scope="col">{{ t('sport.games.score') }}</th>
+                @if (pointsKnown()) {
+                  <th scope="col" class="num">LP</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (game of shown(); track game.id + game.riotId) {
+                <tr data-testid="lol-game" [class.won]="game.win" [class.lost]="!game.win">
+                  <td>
+                    <button
+                      type="button"
+                      class="row-open"
+                      [attr.aria-label]="t('sport.games.lol.openGame', { champion: game.champion })"
+                      (click)="openGame(game)"
+                    >
+                      {{ day(game.playedAt) }}
+                    </button>
+                  </td>
+                  <td>
+                    <span class="games-cell">
+                      @if (game.championPicture) {
+                        <img class="game-pic" [src]="game.championPicture" alt="" />
+                      }
+                      <span
+                        >{{ game.champion }}<br /><span class="hint">{{
+                          t('sport.games.lol.positions.' + (game.position || 'NONE'))
+                        }}</span>
+                        @if (game.badge) {
+                          <span class="pill games-tag" [attr.data-badge]="game.badge">{{
+                            game.badge
+                          }}</span>
+                        }
+                        @if (game.multikill) {
+                          <span class="pill games-tag multikill">{{
+                            t('sport.games.lol.multikills.' + game.multikill)
+                          }}</span>
+                        }
+                      </span>
+                    </span>
+                  </td>
+                  @if (lolService.queue() === 'ALL') {
+                    <td>{{ t('sport.games.lol.queues.' + game.queue) }}</td>
+                  }
+                  @if (lolService.choice().account === 'ALL') {
+                    <td class="meta nowrap">{{ nameOf(game.riotId) }} · {{ game.server }}</td>
+                  }
+                  <td class="num">{{ game.kills }}/{{ game.deaths }}/{{ game.assists }}</td>
+                  <td class="num">{{ game.minions }}</td>
+                  <td [class]="game.win ? 'up' : 'down'">
+                    {{ t(game.win ? 'sport.games.won' : 'sport.games.lost') }}
+                  </td>
+                  @if (pointsKnown()) {
+                    <td class="num" [class]="(game.points ?? 0) >= 0 ? 'up' : 'down'">
+                      @if (game.points !== null) {
+                        {{ game.points > 0 ? '+' : '' }}{{ game.points }}
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <div class="meta" data-testid="lol-no-games">{{ t('sport.games.lol.noGames') }}</div>
+        }
+      </section>
+    </div>
+
+    @if (topChampions().length) {
+      <section class="chart-card wide">
+        <h3>{{ t('sport.games.lol.mostPlayed') }}</h3>
+        <div class="games-top-champions" data-testid="lol-top-champions">
+          @for (champion of topChampions(); track champion.champion) {
+            <div
+              class="games-top-champion"
+              [style.background-image]="'url(' + champion.splash + ')'"
+            >
+              <div>
+                <b>{{ champion.champion }}</b>
+                <span
+                  >{{
+                    t(localFormatService.pluralKey('sport.games.lol.played', champion.games), {
+                      count: champion.games,
+                    })
+                  }}
+                  · <b [class]="shareClass(champion.winShare)">{{ champion.winShare }}%</b> · KDA
+                  {{ localFormatService.number(champion.kda, 2) }}</span
+                >
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (series().length) {
+      <section class="chart-card wide" data-testid="lol-rank-chart">
+        <h3>{{ t('sport.games.lol.rankInTime', { riotId: chartAccount() }) }}</h3>
+        <app-line-chart
+          [title]="t('sport.games.lol.rankInTime', { riotId: chartAccount() })"
+          [series]="series()"
+          [yLabel]="tierLabel"
+          [xLabel]="dayLabel"
+        />
+      </section>
+    }
+
+    <section class="table-card">
+      <div class="games-card-head">
+        <h3>{{ t('sport.games.lol.champions') }}</h3>
+        <div class="seg" role="group" [attr.aria-label]="t('sport.games.lol.champions')">
+          @for (order of championOrders; track order) {
+            <button
+              type="button"
+              [attr.data-testid]="'lol-champions-' + order"
+              [attr.aria-pressed]="lolService.championOrder() === order"
+              (click)="lolService.championOrder.set(order)"
+            >
+              {{ t('sport.games.lol.orders.' + order) }}
+            </button>
+          }
+        </div>
+      </div>
+      @if (champions().length) {
+        <table data-testid="lol-champions">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('sport.games.lol.champion') }}</th>
+              <th scope="col" class="num">{{ t('sport.games.cs.played') }}</th>
+              <th scope="col" class="games-bar-column">{{ t('sport.games.winsAndLosses') }}</th>
+              <th scope="col" class="num">KDA</th>
+              <th scope="col" class="num">{{ t('sport.games.lol.minionsPerMinute') }}</th>
+              <th scope="col" class="num">{{ t('sport.games.winShare') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (champion of champions(); track champion.champion) {
+              <tr>
+                <td>
+                  <span class="games-cell">
+                    @if (champion.picture) {
+                      <img class="game-pic" [src]="champion.picture" alt="" />
+                    }
+                    {{ champion.champion }}
+                  </span>
+                </td>
+                <td class="num">{{ champion.games }}</td>
+                <td>
+                  <span class="games-bar"
+                    ><i class="won" [style.width.%]="champion.winShare"></i
+                    ><i class="lost" [style.width.%]="100 - champion.winShare"></i
+                  ></span>
+                </td>
+                <td class="num">{{ localFormatService.number(champion.kda, 2) }}</td>
+                <td class="num">{{ localFormatService.number(champion.minionsPerMinute, 1) }}</td>
+                <td class="num" [class]="shareClass(champion.winShare)">
+                  {{ champion.winShare }}%
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="meta">{{ t('sport.games.lol.fewGames') }}</div>
+      }
+    </section>
+  }
+  @if (lolService.match.state() !== 'IDLE' || lolService.match.record()) {
+    <app-lol-match-dialog (closed)="lolService.closeMatch()" />
+  }
+  @if (lolService.live.state() !== 'IDLE' || lolService.live.record()) {
+    <app-lol-live-dialog (closed)="lolService.closeLive()" />
+  }
+</ng-container>
