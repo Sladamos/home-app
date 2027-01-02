@@ -1,0 +1,364 @@
+<ng-container *transloco="let t">
+  <app-games-top
+    [heading]="t('sport.games.cs.heading')"
+    [readAt]="record()?.readAt ?? null"
+    [state]="csService.reading.state()"
+    [connected]="!!csService.steamId()"
+    (refreshed)="csService.refresh()"
+  />
+  @if (!csService.steamId()) {
+    <div class="empty" data-testid="cs-no-account">{{ t('sport.games.cs.noAccount') }}</div>
+  } @else if (csService.reading.state() === 'FAILED') {
+    <div class="empty" data-testid="cs-failed">
+      <strong>{{ t(csService.reading.problem() ?? 'sport.error.unexpected') }}</strong>
+      <button type="button" class="btn" data-testid="cs-retry" (click)="csService.refresh()">
+        {{ t('sport.retry') }}
+      </button>
+    </div>
+  } @else if (!record()) {
+    <p class="count" role="status">{{ t('sport.chess.reading') }}</p>
+  }
+  @if (record(); as cs) {
+    <div class="games-profile" data-testid="cs-profile">
+      @if (cs.profile.avatar) {
+        <img class="game-pic big" [src]="cs.profile.avatar" alt="" />
+      }
+      <div>
+        <div class="games-name">{{ cs.profile.name }}</div>
+        <div class="hint">
+          {{
+            t('sport.games.cs.hours', {
+              hours: localFormatService.number(cs.profile.hours),
+              recent: localFormatService.number(cs.profile.hoursTwoWeeks, 1),
+            })
+          }}
+        </div>
+      </div>
+      @if (ranks()?.premier; as premier) {
+        <app-premier-badge [rating]="premier" [big]="true" />
+      }
+      @if (ranks()?.faceitLevel; as level) {
+        <span class="games-faceit">
+          <app-faceit-badge [level]="level" />
+          @if (ranks()?.faceitElo; as elo) {
+            <span
+              ><b>{{ elo }}</b> <span class="hint">{{ t('sport.games.cs.elo') }}</span></span
+            >
+          }
+        </span>
+      }
+    </div>
+
+    <div class="tiles">
+      @if (ranks()?.premier; as premier) {
+        <div class="tile" data-testid="cs-premier">
+          <span class="tile-label">{{ t('sport.games.cs.sources.PREMIER') }}</span>
+          <strong>{{ localFormatService.number(premier) }}</strong>
+          <span class="tile-sub">
+            @if (premierChange(); as change) {
+              <span [class]="change > 0 ? 'up' : 'down'">{{
+                t('sport.games.inMonth', { change: signed(change) })
+              }}</span>
+              ·
+            }
+            @if (ranks()?.premierBest; as best) {
+              {{ t('sport.chess.highest', { rating: localFormatService.number(best) }) }}
+            }
+          </span>
+        </div>
+      }
+      @if (ranks()?.faceitElo; as elo) {
+        <div class="tile" data-testid="cs-faceit">
+          <span class="tile-label">{{
+            t('sport.games.cs.faceitLevel', { level: ranks()?.faceitLevel })
+          }}</span>
+          <strong>{{ elo }}</strong>
+          <span class="tile-sub">
+            @if (faceitChange(); as change) {
+              <span [class]="change > 0 ? 'up' : 'down'">{{
+                t('sport.games.inMonth', { change: signed(change) })
+              }}</span>
+              ·
+            }
+            @if (toNextLevel() !== null) {
+              {{
+                t('sport.games.cs.toNextLevel', {
+                  level: (ranks()?.faceitLevel ?? 0) + 1,
+                  elo: toNextLevel(),
+                })
+              }}
+            }
+          </span>
+        </div>
+      }
+      @if (summary().matches) {
+        <div class="tile" data-testid="cs-wins">
+          <span class="tile-label">{{ t('sport.chess.wins') }}</span>
+          <strong>{{ summary().winShare }}%</strong>
+          <span class="tile-sub">{{
+            t(localFormatService.pluralKey('sport.games.cs.matches', summary().matches), {
+              count: summary().matches,
+              kd: localFormatService.number(summary().killsPerDeath, 2),
+            })
+          }}</span>
+        </div>
+        <div class="tile" data-testid="cs-average">
+          <span class="tile-label">{{ t('sport.games.cs.average') }}</span>
+          <strong>{{ summary().damagePerRound }} ADR</strong>
+          <span class="tile-sub">{{
+            t('sport.games.cs.headshots', { share: summary().headshotShare })
+          }}</span>
+        </div>
+      }
+      @if (lifetime(); as life) {
+        <div class="tile" data-testid="cs-lifetime">
+          <span class="tile-label">{{ t('sport.games.cs.lifetime') }}</span>
+          <strong>{{ localFormatService.number(life.killsPerDeath, 2) }}</strong>
+          <span class="tile-sub">
+            @if (cs.killsPerDeathChange !== null) {
+              <span [class]="cs.killsPerDeathChange >= 0 ? 'up' : 'down'">{{
+                t('sport.games.inMonth', {
+                  change:
+                    (cs.killsPerDeathChange > 0 ? '+' : '') +
+                    localFormatService.number(cs.killsPerDeathChange, 2),
+                })
+              }}</span>
+              ·
+            }
+            {{
+              t('sport.games.cs.headshots', {
+                share: localFormatService.number(life.headshotShare, 1),
+              })
+            }}
+          </span>
+        </div>
+      }
+    </div>
+
+    @if (charts().length) {
+      <div class="chart-cards">
+        @for (chart of charts(); track chart.source) {
+          <section class="chart-card" [attr.data-testid]="'cs-chart-' + chart.source">
+            <h3>{{ t('sport.games.cs.rankInTime.' + chart.source) }}</h3>
+            <app-line-chart
+              [title]="t('sport.games.cs.rankInTime.' + chart.source)"
+              [series]="chart.series"
+              [yLabel]="rankLabel"
+              [xLabel]="dayLabel"
+            />
+          </section>
+        }
+      </div>
+    }
+
+    @if (cs.matches.length) {
+      <section class="table-card">
+        <div class="games-card-head">
+          <h3>{{ t('sport.games.cs.matchesHeading') }}</h3>
+          <div class="games-chips" role="group" [attr.aria-label]="t('sport.games.cs.source')">
+            @for (source of sourceChoices(); track source) {
+              <button
+                type="button"
+                class="chip"
+                [attr.data-testid]="'cs-source-' + source"
+                [attr.aria-pressed]="csService.source() === source"
+                (click)="csService.source.set(source)"
+              >
+                {{ t('sport.games.cs.sources.' + source) }}
+              </button>
+            }
+          </div>
+        </div>
+        <table data-testid="cs-matches">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('sport.field.day') }}</th>
+              <th scope="col">{{ t('sport.games.cs.source') }}</th>
+              <th scope="col">{{ t('sport.games.cs.map') }}</th>
+              <th scope="col">{{ t('sport.games.score') }}</th>
+              <th scope="col" class="num">K-D-A</th>
+              <th scope="col" class="num">ADR</th>
+              <th scope="col" class="num">HS</th>
+              <th scope="col" class="num">{{ t('sport.games.rank') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (match of shown(); track match.id) {
+              <tr
+                data-testid="cs-match"
+                [class.won]="match.outcome === 'WIN'"
+                [class.lost]="match.outcome === 'LOSS'"
+              >
+                <td>
+                  <button
+                    type="button"
+                    class="row-open"
+                    [attr.aria-label]="t('sport.games.cs.openMatch', { map: match.map })"
+                    (click)="open(match)"
+                  >
+                    {{ day(match.finishedAt) }}
+                  </button>
+                </td>
+                <td>
+                  <span class="pill games-source" [attr.data-source]="match.source">{{
+                    t('sport.games.cs.sources.' + match.source)
+                  }}</span>
+                </td>
+                <td>{{ match.map }}</td>
+                <td
+                  [class]="match.outcome === 'WIN' ? 'up' : match.outcome === 'LOSS' ? 'down' : ''"
+                >
+                  {{ match.ownScore }}:{{ match.otherScore }}
+                </td>
+                <td class="num">{{ match.kills }}-{{ match.deaths }}-{{ match.assists }}</td>
+                <td class="num">{{ match.damagePerRound }}</td>
+                <td class="num">{{ match.headshotShare }}%</td>
+                <td class="num">
+                  @if (match.rank !== null) {
+                    {{ localFormatService.number(match.rank) }}
+                    @if (match.rankChange !== null) {
+                      <span [class]="match.rankChange >= 0 ? 'up' : 'down'">{{
+                        signed(match.rankChange)
+                      }}</span>
+                    }
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="meta">{{ t('sport.games.cs.noneOfSource') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    } @else if (!cs.leetifyKnows) {
+      <div class="empty" data-testid="cs-no-matches">{{ t('sport.games.cs.noMatches') }}</div>
+    }
+
+    <div class="chart-cards">
+      @if (maps().length) {
+        <section class="table-card">
+          <h3>{{ t('sport.games.cs.maps') }}</h3>
+          <table data-testid="cs-maps">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('sport.games.cs.map') }}</th>
+                <th scope="col" class="num">{{ t('sport.games.cs.played') }}</th>
+                <th scope="col" class="games-bar-column">{{ t('sport.games.winsAndLosses') }}</th>
+                <th scope="col" class="num">K/D</th>
+                <th scope="col" class="num">{{ t('sport.games.winShare') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (map of maps(); track map.map) {
+                <tr>
+                  <td>{{ map.map }}</td>
+                  <td class="num">{{ map.matches }}</td>
+                  <td>
+                    <span class="games-bar"
+                      ><i class="won" [style.width.%]="map.winShare"></i
+                      ><i class="lost" [style.width.%]="100 - map.winShare"></i
+                    ></span>
+                  </td>
+                  <td class="num">{{ localFormatService.number(map.killsPerDeath, 2) }}</td>
+                  <td class="num" [class]="shareClass(map.winShare)">{{ map.winShare }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+      @if (weapons().length) {
+        <section class="chart-card" data-testid="cs-weapons">
+          <h3>{{ t('sport.games.cs.weapons') }}</h3>
+          @for (weapon of weapons(); track weapon.weapon) {
+            <div class="games-meter">
+              <span>{{ weapon.weapon }}</span>
+              <span class="games-bar"
+                ><i class="games-fill" [style.width.%]="weapon.width"></i
+              ></span>
+              <span class="hint">{{ weapon.share }}%</span>
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    <div class="chart-cards">
+      <section class="chart-card" data-testid="cs-multikills">
+        <h3>{{ t('sport.games.cs.multikills') }}</h3>
+        @for (multikill of multikills(); track multikill.name) {
+          <div class="games-count">
+            <span>{{ t('sport.games.cs.' + multikill.name) }}</span>
+            <strong>{{ multikill.count }}</strong>
+          </div>
+        }
+      </section>
+      @if (skills().length) {
+        <section class="chart-card" data-testid="cs-skills">
+          <h3>{{ t('sport.games.cs.skills') }}</h3>
+          @for (skill of skills(); track skill.name) {
+            <div class="games-meter">
+              <span>{{ t('sport.games.cs.skill.' + skill.name) }}</span>
+              <span class="games-bar"
+                ><i class="games-fill" [style.width.%]="skill.value"></i
+              ></span>
+              <span class="hint">{{ skill.value }}</span>
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    @if (cs.mates.length) {
+      <section class="table-card">
+        <h3>{{ t('sport.games.together') }}</h3>
+        <table data-testid="cs-mates">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('sport.games.player') }}</th>
+              <th scope="col" class="num">{{ t('sport.games.cs.played') }}</th>
+              <th scope="col" class="games-bar-column">{{ t('sport.games.winsAndLosses') }}</th>
+              <th scope="col" class="num">{{ t('sport.games.cs.ownKd') }}</th>
+              <th scope="col" class="num">{{ t('sport.games.winShare') }}</th>
+              <th scope="col">{{ t('sport.games.last') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (mate of cs.mates; track mate.steamId) {
+              @let share = mate.matches ? (mate.wins * 100) / mate.matches : 0;
+              <tr data-testid="cs-mate">
+                <td>
+                  <span class="games-cell">
+                    @if (mate.avatar) {
+                      <img class="game-pic" [src]="mate.avatar" alt="" />
+                    }
+                    <b>{{ mate.name }}</b>
+                  </span>
+                </td>
+                <td class="num">{{ mate.matches }}</td>
+                <td>
+                  <span class="games-bar"
+                    ><i class="won" [style.width.%]="share"></i
+                    ><i class="lost" [style.width.%]="100 - share"></i
+                  ></span>
+                </td>
+                <td class="num">
+                  {{ localFormatService.number(mate.kills / (mate.deaths || 1), 2) }}
+                </td>
+                <td class="num" [class]="shareClass(share)">
+                  {{ localFormatService.number(share) }}%
+                </td>
+                <td class="meta">{{ day(mate.lastAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+  @if (csService.opened(); as match) {
+    <app-cs-match-dialog [match]="match" (closed)="csService.opened.set(null)" />
+  }
+</ng-container>

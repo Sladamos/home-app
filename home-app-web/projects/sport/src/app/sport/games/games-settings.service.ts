@@ -1,15 +1,22 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ToastService } from '@home-app/shell';
-import { Observable, tap } from 'rxjs';
+import { Observable, finalize, tap } from 'rxjs';
 import { GameKey, GamesSettings, LolAccount } from '../data/games-models';
 import { messageKeyOf } from '../shared/problem-message';
 import { GamesApiService } from './games-api.service';
+
+interface SettingsChange {
+  readonly what: string;
+  readonly answer: Observable<GamesSettings>;
+  readonly doneKey: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class GamesSettingsService {
   private readonly gamesApiService = inject(GamesApiService);
   private readonly toastService = inject(ToastService);
   private readonly kept = signal<GamesSettings | null>(null);
+  private readonly sending = new Set<string>();
 
   readonly settings = this.kept.asReadonly();
 
@@ -26,11 +33,19 @@ export class GamesSettingsService {
     if (!trimmed) {
       return;
     }
-    this.keep(this.gamesApiService.keepKey(key, trimmed), 'sport.games.keyKept');
+    this.keep({
+      what: `key:${key}:${trimmed}`,
+      answer: this.gamesApiService.keepKey(key, trimmed),
+      doneKey: 'sport.games.keyKept',
+    });
   }
 
   forgetKey(key: GameKey): void {
-    this.keep(this.gamesApiService.forgetKey(key), 'sport.games.keyForgotten');
+    this.keep({
+      what: `forget:${key}`,
+      answer: this.gamesApiService.forgetKey(key),
+      doneKey: 'sport.games.keyForgotten',
+    });
   }
 
   connectSteam(profile: string): void {
@@ -38,7 +53,11 @@ export class GamesSettingsService {
     if (!trimmed) {
       return;
     }
-    this.keep(this.gamesApiService.connectSteam(trimmed), 'sport.games.steamKept');
+    this.keep({
+      what: `steam:${trimmed}`,
+      answer: this.gamesApiService.connectSteam(trimmed),
+      doneKey: 'sport.games.steamKept',
+    });
   }
 
   forgetSteam(): void {
@@ -59,17 +78,29 @@ export class GamesSettingsService {
       return;
     }
     const kept = [...accounts, { riotId, server: account.server }];
-    this.keep(this.gamesApiService.keepLolAccounts(kept), 'sport.games.accountKept');
+    this.keep({
+      what: `lol:${JSON.stringify(kept)}`,
+      answer: this.gamesApiService.keepLolAccounts(kept),
+      doneKey: 'sport.games.accountKept',
+    });
   }
 
   removeLolAccount(riotId: string): void {
     const accounts = this.kept()?.lolAccounts ?? [];
     const kept = accounts.filter((known) => known.riotId !== riotId);
-    this.keep(this.gamesApiService.keepLolAccounts(kept), 'sport.games.accountRemoved');
+    this.keep({
+      what: `lol:${JSON.stringify(kept)}`,
+      answer: this.gamesApiService.keepLolAccounts(kept),
+      doneKey: 'sport.games.accountRemoved',
+    });
   }
 
-  private keep(answer: Observable<GamesSettings>, doneKey: string): void {
-    answer.subscribe({
+  private keep({ what, answer, doneKey }: SettingsChange): void {
+    if (this.sending.has(what)) {
+      return;
+    }
+    this.sending.add(what);
+    answer.pipe(finalize(() => this.sending.delete(what))).subscribe({
       next: (settings) => {
         this.kept.set(settings);
         this.toastService.show({ messageKey: doneKey });

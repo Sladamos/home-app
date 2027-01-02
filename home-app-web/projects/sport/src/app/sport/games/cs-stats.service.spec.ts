@@ -48,7 +48,13 @@ describe('CsStatsService', () => {
       match(4),
     ]);
 
-    expect(summary).toEqual({ matches: 4, winShare: 50, killsPerDeath: 1.4, damagePerRound: 75, headshotShare: 38 });
+    expect(summary).toEqual({
+      matches: 4,
+      winShare: 50,
+      killsPerDeath: 1.4,
+      damagePerRound: 75,
+      headshotShare: 38,
+    });
     expect(csStatsService.summaryOf([])).toEqual({
       matches: 0,
       winShare: 0,
@@ -79,7 +85,9 @@ describe('CsStatsService', () => {
       match(45, { rank: 14000 }),
     ];
 
-    expect(csStatsService.rankLineOf(matches, 'PREMIER').map((one) => one.rank)).toEqual([14000, 14900, 15400]);
+    expect(csStatsService.rankLineOf(matches, 'PREMIER').map((one) => one.rank)).toEqual([
+      14000, 14900, 15400,
+    ]);
     expect(csStatsService.changeOf(matches, { source: 'PREMIER', now: NOW })).toBe(500);
     expect(csStatsService.changeOf(matches, { source: 'FACEIT', now: NOW })).toBeNull();
   });

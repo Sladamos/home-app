@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import {
+  LOL_TIERS,
   LolAccountState,
   LolGame,
   LolQueue,
   LolRank,
   LolRankPoint,
-  LolTier,
 } from '../data/games-models';
 
 const SUMMARY_GAMES = 20;
@@ -17,22 +17,10 @@ const TENTHS = 10;
 const SECONDS = 60;
 const DAY = 86_400_000;
 const CHANGE_DAYS = 30;
-const TIERS: readonly LolTier[] = [
-  'IRON',
-  'BRONZE',
-  'SILVER',
-  'GOLD',
-  'PLATINUM',
-  'EMERALD',
-  'DIAMOND',
-  'MASTER',
-  'GRANDMASTER',
-  'CHALLENGER',
-];
 const DIVISIONS = ['IV', 'III', 'II', 'I'];
 const TIER_POINTS = 400;
 const DIVISION_POINTS = 100;
-const MASTER = TIERS.indexOf('MASTER');
+const MASTER = LOL_TIERS.indexOf('MASTER');
 
 export type LolQueueChoice = LolQueue | 'ALL';
 export type LolChampionOrder = 'WORST' | 'BEST';
@@ -204,26 +192,35 @@ export class LolStatsService {
   }
 
   scoreOf(rank: LolRank): number {
-    const tier = TIERS.indexOf(rank.tier);
+    const tier = LOL_TIERS.indexOf(rank.tier);
     if (tier >= MASTER) {
       return MASTER * TIER_POINTS + rank.points;
     }
-    return tier * TIER_POINTS + Math.max(0, DIVISIONS.indexOf(rank.division)) * DIVISION_POINTS + rank.points;
+    return (
+      tier * TIER_POINTS +
+      Math.max(0, DIVISIONS.indexOf(rank.division)) * DIVISION_POINTS +
+      rank.points
+    );
   }
 
   tierLabel(score: number): string {
     const tier = Math.min(MASTER, Math.floor(score / TIER_POINTS));
-    const letter = TIERS[tier].charAt(0);
+    const letter = LOL_TIERS[tier].charAt(0);
     if (tier >= MASTER) {
       return letter;
     }
-    const division = Math.min(DIVISIONS.length - 1, Math.floor((score % TIER_POINTS) / DIVISION_POINTS));
+    const division = Math.min(
+      DIVISIONS.length - 1,
+      Math.floor((score % TIER_POINTS) / DIVISION_POINTS),
+    );
     return `${letter}${DIVISIONS.length - division}`;
   }
 
   private byChampion(games: readonly LolGame[]): Map<string, LolGame[]> {
     const champions = new Map<string, LolGame[]>();
-    games.forEach((game) => champions.set(game.champion, [...(champions.get(game.champion) ?? []), game]));
+    games.forEach((game) =>
+      champions.set(game.champion, [...(champions.get(game.champion) ?? []), game]),
+    );
     return champions;
   }
 
@@ -231,7 +228,10 @@ export class LolStatsService {
     if (!games.length) {
       return 0;
     }
-    return Math.round((games.reduce((sum, game) => sum + value(game), 0) / games.length) * TENTHS) / TENTHS;
+    return (
+      Math.round((games.reduce((sum, game) => sum + value(game), 0) / games.length) * TENTHS) /
+      TENTHS
+    );
   }
 
   private shareOf(part: number, whole: number): number {

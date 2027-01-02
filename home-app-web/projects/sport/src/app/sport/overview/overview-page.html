@@ -5,7 +5,7 @@
       localFormatService.monthTitle(month())
     }}</span>
   </div>
-  @if (anything() || chessService.login()) {
+  @if (anything()) {
     <div class="tiles">
       @if (swimService.swims().length) {
         <div class="tile overview-tile" data-testid="overview-swim" [style.--c]="kindColours.SWIM">
@@ -73,6 +73,10 @@
           }}</span>
         </div>
       }
+    </div>
+  }
+  @if (playsGames()) {
+    <div class="tiles" data-testid="overview-games">
       @if (chessService.login()) {
         <div class="tile overview-tile" data-testid="overview-chess" style="--c: var(--chess)">
           <span class="tile-label">{{
@@ -86,6 +90,7 @@
           }
         </div>
       }
+      <app-games-tiles />
     </div>
   }
   @if (anything()) {
@@ -144,7 +149,7 @@
         </ul>
       </section>
     }
-  } @else if (!chessService.login()) {
+  } @else if (!playsGames()) {
     <div class="empty" data-testid="overview-empty">{{ t('sport.overview.empty') }}</div>
   }
 </ng-container>

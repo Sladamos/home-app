@@ -3,6 +3,9 @@ import { Router } from '@angular/router';
 import { ClockService, LocalFormatService } from '@home-app/shell';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ChessService } from '../chess/chess.service';
+import { CsService } from '../games/cs.service';
+import { GamesTiles } from '../games/games-tiles';
+import { LolService } from '../games/lol.service';
 import { GymStatsService } from '../gym/gym-stats.service';
 import { GymService } from '../gym/gym.service';
 import { WeightService } from '../health/weight.service';
@@ -47,7 +50,7 @@ interface RecentActivity {
 
 @Component({
   selector: 'app-overview-page',
-  imports: [ActivityIcon, StackedBarChart, TranslocoDirective],
+  imports: [ActivityIcon, GamesTiles, StackedBarChart, TranslocoDirective],
   templateUrl: './overview-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -66,6 +69,8 @@ export class OverviewPage implements OnInit {
   private readonly clockService = inject(ClockService);
   private readonly router = inject(Router);
   protected readonly chessService = inject(ChessService);
+  protected readonly csService = inject(CsService);
+  protected readonly lolService = inject(LolService);
   protected readonly sportTextService = inject(SportTextService);
   protected readonly localFormatService = inject(LocalFormatService);
 
@@ -113,6 +118,12 @@ export class OverviewPage implements OnInit {
       trips: [...this.trailService.tripsOf('HIKE'), ...this.trailService.tripsOf('RIDE')],
     }),
   );
+  protected readonly playsGames = computed(
+    () =>
+      !!this.chessService.login() ||
+      !!this.csService.steamId() ||
+      this.lolService.accounts().length > 0,
+  );
   protected readonly anything = computed(
     () => this.activities().length > 0 || this.weightService.weights().length > 0,
   );
@@ -142,6 +153,8 @@ export class OverviewPage implements OnInit {
 
   ngOnInit(): void {
     this.chessService.open();
+    this.csService.open();
+    this.lolService.open();
   }
 
   protected heatTitle(day: HeatDay): string {

@@ -45,7 +45,10 @@
       "chess": "Chess",
       "chessGames": "Ratings and games",
       "openings": "Openings",
-      "overview": "Overview"
+      "overview": "Overview",
+      "games": "Games",
+      "cs": "Counter-Strike",
+      "lol": "League of Legends"
     },
     "range": {
       "title": "Period",
@@ -244,7 +247,12 @@
       "waypointName": "A point name can have at most 60 characters",
       "wind": "Wind from 0 to 9 Bft and one of the directions",
       "course": "Course from 0 to 359°",
-      "chessLogin": "A chess.com login has 3 to 25 letters, digits, - or _"
+      "chessLogin": "A chess.com login has 3 to 25 letters, digits, - or _",
+      "gameKey": "The key looks incomplete, copy it again",
+      "steamProfile": "Paste a Steam profile link or SteamID",
+      "riotId": "A Riot ID is a name and a tag, e.g. Name#EUNE",
+      "lolAccounts": "At most 10 accounts can be added",
+      "lolServer": "Choose a server"
     },
     "gym": {
       "kinds": {
@@ -678,6 +686,206 @@
         "other": "{{count}} exercises · {{volume}} kg volume"
       },
       "climb": "↑ {{metres}} m"
+    },
+    "games": {
+      "accountsAndKeys": "Accounts and keys",
+      "keys": {
+        "STEAM": "Steam Web API key",
+        "LEETIFY": "Leetify key",
+        "RIOT": "Riot API key"
+      },
+      "keyKnown": "kept on this computer",
+      "keyMissing": "paste the key",
+      "keyKept": "The key is kept on this computer",
+      "keyForgotten": "The key is forgotten",
+      "steamProfile": "Steam profile",
+      "steamProfileHint": "profile link or SteamID",
+      "steamKept": "The Steam profile is kept",
+      "accountKept": "The account is added",
+      "accountRemoved": "The account is removed",
+      "accountTwice": "This account is already listed",
+      "inMonth": "{{change}} in 30 days",
+      "score": "Result",
+      "rank": "Rank",
+      "won": "Win",
+      "lost": "Loss",
+      "winShare": "Won",
+      "winsAndLosses": "Wins · losses",
+      "together": "Who you play with",
+      "player": "Player",
+      "last": "Last",
+      "withYou": "with you",
+      "minutes": "{{minutes}} min",
+      "noSteamKey": "Enter the Steam key in Accounts and keys first",
+      "noCsAccount": "Enter the Steam profile in Accounts and keys first",
+      "noRiotKey": "Enter the Riot key in Accounts and keys first",
+      "steamUnavailable": "Steam does not answer now",
+      "steamKey": "Steam refused the key",
+      "noSteamProfile": "There is no such Steam profile",
+      "leetifyKey": "Leetify refused the key",
+      "leetifyUnavailable": "Leetify does not answer now",
+      "riotKey": "Riot refused the key, a personal key has to be renewed",
+      "riotBusy": "Riot asks for a short break, try again in a minute",
+      "riotUnavailable": "Riot does not answer now",
+      "noRiotAccount": "There is no such Riot account",
+      "noLolGame": "There is no such game",
+      "notPlaying": "This account is not in a game any more",
+      "keysUnavailable": "The keys on this computer could not be read",
+      "historyUnavailable": "The game history could not be kept",
+      "cs": {
+        "noAccount": "Enter your Steam profile in Accounts and keys",
+        "hours": "Steam · {{hours}} h in CS2 · {{recent}} h in 2 weeks",
+        "recentHours": "{{hours}} h in 2 weeks",
+        "elo": "ELO",
+        "faceitLevel": "FACEIT, level {{level}}",
+        "toNextLevel": "to level {{level}}: {{elo}}",
+        "average": "Average per match",
+        "headshots": "{{share}}% headshots",
+        "lifetime": "Career K/D",
+        "rankInTime": {
+          "PREMIER": "Premier over time",
+          "FACEIT": "FACEIT ELO"
+        },
+        "matchesHeading": "Matches",
+        "source": "Where",
+        "sources": {
+          "ALL": "All matches",
+          "PREMIER": "Premier",
+          "FACEIT": "FACEIT",
+          "COMPETITIVE": "Competitive",
+          "WINGMAN": "Wingman",
+          "OTHER": "Other"
+        },
+        "map": "Map",
+        "maps": "Maps from the weakest",
+        "played": "Matches",
+        "openMatch": "Show the match on {{map}}",
+        "noneOfSource": "No matches from here",
+        "noMatches": "Matches and ranks show up once the Leetify key is entered",
+        "weapons": "Weapons",
+        "multikills": "Multikills",
+        "three": "3 kills in a round",
+        "four": "4 kills",
+        "ace": "Ace",
+        "skills": "Skills by Leetify",
+        "skill": {
+          "aim": "Aim",
+          "positioning": "Positioning",
+          "utility": "Utility",
+          "clutch": "Clutching",
+          "opening": "Opening duels"
+        },
+        "ownKd": "Your K/D with them",
+        "matches": {
+          "one": "{{count}} match · {{kd}} K/D",
+          "few": "{{count}} matches · {{kd}} K/D",
+          "many": "{{count}} matches · {{kd}} K/D",
+          "other": "{{count}} matches · {{kd}} K/D"
+        },
+        "heading": "Counter-Strike 2"
+      },
+      "lol": {
+        "noAccount": "Add a LoL account in Accounts and keys",
+        "account": "Account",
+        "allAccounts": "All accounts",
+        "queue": "Mode",
+        "queues": {
+          "SOLO": "Solo/Duo",
+          "FLEX": "Flex",
+          "ARAM": "ARAM",
+          "NORMAL": "Normal",
+          "ARENA": "Arena",
+          "OTHER": "Other",
+          "ALL": "All"
+        },
+        "tiers": {
+          "IRON": "Iron",
+          "BRONZE": "Bronze",
+          "SILVER": "Silver",
+          "GOLD": "Gold",
+          "PLATINUM": "Platinum",
+          "EMERALD": "Emerald",
+          "DIAMOND": "Diamond",
+          "MASTER": "Master",
+          "GRANDMASTER": "Grandmaster",
+          "CHALLENGER": "Challenger"
+        },
+        "positions": {
+          "TOP": "Top",
+          "JUNGLE": "Jungle",
+          "MIDDLE": "Middle",
+          "BOTTOM": "Bottom",
+          "UTILITY": "Support",
+          "NONE": "No role"
+        },
+        "orders": {
+          "WORST": "Losing",
+          "BEST": "Winning"
+        },
+        "multikills": {
+          "TRIPLE": "Triple kill",
+          "QUADRA": "Quadra kill",
+          "PENTA": "Penta kill"
+        },
+        "unranked": "unranked",
+        "winsLosses": "{{wins}}W {{losses}}L",
+        "winsIn": "Won, {{queue}}",
+        "lastGames": {
+          "one": "Last game",
+          "few": "Last {{count}} games",
+          "many": "Last {{count}} games",
+          "other": "Last {{count}} games"
+        },
+        "together": {
+          "one": "{{count}} game together",
+          "few": "{{count}} games together",
+          "many": "{{count}} games together",
+          "other": "{{count}} games together"
+        },
+        "noDuos": "No games together in this mode",
+        "noGames": "No games in this mode",
+        "fewGames": "Too few games",
+        "mastery": "Mastery",
+        "level": "level {{level}}",
+        "points": "{{points}} pts",
+        "recent": "Recent games",
+        "champion": "Champion",
+        "champions": "Champions",
+        "mostPlayed": "Most played",
+        "minionsPerMinute": "CS/min",
+        "openGame": "Show the game as {{champion}}",
+        "rankInTime": "Rank over time, {{riotId}}",
+        "playingNow": "{{riotId}} is in a game now",
+        "showTeams": "Show the teams",
+        "liveHeading": "{{riotId}} in a game: {{queue}}",
+        "ownTeam": "Your team",
+        "rivals": "Opponents",
+        "seasonWins": "Season wins",
+        "items": "Items",
+        "damage": "Damage",
+        "vision": "Vision",
+        "soloTile": "LoL, Solo/Duo",
+        "pointsInMonth": "{{change}} LP in 30 days",
+        "newAccount": "New account",
+        "riotId": "Riot ID",
+        "server": "Server",
+        "remove": "Remove",
+        "removeAccount": "Remove the account {{riotId}}",
+        "games": {
+          "one": "{{count}} game · KDA {{kda}}",
+          "few": "{{count}} games · KDA {{kda}}",
+          "many": "{{count}} games · KDA {{kda}}",
+          "other": "{{count}} games · KDA {{kda}}"
+        },
+        "heading": "League of Legends",
+        "played": {
+          "one": "{{count}} game",
+          "few": "{{count}} games",
+          "many": "{{count}} games",
+          "other": "{{count}} games"
+        }
+      },
+      "forgetKey": "Remove the key"
     }
   }
 }

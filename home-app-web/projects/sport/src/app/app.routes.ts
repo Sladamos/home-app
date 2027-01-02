@@ -60,6 +60,14 @@ export const routes: Routes = [
           import('./sport/chess/openings-page').then((module) => module.OpeningsPage),
       },
       {
+        path: 'cs',
+        loadComponent: () => import('./sport/games/cs-page').then((module) => module.CsPage),
+      },
+      {
+        path: 'lol',
+        loadComponent: () => import('./sport/games/lol-page').then((module) => module.LolPage),
+      },
+      {
         path: 'trash',
         loadComponent: () => import('./sport/trash/trash-page').then((module) => module.TrashPage),
       },

@@ -72,11 +72,12 @@ describe('LolStatsService', () => {
     ];
 
     expect(lolStatsService.gamesOf(games, { account: 'ALL', queue: 'ALL' })).toHaveLength(4);
-    expect(lolStatsService.gamesOf(games, { account: 'ALL', queue: 'SOLO' }).map((one) => one.id)).toEqual([
-      'EUN1_1',
-      'EUN1_3',
-    ]);
-    expect(lolStatsService.gamesOf(games, { account: 'Chomik#2137', queue: 'ALL' })).toHaveLength(2);
+    expect(
+      lolStatsService.gamesOf(games, { account: 'ALL', queue: 'SOLO' }).map((one) => one.id),
+    ).toEqual(['EUN1_1', 'EUN1_3']);
+    expect(lolStatsService.gamesOf(games, { account: 'Chomik#2137', queue: 'ALL' })).toHaveLength(
+      2,
+    );
   });
 
   it('sums up the last twenty games oldest first with the played positions', () => {
@@ -115,7 +116,10 @@ describe('LolStatsService', () => {
       game(7, { champion: 'Lux', win: false }),
     ];
 
-    expect(lolStatsService.mostPlayed(games, 2).map((one) => one.champion)).toEqual(['Jinx', 'Thresh']);
+    expect(lolStatsService.mostPlayed(games, 2).map((one) => one.champion)).toEqual([
+      'Jinx',
+      'Thresh',
+    ]);
     const worst = lolStatsService.championsOf(games, 'WORST');
     expect(worst.map((one) => one.champion)).toEqual(['Thresh', 'Jinx']);
     expect(worst[0]).toEqual({
@@ -139,7 +143,14 @@ describe('LolStatsService', () => {
     ];
 
     expect(lolStatsService.duosOf(games)).toEqual([
-      { riotId: 'Kuba#EUNE', icon: 'kuba.png', games: 3, winShare: 67, kda: 5, lastAt: games[0].playedAt },
+      {
+        riotId: 'Kuba#EUNE',
+        icon: 'kuba.png',
+        games: 3,
+        winShare: 67,
+        kda: 5,
+        lastAt: games[0].playedAt,
+      },
     ]);
   });
 
@@ -153,15 +164,37 @@ describe('LolStatsService', () => {
       point(1, 900, { queue: 'FLEX' }),
     ];
     const accounts: LolAccountState[] = [
-      { riotId: 'Chomik#2137', server: 'EUW', icon: '', level: 30, ranks: [rank({ tier: 'SILVER' })], live: null, problem: null },
-      { riotId: 'Sladamos#EUNE', server: 'EUNE', icon: '', level: 300, ranks: [rank()], live: null, problem: null },
+      {
+        riotId: 'Chomik#2137',
+        server: 'EUW',
+        icon: '',
+        level: 30,
+        ranks: [rank({ tier: 'SILVER' })],
+        live: null,
+        problem: null,
+      },
+      {
+        riotId: 'Sladamos#EUNE',
+        server: 'EUNE',
+        icon: '',
+        level: 300,
+        ranks: [rank()],
+        live: null,
+        problem: null,
+      },
     ];
 
-    expect(lolStatsService.rankLineOf(history, { account: 'Sladamos#EUNE', queue: 'SOLO' })).toHaveLength(4);
+    expect(
+      lolStatsService.rankLineOf(history, { account: 'Sladamos#EUNE', queue: 'SOLO' }),
+    ).toHaveLength(4);
     expect(lolStatsService.bestAccount(accounts, 'SOLO')?.riotId).toBe('Sladamos#EUNE');
     expect(lolStatsService.bestAccount([], 'SOLO')).toBeNull();
-    expect(lolStatsService.changeOf(history, { account: 'Sladamos#EUNE', queue: 'SOLO' }, NOW)).toBe(133);
-    expect(lolStatsService.changeOf(history, { account: 'Chomik#2137', queue: 'SOLO' }, NOW)).toBeNull();
+    expect(
+      lolStatsService.changeOf(history, { account: 'Sladamos#EUNE', queue: 'SOLO' }, NOW),
+    ).toBe(133);
+    expect(
+      lolStatsService.changeOf(history, { account: 'Chomik#2137', queue: 'SOLO' }, NOW),
+    ).toBeNull();
   });
 
   it('names a rank score shortly', () => {

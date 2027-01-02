@@ -3,18 +3,21 @@ export const GAME_KEYS: readonly GameKey[] = ['STEAM', 'LEETIFY', 'RIOT'];
 export type LolServer = 'EUNE' | 'EUW';
 export const LOL_SERVERS: readonly LolServer[] = ['EUNE', 'EUW'];
 export type LolQueue = 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
-export type LolTier =
-  | 'IRON'
-  | 'BRONZE'
-  | 'SILVER'
-  | 'GOLD'
-  | 'PLATINUM'
-  | 'EMERALD'
-  | 'DIAMOND'
-  | 'MASTER'
-  | 'GRANDMASTER'
-  | 'CHALLENGER';
-export type CsSource = 'PREMIER' | 'FACEIT' | 'COMPETITIVE' | 'WINGMAN' | 'OTHER';
+export const LOL_TIERS = [
+  'IRON',
+  'BRONZE',
+  'SILVER',
+  'GOLD',
+  'PLATINUM',
+  'EMERALD',
+  'DIAMOND',
+  'MASTER',
+  'GRANDMASTER',
+  'CHALLENGER',
+] as const;
+export type LolTier = (typeof LOL_TIERS)[number];
+export const CS_SOURCES = ['PREMIER', 'FACEIT', 'COMPETITIVE', 'WINGMAN', 'OTHER'] as const;
+export type CsSource = (typeof CS_SOURCES)[number];
 export type CsOutcome = 'WIN' | 'LOSS' | 'TIE';
 
 export interface LolAccount {

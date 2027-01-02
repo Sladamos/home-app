@@ -44,10 +44,16 @@ export class CsStatsService {
     }
     return {
       matches: count,
-      winShare: Math.round((matches.filter((match) => match.outcome === 'WIN').length * PERCENT) / count),
+      winShare: Math.round(
+        (matches.filter((match) => match.outcome === 'WIN').length * PERCENT) / count,
+      ),
       killsPerDeath: this.killsPerDeathOf(matches),
-      damagePerRound: Math.round(matches.reduce((sum, match) => sum + match.damagePerRound, 0) / count),
-      headshotShare: Math.round(matches.reduce((sum, match) => sum + match.headshotShare, 0) / count),
+      damagePerRound: Math.round(
+        matches.reduce((sum, match) => sum + match.damagePerRound, 0) / count,
+      ),
+      headshotShare: Math.round(
+        matches.reduce((sum, match) => sum + match.headshotShare, 0) / count,
+      ),
     };
   }
 
@@ -58,7 +64,9 @@ export class CsStatsService {
       .map(([map, played]) => ({
         map,
         matches: played.length,
-        winShare: Math.round((played.filter((match) => match.outcome === 'WIN').length * PERCENT) / played.length),
+        winShare: Math.round(
+          (played.filter((match) => match.outcome === 'WIN').length * PERCENT) / played.length,
+        ),
         killsPerDeath: this.killsPerDeathOf(played),
       }))
       .sort((one, other) => one.winShare - other.winShare || other.matches - one.matches);
