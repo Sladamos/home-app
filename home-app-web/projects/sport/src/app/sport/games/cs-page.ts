@@ -82,9 +82,9 @@ export class CsPage implements OnInit {
     const multikills = this.record()?.multikills;
     return multikills
       ? [
-          { name: 'three', count: multikills.three },
-          { name: 'four', count: multikills.four },
-          { name: 'ace', count: multikills.five },
+          { name: 'sport.games.cs.three', count: multikills.three },
+          { name: 'sport.games.cs.four', count: multikills.four },
+          { name: 'sport.games.cs.ace', count: multikills.five },
         ]
       : [];
   });

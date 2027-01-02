@@ -724,7 +724,7 @@
       "noSteamProfile": "Nie ma takiego profilu Steam",
       "leetifyKey": "Leetify nie przyjął klucza",
       "leetifyUnavailable": "Leetify teraz nie odpowiada",
-      "riotKey": "Riot nie przyjął klucza, klucz osobisty trzeba odnawiać",
+      "riotKey": "Riot nie przyjął klucza. Klucz deweloperski wygasa po 24 h, wklej nowy albo klucz osobisty",
       "riotBusy": "Riot prosi o chwilę przerwy, spróbuj za minutę",
       "riotUnavailable": "Riot teraz nie odpowiada",
       "noRiotAccount": "Nie ma takiego konta Riot",

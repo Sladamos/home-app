@@ -24,7 +24,11 @@ public class StoredLolGames {
     private final ObjectMapper objectMapper;
 
     public StoredLolGames(GameWebProperties gameWebProperties, ObjectMapper objectMapper) {
-        this.folder = gameWebProperties.directory().resolve("lol-games");
+        this.folder = gameWebProperties
+                .directory()
+                .resolve("lol-games")
+                .toAbsolutePath()
+                .normalize();
         this.objectMapper = objectMapper;
     }
 
@@ -33,29 +37,37 @@ public class StoredLolGames {
     }
 
     public Optional<JsonNode> read(String gameId) {
-        Path path = folder.resolve(gameId + ".json");
-        if (!accepts(gameId) || !Files.exists(path)) {
+        Optional<Path> path = fileOf(gameId, ".json").filter(Files::exists);
+        if (path.isEmpty()) {
             return Optional.empty();
         }
         try {
-            return Optional.of(objectMapper.readTree(Files.readString(path, StandardCharsets.UTF_8)));
+            return Optional.of(objectMapper.readTree(Files.readString(path.get(), StandardCharsets.UTF_8)));
         } catch (IOException | JacksonException exception) {
             return Optional.empty();
         }
     }
 
     public void write(String gameId, String json) {
-        if (!accepts(gameId)) {
+        Optional<Path> path = fileOf(gameId, ".json");
+        Optional<Path> written = fileOf(gameId, ".json.part");
+        if (path.isEmpty() || written.isEmpty()) {
             return;
         }
-        Path path = folder.resolve(gameId + ".json");
-        Path written = folder.resolve(gameId + ".json.part");
         try {
             Files.createDirectories(folder);
-            Files.writeString(written, json, StandardCharsets.UTF_8);
-            Files.move(written, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Files.writeString(written.get(), json, StandardCharsets.UTF_8);
+            Files.move(written.get(), path.get(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException exception) {
             LOG.warn("Could not keep the League of Legends game {} on this computer", gameId, exception);
         }
+    }
+
+    private Optional<Path> fileOf(String gameId, String extension) {
+        if (!accepts(gameId)) {
+            return Optional.empty();
+        }
+        Path file = folder.resolve(gameId + extension).normalize();
+        return file.startsWith(folder) ? Optional.of(file) : Optional.empty();
     }
 }

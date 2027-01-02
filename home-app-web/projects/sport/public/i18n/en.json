@@ -724,7 +724,7 @@
       "noSteamProfile": "There is no such Steam profile",
       "leetifyKey": "Leetify refused the key",
       "leetifyUnavailable": "Leetify does not answer now",
-      "riotKey": "Riot refused the key, a personal key has to be renewed",
+      "riotKey": "Riot refused the key. A development key expires after 24 h, paste a new one or a personal key",
       "riotBusy": "Riot asks for a short break, try again in a minute",
       "riotUnavailable": "Riot does not answer now",
       "noRiotAccount": "There is no such Riot account",

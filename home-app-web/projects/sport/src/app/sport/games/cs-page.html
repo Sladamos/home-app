@@ -290,7 +290,7 @@
         <h3>{{ t('sport.games.cs.multikills') }}</h3>
         @for (multikill of multikills(); track multikill.name) {
           <div class="games-count">
-            <span>{{ t('sport.games.cs.' + multikill.name) }}</span>
+            <span>{{ t(multikill.name) }}</span>
             <strong>{{ multikill.count }}</strong>
           </div>
         }
