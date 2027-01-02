@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.sport.domain.games.GameKey;
+import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.cs.SteamId;
 import com.sladamos.sport.domain.games.cs.SteamProfileAddress;
 import com.sladamos.sport.domain.games.lol.LolAccount;
 import com.sladamos.sport.domain.games.lol.LolServer;
 import com.sladamos.sport.domain.games.lol.RiotId;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -22,14 +24,13 @@ class SportGamesSettingsServiceTest {
             new SportGamesSettingsService(fakeGames, fakeGames, fakeGames, fakeGames);
 
     @Test
-    void tellsWhichKeysAreKeptWithoutShowingThem() {
-        sportGamesSettingsService.keep(GameKey.RIOT, "RGAPI-abc-12345");
-        GamesSettingsView settings = sportGamesSettingsService.keep(GameKey.LEETIFY, "leetify-key-1");
+    void tellsWhichKeysAreConfiguredWithoutShowingThem() {
+        fakeGames.keys = new GameKeys(Map.of(GameKey.RIOT, "RGAPI-abc-12345", GameKey.STEAM, "STEAM0123456789"));
 
-        assertThat(settings.keys()).containsExactly(GameKey.LEETIFY, GameKey.RIOT);
-        assertThat(settings.toString()).doesNotContain("RGAPI-abc-12345");
+        GamesSettingsView settings = sportGamesSettingsService.settings();
 
-        assertThat(sportGamesSettingsService.forget(GameKey.RIOT).keys()).containsExactly(GameKey.LEETIFY);
+        assertThat(settings.keys()).containsExactly(GameKey.STEAM, GameKey.RIOT);
+        assertThat(settings.toString()).doesNotContain("RGAPI-abc-12345").doesNotContain("STEAM0123456789");
     }
 
     @Test
@@ -38,7 +39,7 @@ class SportGamesSettingsServiceTest {
                 sportGamesSettingsService.connect(new SteamProfileAddress("https://steamcommunity.com/profiles/" + ID));
         assertThat(byLink.steamId()).isEqualTo(ID);
 
-        sportGamesSettingsService.keep(GameKey.STEAM, "STEAM0123456789");
+        fakeGames.keys = new GameKeys(Map.of(GameKey.STEAM, "STEAM0123456789"));
         fakeGames.vanities.put("Sladamos", new SteamId("76561197960287931"));
         GamesSettingsView byName = sportGamesSettingsService.connect(new SteamProfileAddress("Sladamos"));
         assertThat(byName.steamId()).isEqualTo("76561197960287931");

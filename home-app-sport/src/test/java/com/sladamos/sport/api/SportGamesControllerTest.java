@@ -1,9 +1,13 @@
 package com.sladamos.sport.api;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,40 +54,20 @@ class SportGamesControllerTest {
     }
 
     @Test
-    void startsWithoutKeysAndAccounts() throws Exception {
+    void tellsWhichKeysAreConfiguredWithoutShowingThemAndStartsWithoutAccounts() throws Exception {
         api.read("/games-settings")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.keys", empty()))
+                .andExpect(jsonPath("$.keys", contains("STEAM", "RIOT")))
                 .andExpect(jsonPath("$.steamId").value(nullValue()))
-                .andExpect(jsonPath("$.lolAccounts", empty()));
+                .andExpect(jsonPath("$.lolAccounts", empty()))
+                .andExpect(content().string(not(containsString("STEAM0123456789"))))
+                .andExpect(content().string(not(containsString("RGAPI-abc-12345"))));
     }
 
     @Test
-    void keepsKeysOnThisComputerAndNeverShowsThem() throws Exception {
-        api.putJson("/game-keys/RIOT", "{\"value\":\" RGAPI-abc-12345 \"}")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.keys[0]").value("RIOT"))
-                .andExpect(jsonPath("$.riotKey").doesNotExist());
-        api.putJson("/game-keys/STEAM", "{\"value\":\"STEAM0123456789\"}").andExpect(jsonPath("$.keys", hasSize(2)));
-        api.read("/games-settings").andExpect(jsonPath("$.keys[0]").value("STEAM"));
-        org.assertj.core.api.Assertions.assertThat(Files.readString(GAMES.resolve("keys.properties")))
-                .contains("RIOT=RGAPI-abc-12345");
-        org.assertj.core.api.Assertions.assertThat(
-                        jdbcTemplate.queryForObject("SELECT COUNT(*) FROM sport.setting", Integer.class))
-                .isZero();
-
-        api.remove("/game-keys/RIOT").andExpect(status().isOk()).andExpect(jsonPath("$.keys", hasSize(1)));
-    }
-
-    @Test
-    void refusesOddKeys() throws Exception {
-        api.putJson("/game-keys/RIOT", "{\"value\":\"two words\"}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.messageKey").value("sport.validation.gameKey"));
-        api.putJson("/game-keys/RIOT", "{}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.messageKey").value("sport.validation.gameKey"));
-        api.putJson("/game-keys/OTHER", "{\"value\":\"RGAPI-abc-12345\"}").andExpect(status().isBadRequest());
+    void takesNoKeysThroughTheApi() throws Exception {
+        api.putJson("/game-keys/RIOT", "{\"value\":\"RGAPI-other-12345\"}").andExpect(status().is4xxClientError());
+        api.remove("/game-keys/RIOT").andExpect(status().is4xxClientError());
     }
 
     @Test
@@ -94,8 +78,8 @@ class SportGamesControllerTest {
         api.read("/games-settings").andExpect(jsonPath("$.steamId").value(ID));
 
         api.putJson("/cs-account", "{\"profile\":\"Sladamos\"}")
-                .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.messageKey").value("sport.games.noSteamKey"));
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.messageKey").value("sport.games.steamUnavailable"));
         api.putJson("/cs-account", "{\"profile\":\"ala ma kota\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.messageKey").value("sport.validation.steamProfile"));
@@ -129,26 +113,18 @@ class SportGamesControllerTest {
     }
 
     @Test
-    void readsCsOnlyWithAProfileAndAKeyAndTellsWhenSteamIsUnreachable() throws Exception {
+    void readsCsOnlyWithAProfileAndTellsWhenSteamIsUnreachable() throws Exception {
         api.read("/cs")
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.messageKey").value("sport.games.noCsAccount"));
         api.putJson("/cs-account", "{\"profile\":\"" + ID + "\"}");
-        api.read("/cs").andExpect(jsonPath("$.messageKey").value("sport.games.noSteamKey"));
-
-        api.putJson("/game-keys/STEAM", "{\"value\":\"STEAM0123456789\"}");
         api.read("/cs")
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.messageKey").value("sport.games.steamUnavailable"));
     }
 
     @Test
-    void readsLolOnlyWithAKeyAndTellsWhenRiotIsUnreachable() throws Exception {
-        api.read("/lol")
-                .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.messageKey").value("sport.games.noRiotKey"));
-
-        api.putJson("/game-keys/RIOT", "{\"value\":\"RGAPI-abc-12345\"}");
+    void readsLolAndTellsWhenRiotIsUnreachable() throws Exception {
         api.read("/lol")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accounts", empty()))
@@ -162,8 +138,6 @@ class SportGamesControllerTest {
 
     @Test
     void tellsWhenAGameOrAnAccountIsUnknown() throws Exception {
-        api.putJson("/game-keys/RIOT", "{\"value\":\"RGAPI-abc-12345\"}");
-
         api.read("/lol-games/nope?server=EUNE")
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.messageKey").value("sport.games.noLolGame"));

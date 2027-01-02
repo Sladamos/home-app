@@ -65,11 +65,6 @@ public class FakeGames
     }
 
     @Override
-    public void save(GameKeys changed) {
-        keys = changed;
-    }
-
-    @Override
     public Optional<SteamId> steamId() {
         return steamId;
     }

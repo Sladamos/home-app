@@ -2,8 +2,6 @@ package com.sladamos.sport.infrastructure.games;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.sladamos.sport.domain.games.GameKey;
-import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.cs.CsSnapshot;
 import com.sladamos.sport.domain.games.lol.LolQueue;
 import com.sladamos.sport.domain.games.lol.LolRank;
@@ -33,33 +31,6 @@ class LocalGameFilesTest {
     @BeforeEach
     void start() throws IOException {
         properties = new FakeGameServer().properties(directory.resolve("games"));
-    }
-
-    @Test
-    void keepsTheKeysInAFileOnThisComputer() throws IOException {
-        LocalGameKeyRepository repository = new LocalGameKeyRepository(properties);
-        assertThat(repository.keys().known()).isEmpty();
-
-        repository.save(new GameKeys(Map.of(GameKey.RIOT, "RGAPI-abc-123", GameKey.STEAM, "STEAM0123456789")));
-
-        GameKeys read = new LocalGameKeyRepository(properties).keys();
-        assertThat(read.of(GameKey.RIOT)).contains("RGAPI-abc-123");
-        assertThat(read.of(GameKey.STEAM)).contains("STEAM0123456789");
-        assertThat(read.of(GameKey.LEETIFY)).isEmpty();
-        assertThat(Files.list(directory.resolve("games")))
-                .extracting(path -> path.getFileName().toString())
-                .containsExactly("keys.properties");
-
-        repository.save(read.without(GameKey.RIOT));
-        assertThat(new LocalGameKeyRepository(properties).keys().known()).containsExactly(GameKey.STEAM);
-    }
-
-    @Test
-    void skipsKeysTheFileCannotHave() throws IOException {
-        Files.createDirectories(directory.resolve("games"));
-        Files.writeString(directory.resolve("games/keys.properties"), "RIOT=two words\nOTHER=RGAPI-abc-123\n");
-
-        assertThat(new LocalGameKeyRepository(properties).keys().known()).isEmpty();
     }
 
     @Test
