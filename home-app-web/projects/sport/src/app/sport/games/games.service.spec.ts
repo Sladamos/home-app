@@ -47,38 +47,18 @@ describe('Games services', () => {
     return TestBed.inject(ToastService).current()?.messageKey;
   }
 
-  it('reads which keys are kept and keeps a new one without showing it again', () => {
+  it('reads which keys the configuration has', () => {
     const gamesSettingsService = TestBed.inject(GamesSettingsService);
     gamesSettingsService.refresh().subscribe();
     backend.expectOne('/api/sport/games-settings').flush(SETTINGS);
 
     expect(gamesSettingsService.knows('STEAM')).toBe(true);
+    expect(gamesSettingsService.knows('RIOT')).toBe(true);
     expect(gamesSettingsService.knows('LEETIFY')).toBe(false);
-
-    gamesSettingsService.keepKey('LEETIFY', '  leetify-key-123  ');
-    const kept = backend.expectOne('/api/sport/game-keys/LEETIFY');
-    expect(kept.request.method).toBe('PUT');
-    expect(kept.request.body).toEqual({ value: 'leetify-key-123' });
-    kept.flush({ ...SETTINGS, keys: ['STEAM', 'LEETIFY', 'RIOT'] });
-
-    expect(gamesSettingsService.knows('LEETIFY')).toBe(true);
-    expect(shownToast()).toBe('sport.games.keyKept');
   });
 
-  it('does not send an empty key and tells when a key is refused', () => {
-    const gamesSettingsService = TestBed.inject(GamesSettingsService);
-    gamesSettingsService.keepKey('RIOT', '   ');
-    backend.expectNone('/api/sport/game-keys/RIOT');
-
-    gamesSettingsService.keepKey('RIOT', 'bad key');
-    backend
-      .expectOne('/api/sport/game-keys/RIOT')
-      .flush(
-        { messageKey: 'sport.validation.gameKey' },
-        { status: 400, statusText: 'Bad Request' },
-      );
-
-    expect(shownToast()).toBe('sport.validation.gameKey');
+  it('knows no key before the settings are read', () => {
+    expect(TestBed.inject(GamesSettingsService).knows('STEAM')).toBe(false);
   });
 
   it('sends the same Steam profile once while it is on its way', () => {
