@@ -47,10 +47,12 @@ public class LocalLolRankHistoryRepository implements LolRankHistoryRepository {
     }
 
     private Optional<LolRankSnapshot> snapshotOf(LolRankSnapshotDocument document) {
-        Optional<LolQueue> queue =
-                Stream.of(LolQueue.values()).filter(one -> one.name().equals(document.queue())).findFirst();
-        Optional<LolTier> tier =
-                Stream.of(LolTier.values()).filter(one -> one.name().equals(document.tier())).findFirst();
+        Optional<LolQueue> queue = Stream.of(LolQueue.values())
+                .filter(one -> one.name().equals(document.queue()))
+                .findFirst();
+        Optional<LolTier> tier = Stream.of(LolTier.values())
+                .filter(one -> one.name().equals(document.tier()))
+                .findFirst();
         if (queue.isEmpty() || tier.isEmpty()) {
             return Optional.empty();
         }

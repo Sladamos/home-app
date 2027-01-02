@@ -16,11 +16,15 @@ public record CsMatches(List<CsMatch> matches, SteamId owner) {
     public CsMatches {
         matches = matches == null
                 ? List.of()
-                : matches.stream().sorted(Comparator.comparing(CsMatch::finishedAt)).toList();
+                : matches.stream()
+                        .sorted(Comparator.comparing(CsMatch::finishedAt))
+                        .toList();
     }
 
     public List<CsMatch> own() {
-        return matches.stream().filter(match -> match.playerOf(owner).isPresent()).toList();
+        return matches.stream()
+                .filter(match -> match.playerOf(owner).isPresent())
+                .toList();
     }
 
     public Map<String, Integer> rankChanges() {
@@ -51,7 +55,8 @@ public record CsMatches(List<CsMatch> matches, SteamId owner) {
         for (CsMatch match : own()) {
             CsMatchPlayer me = match.playerOf(owner).orElseThrow();
             match.players().stream()
-                    .filter(player -> player.team() == me.team() && !player.steamId().equals(owner))
+                    .filter(player ->
+                            player.team() == me.team() && !player.steamId().equals(owner))
                     .forEach(player -> mates.merge(
                             player.steamId(),
                             new CsMate(player, 0, 0, 0, 0, Instant.EPOCH).together(match, me),

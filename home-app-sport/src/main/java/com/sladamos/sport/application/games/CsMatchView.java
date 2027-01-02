@@ -8,7 +8,23 @@ import java.util.List;
 
 @Schema(
         name = "SportCsMatchView",
-        requiredProperties = {"id", "finishedAt", "source", "map", "outcome", "ownScore", "otherScore", "kills", "deaths", "assists", "damagePerRound", "headshotShare", "rank", "rankChange", "players"})
+        requiredProperties = {
+            "id",
+            "finishedAt",
+            "source",
+            "map",
+            "outcome",
+            "ownScore",
+            "otherScore",
+            "kills",
+            "deaths",
+            "assists",
+            "damagePerRound",
+            "headshotShare",
+            "rank",
+            "rankChange",
+            "players"
+        })
 public record CsMatchView(
         String id,
         Instant finishedAt,

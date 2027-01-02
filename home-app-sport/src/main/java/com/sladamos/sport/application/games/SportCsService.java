@@ -67,7 +67,8 @@ public class SportCsService {
                 keys.of(GameKey.STEAM).orElseThrow(() -> new SportRuleViolationException("sport.games.noSteamKey"));
         SteamRecord steam = steamPlayer.read(steamId, steamKey);
         Instant now = clock.instant();
-        Double change = steam.lifetime().flatMap(lifetime -> changeOf(lifetime, now)).orElse(null);
+        Double change =
+                steam.lifetime().flatMap(lifetime -> changeOf(lifetime, now)).orElse(null);
         Optional<LeetifyRecord> leetify =
                 keys.of(GameKey.LEETIFY).flatMap(leetifyKey -> leetifyPlayer.analysis(steamId, leetifyKey));
         CsMatches matches = new CsMatches(leetify.map(LeetifyRecord::matches).orElse(List.of()), steamId);
@@ -87,7 +88,8 @@ public class SportCsService {
                 steam.lifetime().map(csViewMapper::weaponsOf).orElse(List.of()),
                 change,
                 leetify.isPresent(),
-                leetify.map(found -> csViewMapper.ranksOf(found, matches.best(CsSource.PREMIER))).orElse(null),
+                leetify.map(found -> csViewMapper.ranksOf(found, matches.best(CsSource.PREMIER)))
+                        .orElse(null),
                 csViewMapper.matchesOf(readings),
                 csViewMapper.matesOf(readings),
                 csViewMapper.multikillsOf(matches.multikills()));

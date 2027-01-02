@@ -46,7 +46,8 @@ class LocalGameFilesTest {
         assertThat(read.of(GameKey.RIOT)).contains("RGAPI-abc-123");
         assertThat(read.of(GameKey.STEAM)).contains("STEAM0123456789");
         assertThat(read.of(GameKey.LEETIFY)).isEmpty();
-        assertThat(Files.list(directory.resolve("games"))).extracting(path -> path.getFileName().toString())
+        assertThat(Files.list(directory.resolve("games")))
+                .extracting(path -> path.getFileName().toString())
                 .containsExactly("keys.properties");
 
         repository.save(read.without(GameKey.RIOT));
@@ -94,6 +95,7 @@ class LocalGameFilesTest {
         Files.createDirectories(directory.resolve("games"));
         Files.writeString(directory.resolve("games/cs-history.json"), "{not json");
 
-        assertThat(new LocalCsHistoryRepository(properties, jsonMapper).csSnapshots()).isEmpty();
+        assertThat(new LocalCsHistoryRepository(properties, jsonMapper).csSnapshots())
+                .isEmpty();
     }
 }

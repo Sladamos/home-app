@@ -31,14 +31,19 @@ class DataDragonPicturesTest {
         server = new FakeGameServer();
         GameWebProperties properties = server.properties(directory);
         base = properties.riotPicturesAddress().toString();
-        dataDragonPictures =
-                new DataDragonPictures(properties, new GameWebClient(properties, JsonMapper.builder().build()), clock);
+        dataDragonPictures = new DataDragonPictures(
+                properties, new GameWebClient(properties, JsonMapper.builder().build()), clock);
         server.answer("/ddragon/api/versions.json", "[\"16.24.1\",\"16.23.1\"]");
-        server.answer(DATA + "champion.json", "{\"data\":{\"Jinx\":{\"id\":\"Jinx\",\"key\":\"222\",\"name\":\"Jinx\"},"
-                + "\"MonkeyKing\":{\"id\":\"MonkeyKing\",\"key\":\"62\",\"name\":\"Wukong\"}}}");
-        server.answer(DATA + "summoner.json", "{\"data\":{\"SummonerFlash\":{\"id\":\"SummonerFlash\",\"key\":\"4\"}}}");
-        server.answer(DATA + "runesReforged.json", "[{\"id\":8000,\"icon\":\"perk-images/Styles/7201_Precision.png\","
-                + "\"slots\":[{\"runes\":[{\"id\":8008,\"icon\":\"perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png\"}]}]}]");
+        server.answer(
+                DATA + "champion.json",
+                "{\"data\":{\"Jinx\":{\"id\":\"Jinx\",\"key\":\"222\",\"name\":\"Jinx\"},"
+                        + "\"MonkeyKing\":{\"id\":\"MonkeyKing\",\"key\":\"62\",\"name\":\"Wukong\"}}}");
+        server.answer(
+                DATA + "summoner.json", "{\"data\":{\"SummonerFlash\":{\"id\":\"SummonerFlash\",\"key\":\"4\"}}}");
+        server.answer(
+                DATA + "runesReforged.json",
+                "[{\"id\":8000,\"icon\":\"perk-images/Styles/7201_Precision.png\","
+                        + "\"slots\":[{\"runes\":[{\"id\":8008,\"icon\":\"perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png\"}]}]}]");
     }
 
     @AfterEach

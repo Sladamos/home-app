@@ -45,13 +45,15 @@ public class LeetifyWebPlayer implements LeetifyPlayer {
             return Optional.empty();
         }
         JsonNode found = profile.get();
-        Map<String, JsonNode> recent = found.path("recent_matches").valueStream()
+        Map<String, JsonNode> recent = found.path("recent_matches")
+                .valueStream()
                 .collect(Collectors.toMap(
                         match -> match.path("id").asString(""), Function.identity(), (first, second) -> first));
         JsonNode details = json(new LeetifyQuestion("/v3/profile/matches", steamId), key)
                 .orElseThrow(() -> new SportServiceUnavailableException(UNAVAILABLE, null));
         List<CsMatch> matches = details.valueStream()
-                .map(match -> matchOf(match, Optional.ofNullable(recent.get(match.path("id").asString("")))))
+                .map(match -> matchOf(
+                        match, Optional.ofNullable(recent.get(match.path("id").asString("")))))
                 .toList();
         JsonNode ranks = found.path("ranks");
         return Optional.of(new LeetifyRecord(
@@ -63,12 +65,14 @@ public class LeetifyWebPlayer implements LeetifyPlayer {
     }
 
     private CsMatch matchOf(JsonNode match, Optional<JsonNode> recent) {
-        Map<Integer, Integer> scores = match.path("team_scores").valueStream()
+        Map<Integer, Integer> scores = match.path("team_scores")
+                .valueStream()
                 .collect(Collectors.toMap(
                         score -> score.path("team_number").asInt(),
                         score -> score.path("score").asInt(),
                         (first, second) -> first));
-        List<CsMatchPlayer> players = match.path("stats").valueStream()
+        List<CsMatchPlayer> players = match.path("stats")
+                .valueStream()
                 .filter(player -> player.path("steam64_id").asString("").matches("\\d{17}"))
                 .map(this::playerOf)
                 .toList();
@@ -143,10 +147,9 @@ public class LeetifyWebPlayer implements LeetifyPlayer {
     }
 
     private Optional<JsonNode> json(LeetifyQuestion asked, String key) {
-        URI address = URI.create(
-                gameWebProperties.leetifyAddress() + asked.path() + "?steam64_id=" + asked.steamId().value());
-        GameWebAnswer answer =
-                gameWebClient.ask(new GameWebQuestion(address, Map.of(KEY_HEADER, key), UNAVAILABLE));
+        URI address = URI.create(gameWebProperties.leetifyAddress() + asked.path() + "?steam64_id="
+                + asked.steamId().value());
+        GameWebAnswer answer = gameWebClient.ask(new GameWebQuestion(address, Map.of(KEY_HEADER, key), UNAVAILABLE));
         if (answer.missing()) {
             return Optional.empty();
         }

@@ -54,11 +54,14 @@ class LolPointChangesTest {
                 snapshot(120, new LolRank(LolQueue.SOLO, LolTier.GOLD, "IV", 10, 5, 5)),
                 new LolRankSnapshot("someone-else", START, new LolRank(LolQueue.SOLO, LolTier.IRON, "IV", 0, 0, 0)),
                 new LolRankSnapshot(
-                        "someone-else", START.plusSeconds(120), new LolRank(LolQueue.SOLO, LolTier.IRON, "IV", 20, 1, 0)));
-        List<LolGame> games =
-                List.of(game("flex", 60, LolQueue.FLEX), game("solo-aram", 70, LolQueue.ARAM));
+                        "someone-else",
+                        START.plusSeconds(120),
+                        new LolRank(LolQueue.SOLO, LolTier.IRON, "IV", 20, 1, 0)));
+        List<LolGame> games = List.of(game("flex", 60, LolQueue.FLEX), game("solo-aram", 70, LolQueue.ARAM));
 
-        assertThat(lolPointChanges.of(snapshots, games)).containsOnlyKeys("flex").containsEntry("flex", 20);
+        assertThat(lolPointChanges.of(snapshots, games))
+                .containsOnlyKeys("flex")
+                .containsEntry("flex", 20);
     }
 
     @Test

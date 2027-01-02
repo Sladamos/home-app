@@ -9,10 +9,4 @@ import java.time.Instant;
         name = "SportLolRankPointView",
         requiredProperties = {"riotId", "queue", "at", "score", "tier", "division", "points"})
 public record LolRankPointView(
-        String riotId,
-        LolQueue queue,
-        Instant at,
-        int score,
-        LolTier tier,
-        String division,
-        int points) {}
+        String riotId, LolQueue queue, Instant at, int score, LolTier tier, String division, int points) {}

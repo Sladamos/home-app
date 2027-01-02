@@ -19,7 +19,9 @@ public record LolParticipant(
     public LolParticipant {
         riotId = riotId == null ? "" : riotId;
         position = position == null ? "" : position;
-        items = items == null ? List.of() : items.stream().filter(item -> item > 0).toList();
+        items = items == null
+                ? List.of()
+                : items.stream().filter(item -> item > 0).toList();
         spells = spells == null ? List.of() : List.copyOf(spells);
     }
 }

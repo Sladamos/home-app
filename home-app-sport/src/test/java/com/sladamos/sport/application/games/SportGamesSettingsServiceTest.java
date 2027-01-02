@@ -65,7 +65,8 @@ class SportGamesSettingsServiceTest {
                 .containsExactly(
                         new LolAccountView("Sladamos#EUNE", LolServer.EUNE),
                         new LolAccountView("Chomik#2137", LolServer.EUW));
-        assertThat(sportGamesSettingsService.keepLolAccounts(List.of()).lolAccounts()).isEmpty();
+        assertThat(sportGamesSettingsService.keepLolAccounts(List.of()).lolAccounts())
+                .isEmpty();
     }
 
     @Test
@@ -74,6 +75,7 @@ class SportGamesSettingsServiceTest {
                 .mapToObj(number -> new LolAccount(new RiotId("Konto" + number + "#EUNE"), LolServer.EUNE))
                 .toList();
 
-        assertThatThrownBy(() -> sportGamesSettingsService.keepLolAccounts(accounts)).hasMessage("sport.validation.lolAccounts");
+        assertThatThrownBy(() -> sportGamesSettingsService.keepLolAccounts(accounts))
+                .hasMessage("sport.validation.lolAccounts");
     }
 }

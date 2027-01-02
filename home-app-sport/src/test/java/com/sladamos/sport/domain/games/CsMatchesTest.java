@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sladamos.sport.domain.games.cs.CsMatch;
 import com.sladamos.sport.domain.games.cs.CsMatchPlayer;
-import com.sladamos.sport.domain.games.cs.CsMate;
 import com.sladamos.sport.domain.games.cs.CsMatches;
+import com.sladamos.sport.domain.games.cs.CsMate;
 import com.sladamos.sport.domain.games.cs.CsMultikills;
 import com.sladamos.sport.domain.games.cs.CsSource;
 import com.sladamos.sport.domain.games.cs.SteamId;
@@ -46,11 +46,23 @@ class CsMatchesTest {
     void findsPeoplePlayedWithInAtLeastTwoMatchesOnTheSameSide() {
         CsMatches matches = new CsMatches(
                 List.of(
-                        match("1", 0, CsSource.PREMIER, Optional.empty(),
+                        match(
+                                "1",
+                                0,
+                                CsSource.PREMIER,
+                                Optional.empty(),
                                 List.of(me(2, 20, 10), player(OLA, 2), player(KUBA, 3), player(STRANGER, 2))),
-                        match("2", 1, CsSource.PREMIER, Optional.empty(),
+                        match(
+                                "2",
+                                1,
+                                CsSource.PREMIER,
+                                Optional.empty(),
                                 List.of(me(3, 10, 20), player(OLA, 3), player(KUBA, 2))),
-                        match("3", 2, CsSource.FACEIT, Optional.empty(),
+                        match(
+                                "3",
+                                2,
+                                CsSource.FACEIT,
+                                Optional.empty(),
                                 List.of(me(2, 30, 10), player(OLA, 2), player(KUBA, 2)))),
                 ME);
 

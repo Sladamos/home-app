@@ -28,9 +28,7 @@ public class DataDragonPictures implements LolPictures {
     private Instant failedAt;
 
     public DataDragonPictures(
-            GameWebProperties gameWebProperties,
-            GameWebClient gameWebClient,
-            @Qualifier("sportClock") Clock clock) {
+            GameWebProperties gameWebProperties, GameWebClient gameWebClient, @Qualifier("sportClock") Clock clock) {
         this.gameWebProperties = gameWebProperties;
         this.gameWebClient = gameWebClient;
         this.clock = clock;
@@ -61,7 +59,9 @@ public class DataDragonPictures implements LolPictures {
         if (item <= 0) {
             return "";
         }
-        return catalogue().map(found -> found.versioned("item/" + item + ".png")).orElse("");
+        return catalogue()
+                .map(found -> found.versioned("item/" + item + ".png"))
+                .orElse("");
     }
 
     @Override
@@ -80,12 +80,16 @@ public class DataDragonPictures implements LolPictures {
 
     @Override
     public String profileIcon(int icon) {
-        return catalogue().map(found -> found.versioned("profileicon/" + icon + ".png")).orElse("");
+        return catalogue()
+                .map(found -> found.versioned("profileicon/" + icon + ".png"))
+                .orElse("");
     }
 
     @Override
     public String crest(LolTier tier) {
-        return gameWebProperties.rankCrestAddress().replace("{tier}", tier.name().toLowerCase(Locale.ROOT));
+        return gameWebProperties
+                .rankCrestAddress()
+                .replace("{tier}", tier.name().toLowerCase(Locale.ROOT));
     }
 
     private synchronized Optional<DataDragonCatalogue> catalogue() {
@@ -121,14 +125,19 @@ public class DataDragonPictures implements LolPictures {
             championNames.put(id, champion.path("name").asString(""));
         });
         Map<Integer, String> spellKeys = new HashMap<>();
-        json(data + "summoner.json").path("data").valueStream()
-                .forEach(spell -> spellKeys.put(spell.path("key").asInt(), spell.path("id").asString("")));
+        json(data + "summoner.json")
+                .path("data")
+                .valueStream()
+                .forEach(spell -> spellKeys.put(
+                        spell.path("key").asInt(), spell.path("id").asString("")));
         Map<Integer, String> runeIcons = new HashMap<>();
         json(data + "runesReforged.json").valueStream().forEach(style -> {
             runeIcons.put(style.path("id").asInt(), style.path("icon").asString(""));
-            style.path("slots").valueStream()
+            style.path("slots")
+                    .valueStream()
                     .flatMap(slot -> slot.path("runes").valueStream())
-                    .forEach(rune -> runeIcons.put(rune.path("id").asInt(), rune.path("icon").asString("")));
+                    .forEach(rune -> runeIcons.put(
+                            rune.path("id").asInt(), rune.path("icon").asString("")));
         });
         return new DataDragonCatalogue(base, version, championKeys, championNames, spellKeys, runeIcons);
     }

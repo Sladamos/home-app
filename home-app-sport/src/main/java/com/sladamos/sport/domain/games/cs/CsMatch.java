@@ -21,7 +21,9 @@ public record CsMatch(
     }
 
     public Optional<CsMatchPlayer> playerOf(SteamId steamId) {
-        return players.stream().filter(player -> player.steamId().equals(steamId)).findFirst();
+        return players.stream()
+                .filter(player -> player.steamId().equals(steamId))
+                .findFirst();
     }
 
     public int scoreOf(int team) {

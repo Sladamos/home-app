@@ -78,7 +78,8 @@ public class SteamWebPlayer implements SteamPlayer {
             return written.get();
         }
         String vanity = address.vanity().orElseThrow(() -> new SportNotFoundException(NO_PROFILE));
-        JsonNode response = json(addressOf("/ISteamUser/ResolveVanityURL/v1/", keyed(key, "vanityurl=" + encoded(vanity))))
+        JsonNode response = json(addressOf(
+                        "/ISteamUser/ResolveVanityURL/v1/", keyed(key, "vanityurl=" + encoded(vanity))))
                 .path("response");
         if (response.path("success").asInt() != FOUND) {
             throw new SportNotFoundException(NO_PROFILE);
@@ -95,14 +96,23 @@ public class SteamWebPlayer implements SteamPlayer {
         GameWebAnswer games = gameWebClient.ask(question(
                 addressOf("/IPlayerService/GetOwnedGames/v1/", keyed(key, owner + "&include_played_free_games=1"))));
         JsonNode counterStrike = games.succeeded()
-                ? gameWebClient.jsonOf(games, UNAVAILABLE).path("response").path("games").valueStream()
+                ? gameWebClient
+                        .jsonOf(games, UNAVAILABLE)
+                        .path("response")
+                        .path("games")
+                        .valueStream()
                         .filter(game -> game.path("appid").asInt() == COUNTER_STRIKE)
                         .findFirst()
                         .orElse(null)
                 : null;
-        double hours = counterStrike == null ? 0 : counterStrike.path("playtime_forever").asInt() / MINUTES;
-        double twoWeeks = counterStrike == null ? 0 : counterStrike.path("playtime_2weeks").asInt() / MINUTES;
-        GameWebAnswer stats = gameWebClient.ask(question(addressOf("/ISteamUserStats/GetUserStatsForGame/v2/", keyed(key, owner + "&appid=" + COUNTER_STRIKE))));
+        double hours = counterStrike == null
+                ? 0
+                : counterStrike.path("playtime_forever").asInt() / MINUTES;
+        double twoWeeks = counterStrike == null
+                ? 0
+                : counterStrike.path("playtime_2weeks").asInt() / MINUTES;
+        GameWebAnswer stats = gameWebClient.ask(question(
+                addressOf("/ISteamUserStats/GetUserStatsForGame/v2/", keyed(key, owner + "&appid=" + COUNTER_STRIKE))));
         Optional<CsLifetime> lifetime = stats.succeeded()
                 ? Optional.of(lifetimeOf(gameWebClient.jsonOf(stats, UNAVAILABLE)))
                 : Optional.empty();
@@ -127,7 +137,9 @@ public class SteamWebPlayer implements SteamPlayer {
     }
 
     private CsLifetime lifetimeOf(JsonNode answer) {
-        Map<String, Long> stats = answer.path("playerstats").path("stats").valueStream()
+        Map<String, Long> stats = answer.path("playerstats")
+                .path("stats")
+                .valueStream()
                 .collect(Collectors.toMap(
                         stat -> stat.path("name").asString(""),
                         stat -> stat.path("value").asLong(),

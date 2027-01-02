@@ -34,7 +34,9 @@ public class LolViewMapper {
         return new LolAccountStateView(
                 reading.account().riotId().value(),
                 reading.account().server(),
-                reading.summoner().map(summoner -> lolPictures.profileIcon(summoner.profileIcon())).orElse(""),
+                reading.summoner()
+                        .map(summoner -> lolPictures.profileIcon(summoner.profileIcon()))
+                        .orElse(""),
                 reading.summoner().map(summoner -> summoner.level()).orElse(null),
                 reading.ranks().stream().map(this::rankOf).toList(),
                 reading.live().flatMap(live -> liveOf(live, reading)).orElse(null),
@@ -89,7 +91,8 @@ public class LolViewMapper {
                 game.queue(),
                 game.playedAt(),
                 game.seconds(),
-                own.map(participant -> lolPictures.splashOf(participant.championId())).orElse(""),
+                own.map(participant -> lolPictures.splashOf(participant.championId()))
+                        .orElse(""),
                 players);
     }
 
@@ -144,7 +147,8 @@ public class LolViewMapper {
                         multikillOf(own.largestMultiKill()),
                         game.teamOf(own).stream()
                                 .filter(ally -> !ally.puuid().equals(own.puuid()))
-                                .map(ally -> new LolMateView(ally.riotId(), lolPictures.profileIcon(ally.profileIcon())))
+                                .map(ally ->
+                                        new LolMateView(ally.riotId(), lolPictures.profileIcon(ally.profileIcon())))
                                 .toList()));
     }
 
@@ -166,7 +170,9 @@ public class LolViewMapper {
                 participant.line().damage(),
                 participant.line().vision(),
                 participant.line().minions(),
-                shownRankOf(reading.ranksOf(participant.puuid())).map(this::rankOf).orElse(null));
+                shownRankOf(reading.ranksOf(participant.puuid()))
+                        .map(this::rankOf)
+                        .orElse(null));
     }
 
     private LolLivePlayerView livePlayerOf(LolLivePlayer player, LolLiveReading reading) {
@@ -185,7 +191,8 @@ public class LolViewMapper {
     }
 
     private Optional<LolRank> shownRankOf(List<LolRank> ranks) {
-        Optional<LolRank> solo = ranks.stream().filter(rank -> rank.queue() == LolQueue.SOLO).findFirst();
+        Optional<LolRank> solo =
+                ranks.stream().filter(rank -> rank.queue() == LolQueue.SOLO).findFirst();
         return solo.or(() -> ranks.stream().findFirst());
     }
 

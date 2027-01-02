@@ -9,12 +9,7 @@ import java.util.List;
         name = "SportLolMatchView",
         requiredProperties = {"id", "queue", "playedAt", "seconds", "splash", "players"})
 public record LolMatchView(
-        String id,
-        LolQueue queue,
-        Instant playedAt,
-        int seconds,
-        String splash,
-        List<LolMatchPlayerView> players) {
+        String id, LolQueue queue, Instant playedAt, int seconds, String splash, List<LolMatchPlayerView> players) {
 
     public LolMatchView {
         players = players == null ? List.of() : List.copyOf(players);

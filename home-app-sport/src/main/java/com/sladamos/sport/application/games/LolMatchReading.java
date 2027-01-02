@@ -22,7 +22,9 @@ public record LolMatchReading(LolGame game, List<LolAccount> accounts, Map<Strin
 
     public boolean owned(LolParticipant participant) {
         String riotId = participant.riotId().toLowerCase(Locale.ROOT);
-        return accounts.stream().anyMatch(account -> account.riotId().value().toLowerCase(Locale.ROOT).equals(riotId));
+        return accounts.stream()
+                .anyMatch(account ->
+                        account.riotId().value().toLowerCase(Locale.ROOT).equals(riotId));
     }
 
     public List<LolRank> ranksOf(String puuid) {

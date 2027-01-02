@@ -7,10 +7,7 @@ import java.util.List;
 @Schema(
         name = "SportGamesSettingsView",
         requiredProperties = {"keys", "steamId", "lolAccounts"})
-public record GamesSettingsView(
-        List<GameKey> keys,
-        String steamId,
-        List<LolAccountView> lolAccounts) {
+public record GamesSettingsView(List<GameKey> keys, String steamId, List<LolAccountView> lolAccounts) {
 
     public GamesSettingsView {
         keys = keys == null ? List.of() : List.copyOf(keys);

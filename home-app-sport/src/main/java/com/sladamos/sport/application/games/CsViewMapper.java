@@ -80,7 +80,9 @@ public class CsViewMapper {
     }
 
     public List<CsMateView> matesOf(CsReadings readings) {
-        return readings.matches().mates().stream().map(mate -> mateOf(mate, readings)).toList();
+        return readings.matches().mates().stream()
+                .map(mate -> mateOf(mate, readings))
+                .toList();
     }
 
     public CsMultikillsView multikillsOf(CsMultikills multikills) {
@@ -91,7 +93,8 @@ public class CsViewMapper {
         CsMatchPlayer own = match.playerOf(context.readings().owner()).orElseThrow();
         List<CsPlayerView> players = match.players().stream()
                 .sorted(Comparator.comparing((CsMatchPlayer player) -> player.team() != own.team())
-                        .thenComparing(Comparator.comparingInt(CsMatchPlayer::kills).reversed()))
+                        .thenComparing(
+                                Comparator.comparingInt(CsMatchPlayer::kills).reversed()))
                 .map(player -> playerOf(player, new CsPlayerContext(own, context)))
                 .toList();
         return new CsMatchView(

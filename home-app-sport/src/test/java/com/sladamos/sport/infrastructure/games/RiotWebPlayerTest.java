@@ -70,8 +70,7 @@ class RiotWebPlayerTest {
     void tellsWhenNoAccountHasTheRiotId() {
         server.fail("/europe/riot/account/v1/accounts/by-riot-id/Nobody/EUW", 404);
 
-        assertThatThrownBy(() ->
-                        riotWebPlayer.summoner(new LolAccount(new RiotId("Nobody#EUW"), LolServer.EUW), KEY))
+        assertThatThrownBy(() -> riotWebPlayer.summoner(new LolAccount(new RiotId("Nobody#EUW"), LolServer.EUW), KEY))
                 .hasMessage("sport.games.noRiotAccount");
     }
 
@@ -101,7 +100,8 @@ class RiotWebPlayerTest {
 
         assertThat(games).extracting(LolGame::id).containsExactly("EUN1_2", "EUN1_1");
         assertThat(again).isEqualTo(games);
-        assertThat(server.questions().stream().filter(asked -> asked.endsWith("EUN1_2"))).hasSize(1);
+        assertThat(server.questions().stream().filter(asked -> asked.endsWith("EUN1_2")))
+                .hasSize(1);
         LolGame solo = games.getFirst();
         assertThat(solo.queue()).isEqualTo(LolQueue.SOLO);
         assertThat(solo.playedAt()).isEqualTo(Instant.ofEpochMilli(1735754400000L));

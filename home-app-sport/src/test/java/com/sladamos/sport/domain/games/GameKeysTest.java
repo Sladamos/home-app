@@ -24,7 +24,8 @@ class GameKeysTest {
     void replacesAndForgetsAKey() {
         GameKeys keys = new GameKeys(Map.of(GameKey.LEETIFY, "first-key-123"));
 
-        assertThat(keys.with(GameKey.LEETIFY, "second-key-456").of(GameKey.LEETIFY)).contains("second-key-456");
+        assertThat(keys.with(GameKey.LEETIFY, "second-key-456").of(GameKey.LEETIFY))
+                .contains("second-key-456");
         assertThat(keys.without(GameKey.LEETIFY).known()).isEmpty();
         assertThat(keys.without(GameKey.RIOT).of(GameKey.LEETIFY)).contains("first-key-123");
     }

@@ -8,11 +8,7 @@ import java.util.List;
 @Schema(
         name = "SportLolLiveGameView",
         requiredProperties = {"riotId", "queue", "startedAt", "players"})
-public record LolLiveGameView(
-        String riotId,
-        LolQueue queue,
-        Instant startedAt,
-        List<LolLivePlayerView> players) {
+public record LolLiveGameView(String riotId, LolQueue queue, Instant startedAt, List<LolLivePlayerView> players) {
 
     public LolLiveGameView {
         players = players == null ? List.of() : List.copyOf(players);

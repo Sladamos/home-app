@@ -5,7 +5,25 @@ import java.util.List;
 
 @Schema(
         name = "SportLolMatchPlayerView",
-        requiredProperties = {"riotId", "icon", "team", "win", "own", "champion", "championPicture", "items", "spells", "keystone", "kills", "deaths", "assists", "damage", "vision", "minions", "rank"})
+        requiredProperties = {
+            "riotId",
+            "icon",
+            "team",
+            "win",
+            "own",
+            "champion",
+            "championPicture",
+            "items",
+            "spells",
+            "keystone",
+            "kills",
+            "deaths",
+            "assists",
+            "damage",
+            "vision",
+            "minions",
+            "rank"
+        })
 public record LolMatchPlayerView(
         String riotId,
         String icon,

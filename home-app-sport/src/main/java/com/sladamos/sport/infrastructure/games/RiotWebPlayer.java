@@ -64,16 +64,20 @@ public class RiotWebPlayer implements RiotPlayer {
 
     @Override
     public LolSummoner summoner(LolAccount account, String key) {
-        String path = "/riot/account/v1/accounts/by-riot-id/" + encoded(account.riotId().gameName()) + "/"
+        String path = "/riot/account/v1/accounts/by-riot-id/"
+                + encoded(account.riotId().gameName()) + "/"
                 + encoded(account.riotId().tagLine());
         JsonNode found = json(new RiotQuestion(regionAddressOf(path), key))
                 .orElseThrow(() -> new SportNotFoundException(NO_ACCOUNT));
         String puuid = found.path("puuid").asString();
         URI summonerAddress =
                 serverAddressOf(account.server(), "/lol/summoner/v4/summoners/by-puuid/" + encoded(puuid));
-        JsonNode summoner = json(new RiotQuestion(summonerAddress, key))
-                .orElseThrow(() -> new SportNotFoundException(NO_ACCOUNT));
-        return new LolSummoner(puuid, summoner.path("profileIconId").asInt(), summoner.path("summonerLevel").asInt());
+        JsonNode summoner =
+                json(new RiotQuestion(summonerAddress, key)).orElseThrow(() -> new SportNotFoundException(NO_ACCOUNT));
+        return new LolSummoner(
+                puuid,
+                summoner.path("profileIconId").asInt(),
+                summoner.path("summonerLevel").asInt());
     }
 
     @Override
@@ -87,8 +91,8 @@ public class RiotWebPlayer implements RiotPlayer {
 
     @Override
     public List<LolGame> games(LolPlayerRef player, String key) {
-        URI address = regionAddressOf("/lol/match/v5/matches/by-puuid/" + encoded(player.puuid())
-                + "/ids?start=0&count=" + GAMES_READ);
+        URI address = regionAddressOf(
+                "/lol/match/v5/matches/by-puuid/" + encoded(player.puuid()) + "/ids?start=0&count=" + GAMES_READ);
         List<String> gameIds = json(new RiotQuestion(address, key)).stream()
                 .flatMap(JsonNode::valueStream)
                 .map(gameId -> gameId.asString(""))
@@ -105,8 +109,7 @@ public class RiotWebPlayer implements RiotPlayer {
         if (stored.isPresent()) {
             return Optional.of(gameOf(stored.get()));
         }
-        GameWebAnswer answer =
-                ask(new RiotQuestion(regionAddressOf("/lol/match/v5/matches/" + gameId), key));
+        GameWebAnswer answer = ask(new RiotQuestion(regionAddressOf("/lol/match/v5/matches/" + gameId), key));
         if (answer.missing()) {
             return Optional.empty();
         }
@@ -132,17 +135,19 @@ public class RiotWebPlayer implements RiotPlayer {
     public Optional<LolLiveGame> liveGame(LolPlayerRef player, String key) {
         URI address = serverAddressOf(
                 player.server(), "/lol/spectator/v5/active-games/by-summoner/" + encoded(player.puuid()));
-        return json(new RiotQuestion(address, key)).map(live -> new LolLiveGame(
-                queueOf(live.path("gameQueueConfigId").asInt()),
-                Instant.ofEpochMilli(live.path("gameStartTime").asLong()),
-                live.path("participants").valueStream()
-                        .map(one -> new LolLivePlayer(
-                                one.path("puuid").asString(""),
-                                one.path("riotId").asString(""),
-                                one.path("championId").asInt(),
-                                one.path("teamId").asInt(),
-                                one.path("profileIconId").asInt()))
-                        .toList()));
+        return json(new RiotQuestion(address, key))
+                .map(live -> new LolLiveGame(
+                        queueOf(live.path("gameQueueConfigId").asInt()),
+                        Instant.ofEpochMilli(live.path("gameStartTime").asLong()),
+                        live.path("participants")
+                                .valueStream()
+                                .map(one -> new LolLivePlayer(
+                                        one.path("puuid").asString(""),
+                                        one.path("riotId").asString(""),
+                                        one.path("championId").asInt(),
+                                        one.path("teamId").asInt(),
+                                        one.path("profileIconId").asInt()))
+                                .toList()));
     }
 
     private Optional<LolRank> rankOf(JsonNode entry) {
@@ -183,10 +188,17 @@ public class RiotWebPlayer implements RiotPlayer {
                 one.path("kills").asInt(),
                 one.path("deaths").asInt(),
                 one.path("assists").asInt(),
-                one.path("totalMinionsKilled").asInt() + one.path("neutralMinionsKilled").asInt(),
+                one.path("totalMinionsKilled").asInt()
+                        + one.path("neutralMinionsKilled").asInt(),
                 one.path("totalDamageDealtToChampions").asInt(),
                 one.path("visionScore").asInt());
-        int keystone = one.path("perks").path("styles").path(0).path("selections").path(0).path("perk").asInt();
+        int keystone = one.path("perks")
+                .path("styles")
+                .path(0)
+                .path("selections")
+                .path(0)
+                .path("perk")
+                .asInt();
         return new LolParticipant(
                 one.path("puuid").asString(""),
                 tag.isEmpty() ? name : name + "#" + tag,
@@ -212,8 +224,8 @@ public class RiotWebPlayer implements RiotPlayer {
     }
 
     private GameWebAnswer ask(RiotQuestion asked) {
-        GameWebAnswer answer = gameWebClient.ask(
-                new GameWebQuestion(asked.address(), Map.of(KEY_HEADER, asked.key()), UNAVAILABLE));
+        GameWebAnswer answer =
+                gameWebClient.ask(new GameWebQuestion(asked.address(), Map.of(KEY_HEADER, asked.key()), UNAVAILABLE));
         if (answer.refusedTheKey()) {
             throw new SportServiceUnavailableException(WRONG_KEY, null);
         }

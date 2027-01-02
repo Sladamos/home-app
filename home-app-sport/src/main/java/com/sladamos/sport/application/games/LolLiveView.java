@@ -7,8 +7,4 @@ import java.time.Instant;
 @Schema(
         name = "SportLolLiveView",
         requiredProperties = {"queue", "startedAt", "champion", "championPicture"})
-public record LolLiveView(
-        LolQueue queue,
-        Instant startedAt,
-        String champion,
-        String championPicture) {}
+public record LolLiveView(LolQueue queue, Instant startedAt, String champion, String championPicture) {}

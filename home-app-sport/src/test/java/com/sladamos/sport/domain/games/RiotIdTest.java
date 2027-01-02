@@ -27,8 +27,10 @@ class RiotIdTest {
 
     @Test
     void comparesNamesWithoutCase() {
-        assertThat(new RiotId("sladamos#eune").sameAs(new RiotId("Sladamos#EUNE"))).isTrue();
-        assertThat(new RiotId("Sladamos#EUW").sameAs(new RiotId("Sladamos#EUNE"))).isFalse();
+        assertThat(new RiotId("sladamos#eune").sameAs(new RiotId("Sladamos#EUNE")))
+                .isTrue();
+        assertThat(new RiotId("Sladamos#EUW").sameAs(new RiotId("Sladamos#EUNE")))
+                .isFalse();
     }
 
     @Test

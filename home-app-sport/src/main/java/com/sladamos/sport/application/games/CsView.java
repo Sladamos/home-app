@@ -6,7 +6,18 @@ import java.util.List;
 
 @Schema(
         name = "SportCsView",
-        requiredProperties = {"readAt", "profile", "lifetime", "weapons", "killsPerDeathChange", "leetifyKnows", "ranks", "matches", "mates", "multikills"})
+        requiredProperties = {
+            "readAt",
+            "profile",
+            "lifetime",
+            "weapons",
+            "killsPerDeathChange",
+            "leetifyKnows",
+            "ranks",
+            "matches",
+            "mates",
+            "multikills"
+        })
 public record CsView(
         Instant readAt,
         CsProfileView profile,

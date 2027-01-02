@@ -4,7 +4,19 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(
         name = "SportCsPlayerView",
-        requiredProperties = {"steamId", "name", "avatar", "own", "ally", "mate", "kills", "deaths", "assists", "damagePerRound", "headshotShare"})
+        requiredProperties = {
+            "steamId",
+            "name",
+            "avatar",
+            "own",
+            "ally",
+            "mate",
+            "kills",
+            "deaths",
+            "assists",
+            "damagePerRound",
+            "headshotShare"
+        })
 public record CsPlayerView(
         String steamId,
         String name,

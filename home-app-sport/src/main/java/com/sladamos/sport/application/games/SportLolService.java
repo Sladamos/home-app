@@ -63,9 +63,8 @@ public class SportLolService {
                 .toList();
         keepChangedRanks(readings, now);
         List<LolRankSnapshot> snapshots = lolRankHistoryRepository.rankSnapshots();
-        List<LolGame> games = readings.stream()
-                .flatMap(reading -> reading.games().stream())
-                .toList();
+        List<LolGame> games =
+                readings.stream().flatMap(reading -> reading.games().stream()).toList();
         Map<String, Integer> points = lolPointChanges.of(snapshots, games);
         LolReadings all = new LolReadings(readings, snapshots, points);
         return new LolView(
@@ -78,9 +77,8 @@ public class SportLolService {
 
     public LolMatchView game(String gameId, LolServer server) {
         String key = riotKey();
-        LolGame game = riotPlayer
-                .game(gameId, key)
-                .orElseThrow(() -> new SportNotFoundException("sport.games.noLolGame"));
+        LolGame game =
+                riotPlayer.game(gameId, key).orElseThrow(() -> new SportNotFoundException("sport.games.noLolGame"));
         List<LolAccount> accounts = lolAccountRepository.accounts();
         Map<String, List<LolRank>> ranks = ranksOf(
                 game.participants().stream().map(LolParticipant::puuid).toList(), new RankQuestion(server, key));
@@ -108,7 +106,13 @@ public class SportLolService {
             summoner = riotPlayer.summoner(account, key);
         } catch (SportNotFoundException exception) {
             return new LolAccountReading(
-                    account, Optional.empty(), List.of(), List.of(), List.of(), Optional.empty(), exception.messageKey());
+                    account,
+                    Optional.empty(),
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    Optional.empty(),
+                    exception.messageKey());
         }
         LolPlayerRef player = new LolPlayerRef(summoner.puuid(), account.server());
         return new LolAccountReading(
@@ -124,9 +128,8 @@ public class SportLolService {
     private void keepChangedRanks(List<LolAccountReading> readings, Instant now) {
         List<LolRankSnapshot> known = lolRankHistoryRepository.rankSnapshots();
         List<LolRankSnapshot> changed = readings.stream()
-                .flatMap(reading -> reading.summoner().stream()
-                        .flatMap(summoner -> reading.ranks().stream()
-                                .map(rank -> new LolRankSnapshot(summoner.puuid(), now, rank))))
+                .flatMap(reading -> reading.summoner().stream().flatMap(summoner -> reading.ranks().stream()
+                        .map(rank -> new LolRankSnapshot(summoner.puuid(), now, rank))))
                 .filter(snapshot -> !sameAsLast(snapshot, known))
                 .toList();
         lolRankHistoryRepository.add(changed);

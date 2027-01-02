@@ -10,7 +10,8 @@ public class LolPointChanges {
 
     public Map<String, Integer> of(List<LolRankSnapshot> snapshots, List<LolGame> games) {
         Map<String, List<LolRankSnapshot>> lines = snapshots.stream()
-                .collect(Collectors.groupingBy(snapshot -> snapshot.puuid() + "|" + snapshot.rank().queue()));
+                .collect(Collectors.groupingBy(
+                        snapshot -> snapshot.puuid() + "|" + snapshot.rank().queue()));
         Map<String, Integer> changes = new HashMap<>();
         lines.values().forEach(line -> changes.putAll(changesAlong(line, games)));
         return changes;
@@ -33,7 +34,9 @@ public class LolPointChanges {
                     .filter(game -> !game.playedAt().isAfter(after.at()))
                     .toList();
             if (between.size() == 1) {
-                changes.put(between.getFirst().id(), after.rank().score() - before.rank().score());
+                changes.put(
+                        between.getFirst().id(),
+                        after.rank().score() - before.rank().score());
             }
         }
         return changes;

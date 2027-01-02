@@ -35,9 +35,8 @@ class SportLolServiceTest {
     private static final LolRank SOLO = new LolRank(LolQueue.SOLO, LolTier.GOLD, "III", 83, 41, 37);
 
     private final FakeGames fakeGames = new FakeGames();
-    private final SportLolService sportLolService =
-            new SportLolService(
-                    fakeGames, fakeGames, fakeGames, fakeGames, new LolViewMapper(fakeGames), Clock.fixed(NOW, ZoneOffset.UTC));
+    private final SportLolService sportLolService = new SportLolService(
+            fakeGames, fakeGames, fakeGames, fakeGames, new LolViewMapper(fakeGames), Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
     void connect() {
@@ -60,18 +59,23 @@ class SportLolServiceTest {
 
     @Test
     void readsEveryAccountAndTellsWhichOneRiotDoesNotKnow() {
-        fakeGames.liveGames.put(SMURF, new LolLiveGame(LolQueue.ARAM, NOW.minus(Duration.ofMinutes(14)), List.of(
-                new LolLivePlayer(SMURF, "Chomik#2137", 222, 100, 29))));
+        fakeGames.liveGames.put(
+                SMURF,
+                new LolLiveGame(
+                        LolQueue.ARAM,
+                        NOW.minus(Duration.ofMinutes(14)),
+                        List.of(new LolLivePlayer(SMURF, "Chomik#2137", 222, 100, 29))));
 
         LolView view = sportLolService.read();
 
-        assertThat(view.accounts()).extracting(LolAccountStateView::riotId)
+        assertThat(view.accounts())
+                .extracting(LolAccountStateView::riotId)
                 .containsExactly("Sladamos#EUNE", "Chomik#2137", "Gone#EUW");
         LolAccountStateView main = view.accounts().getFirst();
         assertThat(main.icon()).isEqualTo("icon/4568");
         assertThat(main.level()).isEqualTo(312);
-        assertThat(main.ranks()).containsExactly(
-                new LolRankView(LolQueue.SOLO, LolTier.GOLD, "III", 83, 41, 37, "crest/GOLD"));
+        assertThat(main.ranks())
+                .containsExactly(new LolRankView(LolQueue.SOLO, LolTier.GOLD, "III", 83, 41, 37, "crest/GOLD"));
         assertThat(main.live()).isNull();
         assertThat(main.problem()).isNull();
         LolLiveView live = view.accounts().get(1).live();
@@ -109,7 +113,8 @@ class SportLolServiceTest {
         assertThat(aram.points()).isNull();
         assertThat(aram.badge()).isEqualTo(LolBadge.ACE);
         assertThat(view.rankHistory()).extracting(LolRankPointView::points).containsExactly(62, 83);
-        assertThat(view.rankHistory()).allSatisfy(point -> assertThat(point.riotId()).isEqualTo("Sladamos#EUNE"));
+        assertThat(view.rankHistory())
+                .allSatisfy(point -> assertThat(point.riotId()).isEqualTo("Sladamos#EUNE"));
     }
 
     @Test
@@ -132,20 +137,24 @@ class SportLolServiceTest {
         LolView view = sportLolService.read();
 
         assertThat(view.masteries()).extracting(LolMasteryView::points).containsExactly(412000, 200000, 90000);
-        assertThat(view.masteries().getFirst()).isEqualTo(
-                new LolMasteryView("Sladamos#EUNE", "Champion 222", "champion/222", 31, 412000));
+        assertThat(view.masteries().getFirst())
+                .isEqualTo(new LolMasteryView("Sladamos#EUNE", "Champion 222", "champion/222", 31, 412000));
     }
 
     @Test
     void showsBothTeamsOfAGameWithTheirRanks() {
         fakeGames.games.put(MAIN, List.of(game("EUN1_2", MAIN, 4, LolQueue.SOLO, true)));
-        fakeGames.ranks.put("puuid-kuba", List.of(new LolRank(LolQueue.FLEX, LolTier.SILVER, "I", 5, 1, 1),
-                new LolRank(LolQueue.SOLO, LolTier.PLATINUM, "IV", 10, 30, 30)));
+        fakeGames.ranks.put(
+                "puuid-kuba",
+                List.of(
+                        new LolRank(LolQueue.FLEX, LolTier.SILVER, "I", 5, 1, 1),
+                        new LolRank(LolQueue.SOLO, LolTier.PLATINUM, "IV", 10, 30, 30)));
 
         LolMatchView match = sportLolService.game("EUN1_2", LolServer.EUNE);
 
         assertThat(match.splash()).isEqualTo("splash/222");
-        assertThat(match.players()).extracting(LolMatchPlayerView::riotId)
+        assertThat(match.players())
+                .extracting(LolMatchPlayerView::riotId)
                 .containsExactly("Sladamos#EUNE", "Kuba#EUNE", "Drakon#EUW");
         LolMatchPlayerView me = match.players().getFirst();
         assertThat(me.own()).isTrue();
@@ -160,14 +169,20 @@ class SportLolServiceTest {
 
     @Test
     void tellsWhenAGameIsUnknown() {
-        assertThatThrownBy(() -> sportLolService.game("EUN1_404", LolServer.EUNE)).hasMessage("sport.games.noLolGame");
+        assertThatThrownBy(() -> sportLolService.game("EUN1_404", LolServer.EUNE))
+                .hasMessage("sport.games.noLolGame");
     }
 
     @Test
     void showsTheGameBeingPlayedWithRanksAndSeasonWins() {
-        fakeGames.liveGames.put(MAIN, new LolLiveGame(LolQueue.SOLO, NOW.minus(Duration.ofMinutes(3)), List.of(
-                new LolLivePlayer(MAIN, "Sladamos#EUNE", 222, 100, 4568),
-                new LolLivePlayer("puuid-enemy", "Drakon#EUW", 412, 200, 7))));
+        fakeGames.liveGames.put(
+                MAIN,
+                new LolLiveGame(
+                        LolQueue.SOLO,
+                        NOW.minus(Duration.ofMinutes(3)),
+                        List.of(
+                                new LolLivePlayer(MAIN, "Sladamos#EUNE", 222, 100, 4568),
+                                new LolLivePlayer("puuid-enemy", "Drakon#EUW", 412, 200, 7))));
 
         LolLiveGameView live = sportLolService.live(new RiotId("sladamos#eune"));
 
@@ -183,17 +198,52 @@ class SportLolServiceTest {
 
     @Test
     void tellsWhenTheAccountIsNotPlaying() {
-        assertThatThrownBy(() -> sportLolService.live(new RiotId("Sladamos#EUNE"))).hasMessage("sport.games.notPlaying");
-        assertThatThrownBy(() -> sportLolService.live(new RiotId("Nobody#EUNE"))).hasMessage("sport.games.noRiotAccount");
+        assertThatThrownBy(() -> sportLolService.live(new RiotId("Sladamos#EUNE")))
+                .hasMessage("sport.games.notPlaying");
+        assertThatThrownBy(() -> sportLolService.live(new RiotId("Nobody#EUNE")))
+                .hasMessage("sport.games.noRiotAccount");
     }
 
     private LolGame game(String id, String puuid, int hoursAgo, LolQueue queue, boolean win) {
-        LolParticipant me = new LolParticipant(puuid, puuid.equals(MAIN) ? "Sladamos#EUNE" : "Chomik#2137", 4568, 222,
-                100, win, "BOTTOM", new LolLine(12, 3, 9, 231, 28500, 21), List.of(3006, 6672), List.of(4, 7), 8008, 4);
-        LolParticipant ally = new LolParticipant("puuid-kuba", "Kuba#EUNE", 7, 412, 100, win, "UTILITY",
-                new LolLine(1, 8, 4, 30, 6000, 60), List.of(), List.of(), 0, 1);
-        LolParticipant enemy = new LolParticipant("puuid-enemy", "Drakon#EUW", 9, 99, 200, !win, "MIDDLE",
-                new LolLine(2, 6, 1, 150, 9000, 10), List.of(), List.of(), 0, 1);
+        LolParticipant me = new LolParticipant(
+                puuid,
+                puuid.equals(MAIN) ? "Sladamos#EUNE" : "Chomik#2137",
+                4568,
+                222,
+                100,
+                win,
+                "BOTTOM",
+                new LolLine(12, 3, 9, 231, 28500, 21),
+                List.of(3006, 6672),
+                List.of(4, 7),
+                8008,
+                4);
+        LolParticipant ally = new LolParticipant(
+                "puuid-kuba",
+                "Kuba#EUNE",
+                7,
+                412,
+                100,
+                win,
+                "UTILITY",
+                new LolLine(1, 8, 4, 30, 6000, 60),
+                List.of(),
+                List.of(),
+                0,
+                1);
+        LolParticipant enemy = new LolParticipant(
+                "puuid-enemy",
+                "Drakon#EUW",
+                9,
+                99,
+                200,
+                !win,
+                "MIDDLE",
+                new LolLine(2, 6, 1, 150, 9000, 10),
+                List.of(),
+                List.of(),
+                0,
+                1);
         return new LolGame(id, NOW.minus(Duration.ofHours(hoursAgo)), queue, 1800, List.of(me, ally, enemy));
     }
 }

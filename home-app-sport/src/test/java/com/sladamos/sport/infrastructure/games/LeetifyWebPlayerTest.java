@@ -50,8 +50,8 @@ class LeetifyWebPlayerTest {
     void start() throws IOException {
         server = new FakeGameServer();
         GameWebProperties properties = server.properties(directory);
-        leetifyWebPlayer =
-                new LeetifyWebPlayer(properties, new GameWebClient(properties, JsonMapper.builder().build()));
+        leetifyWebPlayer = new LeetifyWebPlayer(
+                properties, new GameWebClient(properties, JsonMapper.builder().build()));
     }
 
     @AfterEach
@@ -62,10 +62,12 @@ class LeetifyWebPlayerTest {
     @Test
     void readsRanksSkillsAndEveryPlayerOfTheMatches() {
         server.answer(PROFILE, PROFILE_ANSWER);
-        server.answer(MATCHES, "[" + match("premier-1", "de_mirage", "2027-01-01T20:00:00Z", "13,9") + ","
-                + match("faceit-1", "de_nuke", "2027-01-01T18:00:00Z", "10,13") + ","
-                + match("comp-1", "de_inferno", "2026-12-31T18:00:00Z", "12,12") + ","
-                + match("wingman-1", "de_vertigo", "2026-12-30T18:00:00Z", "9,5") + "]");
+        server.answer(
+                MATCHES,
+                "[" + match("premier-1", "de_mirage", "2027-01-01T20:00:00Z", "13,9") + ","
+                        + match("faceit-1", "de_nuke", "2027-01-01T18:00:00Z", "10,13") + ","
+                        + match("comp-1", "de_inferno", "2026-12-31T18:00:00Z", "12,12") + ","
+                        + match("wingman-1", "de_vertigo", "2026-12-30T18:00:00Z", "9,5") + "]");
 
         LeetifyRecord record = leetifyWebPlayer.analysis(new SteamId(ME), KEY).orElseThrow();
 
@@ -106,7 +108,8 @@ class LeetifyWebPlayerTest {
     @Test
     void tellsAboutAWrongKeyAndAnUnreachableLeetify() {
         server.fail(PROFILE, 401);
-        assertThatThrownBy(() -> leetifyWebPlayer.analysis(new SteamId(ME), KEY)).hasMessage("sport.games.leetifyKey");
+        assertThatThrownBy(() -> leetifyWebPlayer.analysis(new SteamId(ME), KEY))
+                .hasMessage("sport.games.leetifyKey");
 
         server.fail(PROFILE, 500);
         assertThatThrownBy(() -> leetifyWebPlayer.analysis(new SteamId(ME), KEY))

@@ -18,7 +18,10 @@ public class JpaCsAccountRepository implements CsAccountRepository {
 
     @Override
     public Optional<SteamId> steamId() {
-        return settingJpaEntityRepository.findById(STEAM_ID).map(SettingJpaEntity::getValue).map(SteamId::new);
+        return settingJpaEntityRepository
+                .findById(STEAM_ID)
+                .map(SettingJpaEntity::getValue)
+                .map(SteamId::new);
     }
 
     @Override

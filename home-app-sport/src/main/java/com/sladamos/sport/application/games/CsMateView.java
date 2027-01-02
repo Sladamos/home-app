@@ -7,11 +7,4 @@ import java.time.Instant;
         name = "SportCsMateView",
         requiredProperties = {"steamId", "name", "avatar", "matches", "wins", "kills", "deaths", "lastAt"})
 public record CsMateView(
-        String steamId,
-        String name,
-        String avatar,
-        int matches,
-        int wins,
-        int kills,
-        int deaths,
-        Instant lastAt) {}
+        String steamId, String name, String avatar, int matches, int wins, int kills, int deaths, Instant lastAt) {}

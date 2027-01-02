@@ -64,8 +64,7 @@ class SportGamesControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keys[0]").value("RIOT"))
                 .andExpect(jsonPath("$.riotKey").doesNotExist());
-        api.putJson("/game-keys/STEAM", "{\"value\":\"STEAM0123456789\"}")
-                .andExpect(jsonPath("$.keys", hasSize(2)));
+        api.putJson("/game-keys/STEAM", "{\"value\":\"STEAM0123456789\"}").andExpect(jsonPath("$.keys", hasSize(2)));
         api.read("/games-settings").andExpect(jsonPath("$.keys[0]").value("STEAM"));
         org.assertj.core.api.Assertions.assertThat(Files.readString(GAMES.resolve("keys.properties")))
                 .contains("RIOT=RGAPI-abc-12345");
@@ -107,14 +106,17 @@ class SportGamesControllerTest {
 
     @Test
     void keepsLolAccountsInTheirOrder() throws Exception {
-        api.putJson("/lol-accounts", "{\"accounts\":[{\"riotId\":\"Sladamos#EUNE\",\"server\":\"EUNE\"},"
-                        + "{\"riotId\":\"Chomik#2137\",\"server\":\"EUW\"}]}")
+        api.putJson(
+                        "/lol-accounts",
+                        "{\"accounts\":[{\"riotId\":\"Sladamos#EUNE\",\"server\":\"EUNE\"},"
+                                + "{\"riotId\":\"Chomik#2137\",\"server\":\"EUW\"}]}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lolAccounts[0].riotId").value("Sladamos#EUNE"))
                 .andExpect(jsonPath("$.lolAccounts[1].server").value("EUW"));
         api.putJson("/lol-accounts", "{\"accounts\":[{\"riotId\":\"Chomik#2137\",\"server\":\"EUW\"}]}")
                 .andExpect(jsonPath("$.lolAccounts", hasSize(1)));
-        api.read("/games-settings").andExpect(jsonPath("$.lolAccounts[0].riotId").value("Chomik#2137"));
+        api.read("/games-settings")
+                .andExpect(jsonPath("$.lolAccounts[0].riotId").value("Chomik#2137"));
 
         api.putJson("/lol-accounts", "{\"accounts\":[{\"riotId\":\"Chomik\",\"server\":\"EUW\"}]}")
                 .andExpect(status().isBadRequest())

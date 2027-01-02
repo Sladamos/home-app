@@ -41,8 +41,9 @@ public class SportGamesSettingsService {
     @Transactional(readOnly = true)
     public GamesSettingsView settings() {
         GameKeys keys = gameKeyRepository.keys();
-        List<GameKey> known =
-                List.of(GameKey.values()).stream().filter(key -> keys.known().contains(key)).toList();
+        List<GameKey> known = List.of(GameKey.values()).stream()
+                .filter(key -> keys.known().contains(key))
+                .toList();
         Optional<SteamId> steamId = csAccountRepository.steamId();
         List<LolAccountView> accounts = lolAccountRepository.accounts().stream()
                 .map(account -> new LolAccountView(account.riotId().value(), account.server()))
@@ -80,7 +81,8 @@ public class SportGamesSettingsService {
     public GamesSettingsView keepLolAccounts(List<LolAccount> accounts) {
         List<LolAccount> distinct = new ArrayList<>();
         accounts.stream()
-                .filter(account -> distinct.stream().noneMatch(kept -> kept.riotId().sameAs(account.riotId())))
+                .filter(account ->
+                        distinct.stream().noneMatch(kept -> kept.riotId().sameAs(account.riotId())))
                 .forEach(distinct::add);
         if (distinct.size() > MOST_LOL_ACCOUNTS) {
             throw new InvalidSportValueException("sport.validation.lolAccounts");
@@ -91,7 +93,8 @@ public class SportGamesSettingsService {
 
     private SteamId resolved(SteamProfileAddress address) {
         GameKeys keys = gameKeyRepository.keys();
-        String key = keys.of(GameKey.STEAM).orElseThrow(() -> new SportRuleViolationException("sport.games.noSteamKey"));
+        String key =
+                keys.of(GameKey.STEAM).orElseThrow(() -> new SportRuleViolationException("sport.games.noSteamKey"));
         return steamPlayer.resolve(address, key);
     }
 }

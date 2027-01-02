@@ -18,6 +18,8 @@ public record LeetifyRecord(
         skills = skills == null ? Optional.empty() : skills;
         matches = matches == null
                 ? List.of()
-                : matches.stream().sorted(Comparator.comparing(CsMatch::finishedAt)).toList();
+                : matches.stream()
+                        .sorted(Comparator.comparing(CsMatch::finishedAt))
+                        .toList();
     }
 }

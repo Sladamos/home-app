@@ -97,7 +97,8 @@ public class FakeGames
     @Override
     public SteamId resolve(SteamProfileAddress address, String key) {
         askedKeys.add(key);
-        return address.steamId().orElseGet(() -> Optional.ofNullable(vanities.get(address.vanity().orElseThrow()))
+        return address.steamId().orElseGet(() -> Optional.ofNullable(
+                        vanities.get(address.vanity().orElseThrow()))
                 .orElseThrow(() -> new SportNotFoundException("sport.games.noSteamProfile")));
     }
 
@@ -109,7 +110,9 @@ public class FakeGames
 
     @Override
     public List<SteamPerson> people(List<SteamId> steamIds, String key) {
-        return people.stream().filter(person -> steamIds.contains(person.steamId())).toList();
+        return people.stream()
+                .filter(person -> steamIds.contains(person.steamId()))
+                .toList();
     }
 
     @Override
@@ -160,7 +163,10 @@ public class FakeGames
 
     @Override
     public Optional<LolGame> game(String gameId, String key) {
-        return games.values().stream().flatMap(List::stream).filter(game -> game.id().equals(gameId)).findFirst();
+        return games.values().stream()
+                .flatMap(List::stream)
+                .filter(game -> game.id().equals(gameId))
+                .findFirst();
     }
 
     @Override

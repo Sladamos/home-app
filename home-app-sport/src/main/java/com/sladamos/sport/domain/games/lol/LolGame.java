@@ -21,7 +21,8 @@ public record LolGame(String id, Instant playedAt, LolQueue queue, int seconds, 
 
     public boolean bestOfTeam(LolParticipant player) {
         return teamOf(player).stream()
-                .max(Comparator.comparingDouble(one -> one.line().ratio() * 10 + one.line().damage() / 1000.0))
+                .max(Comparator.comparingDouble(
+                        one -> one.line().ratio() * 10 + one.line().damage() / 1000.0))
                 .map(best -> best.puuid().equals(player.puuid()))
                 .orElse(false);
     }

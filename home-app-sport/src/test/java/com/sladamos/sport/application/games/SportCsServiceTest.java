@@ -34,19 +34,35 @@ class SportCsServiceTest {
     private static final SteamId OLA = new SteamId("76561197960287931");
     private static final SteamId RIVAL = new SteamId("76561197960287932");
     private static final CsLifetime LIFETIME = new CsLifetime(
-            1100, 1000, 500, 300, 6000, 400, 90000, 17000, 900000, 80, 30,
+            1100,
+            1000,
+            500,
+            300,
+            6000,
+            400,
+            90000,
+            17000,
+            900000,
+            80,
+            30,
             List.of(new CsWeaponKills("AWP", 100), new CsWeaponKills("AK-47", 600)));
 
     private final FakeGames fakeGames = new FakeGames();
     private final SportCsService sportCsService = new SportCsService(
-            fakeGames, fakeGames, fakeGames, fakeGames, fakeGames, new CsViewMapper(), Clock.fixed(NOW, ZoneOffset.UTC));
+            fakeGames,
+            fakeGames,
+            fakeGames,
+            fakeGames,
+            fakeGames,
+            new CsViewMapper(),
+            Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
     void connect() {
         fakeGames.steamId = Optional.of(ME);
         fakeGames.keys = fakeGames.keys.with(GameKey.STEAM, "STEAM0123456789");
-        fakeGames.steamRecord = new SteamRecord(
-                new SteamPerson(ME, "Sladamos", "avatars/me.jpg"), 1864.0, 23.5, Optional.of(LIFETIME));
+        fakeGames.steamRecord =
+                new SteamRecord(new SteamPerson(ME, "Sladamos", "avatars/me.jpg"), 1864.0, 23.5, Optional.of(LIFETIME));
         fakeGames.people.add(new SteamPerson(ME, "Sladamos", "avatars/me.jpg"));
         fakeGames.people.add(new SteamPerson(OLA, "olka", "avatars/ola.jpg"));
     }
@@ -91,8 +107,8 @@ class SportCsServiceTest {
         CsView view = sportCsService.read();
 
         assertThat(view.leetifyKnows()).isTrue();
-        assertThat(view.ranks()).isEqualTo(new CsRanksView(
-                15100, 15230, 6, 1321, new CsSkillsView(61.5, 48.2, 39.9, 0.12, -0.03)));
+        assertThat(view.ranks())
+                .isEqualTo(new CsRanksView(15100, 15230, 6, 1321, new CsSkillsView(61.5, 48.2, 39.9, 0.12, -0.03)));
         assertThat(view.matches()).extracting(CsMatchView::id).containsExactly("p3", "p2", "p1");
         CsMatchView lost = view.matches().get(1);
         assertThat(lost.outcome()).isEqualTo(CsOutcome.LOSS);
