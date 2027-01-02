@@ -18,6 +18,7 @@ import com.sladamos.sport.domain.games.lol.LolTier;
 import com.sladamos.sport.domain.games.lol.RiotId;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -184,7 +185,10 @@ class RiotWebPlayerTest {
     private RiotWebPlayer playerOver(GameWebProperties properties) {
         JsonMapper jsonMapper = JsonMapper.builder().build();
         return new RiotWebPlayer(
-                properties, new GameWebClient(properties, jsonMapper), new StoredLolGames(properties, jsonMapper));
+                properties,
+                new GameWebClient(properties, jsonMapper),
+                new StoredLolGames(properties, jsonMapper),
+                new RiotPause(Clock.systemUTC()));
     }
 
     private String game(String id, int queue, String endedAt) {

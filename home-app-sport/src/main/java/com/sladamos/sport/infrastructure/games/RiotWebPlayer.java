@@ -54,9 +54,14 @@ public class RiotWebPlayer implements RiotPlayer {
     private final GameWebProperties gameWebProperties;
     private final GameWebClient gameWebClient;
     private final StoredLolGames storedLolGames;
+    private final RiotPause riotPause;
 
     public RiotWebPlayer(
-            GameWebProperties gameWebProperties, GameWebClient gameWebClient, StoredLolGames storedLolGames) {
+            GameWebProperties gameWebProperties,
+            GameWebClient gameWebClient,
+            StoredLolGames storedLolGames,
+            RiotPause riotPause) {
+        this.riotPause = riotPause;
         this.gameWebProperties = gameWebProperties;
         this.gameWebClient = gameWebClient;
         this.storedLolGames = storedLolGames;
@@ -224,12 +229,16 @@ public class RiotWebPlayer implements RiotPlayer {
     }
 
     private GameWebAnswer ask(RiotQuestion asked) {
+        if (riotPause.waiting()) {
+            throw new SportServiceUnavailableException(BUSY, null);
+        }
         GameWebAnswer answer =
                 gameWebClient.ask(new GameWebQuestion(asked.address(), Map.of(KEY_HEADER, asked.key()), UNAVAILABLE));
         if (answer.refusedTheKey()) {
             throw new SportServiceUnavailableException(WRONG_KEY, null);
         }
         if (answer.tooMany()) {
+            riotPause.waitFor(answer.waitFor());
             throw new SportServiceUnavailableException(BUSY, null);
         }
         if (!answer.succeeded() && !answer.missing()) {

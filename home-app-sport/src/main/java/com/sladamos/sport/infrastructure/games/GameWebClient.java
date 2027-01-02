@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -37,7 +38,12 @@ public class GameWebClient {
         question.headers().forEach(request::header);
         try {
             HttpResponse<String> response = httpClient.send(request.build(), HttpResponse.BodyHandlers.ofString());
-            return new GameWebAnswer(response.statusCode(), response.body());
+            Duration waitFor = response.headers()
+                    .firstValue("Retry-After")
+                    .filter(seconds -> seconds.strip().matches("\\d{1,6}"))
+                    .map(seconds -> Duration.ofSeconds(Long.parseLong(seconds.strip())))
+                    .orElse(Duration.ZERO);
+            return new GameWebAnswer(response.statusCode(), response.body(), waitFor);
         } catch (IOException exception) {
             throw new SportServiceUnavailableException(question.unavailable(), exception);
         } catch (InterruptedException exception) {
