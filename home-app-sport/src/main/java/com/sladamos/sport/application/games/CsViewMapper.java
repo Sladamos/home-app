@@ -1,5 +1,7 @@
 package com.sladamos.sport.application.games;
 
+import com.sladamos.sport.domain.games.cs.CsHabitReport;
+import com.sladamos.sport.domain.games.cs.CsHabitStanding;
 import com.sladamos.sport.domain.games.cs.CsLifetime;
 import com.sladamos.sport.domain.games.cs.CsMatch;
 import com.sladamos.sport.domain.games.cs.CsMatchPlayer;
@@ -19,6 +21,32 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CsViewMapper {
+
+    private static final double KEPT_DIGITS = 100.0;
+
+    public CsHabitsView habitsOf(CsHabitReport report) {
+        return new CsHabitsView(
+                report.weaknesses().stream().map(this::habitOf).toList(),
+                report.strengths().stream().map(this::habitOf).toList(),
+                report.proPlayers());
+    }
+
+    private CsHabitView habitOf(CsHabitStanding standing) {
+        return new CsHabitView(
+                standing.habit().name(),
+                rounded(standing.you()),
+                rounded(standing.level()),
+                standing.pro().map(this::rounded).orElse(null),
+                standing.habit().lowest(),
+                standing.habit().highest(),
+                standing.habit().lowerIsBetter(),
+                standing.trend().name(),
+                standing.recent().stream().map(this::rounded).toList());
+    }
+
+    private double rounded(double value) {
+        return Math.round(value * KEPT_DIGITS) / KEPT_DIGITS;
+    }
 
     public CsProfileView profileOf(SteamRecord steam) {
         return new CsProfileView(

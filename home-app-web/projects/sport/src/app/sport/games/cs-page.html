@@ -135,6 +135,10 @@
       }
     </div>
 
+    @if (cs.habits.weaknesses.length) {
+      <app-cs-habits [habits]="cs.habits" />
+    }
+
     @if (charts().length) {
       <div class="chart-cards">
         @for (chart of charts(); track chart.source) {

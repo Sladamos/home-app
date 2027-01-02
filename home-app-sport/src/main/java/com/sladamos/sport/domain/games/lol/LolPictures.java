@@ -8,11 +8,17 @@ public interface LolPictures {
 
     String championNameOf(int championId);
 
-    String item(int item);
+    String itemPicture(int item);
+
+    String itemNameOf(int item);
 
     String spell(int spell);
 
     String rune(int rune);
+
+    String runeNameOf(int rune);
+
+    String shard(int shard);
 
     String profileIcon(int icon);
 

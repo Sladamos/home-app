@@ -82,7 +82,13 @@
           data-testid="lol-live-open"
           (click)="lolService.openLive(account.riotId)"
         >
-          {{ t('sport.games.lol.showTeams') }}
+          {{
+            t(
+              account.live!.queue === 'SOLO' || account.live!.queue === 'FLEX'
+                ? 'sport.games.lol.showTeamsAndBuild'
+                : 'sport.games.lol.showTeams'
+            )
+          }}
         </button>
       </div>
     }

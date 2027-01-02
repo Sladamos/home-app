@@ -1,17 +1,21 @@
 package com.sladamos.sport.infrastructure.games;
 
 import com.sladamos.sport.domain.exception.SportServiceUnavailableException;
+import com.sladamos.sport.domain.games.cs.CsHabit;
+import com.sladamos.sport.domain.games.cs.CsHabitReadings;
 import com.sladamos.sport.domain.games.cs.CsMatch;
 import com.sladamos.sport.domain.games.cs.CsMatchPlayer;
 import com.sladamos.sport.domain.games.cs.CsMultikills;
 import com.sladamos.sport.domain.games.cs.CsSkills;
 import com.sladamos.sport.domain.games.cs.CsSource;
 import com.sladamos.sport.domain.games.cs.LeetifyPlayer;
+import com.sladamos.sport.domain.games.cs.LeetifyProfile;
 import com.sladamos.sport.domain.games.cs.LeetifyRecord;
 import com.sladamos.sport.domain.games.cs.SteamId;
 import java.net.URI;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +33,8 @@ public class LeetifyWebPlayer implements LeetifyPlayer {
     private static final String KEY_HEADER = "_leetify_key";
     private static final String MAP_PREFIX = "de_";
     private static final int PREMIER_RATINGS = 1000;
+    private static final double PERCENT = 100;
+    private static final double MILLISECONDS = 1000;
 
     private final GameWebProperties gameWebProperties;
     private final GameWebClient gameWebClient;
@@ -101,7 +107,91 @@ public class LeetifyWebPlayer implements LeetifyPlayer {
                         player.path("multi3k").asInt(),
                         player.path("multi4k").asInt(),
                         player.path("multi5k").asInt()),
-                player.path("mvps").asInt());
+                player.path("mvps").asInt(),
+                matchHabitsOf(player));
+    }
+
+    @Override
+    public Optional<LeetifyProfile> profile(SteamId steamId, String key) {
+        return json(new LeetifyQuestion("/v3/profile", steamId), key)
+                .map(found -> new LeetifyProfile(
+                        steamId,
+                        whole(found.path("ranks").path("faceit")),
+                        !found.path("bans").isEmpty(),
+                        profileHabitsOf(found.path("stats")),
+                        found.path("recent_teammates")
+                                .valueStream()
+                                .map(mate -> mate.path("steam64_id").asString(""))
+                                .filter(id -> id.matches("\\d{17}"))
+                                .map(SteamId::new)
+                                .toList()));
+    }
+
+    @Override
+    public List<SteamId> lobbiesOf(SteamId steamId, String key) {
+        return json(new LeetifyQuestion("/v3/profile/matches", steamId), key).stream()
+                .flatMap(JsonNode::valueStream)
+                .flatMap(match -> match.path("stats").valueStream())
+                .map(player -> player.path("steam64_id").asString(""))
+                .filter(id -> id.matches("\\d{17}") && !id.equals(steamId.value()))
+                .distinct()
+                .map(SteamId::new)
+                .toList();
+    }
+
+    private CsHabitReadings matchHabitsOf(JsonNode player) {
+        Map<CsHabit, Double> habits = new EnumMap<>(CsHabit.class);
+        habits.put(CsHabit.UTILITY_ON_DEATH, number(player.path("utility_on_death_avg")));
+        if (player.path("trade_kill_opportunities").asInt() > 0) {
+            habits.put(CsHabit.REFRAGS, percentOf(player.path("trade_kills_success_percentage")));
+        }
+        if (player.path("counter_strafing_shots_all").asInt() > 0) {
+            habits.put(CsHabit.COUNTER_STRAFING, percentOf(player.path("counter_strafing_shots_good_ratio")));
+        }
+        if (player.path("preaim").asDouble() > 0) {
+            habits.put(CsHabit.CROSSHAIR_PLACEMENT, player.path("preaim").asDouble());
+        }
+        int flashes = player.path("flashbang_thrown").asInt();
+        if (flashes > 0) {
+            habits.put(CsHabit.TEAMFLASHES, player.path("flashbang_hit_friend").asDouble() / flashes);
+        }
+        if (player.path("reaction_time").asDouble() > 0) {
+            habits.put(CsHabit.REACTION_TIME, player.path("reaction_time").asDouble() * MILLISECONDS);
+        }
+        if (player.path("shots_fired").asInt() > 0) {
+            habits.put(CsHabit.HEADSHOT_ACCURACY, percentOf(player.path("accuracy_head")));
+            habits.put(CsHabit.SPRAY_ACCURACY, percentOf(player.path("spray_accuracy")));
+        }
+        if (player.path("shots_fired_enemy_spotted").asInt() > 0) {
+            habits.put(CsHabit.SPOTTED_ACCURACY, percentOf(player.path("accuracy_enemy_spotted")));
+        }
+        if (player.path("flashbang_hit_foe").asInt() > 0) {
+            habits.put(CsHabit.ENEMY_FLASHES, number(player.path("flashbang_hit_foe_avg_duration")));
+        }
+        return new CsHabitReadings(habits);
+    }
+
+    private CsHabitReadings profileHabitsOf(JsonNode stats) {
+        Map<CsHabit, Double> habits = new EnumMap<>(CsHabit.class);
+        habits.put(CsHabit.UTILITY_ON_DEATH, number(stats.path("utility_on_death_avg")));
+        habits.put(CsHabit.REFRAGS, number(stats.path("trade_kills_success_percentage")));
+        habits.put(CsHabit.COUNTER_STRAFING, number(stats.path("counter_strafing_good_shots_ratio")));
+        habits.put(CsHabit.CROSSHAIR_PLACEMENT, number(stats.path("preaim")));
+        habits.put(CsHabit.TEAMFLASHES, number(stats.path("flashbang_hit_friend_per_flashbang")));
+        habits.put(CsHabit.REACTION_TIME, number(stats.path("reaction_time_ms")));
+        habits.put(CsHabit.HEADSHOT_ACCURACY, number(stats.path("accuracy_head")));
+        habits.put(CsHabit.SPRAY_ACCURACY, number(stats.path("spray_accuracy")));
+        habits.put(CsHabit.SPOTTED_ACCURACY, number(stats.path("accuracy_enemy_spotted")));
+        habits.put(CsHabit.ENEMY_FLASHES, number(stats.path("flashbang_hit_foe_avg_duration")));
+        return new CsHabitReadings(habits);
+    }
+
+    private Double number(JsonNode value) {
+        return value.isNumber() ? value.asDouble() : null;
+    }
+
+    private Double percentOf(JsonNode ratio) {
+        return ratio.isNumber() ? ratio.asDouble() * PERCENT : null;
     }
 
     private CsSource sourceOf(JsonNode recent, Optional<Integer> rank) {

@@ -4,6 +4,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CsMatch, CsSource } from '../data/games-models';
 import { ChartSeries } from '../shared/chart-models';
 import { LineChart } from '../shared/line-chart';
+import { CsHabitsCard } from './cs-habits';
 import { CsMatchDialog } from './cs-match-dialog';
 import { CsSourceChoice, CsStatsService } from './cs-stats.service';
 import { CsService } from './cs.service';
@@ -18,7 +19,15 @@ const BAD_SHARE = 45;
 
 @Component({
   selector: 'app-cs-page',
-  imports: [CsMatchDialog, FaceitBadge, GamesTop, LineChart, PremierBadge, TranslocoDirective],
+  imports: [
+    CsHabitsCard,
+    CsMatchDialog,
+    FaceitBadge,
+    GamesTop,
+    LineChart,
+    PremierBadge,
+    TranslocoDirective,
+  ],
   templateUrl: './cs-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

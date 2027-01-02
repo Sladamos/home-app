@@ -1,50 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
 import { SettingsBox } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { GameKey, LOL_SERVERS, LolServer } from '../data/games-models';
+import { LOL_SERVERS, LolServer } from '../data/games-models';
 import { GamesSettingsService } from './games-settings.service';
 
 @Component({
-  selector: 'app-game-key-state',
-  imports: [TranslocoDirective],
-  template: `
-    <div class="games-setting-row" *transloco="let t" [attr.data-testid]="'game-key-' + key()">
-      <span>{{ t('sport.games.keys.' + key()) }}</span>
-      @if (gamesSettingsService.knows(key())) {
-        <span class="meta">{{ t('sport.games.keyKnown') }}</span>
-      } @else {
-        <span class="meta">
-          {{ t('sport.games.keyMissing') }} <code>{{ property() }}</code>
-        </span>
-      }
-    </div>
-  `,
-  styles: `
-    :host {
-      display: contents;
-    }
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class GameKeyState {
-  protected readonly gamesSettingsService = inject(GamesSettingsService);
-  readonly key = input.required<GameKey>();
-  protected readonly property = computed(
-    () => `home-app.sport.games.keys.${this.key().toLowerCase()}`,
-  );
-}
-
-@Component({
   selector: 'app-games-settings',
-  imports: [GameKeyState, SettingsBox, TranslocoDirective],
+  imports: [SettingsBox, TranslocoDirective],
   template: `
     <app-settings-box
       *transloco="let t"
@@ -80,11 +42,8 @@ export class GameKeyState {
           }
         </span>
       </form>
-      <app-game-key-state key="STEAM" />
-      <app-game-key-state key="LEETIFY" />
 
       <h4 class="games-settings-part">{{ t('sport.side.lol') }}</h4>
-      <app-game-key-state key="RIOT" />
       <ul class="games-accounts" data-testid="lol-accounts">
         @for (account of gamesSettingsService.settings()?.lolAccounts ?? []; track account.riotId) {
           <li data-testid="lol-account-row">

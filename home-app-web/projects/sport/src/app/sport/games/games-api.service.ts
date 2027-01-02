@@ -2,25 +2,33 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import {
+  SportCsHabitView,
   SportCsMatchView,
   SportCsView,
   SportGamesSettingsView,
   SportLolAccountStateView,
+  SportLolBuildAdviceView,
   SportLolGameView,
   SportLolLiveGameView,
   SportLolMatchView,
+  SportLolOptionalItemView,
   SportLolRankView,
   SportLolView,
 } from '../../api/sport';
 import {
+  CsHabit,
+  CsHabitName,
+  CsHabitTrend,
   CsMatch,
   CsRecord,
   GamesSettings,
   LolAccount,
   LolAccountState,
   LolGame,
+  LolBuildAdvice,
   LolLiveGame,
   LolMatch,
+  LolOptionalItem,
   LolRank,
   LolRecord,
   LolServer,
@@ -75,6 +83,7 @@ export class GamesApiService {
       map((match) => ({
         ...match,
         players: match.players.map((player) => ({ ...player, rank: this.rankOf(player.rank) })),
+        build: this.buildOf(match.build),
       })),
     );
   }
@@ -90,8 +99,27 @@ export class GamesApiService {
           rank: this.rankOf(player.rank),
           winShare: known(player.winShare),
         })),
+        build: this.buildOf(live.build),
       })),
     );
+  }
+
+  private buildOf(view: SportLolBuildAdviceView | null | undefined): LolBuildAdvice | null {
+    if (!view) {
+      return null;
+    }
+    const optional = (item: SportLolOptionalItemView): LolOptionalItem => ({
+      ...item,
+      against: known(item.against),
+    });
+    return {
+      ...view,
+      rival: known(view.rival),
+      builds: view.builds.map((build) => ({ ...build, boots: known(build.boots) })),
+      defensive: view.defensive.map(optional),
+      offensive: view.offensive.map(optional),
+      yours: view.yours ? { ...view.yours, missed: view.yours.missed.map(optional) } : null,
+    };
   }
 
   private settingsOf(view: SportGamesSettingsView): GamesSettings {
@@ -114,6 +142,20 @@ export class GamesApiService {
       killsPerDeathChange: known(view.killsPerDeathChange),
       ranks,
       matches: view.matches.map((match) => this.csMatchOf(match)),
+      habits: {
+        proPlayers: view.habits.proPlayers,
+        weaknesses: view.habits.weaknesses.map((habit) => this.csHabitOf(habit)),
+        strengths: view.habits.strengths.map((habit) => this.csHabitOf(habit)),
+      },
+    };
+  }
+
+  private csHabitOf(view: SportCsHabitView): CsHabit {
+    return {
+      ...view,
+      habit: view.habit as CsHabitName,
+      trend: view.trend as CsHabitTrend,
+      pro: known(view.pro),
     };
   }
 

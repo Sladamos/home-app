@@ -1,5 +1,4 @@
 export type GameKey = 'STEAM' | 'LEETIFY' | 'RIOT';
-export const GAME_KEYS: readonly GameKey[] = ['STEAM', 'LEETIFY', 'RIOT'];
 export type LolServer = 'EUNE' | 'EUW';
 export const LOL_SERVERS: readonly LolServer[] = ['EUNE', 'EUW'];
 export type LolQueue = 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
@@ -123,6 +122,39 @@ export interface CsMultikills {
   readonly five: number;
 }
 
+export const CS_HABITS = [
+  'UTILITY_ON_DEATH',
+  'REFRAGS',
+  'COUNTER_STRAFING',
+  'CROSSHAIR_PLACEMENT',
+  'TEAMFLASHES',
+  'REACTION_TIME',
+  'HEADSHOT_ACCURACY',
+  'SPRAY_ACCURACY',
+  'SPOTTED_ACCURACY',
+  'ENEMY_FLASHES',
+] as const;
+export type CsHabitName = (typeof CS_HABITS)[number];
+export type CsHabitTrend = 'IMPROVING' | 'STEADY' | 'WORSENING' | 'UNKNOWN';
+
+export interface CsHabit {
+  readonly habit: CsHabitName;
+  readonly you: number;
+  readonly level: number;
+  readonly pro: number | null;
+  readonly lowest: number;
+  readonly highest: number;
+  readonly lowerIsBetter: boolean;
+  readonly trend: CsHabitTrend;
+  readonly recent: readonly number[];
+}
+
+export interface CsHabits {
+  readonly weaknesses: readonly CsHabit[];
+  readonly strengths: readonly CsHabit[];
+  readonly proPlayers: number;
+}
+
 export interface CsRecord {
   readonly readAt: string;
   readonly profile: CsProfile;
@@ -134,6 +166,7 @@ export interface CsRecord {
   readonly matches: readonly CsMatch[];
   readonly mates: readonly CsMate[];
   readonly multikills: CsMultikills;
+  readonly habits: CsHabits;
 }
 
 export interface LolRank {
@@ -236,6 +269,72 @@ export interface LolMatchPlayer {
   readonly rank: LolRank | null;
 }
 
+export interface LolPicture {
+  readonly id: number;
+  readonly name: string;
+  readonly picture: string;
+}
+
+export interface LolPick {
+  readonly championId: number;
+  readonly name: string;
+  readonly picture: string;
+}
+
+export interface LolBuild {
+  readonly items: readonly LolPicture[];
+  readonly boots: LolPicture | null;
+  readonly games: number;
+  readonly winShare: number;
+}
+
+export interface LolOptionalItem {
+  readonly item: LolPicture;
+  readonly share: number;
+  readonly fits: boolean;
+  readonly against: LolPick | null;
+  readonly againstShare: number;
+}
+
+export interface LolRunePage {
+  readonly primaryStyle: LolPicture;
+  readonly primary: readonly LolPicture[];
+  readonly subStyle: LolPicture;
+  readonly sub: readonly LolPicture[];
+  readonly shards: readonly LolPicture[];
+  readonly games: number;
+  readonly winShare: number;
+}
+
+export interface LolCheckedItem {
+  readonly item: LolPicture;
+  readonly fits: boolean;
+}
+
+export interface LolBuildCheck {
+  readonly items: readonly LolCheckedItem[];
+  readonly missed: readonly LolOptionalItem[];
+}
+
+export interface LolBuildAdvice {
+  readonly patch: string;
+  readonly olderPatch: boolean;
+  readonly games: number;
+  readonly rivalGames: number;
+  readonly position: string;
+  readonly you: LolPick;
+  readonly rival: LolPick | null;
+  readonly builds: readonly LolBuild[];
+  readonly start: readonly LolPicture[];
+  readonly defensive: readonly LolOptionalItem[];
+  readonly offensive: readonly LolOptionalItem[];
+  readonly runes: readonly LolRunePage[];
+  readonly spells: readonly LolPicture[];
+  readonly skillOrder: readonly string[];
+  readonly firstSkills: readonly string[];
+  readonly yours: LolBuildCheck | null;
+}
+
 export interface LolMatch {
   readonly id: string;
   readonly queue: LolQueue;
@@ -243,6 +342,7 @@ export interface LolMatch {
   readonly seconds: number;
   readonly splash: string;
   readonly players: readonly LolMatchPlayer[];
+  readonly build: LolBuildAdvice | null;
 }
 
 export interface LolLivePlayer {
@@ -261,4 +361,5 @@ export interface LolLiveGame {
   readonly queue: LolQueue;
   readonly startedAt: string;
   readonly players: readonly LolLivePlayer[];
+  readonly build: LolBuildAdvice | null;
 }

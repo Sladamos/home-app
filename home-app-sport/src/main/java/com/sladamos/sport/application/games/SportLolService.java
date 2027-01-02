@@ -37,6 +37,7 @@ public class SportLolService {
     private final RiotPlayer riotPlayer;
     private final LolRankHistoryRepository lolRankHistoryRepository;
     private final LolViewMapper lolViewMapper;
+    private final SportLolBuildService sportLolBuildService;
     private final Clock clock;
     private final LolPointChanges lolPointChanges = new LolPointChanges();
 
@@ -46,12 +47,14 @@ public class SportLolService {
             RiotPlayer riotPlayer,
             LolRankHistoryRepository lolRankHistoryRepository,
             LolViewMapper lolViewMapper,
+            SportLolBuildService sportLolBuildService,
             @Qualifier("sportClock") Clock clock) {
         this.lolAccountRepository = lolAccountRepository;
         this.gameKeyRepository = gameKeyRepository;
         this.riotPlayer = riotPlayer;
         this.lolRankHistoryRepository = lolRankHistoryRepository;
         this.lolViewMapper = lolViewMapper;
+        this.sportLolBuildService = sportLolBuildService;
         this.clock = clock;
     }
 
@@ -82,7 +85,9 @@ public class SportLolService {
         List<LolAccount> accounts = lolAccountRepository.accounts();
         Map<String, List<LolRank>> ranks = ranksOf(
                 game.participants().stream().map(LolParticipant::puuid).toList(), new RankQuestion(server, key));
-        return lolViewMapper.matchOf(new LolMatchReading(game, accounts, ranks));
+        LolMatchReading reading = new LolMatchReading(game, accounts, ranks);
+        LolMatchView match = lolViewMapper.matchOf(reading);
+        return sportLolBuildService.buildOf(reading).map(match::withBuild).orElse(match);
     }
 
     public LolLiveGameView live(RiotId riotId) {
@@ -97,7 +102,9 @@ public class SportLolService {
                 .orElseThrow(() -> new SportNotFoundException("sport.games.notPlaying"));
         Map<String, List<LolRank>> ranks = ranksOf(
                 live.players().stream().map(LolLivePlayer::puuid).toList(), new RankQuestion(account.server(), key));
-        return lolViewMapper.liveOf(new LolLiveReading(account, summoner, live, ranks));
+        LolLiveReading reading = new LolLiveReading(account, summoner, live, ranks);
+        LolLiveGameView view = lolViewMapper.liveOf(reading);
+        return sportLolBuildService.buildOf(reading).map(view::withBuild).orElse(view);
     }
 
     private LolAccountReading readingOf(LolAccount account, String key) {

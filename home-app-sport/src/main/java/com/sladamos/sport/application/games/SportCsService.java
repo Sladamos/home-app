@@ -5,9 +5,13 @@ import com.sladamos.sport.domain.games.GameKey;
 import com.sladamos.sport.domain.games.GameKeyRepository;
 import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.cs.CsAccountRepository;
+import com.sladamos.sport.domain.games.cs.CsHabitComparison;
+import com.sladamos.sport.domain.games.cs.CsHabitReport;
 import com.sladamos.sport.domain.games.cs.CsHistoryRepository;
 import com.sladamos.sport.domain.games.cs.CsLifetime;
 import com.sladamos.sport.domain.games.cs.CsMatches;
+import com.sladamos.sport.domain.games.cs.CsScoutRepository;
+import com.sladamos.sport.domain.games.cs.CsScoutedPlayer;
 import com.sladamos.sport.domain.games.cs.CsSnapshot;
 import com.sladamos.sport.domain.games.cs.CsSource;
 import com.sladamos.sport.domain.games.cs.LeetifyPlayer;
@@ -38,6 +42,7 @@ public class SportCsService {
     private final SteamPlayer steamPlayer;
     private final LeetifyPlayer leetifyPlayer;
     private final CsHistoryRepository csHistoryRepository;
+    private final CsScoutRepository csScoutRepository;
     private final Clock clock;
     private final CsViewMapper csViewMapper;
 
@@ -47,6 +52,7 @@ public class SportCsService {
             SteamPlayer steamPlayer,
             LeetifyPlayer leetifyPlayer,
             CsHistoryRepository csHistoryRepository,
+            CsScoutRepository csScoutRepository,
             CsViewMapper csViewMapper,
             @Qualifier("sportClock") Clock clock) {
         this.csAccountRepository = csAccountRepository;
@@ -54,6 +60,7 @@ public class SportCsService {
         this.steamPlayer = steamPlayer;
         this.leetifyPlayer = leetifyPlayer;
         this.csHistoryRepository = csHistoryRepository;
+        this.csScoutRepository = csScoutRepository;
         this.csViewMapper = csViewMapper;
         this.clock = clock;
     }
@@ -77,6 +84,10 @@ public class SportCsService {
                 .map(player -> player.steamId())
                 .distinct()
                 .toList();
+        csScoutRepository.seed(
+                players.stream().filter(player -> !player.equals(steamId)).toList());
+        List<CsScoutedPlayer> scouted = csScoutRepository.scouted();
+        CsHabitReport habits = new CsHabitComparison(matches, scouted, now).report();
         List<SteamPerson> people = steamPlayer.people(players, steamKey);
         Map<SteamId, SteamPerson> peopleById =
                 people.stream().collect(Collectors.toMap(SteamPerson::steamId, Function.identity(), (one, two) -> one));
@@ -92,7 +103,8 @@ public class SportCsService {
                         .orElse(null),
                 csViewMapper.matchesOf(readings),
                 csViewMapper.matesOf(readings),
-                csViewMapper.multikillsOf(matches.multikills()));
+                csViewMapper.multikillsOf(matches.multikills()),
+                csViewMapper.habitsOf(habits));
     }
 
     private Optional<Double> changeOf(CsLifetime lifetime, Instant now) {

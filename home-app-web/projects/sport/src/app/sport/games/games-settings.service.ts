@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ToastService } from '@home-app/shell';
 import { Observable, finalize, tap } from 'rxjs';
-import { GameKey, GamesSettings, LolAccount } from '../data/games-models';
+import { GamesSettings, LolAccount } from '../data/games-models';
 import { messageKeyOf } from '../shared/problem-message';
 import { GamesApiService } from './games-api.service';
 
@@ -22,10 +22,6 @@ export class GamesSettingsService {
 
   refresh(): Observable<GamesSettings> {
     return this.gamesApiService.settings().pipe(tap((settings) => this.kept.set(settings)));
-  }
-
-  knows(key: GameKey): boolean {
-    return this.kept()?.keys.includes(key) ?? false;
   }
 
   connectSteam(profile: string): void {

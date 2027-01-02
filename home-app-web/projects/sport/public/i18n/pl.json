@@ -687,14 +687,7 @@
       "climb": "↑ {{metres}} m"
     },
     "games": {
-      "accountsAndKeys": "Konta i klucze",
-      "keys": {
-        "STEAM": "Klucz Steam Web API",
-        "LEETIFY": "Klucz Leetify",
-        "RIOT": "Klucz Riot API"
-      },
-      "keyKnown": "jest w konfiguracji",
-      "keyMissing": "brak, dopisz do pliku konfiguracji:",
+      "accountsAndKeys": "Konta",
       "steamProfile": "Profil Steam",
       "steamProfileHint": "link do profilu albo SteamID",
       "steamKept": "Profil Steam zapisany",
@@ -713,9 +706,9 @@
       "last": "Ostatnio",
       "withYou": "z Tobą",
       "minutes": "{{minutes}} min",
-      "noSteamKey": "Brak klucza Steam w konfiguracji",
-      "noCsAccount": "Najpierw wpisz profil Steam w Konta i klucze",
-      "noRiotKey": "Brak klucza Riot w konfiguracji",
+      "noSteamKey": "Brak klucza Steam. Dopisz home-app.sport.games.keys.steam do pliku konfiguracji",
+      "noCsAccount": "Najpierw wpisz profil Steam w Konta",
+      "noRiotKey": "Brak klucza Riot. Dopisz home-app.sport.games.keys.riot do pliku konfiguracji",
       "steamUnavailable": "Steam teraz nie odpowiada",
       "steamKey": "Steam nie przyjął klucza",
       "noSteamProfile": "Nie ma takiego profilu Steam",
@@ -729,7 +722,7 @@
       "notPlaying": "To konto już nie jest w grze",
       "historyUnavailable": "Nie udało się zapisać historii gier",
       "cs": {
-        "noAccount": "Wpisz profil Steam w Konta i klucze",
+        "noAccount": "Wpisz profil Steam w Konta",
         "hours": "Steam · {{hours}} h w CS2 · {{recent}} h przez 2 tygodnie",
         "recentHours": "{{hours}} h przez 2 tygodnie",
         "elo": "ELO",
@@ -757,7 +750,7 @@
         "played": "Mecze",
         "openMatch": "Pokaż mecz na mapie {{map}}",
         "noneOfSource": "Brak meczów z tego miejsca",
-        "noMatches": "Mecze i rangi pokażą się po wpisaniu klucza Leetify",
+        "noMatches": "Mecze i rangi pokażą się po dopisaniu home-app.sport.games.keys.leetify do pliku konfiguracji",
         "weapons": "Bronie",
         "multikills": "Multikille",
         "three": "3 zabójstwa w rundzie",
@@ -778,10 +771,109 @@
           "many": "{{count}} meczów · {{kd}} K/D",
           "other": "{{count}} meczu · {{kd}} K/D"
         },
-        "heading": "Counter-Strike 2"
+        "heading": "Counter-Strike 2",
+        "habits": {
+          "heading": "Nad czym pracować",
+          "weakest": "od najsłabszego",
+          "strong": "Mocne strony:",
+          "you": "Ty",
+          "level": "Twój poziom",
+          "pro": "Pro",
+          "practise": "Jak ćwiczyć",
+          "inMonth": "w 30 dni",
+          "trend": {
+            "IMPROVING": "▲ poprawiasz się",
+            "STEADY": "● bez zmian",
+            "WORSENING": "▼ pogarszasz się"
+          },
+          "lastMatches": "Ostatnie mecze",
+          "howTo": "Jak ćwiczyć",
+          "proLine": "{{count}} graczy FACEIT poziom 10",
+          "strength": "{{name}}: {{value}}",
+          "UTILITY_ON_DEATH": {
+            "name": "Niewykorzystane granaty",
+            "desc": "wartość granatów, które masz jeszcze przy śmierci",
+            "what": "Giniesz z granatami wartymi średnio {{value}}. Te pieniądze przepadają, a drużyna nie dostaje smoke’a ani flasha.",
+            "how1": "Rzuć granat, zanim wejdziesz w kontakt, nie po.",
+            "how2": "Naucz się 2–3 smoke’ów i 1 flasha na każdą mapę, którą grasz najczęściej (np. mapy Yprac z Warsztatu).",
+            "how3": "Pod koniec przegrywanej rundy rzuć wszystko, co masz."
+          },
+          "REFRAGS": {
+            "name": "Refragi",
+            "desc": "ile szans na refraga kończy się zabiciem zabójcy kolegi",
+            "what": "Gdy kolega ginie obok Ciebie, rzadko robisz refraga, więc przeciwnik wychodzi na plus.",
+            "how1": "Graj blisko kolegi, który wchodzi pierwszy, na odległość jednego peeka.",
+            "how2": "Gdy kolega zginie, od razu peekuj kąt, z którego strzelał zabójca.",
+            "how3": "Na deathmatchu ćwicz wejścia w parze: jeden peekuje, drugi robi refraga."
+          },
+          "COUNTER_STRAFING": {
+            "name": "Counter-strafing",
+            "desc": "ile strzałów oddajesz dopiero po zatrzymaniu",
+            "what": "Część strzałów oddajesz, zanim się zatrzymasz, a w ruchu pociski lecą losowo.",
+            "how1": "Przed strzałem puść klawisz ruchu i krótko naciśnij przeciwny.",
+            "how2": "Ćwicz na mapie Aim Botz: strzelaj tylko po zatrzymaniu, 10 minut przed graniem.",
+            "how3": "Włącz cl_showpos 1 i sprawdzaj, czy prędkość spada do zera przed strzałem."
+          },
+          "CROSSHAIR_PLACEMENT": {
+            "name": "Crosshair placement",
+            "desc": "o ile stopni celownik mija głowę, gdy widzisz przeciwnika",
+            "what": "Gdy widzisz przeciwnika, celownik jest daleko od jego głowy, więc tracisz czas na dociąganie.",
+            "how1": "Trzymaj celownik na wysokości głowy, przy krawędzi ściany, zza której może wyjść przeciwnik.",
+            "how2": "Przejdź mapę offline i sprawdzaj każdy kąt celownikiem na wysokości głowy.",
+            "how3": "Graj mapy prefire z Warsztatu dla map ze swojej puli."
+          },
+          "TEAMFLASHES": {
+            "name": "Teamflashe",
+            "desc": "ilu kolegów oślepia średnio jeden Twój flash",
+            "what": "Twoje flashe oślepiają kolegów częściej niż u innych graczy z Twoich meczów.",
+            "how1": "Zanim rzucisz, powiedz drużynie „flash” i odczekaj chwilę.",
+            "how2": "Rzucaj flashe tak, żeby wybuchały za ścianą, w którą koledzy nie patrzą.",
+            "how3": "Naucz się pop-flashy na swoich mapach (mapy Yprac z Warsztatu)."
+          },
+          "REACTION_TIME": {
+            "name": "Czas reakcji",
+            "desc": "ile mija od zobaczenia przeciwnika do strzału",
+            "what": "Od zobaczenia przeciwnika do strzału mija u Ciebie więcej czasu niż u innych graczy z Twoich meczów.",
+            "how1": "Rozgrzewaj się 10 minut przed graniem (Aim Botz albo deathmatch).",
+            "how2": "Trzymaj celownik tam, gdzie wyjdzie przeciwnik, wtedy nie musisz go szukać.",
+            "how3": "Graj wyspany i przy wysokim FPS."
+          },
+          "HEADSHOT_ACCURACY": {
+            "name": "Celność w głowę",
+            "desc": "ile trafień trafia w głowę",
+            "what": "Za mało Twoich trafień trafia w głowę.",
+            "how1": "Trzymaj celownik na wysokości głowy.",
+            "how2": "Na deathmatchu graj w trybie tylko headshotów.",
+            "how3": "Ćwicz pierwszy strzał na Aim Botz, bez serii."
+          },
+          "SPRAY_ACCURACY": {
+            "name": "Kontrola serii",
+            "desc": "ile strzałów z serii trafia",
+            "what": "Z Twoich dłuższych serii trafia mniej pocisków niż u innych graczy z Twoich meczów.",
+            "how1": "Naucz się wzoru serii AK-47 i M4 na mapie recoil z Warsztatu.",
+            "how2": "Na dalekim dystansie strzelaj krótkimi seriami po 3–5 pocisków.",
+            "how3": "Codziennie 5 minut serii w ścianę, pilnując, żeby dziury były w jednym miejscu."
+          },
+          "SPOTTED_ACCURACY": {
+            "name": "Celność w pojedynkach",
+            "desc": "ile strzałów trafia, gdy widzisz przeciwnika",
+            "what": "Gdy widzisz przeciwnika, trafiasz rzadziej niż inni gracze z Twoich meczów.",
+            "how1": "Strzelaj dopiero po zatrzymaniu (counter-strafing).",
+            "how2": "Na dalekim dystansie strzelaj pojedynczo albo krótką serią.",
+            "how3": "Rozgrzewaj się na deathmatchu przed meczem."
+          },
+          "ENEMY_FLASHES": {
+            "name": "Oślepianie wrogów",
+            "desc": "na ile sekund Twój flash oślepia przeciwnika",
+            "what": "Twoje flashe oślepiają przeciwników krócej niż u innych graczy z Twoich meczów.",
+            "how1": "Rzucaj flashe tak, żeby wybuchały w powietrzu nad przeciwnikiem, nie na ziemi.",
+            "how2": "Naucz się pop-flashy odbijanych od ściany na swoich mapach.",
+            "how3": "Po rzuceniu flasha od razu wchodź, zanim przeciwnik odzyska wzrok."
+          }
+        }
       },
       "lol": {
-        "noAccount": "Dodaj konto LoL w Konta i klucze",
+        "noAccount": "Dodaj konto LoL w Konta",
         "account": "Konto",
         "allAccounts": "Wszystkie konta",
         "queue": "Tryb",
@@ -879,6 +971,74 @@
           "few": "{{count}} gry",
           "many": "{{count}} gier",
           "other": "{{count}} gry"
+        },
+        "tabs": {
+          "board": "Tabela wyników",
+          "build": "Build najlepszych",
+          "liveBuild": "Build na ten mecz",
+          "teams": "Składy"
+        },
+        "showTeamsAndBuild": "Składy i build",
+        "build": {
+          "noRival": "Rywal na linii nieznany",
+          "noGames": "Nie ma jeszcze gier Challenger–Master tą postacią na tej pozycji. Zbieram je w tle.",
+          "source": {
+            "one": "{{count}} podobna gra Challenger–Master z EUW i KR, patch {{patch}}",
+            "few": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}}",
+            "many": "{{count}} podobnych gier Challenger–Master z EUW i KR, patch {{patch}}",
+            "other": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}}"
+          },
+          "sourceOlder": {
+            "one": "{{count}} podobna gra Challenger–Master z EUW i KR, patch {{patch}} i poprzedni",
+            "few": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}} i poprzedni",
+            "many": "{{count}} podobnych gier Challenger–Master z EUW i KR, patch {{patch}} i poprzedni",
+            "other": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}} i poprzedni"
+          },
+          "rivalGames": {
+            "one": "{{count}} gra z tym rywalem",
+            "few": "{{count}} gry z tym rywalem",
+            "many": "{{count}} gier z tym rywalem",
+            "other": "{{count}} gry z tym rywalem"
+          },
+          "fewRivalGames": {
+            "one": "mało gier z {{name}} ({{count}})",
+            "few": "mało gier z {{name}} ({{count}})",
+            "many": "mało gier z {{name}} ({{count}})",
+            "other": "mało gier z {{name}} ({{count}})"
+          },
+          "builds": "Buildy",
+          "start": "start",
+          "build": "Build {{number}}",
+          "games": {
+            "one": "{{count}} gra · {{wins}}% wygranych",
+            "few": "{{count}} gry · {{wins}}% wygranych",
+            "many": "{{count}} gier · {{wins}}% wygranych",
+            "other": "{{count}} gry · {{wins}}% wygranych"
+          },
+          "defensive": "Opcjonalne: defensywne",
+          "offensive": "Opcjonalne: ofensywne",
+          "fits": "pasuje do tego meczu",
+          "against": "z {{name}} w drużynie wroga kupuje {{share}}%",
+          "whenNeeded": "gdy gra tego wymaga",
+          "bought": "{{share}}% kupuje",
+          "runes": "Runy",
+          "spells": "Czary",
+          "skills": "Kolejność umiejętności",
+          "firstSkills": "pierwsze poziomy: {{skills}}",
+          "yours": "Twój build w tym meczu",
+          "missed": "Pasowało, a nie kupiłeś:",
+          "missedAgainst": "{{name}} (na {{against}})",
+          "shards": {
+            "5001": "Zdrowie rosnące",
+            "5002": "Pancerz",
+            "5003": "Odporność na magię",
+            "5005": "Prędkość ataku",
+            "5007": "Przyspieszenie umiejętności",
+            "5008": "Siła adaptacyjna",
+            "5010": "Prędkość ruchu",
+            "5011": "Zdrowie",
+            "5013": "Nieustępliwość i odporność na spowolnienia"
+          }
         }
       }
     }

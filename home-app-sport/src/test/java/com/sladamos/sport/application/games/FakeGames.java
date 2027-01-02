@@ -5,8 +5,11 @@ import com.sladamos.sport.domain.games.GameKeyRepository;
 import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.cs.CsAccountRepository;
 import com.sladamos.sport.domain.games.cs.CsHistoryRepository;
+import com.sladamos.sport.domain.games.cs.CsScoutRepository;
+import com.sladamos.sport.domain.games.cs.CsScoutedPlayer;
 import com.sladamos.sport.domain.games.cs.CsSnapshot;
 import com.sladamos.sport.domain.games.cs.LeetifyPlayer;
+import com.sladamos.sport.domain.games.cs.LeetifyProfile;
 import com.sladamos.sport.domain.games.cs.LeetifyRecord;
 import com.sladamos.sport.domain.games.cs.SteamId;
 import com.sladamos.sport.domain.games.cs.SteamPerson;
@@ -15,17 +18,29 @@ import com.sladamos.sport.domain.games.cs.SteamProfileAddress;
 import com.sladamos.sport.domain.games.cs.SteamRecord;
 import com.sladamos.sport.domain.games.lol.LolAccount;
 import com.sladamos.sport.domain.games.lol.LolAccountRepository;
+import com.sladamos.sport.domain.games.lol.LolCatalogue;
 import com.sladamos.sport.domain.games.lol.LolGame;
+import com.sladamos.sport.domain.games.lol.LolItem;
+import com.sladamos.sport.domain.games.lol.LolLadder;
 import com.sladamos.sport.domain.games.lol.LolLiveGame;
 import com.sladamos.sport.domain.games.lol.LolMastery;
+import com.sladamos.sport.domain.games.lol.LolPendingGame;
 import com.sladamos.sport.domain.games.lol.LolPictures;
 import com.sladamos.sport.domain.games.lol.LolPlayerRef;
+import com.sladamos.sport.domain.games.lol.LolProGame;
+import com.sladamos.sport.domain.games.lol.LolProGameRepository;
+import com.sladamos.sport.domain.games.lol.LolProPlayerRef;
+import com.sladamos.sport.domain.games.lol.LolProProgress;
+import com.sladamos.sport.domain.games.lol.LolProProgressRepository;
+import com.sladamos.sport.domain.games.lol.LolProServer;
 import com.sladamos.sport.domain.games.lol.LolRank;
 import com.sladamos.sport.domain.games.lol.LolRankHistoryRepository;
 import com.sladamos.sport.domain.games.lol.LolRankSnapshot;
 import com.sladamos.sport.domain.games.lol.LolSummoner;
 import com.sladamos.sport.domain.games.lol.LolTier;
 import com.sladamos.sport.domain.games.lol.RiotPlayer;
+import com.sladamos.sport.domain.games.lol.RiotProPlayer;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,12 +51,17 @@ public class FakeGames
         implements GameKeyRepository,
                 CsAccountRepository,
                 CsHistoryRepository,
+                CsScoutRepository,
                 SteamPlayer,
                 LeetifyPlayer,
                 LolAccountRepository,
                 LolRankHistoryRepository,
                 RiotPlayer,
-                LolPictures {
+                LolPictures,
+                LolCatalogue,
+                LolProGameRepository,
+                LolProProgressRepository,
+                RiotProPlayer {
 
     public GameKeys keys = new GameKeys(Map.of());
     public Optional<SteamId> steamId = Optional.empty();
@@ -58,6 +78,17 @@ public class FakeGames
     public final Map<String, List<LolMastery>> masteries = new HashMap<>();
     public final Map<String, LolLiveGame> liveGames = new HashMap<>();
     public final List<String> askedKeys = new ArrayList<>();
+    public final List<SteamId> seeds = new ArrayList<>();
+    public final Map<Integer, LolItem> catalogueItems = new HashMap<>();
+    public final List<LolProGame> proGames = new ArrayList<>();
+    public LolProProgress proProgress = new LolProProgress(List.of(), List.of(), 0);
+    public final Map<LolProServer, LolLadder> ladders = new HashMap<>();
+    public final Map<String, List<String>> soloGames = new HashMap<>();
+    public final Map<String, LolProGame> remoteProGames = new HashMap<>();
+    public final List<CsScoutedPlayer> scouted = new ArrayList<>();
+    public final Map<SteamId, LeetifyProfile> profiles = new HashMap<>();
+    public final Map<SteamId, List<SteamId>> lobbies = new HashMap<>();
+    public final List<SteamId> askedProfiles = new ArrayList<>();
 
     @Override
     public GameKeys keys() {
@@ -108,6 +139,39 @@ public class FakeGames
         return people.stream()
                 .filter(person -> steamIds.contains(person.steamId()))
                 .toList();
+    }
+
+    @Override
+    public Optional<LeetifyProfile> profile(SteamId asked, String key) {
+        askedKeys.add(key);
+        askedProfiles.add(asked);
+        return Optional.ofNullable(profiles.get(asked));
+    }
+
+    @Override
+    public List<SteamId> lobbiesOf(SteamId asked, String key) {
+        return lobbies.getOrDefault(asked, List.of());
+    }
+
+    @Override
+    public List<SteamId> seeds() {
+        return List.copyOf(seeds);
+    }
+
+    @Override
+    public void seed(List<SteamId> players) {
+        players.stream().filter(player -> !seeds.contains(player)).forEach(seeds::add);
+    }
+
+    @Override
+    public List<CsScoutedPlayer> scouted() {
+        return List.copyOf(scouted);
+    }
+
+    @Override
+    public void keep(CsScoutedPlayer player) {
+        scouted.removeIf(known -> known.steamId().equals(player.steamId()));
+        scouted.add(player);
     }
 
     @Override
@@ -190,8 +254,76 @@ public class FakeGames
     }
 
     @Override
-    public String item(int item) {
+    public String itemPicture(int item) {
         return "item/" + item;
+    }
+
+    @Override
+    public String itemNameOf(int item) {
+        return "Item " + item;
+    }
+
+    @Override
+    public String runeNameOf(int rune) {
+        return "Rune " + rune;
+    }
+
+    @Override
+    public String shard(int shard) {
+        return "shard/" + shard;
+    }
+
+    @Override
+    public Optional<LolItem> item(int item) {
+        return Optional.ofNullable(catalogueItems.get(item));
+    }
+
+    @Override
+    public double magicShareOf(int championId) {
+        return 0.2;
+    }
+
+    @Override
+    public List<LolProGame> games() {
+        return List.copyOf(proGames);
+    }
+
+    @Override
+    public boolean knows(String gameId) {
+        return proGames.stream().anyMatch(game -> game.id().equals(gameId));
+    }
+
+    @Override
+    public void add(LolProGame game) {
+        proGames.add(game);
+    }
+
+    @Override
+    public LolProProgress progress() {
+        return proProgress;
+    }
+
+    @Override
+    public void save(LolProProgress progress) {
+        proProgress = progress;
+    }
+
+    @Override
+    public LolLadder ladder(LolProServer server, String key) {
+        askedKeys.add(key);
+        return ladders.getOrDefault(server, new LolLadder(server, List.of(), Instant.EPOCH));
+    }
+
+    @Override
+    public List<String> soloGames(LolProPlayerRef player, String key) {
+        askedKeys.add(key);
+        return soloGames.getOrDefault(player.puuid(), List.of());
+    }
+
+    @Override
+    public Optional<LolProGame> game(LolPendingGame game, String key) {
+        askedKeys.add(key);
+        return Optional.ofNullable(remoteProGames.get(game.gameId()));
     }
 
     @Override

@@ -1,7 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LolLivePlayer } from '../data/games-models';
 import { SportModal } from '../shared/sport-modal';
+import { LolBuildPanel } from './lol-build';
 import { LolService } from './lol.service';
 
 interface LolLiveTeam {
@@ -11,7 +19,7 @@ interface LolLiveTeam {
 
 @Component({
   selector: 'app-lol-live-dialog',
-  imports: [SportModal, TranslocoDirective],
+  imports: [SportModal, TranslocoDirective, LolBuildPanel],
   template: `
     <app-sport-modal
       *transloco="let t"
@@ -25,60 +33,92 @@ interface LolLiveTeam {
       } @else if (!lolService.live.record()) {
         <p class="count" role="status">{{ t('sport.chess.reading') }}</p>
       }
-      @for (team of teams(); track $index) {
-        <table class="games-scoreboard" data-testid="lol-live-team">
-          <colgroup>
-            <col class="wide" />
-            <col />
-            <col />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">
-                {{ t(team.own ? 'sport.games.lol.ownTeam' : 'sport.games.lol.rivals') }}
-              </th>
-              <th scope="col">{{ t('sport.games.rank') }}</th>
-              <th scope="col" class="num">{{ t('sport.games.lol.seasonWins') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (player of team.players; track player.riotId) {
-              <tr [class.own]="player.own">
-                <td>
-                  <span class="games-cell">
-                    @if (player.championPicture) {
-                      <img class="game-pic" [src]="player.championPicture" alt="" />
-                    }
-                    <span
-                      ><b>{{ player.riotId }}</b
-                      ><br /><span class="hint">{{ player.champion }}</span></span
-                    >
-                  </span>
-                </td>
-                <td>
-                  @if (player.rank; as rank) {
-                    <span class="games-cell">
-                      @if (rank.crest) {
-                        <img class="game-pic small" [src]="rank.crest" alt="" />
-                      }
-                      {{ t('sport.games.lol.tiers.' + rank.tier) }} {{ rank.division }} ·
-                      {{ rank.points }} LP
-                    </span>
-                  } @else {
-                    {{ t('sport.games.lol.unranked') }}
-                  }
-                </td>
-                <td class="num">{{ player.winShare === null ? '—' : player.winShare + '%' }}</td>
+      @if (lolService.live.record()?.build; as build) {
+        <div class="seg build-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            data-testid="lol-live-tab-build"
+            [attr.aria-selected]="tab() === 'build'"
+            [attr.aria-pressed]="tab() === 'build'"
+            (click)="tab.set('build')"
+          >
+            {{ t('sport.games.lol.tabs.liveBuild') }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-testid="lol-live-tab-teams"
+            [attr.aria-selected]="tab() === 'teams'"
+            [attr.aria-pressed]="tab() === 'teams'"
+            (click)="tab.set('teams')"
+          >
+            {{ t('sport.games.lol.tabs.teams') }}
+          </button>
+        </div>
+        @if (tab() === 'build') {
+          <app-lol-build [advice]="build" />
+        }
+      }
+      @if (!lolService.live.record()?.build || tab() === 'teams') {
+        @for (team of teams(); track $index) {
+          <table class="games-scoreboard" data-testid="lol-live-team">
+            <colgroup>
+              <col class="wide" />
+              <col />
+              <col />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">
+                  {{ t(team.own ? 'sport.games.lol.ownTeam' : 'sport.games.lol.rivals') }}
+                </th>
+                <th scope="col">{{ t('sport.games.rank') }}</th>
+                <th scope="col" class="num">{{ t('sport.games.lol.seasonWins') }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (player of team.players; track player.riotId) {
+                <tr [class.own]="player.own">
+                  <td>
+                    <span class="games-cell">
+                      @if (player.championPicture) {
+                        <img class="game-pic" [src]="player.championPicture" alt="" />
+                      }
+                      <span
+                        ><b>{{ player.riotId }}</b
+                        ><br /><span class="hint">{{ player.champion }}</span></span
+                      >
+                    </span>
+                  </td>
+                  <td>
+                    @if (player.rank; as rank) {
+                      <span class="games-cell">
+                        @if (rank.crest) {
+                          <img class="game-pic small" [src]="rank.crest" alt="" />
+                        }
+                        {{ t('sport.games.lol.tiers.' + rank.tier) }} {{ rank.division }} ·
+                        {{ rank.points }} LP
+                      </span>
+                    } @else {
+                      {{ t('sport.games.lol.unranked') }}
+                    }
+                  </td>
+                  <td class="num">{{ player.winShare === null ? '—' : player.winShare + '%' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       }
     </app-sport-modal>
   `,
   styles: `
     :host {
       display: contents;
+    }
+    .build-tabs {
+      margin-bottom: 14px;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -88,6 +128,8 @@ export class LolLiveDialog {
   protected readonly lolService = inject(LolService);
 
   readonly closed = output();
+
+  protected readonly tab = signal<'build' | 'teams'>('build');
 
   protected readonly heading = computed(() => {
     const live = this.lolService.live.record();

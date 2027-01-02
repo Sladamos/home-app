@@ -10,11 +10,13 @@ public record CsMatchPlayer(
         double damagePerRound,
         int headshotKills,
         CsMultikills multikills,
-        int mvps) {
+        int mvps,
+        CsHabitReadings habits) {
 
     public CsMatchPlayer {
         name = name == null ? "" : name;
         multikills = multikills == null ? new CsMultikills(0, 0, 0) : multikills;
+        habits = habits == null ? CsHabitReadings.NONE : habits;
     }
 
     public int headshotShare() {

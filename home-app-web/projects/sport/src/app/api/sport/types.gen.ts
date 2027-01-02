@@ -536,11 +536,54 @@ export type SportLolView = {
   rankHistory: Array<SportLolRankPointView>;
 };
 
+export type SportLolBuildAdviceView = {
+  patch: string;
+  olderPatch: boolean;
+  games: number;
+  rivalGames: number;
+  position: string;
+  you: SportLolPickView;
+  rival: SportLolPickView;
+  builds: Array<SportLolBuildView>;
+  start: Array<SportLolItemView>;
+  defensive: Array<SportLolOptionalItemView>;
+  offensive: Array<SportLolOptionalItemView>;
+  runes: Array<SportLolRunePageView>;
+  spells: Array<SportLolRuneView>;
+  skillOrder: Array<string>;
+  firstSkills: Array<string>;
+  yours: SportLolBuildCheckView;
+};
+
+export type SportLolBuildCheckView = {
+  items: Array<SportLolCheckedItemView>;
+  missed: Array<SportLolOptionalItemView>;
+};
+
+export type SportLolBuildView = {
+  items: Array<SportLolItemView>;
+  boots: SportLolItemView;
+  games: number;
+  winShare: number;
+};
+
+export type SportLolCheckedItemView = {
+  item: SportLolItemView;
+  fits: boolean;
+};
+
+export type SportLolItemView = {
+  id: number;
+  name: string;
+  picture: string;
+};
+
 export type SportLolLiveGameView = {
   riotId: string;
   queue: 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
   startedAt: string;
   players: Array<SportLolLivePlayerView>;
+  build: SportLolBuildAdviceView;
 };
 
 export type SportLolLivePlayerView = {
@@ -552,6 +595,36 @@ export type SportLolLivePlayerView = {
   championPicture: string;
   rank: SportLolRankView;
   winShare: number;
+};
+
+export type SportLolOptionalItemView = {
+  item: SportLolItemView;
+  share: number;
+  fits: boolean;
+  against: SportLolPickView;
+  againstShare: number;
+};
+
+export type SportLolPickView = {
+  championId: number;
+  name: string;
+  picture: string;
+};
+
+export type SportLolRunePageView = {
+  primaryStyle: SportLolRuneView;
+  primary: Array<SportLolRuneView>;
+  subStyle: SportLolRuneView;
+  sub: Array<SportLolRuneView>;
+  shards: Array<SportLolRuneView>;
+  games: number;
+  winShare: number;
+};
+
+export type SportLolRuneView = {
+  id: number;
+  name: string;
+  picture: string;
 };
 
 export type SportLolMatchPlayerView = {
@@ -581,6 +654,25 @@ export type SportLolMatchView = {
   seconds: number;
   splash: string;
   players: Array<SportLolMatchPlayerView>;
+  build: SportLolBuildAdviceView;
+};
+
+export type SportCsHabitView = {
+  habit: string;
+  you: number;
+  level: number;
+  pro: number;
+  lowest: number;
+  highest: number;
+  lowerIsBetter: boolean;
+  trend: string;
+  recent: Array<number>;
+};
+
+export type SportCsHabitsView = {
+  weaknesses: Array<SportCsHabitView>;
+  strengths: Array<SportCsHabitView>;
+  proPlayers: number;
 };
 
 export type SportCsLifetimeView = {
@@ -681,6 +773,7 @@ export type SportCsView = {
   matches: Array<SportCsMatchView>;
   mates: Array<SportCsMateView>;
   multikills: SportCsMultikillsView;
+  habits: SportCsHabitsView;
 };
 
 export type SportCsWeaponView = {

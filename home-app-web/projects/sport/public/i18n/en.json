@@ -687,14 +687,7 @@
       "climb": "↑ {{metres}} m"
     },
     "games": {
-      "accountsAndKeys": "Accounts and keys",
-      "keys": {
-        "STEAM": "Steam Web API key",
-        "LEETIFY": "Leetify key",
-        "RIOT": "Riot API key"
-      },
-      "keyKnown": "in the configuration",
-      "keyMissing": "missing, add to the configuration file:",
+      "accountsAndKeys": "Accounts",
       "steamProfile": "Steam profile",
       "steamProfileHint": "profile link or SteamID",
       "steamKept": "The Steam profile is kept",
@@ -713,9 +706,9 @@
       "last": "Last",
       "withYou": "with you",
       "minutes": "{{minutes}} min",
-      "noSteamKey": "The configuration has no Steam key",
-      "noCsAccount": "Enter the Steam profile in Accounts and keys first",
-      "noRiotKey": "The configuration has no Riot key",
+      "noSteamKey": "No Steam key. Add home-app.sport.games.keys.steam to the configuration file",
+      "noCsAccount": "Enter the Steam profile in Accounts first",
+      "noRiotKey": "No Riot key. Add home-app.sport.games.keys.riot to the configuration file",
       "steamUnavailable": "Steam does not answer now",
       "steamKey": "Steam refused the key",
       "noSteamProfile": "There is no such Steam profile",
@@ -729,7 +722,7 @@
       "notPlaying": "This account is not in a game any more",
       "historyUnavailable": "The game history could not be kept",
       "cs": {
-        "noAccount": "Enter your Steam profile in Accounts and keys",
+        "noAccount": "Enter your Steam profile in Accounts",
         "hours": "Steam · {{hours}} h in CS2 · {{recent}} h in 2 weeks",
         "recentHours": "{{hours}} h in 2 weeks",
         "elo": "ELO",
@@ -757,7 +750,7 @@
         "played": "Matches",
         "openMatch": "Show the match on {{map}}",
         "noneOfSource": "No matches from here",
-        "noMatches": "Matches and ranks show up once the Leetify key is entered",
+        "noMatches": "Matches and ranks appear once home-app.sport.games.keys.leetify is in the configuration file",
         "weapons": "Weapons",
         "multikills": "Multikills",
         "three": "3 kills in a round",
@@ -778,10 +771,109 @@
           "many": "{{count}} matches · {{kd}} K/D",
           "other": "{{count}} matches · {{kd}} K/D"
         },
-        "heading": "Counter-Strike 2"
+        "heading": "Counter-Strike 2",
+        "habits": {
+          "heading": "What to work on",
+          "weakest": "weakest first",
+          "strong": "Strong points:",
+          "you": "You",
+          "level": "Your level",
+          "pro": "Pro",
+          "practise": "How to practise",
+          "inMonth": "in 30 days",
+          "trend": {
+            "IMPROVING": "▲ improving",
+            "STEADY": "● no change",
+            "WORSENING": "▼ getting worse"
+          },
+          "lastMatches": "Recent matches",
+          "howTo": "How to practise",
+          "proLine": "{{count}} FACEIT level 10 players",
+          "strength": "{{name}}: {{value}}",
+          "UTILITY_ON_DEATH": {
+            "name": "Unused grenades",
+            "desc": "value of the grenades you still hold when you die",
+            "what": "You die holding grenades worth {{value}} on average. That money is lost and the team gets no smoke or flash.",
+            "how1": "Throw the grenade before the fight, not after.",
+            "how2": "Learn 2–3 smokes and 1 flash for each map you play most (for example the Yprac Workshop maps).",
+            "how3": "At the end of a lost round throw everything you have."
+          },
+          "REFRAGS": {
+            "name": "Refrags",
+            "desc": "how many chances to refrag end with the killer of your teammate dead",
+            "what": "When a teammate dies next to you, you rarely refrag, so the enemy comes out ahead.",
+            "how1": "Stay close to the teammate entering first, one peek away.",
+            "how2": "When a teammate dies, peek the angle the killer shot from at once.",
+            "how3": "Practise entries in pairs on deathmatch: one peeks, the other refrags."
+          },
+          "COUNTER_STRAFING": {
+            "name": "Counter-strafing",
+            "desc": "how many shots you fire only after stopping",
+            "what": "Some of your shots are fired before you stop, and moving shots fly at random.",
+            "how1": "Before shooting, release the move key and tap the opposite one.",
+            "how2": "Practise on Aim Botz: shoot only after stopping, 10 minutes before playing.",
+            "how3": "Turn on cl_showpos 1 and check that your speed drops to zero before the shot."
+          },
+          "CROSSHAIR_PLACEMENT": {
+            "name": "Crosshair placement",
+            "desc": "how many degrees your crosshair misses the head when you see an enemy",
+            "what": "When you see an enemy, your crosshair is far from the head, so you lose time pulling onto it.",
+            "how1": "Keep the crosshair at head height, at the edge of the wall an enemy may come from.",
+            "how2": "Walk the map offline and check every angle with the crosshair at head height.",
+            "how3": "Play the prefire Workshop maps for the maps in your pool."
+          },
+          "TEAMFLASHES": {
+            "name": "Teamflashes",
+            "desc": "how many teammates one of your flashes blinds on average",
+            "what": "Your flashes blind teammates more often than those of the other players in your matches.",
+            "how1": "Say “flash” to the team and wait a moment before throwing.",
+            "how2": "Throw flashes so they pop behind a wall your teammates are not looking at.",
+            "how3": "Learn pop-flashes on your maps (the Yprac Workshop maps)."
+          },
+          "REACTION_TIME": {
+            "name": "Reaction time",
+            "desc": "how long it takes from seeing an enemy to shooting",
+            "what": "From seeing an enemy to shooting takes you longer than the other players in your matches.",
+            "how1": "Warm up for 10 minutes before playing (Aim Botz or deathmatch).",
+            "how2": "Keep the crosshair where the enemy will appear, so you do not have to search.",
+            "how3": "Play rested and at a high FPS."
+          },
+          "HEADSHOT_ACCURACY": {
+            "name": "Headshot accuracy",
+            "desc": "how many of your hits land on the head",
+            "what": "Too few of your hits land on the head.",
+            "how1": "Keep the crosshair at head height.",
+            "how2": "Play headshot-only deathmatch.",
+            "how3": "Practise the first shot on Aim Botz, without sprays."
+          },
+          "SPRAY_ACCURACY": {
+            "name": "Spray control",
+            "desc": "how many shots of a spray hit",
+            "what": "Fewer bullets of your longer sprays hit than for the other players in your matches.",
+            "how1": "Learn the AK-47 and M4 spray patterns on a recoil Workshop map.",
+            "how2": "At long range shoot short bursts of 3–5 bullets.",
+            "how3": "Spray at a wall for 5 minutes a day, keeping the holes in one place."
+          },
+          "SPOTTED_ACCURACY": {
+            "name": "Accuracy in duels",
+            "desc": "how many shots hit when you see an enemy",
+            "what": "When you see an enemy, you hit less often than the other players in your matches.",
+            "how1": "Shoot only after stopping (counter-strafing).",
+            "how2": "At long range shoot single shots or short bursts.",
+            "how3": "Warm up on deathmatch before a match."
+          },
+          "ENEMY_FLASHES": {
+            "name": "Blinding enemies",
+            "desc": "for how many seconds your flash blinds an enemy",
+            "what": "Your flashes blind enemies for less time than those of the other players in your matches.",
+            "how1": "Throw flashes so they pop in the air above the enemy, not on the ground.",
+            "how2": "Learn pop-flashes bounced off walls on your maps.",
+            "how3": "Go in right after the flash, before the enemy can see again."
+          }
+        }
       },
       "lol": {
-        "noAccount": "Add a LoL account in Accounts and keys",
+        "noAccount": "Add a LoL account in Accounts",
         "account": "Account",
         "allAccounts": "All accounts",
         "queue": "Mode",
@@ -879,6 +971,74 @@
           "few": "{{count}} games",
           "many": "{{count}} games",
           "other": "{{count}} games"
+        },
+        "tabs": {
+          "board": "Scoreboard",
+          "build": "Build of the best",
+          "liveBuild": "Build for this game",
+          "teams": "Teams"
+        },
+        "showTeamsAndBuild": "Teams and build",
+        "build": {
+          "noRival": "Lane opponent unknown",
+          "noGames": "No Challenger–Master games with this champion in this position yet. Collecting them in the background.",
+          "source": {
+            "one": "{{count}} similar Challenger–Master game from EUW and KR, patch {{patch}}",
+            "few": "{{count}} similar Challenger–Master games from EUW and KR, patch {{patch}}",
+            "many": "{{count}} similar Challenger–Master games from EUW and KR, patch {{patch}}",
+            "other": "{{count}} similar Challenger–Master games from EUW and KR, patch {{patch}}"
+          },
+          "sourceOlder": {
+            "one": "{{count}} similar Challenger–Master game from EUW and KR, patch {{patch}} and the previous one",
+            "few": "{{count}} similar Challenger–Master games from EUW and KR, patch {{patch}} and the previous one",
+            "many": "{{count}} similar Challenger–Master games from EUW and KR, patch {{patch}} and the previous one",
+            "other": "{{count}} similar Challenger–Master games from EUW and KR, patch {{patch}} and the previous one"
+          },
+          "rivalGames": {
+            "one": "{{count}} game against this opponent",
+            "few": "{{count}} games against this opponent",
+            "many": "{{count}} games against this opponent",
+            "other": "{{count}} games against this opponent"
+          },
+          "fewRivalGames": {
+            "one": "few games against {{name}} ({{count}})",
+            "few": "few games against {{name}} ({{count}})",
+            "many": "few games against {{name}} ({{count}})",
+            "other": "few games against {{name}} ({{count}})"
+          },
+          "builds": "Builds",
+          "start": "start",
+          "build": "Build {{number}}",
+          "games": {
+            "one": "{{count}} game · {{wins}}% won",
+            "few": "{{count}} games · {{wins}}% won",
+            "many": "{{count}} games · {{wins}}% won",
+            "other": "{{count}} games · {{wins}}% won"
+          },
+          "defensive": "Optional: defensive",
+          "offensive": "Optional: offensive",
+          "fits": "fits this game",
+          "against": "with {{name}} on the enemy team {{share}}% buy it",
+          "whenNeeded": "when the game calls for it",
+          "bought": "{{share}}% buy it",
+          "runes": "Runes",
+          "spells": "Spells",
+          "skills": "Skill order",
+          "firstSkills": "first levels: {{skills}}",
+          "yours": "Your build in this game",
+          "missed": "Fitted, but you did not buy:",
+          "missedAgainst": "{{name}} (against {{against}})",
+          "shards": {
+            "5001": "Scaling health",
+            "5002": "Armor",
+            "5003": "Magic resist",
+            "5005": "Attack speed",
+            "5007": "Ability haste",
+            "5008": "Adaptive force",
+            "5010": "Move speed",
+            "5011": "Health",
+            "5013": "Tenacity and slow resist"
+          }
         }
       }
     }
