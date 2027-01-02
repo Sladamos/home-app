@@ -7,14 +7,20 @@ import com.sladamos.sport.domain.games.GameKey;
 import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.lol.LolAccount;
 import com.sladamos.sport.domain.games.lol.LolGame;
+import com.sladamos.sport.domain.games.lol.LolItem;
+import com.sladamos.sport.domain.games.lol.LolItemKind;
 import com.sladamos.sport.domain.games.lol.LolLine;
 import com.sladamos.sport.domain.games.lol.LolLiveGame;
 import com.sladamos.sport.domain.games.lol.LolLivePlayer;
 import com.sladamos.sport.domain.games.lol.LolMastery;
 import com.sladamos.sport.domain.games.lol.LolParticipant;
+import com.sladamos.sport.domain.games.lol.LolProGame;
+import com.sladamos.sport.domain.games.lol.LolProPlayer;
+import com.sladamos.sport.domain.games.lol.LolProServer;
 import com.sladamos.sport.domain.games.lol.LolQueue;
 import com.sladamos.sport.domain.games.lol.LolRank;
 import com.sladamos.sport.domain.games.lol.LolRankSnapshot;
+import com.sladamos.sport.domain.games.lol.LolRunePage;
 import com.sladamos.sport.domain.games.lol.LolServer;
 import com.sladamos.sport.domain.games.lol.LolSummoner;
 import com.sladamos.sport.domain.games.lol.LolTier;
@@ -37,8 +43,16 @@ class SportLolServiceTest {
     private static final LolRank SOLO = new LolRank(LolQueue.SOLO, LolTier.GOLD, "III", 83, 41, 37);
 
     private final FakeGames fakeGames = new FakeGames();
+    private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private final SportLolService sportLolService = new SportLolService(
-            fakeGames, fakeGames, fakeGames, fakeGames, new LolViewMapper(fakeGames), Clock.fixed(NOW, ZoneOffset.UTC));
+            fakeGames,
+            fakeGames,
+            fakeGames,
+            fakeGames,
+            new LolViewMapper(fakeGames),
+            new SportLolBuildService(
+                    fakeGames, fakeGames, fakeGames, fakeGames, fakeGames, new LolBuildViewMapper(fakeGames), clock),
+            clock);
 
     @BeforeEach
     void connect() {
@@ -66,7 +80,7 @@ class SportLolServiceTest {
                 new LolLiveGame(
                         LolQueue.ARAM,
                         NOW.minus(Duration.ofMinutes(14)),
-                        List.of(new LolLivePlayer(SMURF, "Chomik#2137", 222, 100, 29))));
+                        List.of(new LolLivePlayer(SMURF, "Chomik#2137", 222, 100, 29, List.of(4, 14)))));
 
         LolView view = sportLolService.read();
 
@@ -170,6 +184,88 @@ class SportLolServiceTest {
     }
 
     @Test
+    void showsTheBuildOfTheBestPlayersNextToARankedGame() {
+        fakeGames.catalogueItems.put(6672, new LolItem(6672, LolItemKind.OFFENSIVE, true));
+        fakeGames.catalogueItems.put(3031, new LolItem(3031, LolItemKind.OFFENSIVE, true));
+        fakeGames.catalogueItems.put(3094, new LolItem(3094, LolItemKind.OFFENSIVE, true));
+        fakeGames.catalogueItems.put(3006, new LolItem(3006, LolItemKind.BOOTS, true));
+        for (int index = 0; index < 3; index++) {
+            fakeGames.proGames.add(proGame("EUW1_" + index));
+        }
+        fakeGames.games.put(
+                "other",
+                List.of(game("EUN1_3", MAIN, 1, LolQueue.SOLO, true), game("EUN1_4", MAIN, 1, LolQueue.ARAM, true)));
+
+        LolBuildAdviceView build =
+                sportLolService.game("EUN1_3", LolServer.EUNE).build();
+
+        assertThat(build.games()).isEqualTo(3);
+        assertThat(build.you().name()).isEqualTo("Champion 222");
+        assertThat(build.rival()).isNull();
+        assertThat(build.builds().getFirst().items())
+                .extracting(LolItemView::name)
+                .containsExactly("Item 6672", "Item 3031", "Item 3094");
+        assertThat(build.builds().getFirst().boots().picture()).isEqualTo("item/3006");
+        assertThat(build.yours().items())
+                .containsExactly(new LolCheckedItemView(new LolItemView(6672, "Item 6672", "item/6672"), true));
+        assertThat(build.runes().getFirst().shards())
+                .extracting(LolRuneView::picture)
+                .containsExactly("shard/5005");
+        assertThat(build.skillOrder()).containsExactly("Q", "E", "W");
+        assertThat(build.firstSkills()).containsExactly("Q", "E", "Q");
+        assertThat(sportLolService.game("EUN1_4", LolServer.EUNE).build()).isNull();
+    }
+
+    @Test
+    void guessesTheRolesOfTheGameBeingPlayedForItsBuild() {
+        fakeGames.proGames.add(proGame("EUW1_1"));
+        fakeGames.liveGames.put(
+                MAIN,
+                new LolLiveGame(
+                        LolQueue.FLEX,
+                        NOW.minus(Duration.ofMinutes(3)),
+                        List.of(
+                                new LolLivePlayer(MAIN, "Sladamos#EUNE", 222, 100, 4568, List.of(4, 7)),
+                                new LolLivePlayer("a-1", "A#1", 64, 100, 1, List.of(4, 11)),
+                                new LolLivePlayer("a-2", "A#2", 103, 100, 1, List.of(4, 14)),
+                                new LolLivePlayer("a-3", "A#3", 164, 100, 1, List.of(4, 12)),
+                                new LolLivePlayer("a-4", "A#4", 412, 100, 1, List.of(4, 3)),
+                                new LolLivePlayer("e-1", "E#1", 51, 200, 1, List.of(4, 7)),
+                                new LolLivePlayer("e-2", "E#2", 121, 200, 1, List.of(4, 11)),
+                                new LolLivePlayer("e-3", "E#3", 7, 200, 1, List.of(4, 14)),
+                                new LolLivePlayer("e-4", "E#4", 122, 200, 1, List.of(4, 12)),
+                                new LolLivePlayer("e-5", "E#5", 117, 200, 1, List.of(4, 3)))));
+
+        LolBuildAdviceView build =
+                sportLolService.live(new RiotId("sladamos#eune")).build();
+
+        assertThat(build.games()).isEqualTo(1);
+        assertThat(build.position()).isEqualTo("BOTTOM");
+        assertThat(build.rival().championId()).isEqualTo(51);
+        assertThat(build.yours()).isNull();
+    }
+
+    private LolProGame proGame(String id) {
+        return new LolProGame(
+                id,
+                "16.24",
+                LolProServer.EUW,
+                NOW,
+                List.of(
+                        new LolProPlayer(
+                                222,
+                                "BOTTOM",
+                                100,
+                                true,
+                                List.of(6672, 3006, 3031, 3094),
+                                List.of(1055, 2003),
+                                List.of(4, 7),
+                                new LolRunePage(8000, List.of(8008), 8100, List.of(8139), List.of(5005)),
+                                "131213"),
+                        new LolProPlayer(51, "BOTTOM", 200, false, List.of(), List.of(), List.of(4, 7), null, "")));
+    }
+
+    @Test
     void tellsWhenAGameIsUnknown() {
         assertThatThrownBy(() -> sportLolService.game("EUN1_404", LolServer.EUNE))
                 .hasMessage("sport.games.noLolGame");
@@ -183,8 +279,8 @@ class SportLolServiceTest {
                         LolQueue.SOLO,
                         NOW.minus(Duration.ofMinutes(3)),
                         List.of(
-                                new LolLivePlayer(MAIN, "Sladamos#EUNE", 222, 100, 4568),
-                                new LolLivePlayer("puuid-enemy", "Drakon#EUW", 412, 200, 7))));
+                                new LolLivePlayer(MAIN, "Sladamos#EUNE", 222, 100, 4568, List.of(4, 14)),
+                                new LolLivePlayer("puuid-enemy", "Drakon#EUW", 412, 200, 7, List.of(4, 14)))));
 
         LolLiveGameView live = sportLolService.live(new RiotId("sladamos#eune"));
 

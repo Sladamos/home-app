@@ -94,6 +94,21 @@ const LOL_RANKS = {
   ],
 };
 const CHAMPIONS = { 222: 'Jinx', 412: 'Thresh', 99: 'Lux', 103: 'Ahri', 86: 'Garen' };
+const ITEMS = Object.fromEntries(
+  [
+    [6672, 'Pogromca Krakenów', ['Damage', 'AttackSpeed', 'OnHit'], 3100],
+    [3031, 'Ostrze Nieskończoności', ['Damage', 'CriticalStrike'], 3450],
+    [3094, 'Ogniste Działo', ['AttackSpeed', 'CriticalStrike'], 2650],
+    [3036, 'Pozdrowienia Lorda Dominika', ['Damage', 'ArmorPenetration'], 3000],
+    [3006, 'Nagolenniki Berserkera', ['Boots', 'AttackSpeed'], 1100],
+    [1055, 'Ostrze Dorana', ['Damage', 'LifeSteal'], 450],
+    [2003, 'Mikstura Zdrowia', ['Consumable'], 50],
+    [3340, 'Totem Ukrycia', ['Trinket'], 0],
+  ].map(([id, name, tags, total]) => [
+    String(id),
+    { name, tags, gold: { total, purchasable: true }, maps: { 11: true } },
+  ]),
+);
 const LOL_GAMES = [
   { id: 'EUN1_3', hoursAgo: 3, queue: 420, champion: 222, win: true, kills: 12, multikill: 4 },
   { id: 'EUN1_2', hoursAgo: 26, queue: 420, champion: 222, win: false, kills: 3, multikill: 1 },
@@ -320,8 +335,110 @@ function lolGame(game, now) {
   };
 }
 
+const PRO_GAMES = ['EUW1_901', 'EUW1_902', 'EUW1_903', 'EUW1_904'];
+
+function proPlayer(participantId, more) {
+  return {
+    participantId,
+    championId: more.champion,
+    teamPosition: more.position,
+    teamId: more.team,
+    win: more.win,
+    item0: more.items[0] ?? 0,
+    item1: more.items[1] ?? 0,
+    item2: more.items[2] ?? 0,
+    item3: more.items[3] ?? 0,
+    item4: more.items[4] ?? 0,
+    item5: more.items[5] ?? 0,
+    item6: 3340,
+    summoner1Id: 4,
+    summoner2Id: 7,
+    perks: {
+      statPerks: { offense: 5005, flex: 5008, defense: 5011 },
+      styles: [
+        {
+          style: 8000,
+          selections: [{ perk: 8005 }, { perk: 9111 }, { perk: 9104 }, { perk: 8014 }],
+        },
+        { style: 8100, selections: [{ perk: 8139 }, { perk: 8135 }] },
+      ],
+    },
+  };
+}
+
+function proAnswer(path, now) {
+  const ladder = path.match(
+    /^\/riot-pro-(euw|kr)\/lol\/league\/v4\/(\w+)\/by-queue\/RANKED_SOLO_5x5$/,
+  );
+  if (ladder) {
+    const entries =
+      ladder[2] === 'challengerleagues'
+        ? [{ puuid: `pro-${ladder[1]}-1`, leaguePoints: 1500 }]
+        : [];
+    return { body: { entries } };
+  }
+  const ids = path.match(/\/lol\/match\/v5\/matches\/by-puuid\/(pro-[a-z]+-\d)\/ids$/);
+  if (ids) {
+    return { body: ids[1] === 'pro-euw-1' ? PRO_GAMES : [] };
+  }
+  const timeline = path.match(/\/lol\/match\/v5\/matches\/(EUW1_90\d)\/timeline$/);
+  if (timeline) {
+    const bought = [1055, 2003, 6672, 3006, 3031, 3094, 3036];
+    return {
+      body: {
+        info: {
+          frames: [
+            {
+              events: [
+                ...bought.map((itemId, index) => ({
+                  type: 'ITEM_PURCHASED',
+                  participantId: 1,
+                  itemId,
+                  timestamp: index < 2 ? 5000 : 300_000 * index,
+                })),
+                ...'131213241212343343'.split('').map((slot) => ({
+                  type: 'SKILL_LEVEL_UP',
+                  participantId: 1,
+                  skillSlot: Number(slot),
+                  levelUpType: 'NORMAL',
+                })),
+              ],
+            },
+          ],
+        },
+      },
+    };
+  }
+  const match = path.match(/\/lol\/match\/v5\/matches\/(EUW1_90\d)$/);
+  if (match) {
+    return {
+      body: {
+        info: {
+          queueId: 420,
+          gameVersion: '15.1.600.1234',
+          gameEndTimestamp: now - HOUR,
+          participants: [
+            proPlayer(1, {
+              champion: 222,
+              position: 'BOTTOM',
+              team: 100,
+              win: match[1] !== 'EUW1_904',
+              items: [6672, 3006, 3031, 3094, 3036],
+            }),
+            proPlayer(2, { champion: 86, position: 'BOTTOM', team: 200, win: false, items: [] }),
+          ],
+        },
+      },
+    };
+  }
+  return undefined;
+}
+
 function riotAnswer(url) {
   const path = decodeURIComponent(url.pathname);
+  if (path.startsWith('/riot-pro-')) {
+    return proAnswer(path, Date.now());
+  }
   const now = Date.now();
   const account = path.match(/\/riot\/account\/v1\/accounts\/by-riot-id\/([^/]+)\/([^/]+)$/);
   if (account) {
@@ -361,7 +478,7 @@ function riotAnswer(url) {
     return live[1] === 'p-chomik'
       ? {
           body: {
-            gameQueueConfigId: 450,
+            gameQueueConfigId: 420,
             gameStartTime: now - 14 * 60_000,
             participants: [
               {
@@ -370,6 +487,8 @@ function riotAnswer(url) {
                 championId: 103,
                 teamId: 100,
                 profileIconId: 7,
+                spell1Id: 4,
+                spell2Id: 14,
               },
               {
                 puuid: 'p-sladamos',
@@ -399,7 +518,10 @@ function picturesAnswer(url) {
   }
   if (url.pathname.endsWith('/data/en_US/champion.json')) {
     const data = Object.fromEntries(
-      Object.entries(CHAMPIONS).map(([key, name]) => [name, { key, id: name, name }]),
+      Object.entries(CHAMPIONS).map(([key, name]) => [
+        name,
+        { key, id: name, name, info: { attack: 8, magic: 2 } },
+      ]),
     );
     return { body: { data } };
   }
@@ -413,18 +535,30 @@ function picturesAnswer(url) {
       },
     };
   }
-  if (url.pathname.endsWith('/data/en_US/runesReforged.json')) {
+  if (url.pathname.endsWith('/data/pl_PL/runesReforged.json')) {
     return {
       body: [
         {
           id: 8000,
+          name: 'Precyzja',
           icon: 'perk-images/Styles/7201_Precision.png',
           slots: [
-            { runes: [{ id: 8005, icon: 'perk-images/Styles/Precision/PressTheAttack.png' }] },
+            {
+              runes: [
+                {
+                  id: 8005,
+                  name: 'Atak Błyskawiczny',
+                  icon: 'perk-images/Styles/Precision/PressTheAttack.png',
+                },
+              ],
+            },
           ],
         },
       ],
     };
+  }
+  if (url.pathname.endsWith('/data/pl_PL/item.json')) {
+    return { body: { data: ITEMS } };
   }
   return undefined;
 }

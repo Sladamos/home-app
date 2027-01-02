@@ -103,12 +103,42 @@ test('League of Legends shows ranks, recent games, the scoreboard and a live gam
   await expect(match.getByTestId('lol-team')).toHaveCount(2);
   await expect(match.getByTestId('lol-team').first()).toContainText('Sladamos');
   await expect(match.getByTestId('lol-team').first()).toContainText('duo');
+  await match.getByTestId('lol-match-tab-build').click();
+  await expect(match.getByTestId('lol-team')).toHaveCount(0);
+  await expect(async () => {
+    if (await match.isVisible()) {
+      await match.getByTestId('dialog-close').click();
+    }
+    await page.getByTestId('lol-game').first().getByRole('button').click();
+    await match.getByTestId('lol-match-tab-build').click();
+    await expect(match.getByTestId('lol-build-row')).toHaveCount(1, { timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  const build = match.getByTestId('lol-build');
+  await expect(build.getByTestId('lol-build-source')).toContainText(
+    '4 podobne gry Challenger–Master z EUW i KR, patch 15.1',
+  );
+  await expect(build.getByTestId('lol-build-rival')).toHaveText('Garen');
+  await expect(build.getByTestId('lol-build-row')).toContainText('Build 1');
+  await expect(build.getByTestId('lol-build-row')).toContainText('75% wygranych');
+  await expect(build.getByTestId('lol-build-row')).toContainText('Pogromca Krakenów');
+  await expect(build.getByTestId('lol-build-row')).toContainText('Nagolenniki Berserkera');
+  await expect(build.getByTestId('lol-build-runes')).toContainText('Atak Błyskawiczny');
+  await expect(build.getByTestId('lol-build-runes')).toContainText('Siła adaptacyjna');
+  await expect(build.getByTestId('lol-build-skills')).toHaveText('Q > E > W');
+  await expect(build.getByTestId('lol-build-yours')).toContainText('✓');
+  await expect(build.getByTestId('lol-build-yours')).toContainText('Ostrze Nieskończoności');
+  await match.getByTestId('lol-match-tab-board').click();
+  await expect(match.getByTestId('lol-team')).toHaveCount(2);
   await match.getByTestId('dialog-close').click();
   await expect(match).toBeHidden();
 
   await expect(page.getByTestId('lol-live')).toContainText('Chomik#2137 jest teraz w grze');
+  await expect(page.getByTestId('lol-live-open')).toHaveText('Składy i build');
   await page.getByTestId('lol-live-open').click();
   const live = page.getByTestId('lol-live-dialog');
+  await expect(live.getByTestId('lol-build-empty')).toBeVisible();
+  await expect(live.getByTestId('lol-live-team')).toHaveCount(0);
+  await live.getByTestId('lol-live-tab-teams').click();
   await expect(live.getByTestId('lol-live-team')).toHaveCount(2);
   await expect(live.getByTestId('lol-live-team').first()).toContainText('Sladamos#EUNE');
   await expect(live.getByTestId('lol-live-team').first()).toContainText('Złoto III');
