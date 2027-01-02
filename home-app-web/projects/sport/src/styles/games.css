@@ -2,12 +2,16 @@
   --cs: #f0a63a;
   --lol: #c89b3c;
   --faceit: #ff5500;
+  --habit-level: #d7dde5;
+  --habit-pro: #ff7a33;
 }
 
 :root[data-theme='light'] {
   --cs: #b36b00;
   --lol: #8a6a1f;
   --faceit: #d94800;
+  --habit-level: #5b6573;
+  --habit-pro: #c24300;
 }
 
 .up {

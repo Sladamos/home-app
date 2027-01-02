@@ -294,6 +294,8 @@ export type {
   SportCsData,
   SportCsError,
   SportCsErrors,
+  SportCsHabitsView,
+  SportCsHabitView,
   SportCsLifetimeView,
   SportCsMatchView,
   SportCsMateView,

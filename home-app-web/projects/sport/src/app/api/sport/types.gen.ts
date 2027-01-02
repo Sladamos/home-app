@@ -583,6 +583,24 @@ export type SportLolMatchView = {
   players: Array<SportLolMatchPlayerView>;
 };
 
+export type SportCsHabitView = {
+  habit: string;
+  you: number;
+  level: number;
+  pro: number;
+  lowest: number;
+  highest: number;
+  lowerIsBetter: boolean;
+  trend: string;
+  recent: Array<number>;
+};
+
+export type SportCsHabitsView = {
+  weaknesses: Array<SportCsHabitView>;
+  strengths: Array<SportCsHabitView>;
+  proPlayers: number;
+};
+
 export type SportCsLifetimeView = {
   kills: number;
   deaths: number;
@@ -681,6 +699,7 @@ export type SportCsView = {
   matches: Array<SportCsMatchView>;
   mates: Array<SportCsMateView>;
   multikills: SportCsMultikillsView;
+  habits: SportCsHabitsView;
 };
 
 export type SportCsWeaponView = {

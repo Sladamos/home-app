@@ -16,7 +16,8 @@ import java.util.List;
             "ranks",
             "matches",
             "mates",
-            "multikills"
+            "multikills",
+            "habits"
         })
 public record CsView(
         Instant readAt,
@@ -28,7 +29,8 @@ public record CsView(
         CsRanksView ranks,
         List<CsMatchView> matches,
         List<CsMateView> mates,
-        CsMultikillsView multikills) {
+        CsMultikillsView multikills,
+        CsHabitsView habits) {
 
     public CsView {
         weapons = weapons == null ? List.of() : List.copyOf(weapons);

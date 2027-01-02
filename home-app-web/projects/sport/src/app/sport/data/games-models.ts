@@ -1,5 +1,4 @@
 export type GameKey = 'STEAM' | 'LEETIFY' | 'RIOT';
-export const GAME_KEYS: readonly GameKey[] = ['STEAM', 'LEETIFY', 'RIOT'];
 export type LolServer = 'EUNE' | 'EUW';
 export const LOL_SERVERS: readonly LolServer[] = ['EUNE', 'EUW'];
 export type LolQueue = 'SOLO' | 'FLEX' | 'ARAM' | 'NORMAL' | 'ARENA' | 'OTHER';
@@ -123,6 +122,39 @@ export interface CsMultikills {
   readonly five: number;
 }
 
+export const CS_HABITS = [
+  'UTILITY_ON_DEATH',
+  'REFRAGS',
+  'COUNTER_STRAFING',
+  'CROSSHAIR_PLACEMENT',
+  'TEAMFLASHES',
+  'REACTION_TIME',
+  'HEADSHOT_ACCURACY',
+  'SPRAY_ACCURACY',
+  'SPOTTED_ACCURACY',
+  'ENEMY_FLASHES',
+] as const;
+export type CsHabitName = (typeof CS_HABITS)[number];
+export type CsHabitTrend = 'IMPROVING' | 'STEADY' | 'WORSENING' | 'UNKNOWN';
+
+export interface CsHabit {
+  readonly habit: CsHabitName;
+  readonly you: number;
+  readonly level: number;
+  readonly pro: number | null;
+  readonly lowest: number;
+  readonly highest: number;
+  readonly lowerIsBetter: boolean;
+  readonly trend: CsHabitTrend;
+  readonly recent: readonly number[];
+}
+
+export interface CsHabits {
+  readonly weaknesses: readonly CsHabit[];
+  readonly strengths: readonly CsHabit[];
+  readonly proPlayers: number;
+}
+
 export interface CsRecord {
   readonly readAt: string;
   readonly profile: CsProfile;
@@ -134,6 +166,7 @@ export interface CsRecord {
   readonly matches: readonly CsMatch[];
   readonly mates: readonly CsMate[];
   readonly multikills: CsMultikills;
+  readonly habits: CsHabits;
 }
 
 export interface LolRank {
