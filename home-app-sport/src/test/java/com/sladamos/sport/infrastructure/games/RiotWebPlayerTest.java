@@ -167,6 +167,20 @@ class RiotWebPlayerTest {
         assertThatThrownBy(() -> riotWebPlayer.ranks(ME, KEY)).hasMessage("sport.games.riotUnavailable");
     }
 
+    @Test
+    void asksRiotNothingForAsLongAsItSaysToWaitAfterTooManyQuestions() {
+        String ranks = "/eun1/lol/league/v4/entries/by-puuid/" + PUUID;
+        server.fail(ranks, 429);
+        server.waitFor("120");
+        assertThatThrownBy(() -> riotWebPlayer.ranks(ME, KEY)).hasMessage("sport.games.riotBusy");
+        int asked = server.questions().size();
+
+        server.answer(ranks, "[]");
+
+        assertThatThrownBy(() -> riotWebPlayer.ranks(ME, KEY)).hasMessage("sport.games.riotBusy");
+        assertThat(server.questions()).hasSize(asked);
+    }
+
     private RiotWebPlayer playerOver(GameWebProperties properties) {
         JsonMapper jsonMapper = JsonMapper.builder().build();
         return new RiotWebPlayer(

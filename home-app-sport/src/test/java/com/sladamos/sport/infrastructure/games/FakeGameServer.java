@@ -21,6 +21,7 @@ public class FakeGameServer {
     private final List<String> questions = new ArrayList<>();
     private final List<String> keys = new ArrayList<>();
     private final HttpServer server;
+    private String retryAfter;
 
     public FakeGameServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -51,6 +52,10 @@ public class FakeGameServer {
         statuses.put(pathAndQuery, status);
     }
 
+    public void waitFor(String seconds) {
+        retryAfter = seconds;
+    }
+
     public List<String> questions() {
         return questions;
     }
@@ -74,6 +79,9 @@ public class FakeGameServer {
         int status = statuses.getOrDefault(asked, 404);
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "application/json");
+        if (retryAfter != null && status == 429) {
+            exchange.getResponseHeaders().add("Retry-After", retryAfter);
+        }
         exchange.sendResponseHeaders(status, bytes.length);
         exchange.getResponseBody().write(bytes);
         exchange.close();
