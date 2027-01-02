@@ -151,7 +151,10 @@ public class RiotWebPlayer implements RiotPlayer {
                                         one.path("riotId").asString(""),
                                         one.path("championId").asInt(),
                                         one.path("teamId").asInt(),
-                                        one.path("profileIconId").asInt()))
+                                        one.path("profileIconId").asInt(),
+                                        List.of(
+                                                one.path("spell1Id").asInt(),
+                                                one.path("spell2Id").asInt())))
                                 .toList()));
     }
 

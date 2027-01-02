@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
 import { SettingsBox } from '@home-app/shell';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LOL_SERVERS, LolServer } from '../data/games-models';

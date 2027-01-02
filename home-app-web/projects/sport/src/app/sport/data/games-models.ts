@@ -269,6 +269,72 @@ export interface LolMatchPlayer {
   readonly rank: LolRank | null;
 }
 
+export interface LolPicture {
+  readonly id: number;
+  readonly name: string;
+  readonly picture: string;
+}
+
+export interface LolPick {
+  readonly championId: number;
+  readonly name: string;
+  readonly picture: string;
+}
+
+export interface LolBuild {
+  readonly items: readonly LolPicture[];
+  readonly boots: LolPicture | null;
+  readonly games: number;
+  readonly winShare: number;
+}
+
+export interface LolOptionalItem {
+  readonly item: LolPicture;
+  readonly share: number;
+  readonly fits: boolean;
+  readonly against: LolPick | null;
+  readonly againstShare: number;
+}
+
+export interface LolRunePage {
+  readonly primaryStyle: LolPicture;
+  readonly primary: readonly LolPicture[];
+  readonly subStyle: LolPicture;
+  readonly sub: readonly LolPicture[];
+  readonly shards: readonly LolPicture[];
+  readonly games: number;
+  readonly winShare: number;
+}
+
+export interface LolCheckedItem {
+  readonly item: LolPicture;
+  readonly fits: boolean;
+}
+
+export interface LolBuildCheck {
+  readonly items: readonly LolCheckedItem[];
+  readonly missed: readonly LolOptionalItem[];
+}
+
+export interface LolBuildAdvice {
+  readonly patch: string;
+  readonly olderPatch: boolean;
+  readonly games: number;
+  readonly rivalGames: number;
+  readonly position: string;
+  readonly you: LolPick;
+  readonly rival: LolPick | null;
+  readonly builds: readonly LolBuild[];
+  readonly start: readonly LolPicture[];
+  readonly defensive: readonly LolOptionalItem[];
+  readonly offensive: readonly LolOptionalItem[];
+  readonly runes: readonly LolRunePage[];
+  readonly spells: readonly LolPicture[];
+  readonly skillOrder: readonly string[];
+  readonly firstSkills: readonly string[];
+  readonly yours: LolBuildCheck | null;
+}
+
 export interface LolMatch {
   readonly id: string;
   readonly queue: LolQueue;
@@ -276,6 +342,7 @@ export interface LolMatch {
   readonly seconds: number;
   readonly splash: string;
   readonly players: readonly LolMatchPlayer[];
+  readonly build: LolBuildAdvice | null;
 }
 
 export interface LolLivePlayer {
@@ -294,4 +361,5 @@ export interface LolLiveGame {
   readonly queue: LolQueue;
   readonly startedAt: string;
   readonly players: readonly LolLivePlayer[];
+  readonly build: LolBuildAdvice | null;
 }

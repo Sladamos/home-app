@@ -93,7 +93,8 @@ public class LolViewMapper {
                 game.seconds(),
                 own.map(participant -> lolPictures.splashOf(participant.championId()))
                         .orElse(""),
-                players);
+                players,
+                null);
     }
 
     public LolLiveGameView liveOf(LolLiveReading reading) {
@@ -107,7 +108,7 @@ public class LolViewMapper {
                 .sorted(Comparator.comparing((LolLivePlayer one) -> one.team() != ownTeam))
                 .map(player -> livePlayerOf(player, reading))
                 .toList();
-        return new LolLiveGameView(reading.account().riotId().value(), live.queue(), live.startedAt(), players);
+        return new LolLiveGameView(reading.account().riotId().value(), live.queue(), live.startedAt(), players, null);
     }
 
     private Optional<LolLiveView> liveOf(LolLiveGame live, LolAccountReading reading) {
@@ -161,7 +162,7 @@ public class LolViewMapper {
                 reading.owned(participant),
                 lolPictures.championNameOf(participant.championId()),
                 lolPictures.championOf(participant.championId()),
-                participant.items().stream().map(lolPictures::item).toList(),
+                participant.items().stream().map(lolPictures::itemPicture).toList(),
                 participant.spells().stream().map(lolPictures::spell).toList(),
                 participant.keystone() > 0 ? lolPictures.rune(participant.keystone()) : "",
                 participant.line().kills(),

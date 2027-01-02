@@ -971,6 +971,74 @@
           "few": "{{count}} gry",
           "many": "{{count}} gier",
           "other": "{{count}} gry"
+        },
+        "tabs": {
+          "board": "Tabela wyników",
+          "build": "Build najlepszych",
+          "liveBuild": "Build na ten mecz",
+          "teams": "Składy"
+        },
+        "showTeamsAndBuild": "Składy i build",
+        "build": {
+          "noRival": "Rywal na linii nieznany",
+          "noGames": "Nie ma jeszcze gier Challenger–Master tą postacią na tej pozycji. Zbieram je w tle.",
+          "source": {
+            "one": "{{count}} podobna gra Challenger–Master z EUW i KR, patch {{patch}}",
+            "few": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}}",
+            "many": "{{count}} podobnych gier Challenger–Master z EUW i KR, patch {{patch}}",
+            "other": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}}"
+          },
+          "sourceOlder": {
+            "one": "{{count}} podobna gra Challenger–Master z EUW i KR, patch {{patch}} i poprzedni",
+            "few": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}} i poprzedni",
+            "many": "{{count}} podobnych gier Challenger–Master z EUW i KR, patch {{patch}} i poprzedni",
+            "other": "{{count}} podobne gry Challenger–Master z EUW i KR, patch {{patch}} i poprzedni"
+          },
+          "rivalGames": {
+            "one": "{{count}} gra z tym rywalem",
+            "few": "{{count}} gry z tym rywalem",
+            "many": "{{count}} gier z tym rywalem",
+            "other": "{{count}} gry z tym rywalem"
+          },
+          "fewRivalGames": {
+            "one": "mało gier z {{name}} ({{count}})",
+            "few": "mało gier z {{name}} ({{count}})",
+            "many": "mało gier z {{name}} ({{count}})",
+            "other": "mało gier z {{name}} ({{count}})"
+          },
+          "builds": "Buildy",
+          "start": "start",
+          "build": "Build {{number}}",
+          "games": {
+            "one": "{{count}} gra · {{wins}}% wygranych",
+            "few": "{{count}} gry · {{wins}}% wygranych",
+            "many": "{{count}} gier · {{wins}}% wygranych",
+            "other": "{{count}} gry · {{wins}}% wygranych"
+          },
+          "defensive": "Opcjonalne: defensywne",
+          "offensive": "Opcjonalne: ofensywne",
+          "fits": "pasuje do tego meczu",
+          "against": "z {{name}} w drużynie wroga kupuje {{share}}%",
+          "whenNeeded": "gdy gra tego wymaga",
+          "bought": "{{share}}% kupuje",
+          "runes": "Runy",
+          "spells": "Czary",
+          "skills": "Kolejność umiejętności",
+          "firstSkills": "pierwsze poziomy: {{skills}}",
+          "yours": "Twój build w tym meczu",
+          "missed": "Pasowało, a nie kupiłeś:",
+          "missedAgainst": "{{name}} (na {{against}})",
+          "shards": {
+            "5001": "Zdrowie rosnące",
+            "5002": "Pancerz",
+            "5003": "Odporność na magię",
+            "5005": "Prędkość ataku",
+            "5007": "Przyspieszenie umiejętności",
+            "5008": "Siła adaptacyjna",
+            "5010": "Prędkość ruchu",
+            "5011": "Zdrowie",
+            "5013": "Nieustępliwość i odporność na spowolnienia"
+          }
         }
       }
     }

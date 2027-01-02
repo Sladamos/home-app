@@ -7,10 +7,15 @@ import java.util.List;
 
 @Schema(
         name = "SportLolLiveGameView",
-        requiredProperties = {"riotId", "queue", "startedAt", "players"})
-public record LolLiveGameView(String riotId, LolQueue queue, Instant startedAt, List<LolLivePlayerView> players) {
+        requiredProperties = {"riotId", "queue", "startedAt", "players", "build"})
+public record LolLiveGameView(
+        String riotId, LolQueue queue, Instant startedAt, List<LolLivePlayerView> players, LolBuildAdviceView build) {
 
     public LolLiveGameView {
         players = players == null ? List.of() : List.copyOf(players);
+    }
+
+    public LolLiveGameView withBuild(LolBuildAdviceView advice) {
+        return new LolLiveGameView(riotId, queue, startedAt, players, advice);
     }
 }
