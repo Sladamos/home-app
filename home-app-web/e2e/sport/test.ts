@@ -40,6 +40,18 @@ async function startOver(request: APIRequestContext) {
   await removeAll(request, 'exercises');
   const forgotten = await request.delete(`${API}/chess-account`);
   expect(forgotten.ok()).toBe(true);
+  await forgetGames(request);
+}
+
+async function forgetGames(request: APIRequestContext) {
+  const steam = await request.delete(`${API}/cs-account`);
+  expect(steam.ok()).toBe(true);
+  const accounts = await request.put(`${API}/lol-accounts`, { data: { accounts: [] } });
+  expect(accounts.ok()).toBe(true);
+  for (const key of ['STEAM', 'LEETIFY', 'RIOT']) {
+    const keyForgotten = await request.delete(`${API}/game-keys/${key}`);
+    expect(keyForgotten.ok()).toBe(true);
+  }
 }
 
 export const test = base.extend<{ journal: SportJournal }>({

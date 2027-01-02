@@ -73,9 +73,22 @@ describe('Games services', () => {
     gamesSettingsService.keepKey('RIOT', 'bad key');
     backend
       .expectOne('/api/sport/game-keys/RIOT')
-      .flush({ messageKey: 'sport.validation.gameKey' }, { status: 400, statusText: 'Bad Request' });
+      .flush(
+        { messageKey: 'sport.validation.gameKey' },
+        { status: 400, statusText: 'Bad Request' },
+      );
 
     expect(shownToast()).toBe('sport.validation.gameKey');
+  });
+
+  it('sends the same Steam profile once while it is on its way', () => {
+    const gamesSettingsService = TestBed.inject(GamesSettingsService);
+    gamesSettingsService.connectSteam('https://steamcommunity.com/id/sladamos/');
+    gamesSettingsService.connectSteam('https://steamcommunity.com/id/sladamos/');
+
+    backend.expectOne('/api/sport/cs-account').flush(SETTINGS);
+    gamesSettingsService.connectSteam('https://steamcommunity.com/id/sladamos/');
+    backend.expectOne('/api/sport/cs-account').flush(SETTINGS);
   });
 
   it('adds a LoL account once and removes it again', () => {
@@ -141,7 +154,14 @@ describe('Games services', () => {
 
     const asked = backend.expectOne((request) => request.url === '/api/sport/lol-games/EUN1_123');
     expect(asked.request.params.get('server')).toBe('EUNE');
-    asked.flush({ id: 'EUN1_123', queue: 'SOLO', playedAt: '2027-01-02T10:00:00Z', seconds: 1800, splash: '', players: [] });
+    asked.flush({
+      id: 'EUN1_123',
+      queue: 'SOLO',
+      playedAt: '2027-01-02T10:00:00Z',
+      seconds: 1800,
+      splash: '',
+      players: [],
+    });
 
     expect(lolService.match.record()?.id).toBe('EUN1_123');
     lolService.closeMatch();
@@ -158,13 +178,17 @@ describe('Games services', () => {
     backend.expectNone('/api/sport/cs');
 
     gamesSettingsService.connectSteam('https://steamcommunity.com/id/sladamos/');
-    backend
-      .expectOne('/api/sport/cs-account')
-      .flush({ ...SETTINGS, steamId: '76561198000000001' });
+    backend.expectOne('/api/sport/cs-account').flush({ ...SETTINGS, steamId: '76561198000000001' });
     csService.open();
     backend.expectOne('/api/sport/cs').flush({
       readAt: '2027-01-02T12:00:00Z',
-      profile: { steamId: '76561198000000001', name: 'Sladamos', avatar: '', hours: 900, hoursTwoWeeks: 12 },
+      profile: {
+        steamId: '76561198000000001',
+        name: 'Sladamos',
+        avatar: '',
+        hours: 900,
+        hoursTwoWeeks: 12,
+      },
       lifetime: null,
       weapons: [],
       killsPerDeathChange: null,
