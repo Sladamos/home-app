@@ -47,6 +47,16 @@ const CS_MATCHES = [
     other: 13,
     kills: 15,
   },
+  {
+    id: 'cs-5',
+    hoursAgo: 1000,
+    map: 'de_inferno',
+    source: 'matchmaking_competitive',
+    rank: 14,
+    own: 13,
+    other: 7,
+    kills: 18,
+  },
 ];
 
 const LOL_ACCOUNTS = {
@@ -132,8 +142,50 @@ function steamAnswer(url) {
   return undefined;
 }
 
+function csHabits(steam64_id, index) {
+  if (steam64_id === OWN_STEAM_ID) {
+    return {
+      utility_on_death_avg: 320,
+      trade_kill_opportunities: 6,
+      trade_kills_success_percentage: 0.25,
+      counter_strafing_shots_all: 60,
+      counter_strafing_shots_good_ratio: 0.7,
+      preaim: 9.8,
+      flashbang_thrown: 4,
+      flashbang_hit_friend: 2,
+      reaction_time: 0.62,
+      shots_fired: 300,
+      accuracy_head: 0.2,
+      spray_accuracy: 0.24,
+      shots_fired_enemy_spotted: 200,
+      accuracy_enemy_spotted: 0.3,
+      flashbang_hit_foe: 3,
+      flashbang_hit_foe_avg_duration: 2.9,
+    };
+  }
+  return {
+    utility_on_death_avg: 150 + index * 10,
+    trade_kill_opportunities: 5,
+    trade_kills_success_percentage: 0.45 + index * 0.02,
+    counter_strafing_shots_all: 70,
+    counter_strafing_shots_good_ratio: 0.78 + index * 0.01,
+    preaim: 7 + index * 0.2,
+    flashbang_thrown: 5,
+    flashbang_hit_friend: index % 2,
+    reaction_time: 0.5 + index * 0.01,
+    shots_fired: 320,
+    accuracy_head: 0.22 + index * 0.01,
+    spray_accuracy: 0.3 + index * 0.01,
+    shots_fired_enemy_spotted: 210,
+    accuracy_enemy_spotted: 0.33 + index * 0.01,
+    flashbang_hit_foe: 4,
+    flashbang_hit_foe_avg_duration: 2 + index * 0.1,
+  };
+}
+
 function csPlayer(steam64_id, team, kills) {
   return {
+    ...csHabits(steam64_id, kills % 9),
     steam64_id,
     name: STEAM_PEOPLE[steam64_id] ?? `gracz${steam64_id.slice(-2)}`,
     initial_team_number: team,

@@ -1,7 +1,7 @@
 import en from '../../../../public/i18n/en.json';
 import pl from '../../../../public/i18n/pl.json';
 import { BACKUP_WORKS } from '../backup/sport-backup.service';
-import { CS_SOURCES, GAME_KEYS, LOL_TIERS } from '../data/games-models';
+import { CS_HABITS, CS_SOURCES, LOL_TIERS } from '../data/games-models';
 import { CHESS_TIME_CLASSES, EXERCISE_KINDS, SWIM_STYLES, WEEKDAYS } from '../data/sport-models';
 import { LOL_QUEUE_CHOICES } from '../games/lol.service';
 import { HEALTH_RANGES } from '../health/health-range.service';
@@ -37,11 +37,18 @@ const NAMES_BUILT_FROM_VALUES: Readonly<Record<string, readonly string[]>> = {
   'sport.chess.gamesInTime': PLURALS,
   'sport.chess.games': PLURALS,
   'sport.chess.read': PLURALS,
-  'sport.games.keys': GAME_KEYS,
   'sport.games.cs.sources': ['ALL', ...CS_SOURCES],
   'sport.games.cs.rankInTime': ['PREMIER', 'FACEIT'],
   'sport.games.cs.skill': ['aim', 'positioning', 'utility', 'clutch', 'opening'],
   'sport.games.cs.matches': PLURALS,
+  'sport.games.cs.habits': ['you', 'level', 'pro'],
+  'sport.games.cs.habits.trend': ['IMPROVING', 'STEADY', 'WORSENING'],
+  ...Object.fromEntries(
+    CS_HABITS.map((habit) => [
+      `sport.games.cs.habits.${habit}`,
+      ['name', 'desc', 'what', 'how1', 'how2', 'how3'],
+    ]),
+  ),
   'sport.games.lol.queues': [...LOL_QUEUE_CHOICES, 'OTHER'],
   'sport.games.lol.tiers': LOL_TIERS,
   'sport.games.lol.positions': ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY', 'NONE'],

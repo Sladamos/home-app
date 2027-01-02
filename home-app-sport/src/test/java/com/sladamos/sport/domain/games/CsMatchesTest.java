@@ -2,6 +2,7 @@ package com.sladamos.sport.domain.games;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sladamos.sport.domain.games.cs.CsHabitReadings;
 import com.sladamos.sport.domain.games.cs.CsMatch;
 import com.sladamos.sport.domain.games.cs.CsMatchPlayer;
 import com.sladamos.sport.domain.games.cs.CsMatches;
@@ -96,10 +97,12 @@ class CsMatchesTest {
     }
 
     private CsMatchPlayer me(int team, int kills, int deaths) {
-        return new CsMatchPlayer(ME, "Sladamos", team, kills, deaths, 3, 80, 8, new CsMultikills(1, 1, 0), 2);
+        return new CsMatchPlayer(
+                ME, "Sladamos", team, kills, deaths, 3, 80, 8, new CsMultikills(1, 1, 0), 2, CsHabitReadings.NONE);
     }
 
     private CsMatchPlayer player(SteamId steamId, int team) {
-        return new CsMatchPlayer(steamId, "x", team, 10, 10, 3, 70, 4, new CsMultikills(5, 5, 5), 1);
+        return new CsMatchPlayer(
+                steamId, "x", team, 10, 10, 3, 70, 4, new CsMultikills(5, 5, 5), 1, CsHabitReadings.NONE);
     }
 }

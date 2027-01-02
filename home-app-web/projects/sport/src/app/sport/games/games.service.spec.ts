@@ -47,20 +47,6 @@ describe('Games services', () => {
     return TestBed.inject(ToastService).current()?.messageKey;
   }
 
-  it('reads which keys the configuration has', () => {
-    const gamesSettingsService = TestBed.inject(GamesSettingsService);
-    gamesSettingsService.refresh().subscribe();
-    backend.expectOne('/api/sport/games-settings').flush(SETTINGS);
-
-    expect(gamesSettingsService.knows('STEAM')).toBe(true);
-    expect(gamesSettingsService.knows('RIOT')).toBe(true);
-    expect(gamesSettingsService.knows('LEETIFY')).toBe(false);
-  });
-
-  it('knows no key before the settings are read', () => {
-    expect(TestBed.inject(GamesSettingsService).knows('STEAM')).toBe(false);
-  });
-
   it('sends the same Steam profile once while it is on its way', () => {
     const gamesSettingsService = TestBed.inject(GamesSettingsService);
     gamesSettingsService.connectSteam('https://steamcommunity.com/id/sladamos/');
@@ -177,6 +163,7 @@ describe('Games services', () => {
       matches: [],
       mates: [],
       multikills: { three: 0, four: 0, five: 0 },
+      habits: { weaknesses: [], strengths: [], proPlayers: 0 },
     });
 
     expect(csService.reading.record()?.profile.name).toBe('Sladamos');

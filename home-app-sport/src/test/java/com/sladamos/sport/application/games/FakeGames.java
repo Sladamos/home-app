@@ -5,8 +5,11 @@ import com.sladamos.sport.domain.games.GameKeyRepository;
 import com.sladamos.sport.domain.games.GameKeys;
 import com.sladamos.sport.domain.games.cs.CsAccountRepository;
 import com.sladamos.sport.domain.games.cs.CsHistoryRepository;
+import com.sladamos.sport.domain.games.cs.CsScoutRepository;
+import com.sladamos.sport.domain.games.cs.CsScoutedPlayer;
 import com.sladamos.sport.domain.games.cs.CsSnapshot;
 import com.sladamos.sport.domain.games.cs.LeetifyPlayer;
+import com.sladamos.sport.domain.games.cs.LeetifyProfile;
 import com.sladamos.sport.domain.games.cs.LeetifyRecord;
 import com.sladamos.sport.domain.games.cs.SteamId;
 import com.sladamos.sport.domain.games.cs.SteamPerson;
@@ -36,6 +39,7 @@ public class FakeGames
         implements GameKeyRepository,
                 CsAccountRepository,
                 CsHistoryRepository,
+                CsScoutRepository,
                 SteamPlayer,
                 LeetifyPlayer,
                 LolAccountRepository,
@@ -58,6 +62,11 @@ public class FakeGames
     public final Map<String, List<LolMastery>> masteries = new HashMap<>();
     public final Map<String, LolLiveGame> liveGames = new HashMap<>();
     public final List<String> askedKeys = new ArrayList<>();
+    public final List<SteamId> seeds = new ArrayList<>();
+    public final List<CsScoutedPlayer> scouted = new ArrayList<>();
+    public final Map<SteamId, LeetifyProfile> profiles = new HashMap<>();
+    public final Map<SteamId, List<SteamId>> lobbies = new HashMap<>();
+    public final List<SteamId> askedProfiles = new ArrayList<>();
 
     @Override
     public GameKeys keys() {
@@ -108,6 +117,39 @@ public class FakeGames
         return people.stream()
                 .filter(person -> steamIds.contains(person.steamId()))
                 .toList();
+    }
+
+    @Override
+    public Optional<LeetifyProfile> profile(SteamId asked, String key) {
+        askedKeys.add(key);
+        askedProfiles.add(asked);
+        return Optional.ofNullable(profiles.get(asked));
+    }
+
+    @Override
+    public List<SteamId> lobbiesOf(SteamId asked, String key) {
+        return lobbies.getOrDefault(asked, List.of());
+    }
+
+    @Override
+    public List<SteamId> seeds() {
+        return List.copyOf(seeds);
+    }
+
+    @Override
+    public void seed(List<SteamId> players) {
+        players.stream().filter(player -> !seeds.contains(player)).forEach(seeds::add);
+    }
+
+    @Override
+    public List<CsScoutedPlayer> scouted() {
+        return List.copyOf(scouted);
+    }
+
+    @Override
+    public void keep(CsScoutedPlayer player) {
+        scouted.removeIf(known -> known.steamId().equals(player.steamId()));
+        scouted.add(player);
     }
 
     @Override

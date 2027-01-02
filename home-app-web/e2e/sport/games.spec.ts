@@ -9,8 +9,6 @@ test('Counter-Strike shows the Steam profile, ranks, matches and players met twi
 
   await page.getByTestId('games-settings-link').click();
   const settings = page.getByTestId('games-settings');
-  await expect(settings.getByTestId('game-key-STEAM')).toContainText('jest w konfiguracji');
-  await expect(settings.getByTestId('game-key-LEETIFY')).toContainText('jest w konfiguracji');
   await expect(settings).not.toContainText('steam-key-12345');
   await settings.getByTestId('steam-profile').fill('https://steamcommunity.com/id/sladamos/');
   await settings.getByTestId('steam-profile').press('Enter');
@@ -24,7 +22,7 @@ test('Counter-Strike shows the Steam profile, ranks, matches and players met twi
   await expect(page.getByTestId('cs-faceit')).toContainText('FACEIT, poziom 6');
   await expect(page.getByTestId('cs-faceit')).toContainText('do poziomu 7: 30');
   await expect(page.getByTestId('cs-lifetime')).toContainText('1,2');
-  await expect(page.getByTestId('cs-match')).toHaveCount(4);
+  await expect(page.getByTestId('cs-match')).toHaveCount(5);
   await expect(page.getByTestId('cs-match').first()).toContainText('Mirage');
   await expect(page.getByTestId('cs-match').first()).toContainText('13:9');
 
@@ -45,6 +43,18 @@ test('Counter-Strike shows the Steam profile, ranks, matches and players met twi
   await expect(page.getByTestId('cs-mates')).toContainText('kubus_ak');
   await expect(page.getByTestId('cs-weapons')).toContainText('AK-47');
   await expect(page.getByTestId('cs-skills')).toContainText('Celowanie');
+
+  const habits = page.getByTestId('cs-habits');
+  await expect(habits.getByTestId('cs-habit')).toHaveCount(5);
+  await expect(habits.getByTestId('cs-habit').first()).toContainText('Niewykorzystane granaty');
+  await expect(habits.getByTestId('cs-habit').first()).toContainText('Ty320 $');
+  await expect(habits.getByTestId('cs-habit-strength')).toContainText('Oślepianie wrogów');
+  await habits.getByTestId('cs-habit-practise').first().click();
+  const practise = page.getByTestId('cs-habit-dialog');
+  await expect(practise).toContainText('Giniesz z granatami wartymi średnio 320 $');
+  await expect(practise.getByTestId('cs-habit-steps').locator('li')).toHaveCount(3);
+  await practise.getByTestId('dialog-close').click();
+  await expect(practise).toBeHidden();
 });
 
 test('League of Legends shows ranks, recent games, the scoreboard and a live game', async ({
@@ -56,7 +66,6 @@ test('League of Legends shows ranks, recent games, the scoreboard and a live gam
 
   await journal.open('settings');
   const settings = page.getByTestId('games-settings');
-  await expect(settings.getByTestId('game-key-RIOT')).toContainText('jest w konfiguracji');
   await settings.getByTestId('lol-riot-id').fill('Sladamos#EUNE');
   await settings.getByTestId('lol-add-account').click();
   await expect(settings.getByTestId('lol-account-row')).toHaveCount(1);

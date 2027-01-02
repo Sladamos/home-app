@@ -5,11 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sladamos.sport.domain.games.GameKey;
 import com.sladamos.sport.domain.games.GameKeys;
+import com.sladamos.sport.domain.games.cs.CsHabit;
+import com.sladamos.sport.domain.games.cs.CsHabitReadings;
 import com.sladamos.sport.domain.games.cs.CsLifetime;
 import com.sladamos.sport.domain.games.cs.CsMatch;
 import com.sladamos.sport.domain.games.cs.CsMatchPlayer;
 import com.sladamos.sport.domain.games.cs.CsMultikills;
 import com.sladamos.sport.domain.games.cs.CsOutcome;
+import com.sladamos.sport.domain.games.cs.CsScoutedPlayer;
 import com.sladamos.sport.domain.games.cs.CsSkills;
 import com.sladamos.sport.domain.games.cs.CsSnapshot;
 import com.sladamos.sport.domain.games.cs.CsSource;
@@ -50,6 +53,7 @@ class SportCsServiceTest {
 
     private final FakeGames fakeGames = new FakeGames();
     private final SportCsService sportCsService = new SportCsService(
+            fakeGames,
             fakeGames,
             fakeGames,
             fakeGames,
@@ -155,15 +159,71 @@ class SportCsServiceTest {
     }
 
     @Test
+    void comparesOwnHabitsWithThePlayersOfOwnMatchesAndThePros() {
+        fakeGames.keys = new GameKeys(Map.of(GameKey.STEAM, "STEAM0123456789", GameKey.LEETIFY, "leetify-key-1"));
+        List<CsMatch> matches = java.util.stream.IntStream.range(0, 6)
+                .mapToObj(index -> new CsMatch(
+                        "h" + index,
+                        NOW.minus(Duration.ofDays(index)),
+                        CsSource.PREMIER,
+                        "Mirage",
+                        Optional.empty(),
+                        Map.of(2, 13, 3, 9),
+                        java.util.stream.IntStream.range(0, 10)
+                                .mapToObj(player -> new CsMatchPlayer(
+                                        player == 0 ? ME : new SteamId("765611979602879" + (40 + player)),
+                                        "gracz",
+                                        player < 5 ? 2 : 3,
+                                        20,
+                                        15,
+                                        4,
+                                        80,
+                                        8,
+                                        new CsMultikills(0, 0, 0),
+                                        1,
+                                        new CsHabitReadings(
+                                                Map.of(CsHabit.REFRAGS, player == 0 ? 30.0 : 50.0 + player % 2 * 10))))
+                                .toList()))
+                .toList();
+        fakeGames.leetifyRecord = Optional.of(
+                new LeetifyRecord(Optional.empty(), Optional.of(6), Optional.empty(), Optional.empty(), matches));
+        java.util.stream.IntStream.range(0, 3)
+                .forEach(index -> fakeGames.scouted.add(new CsScoutedPlayer(
+                        new SteamId("765611979600000" + (10 + index)),
+                        Optional.of(10),
+                        new CsHabitReadings(Map.of(CsHabit.REFRAGS, 61.0)),
+                        List.of(),
+                        NOW)));
+
+        CsView view = sportCsService.read();
+
+        assertThat(view.habits().proPlayers()).isEqualTo(3);
+        assertThat(view.habits().weaknesses()).singleElement().satisfies(refrags -> {
+            assertThat(refrags.habit()).isEqualTo("REFRAGS");
+            assertThat(refrags.you()).isEqualTo(30.0);
+            assertThat(refrags.level()).isEqualTo(55.56);
+            assertThat(refrags.pro()).isEqualTo(61.0);
+            assertThat(refrags.lowest()).isZero();
+            assertThat(refrags.highest()).isEqualTo(100.0);
+            assertThat(refrags.lowerIsBetter()).isFalse();
+            assertThat(refrags.trend()).isEqualTo("UNKNOWN");
+            assertThat(refrags.recent()).hasSize(6);
+        });
+        assertThat(fakeGames.seeds).hasSize(9).doesNotContain(ME);
+    }
+
+    @Test
     void leavesTheChangeEmptyWithoutAnOldEnoughRead() {
         assertThat(sportCsService.read().killsPerDeathChange()).isNull();
     }
 
     private CsMatch match(String id, int hours, Optional<Integer> rank, int own, int other) {
         List<CsMatchPlayer> players = List.of(
-                new CsMatchPlayer(ME, "Sladamos", 2, 20, 15, 4, 85.4, 8, new CsMultikills(2, 1, 0), 3),
-                new CsMatchPlayer(OLA, "olka", 2, 14, 16, 2, 70, 5, new CsMultikills(1, 0, 0), 1),
-                new CsMatchPlayer(RIVAL, "rival", 3, 25, 12, 1, 99, 11, new CsMultikills(3, 1, 1), 5));
+                new CsMatchPlayer(
+                        ME, "Sladamos", 2, 20, 15, 4, 85.4, 8, new CsMultikills(2, 1, 0), 3, CsHabitReadings.NONE),
+                new CsMatchPlayer(OLA, "olka", 2, 14, 16, 2, 70, 5, new CsMultikills(1, 0, 0), 1, CsHabitReadings.NONE),
+                new CsMatchPlayer(
+                        RIVAL, "rival", 3, 25, 12, 1, 99, 11, new CsMultikills(3, 1, 1), 5, CsHabitReadings.NONE));
         return new CsMatch(
                 id,
                 NOW.minus(Duration.ofHours(10 - hours)),
